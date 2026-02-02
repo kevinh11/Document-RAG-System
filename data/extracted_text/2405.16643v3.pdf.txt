@@ -1,0 +1,2066 @@
+=============================
+arXiv:2405.16643v3 [econ.TH] 28 May 2025
+The Hamilton-Jacobi-Bellman Equation in
+Economic Dynamics with a Non-Smooth
+Fiscal Policy
+Yuhki Hosoya∗
+Faculty of Economics, Chuo University †
+May 29, 2025
+Abstract
+We consider a class of economic growth models that includes t he
+classical Ramsey–Cass–Koopmans capital accumulation mod el and
+verify that, under several assumptions, the value function of the model
+is the unique viscosity solution to the Hamilton–Jacobi–Be llman equation. Moreover, we discuss a solution method for these model s using
+diﬀerential inclusion, where the subdiﬀerential of the value function
+plays an important role. Next, we present an assumption unde r which
+the value function is a classical solution to the Hamilton–J acobi–
+Bellman equation, and show that many economic models satisf y this
+assumption. In particular, our result still holds in an econ omic growth
+model in which the government takes a non-smooth Keynesian p olicy
+rule.
+MSC2020 codes : 35F21, 49L25, 91B62.
+Keywords: Capital Accumulation Model, Hamilton–Jacobi–Bellman
+Equation, Viscosity Solution, Keynesian Fiscal Policy, Su bdiﬀerential
+Calculus.
+1 Introduction
+Since the 1970s, dynamic theory in macroeconomics has commonly be en
+modelled using the calculus of variations or optimal control theory. The most
+∗E-mail: hosoya(at)tamacc.chuo-u.ac.jp, ORCID ID: 0000-0002-8 581-4518
+†742-1 Higashinakano, Hachioji-shi, Tokyo 192-0393, Japan.
+1
+=============================
+important reason for the emergence of such a culture was the obs ervation
+in the developed economies of the 1970s of phenomena that could no t be
+explained by the traditional theory of ﬁscal and monetary policy ba sed on
+the work of Phillips [28]. Lucas [25] explained that this stemmed from a ﬂ aw
+in the previous theory, and this was considered the most persuasiv e view in
+economics. The best method for removing the ﬂaw that Lucas critic ized was
+seen to be the use of optimal control theory in the model, so this st yle became
+popular. In particular, the so-called Ramsey–Cass–Koopmans (RC K) model,
+constructed by Ramsey [29] and modiﬁed by Cass [9] and Koopmans [23] for
+ease of use, is the most fundamental of these models, and is frequ ently used
+in textbooks of advanced macroeconomics: see, for example, Ace moglu [1],
+Barro and Sara-i-Martin [6], Blanchard and Fischer [8], or Romer [31].
+Unfortunately, the models treated in modern theories of macroec onomic
+dynamics are far more complex than the RCK model and, in most case s,
+cannot be solved directly. 1 Therefore, analysis using the Hamilton–Jacobi–
+Bellman (HJB) equation is commonly applied. Achdou et al. [2] is a typica l
+example of such analysis. In fact, optimal control problems in econ omics
+have a diﬀerent form than that classically treated by Lions [24] and Crandall
+and Lions [12]. For such a class of problems, Barles [5] pointed out tha t
+the HJB equation may behave in an unusual way. In economics, howe ver, a
+‘proof’ of the relationship between the value function of the proble m and the
+HJB equation was provided early on, as dealt with in Marrialis and Brock
+[27]. Therefore, it was believed that the problem noted by Barles did n ot
+occur in economics.
+Hosoya [19] identiﬁed a gap of this ‘proof’ of the relationship betwee n the
+value function and the HJB equation in economics. This gap is so seriou s
+that we can construct an economic model in which the HJB equation h as
+no relationship with the value function. Therefore, the problem spe ciﬁed by
+Barles is important even in economics, making it necessary to ﬁnd con ditions under which the problem vanishes. Hosoya [18] addressed this problem
+and showed that, under certain conditions, the value function is th e unique
+classical solution to the HJB equation in some functional space.
+However, Hosoya [18] assumed that the functions being treated in the
+model are smooth. In economic models, it may be possible to assume t hat
+the utility function (which expresses the consumer’s preference, and the technology function, which describes the production process) are smo oth, but we
+1In some cases, there are exceptions that can be solved using class ical methods including
+Pontryagin’s maximum principle. See, for example, Huong [21]. In the c ase of linear
+constraints, the classical arguments concerning an explicit solutio n can also be found in
+Chapter 4 of Barro and Sara-i-Martin [6]. Hosoya and Kuwata [17] e xtend this result to
+include overtaking optimal cases.
+2
+=============================
+cannot be sure that the ﬁscal policy rule owned by the government is
+smooth. Indeed, in this paper, we construct an example of an econ omic
+model in which the government uses a Keynesian ﬁscal policy rule tha t is
+non-smooth (see Subsection 4.2). Therefore, the assumption of the smoothness is undesirable for functions in the control problem of economic models
+that take ﬁscal policy into account.
+This is exactly the problem we focus on in this paper. In other words,
+our purpose is to derive a relationship between the HJB equation and the
+value function without the diﬀerentiability assumptions of the techn ology
+function considered by Hosoya [18]. In this case, because the mode l is not
+diﬀerentiable, it is natural that the solution of the HJB equation is als o not
+diﬀerentiable. Therefore, unlike Hosoya [18], we mainly use the notion of
+viscosity solutions. In Hosoya [18], it was proved that the value func tion is
+a viscosity solution to the HJB equation under several assumptions . In this
+paper, we show a similar result under weaker conditions (Theorem 1) .
+Furthermore, this paper attempts to determine a condition under which
+there is no other viscosity solution to the HJB equation than the valu e function. This problem is quite non-trivial. As treated in Bardi and Capuzz oDolcetta [4], the viscosity solutions to the HJB equation are usually dis cussed
+in the class of bounded, uniformly continuous functions. In this cas e, for any
+pair of a viscosity subsolution and a viscosity supersolution, the for mer is less
+than the latter, from which the uniqueness of the viscosity solution can easily
+be derived. However, this argument is possible because boundedne ss can be
+naturally introduced into the objective function. The most typical objective
+function in economic control problems is
+∫ ∞
+0 e− ρt log c(t)dt, where c(t) is only
+assumed to be non-negative and locally integrable. In this case, the value
+function is usually unbounded in the ﬁrst place. Thus, the above clas s of
+functions cannot be used as the set of candidates for solutions. F ortunately,
+in most economic models, the value function is concave. However, wh en considering the class of concave functions, there are often multiple so lutions to
+the HJB equation (see the beginning of Subsection 3.5).
+Therefore, as the set of candidates for solutions, we consider th e space of
+increasing and concave functions that satisfy a sort of growth co ndition. All
+functions included in this class have positive subderivatives. Theref ore, we
+can evaluate these functions using diﬀerential inclusion deﬁned in te rms of
+subderivatives. For problems satisfying the assumptions treated in Theorem
+1 and one additional assumption, we show that the value function is t he
+unique viscosity solution to the HJB equation in this class (Theorem 2) .
+The diﬀerential inclusion that we consider is interesting in its own right .
+Using this diﬀerential inclusion and the value function, we can obtain t he
+solution to the original optimal control problem (Corollary 1). Furt hermore,
+3
+=============================
+under an additional assumption, the value function becomes diﬀere ntiable,
+whereupon the diﬀerential inclusion becomes a usual diﬀerential eq uation.
+Hence, we can prove that a solution to the optimal control problem can be
+taken continuously (Corollary 2). These are the main results in this p aper.
+Finally, we conﬁrm that our results are correctly applicable to econo mic
+models. We do not assume diﬀerentiability in our model, but it is, of cour se,
+possible to apply our results to models that do assume diﬀerentiability .
+Therefore, we ﬁrst consider the usual RCK model and check that our assumptions are very weak. Next, we introduce a non-smooth Keyne sian ﬁscal
+policy for such models. Even in such a case, our assumptions hold nat urally,
+and thus the results mentioned above are all applicable. Surprisingly , even
+though our constructed ﬁscal policy function is not diﬀerentiable, if capital
+depreciation is absent, then the value function is diﬀerentiable. How ever,
+this is not always the case in models with positive capital depreciation.
+The remaining of this paper is organized as follows. First, Section 2
+discusses the model and its underlying assumptions, and presents rigorous
+deﬁnitions of terms such as the value function. Section 3 derives th e main
+results. Section 4 conﬁrms the applicability of our results to econom ic models.
+Section 5 discusses the relationship with related studies. Section 6 p resents
+the conclusion. Several proofs of lemmas is contained in the append ix.
+2 Model and Deﬁnitions
+2.1 Model
+The model that we discuss in this paper is the following. 2
+max
+∫ ∞
+0
+e− ρtu(c(t), k(t))dt
+subject to. c(·) ∈ W,
+k(t) is locally absolutely continuous ,
+k(t) ≥ 0, c (t) ≥ 0, (2.1)∫ ∞
+0
+e− ρtu(c(t), k(t))dt can be deﬁned ,
+˙k(t) = F (k(t), c(t)) a.e. ,
+k(0) = ¯k,
+2The statement ‘
+∫ ∞
+0 e− ρtu(c(t), k(t))dt can be deﬁned’ admits that the value of this
+integral may be ±∞ .
+4
+=============================
+where W denotes some set of functions. The symbol c(t) means the amount
+of consumption, and k(t) denotes the amount of capital stock. If the instantaneous utility function u(c, k) is independent of k and the technology
+function F (k, c) is f (k) − dk − c, then problem (2.1) coincides with the traditional RCK model. 3 In the context of the RCK model, the requirement that
+R++ = f ′(R++) (called the Inada condition ) is sometimes used. Later, we
+treat such a case (see Subsection 4.1).
+We implicitly consider the following model: there exists a ﬁscal policy
+rule G(c, k) that is exogenously determined, and the government expenditur e
+g(t) is determined by the equation g(t) = G(c(t), k(t)). Moreover, F (k, c) =
+f (k) − dk − c − G(c, k), and u(c, k) = v(c, G(c, k)), where v is some function.
+In economic models, f and v are usually assumed to be diﬀerentiable, but
+G may not be diﬀerentiable. Hence, F and u may not be diﬀerentiable.
+However, the non-diﬀerentiability of u signiﬁcantly increases the diﬃculty of
+the analysis, and thus, we later make a compromise and assume that u is
+diﬀerentiable.4
+Let W1 be the set of all functions c : R+ → R+ that are locally integrable,
+and W2 be the set of all functions c : R+ → R+ that are measurable and
+locally bounded. Note that W2 ⊂ W1.5
+Assumption 1 . ρ > 0, and W is either W1 or W2.
+Assumption 2 . The instantaneous utility function u : R2
++ → R ∪ {−∞}
+is a continuous and concave function on R2
++. Moreover, u(c, k) is nondecreasing on R2
++, and increasing in c and continuously diﬀerentiable on R2
+++.6
+Furthermore, there exists c > 0 such that u(c, 0) > −∞ .
+Assumption 3 . The technology function F : R2
++ → R is a continuous and
+concave function that satisﬁes F (0, 0) = 0. Moreover, F is decreasing in c,
+and there exist d1 > 0 and an increasing function δ2 : R+ → R+ such that
+δ2(0) = 0 and F (k, c) > − d1k − δ2(c) for every ( k, c) such that k > 0 and
+c ≥ 0. If W = W1, then there exists d2 ≥ 0 such that δ2(c) = d2c for all c ≥ 0.
+Furthermore, for every c ≥ 0, there exists k > 0 such that F (k, c) > F (0, c).7
+3The constant d ≥ 0 denotes the capital depreciation rate.
+4This can be naturally justiﬁed if v is independent of g. Later, we discuss the meaning
+of such an assumption.
+5In this paper, we use the following notation. First, we deﬁne Rn
++ = {x ∈ Rn|xi ≥
+0 for all i} and Rn
+++ = {x ∈ Rn|xi > 0 for all i}. If n = 1, we simply write these sets as
+R+ and R++, respectively.
+6Because u is increasing in c on R2
+++, if ( c, k) ∈ R2
+++, then u(c, k) > u(2− 1c, k) ≥ −∞ .
+Therefore, u(c, k) ∈ R for every ( c, k) ∈ R2
+++.
+7The last assumption means that, for every ¯ c > 0, there exists k∗ > 0 such that for
+5
+=============================
+Assumption 4 . The function ∂u
+∂c (c, k) is decreasing in c on R2
+++. Moreover,
+limc→ 0
+∂u
+∂c (c, k) = + ∞ and lim c→∞
+∂u
+∂c (c, k) = 0 for every k > 0. Furthermore,
+for every k > 0, lim sup c↓0
+∂u
+∂k (c, k) < +∞ .
+2.2 Admissibility and the Value Function
+We say that a pair of real-valued functions ( k(t), c(t)) deﬁned on R+ is admissible if k(t) is absolutely continuous on every compact interval, c(t) ∈ W ,
+k(t) ≥ 0, c(t) ≥ 0,
+∫ ∞
+0 e− ρtu(c(t), k(t))dt can be deﬁned, and
+˙k(t) = F (k(t), c(t)) a.e. . (2.2)
+Note that, if k(t) is absolutely continuous on every compact interval, then
+it is diﬀerentiable almost everywhere and
+∫ b
+a
+˙k(t)dt = k(b) − k(a) for all a, b
+with 0 ≤ a < b .
+Let A¯k denote the set of all admissible pairs such that k(0) = ¯k. Using
+the notation A¯k, we can simplify model (2.1) as follows:
+max
+∫ ∞
+0
+e− ρtu(c(t), k(t))dt
+subject to. ( k(t), c(t)) ∈ A¯k.
+For each ¯k > 0, let
+¯V (¯k) = sup
+{∫ ∞
+0
+e− ρtu(c(t), k(t))dt
+⏐
+⏐
+⏐
+⏐ (k(t), c(t)) ∈ A¯k
+}
+.
+We call this function ¯V the value function of problem (2.1). 8
+We call a pair ( k∗(t), c∗(t)) ∈ A¯k a solution if and only if the following
+two requirements hold. First,
+∫ ∞
+0
+e− ρtu(c∗(t), k∗(t))dt ∈ R.
+every c ∈ [0, ¯c], k ↦→ F (k, c) is increasing on [0 , k∗]. In fact, we can choose
+k∗ = min
+c∈ [0,¯c]
+min arg max{F (k, c)|0 ≤ k ≤ 1}.
+8We can easily show that A¯k is nonempty for all ¯k ≥ 0. Actually, ( k(t), c(t)) ≡ (0, 0) ∈
+A0, and if ¯k > 0, this result is proved in the proof of Proposition 2 of Hosoya [18].
+Therefore, we can deﬁne ¯V on R+. However, in this paper, we consider the domain of ¯V
+to be R++ for some technical reasons; thus, ¯V (0) is not treated throughout this paper,
+although it can be deﬁned.
+6
+=============================
+Second, for every pair ( k(t), c(t)) ∈ A¯k,
+∫ ∞
+0
+e− ρtu(c∗(t), k∗(t))dt ≥
+∫ ∞
+0
+e− ρtu(c(t), k(t))dt.
+These two requirements can be summarized by the following formula:
+∫ ∞
+0
+e− ρtu(c∗(t), k∗(t))dt = ¯V (¯k) ∈ R.
+For all ( k(t), c(t)) ∈ A¯k such that
+∫ ∞
+0 e− ρtu(c(t), k(t))dt ∈ R and T > 0, if
+k(T ) > 0, then
+∫ T
+0
+e− ρtu(c(t), k(t))dt =
+∫ ∞
+0
+e− ρtu(c(t), k(t))dt −
+∫ ∞
+T
+e− ρtu(c(t), k(t))dt
+≥
+∫ ∞
+0
+e− ρtu(c(t), k(t))dt − e− ρT ¯V (k(T )).
+In particular, if
+∫ ∞
+0 e− ρtu(c(t), k(t))dt > M , then for all T > 0 such that
+k(T ) > 0, ∫ T
+0
+e− ρtu(c(t), k(t))dt > M − e− ρT ¯V (k(T )).
+Therefore, if ¯V (¯k) is ﬁnite, then for every ε > 0, there exists a pair ( k(t), c(t)) ∈
+A¯k such that either k(T ) = 0 or
+∫ T
+0
+e− ρtu(c(t), k(t))dt > ¯V (¯k) − e− ρT ¯V (k(T )) − ε
+for every T > 0.
+2.3 HJB Equation
+The HJB equation is given as follows.
+sup
+c≥ 0
+{F (k, c)V ′(k) + u(c, k)} − ρV (k) = 0 . (2.3)
+A function V : R++ → R ∪ {−∞} is called a classical solution to the HJB
+equation if and only if V is continuously diﬀerentiable and equation (2.3)
+holds for every k > 0.
+In many models of the dynamic control problem, there exists no clas sical
+solution to the HJB equation. Hence, we should extend the notion of the
+solution. First, a function V : R++ → R is called a viscosity subsolution
+7
+=============================
+to (2.3) if and only if it is upper semi-continuous, and for every k > 0 and
+every continuously diﬀerentiable function ϕ deﬁned on a neighbourhood of
+k such that ϕ(k) = V (k) and ϕ(k′) ≤ V (k′) whenever k′ is in the domain of
+ϕ,9
+sup
+c≥ 0
+{F (k, c)ϕ′(k) + u(c, k)} − ρV (k) ≤ 0.
+Second, a function V : R++ → R is called a viscosity supersolution to
+(2.3) if and only if it is lower semi-continuous, and for every k > 0 and every
+continuously diﬀerentiable function ϕ deﬁned on a neighbourhood of k such
+that ϕ(k) = V (k) and ϕ(k′) ≥ V (k′) whenever k′ is in the domain of ϕ,
+sup
+c≥ 0
+{F (k, c)ϕ′(k) + u(c, k)} − ρV (k) ≥ 0.
+If a continuous function V : R++ → R is both a viscosity sub- and supersolution to (2.3), then V is called a viscosity solution to (2.3).
+Suppose that V is a viscosity solution to the HJB equation and is diﬀerentiable at k > 0. Then, it is known that
+sup
+c≥ 0
+{F (k, c)V ′(k) + u(c, k)} − ρV (k) = 0 .
+See Proposition 1.9 of Ch.2 of Bardi and Capuzzo-Dolcetta [4].
+Note: In many studies, it is proved that for any viscosity subsolution v1
+and viscosity supersolution v2, v1 ≤ v2. If so, it is trivial that if there
+exists a viscosity solution, then such a solution is unique. However, in (2.1),
+such a result cannot be proved. For a simple counter-example, see the ﬁrst
+paragraph of Subsection 3.5.
+2.4 Subdiﬀerentials and Left- and Right-Derivatives
+In this paper, we heavily use subdiﬀerential calculus. We introduce t he notion
+of the subdiﬀerential and several results. For the proofs of the se results, see
+textbooks on convex analysis, such as Rockafeller [30].
+Suppose that a function G : U → R is concave, U ⊂ Rn is convex, and
+the interior V of U is nonempty. Choose any x ∈ V . We deﬁne
+∂G(x) = {p ∈ Rn|G(y) − G(x) ≤ p ·(y − x) for all y ∈ U}.
+9Usually, the condition for ϕ is that ϕ(k′) ≥ V (k′), because this equation is considered
+for some minimization problem. In this paper, however, we treat a ma ximization problem
+(2.1), and thus the inequality is reversed.
+8
+=============================
+Then, we can show that ∂G(x) is nonempty. The set-valued mapping ∂G is
+called the subdiﬀerential of G.10 It is known that G is diﬀerentiable at x
+if and only if ∂G(x) is a singleton, and if so, ∂G(x) = {∇ G(x)}.
+If n = 1, then deﬁne the left- and right-derivatives D− G(x), D +G(x) as
+D− G(x) = lim
+y↑x
+G(y) − G(x)
+y − x , D +G(x) = lim
+y↓x
+G(y) − G(x)
+y − x .
+Note that, if G is concave, then G(y)− G(x)
+y− x is nonincreasing in y, and thus
+D− G(x) = inf
+t>0
+G(x − t) − G(x)
+− t , D +G(x) = sup
+t>0
+G(x + t) − G(x)
+t ,
+which implies that both D− G(x), D+G(x) are deﬁned and real numbers. It
+is known that ∂G(x) = [ D+G(x), D− G(x)].
+Recall that, under Assumption 3, our F is concave. In this case, the
+functions c ↦→ F (k, c) and k ↦→ F (k, c) are also concave, and thus the ‘partial’
+subdiﬀerential can be considered. Let
+∂kF (k, c) = {p|F (k′, c) − F (k, c) ≤ p(k′ − k) for all k′ ≥ 0},
+∂cF (k, c) = {p|F (k, c′) − F (k, c) ≤ p(c′ − c) for all c′ ≥ 0}.
+The partial left- and right-derivatives can be deﬁned in the same ma nner.
+For example,
+Dk,+F (k, c) = sup
+t>0
+F (k + t, c) − F (k, c)
+t ,
+Dk,− F (k, c) = inf
+t>0
+F (k − t, c) − F (k, c)
+− t .
+Now, suppose that f is concave and continuous, and k1 < k 2. Deﬁne r =
+f (k2)− f (k1)
+k2− k1
+. Let p = D+f (k1) and q = D− f (k2). If p = r or q = r, then
+f ′(k) ≡ r for all k ∈ ]k1, k2[. Suppose that p > r > q . Deﬁne g(k) = f (k)− rk.
+Then, D+g(k1) > 0 and D− g(k2) < 0, and thus, there exists k ∈ ]k1, k2[
+such that g(k) = max k′∈ [k1,k2] g(k′). By the deﬁnition of the subdiﬀerential,
+0 ∈ ∂g(k), and thus r ∈ ∂f (k). In conclusion, we obtain the following mean
+value theorem: if f is concave and k1 < k 2, then there exist k ∈ ]k1, k2[ and
+r ∈ ∂f (k) such that f (k2) − f (k1) = r(k2 − k1).
+10Formally, the subdiﬀerential is deﬁned for not concave but convex functions, and thus
+the inequality in the deﬁnition is reversed. In this view, the name ‘subd iﬀerential’ may not
+be appropriate, and ‘superdiﬀerential’ may be more suitable. Howev er, in the literature
+of economics, these two notions are not distinguished, and thus ou r ∂G is traditionally
+called the ‘subdiﬀerential’.
+9
+=============================
+Suppose that G : I → R is a concave function, where I is some open
+interval in R. We prove the upper hemi-continuity of ∂G(x).11 Suppose not.
+Then, there exist ε > 0 and a sequence ( xm) such that xm → x as m → ∞
+and either D+G(xm) ≤ D+G(x)− 2ε or D− G(xm) ≥ D− G(x)+2 ε for each m.
+We only treat the case in which the former holds for all m, because the other
+cases can be treated symmetrically. By the deﬁnition of the right-d erivative,
+there exists h > 0 such that
+G(x + h) − G(x) ≥ h[D+G(x) − ε].
+Therefore, for any suﬃciently large m,
+G(xm + h) − G(xm) > h[D+G(x) − 2ε] ≥ hD+G(xm),
+which is a contradiction.
+We use these facts in the proof of Proposition 4.
+2.5 Pure Accumulation Path
+Consider the following diﬀerential equation:
+˙k(t) = F (k(t), 0), k (0) = ¯k. (2.4)
+Let k+(t, ¯k) denote the solution to the above equation deﬁned on R+. This
+function k+(t, ¯k) is called the pure accumulation path . The following
+lemma has been proved in Hosoya [18]. 12
+Lemma 1. Under Assumption 3, the pure accumulation path k+ is uniquely
+deﬁned on the set R+ × R++. Moreover, if F (k, 0) > 0 and γ ∈ ∂kF (k, 0),
+then k+(t, ¯k) ≥ min{k, ¯k} and
+k+(t, ¯k) ≤
+{
+eγt
+(
+¯k + (e− γt − 1) γk− F (k,0)
+γ
+)
+if γ ̸= 0,
+¯k + tF (k, 0) if γ = 0,
+(2.5)
+for all t ≥ 0.
+Let V : R++ → R. The following requirement of V is called the growth
+condition.
+lim
+T →∞
+e− ρT V (k+(T, ¯k)) = 0 for all ¯k > 0. (2.6)
+11Let X, Y be some topological spaces and F : X ։ Y be some set-valued mapping. It
+is said that F is upper hemi-continuous at x if for any open set V ⊂ Y that includes
+F (x), there exists an open neighborhood U of x such that F (y) ⊂ V for all y ∈ U .
+12Note that, under Assumption 3, there exists k > 0 such that F (k, 0) > 0.
+10
+=============================
+Deﬁne V as the space of all functions V : R++ → R that is increasing and
+concave, and satisﬁes the growth condition. Note that, by conca vity, every
+V ∈ V is locally Lipschitz.
+The following lemma shows that (2.6) is not strong.
+Lemma 2. Suppose that there exist k > 0 and γ ∈ R such that γ ∈ ∂kF (k, 0)
+and γ < ρ . Then, V coincides with the set of all increasing and concave realvalued functions on R++.
+Proof. Without loss of generality, we can assume that F (k, 0) > 0. Therefore, by (2.5), there exist A, B, C ∈ R such that k+(t, ¯k) ≤ Aeγt + Bt + C.
+Choose any increasing and concave function V : R++ → R and p ∈ ∂V (¯k).
+Then,
+−∞ < V (inf
+t≥ 0
+k+(t, ¯k)) ≤ V (k+(T, ¯k))
+≤ V (¯k) + p(k+(T, ¯k) − ¯k),
+≤ V (¯k) + p(AeγT + BT + C − ¯k),
+which implies that V automatically satisﬁes (2.6). Thus, the requirement
+(2.6) vanishes and V coincides with the set of all increasing and concave
+functions on R++. This completes the proof. ■
+3 Results
+In this section, we analyze the HJB equation for a characterization of the
+value function. We prohibit ourselves from making assumptions on th e solution explicitly. Assumptions must be made for properties of primitives ρ, u, F
+in our model (2.1), and, for example, the assumption for the existe nce of the
+solution to (2.1) is not appropriate. The reason why we restrict our selves is
+simple: in many cases, ensuring the existence of a solution to (2.1) is t remendously diﬃcult. Hence, we prohibit ourselves from assuming the exist ence
+of a solution, although under the existence assumption of the solut ion, the
+proofs of results become quite easy. 13
+3.1 Knowledge on Ordinary Diﬀerential Equations
+In this section, we frequently use knowledge on ordinary diﬀerentia l equations
+(ODEs). Hence, we note basic knowledge on ODEs for readers.
+13See, for example, Hosoya [19] for detailed arguments.
+11
+=============================
+First, consider the following diﬀerential equation:
+˙x(t) = h(t, x(t)), (3.1)
+where ˙x denotes dx
+dt . We assume that h : U → Rn, U ⊂ R+ × Rn, and the
+relative interior of U in R+ × Rn is nonempty (denoted by V ). We call a set
+I ⊂ R an interval if and only if I is a convex set of R that includes at least
+two points. We say that a function x : I → Rn is a solution to (3.1) if and
+only if, 1) I is an interval, 2) x(t) is absolutely continuous on every compact
+subinterval of I, 3) the graph of x(t) is included in U, and 4) ˙x(t) = h(t, x(t))
+for almost all t ∈ I. Suppose that ( t∗, x∗) ∈ U. If a solution x(t) to (3.1)
+satisﬁes 1) t∗ ∈ I and 2) x(t∗) = x∗, then x(t) is called a solution with the
+initial value condition x(t∗) = x∗, or simply, a solution to the following
+diﬀerential equation:
+˙x(t) = h(t, x(t)), x (t∗) = x∗. (3.2)
+Now, suppose that h : U → Rn satisﬁes the following requirements: 1) for
+every t ∈ R, x ↦→ h(t, x) is continuous, and 2) for every x ∈ Rn, t ↦→ h(t, x)
+is measurable. Then, we say that h satisﬁes Carath´ eodory’s condition.
+If, additionally, for a set C ⊂ U, there exists L > 0 such that
+∥h(t, x1) − h(t, x2)∥ ≤ L∥x1 − x2∥
+for every (t, x1, x2) such that (t, x1), (t, x2) ∈ C, then h is said to be Lipschitz
+in x on C.
+The following facts are well known.
+1) Suppose that h satisﬁes Carath´ eodory’s condition. Moreover, suppose
+that ( t∗, x∗) ∈ V and there exist ε > 0 and an integrable function r :
+[t∗ − ε, t∗ + ε] → R+ such that ∥h(t, x)∥ ≤ r(t) for all ( t, x) ∈ U with
+∥(t, x) − (t∗, x∗)∥ ≤ ε. Then, there exists a solution x : I → Rn to (3.2),
+where I is relatively open in R+.14
+2) Suppose that h satisﬁes Carath´ eodory’s condition, and that for every
+compact set C ⊂ V , h is Lipschitz in x on C. Moreover, suppose that
+(t∗, x∗) ∈ V and there exists a convex neighbourhood of t∗ such that
+t ↦→ h(t, x∗) is integrable on this neighbourhood. Then, there exists a
+solution x : I → Rn to (3.2), where I is relatively open in R+.
+14This result is called the Carath´ eodory–Peano existence theorem. For a proof, see Ch.2
+of Coddington and Levinson [11].
+12
+=============================
+3) Suppose that h satisﬁes Carath´ eodory’s condition, and that for every
+compact set C ⊂ V , h is Lipschitz in x on C. Moreover, suppose that for
+every ( t+, x+) ∈ V , there exists a convex neighbourhood of t+ such that
+t ↦→ h(t, x+) is integrable on this neighbourhood. Choose any ( t∗, x∗) ∈ V .
+Suppose that x1(t), x2(t) are two solutions to (3.2) such that ( t, xi(t)) ∈ V
+for every t ∈ Ii, where Ii is the domain of xi(t). Then, x1(t) = x2(t) for
+every t ∈ I1 ∩ I2.15
+4) Suppose that h is continuous. Then, any solution x(t) to (3.1) is continuously diﬀerentiable. 16
+Next, suppose that h satisﬁes all requirements in 3) and ( t∗, x∗) ∈ V .
+Choose a solution x : I → Rn to (3.2). A solution y : J → Rn is called an
+extension of x if and only if 1) I ⊂ J, and 2) y(t) = x(t) for all t ∈ I. Then,
+x(t) is said to be nonextendable if and only if there is no extension except
+x(t) itself.
+The following facts are well known. 17
+5) In addition to the requirements of 3), suppose that V = U. Then, there
+uniquely exists a nonextendable solution x(t) to (3.2). Moreover, the
+domain I of x(t) is relatively open in R+.
+6) Suppose that all requirements of 5) hold, and let x : I → Rn be the
+nonextendable solution to (3.2). Choose any compact set C ⊂ V . Then,
+there exists t+ ∈ I such that if t+ ≤ t ∈ I, then ( t, x(t)) /∈ C.
+Finally, suppose that h(t, x) = a(t)x + b(t), where a(t), b(t) are locally integrable functions deﬁned on R+ and a(t) is bounded. Then, the solution to
+(3.1) is determined by the following formula:
+x(t) = e
+∫ t
+0 a(τ )dτ
+[
+x(0) +
+∫ t
+0
+e−
+∫ s
+0 a(τ )dτ b(s)ds
+]
+. (3.3)
+This is called the formula of the solution for linear ODEs.
+3.2 Basic Lemma and Propositions
+In this subsection, we introduce a lemma and several propositions t hat have
+been proved in Hosoya [18]. Because all results are proved in Hosoya [18], we
+omit the proofs.
+15Results 2) and 3) are known as the Carath´ eodory–Picard–Lindel¨of existence theorem.
+For a proof, see Section 0.4 of Ioﬀe and Tikhomirov [22].
+16See Ch.2 of Hartman [15].
+17Fact 5) can be proved easily. The proof of 6) is in Ch.2 of Coddington a nd Levinson
+[11].
+13
+=============================
+Lemma 3. Consider the following two ODEs:
+˙k(t) = hi(t, k(t)), k (0) = ¯ki, (3.4)
+where i ∈ { 1, 2}. Suppose that each hi is a real-valued function deﬁned on
+some convex neighbourhood U ⊂ R+× R of (0, ¯ki) and hi satisﬁes Carath´ eodory’s
+condition. Then, the following results hold.
+i) For some i ∈ { 1, 2}, if there exists a locally integrable function r(t) such
+that
+sup
+k:(t,k)∈ U
+|hi(t, k)| ≤ r(t),
+then there exists T > 0 such that this equation (3.4) has a solution ki :
+[0, T ] → R. Moreover, if hi(t, k) is continuous, then ki(t) is continuously
+diﬀerentiable.
+ii) Suppose that ¯k1 ≤ ¯k2, h1(t, k) ≤ h2(t, k) for every (t, k) ∈ U, and for
+some i∗ ∈ { 1, 2}, hi∗ is Lipschitz in k on U. Suppose also that hi∗ (t, ¯k)
+is locally integrable, and there exist solutions ki : [0, T ] → R to the above
+equations for i ∈ { 1, 2}. Then, k1(t) ≤ k2(t) for all t ∈ [0, T ].18
+Proposition 1. Suppose that Assumptions 1-4 hold. Then, there exists a
+positive continuous function c∗(p, k) deﬁned on R2
+++ such that, for all (p, k) ∈
+R2
+++,
+F (k, c∗(p, k))p + u(c∗(p, k), k) = sup
+c≥ 0
+{F (k, c)p + u(c, k)}.
+Proposition 2. Suppose that Assumptions 1-3 hold. Then, ¯V (¯k) > −∞ for
+every ¯k > 0 and the function ¯V is nondecreasing and concave.
+By Proposition 2, ¯V (k) ∈ R for some k > 0 if and only if ¯V (k) ∈ R for
+every k > 0. We say that ¯V is ﬁnite if ¯V (k) ∈ R for every k > 0.
+Proposition 3. Suppose that Assumptions 1-4 hold. If the value function
+¯V is ﬁnite, then it is increasing, and it is a viscosity solutio n to the HJB
+equation.
+18If such an L > 0 is absent, then this lemma does not hold. For example, consider
+¯k1 = ¯k2 = 0, h 1(t, k) =
+√
+|k| − t
+8 , h 2(t, k) =
+√
+|k|, k 1(t) = t2
+16 , and k2(t) ≡ 0.
+Note that, if ¯k1 = ¯k2 and h1 = h2, then this claim immediately implies the uniqueness
+of the solution. From this perspective, this lemma is an extension of t he Carath´ eodory–
+Picard–Lindel¨ of uniqueness result in the theory of ODEs.
+14
+=============================
+3.3 Necessity of the HJB Equation
+Because Proposition 3 requires the ﬁniteness of the value function , we want
+an additional assumption that ensures the ﬁniteness of the value f unction.
+However, we cannot assume that u(c, k) is bounded, because a typical example of u(c, k) is log c. Therefore, we need an alternative condition for
+u.
+First, deﬁne the constant relative risk aversion (CRRA) function as
+follows:
+uθ(x) =
+{
+x1− θ− 1
+1− θ if θ ̸= 1,
+log x if θ = 1,
+where θ > 0. This function is the unique solution to the following diﬀerential
+equation:
+− xu′′(x)
+u′(x) = θ, u (1) = 0 , u ′(1) = 1 ,
+where the left-hand side of this equation is sometimes called the relative
+risk aversion of u.
+Using this function, we present an additional assumption.
+Assumption 5 . There exist k∗ > 0, c∗ ≥ 0, γ > 0, δ > 0, θ > 0, a > 0, b ≥
+0, C ∈ R such that
+(γ, − δ) ∈ ∂F (k∗, c∗), (3.5)
+ρ − (1 − θ)γ > 0, (3.6)
+u(c, k) ≤ auθ(c) + buθ(k) + C for all c > 0, k > 0. (3.7)
+Then, we obtain the following result.
+Lemma 4. Suppose that Assumptions 1-5 hold. Deﬁne 19
+ˆk = ¯k − k∗ + δc∗ + F (k∗, c∗)
+γ , C ∗ = ρ − (1 − θ)γ
+θδ
+ˆk,
+V3(¯k) =
+{ (C∗ )1− θθ
+(1− θ)(ρ− (1− θ)γ) − 1
+ρ(1− θ) , if θ ̸= 1,
+log C∗
+ρ + γ− ρ
+ρ2 if θ = 1
+19Because
+− k∗ + δc∗ + F (k∗ , c∗ )
+γ = 1
+γ [γ(0 − k∗ ) − δ(0 − c∗ ) + F (k∗ , c∗ )] ≥ 0,
+we have that ˆk, C ∗ > 0 for all ¯k > 0.
+15
+=============================
+and
+V4(¯k) =
+{ ˆk1− θ
+(1− θ)(ρ− (1− θ)γ) − 1
+ρ(1− θ) if θ ̸= 1,
+log ˆk
+ρ + γ
+ρ2 , if θ = 1.
+Then,
+aV3(¯k) + bV4(¯k) + C
+ρ ≥ ¯V (¯k)
+for all ¯k > 0.
+Proof. First, consider the following problem:
+max
+∫ ∞
+0
+e− ρtu(c(t), k(t))dt
+subject to. c(t) ∈ W1,
+k(t) ≥ 0, c (t) ≥ 0,∫ ∞
+0
+e− ρtu(c(t), k(t))dt can be deﬁned ,
+˙k(t) = γ(k(t) − k∗) − δ(c(t) − c∗) + F (k∗, c∗) a.e. ,
+k(0) = ¯k.
+Deﬁne AL
+¯k as the set of all pairs ( k(t), c(t)) of nonnegative functions such that
+k(t) is absolutely continuous on every compact set, c(t) ∈ W1,
+∫ ∞
+0 e− ρtu(c(t), k(t))dt
+can be deﬁned, k(0) = ¯k, and
+˙k(t) = γ(k(t) − k∗) − δ(c(t) − c∗) + F (k∗, c∗)
+for almost all t ≥ 0. Let
+V1(¯k) = sup
+{∫ ∞
+0
+e− ρtu(c(t), k(t))dt
+⏐
+⏐
+⏐
+⏐ (k(t), c(t)) ∈ AL
+¯k
+}
+.
+Step 1. V1(¯k) ≥ ¯V (¯k) for all ¯k > 0.
+Proof of Step 1. By Proposition 2, ¯V (¯k) > −∞ . For every ε > 0 and
+N > 0, there exists ( k(t), c(t)) ∈ A¯k such that c(t) is bounded and
+∫ ∞
+0
+e− ρtu(c(t), k(t))dt ≥ min{ ¯V (¯k) − ε, N}.
+Consider the following diﬀerential equation:
+˙k(t) = γ(k(t) − k∗) − δ(c(t) − c∗) + F (k∗, c∗), k (0) = ¯k.
+16
+=============================
+The solution to the above equation is
+ˆk(t) = eγt
+[
+¯k −
+∫ t
+0
+e− γs(γk ∗ + δ(c(s) − c∗) − F (k∗, c∗))ds
+]
+.
+Because ( γ, − δ) ∈ ∂F (k∗, c∗), F (k, c) ≤ γ(k − k∗) − δ(c − c∗) + F (k∗, c∗) for
+all ( k, c), and thus, by Lemma 3, ˆk(t) ≥ k(t) for every t ≥ 0. Therefore,
+(ˆk(t), c(t)) ∈ AL
+¯k , and thus,
+V1(¯k) ≥ min{ ¯V (¯k) − ε, N}.
+Because ε, N are arbitrary, we have that V1(¯k) ≥ ¯V (¯k). This completes the
+proof of Step 1. ■
+Second, consider the following problem:
+max
+∫ ∞
+0
+e− ρt[auθ(c(t)) + buθ(k(t))]dt
+subject to. c(t) ∈ W1,
+k(t) ≥ 0, c (t) ≥ 0,∫ ∞
+0
+e− ρt[auθ(c(t)) + buθ(k(t))]dt can be deﬁned ,
+˙k(t) = γ(k(t) − k∗) − δ(c(t) − c∗) + F (k∗, c∗) a.e. ,
+k(0) = ¯k.
+Deﬁne AL2
+¯k as the set of all pairs ( k(t), c(t)) of nonnegative functions such that
+k(t) is absolutely continuous in every compact set, c(t) ∈ W1,
+∫ ∞
+0 e− ρt[auθ(c(t))+
+buθ(k(t))]dt can be deﬁned, k(0) = ¯k, and
+˙k(t) = γ(k(t) − k∗) − δ(c(t) − c∗) + F (k∗, c∗)
+for almost all t ≥ 0. Let
+V2(¯k) = sup
+{∫ ∞
+0
+e− ρt[auθ(c(t)) + buθ(k(t))]dt
+⏐
+⏐
+⏐
+⏐ (k(t), c(t)) ∈ AL2
+¯k
+}
+.
+Step 2. V2(¯k) + C
+ρ ≥ V1(¯k) for all ¯k > 0.
+Proof of Step 2. By Proposition 2 and Step 1, V1(¯k) > −∞ . For every
+ε > 0 and N > 0, there exists ( k(t), c(t)) ∈ AL
+¯k such that
+∫ ∞
+0
+e− ρtu(c(t), k(t))dt ≥ min{V1(¯k) − ε, N}.
+17
+=============================
+Because
+∫ ∞
+0
+e− ρt min{auθ(c(t))+buθ(k(t))+C, 0}dt ≥
+∫ ∞
+0
+e− ρt min{u(c(t), k(t)), 0}dt > −∞ ,
+we have that ∫ ∞
+0
+e− ρt[auθ(c(t)) + buθ(k(t))]dt
+can be deﬁned. Hence, ( k(t), c(t)) ∈ AL2
+¯k , and thus,
+V2(¯k) + C
+ρ ≥ min{V1(¯k) − ε, N}.
+Because ε, N are arbitrary, V2(¯k) + C
+ρ ≥ V1(¯k). This completes the proof of
+Step 2. ■
+Step 3. aV3(¯k) + bV4(¯k) ≥ V2(¯k) for all ¯k > 0.
+Proof of Step 3. Let
+c∗(t) = C ∗e
+γ− ρ
+θ t,
+k∗(t) = eγt
+[
+¯k −
+∫ t
+0
+e− γs[γk ∗ + δ(c∗(s) − c∗) − F (k∗, c∗)]ds
+]
+.
+Note that,
+˙k∗(t) = γ(k∗(t) − k∗) − δ(c∗(t) − c∗) + F (k∗, c∗),
+d
+dt (u′
+θ(c∗(t))) = ( ρ − γ)u′
+θ(c∗(t)).
+Then, for every ( k(t), c(t)) ∈ AL2
+¯k ,
+∫ T
+0
+e− ρt(uθ(c(t)) − uθ(c∗(t)))dt
+≤
+∫ T
+0
+e− ρtu′
+θ(c∗(t))(c(t) − c∗(t))dt
+= δ− 1
+∫ T
+0
+e− ρtu′
+θ(c∗(t))[γ(k(t) − k∗(t)) − ( ˙k(t) − ˙k∗(t))]dt
+= δ− 1
+∫ T
+0
+d
+dt[e− ρtu′
+θ(c∗(t))(k∗(t) − k(t))]dt
+= δ− 1e− ρT u′
+θ(c∗(T ))(k∗(T ) − k(T ))
+≤ δ− 1e− ρT u′
+θ(c∗(T ))k∗(T )
+= δ− 1(C ∗)− θ
+[
+¯k −
+(
+k∗ − δc∗ + F (k∗, c∗)
+γ
+)
+(1 − e− γT ) − θδC ∗
+ρ − (1 − θ)γ (1 − e
+(1− θ)γ− ρ
+θ T )
+]
+→ 0 (as T → ∞ ).
+18
+=============================
+Moreover, because γk ∗ − δc∗ − F (k∗, c∗) ≤ 0,
+k(t) = eγt
+(
+¯k −
+∫ t
+0
+e− γs[γk ∗ + δ(c(s) − c∗) − F (k∗, c∗)]ds
+)
+≤ eγt
+(
+¯k −
+∫ t
+0
+e− γs[γk ∗ − δc∗ − F (k∗, c∗)]ds
+)
+≤ eγt
+(
+¯k −
+∫ ∞
+0
+e− γs[γk ∗ − δc∗ − F (k∗, c∗)]ds
+)
+=
+(
+¯k − k∗ + δc∗ + F (k∗, c∗)
+γ
+)
+eγt = ˆkeγt,
+and thus,
+∫ ∞
+0
+e− ρt[auθ(c(t)) + buθ(k(t))]dt
+≤ a
+∫ ∞
+0
+e− ρtuθ(c∗(t))dt + b
+∫ ∞
+0
+e− ρtuθ(ˆkeγt)dt
+= aV3(¯k) + bV4(¯k),
+which completes the proof. ■
+Steps 1-3 show that our claim is correct. This completes the proof.
+■
+Combining Proposition 3 and Lemma 4, we obtain the following result.
+Theorem 1. Suppose that Assumptions 1-5 hold. Then ¯V ∈ V , and ¯V is a
+viscosity solution to the HJB equation.
+Proof. By Lemma 4, we have that ¯V is ﬁnite, and by Propositions 2 and 3,
+we have that ¯V is an increasing and concave viscosity solution to the HJB
+equation. It suﬃces to show that ¯V satisﬁes the growth condition (2.6).
+By Lemma 1, inf t≥ 0 k+(t, ¯k) > 0 for all ¯k > 0, and thus it suﬃces to show
+that for i ∈ { 3, 4},
+lim sup
+t→∞
+e− ρtVi(k+(t, ¯k)) ≤ 0,
+Deﬁne
+ˆk(t) = ˆkeγt.
+By Lemma 3 and the calculation in Step 3 of the proof of Lemma 4, ˆk(t) ≥
+k+(t, ¯k) for all t ≥ 0, and it suﬃces to show that, for i ∈ { 3, 4},
+lim
+t→∞
+e− ρtVi(ˆk(t)) = 0 .
+19
+=============================
+If θ = 1, then
+Vi(ˆk(t)) = A log(eγt + B) + C
+for some A > 0, B ≥ 0, and C ∈ R, and
+e− ρtVi(ˆk(t)) = Ae− ρt log(eγt + B) + e− ρtC → 0
+as t → ∞ . If θ ̸= 1, then
+Vi(ˆk(t)) = A(eγt + B)1− θ + C,
+for some A, B, C ∈ R such that A(1 − θ) > 0 and B ≥ 0. If θ < 1, then
+e− ρtVi(ˆk(t)) = A(e
+(1− θ)γ− ρ
+1− θ t + e− ρ
+1− θ tB)1− θ + e− ρtC → 0
+as t → ∞ . If θ > 1, then
+e− ρtVi(ˆk(t)) = e− ρt[A(eγt + B)1− θ + C] → 0
+as t → ∞ . Thus, in any case, our claim is correct. This completes the
+proof. ■
+3.4 Diﬀerential Inclusions
+In the previous subsection, we showed that under Assumptions 1- 5, the value
+function is a viscosity solution to the HJB equation. We require the co nverse:
+that is, we need to show that, under some additional assumption, ¯V is the
+unique viscosity solution to the HJB equation in V . However, to derive this
+result, we need the aid of diﬀerential inclusions.
+Hence, in this subsection, we introduce several properties of diﬀe rential
+inclusions. First, consider the following autonomous diﬀerential inclu sion:
+˙k(t) ∈ Γ(k(t)), k (0) = ¯k > 0, (3.8)
+where Γ : R++ ։ R is a nonempty-valued set function. A function k :
+I → R++ is called a solution to (3.8) if and only if, 1) I is an interval that
+includes 0, 2) k(t) is absolutely continuous on any compact subinterval of
+I, 3) k(0) = ¯k, and 4) ˙k(t) ∈ Γ(k(t)) for almost every t ∈ I. It is known
+that if Γ is a compact- and convex-valued upper hemi-continuous ma pping,
+then there exists at least one solution k(t) to (3.8) deﬁned on [0 , T ] for some
+T > 0.20
+We need the following lemmas. The proofs of these lemmas are placed in
+the appendix.
+20If the domain of Γ is R, then we can apply Theorem 1 of Maruyama [26] directly. It is
+20
+=============================
+Lemma 5. Consider the diﬀerential inclusion (3.8), and the diﬀerential
+equation
+˙k(t) = h(k(t)), k (0) = ¯k > 0, (3.9)
+where h : R++ → R is a locally Lipschitz function such that, for any k ∈ R++
+and y ∈ Γ(k), y ≤ h(k). Let k1(t) be a solution to (3.9) and k2(t) be a solution
+to (3.8) deﬁned on [0, T ]. Then, k1(t) ≥ k2(t) for all t ∈ [0, T ].
+Lemma 6. Consider the diﬀerential inclusion (3.8), where Γ : R++ ։ R
+is a nonempty-, compact-, and convex-valued upper hemi-con tinuous mapping. Suppose that there exist two positive continuous func tions ˆk(t) and
+¯k(t) deﬁned on R+ such that ¯k(t) ≤ k(t) ≤ ˆk(t) for any solution k(t) to (3.8)
+deﬁned on [0, T ] for some T > 0 and t ∈ [0, T ]. Then, this inclusion (3.8)
+has a solution deﬁned on R+ itself.
+3.5 Suﬃciency of the HJB Equation and Construction
+of the Solution
+In this subsection, we examine the suﬃciency of the HJB equation to determine the value function. First, we should mention an important examp le.
+Consider the case in which u(c, k) = − 1/c and F (k, c) =
+√
+k − c. The
+corresponding HJB equation is
+sup
+c≥ 0
+{(
+√
+k − c)V ′(k) − 1/c} − ρV (k) = 0 ,
+and thus, V ≡ 0 is a classical solution to this equation. However, this function
+is not increasing. Note that, these u and F satisﬁes Assumptions 1-5. 21 By
+Theorem 1, the value function ¯V is an increasing solution to the HJB equation, and thus ¯V ̸= V . This indicates that the usual uniqueness argument
+cannot be applied to our model, and, at least, the increasing require ment is
+crucial for the uniqueness result.
+We need two additional lemmas. The proofs of these lemmas are place d
+in the appendix. 22
+easy to extend this result to our case. Deﬁne Φ( k) = Γ( k) if k > ¯k/2 and Φ( k) = Γ( ¯k/2)
+otherwise. Then, Φ : R ։ R is a nonempty-, compact-, and convex-valued upper hemicontinuous mapping, and thus, the inclusion
+˙k(t) ∈ Φ(k(t)), k (0) = ¯k > 0,
+has a solution k : [0 , T ] → R such that k(t) ≥ ¯k/2 for any t ∈ [0, T ]. This k(t) is also a
+solution to (3.8).
+21For Assumption 5, choose θ = 2.
+22Although Lemma 7 may be a known result, the author could not ﬁnd an appropriate
+21
+=============================
+Lemma 7. Suppose that Assumptions 1-4 hold, and that V : R++ → R is a
+concave function. Then, V is a viscosity solution to the HJB equation if and
+only if, for any k > 0 and p ∈ ∂V (k),
+sup
+c≥ 0
+{F (k, c)p + u(c, k)} = ρV (k). (3.10)
+Lemma 8. Suppose that U ⊂ R is an open interval, H : U → R is concave,
+A < B , and x : [ A, B] → U is absolutely continuous. Let ψ(t) = H(x(t)).
+Then, ψ(t) is also absolutely continuous. Moreover, if both ˙ψ(t) and ˙x(t) are
+deﬁned, then for any p ∈ ∂H (x(t)), ˙ψ(t) = p ˙x(t).
+We now introduce an additional assumption.
+Assumption 6 . There exists ε0 > 0 such that ∂u
+∂c is continuously diﬀerentiable in k on R++× ]0, ε0[, and there exists a continuously diﬀerentiable
+function H :]0, ε0[× R++ → R such that ∂H
+∂k (k, c) > 0, ∂H
+∂c (k, c) < 0 for all
+(k, c) ∈ ]0, ε0[× R++, and if k < ε 0 and H(k, c) ̸= 0, then F is continuously
+diﬀerentiable in c and ∂F
+∂c is continuously diﬀerentiable in k around ( k, c).
+Moreover, there exists k > 0 such that inf c≥ 0 Dk,+F (k, c) > ρ.23
+We deﬁne some additional notation. Let B¯k denote the set of all pairs of
+nonnegative functions ( k(t), c(t)) deﬁned on R+ such that k(t) is absolutely
+continuous on any compact interval, c(t) ∈ W , lim T →∞
+∫ T
+0 e− ρtu(c(t), k(t))dt
+exists, k(0) = ¯k, and
+˙k(t) = F (k(t), c(t))
+for almost all t ≥ 0. Clearly, A¯k ⊂ B¯k, but it is unknown whether A¯k = B¯k.
+Now, suppose that V : R++ → R is an increasing and concave function. As we discussed in Subsection 2.4, ∂V is a nonempty-, compact-,
+and convex-valued upper hemi-continuous mapping. Therefore, t he mapping F (k, c∗(∂V (k), k)) is also a nonempty-, compact-, and convex-valued
+upper hemi-continuous mapping. Note also that, the mapping c∗(∂V (k), k)
+is also compact-valued and upper hemi-continuous, and thus, this m apping
+is measurable, and for any continuous function k : I → R++ deﬁned on an
+interval I, there is a measurable selection c(t) of c∗(∂V (k(t)), k(t)).24
+The next proposition is crucial for our next main result.
+reference. Fortunately, the proof of this result is relatively easy and short, and thus we
+put the proof into the appendix.
+23The last inequality is similar to assumption (A5) of Frankowska et al. [14 ]. Because
+these two assumptions are used in a similar way, there may be some hid den relationship
+between them. However, we could not identify it.
+24See Section 8.1 of Ioﬀe and Tikhomirov [22].
+22
+=============================
+Proposition 4. Suppose that Assumptions 1-4 and 6 hold. Suppose also that
+V ∈ V is a viscosity solution to the HJB equation. Choose any ¯k > 0, and
+consider the following diﬀerential inclusion:
+˙k(t) ∈ F (k(t), c∗(∂V (k(t)), k(t))), k (0) = ¯k. (3.11)
+Then, there exists a solution k∗(t) to the above equation deﬁned on R+, and
+for any such solution, inf t≥ 0 k∗(t) > 0. Moreover, if we deﬁne
+c∗(t) = arg min {|lim sup
+n→∞
+n(k∗(t+n− 1)− k∗(t))− F (k∗(t), c)||c ∈ c∗(∂V (k∗(t)), k∗(t))},
+(3.12)
+then, c∗(t) is locally bounded, and (k∗(t), c∗(t)) ∈ B¯k. Furthermore, for any
+such pair (k∗(t), c∗(t)),
+V (¯k) = lim
+T →∞
+∫ T
+0
+e− ρtu(c∗(t), k∗(t))dt,
+and for every (k(t), c(t)) ∈ B¯k, if inf t≥ 0 k(t) > 0, then
+lim
+T →∞
+∫ T
+0
+e− ρtu(c(t), k(t))dt ≤ V (¯k).
+Proof. We separate the proof into three steps.
+Step 1. Suppose that V ∈ V is a viscosity solution to the HJB equation.
+Then, there exists a solution k∗(t) to the diﬀerential inclusion (3.11) deﬁned
+on R+. Moreover, for any such solution, inf t≥ 0 k∗(t) > 0.
+Proof of Step 1. First, as we have mentioned, the diﬀerential inclusion
+(3.11) has at least one solution k(t) deﬁned on [0 , T ].
+Let ε > 0 satisfy that
+inf
+c≥ 0
+Dk,+F (ε, c) > ρ, ε < min{¯k, ε0}.
+We show that, for any solution k(t) to (3.11) deﬁned on [0 , T ], k(t) ≥ ε.
+Suppose that this claim is incorrect. Then, there exists t+ > 0 such that
+0 < k (t+) < ε . Let I ⊂ [0, T [ be the set of all t such that 1) k(t) < ε , 2)
+˙k(t) < 0 and (3.11) holds at t, 3) V is diﬀerentiable at k(t), and 4) there exists
+an Alexandrov Hessian L ∈ R of V at k(t).25 We show that I is nonempty.
+25For a concave function f , the number L is called an Alexandrov Hessian of f
+at x if and only if, for all ε′ > 0, there exists δ′ > 0 such that if |x′ − x| < δ ′, then
+|y′ − y − L(x′ − x)| ≤ ε|x′ − x| for all y ∈ ∂f (x), y ′ ∈ ∂f (x′). For a detailed argument,
+see Alexandrov [3] or Howard [20].
+23
+=============================
+First, we show that if F (k, c∗(∂V (k), k)) ̸= {0}, then V is diﬀerentiable at k.
+Suppose not. Then, ∂V (k) = [ D+V (k), D− V (k)], where D+V (k) < D − V (k).
+Choose p ∈ ]D+V (k), D− V (k)[. By Lemma 7,
+F (k, c∗(p, k))p + u(c∗(p, k), k) = ρV (k),
+F (k, c∗(p, k))q + u(c∗(p, k), k) ≤ ρV (k)
+for any q ∈ ∂V (k). Therefore, F (k, c∗(p, k)) = 0. By the continuity of F and
+c∗, we have that F (k, c∗(∂V (k), k)) = {0}, which is a contradiction. Therefore, V is diﬀerentiable at k. Now, it is easy to show that there exists t∗ ∈
+[0, T [ such that k(t∗) < ε, ˙k(t∗) < 0, and ˙k(t∗) ∈ F (k(t∗), c∗(∂V (k(t∗)), k(t∗))).
+This implies that F (k(t∗), c∗(∂V (k(t∗)), k(t∗))) ̸= {0}, and thus V is differentiable at k(t∗). Because ∂V is upper hemi-continuous, there exists a
+neighbourhood U of k(t∗) such that if k ∈ U, then F (k, c∗(∂V (k), k)) ̸= {0},
+which implies that V is diﬀerentiable around k(t∗). Again, because ∂V is
+upper hemi-continuous, we have that V is continuously diﬀerentiable around
+k(t∗). Therefore, there exists an open neighbourhood of t∗ such that k(t) is
+a solution to the following diﬀerential equation:
+˙k(t) = F (k(t), c∗(V ′(k(t)), k(t))),
+which implies that k(t) is continuously diﬀerentiable around t∗. Because of
+Rademacher’s theorem and Alexandrov’s theorem, we have that fo r almost
+all t near to t∗, ˙k(t) < 0, V is diﬀerentiable at k(t), and there exists an
+Alexandrov Hessian L ∈ R of V at k(t), as desired. Moreover, we have
+shown that if t ∈ I, then there exists an open neighbourhood U of t and an
+open neighbourhood W of k(t) such that V is continuously diﬀerentiable on
+W , k(·) is continuously diﬀerentiable on U, and t′ ∈ I for almost all t′ ∈ U.
+Choose c(T ) ∈ c∗(∂V (k(T )), k(T )), and if 0 ≤ t < T , deﬁne
+c(t) = arg min {|lim sup
+n→∞
+n(k(t+n− 1)− k(t))− F (k(t), c)||c ∈ c∗(∂V (k(t)), k(t))}.
+Then, c(t) is a measurable, positive, and locally bounded function deﬁned
+on [0 , T ], and c(t) ∈ c∗(∂V (k(t)), k(t)) for all t ∈ [0, T ]. Note that, if t ∈ I,
+then ∂V (k(t)) = {V ′(k(t))}, and thus c(t) is continuous at t.
+Choose t∗ ∈ I. Because ˙k(t∗) < 0, for any suﬃciently small h > 0,
+k(t∗ + h) < k (t∗) and V is diﬀerentiable on [ k(t∗ + h), k(t∗)]. Thus, for any
+t ∈ [t∗, t∗ + h],
+F (k(t), c(t))V ′(k(t)) + u(c(t), k(t)) = ρV (k(t)),
+24
+=============================
+and there exist k1, k2 ∈ [k(t∗ + h), k(t∗)], θ 1, θ2 ∈ ]0, 1[, p ∈ ∂kF (k2, c(t∗ + h)),
+and q ∈ ∂cF (k(t∗), c(t∗ + θ2h)) such that, 26
+ρV ′(k1)(k(t∗ + h) − k(t∗)) = ρ(V (k(t∗ + h)) − V (k(t∗)))
+= F (k(t∗ + h), c(t∗ + h))V ′(k(t∗ + h)) + u(c(t∗ + h), k(t∗ + h))
+− F (k(t∗), c(t∗))V ′(k(t∗)) − u(c(t∗), k(t∗))
+= ( F (k(t∗ + h), c(t∗ + h)) − F (k(t∗), c(t∗ + h)))V ′(k(t∗ + h))
++ (F (k(t∗), c(t∗ + h)) − F (k(t∗), c(t∗)))V ′(k(t∗ + h))
++ F (k(t∗), c(t∗))(V ′(k(t∗ + h)) − V ′(k(t∗)))
++ u(c(t∗ + h), k(t∗ + h)) − u(c(t∗ + h), k(t∗))
++ u(c(t∗ + h), k(t∗)) − u(c(t∗), k(t∗))
+= pV ′(k(t∗ + h))(k(t∗ + h) − k(t∗)) + ˙k(t∗)(V ′(k(t∗ + h)) − V ′(k(t∗)))
++ ∂u
+∂k (c(t∗ + h), k(t∗ + θ1h))(k(t∗ + h) − k(t∗))
++
+(∂u
+∂c (c(t∗ + θ2h), k(t∗ + θ2h)) + qV ′(k(t∗ + h))
+)
+(c(t∗ + h) − c(t∗))
++
+(∂u
+∂c (c(t∗ + θ2h), k(t∗)) − ∂u
+∂c (c(t∗ + θ2h), k(t∗ + θ2h))
+)
+(c(t∗ + h) − c(t∗)).
+To modify this equation,
+(ρV ′(k1) − pV ′(k(t∗ + h)))(k(t∗ + h) − k(t∗))
+h
+=
+˙k(t∗)(V ′(k(t∗ + h)) − V ′(k(t∗)))
+h
++
+∂u
+∂k (c(t∗ + h), k(t∗ + θ1h))(k(t∗ + h) − k(t∗))
+h (3.13)
++
+(∂u
+∂c (c(t∗ + θ2h), k∗(t∗ + θ2h)) + qV ′(k(t∗ + h))
+)
+(c(t∗ + h) − c(t∗))
+h
++
+(∂u
+∂c (c(t∗ + θ2h), k∗(t∗)) − ∂u
+∂c (c(t∗ + θ2h), k∗(t∗ + θ2h))
+)
+(c(t∗ + h) − c(t∗))
+h .
+Because k(t∗ + h) ≤ k(t∗) < ε, p > inf c≥ 0 Dk,+F (k(t∗), c) > ρ, and thus
+lim inf
+h↓0
+(ρV ′(k1) − pV ′(k(t∗ + h)))(k(t∗ + h) − k(t∗))
+h
+≥ (ρ − inf
+c≥ 0
+Dk,+F (k(t∗), c))V ′(k(t∗)) ˙k(t∗) > 0.
+26See the mean value theorem in Subsection 2.4.
+25
+=============================
+On the other hand, the ﬁrst and second terms of the right-hand s ide of (3.13)
+are always nonpositive. Because ∂u
+∂c is diﬀerentiable in k on R++× ]0, ε0[, the
+fourth term of the right-hand side of (3.13) is
+∂2u
+∂k∂c (c(t∗ + θ2h), k(t∗ + θ′′h)) k(t∗) − k(t∗ + θ2h)
+h (c(t∗ + h) − c(t∗))
+for some θ′′∈ [0, θ2]. Therefore, the fourth term converges to 0 as h → 0.
+We claim that there exists t∗ ∈ I such that the limsup of the third term
+is not greater than 0: that is, we show that there exists t∗ ∈ I such that
+lim sup
+h↓0
+(∂u
+∂c (c(t∗ + θ2h), k(t∗ + θ2h)) + qV ′(k(t∗ + h))
+)
+(c(t∗ + h) − c(t∗))
+h ≤ 0.
+(3.14)
+Because of the deﬁnition of c(t) and the ﬁrst-order condition,
+∂u
+∂c (c(t∗ + θ2h), k(t∗ + θ2h)) = − rV ′(k(t∗ + θ2h)),
+where r ∈ ∂cF (k(t∗ + θ2h), c(t∗ + θ2h)).
+We separate the proof into two cases. First, suppose that there exists
+t∗ ∈ I such that H(k(t∗), c(t∗)) ̸= 0. Then, F is diﬀerentiable in c and ∂F
+∂c is
+diﬀerentiable in k around ( k(t∗), c(t∗)). Hence, if h > 0 is suﬃciently small,
+then q = ∂F
+∂c (k(t∗), c(t∗ + θ2h)) and r = ∂F
+∂c (k(t∗ + θ2h), c(t∗ + θ2h)). In this
+case, the absolute value of the third term of the right-hand side of (3.13) is
+bounded from
+|q|(V ′(k(t∗ + h)) − V ′(k(t∗))) × |c(t∗ + h) − c(t∗)|
+h
++ |q − r|V ′(k(t∗ + θ2h)) × |c(t∗ + h) − c(t∗)|
+h ,
+where
+V ′(k(t∗ + h)) − V ′(k(t∗))
+h → L ˙k(t∗) as h ↓ 0
+and
+q − r
+h = − ∂2F
+∂k∂c (k(t∗ + θ′h), c(t∗ + θ2h)) k(t∗ + θ2h) − k(t∗)
+h
+for some θ′ ∈ [0, θ2]. Therefore, (3.14) holds. Next, suppose that there is
+no t∗ ∈ I such that H(k(t∗), c(t∗)) ̸= 0. Then, there exists h > 0 such that
+H(k(t), c(t)) = 0 for all t ∈ [t∗, t∗+h]. By the implicit function theorem, there
+exists a continuously diﬀerentiable function c+(k) such that c(t) = c+(k(t))
+for all t ∈ [t∗, t∗ + h]. This implies that c(t) is continuously diﬀerentiable
+26
+=============================
+around t∗. Because ( c+)′(k) > 0, we have that c(t) is decreasing around t∗.
+In this case, the value of the third term of the right-hand side of (3 .13) is
+bounded from
+q(V ′(k(t∗ + h)) − V ′(k(t∗)))(c(t∗ + h) − c(t∗))
+h
++ (q − r)V ′(k(t∗ + θ2h))(c(t∗ + h) − c(t∗))
+h .
+The ﬁrst term of the above formula converges to 0 because of the same arguments as above. Moreover, F is continuously diﬀerentiable at ( k(t∗), c(t∗ +
+θ2h)), and
+q = ∂F
+∂c (k(t∗), c(t∗ + θ2h)) → Dc,− F (k(t∗), c(t∗)) as h ↓ 0.
+Because θ2 < 1,
+r ≤ Dc,+F (k(t∗ + θ2h), c(t∗ + h)).
+We show that
+lim sup
+h↓0
+Dc,+F (k(t∗ + θ2h), c(t∗ + h)) ≤ Dc,− F (k(t∗), c(t∗)).
+Suppose not. Then, there exist δ > 0 and a sequence ( km, cm) such that
+(km, cm) → (k(t∗), c(t∗)) as m → ∞ , and Dc,+F (km, cm) > D c,− F (k(t∗), c(t∗))+
+δ for all m. Then, there exists a > 0 such that
+F (k(t∗), c(t∗) − a) − F (k(t∗), c(t∗))
+− a < D c,− F (k(t∗), c(t∗)) + δ.
+Therefore, for suﬃciently large m,
+Dc,+F (km, cm) ≤ F (km, cm − a) − F (km, cm)
+− a < D c,− F (k(t∗), c(t∗)) + δ,
+which is a contradiction. Combining the above inequalities,
+lim sup
+h↓0
+(q − r)V ′(k(t∗ + θ2h))(c(t∗ + h) − c(t∗))
+h ≤ 0,
+and thus, (3.14) holds. This implies that the limsup of the right-hand s ide
+of (3.13) is nonpositive, which is a contradiction.
+Hence, k(t) ≥ ε for every t ∈ [0, T ]. By Lemma 5, k(t) ≤ k+(t, ¯k) for
+every t ∈ [0, T ], and by Lemma 6, there exists a solution k∗(t) to (3.11)
+deﬁned on R+. Clearly, k∗(t) ≥ ε for every t ≥ 0, and thus inf t≥ 0 k∗(t) > 0.
+This completes the proof of Step 1. ■
+27
+=============================
+Step 2. Under the assumptions in Step 1, choose a solution k∗(t) to equation
+(3.11) deﬁned on R+, and deﬁne c∗(t) by (3.12). Then, (k∗(t), c∗(t)) ∈ B¯k
+and
+V (¯k) = lim
+T →∞
+∫ T
+0
+e− ρtu(c∗(t), k∗(t))dt.
+Proof of Step 2. By Step 1, there exists ε > 0 such that
+ε ≤ k∗(t) ≤ k+(t, ¯k)
+for all t ≥ 0. Moreover, by the deﬁnition of c∗(t),
+F (k∗(t), c∗(t)) = ˙k∗(t)
+for almost every t ∈ R+. Let
+p∗(t) = min arg min {|ρV (k∗(t))− u(c∗(t), k∗(t))− F (k∗(t), c∗(t))p||p ∈ ∂V (k∗(t))}.
+Then, p∗(t) is measurable and positive, and
+F (k∗(t), c∗(t))p∗(t) + u(c∗(t), k∗(t)) = ρV (k∗(t)).
+for all t ≥ 0. Choose any T > 0. Let W ∗(t) = V (k∗(t)). By Lemma 8, W ∗(t)
+is absolutely continuous on [0 , T ] and ˙W ∗(t) = p∗(t) ˙k∗(t) almost everywhere,
+and thus,
+∫ T
+0
+e− ρtu(c∗(t), k∗(t))dt =
+∫ T
+0
+e− ρt[F (k∗(t), c∗(t))p∗(t) + u(c∗(t), k∗(t))]dt
+−
+∫ T
+0
+e− ρtp∗(t) ˙k∗(t)dt
+= −
+∫ T
+0
+[− ρe− ρtW ∗(t) + e− ρt ˙W ∗(t)]dt
+=
+∫ T
+0
+d
+dt [− e− ρtW ∗(t)]dt
+= V (¯k) − e− ρT V (k∗(T )),
+and hence,
+V (¯k) − e− ρT V (ε) ≥
+∫ T
+0
+e− ρtu(c∗(t), k∗(t))dt ≥ V (¯k) − e− ρT V (k+(T, ¯k)).
+28
+=============================
+Therefore, by (2.6),
+lim
+T →∞
+∫ T
+0
+e− ρtu(c∗(t), k∗(t))dt = V (¯k),
+which implies that ( k∗(t), c∗(t)) ∈ B¯k. This completes the proof of Step
+2. ■
+Step 3. If (k(t), c(t)) ∈ B¯k and inf t≥ 0 k(t) > 0, then
+lim
+T →∞
+∫ T
+0
+e− ρtu(c(t), k(t))dt ≤ V (¯k).
+Proof of Step 3. Suppose that (k(t), c(t)) ∈ B¯k and inf t≥ 0 k(t) > 0. Choose
+T > 0. Deﬁne W (t) = V (k(t)). By Lemma 8, W (t) is absolutely continuous on [0 , T ] and ˙W (t) = D− V (k(t)) ˙k(t) almost everywhere. Moreover, by
+Lemma 7,
+F (k(t), c(t))D− V (k(t)) + u(c(t), k(t))
+≤ sup
+c≥ 0
+{F (k(t), c)D− V (k(t)) + u(c, k(t))} = ρV (k(t)).
+Therefore,
+∫ T
+0
+e− ρtu(c(t), k(t))dt =
+∫ T
+0
+e− ρt[F (k(t), c(t))D− V (k(t)) + u(c(t), k(t))]dt
+−
+∫ T
+0
+e− ρtD− V (k(t)) ˙k(t)dt
+≤ −
+∫ T
+0
+[− ρe− ρtW (t) + e− ρt ˙W (t)]dt
+=
+∫ T
+0
+d
+dt[− e− ρtW (t)]dt
+= V (¯k) − e− ρT V (k(T )).
+Because inf t≥ 0 k(t) > 0 and V satisﬁes (2.6), the right-hand side converges
+to V (¯k) as T → ∞ . Therefore,
+lim
+T →∞
+∫ T
+0
+e− ρtu(c(t), k(t))dt ≤ V (¯k),
+as desired. This completes the proof of Step 3. ■
+Steps 1-3 state that all of our claims in Proposition 4 are correct. T his
+completes the proof. ■
+29
+=============================
+We now consider the following diﬀerential inclusion:
+˙k(t) ∈ F (k(t), c∗(∂ ¯V (k(t)), k(t))), k (0) = ¯k, (3.15)
+and the corresponding deﬁnition of the function:
+c∗(t) = arg min {|lim sup
+n→∞
+n(k∗(t+n− 1)− k∗(t))− F (k∗(t), c)||c ∈ c∗(∂ ¯V (k∗(t)), k∗(t))}.
+(3.16)
+Theorem 2. Suppose that Assumptions 1-6 hold. Then, ¯V is the unique
+viscosity solution to the HJB equation in V .
+Proof. Because Assumptions 1-6 hold, ¯V ∈ V , and it is a viscosity solution
+to the HJB equation. By Proposition 4, there exists a solution k∗(t) to (3.15)
+deﬁned on R+ such that inf t≥ 0 k∗(t) > 0, and if we deﬁne c∗(t) by (3.16), then
+(k∗(t), c∗(t)) ∈ B¯k and
+¯V (¯k) = lim
+T →∞
+∫ T
+0
+e− ρtu(c∗(t), k∗(t))dt.
+Next, suppose that V ∈ V is also a viscosity solution to the HJB equation.
+Because inf t≥ 0 k∗(t) > 0, by Proposition 4,
+V (¯k) ≥ lim
+T →∞
+∫ T
+0
+e− ρtu(c∗(t), k∗(t))dt = ¯V (¯k).
+By Proposition 4, there exists a solution k+(t) to (3.11) deﬁned on R+ such
+that inf t≥ 0 k+(t) > 0. Deﬁne c+(t) as (3.12), where k∗(t) is replaced with
+k+(t). Then, ( k+(t), c+(t)) ∈ B¯k, and
+V (¯k) = lim
+T →∞
+∫ T
+0
+e− ρtu(c+(t), k+(t))dt ≤ ¯V (¯k).
+Hence, we conclude that V = ¯V . This completes the proof. ■
+Therefore, under Assumptions 1-6, the HJB equation is the perfe ct characterization for the value function in the functional space V .
+In the proof of Theorem 2, if
+∫ ∞
+0 e− ρtu(c∗(t), k∗(t))dt is deﬁned in the sense
+of the Lebesgue integral, then ( k∗(t), c∗(t)) ∈ A¯k, and thus it is a solution to
+(2.1). Because inf t≥ 0 k∗(t) > 0, if inf t≥ 0 c∗(t) > 0, then ( k∗(t), c∗(t)) ∈ A¯k.
+However, this is not so easily veriﬁed. The following corollary present s three
+appropriate suﬃcient conditions for ( k∗(t), c∗(t)) to be a solution to (2.1).
+30
+=============================
+Corollary 1. Suppose that Assumptions 1-6 hold, k∗(t) is a solution to (3.15)
+deﬁned on R+, and c∗(t) is deﬁned by (3.16). Suppose that one of the following three conditions holds.
+1) u(c, k) is bounded from above or below.
+2) k∗(t) is bounded.
+3) lim infk→∞ c∗(p, k) > 0 for all p > 0.
+Then, (k∗(t), c∗(t)) is a solution to (2.1).
+Proof. By Proposition 4 and Theorem 1, ¯V is a solution to the HJB equation, ( k∗(t), c∗(t)) ∈ B¯k, and
+lim
+T →∞
+∫ T
+0
+e− ρtu(c∗(t), k∗(t))dt = ¯V (¯k).
+Therefore, it suﬃces to show that ( k∗(t), c∗(t)) ∈ A¯k.
+For 1), if u(c, k) is either bounded from above or below, then A¯k = B¯k,
+and thus our claim holds.
+For 2), suppose that k∗(t) is bounded. As we proved in Proposition 4,
+inf t≥ 0 k∗(t) > 0. Therefore, the trajectory of k∗(t) is included in some compact set C ⊂ R++. This implies that inf t≥ 0 c∗(t) > 0, and thus e− ρtu(c∗(t), k∗(t))
+is bounded from below. Hence, ( k∗(t), c∗(t)) ∈ A¯k, as desired.
+For 3), let 0 < p 1 < p 2, and ci = c∗(pi, k). Then,
+F (k, ci)pi + u(ci, k) = max
+c≥ 0
+{F (k, c)pi + u(c, k)}.
+By the ﬁrst-order condition, there exists ri ∈ ∂cF (k, ci) such that
+ripi = − ∂u
+∂c (ci, k).
+If c1 < c 2, then
+r1 ≥ Dc,+F (k, c1) ≥ Dc,− F (k, c2) ≥ r2,
+and thus, 27
+∂u
+∂c (c2, k) = − r2p2 > − r2p1 ≥ − r1p1 = ∂u
+∂c (c1, k),
+27Note that F is decreasing in c, and thus ri < 0.
+31
+=============================
+which contradicts the concavity of u. Therefore, c∗(p, k) is nonincreasing in
+p. Deﬁne ε = inf t≥ 0 k∗(t). Then,
+c∗(t) ≥ c∗(D− ¯V (k∗(t)), k∗(t)) ≥ inf
+k≥ ε
+c∗(D− ¯V (ε), k) > 0,
+and thus u(c∗(t), k∗(t)) is bounded from below. Hence, again ( k∗(t), c∗(t)) ∈
+A¯k, as desired. This completes the proof. ■
+Note that, the requirement in Corollary 1 is not strong. For example ,
+suppose that u(c, k) = auθ(c) + buθ(k) for a, b ≥ 0 for a CRRA function
+uθ with θ ̸= 1, then u(c, k) is either bounded from above or below, and 1)
+holds. Next, suppose that F (k, c) = f (k) − dk − c, d > 0, f is continuously
+diﬀerentiable, and lim k→∞ f ′(k) < d . Then, k+(t, ¯k) is bounded, and thus
+k∗(t) is also bounded, and 2) holds. Third, if F (k, c) = f (k) − h(c) for a
+convex function h and u(c, k) = u(c), then c∗(p, k) is independent of k. In
+this case, lim inf k→∞ c∗(p, k) > 0 is trivially satisﬁed, and 3) holds.
+The converse of Corollary 1 holds unconditionally. We state this resu lt
+as a proposition.
+Proposition 5. Suppose that Assumptions 1-5 hold, and that there exists
+a solution (k∗(t), c∗(t)) to (2.1) such that inf t≥ 0 k∗(t) > 0. Then, k∗(t) is a
+solution to (3.15), and c∗(t) ∈ c∗(∂ ¯V (k∗(t)), k∗(t)) for almost all t ≥ 0.
+Proof. Suppose that k∗(t) violates (3.15). Then, there exists T > 0 such
+that the set I = {t ∈ [0, T ]|c∗(t) /∈ c∗(∂ ¯V (k∗(t)), k∗(t))} is not a null set. By
+Theorem 1, ¯V is a viscosity solution to the HJB equation. Deﬁne W (t) =
+¯V (k∗(t)). By Lemma 8, W (t) is absolutely continuous on [0 , T ] and ˙W (t) =
+D− ¯V (k∗(t)) ˙k∗(t) almost everywhere. Therefore,
+∫ T
+0
+e− ρtu(c∗(t), k∗(t))dt =
+∫ T
+0
+e− ρt[F (k∗(t), c∗(t))D− ¯V (k∗(t)) + u(c∗(t), k∗(t))]dt
+−
+∫ T
+0
+e− ρtD− ¯V (k∗(t)) ˙k∗(t)dt
+< −
+∫ T
+0
+[− ρe− ρtW (t) + e− ρt ˙W (t)]dt (3.17)
+=
+∫ T
+0
+d
+dt[− e− ρtW (t)]dt
+= ¯V (¯k) − e− ρT ¯V (k∗(T )).
+By the same arguments, we have that for every T ′ ≥ T ,
+∫ T ′
+T
+e− ρtu(c∗(t), k∗(t))dt ≤ e− ρT ¯V (k∗(T )) − e− ρT ′
+(k∗(T ′)).
+32
+=============================
+By (3.17), there exists ε > 0 such that
+∫ T
+0
+e− ρtu(c∗(t), k∗(t))dt < ¯V (¯k) − e− ρT ¯V (k∗(T )) − 2ε.
+Choose δ > 0 such that inf t≥ 0 k∗(t) ≥ δ. Then, for every T ′ ≥ T such that 28
+max{|e− ρT ′ ¯V (k+(T ′, ¯k))|, |e− ρT ′ ¯V (δ)|}< ε,
+we have that
+∫ T ′
+0
+e− ρtu(c∗(t), k∗(t))dt < ¯V (¯k) − e− ρT ′ ¯V (k∗(T ′)) − 2ε < ¯V (¯k) − ε.
+Because T ′ is arbitrary,
+∫ ∞
+0
+e− ρtu(c∗(t), k∗(t))dt ≤ ¯V (¯k) − ε < ¯V (¯k),
+which is a contradiction. Therefore, k∗(t) is a solution to (3.15). Deﬁne c+(t)
+by (3.16). Then,
+˙k(t) = F (k∗(t), c+(t))
+for almost all t ≥ 0, and
+˙k(t) = F (k∗(t), c∗(t))
+for almost all t ≥ 0, which implies that c∗(t) = c+(t) almost everywhere,
+and thus c∗(t) ∈ c∗(∂ ¯V (k∗(t)), k∗(t)) almost everywhere. This completes the
+proof. ■
+Finally, we discuss the diﬀerentiability of ¯V (k).
+Proposition 6. Suppose that Assumptions 1-4 hold and ¯V is ﬁnite. Suppose
+also that if F (k, c) = 0 , then F is diﬀerentiable in c at (k, c). Then, ¯V is
+continuously diﬀerentiable, and thus it is a classical solu tion to the HJB
+equation.
+Proof. Because of Proposition 3, ¯V is an increasing and concave viscosity solution to the HJB equation. Moreover, because ∂ ¯V is upper hemicontinuous, if it is single-valued, then it is continuous. Hence, it suﬃc es to
+show that ¯V is diﬀerentiable everywhere. Suppose that ¯V is not diﬀerentiable
+28Note that, because of Theorem 1, ¯V satisﬁes (2.6).
+33
+=============================
+at k. Then, ∂ ¯V (k) = [ D+ ¯V (k), D− ¯V (k)], where D+ ¯V (k) < D − ¯V (k). Choose
+p ∈ ]D+ ¯V (k), D− ¯V (k)[. By Lemma 7,
+F (k, c∗(p, k))p + u(c∗(p, k), k) = ρ ¯V (k),
+F (k, c∗(p, k))q + u(c∗(p, k), k) ≤ ρ ¯V (k),
+for all q ∈ ∂ ¯V (k). Therefore, F (k, c∗(p, k)) = 0. By the continuity of F
+and c∗, we have that F (k, c∗(p, k)) = 0 for all p ∈ ∂ ¯V (k), and thus there
+exists ¯c > 0 such that, c∗(p, k) = ¯c for all p ∈ ∂ ¯V (k). By assumption, F is
+diﬀerentiable in c at ( k, ¯c), and by the ﬁrst-order condition,
+∂F
+∂c (k, ¯c)p + ∂u
+∂c (¯c, k) = 0
+for all p ∈ ∂ ¯V (k), which is impossible because ∂F
+∂c (k, ¯c) < 0. This completes
+the proof. ■
+As a corollary, we obtain the following result.
+Corollary 2. Suppose that Assumptions 1-6 hold, and that if F (k, c) = 0 ,
+then F is continuously diﬀerentiable in c at (k, c). Then, ¯V is a classical
+solution to the HJB equation in V , and there is no other viscosity solution
+to the HJB equation in V . Moreover, the following ODE
+˙k(t) = F (k(t), c∗( ¯V ′(k(t)), k(t))), k (0) = ¯k (3.18)
+has a solution k∗(t) deﬁned on R+ such that inf t≥ 0 k∗(t) > 0, and if we deﬁne
+c∗(t) = c∗( ¯V ′(k∗(t)), k∗(t)), then (k∗(t), c∗(t)) ∈ B¯k and
+¯V (¯k) = lim
+T →∞
+∫ T
+0
+e− ρtu(c∗(t), k∗(t))dt.
+Furthermore, if one of the three conditions in Corollary 1 ho lds, then (k∗(t), c∗(t))
+is a solution to (2.1) such that k∗(t) is continuously diﬀerentiable and c∗(t)
+is continuous.
+Proof. By Proposition 6 and Theorem 2, ¯V is the unique classical solution
+to the HJB equation in V . Therefore, ∂ ¯V (k) = { ¯V ′(k)}, and thus (3.18) is
+equivalent to (3.15). Hence, this has a solution k∗(t) deﬁned on R+ such that
+inf t≥ 0 k∗(t) > 0. Because the right-hand side of (3.18) is continuous in k, we
+have that k∗(t) is continuously diﬀerentiable. Now, c∗(t) is the same as that
+deﬁned by (3.16). Therefore, ( k∗(t), c∗(t)) ∈ B¯k and
+¯V (¯k) = lim
+T →∞
+∫ T
+0
+e− ρtu(c∗(t), k∗(t))dt.
+If one of the three conditions in Corollary 1 holds, then ( k∗(t), c∗(t)) ∈ A¯k,
+and thus it is a solution to (2.1). By deﬁnition, c∗(t) is continuous. This
+completes the proof. ■
+34
+=============================
+4 Examples
+4.1 Case of the RCK model
+Our model (2.1) is much more complex than the most commonly used cla ss of
+models in economics. This makes it diﬃcult to understand what our ass umptions imply. In this section, we examine the assumptions of the tradit ional
+RCK model, and clarify the implications of Assumptions 1-6.
+The model we discuss in this section is as follows.
+max
+∫ ∞
+0
+e− ρtu(c(t))dt
+subject to. c(·) ∈ W1,
+k(t) is absolutely continuous on any compact interval ,
+k(t) ≥ 0, c (t) ≥ 0, (4.1)∫ ∞
+0
+e− ρtu(c(t))dt can be deﬁned ,
+˙k(t) = f (k(t)) − dk(t) − c(t) a.e. ,
+k(0) = ¯k.
+The background story of this model is as follows. As in the model (2.1 ),
+k(t) denotes the amount of capital stock, and c(t) denotes the amount of
+consumption. In addition, let y(t) denote the total production and i(t) denote the amount of investment. The function f denotes the production
+function. We assume the following three relationships. First, the total
+production y(t) is determined by the formula
+y(t) = f (k(t)).
+Second, the following simpliﬁed IS relationship
+y(t) = c(t) + i(t)
+is assumed. Third, the increasing speed of capital stock is determin ed by the
+following formula
+˙k(t) = i(t) − dk(t),
+where d is the capital depreciation rate. Combining these three equations,
+we obtain that
+˙k(t) = f (k(t)) − dk(t) − c(t),
+which appears in the model (4.1).
+We make the following assumptions.
+35
+=============================
+Assumption 1’ . ρ > 0.
+Assumption 2’ . The instantaneous utility function u : R+ → R ∪ {−∞}
+is a continuous, concave, and increasing function. Moreover, u is continuously diﬀerentiable on R++, u′(c) is decreasing, and lim c→ 0 u′(c) = + ∞ ,
+limc→∞ u′(c) = 0.
+Assumption 3’ . The production function f : R+ → R+ is a continuous,
+concave, and increasing function that satisﬁes f (0) = 0. Moreover, d ≥ 0
+and there exists k > 0 such that f (k) > dk .
+Proposition 7. Suppose that Assumptions 1’-3’ holds. Deﬁne u(c, k) =
+u(c) and F (k, c) = f (k) − dk − c. Then, Assumptions 1-4 holds, and F
+is continuously diﬀerentiable in c. In particular, the value function ¯V is a
+nondecreasing and concave function such that ¯V (k) > −∞ for all k > 0, and
+if ¯V is ﬁnite, then it is an increasing function that is a classica l solution to
+the HJB equation.
+Proof. First, because W = W1, Assumption 1 holds. Second, Assumption 2
+requires that u is a continuous and concave function on R+ that is increasing
+and continuously diﬀerentiable on R++. Assumption 4 requires that u′ is
+decreasing in c, lim c→ 0 u′(c) = + ∞ , and lim c→∞ u′(c) = 0. All requirements
+are satisﬁed under Assumption 2’. Third, Assumption 3 requires tha t f is
+a continuous and concave function that satisﬁes f (0) = 0, d ≥ 0, and there
+exists k > 0 such that f (k) > dk . All requirements are satisﬁed under
+Assumption 3’. Moreover, for our F (k, c), ∂F
+∂c (k, c) ≡ − 1. By Proposition
+2, ¯V is a nondecreasing and concave function such that ¯V (k) > −∞ for
+all k > 0. Moreover, by Propositions 3 and 6, if ¯V is ﬁnite, then it is an
+increasing function that is a classical solution to the HJB equation, a s desired.
+This completes the proof. ■
+We say that f satisﬁes the Inada condition if f is continuously diﬀerentiable, strictly concave, and f ′(R++) = R++. Then, the following proposition
+holds.
+Proposition 8. Suppose that Assumptions 1’-3’ hold, and that f satisﬁes
+the Inada condition. Deﬁne u(c, k) = u(c) and F (k, c) = f (k) − dk − c.
+Then, Assumption 6 holds. Moreover, if there exist a > 0, C ∈ R, and θ > 0
+such that
+u(c) ≤ auθ(c) + C (4.2)
+for all c ≥ 0, then Assumption 5 holds, and thus, ¯V is an increasing and concave classical solution to the HJB equation, and there is no o ther increasing
+36
+=============================
+and concave viscosity solution to the HJB equation. Further more, a solution
+(k∗(t), c∗(t)) to (4.1) can be obtained from (3.15) and (3.16), and k∗(t) is
+continuously diﬀerentiable and c∗(t) is continuous.
+Proof. First, ∂2u
+∂k∂c (c, k) ≡ 0. By the Inada condition, there exists k > 0
+such that f ′(k) > ρ . Because ∂2F
+∂k∂c (k, c) ≡ 0 for all ( k, c), we can choose
+ε0 = 1, H (k, c) ≡ k − c. Therefore, Assumption 6 holds. 29 Second, suppose
+that there exist a > 0, C ∈ R, and θ > 0 such that (4.2) holds. By the Inada
+condition, there exists k > 0 such that f ′(k) > d and ρ − (1 − θ)(f ′(k) − d) >
+0. Clearly, ( f ′(k) − d, − 1) ∈ ∂F (k, 1). If we choose b = 0, then all the
+requirements in Assumption 5 holds. Therefore, Assumptions 1-6 h olds, and
+by Theorem 2, ¯V is the unique viscosity solution to the HJB equation in
+V . Note that, by Lemma 2, V is the set of all increasing and concave
+functions, and thus there is no increasing and concave viscosity so lution to
+the HJB equation other than ¯V . By Proposition 7, ¯V is a classical solution
+to the HJB equation. Finally, because c∗(p, k) = ( u′)− 1(p), statement 3) of
+Corollary 1 holds, and thus Corollary 2 can be applied. Hence, a solutio n
+(k∗(t), c∗(t)) to (4.1) is obtained by (3.18) and the equality c∗(t) = f (k∗(t)) −
+dk∗(t) − ˙k∗(t), and k∗(t) is continuously diﬀerentiable and c∗(t) is continuous.
+This completes the proof. ■
+Hence, in the usual RCK model with the Inada condition, (4.2) is the
+unique requirement for ensuring that the value function is the uniqu e classical
+solution to the HJB equation.
+4.2 The Non-Smooth Fiscal Policy
+In this section, we treat an economic example of the model in which As sumptions 1-6 are satisﬁed, but F (k, c) is not diﬀerentiable in c. In this model, ¯V
+may not be diﬀerentiable, and thus it may not be a classical solution to the
+HJB equation, despite being a viscosity solution to the HJB equation.
+29Note that, we do not prohibit the diﬀerentiability of F at ( k, c) with H(k, c) = 0. For
+Assumption 6, it is only necessary that if k < ε 0 and H(k, c) ̸= 0, then F satisﬁes some
+diﬀerentiability requirements, and the converse is not needed.
+37
+=============================
+The model is as follows:
+max
+∫ ∞
+0
+e− ρtu(c(t))dt
+subject to. c(·) ∈ W1,
+k(t) is absolutely continuous on any compact interval ,
+k(t) ≥ 0, c (t) ≥ 0, (4.3)∫ ∞
+0
+e− ρtu(c(t))dt can be deﬁned ,
+˙k(t) = f (k(t)) − dk(t) − c(t) − g(k(t), c(t)) a.e. ,
+k(0) = ¯k,
+where g(k, c) = max {[Af (k) − c]B, 0} and 0 < A, B < 1.
+Let us explain the background story of this model. As in the RCK mode l,
+f denotes the production function and d ≥ 0 is the capital depreciation rate.
+The diﬀerence from the RCK model is the presence of the ﬁscal policy
+rule g(k, c). We assume that the government conducts a Keynesian policy
+to attempt to buoy the economy when consumption is too small relat ive to
+production. In this model, the boundary value of consumption at wh ich
+the government decides to spend is 100 A% of the output, and government
+expenditure is determined as 100 B% of the shortfall by which consumption
+is below that boundary value. The function g(k, c) reﬂects this policy rule.
+Through this ﬁscal policy, the government produces some ‘public’ c ommodity
+that increases the consumer’s utility. However, in the decentralize d economy
+behind this model, the action of the government is independently det ermined,
+and the consumer does not consider changing government spendin g through
+his/her own action. Thus, the consumer’s behavioural decision doe s not
+reﬂect the utility derived from the ‘public’ commodity produced by th e government, and as a result, it is excluded from the model’s objective fu nction.
+Therefore, the instantaneous utility function is assumed to be a fu nction of
+c only.
+Let u(c, k) = u(c) and F (k, c) = f (k) − c − g(k, c). Suppose that Assumptions 1’-3’ hold, f satisﬁes the Inada condition, and there exist a > 0, C ∈ R,
+and θ > 0 such that (4.2) holds. We check that model (4.3) satisﬁes Assump tions 1-6. First, by the same arguments as in the proof of Proposit ions 7 and
+8, Assumptions 1, 2, 4, and 5 are clearly satisﬁed. For Assumption 3 , consider
+G(y, c) = y − c − max{(Ay − c)B, 0}.
+38
+=============================
+It is easy to show that G is concave and increasing in y. Then,
+F ((1 − t)(k1, c1) + t(k2, c2))
+= G(f ((1 − t)k1 + tk2), (1 − t)c1 + tc2) − d[(1 − t)k1 + tk2]
+≥ G((1 − t)(f (k1), c1) + t(f (k2), c2)) − d[(1 − t)k1 + tk2]
+≥ (1 − t)[G(f (k1), c1) − dk1] + t[G(f (k2), c2) − dk2]
+= (1 − t)F (k1, c1) + tF (k2, c2),
+and thus F is concave. The rest of the claim in Assumption 3 clearly holds
+with d1 = d, δ2(c) = c. Finally, let H(k, c) = Af (k) − c. Then, we can easily
+check that Assumption 6 holds. Hence, we have that the value func tion ¯V
+in (4.3) is the unique viscosity solution to the HJB equation in V . Because
+F (k, 0) = (1 − AB)f (k) − dk, Lemma 2 implies that V is the set of all
+increasing and concave real-valued functions on R++.
+We can easily show that
+c∗(p, k) =
+
+
+
+
+
+(u′)− 1(p) if p ≤ u′(Af (k)),
+Af (k) if p ≥ u′(Af (k)) ≥ (1 − B)p,
+(u′)− 1((1 − B)p) if (1 − B)p ≥ u′(Af (k)),
+and thus, statement 3) of Corollary 1 holds. Therefore, a solution (k∗(t), c∗(t))
+to (4.3) can be obtained from (3.18) and the equality c∗(t) = c∗( ¯V ′(k∗(t)), k∗(t)).
+Surprisingly, if d = 0, then ¯V is continuously diﬀerentiable. Indeed, we
+can easily check that if F (k, c∗(p, k)) = 0, then c∗(p, k) = f (k) > Af (k), and
+thus F is diﬀerentiable at ( k, c∗(p, k)). Hence, Proposition 6 implies that ¯V
+is continuously diﬀerentiable.
+However, if d > 0, then there exists k∗ such that f (k∗) − dk∗ = Af (k∗).
+In this case, it is unknown whether ¯V is diﬀerentiable at k∗.
+5 Discussion
+Usually, the HJB equation is written as a second-order degenerate elliptic
+diﬀerential equation. In fact, in stochastic economic dynamic mode ls, the
+HJB equation becomes a second-order diﬀerential equation. For e xample,
+Malliaris and Brock [27] dealt with this type of equation. Probably, the use
+of Ito’s formula in the middle of the derivation makes the HJB equation
+second-order. On the other hand, since there is no stochastic va riation in
+the dynamic model considered in this paper, the HJB equation is only a
+ﬁrst-order diﬀerential equation.
+39
+=============================
+The case in which the HJB equation does not have a classical solution
+has been highlighted in many studies. Therefore, following Lions [24], the
+viscosity solution is typically taken as the solution concept in the stud y of
+degenerate elliptic diﬀerential equations. However, as in Propositio n 6, the
+condition for the value function to be diﬀerentiable is very mild, and th us, in
+many economic models, the value function is a classical solution to the HJB
+equation. For such a model, the net contribution of this paper is to s how
+the uniqueness of the viscosity, not classical, solution to the HJB eq uation
+rigorously.
+As noted in the introduction, the properties of the HJB equation pr esented in many previous studies are not applicable to the model cons idered
+in this paper. There are several reasons for this. First, in the mod el considered herein, the time interval is inﬁnite. To the best of our knowle dge,
+this type of problem was ﬁrst addressed by Soner [32, 33], who made the
+assumption that moving the control variable of the cost function d oes not
+have a signiﬁcant eﬀect on the cost. Applying this assumption to eco nomic
+models, we must assume that u(c, k) is bounded in c. However, the most
+typical example of u(c, k) in economics is log c, which violates this assumption. Barles [5] pointed out that when this boundedness requiremen t does
+not hold, a pathological problem arises. Hosoya [18, 19] showed tha t this
+pathological problem appears even in RCK models, and thus this prob lem is
+serious for economic models.
+This boundedness assumption is often applied in the modern theory o f
+the HJB equation for control problems with inﬁnite time interval. Bar di and
+Capuzzo-Dolcetta [4] is a typical example. In contrast, several r ecent studies
+have not assumed the boundedness of u. For example, Hermosilla et al. [16]
+treated such a case for a problem with a ﬁnite time interval. However , even in
+that case, u is assumed to be Lipschitz. This is a condition that rarely applies
+to economic models, because any CRRA function is not Lipschitz arou nd 0.
+Da Lio [13] also treated an inﬁnite time interval model with unbounded u.
+However, in this paper, u is still bounded from above. 30 This condition is
+violated if u = uθ with θ ≤ 1, and thus, these requirements cannot be applied
+for many economic applications. To the best of our knowledge, no mo del
+other than that of Hosoya [18, 19] has dealt with the case of u(c, k) = log c.
+Hosoya [18] allows the diﬀerentiability of F to derive the results, but this
+is not assumed in the present paper. Hosoya [19] assumes the exist ence of
+a continuous solution to the original problem, but again, the presen t paper
+30Da Lio [13] treated the minimization problem, and thus he assumed the boundedness from below. However, we treat the maximization problem, and t hus ‘below’ must
+be changed into ‘above’. Also, this paper assumed that F satisﬁes some Lipschitz-like
+condition, which is usually inconsistent with the Inada condition.
+40
+=============================
+does not make such an assumption. Hence, the results presented in this paper
+are independent of those derived in previous studies.
+On the other hand, in economics, if c can be written as a function of k and
+˙k, the value function is diﬀerentiable when the original problem has a so lution
+such that ˙k(t) is continuous. This is because of Theorem 2 of Benveniste and
+Scheinkman [7]. Thus, the value function ¯V becomes non-diﬀerentiable only if
+the optimal capital accumulation path k∗(t) is not continuously diﬀerentiable.
+In other words, the value function can be non-diﬀerentiable only wh en (3.15)
+is truly a diﬀerential inclusion. Unfortunately, (3.15) contains infor mation on
+¯V itself, and thus deriving the non-diﬀerentiability of ¯V from the assumptions
+of u and F involves considerable diﬃculty. However, there exist cases in
+which it is not possible to judge whether the value function is diﬀerent iable.
+In such cases, our Theorems 1-2 serve as powerful analytical to ols.
+In this paper, the fact that u may be unbounded was a major problem. It
+is possible to remove this problem by restricting the range of values c(t) can
+take. However, in that case, it is not possible to deal with problems in which
+F (k, c) = Ak − c. Such a model is called the AK model in economics. It is
+known that the solution to the AK model usually satisﬁes lim t→∞ c(t) = + ∞ ,
+and thus it is not possible to deal with the AK model if an upper bound o f
+c(t) is introduced. It is easy to show that there exists an AK model tha t is
+consistent with all of Assumptions 1-6, and thus in this paper, by no t setting
+an upper bound of c(t), the range of models that can be handled increases.
+We additionally mention the so-called “inward pointing condition”. This
+condition states that if a state variable is at the boundary of the co nstraint
+set, then there exists a control variable that can bring this state variable back
+to the interior of the constraint set. See, for example, (1.3) of Co lombo et al.
+[10]. In our model (2.1), this condition states that there exists c ≥ 0 such that
+F (0, c) > 0. However, this condition contradicts our Assumption 3, because
+F (0, 0) = 0 and F is decreasing in c. Colombo et al. [10] mentioned a sort
+of ‘higher-order’ inward pointing conditions in which the partial deriv ative
+of F in k at (0 , 0) is used. However, the Inada condition implies that F is
+not diﬀerentiable in k at (0, 0), and thus a diﬀerentiable requirement of F at
+the boundary does not hold in many economic models.
+This “inward pointing condition” is used to guarantee a certain kind
+of viability of the state variable function, and thus, it is similar in spirit
+to Assumption 6, which guarantees the existence of a positive solut ion to
+the diﬀerential inclusion (3.11) deﬁned on R+. However, Assumption 6 is a
+condition that guarantees that “for a candidate of the solution to (2.1), the
+state variable will never reach the boundary,” whereas the inward p ointing
+condition is a sort of conditions that guarantee that “when a candid ate of
+the solution reaches the boundary, it can return to the interior.” H ence,
+41
+=============================
+the two conditions are diﬀerent in nature. In the usual cases, u and F in
+the economic models do not have good properties at the boundary, and in
+this sense, any condition that guarantees a good property of the model on
+the boundary is not acceptable in economic models. Hence, it is unlikely
+that such a ‘well-behaved’ condition on the boundary will be of much u se in
+economic models in the future.
+6 Concluding Remarks
+In this paper, we considered a class of economic control problems, and presented the conditions under which the value function is the unique vis cosity
+solution to the HJB equation. For such cases, we provided a method for deriving a solution to the original problem using the HJB equation. Further more,
+we presented a condition under which the value function is diﬀerentia ble.
+Our conditions are suﬃciently weak that our results can be applied to many
+economic applications.
+There are several future tasks. First, we want to prove that Co rollary 1
+holds unconditionally.
+Second, we want to extend our results to some multidimensional mod els
+and stochastic models.
+Third, we want to obtain a simple method for gaining an approximate
+solution to the value function. In discrete-time models, there is a fa mous
+approximation method that uses Blackwell’s inequality and the contra ction
+mapping theorem. 31 We want to obtain a counterpart to this result for a
+continuous-time model.
+Fourth, we want to extend our result to decentralized models in eco nomic
+theory. Usually, macroeconomic dynamic models can be classiﬁed into two
+categories: centralized and decentralized. We have only discussed centralized
+models in this paper. If the government is absent, then by the fund amental
+theorem of welfare economics, the results of the two models coincid e. However, if ﬁscal policy is introduced, then these two models can derive diﬀerent
+results. Hence, we want to extend our result to decentralized mod els.
+Acknowledgements
+The author is grateful to anonymous reviewers for their kind comm ents and
+suggestions. Moreover, the author thanks Toru Maruyama and H isatoshi
+31See Stokey and Lucas [34] for more detailed arguments.
+42
+=============================
+Tanaka for their helpful suggestions in private discussions. This wo rk was
+supported by JSPS KAKENHI Grant Number JP25K05007.
+Declaration
+The author reports there are no competing interests to declare.
+References
+[1] Acemoglu D. Introduction to Modern Economic Growth. Princeto n:
+Princeton University Press; 2009.
+[2] Achdou Y, Buera FJ, Lasry J-M, Lions P-L, Moll B. Partial Diﬀere ntial
+Equation Models in Macroeconomics, Phil. Trans. R. Soc. A. 2014;372 .
+[3] Alexandrov AD. Almost Everywhere Existence of the Second Diﬀe rential of a Convex Function and Some Properties of Convex Surfac es
+Connected with It. Leningrad State Univ. Ann. Math. Ser. 1939;6:3 -35.
+[4] Bardi M, Capuzzo-Dolcetta I. Optimal Control and Viscosity So lutions
+of Hamilton–Jacobi–Bellman Equations. Boston: Birkh¨ auser; 2008.
+[5] Barles G. An Approach of Deterministic Control Problems with Unbounded Data. Ann. Inst. H. Poincar´ e Anal. Non Lin´ eaire. 1990;7:235258.
+[6] Barro RJ, Sala-i-Martin, XI. Economic Growth. Massachusetts : MIT
+Press; 2003.
+[7] Benveniste LM, Scheinkman JA. On the Diﬀerentiability of the Value
+Function in Dynamic Models of Economics. Econometrica. 1979;47:727 732.
+[8] Blanchard O, Fischer S. Lectures on Macroeconomics. Massach usetts:
+MIT Press; 1989.
+[9] Cass D. Optimum Growth in an Aggregative Model of Accumulation,
+Rev. Econ. Stud. 1965;32:233-240.
+[10] Colombo G, Khalil NT, Rampazzo F. State Constraints, Higher Or der Inward Pointing Conditions, and Neighboring Feasible Trajector ies.
+SIAM J. Control Optim. 2022;60:3326-3357.
+43
+=============================
+[11] Coddington EA, Levinson N. Theory of Ordinary Diﬀerential Equ ations.
+New York: McGraw-Hill; 1984.
+[12] Crandall MG, Lions P-L. The Viscosity Solutions of the Hamilton-J acobi
+Equations. Trans. Am. Math. Soc. 1983;277:1-42.
+[13] Da Lio F. On the Bellman Equations for Inﬁnite Horizon Problems wit h
+Unbounded Cost Functionals. Appl. Math. Optim. 2000;41:171-197.
+[14] Frankowska H, Zhang H, Zhang X. Necessary Optimality Conditio ns for
+Local Minimizers of Stochastic Optimal Control Problems with State
+Constraints. Trans. Am. Math. Soc. 2019;372:1289-1331.
+[15] Hartman P. Ordinary Diﬀerential Equations, 2nd ed. Boston:
+Birkh¨ auser Verlag AG; 1982.
+[16] Hermosilla C, Vinter R, Zidani H. Hamilton–Jacobi–Bellman Equation s
+for Optimal Control Processes with Convex State Constraints. S yst.
+Control Lett. 2017;109:30-36.
+[17] Hosoya Y, Kuwata S. Formula of the Overtaking Optimal Solution for a
+Growth Model with AK Technology. Pur. Appl. Funct. Anal. 2021;5:939947.
+[18] Hosoya Y. On the Basis of Hamilton–Jacobi–Bellman Equation in Eco nomic Dynamics. Physica D 2023;446:133684.
+[19] Hosoya Y. On the Fragility of the Basis on the Hamilton–
+Jacobi–Bellman Equation in Economic Dynamics. J. Math. Econ.
+2024;111:102940.
+[20] Howard R. Alexandrov’s Theorem on the Second Derivatives of C onvex
+Functions via Rademacher’s Theorem on the First Derivatives of Lips chitz Functions. Lecture note from a functional analysis seminar a t the
+University of South Carolina. 1998.
+[21] Huong VT. Solution Existence Theorems for Finite Horizon Optima l
+Economic Growth Problems. Optimization. 2022;71:4243-4263.
+[22] Ioﬀe AD, Tikhomirov VM. Theory of Extremal Problem. Amsterd am:
+North Holland; 1979.
+[23] Koopmans TC. On the Concept of Optimal Economic Growth. Pon tiﬁciae Academiae Scientarum Varia. 1965;28:225-300.
+44
+=============================
+[24] Lions P-L. Generalized Solutions of Hamilton-Jacobi Equations. Massachusetts: Pitman Publishing; 1982.
+[25] Lucas R. Econometric Policy Evaluation: A Critique. In: K. Brunn er,
+A. Meltzer (eds.), The Philips Curve and Labor Markets. Elsevier, Ne w
+York (1976), pp.19-46.
+[26] Maruyama T. On a Multi-Valued Diﬀerential Equation: an Existenc e
+Theorem. Proceedings of Japan Academy Ser A. 1984;60:161-164.
+[27] Malliaris AG, Brock W A. Stochastic Methods in Economics and Finan ce.
+Amsterdam: North Holland; 1982.
+[28] Phillips A W. The Relation between Unemployment and the Rate of
+Change of Money Wage Rates in the United Kingdom 1862-1957. Economica. 1958;25:283-299.
+[29] Ramsey F. A Mathematical Theory of Saving. Econ. J. 1928;38:5 43-559.
+[30] Rockafeller RT. Convex Analysis. Princeton: Princeton Univers ity
+Press; 1996.
+[31] Romer D. Advanced Macroeconomics. New York: McGraw-Hill; 20 11.
+[32] Soner HM. Optimal Control with State-Space Constraint I. SI AM J.
+Control Optim. 1986a;24:552-561.
+[33] Soner HM. Optimal Control with State-Space Constraint II. S IAM J.
+Control Optim. 1986b;24:1110-1122.
+[34] Stokey NL, Lucas RE. Recursive Methods in Macroeconomic Dyn amics.
+Massachusetts: Harvard University Press; 1989.
+A Proofs of Lemmas
+In this appendix, we put on the proofs of Lemmas 5-8.
+Proof of Lemma 5. Suppose not. Then, there exists t+ > 0 such that
+k1(t+) < k 2(t+). Let t∗ = inf {t ∈ [0, T ]|∀s ∈ [t, t+], k 1(s) < k 2(s)}. Because
+k1(0) = k2(0) = ¯k, we have that k1(t∗) = k2(t∗). Let
+k3(t) = k1(t∗) +
+∫ t
+t∗
+h(k2(s))ds.
+45
+=============================
+Because ˙k2(t) ∈ Γ(k2(t)), we have that h(k2(t)) ≥ ˙k2(t) almost everywhere,
+and thus,
+k3(t) ≥ k2(t) > k 1(t)
+for all t ∈ ]t∗, t+]. Let L > 0 be the Lipschitz constant on a compact set C
+that includes {ki(t)|i ∈ { 1, 2}, t ∈ [t∗, t+]}. Then,
+k3(t) − k1(t) =
+∫ t
+t∗
+[h(k2(s)) − h(k1(s))]ds
+≤
+∫ t
+t∗
+L[k2(s) − k1(s)]ds
+≤ L(t − t∗) max
+s∈ [t∗ ,t]
+(k2(s) − k1(s)).
+Choose any t ∈ [t∗, t+] such that 0 < t− t∗ < L − 1, and let s∗ ∈ arg max{k2(s)−
+k1(s)|s ∈ [t∗, t]}. Because k1(t∗) = k2(t∗) and k2(s) > k 1(s) for s ∈ ]t∗, t], we
+have that s∗ > t ∗. Then,
+k3(s∗) − k1(s∗) ≤ L(s∗ − t∗)(k2(s∗) − k1(s∗)) < k 2(s∗) − k1(s∗),
+and thus, k3(s∗) < k 2(s∗), which is a contradiction. This completes the
+proof. ■
+Proof of Lemma 6. Let Y be the set of all solutions to (3.8) deﬁned on
+either R+ or [0, T ′] for some T ′. Because (3.8) has a solution, Y is nonempty.
+For k1(·), k2(·) ∈ Y , let k1(·) ⪰ k2(·) if the domain of k1(·) includes that of
+k2(·) and k1(t) = k2(t) when both are deﬁned at t. Clearly, ⪰ is a partial
+order on Y . For k(·) ∈ Y , let Ik(·) be the domain of k(·). Choose any chain
+C ⊂ Y of ⪰. If sup ∪ k(·)∈ CIk(·) = +∞ , then we can deﬁne
+k+(t) = k(t) if t ∈ Ik(·),
+and k+(·) is an upper bound of C. Otherwise, let T ∗ = sup ∪ k(·)∈ CIk(·).
+Deﬁne
+k+(t) = k(t) if t ∈ Ik(·).
+Then, k+(t) is a solution to (3.8) deﬁned on [0 , T ∗[. By the continuity of
+ˆk(t), ¯k(t), there exist ε > 0 and δ > 0 such that ¯k(T ∗) > ε and if 0 <
+T ∗ − t < δ , then k+(t) ∈ [¯k(T ∗) − ε, ˆk(T ∗) + ε]. Hence, we can deﬁne
+k+(T ∗) = lim sup
+t→ T ∗
+k+(t) ∈ [¯k(T ∗) − ε, ˆk(T ∗) + ε].
+Because [ ¯k(T ∗) − ε, ˆk(T ∗) + ε] is compact and Γ is upper hemi-continuous,
+there exists r > 0 such that |y|< r for every k ∈ [¯k(T ∗) − ε, ˆk(T ∗) + ε] and
+y ∈ Γ(k). Thus, |k+(t) − k+(T ∗)| ≤ r(T ∗ − t), and hence
+lim
+t→ T ∗
+k+(t) = k+(T ∗),
+46
+=============================
+which implies that k+(t) is continuous on [0 , T ∗]. Then, k+(t) is diﬀerentiable
+almost everywhere on [0 , T ∗] and
+k+(t) = ¯k +
+∫ t
+0
+˙k+(t)ds
+for all t ∈ [0, T ∗], and thus, we conclude that k+(t) is a solution to equation
+(3.8) deﬁned on [0 , T ∗]. Hence, k+(·) ∈ Y and it is an upper bound of C. By
+Zorn’s lemma, there exists a maximal element k∗(·) ∈ Y of ⪰. If the domain
+Ik∗ (·) is [0, T ], then k∗(T ) ∈ [¯k(T ), ˆk(T )], and thus as mentioned above, there
+exists a solution k1(t) to the following inclusion:
+˙k(t) ∈ Γ(k(t)), k (0) = k∗(T ),
+deﬁned on [0 , T ′]. Deﬁne
+κ(t) =
+{
+k∗(t) if t ∈ [0, T ],
+k1(t − T ) if t ∈ [T, T + T ′].
+Then, κ(·) ∈ Y and κ(·) ≻ k∗(·), which is a contradiction. Therefore, the
+domain of k∗(t) must be R+. This completes the proof. ■
+Proof of Lemma 7. First, suppose that V is a viscosity solution to the
+HJB equation. If V is diﬀerentiable at k, then p = V ′(k), and thus (3.10)
+holds. Suppose that ∂V (k) = [ D+V (k), D− V (k)] and D+V (k) < D − V (k).
+Because ∂V is upper hemi-continuous and V is locally Lipschitz, there exist
+sequences ( k1
+m), (k2
+m) such that V is diﬀerentiable at ki
+m, and
+lim
+m→∞
+V ′(k1
+m) = D+V (k), lim
+m→∞
+V ′(k2
+m) = D− V (k).
+Then,
+ρV (ki
+m) = F (k, c∗(V ′(ki
+m), ki
+m))V ′(ki
+m) + u(c∗(V ′(ki
+m), ki
+m), ki
+m),
+and letting m → ∞ , we have that (3.10) holds for p = D+V (k) or p =
+D− V (k). Now, deﬁne
+g(p) = sup
+c≥ 0
+{F (k, c)p + u(c, k)}.
+Then, we can easily check that g is convex. Because g(D+V (k)) = g(D− V (k)) =
+ρV (k), we have that g(p) ≤ ρV (k) for all p ∈ ∂V (k). Now, choose any
+p ∈ ∂V (k), and deﬁne ϕ(k′) = V (k) + p(k′ − k). Then, ϕ(k) = V (k) and
+47
+=============================
+ϕ′(k′) ≥ V (k′) for all k′. Because V is a viscosity supersolution, we have that
+g(p) = g(ϕ′(k)) ≥ ρV (k), and thus g(p) ≡ ρV (k) on ∂V (k), as desired.
+Conversely, suppose that (3.10) holds for any p ∈ ∂V (k). Choose any
+continuously diﬀerentiable function ϕ deﬁned on some neighbourhood of k
+such that k is either a minimum point or a maximum point of ϕ − V . Then,
+ϕ′(k) ∈ ∂V (k), and thus (3.10) holds for p = ϕ′(k), which implies that V is
+a viscosity solution to the HJB equation. This completes the proof. ■
+Proof of Lemma 8. First, let C = x([A, B]). Then, C is a compact and
+convex subset of U, and thus H has a Lipschitz constant L > 0 on C. Choose
+any ε > 0. Then, there exists δ > 0 such that if s1 < t 1 ≤ s2 < t 2 ≤ ... ≤
+sn < t n and ∑n
+i=1 |ti − si|< δ , then ∑n
+i=1 |x(ti)− x(si)|< L − 1ε, which implies
+that n∑
+i=1
+|ψ(ti) − ψ(si)| ≤ L
+n∑
+i=1
+|x(ti) − x(si)|< ε,
+as desired. Therefore, ψ is absolutely continuous.
+Second, suppose that ˙ψ(t) and ˙x(t) are deﬁned, and p ∈ ∂H (x(t)). Then,
+˙ψ(t) − p ˙x(t) = lim
+h↓0
+ψ(t + h) − ψ(t)
+h − p ˙x(t)
+≤ lim
+h↓0
+p x(t + h) − x(t)
+h − p ˙x(t) = 0 ,
+˙ψ(t) − p ˙x(t) = lim
+h↑0
+ψ(t + h) − ψ(t)
+h − p ˙x(t)
+≥ lim
+h↑0
+p x(t + h) − x(t)
+h − p ˙x(t) = 0 ,
+which implies that ˙ψ(t) = p ˙x(t). This completes the proof. ■
+48

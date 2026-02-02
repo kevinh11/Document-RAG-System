@@ -1,0 +1,3373 @@
+=============================
+1
+A Novel OTFS-based Massive Random Access
+Scheme in Cell-Free Massive MIMO Systems for
+High-Speed Mobility
+Yanfeng Hu, Dongming Wang, Member , IEEE, Xinjiang Xia, Member , IEEE,
+Jiamin Li, Member , IEEE, Pengcheng Zhu, Member , IEEE, and Xiaohu You, Fellow, IEEE
+Abstract—In the research of next-generation wireless communication technologies, orthogonal time frequency space (OTFS)
+modulation is emerging as a promising technique for highspeed mobile environments due to its superior efficiency and
+robustness in doubly selective channels. Additionally, the cellfree architecture, which eliminates the issues associated with cell
+boundaries, offers broader coverage for radio access networks. By
+combining cell-free network architecture with OTFS modulation,
+the system may meet the demands of massive random access
+required by machine-type communication devices in high-speed
+scenarios. This paper explores a massive random access scheme
+based on OTFS modulation within a cell-free architecture. A
+transceiver model for uplink OTFS signals involving multiple
+access points (APs) is developed, where channel estimation with
+fractional channel parameters is approximated as a block sparse
+matrix recovery problem. Building on existing superimposed
+and embedded preamble schemes, a hybrid preamble scheme
+is proposed. This scheme leverages superimposed and embedded
+preambles to respectively achieve rough and accurate active user
+equipment (UEs) detection (AUD), as well as precise channel
+estimation, under the condition of supporting a large number
+of access UEs. Moreover, this study introduces a generalized approximate message passing and pattern coupling sparse Bayesian
+learning with Laplacian prior (GAMP-PCSBL-La) algorithm,
+which effectively captures block sparse features after discrete
+cosine transform (DCT), delivering precise estimation results with
+reduced computational complexity. Simulation results demonstrate that the proposed scheme is effective and provides superior
+performance compared to other existing schemes.
+Index Terms—Massive random access, OTFS, cell-free massive
+MIMO, active UE detection, channel estimation, block sparse
+recovery.
+I. I NTRODUCTION
+T
+HE next-generation wireless communication will delve
+deeper into more ubiquitous Internet of Thing (IoT)
+scenarios in the coming decades, encompassing broader coverage areas and a significantly larger number of user equipment (UEs) [1]. Beyond human-type communication devices
+(HTCDs), there are numerous machine-type communication
+This work was supported by the National Key R &D Program of China under Grant 2020YFB1807200, and by the National Natural Science Foundation
+of China (NSFC) under Grant 62371346. (Corresponding authors: Dongming
+Wang.)
+Y . Hu, D. Wang, J. Fu, J. Li, P. Zhu and X. You are with the National Mobile Communications Research Lab, Southeast University, Nanjing,
+210096, P.R.China (email: huyanfeng@seu.edu.cn, wangdm@seu.edu.cn, fujfei@seu.edu.cn, jiaminli@seu.edu.cn, p.zhu@seu.edu.cn, xhyu@seu.edu.cn)
+X. Xia is with Purple Mountain Laboratories, Nanjing, 210096, P.R.China
+(email: xinjiang xia@aa.seu.edu.cn)
+devices (MTCDs) that need to connect to wireless air interface to facilitate data transmission [2]. In high-speed massive machine-type communication (mMTC) scenarios, such
+as high-speed railways, Internet of Vehicles (IoV), unmanned
+aerial vehicle (UA V) communications, and high-speed integrated sensing and communication (ISAC) [3], the great number of MTCDs faces constraints on allocable resources and
+quality of service (QoS) [4]. Traditional coordinated access
+protocols, which require multiple handshake processes, not
+only cause delays but also generate substantial signaling overhead [5]. Moreover, coordinated orthogonal resources suffer
+severe orthogonality degradation in doubly-selective channels,
+thereby reducing system performance [6]. Unlike coordinated
+schemes, grant-free NOMA allows devices to transmit data
+without allocated resources. The receiver performs active UE
+detection (AUD) and channel estimation (CE) based on unique
+non-orthogonal preamble sequence assigned to each UE [7].
+Therefore, grant-free NOMA in uncoordinated access schemes
+is considered one of the key technologies for mMTC [4].
+Emerging machine-type wireless transmission services impose stringent demands on communication quality in highmobility scenarios, such as intelligent driving, virtual reality,
+and UA V reconnaissance. Under this consideration, robust
+transceiver design becomes a critical challenge. Orthogonal
+frequency division multiplexing (OFDM), widely used in 4G
+and 5G, can eliminate inter-symbol interference caused by
+time dispersion using a cyclic prefix (CP), but struggles to mitigate frequency dispersion caused by Doppler shifts, leading to
+inter-carrier interference. Additionally, the length of the CP in
+OFDM is proportional to the number of subcarriers, impacting
+efficiency when the number of subcarriers is large [8]. To overcome these limitations, Hadani et al. proposed a novel twodimensional modulation known as orthogonal time frequency
+space (OTFS) [9]. Compared to OFDM, OTFS has been shown
+to significantly improve transmission performance in doublyselective channels with only a modest increase in system
+complexity [10]. Specifically, OTFS uses a two-dimensional
+inverse symplectic finite Fourier transform (ISFFT) to map
+signals from the Doppler-delay (DD) domain to the timefrequency (TF) domain. Unlike OFDM, each signal symbol
+in OTFS spans the entire TF domain channel, fully exploiting
+channel diversity and enhancing reliability [11]. Additionally,
+the number of reflectors is considerably smaller than the
+dimension of transmitted symbols, resulting in sparsity for
+channel parameters in the DD domain [11], which simplify the
+arXiv:2409.01111v2 [eess.SP] 9 Apr 2025
+=============================
+2
+estimation of channel state information (CSI). Given these advantages, OTFS is considered a promising candidate for nextgeneration broadband communication modulation technology.
+In addition, high-mobility communication inevitably requires wide coverage, as UEs may move considerable distances during communication intervals. Traditional cellular
+network models necessitate handovers for high-mobility UEs,
+which increases system processing complexity [12]. Moreover, boundary effects limit the QoS for UEs located at the
+cell edges [13]. Recently, a concept named cell-free massive
+MIMO has been proposed to support denser and wider network device coverage, significantly enhancing spectral efficiency and reliability [14]. Cell-free massive MIMO eliminates
+boundary effects by deploying numerous access points (APs)
+across the coverage area [15]. Each AP is equipped with an
+independent signal processing unit and connected to a central
+processing unit (CPU) via fronthaul links, providing a flexible
+networking [16]. Additionally, with UEs being closer to the
+receiving antennas, signal transmission and processing delays
+are significantly reduced. Mohammadi et al. theoretically
+demonstrated that OTFS modulation can achieve superior performance within a cell-free massive MIMO architecture [17].
+However, there remain numerous challenges to be addressed
+for massive random access in high-mobility scenarios when
+integrating cell-free massive MIMO.
+Current discussions on OTFS grant-free access schemes for
+high-mobility mainly focus on low Earth orbit (LEO) satellite
+communication [18]. Shen et al. approximated the OTFS
+channel as a sparse matrix and utilized the low-complexity
+pattern-coupled sparse Bayesian learning (PCSBL) for AUD
+and sparse CE [19]. Zhou et al. designed a novel training
+sequences aided OTFS (TS-OTFS) transmission protocol for
+LEO satellite IoT communication and proposed a two-stage
+AUD and CE method [20]. Besides, a high-speed railway
+IoT active detection method combining tandem spreading
+multiple access (TSMA) and OTFS was proposed in [21].
+By pre-estimating propagation delays, a preamble transmission
+method was designed in [22], allowing UEs to perform precompensation. Considering the 3D channel sparsity characteristic of OTFS-massive MIMO, Shen et al. proposed a 3Dstructured orthogonal matching pursuit (OMP) algorithm for
+CE [23]. However, existing researches lack the design of
+schemes for massive high-mobility MTCD access incorporating cell-free massive MIMO system. Moreover, the current CE
+methods, including the embedded [24] and superimposed [25]
+pilot schemes, have their limitations respectively: the former
+incurs high pilot overhead, while the latter has suboptimal
+estimation performance. There is a need for a balanced scheme
+that achieves good estimation performance while reducing
+overhead.
+To address the aforementioned challenges, this paper investigates the AUD and CE schemes for massive random
+access in cell-free massive MIMO system with high-speed
+mobility scenarios. Firstly, we establish the OTFS uplink
+signal model in cell-free massive MIMO system and extend it
+to multi-UE scenarios. Secondly, we design a hybrid preamble
+scheme, where rough AUD is performed by superimposed
+preambles, and accurate AUD and CE are achieved based on
+embedded preambles. This scheme reduces the overall sparse
+signal dimension, allowing the system to accommodate more
+UEs. Finally, we propose a new block sparse matrix recovery
+algorithm for AUD and CE, named generalized approximate
+message passing and pattern coupling sparse Bayesian learning
+with Laplacian prior (GAMP-PCSBL-La). Numerical simulations demonstrate that this algorithm achieves more accurate
+estimation performance. In summary, our main contributions
+are as follows:
+• We first analyze the OTFS SISO delay-Doppler domain transceiver signal model in this paper. Through
+mathematical approximation and selecting appropriate
+preamble sequence embedding positions, we model the
+preamble transceiver signals as a two-dimensional sparse
+compressed sensing model in the DD domains. We
+then extend this model to multi-UE and uniform planar antenna array, forming a four-dimensional sparse
+channel model in the delay-Doppler-UE-angle domains.
+By merging the delay, Doppler, and UE domains, we
+ultimately transform the AUD and CE problem into a
+two-dimensional block sparse matrix recovery problem.
+• To address the scale constraints of high-dimensional
+sparse matrices in compressed sensing1 while minimizing
+the overhead of preambles, we propose a hybrid preamble
+scheme. Rough AUD is performed by superimposed
+preamble, followed by accurate AUD and CE based on
+embedded preamble. This approach reduces the sparse
+channel dimension for each estimation, enabling the
+system to support numerous UEs access.
+• A novel GAMP-PCSBL-La algorithm is designed to
+recover the two-dimensional block sparse channel matrix. GAMP achieves good estimation performance while
+reducing computational complexity by avoiding matrix
+inversion [27]. PCSBL captures the block sparsity of
+two-dimensional matrix [28], and the Laplacian prior
+distribution has been proven to enhance reconstruction
+performance of sparse signals with discrete cosine transform (DCT) [29]. By combining these features, GAMPPCSBL-La achieves excellent channel estimation accuracy with low computational complexity. Our simulation
+results further validate this conclusion.
+The remainder of this paper is organized as follows. In
+Section II, we introduce the system model studied in this
+paper. Section III discusses the rough AUD and accurate AUD
+and CE strategies based on the hybrid preamble scheme. In
+Section IV , we present the novel block sparse matrix recovery
+algorithm, GAMP-PCSBL-La. Section V provides numerical
+simulations and analyzes the corresponding performance. Finally, we conclude the paper in the last section.
+Notations: Bold lower letters and bold capital letters denote
+vectors and matrices, respectively. Normal lower letters and
+capital letters represent scalar variables and constants, respectively. C and R are complex number set and real number set,
+respectively. Aa:b,c:d represent a sliced matrix for A with a-th
+1The sparse recovery of compressed sensing requires meeting sparsity
+constraint [26], i.e. L > C · Ka log K, where Lp denotes the length of
+observed sequences, Ka and K are the number of nonzero and total elements
+of sparse sequence, respectively. C is a small constant.
+=============================
+3
+row to b-th row and c-th column to d-th column, while aa:b
+is a sliced vector for a with a-th element to b-th element.
+Especially, Aa:b,: denotes the submatrix of A with a-th row
+to b-th row. E and V mean the expectation and variance,
+respectively. δ(·) denotes a Dirac delta function, and ()H is the
+conjugate transpose of a matrix or vector. A[a, b] means (a, b)th element of matrix A. ⊗ and ⊙ represent Kronecker product
+and Hadamard product, respectively. Calligraphy letters are
+used to denote sets.
+II. S YSTEM MODEL
+A. Cell-free Massive MIMO System
+We consider a cell-free massive MIMO system, as shown
+in Fig. 1 below, comprising a total of B APs and U singleantenna UEs, randomly distributed over a large area. Each
+AP is equipped with a uniform planar antenna array with
+dimensions Ny × Nz. Assume that each AP is connected to
+the CPU through fronthaul, allowing lossless data interaction.
+The UEs move within the area, and only a small portion of
+UEs transmit uplink data to APs in a specific transmission slot;
+these UEs are referred to as active UEs, while the remaining
+are silent. Active UEs form a set denoted as KA. The channels
+of active UEs and APs experience doubly selective fading. It is
+assumed that signals exceeding a maximum delay τmax at the
+receiver end are considered as noise. Furthermore, the range
+of UE velocity is [−vmax, vmax]. For simplicity, we set the
+velocity zero point at −vmax, which transforms the velocity
+range of UE to [0, 2vmax]. The signal propagation from an
+active UE to an AP is characterized by a finite number of paths.
+The uplink signal transmitted by UE consists of preamble
+sequences and data symbols. Each AP detects the activity of
+UE and performs CE based on received preamble sequences.
+Fig. 1. Massive random access in cell-free massive MIMO system.
+B. OTFS Modulation and Channel Model
+Consider a typical OTFS transceiver system with M subcarriers, subcarrier spacing of ∆f, and symbol duration T =
+1/∆f with N symbols. Therefore, the system’s bandwidth
+is M∆f and the duration of a block is N T. We assume
+the channel parameters remain constant within a transmission block. In DD domain, the resolutions of delay and
+Doppler parameters are 1
+M∆f and 1
+N T , respectively. For a
+given active UE u, the modulated and power-allocated symbol
+X DD
+u [k, l] , 0 ≤ k ≤ N − 1, 0 ≤ l ≤ M − 1
+	
+is assigned to
+the (k, l)-th grid point in N × M DD grid. Here, k and l
+represent the indices for Doppler domain and delay domain,
+respectively. By applying the ISFFT to XDD
+u ∈ CN ×M in DD
+domain, the N × M zero-mean symbols are transformed into
+TF domain:
+XT F
+u [n, m] = 1√
+N M
+X
+k
+X
+l
+XDD
+u [k, l] e−j2π( ml
+M − nk
+N ), (1)
+where 0 ≤ n ≤ N − 1, 0 ≤ m ≤ M − 1. On this basis, the
+transmitter applies the Heisenberg transform to the TF domain
+signal matrix XT F
+u ∈ CN ×M , converting it into a time-domain
+signal, represented as:
+su (t) =
+X
+n
+X
+m
+XT F
+u [n, m] ej2πm∆f(t−nT)gtx(t − nT ). (2)
+Where gtx(t) represents the rectangular window function of
+the transmitted signal in time domain with a duration of T ,
+defined as:
+gtx (t) =
+ 1√
+T 0 ≤ t ≤ T
+0 otherwise . (3)
+To facilitate the analysis of the received signal, we assume
+that each AP has a single antenna and there is only one active
+UE. In fact, the multi-antenna and multi-UE scenarios can be
+easily extended from this results, as shown in the subsequent
+derivations. The delay-Doppler channel response model from
+UE u to the b-th AP is defined as:
+hu,b (τ, ν) =
+PX
+i=1
+hu,b,iδ (τ − τu,b,i) δ (ν − νu,b,i). (4)
+Here, hu,b,i, τu,b,i and νu,b,i represent the gain, delay, and
+Doppler shift, respectively, of the i-th path from UE u to
+the b-th AP. P is the number of path. Consider the path loss
+and shadow fading, we have hu,b,i ∼ CN (0, λu,b), with λu,b
+representing the large-scale fading coefficient of the channels
+from UE u to b-th AP. The corresponding received timedomain signals for b-th AP is presented as:
+rb (t) =
+ZZ
+hu,b (τ, ν) su (t − τ) ej2π(t−τ)ν dτ dν + nb (t) (5)
+Where nb (t) represents the additive Gaussian noise signal in
+the time domain, with a mean of 0. The local signal processing
+unit of AP performs Wigner transform on the time-domain
+received signal, yielding the received signal in TF domain
+presented as follows:
+Yb [n, m] =
+Z
+rb (t) g∗
+rx (t − nT ) e−j2πm∆f(t−nT)dt
+=
+Z X
+i
+hu,b,isu (t − τu,b,i) ej2π(t−τu,b,i)νu,b,i g∗
+rx (t − nT )
+e−j2πm∆f(t−nT)dt + Nb [n, m]
+=
+Z X
+i
+hu,b,i
+X
+n′
+X
+m′
+XT F
+u
+
+n′, m′
+ej2πm′∆f(t−τu,b,i−n′T)
+gtx(t − τu,b,i − n′T )ej2π(t−τu,b,i)νu,b,i g∗
+rx (t − nT )
+e−j2πm∆f(t−nT)dt + Nb [n, m] .
+(6)
+Where grx(t) denotes the rectangular window function in
+receiver, which is defined identically to equation (3). Nb is the
+noise in TF domain. According to the properties of the window
+function, in equation (6), gtx(t−τu,b,i−n′T ) and g∗
+rx (t − nT )
+can take nonzero values when 0 ≤ t − τu,b,i − n′T ≤ T and
+0 ≤ t − nT ≤ T . When n = n′, the integration range in
+equation (6) is [nT + τu,b,i, (n + 1)T ], and when n = n′ + 1,
+it becomes [nT, nT + τu,b,i]. When n takes other values, the
+=============================
+4
+Y DD
+b [k, l] ≈
+
+
+
+P
+i
+hu,b,i
+P
+k′′
+X DD
+u [k − k′′, l − lu,b,i] e−j2π k−k′′
+N ej2π (l−lu,b,i)(ku,b,i+˜ku,b,i)
+N M 1
+N
+1−ej2π˜ku,b,i
+1−e−j2π
+k′′ −ku,b,i −˜ku,b,i
+N
+l < l u,b,i
+P
+i
+hu,b,i
+P
+k′′
+X DD
+u [k − k′′, l − lu,b,i] ej2π (l−lu,b,i)(ku,b,i+˜ku,b,i)
+N M 1
+N
+1−ej2π˜ku,b,i
+1−e−j2π
+k′′ −ku,b,i −˜ku,b,i
+N
+l ≥ lu,b,i
+(11)
+integral result in equation (6) is 0. Therefore, equation (6) can
+be rewritten as:
+Yb [n, m] = 1
+T
+X
+i
+hu,b,i
+X
+m′
+XT F
+n, m′
+e−j2πm′∆f τu,b,i
+e−j2πνu,b,iτu,b,i ej2πνu,b,inT
+Z T
+τu,b,i
+e−j2π∆f t(m−m′−
+νu,b,i
+∆f )dt
++ 1
+T
+X
+i
+hu,b,i
+X
+m′
+XT F
+n − 1, m′
+e−j2πm′∆f τu,b,i ej2πm′∆f T
+e−j2πνu,b,iτu,b,i ej2πνu,b,inT
+Z τu,b,i
+0
+e−j2π∆f t(m−m′−
+νu,b,i
+∆f )dt
++Nb [n, m] .
+(7)
+Usually, M is greater than N. We assume that each delay
+parameter is an integer multiple of the resolution, i.e.,
+τu,b,i = lu,b,i
+M∆f , (8)
+νu,b,i = ku,b,i + ˜ku,b,i
+N T . (9)
+Where both lu,b,i and ku,b,i are integers, and ˜ku,b,i is a fraction
+value between -0.5 and 0.5. Using symplectic finite Fourier
+transform (SFFT), the received signal in the TF domain is
+transformed into the DD domain:
+YDD
+b [k, l] = 1√
+N M
+X
+n
+X
+m
+YT F
+b [n, m] ej2π( ml
+M − nk
+N ). (10)
+Combining equations (1), (7), (8), (9) and (10), we obtain the
+received signal model in DD domain as equation (11), where
+k′′ ∈ [ku,b,i − ε, ku,b,i + ε] is defined as the neighborhood of
+integer Doppler parameters, and ε is a very small integer. The
+derivation of equation (11) can be found in Appendix A.
+III. H YBRID PREAMBLE -BASED AUD AND CE S CHEME
+Inspired by the existing OTFS superimposed pilots scheme
+and embedded pilot-aided scheme, we propose a hybrid preamble strategy that achieves precise AUD and CE with reduced
+preamble overhead. Firstly, we perform sparse channel recovery based on the superimposed preamble (preamble1) received
+signals to obtain a rough set of active UEs. We then perform
+another sparse channel recovery on the embedded preamble
+(preamble2) received signals to achieve a more accurate result
+based on the rough set. Given the smaller dimension of preamble1, this scheme can support a larger number of user devices.
+Preamble2, with its higher resolution, enables more accurate
+estimation for the detected rough active UE set. Furthermore,
+by leveraging the characteristics of planar antenna arrays, we
+obtain a sparser block-sparse channel matrix model, yielding
+precise detection and estimation results. A more detailed
+description is provided in the subsequence of this section.
+A. Rough AUD
+We are going to consider the signal model with both delay
+domain and Doppler domain dimensions are relatively small.
+Assuming N ′ = αN and M ′ = βM are both integers,
+where 0 < α, β < 1. The quantization value corresponding
+to the maximum delay τmax is ˜l′
+max = τmaxM ′∆f =
+βτmaxM∆f ≪ 1 when β is particularly small, which implies
+that any delay parameter 0 < ˜l′
+u,b,i ≤ ˜l′
+max ≪ 1 is a fractional
+value. The quantization value corresponding to the maximum
+Doppler shift is defined as k′
+max = ⌊νmaxN ′T ⌋. Similar to
+equation (11), we obtain the reception model as:
+YDD
+b
+
+k′, l′ (a)
+≈ 1
+N ′M ′
+X
+i
+hu,b,i
+X
+k′′
+XDD
+u
+
+k′ − k′′, l′
+ej2π
+l′ k′u,b,i
+N ′ M ′
+e−j2π
+˜l′
+u,b,i(k′ u,b,i+˜k′
+u,b,i)
+N ′M ′ 1 − ej2π˜k′
+u,b,i
+1 − e−j2π
+k′′ −k′ u,b,i −˜k′
+u,b,i
+N ′
+1 − e−j2π˜l′
+u,b,i
+1 − e−j2π
+˜l′
+u,b,i
+M ′
+,
+(12)
+where ˜l′
+u,b,i = τu,b,iM ′∆f, k′
+u,b,i = [ νu,b,iN ′T ]R, ˜k′
+u,b,i =
+νu,b,iN ′T − [νu,b,iN ′T ] and k′′ ∈ [k′u,b,i − ε′, k′u,b,i + ε′] is
+defined as the neighborhood of k′u,b,i with ε′ is a integer with
+very small value. Due to l′ < M ′, −0.5 ≤ ˜k′
+u,b,i < 0.5, and
+especially when M ′ is very small and N ′ is larger compared
+to M ′, equation (a) holds approximately true. The derivation
+process of the above equation can be found in Appendix B.
+Unlike equation (11), this reception model is not represented
+in segments. We define functions:
+ϕ′ (k, l) = ej2π kl
+N ′ M ′ , (13)
+φ(k, ki, ˜ki, ˜li, N, M) = 1
+N M
+1 − ej2π˜ki
+1 − e−j2π k−ki −˜ki
+N
+1 − e−j2π˜li
+1 − e−j2π
+˜li
+M
+e−j2π
+˜li(ki+˜ki)
+N M ,
+(14)
+C (x, k, ε) = [circ(x, 0),circ(x, 1), . . .,circ(x, k + ε),
+circ(x, −ε),circ(x, −ε + 1), . . .,circ(x, −1)]. (15)
+Where circ(x, i) represents the vector obtained by circularly
+shifting vector x by i positions. Based on the above definitions,
+we transform equation (12) into vector form:
+yp1
+b ≈
+ 
+Xp1
+u ⊙ Φ′
+hDD1
+u,b + nDD1
+b
+= Ap1
+u hDD1
+u,b + nDD1
+b ∈ CN ′M ′×1,
+(16)
+where yp1
+b is the vectorization of YDD
+b , and
+Xp1
+u =
+
+
+C
+
+X′DD
+u (:, 1) , k′
+max, ε′
+
+C
+
+X′DD
+u (:, 2) , k′
+max, ε′
+
+...
+C
+
+X′DD
+u (:, M ′) , k′
+max, ε′
+
+
+
+, (17)
+Φ′ =
+h
+Φ′H
+1 , . . . ,Φ′H
+l , . . . ,Φ′H
+M ′
+iH
+, (18)
+=============================
+5
+hDD1
+u,b,i (t) =
+
+
+
+hu,b,iφ
+
+k′
+i + t′, k′
+i, ˜k′
+i, ˜l′
+i, N ′, M ′
+ 
+if k′
+i + t′ < 0, t = (k′
+max + 2ε′ + 1) + k′
+i + t′ + 1
+if k′
+i + t′ ≥ 0, t = k′
+i + t′ + 1
+0 otherwise
+(22)
+Φ′
+l = ϕ′
+l ⊗ 1N ′×1, (19)
+ϕ′
+l = [ϕ′(l, 0), . . . , ϕ′(l, kmax + ε),
+ϕ′(l, N − ε − 1), . . . , ϕ′(l, N − 1)]T .
+(20)
+hDD1
+u,b ∈ C(k′
+max+2ε′+1)×1, it expressed as
+hDD1
+u,b =
+X
+i
+hDD1
+u,b,i . (21)
+hDD1
+u,b,i is presented as in equation (22), where t′ is an
+integer and satisfies −ε′ ≤ t′ ≤ ε′. Combining equations
+(16) and (22), Ap1
+u = Xp1
+u ⊙ Φ′ can be considered as the
+known measurement matrix at the AP, yp1
+b as the observed
+vector and hDD1
+u,b as an unknown sparse vector that can be
+recovered using compressive sensing methods. In a multiuser scenario, the dimension of the sparse vector expands,
+allowing us to utilize this model to detect the indices of nonzero entries in the sparse vector and thereby identify potential
+active UEs. Given the coarse approximations made during
+rough AUD, especially under conditions where M ′ is notably
+small, accurate estimation of channel parameters becomes
+challenging. Therefore, it necessitates further refinement based
+on initial rough detection for accurate AUD and CE. Detailed
+elaboration on this can be found in subsequent subsections.
+B. Accurate AUD
+Inspired by embedded pilot scheme, within a transmission
+block, a portion of the Doppler-delay grid resources will be
+utilized as preamble sequences for accurate AUD and CE.
+The dimensions N and M corresponding to this transmission block can be sufficiently large, allowing the received
+signal model to be formulated as shown in equation (11).
+Let kmax = ⌊νmaxN T⌋ and lmax = τmaxM∆f. Observing
+equation (11), we can see that the (k, l)-th DD domain
+received signal is affected by the transmitted signals with range
+of [k − kmax − ε : k + ε, l − lmax : l]. Therefore, to avoid
+interference between preamble and data, a guard interval needs
+to be estabilshed, where symbols within this interval are set
+to zero, as illustrated in Fig. 2.
+Assuming the starting coordinates of the preamble symbol
+are (kp, lp), with the preamble having a dimension ofLp on the
+delay axis and Kp on the Doppler axis. If we set lp − lmax ≥
+lmax and lp + Lp < M , for the received model in equation
+(11) and l ∈ [lp − lmax, lp + Lp], we only need to consider
+the case when l ≥ lu,b,i (since l ≥ lmax ≥ lu,b,i). Let Xu,p =
+Xu [kp : kp + Kp + kmax + ε, lp : lp + Lp + lmax], YDDp
+b =
+Yb [kp : kp + Kp + kmax, lp : lp + Lp + lmax], Xu ∈ CN ×M
+and Yb ∈ CN ×M are DD domain transmitted symbols of uth UE and received symbols of b-th AP, respectively. yp2
+b =
+Fig. 2. Symbols arrangement for active UE.
+vec(YDDp
+b ), Np = Kp + kmax, Mp = Lp + lmax and we
+define:
+ψ
+
+k, ki, ˜ki, li, N, M
+
+= 1
+N
+1 − ej2π˜ki
+1 − e−j2π k−ki −˜ki
+N
+e−j2π
+li(ki+˜ki)
+N M ,
+(23a)
+ϕ (k, l) = ej2π kl
+N M . (23b)
+With equation (15), we can similarly obtain:
+yp2
+b ≈
+ 
+Xp2
+u ⊙ Φ
+
+hDD2
+u,b + nDD2
+b
+= Ap2
+u hDD2
+u,b + nDD2
+b ∈ CNpMp×1,
+(24)
+where Xp2
+u is expressed as in equation (25), and
+Cc (x, k, ε) = [C (x, k, ε)]1:dim(x)−ε,:, (26)
+Φ =
+h
+ΦH
+1 , . . . ,ΦH
+l , . . . ,ΦH
+Mp
+iH
+, (27)
+Φl = 11×(lmax+1) ⊗ ϕT
+l ⊗ 1Np×1, (28)
+ϕl = [ϕ(l + lp − 1, 0), . . . , ϕ(l + lp − 1, kmax + ε),
+ϕ(l + lp − 1, Np − ε − 1), . . . , ϕ(l + lp − 1, Np − 1)]T . (29)
+hDD2
+u,b ∈ C(kmax+2ε+1)(lmax+1)×1 expressed as
+hDD2
+u,b =
+X
+i
+hDD2
+u,b,i . (30)
+hDD2
+u,b,i is presented as in equation (31), where t′ is an
+integer which satisfies −ε ≤ t′ ≤ ε. According to equation
+(24), Ap2
+u = Xp2
+u ⊙ Φ can be considered as the known
+measurement matrix at the AP, yp2
+b as the observed vector
+and hDD2
+u,b as an unknown sparse vector that can be recovered
+using compressive sensing methods. Since in accurate AUD,
+M > M ′ and N > N ′, which make a higher resolution
+in delay and Doppler, resulting in more precise quantization.
+However, compared to rough AUD, because kmax > k ′
+max and
+=============================
+6
+Xp2
+u =
+
+
+Cc (Xu,p (:, 1) , kmax, ε)
+Cc (Xu,p (:, 2) , kmax, ε)
+...
+Cc (Xu,p (:, Lp + lmax) , kmax, ε)
+Cc (Xu,p (:, Lp + lmax) , kmax, ε)
+Cc (Xu,p (:, 1) , kmax, ε)
+...
+Cc (Xu,p (:, Lp + lmax − 1) , kmax, ε)
+· · ·
+Cc (Xu,p (:, Lp + 1) , kmax, ε)
+Cc (Xu,p (:, Lp + 2) , kmax, ε)
+...
+Cc (Xu,p (:, Lp) , kmax, ε)
+
+ (25)
+hDD2
+u,b,i (t) =
+
+
+
+hu,b,iψ
+
+ki + t′, ki, ˜ki, li, N, M
+ 
+if ki + t′ < 0, t = (li + 1)(kmax + 2ε + 1) + ki + t + 1
+if ki + t′ ≥ 0, t = li(kmax + 2ε + 1) + ki + t′ + 1
+0 otherwise
+(31)
+lmax ≫ ˜l′
+max, the dimension of the sparse vector in accurate
+AUD is larger, making it more difficult to recover the sparse
+vector in multi-UE scenarios. Therefore, we need to utilize
+both rough and accurate AUD to achieve precise detection
+and estimation with lower computational complexity.
+C. Hybrid Preamble Transmission Block Structure and MultiUE Joint Active Detection and Channel Estimation
+In the N × M DD domain, we superimpose the preamble1,
+denoted as XDD
+u,p1, for rough AUD, and the block symbols
+XDD
+u,2 , which includes the preamble2 Xu,p2 and data symbols
+Xu,d, for accurate AUD and CE. The superimposed result
+forms transmission block, structured as shown in the Fig. 3.
+Then we have
+Fig. 3. The hybrid preamble transmission block structure.
+XDD
+u = XDD
+u,1 + XDD
+u,2 ,
+XDD
+u,1 (k, l) =
+
+XDD
+u,p1(k′, l′) k = k′, l = l′
+β
+0 otherwise ,
+XDD
+u,2 (k, l) =
+
+
+
+XDD
+u,p2(k′, l′) k = k′ + kp, l = l′ + lp
+XDD
+u,d (k, l) ( k, l) not in PG area
+0 otherwise
+,
+(32)
+The PG area represents the grids designated for placing
+preamble2 and the guard intervals, as illustrated by the light
+green area in Fig. 3. As can be seen, the preamble1 is placed
+at intervals of 1
+β along the delay dimension while being placed
+continuously along the Doppler dimension. Since the delay dimension M ′ = βM of preamble1 is assumed to be very small,
+and the Doppler dimension satisfies N ′ = αN ≤ N
+2 , there is
+sufficient space within DD dimension to place preamble2 and
+its corresponding guard interval. This arrangement ensures that
+the received signal of preamble1 does not interfere with the
+received signal of preamble2.
+Building on this, we allocate different power levels to XDD
+u,1
+and XDD
+u,2 , ensuring a significant difference in energy domain
+between these two types of signals. The received signal in the
+time-frequency domain can be expressed as:
+Yb [n, m] = Yb1 [n, m] + Yb2 [n, m] + N [n, m]
+a
+= Yb1 [n, m] + ˜Z [n, m] ,
+(33)
+where ˜Z [n, m] = Yb2 [n, m] + N [n, m] is treated as noise.
+Assuming that applying ISFFT to XDD
+u,p1 ∈ CN ′×M ′
+results in
+a TF domain signal XT F
+u,p1 ∈ CN ′×M ′
+, and applying ISFFT to
+XDD
+u,1 (k, l) ∈ CN ×M to obtain a TF domain signal XT F
+u,1 ∈
+CN ×M , both signals pass through the same channel to arrive
+at the b-th AP. After performing the Wigner transform, the TF
+domain received signals are YT F
+u,b,p1 ∈ CN ′×M ′
+and YT F
+u,b,1 ∈
+CN ×M respectively. Based on equations (1), (10), and (31),
+we can derive:
+XT F
+u,p1[n′, m′] = 1√αβ XT F
+u,1[ n′
+α , m′], (34)
+YT F
+u,b,1[ n′
+α , m′] =
+p
+αβ 1
+T
+X
+i
+hu,b,i
+X
+m′′
+XT F
+u,p1[n′, m′′]
+e−j2πm′′∆f τu,b,i e−j2πνu,b,iτu,b,i ej2πνu,b,i n′
+α T
+Z T
+τu,b,i
+e−j2π∆f t(m′−m′′−
+νu,b,i
+∆f )dt + NT F
+u,b,1[ n′
+α , m′],
+(35)
+YT F
+u,b,p1[n′, m′] = 1
+T
+X
+i
+hu,b,i
+X
+m′′
+XT F
+u,p1[n′, m′′]
+e−j2πm′′∆f τu,b,i e−j2πνu,b,iτu,b,i ej2πνu,b,in′T
+Z T
+τu,b,i
+e−j2π∆f t(m′−m′′−
+νu,b,i
+∆f )dt + NT F
+u,b,p1[n′, m′].
+(36)
+The detailed derivation can be referred to Appendix C.
+By comparing equations (35) and (36), it is apparent that
+for 0 ≤ n′ ≤ N ′ and 0 ≤ m′ ≤ M ′, Y′T F
+u,b,1 =h√αβYT F
+u,b,1(n′′, m′)|n′′ = n′
+α
+i
+∈ CN ′×M ′
+can be approximated as the received signal of XT F
+u,p1(n′, m′) through a
+channel with the same parameters, except that the Doppler
+parameter is 1
+α times the original parameter. Therefore, the
+maximum Doppler quantization parameter k′
+max will also
+become 1
+α times the original value. Based on this inference,
+we apply an N ′ × M ′ SFFT to Y′T F
+u,b,1 and perform rough
+=============================
+7
+AUD on this signal with the maximum Doppler quantization
+parameter k′
+max = [ 1
+α N ′∆f νmax]R. In the multi-UE scenario,
+the reception model for preamble1, as described in equation
+(16), can be written as:
+yp1
+b ≈ Ap1hDD1
+b + nDD
+b ∈ CN ′M ′×1, (37)
+where yp1
+b is the vectorization of SFFT result of Y′T F
+u,b,1, and
+Ap1 = [Ap1
+1 , Ap1
+2 , . . . ,Ap1
+U ], (38)
+hDD1
+b =
+
+hDD1
+b,1
+H
+,
+
+hDD1
+b,2
+H
+, . . . ,
+
+hDD1
+b,U
+HH
+. (39)
+After completing the rough AUD, the receiver obtains information about active UEs. Each AP transmits the detection
+results, representing the set of active UEs, to CPU. The CPU
+merges these results to form the system-wide rough active UEs
+set, as Ua = S
+b Ub,a, where Ub,a denotes the set of active
+UEs detected by the b-th AP. Assuming that for 1 ≤ i ≤ |U a|,
+we have ui ∈ U a, and with the presence of guard intervals,
+preamble1 does not interfere with the reception of preamble2.
+Thus, equation (24) is rewritten as:
+yp2
+b ≈ Ap2hDD2
+b + nDD2
+b ∈ CNpMp×1, (40)
+where
+Ap2 = [Ap2
+u1 , Ap2
+u2 , . . . ,Ap2
+u|Ua |], (41)
+hDD2
+b =
+
+hDD2
+b,u1
+H
+,
+
+hDD2
+b,u2
+H
+, . . . ,
+
+hDD2
+b,u|Ua |
+HH
+. (42)
+Since |Ua| ≪ U, the dimension of the sparse vector to be
+recovered is smaller than that of the estimated vector in a
+scheme that solely performs accurate AUD with the same
+sparsity (i.e., the same number of non-zero elements) and
+observation vector. Therefore, a more accurate estimation can
+be achieved by the hybrid preamble scheme. Moreover, it is
+necessary to appropriately choose the values for parameters
+such as N, M, α, β.
+After obtaining active UEs and their corresponding channels, the influence of preamble1 on the received signal can be
+removed by using successive interference cancellation (SIC).
+Based on the residual received signal and estimated channel
+parameters, the data signal can be recovered using algorithms
+such as belief propagation. The system’s signal processing
+flow can be seen in the diagram below. We won’t explore
+this part of data recovery in this paper.
+D. Multi-Antenna Reception Model
+We extend the single-antenna reception model to a multiantenna reception model. Suppose each AP is equipped with
+a uniform planar antenna array of dimension Ny × Nz, with
+an antenna spacing of half a wavelength. The received signal
+matrix for preamble1 is represented as:
+YDDS1
+b =
+X
+u
+X
+i
+Ap1
+u hDD1
+u,b,i as(θu,b,i,e, θu,b,i,a) + NDDS1
+b
+= Ap1HDDS1
+b + NDDS1
+b ∈ CN M×Ny Nz ,
+(43)
+where
+as(θu,b,i,e, θu,b,i,a) = [ejπ sin θu,b,i,e sin θu,b,i,a ejπ cos θu,b,i,e ,
+. . . , ejπn y sin θu,b,i,e sin θu,b,i,a ejπn z cos θu,b,i,e , . . . ,
+ejπN y sin θu,b,i,e sin θu,b,i,a ejπN z cos θu,b,i,e] ∈ C1×Ny Nz ,
+(44)
+Fig. 4. The system’s signal processing flow.
+HDDS
+b =
+
+HDDS
+1,b
+H
+,
+
+HDDS
+2,b
+H
+, . . . ,
+
+HDDS
+U,b
+HH
+, (45)
+HDDS
+u,b =
+X
+i
+hDD
+u,b,ias(θu,b,i,e, θu,b,i,a), (46)
+with θu,b,i,e and θu,b,i,a denote the elevation angle and
+azimuth angle, respectively, of the i-th path from u-th UE
+to b-th AP. The definition of hDD
+u,b,i can be found in equation
+(22). Applying the discrete fourier transform along the rows
+of YDDS
+b with dimensions Ny and Nz results in a new
+matrix YDDA
+b . This allows transforming equation (43) into
+the angular domain. Specifically, for 0 ≤ ny ≤ Ny − 1 and
+0 ≤ nz ≤ Nz − 1, we have
+YDDA
+b (t, ny + Nynz + 1) = 1p
+NyNz
+Ny −1X
+n′ y=0
+Nz −1X
+n′z=0
+YDDS
+b (t, n′
+y + Nyn′
+z + 1)e
+−j 2πn′ y ny
+Ny e−j 2πn′ z nz
+Nz .
+(47)
+Where t is the row index. Consequently, we obtain:
+YDDA1
+b =
+X
+u
+X
+i
+Ap1
+u hDD1
+u,b,i aa(θu,b,i,e, θu,b,i,a) + NDDA1
+b
+= Ap1HDDA1
+b + NDDA1
+b ∈ CN M×Ny Nz ,
+(48)
+where
+aa(θu,b,i,e, θu,b,i,a) = [aa(0, 0, θu,b,i,e, θu,b,i,a), . . . , aa(ny,
+nz, θu,b,i,e, θu,b,i,a), . . . , aa(Ny − 1, Nz − 1, θu,b,i,e, θu,b,i,a)],
+(49)
+aa(ny, nz,θu,b,i,e, θu,b,i,a) = 1p
+NyNz
+Ny −1X
+n′ y=0
+Nz −1X
+n′z=0
+e
+−j 2πn′ y
+Ny (ny −Ou,b,i)e−j 2πn′ z
+Nz (nz −Ωu,b,i),
+(50)
+Ou,b,i = sin θu,b,i,e sin θu,b,i,aNy
+2 , (51)
+Ωu,b,i = cos θu,b,i,eNz
+2 , (52)
+HDDA
+b =
+
+HDDA
+1,b
+H
+,
+
+HDDA
+2,b
+H
+, . . . ,
+
+HDDA
+U,b
+HH
+, (53)
+HDDA
+u,b =
+X
+i
+hDD
+u,b,iaa(θu,b,i,e, θu,b,i,a). (54)
+=============================
+8
+From equations (49) and (50), we can see that the row vector
+aa(θu,b,i,e, θu,b,i,a) is a block sparse vector, and hDD1
+u,b,i is also
+a block sparse vector in the DD domain. Additionally, given
+the inherent sparsity of active UEs, HDDA1
+b exhibits block
+sparse characteristics, as illustrated in the Fig. 5.
+(a)
+(b)
+Fig. 5. (a) The row sparsity of channel matrix HDDS
+u,b for an active UE u in
+the DD-spatial domain and (b) The block sparsity of channel matrix HDDA
+u,b
+for an active UE u in the DD-angular domain.
+Similarly, the received signal matrix for preamble2 in a
+massive MIMO system can also be expressed in the angular
+domain:
+YDDA2
+b = Ap2HDDA2
+b + NDDA2
+b ∈ CNpMp×Ny Nz , (55)
+HDDA2
+b =
+
+HDDA2
+u1,b
+H
+,
+
+HDDA2
+u2,b
+H
+, . . . ,
+
+HDDA2
+u|Ua |,b
+HH
+,
+(56)
+HDDA2
+u,b =
+X
+i
+hDD2
+u,b,i aa(θu,b,i,e, θu,b,i,a). (57)
+Also, HDDA2
+b exhibits block sparsity. Therefore, to achieve
+both rough AUD and accurate AUD along with CE, it is
+necessary to implement block sparse matrix recovery for the
+models in equations (48) and (55), respectively. Based on the
+estimated indices and values of the non-zero elements, we will
+detect the active UEs and estimate the channel matrix. The
+hybrid preamble based AUD and CE scheme is summarized
+as in Algorithm 1.
+Algorithm 1 Hybrid Preamble Based AUD and CE Scheme
+Input:
+
+YDDA1
+b
+	
+, Ap1,
+
+YDDA2
+b
+	
+Output: ¯Ua =S
+b ¯Ub,a,
+ ¯HDDA2
+b |1 ≤ b ≤ B
+	
+1: %Rough AUD
+2: for b = 1 to B do
+3: Recover HDDA1
+b based on YDDA1
+b and Ap1 by block
+sparse matrix recovery algorithm (such as GAMPPCSBL-La proposed in Section IV);
+4: Obtain Ub,a based on non-zero entries of estimated
+HDDA1
+b ;
+5: end for
+6: Form Ap2 based on Ua =S
+b Ub,a;
+7: %Accurate AUD and CE
+8: for b = 1 to B do
+9: Recover HDDA2
+b based on Ap2 and YDDA2
+b by block
+sparse matrix recovery algorithm (such as GAMPPCSBL-La proposed in Section IV);
+10: Obtain accurate detected active UEs’ set ¯Ua and channel
+matrix
+n
+¯HDDA2
+b,i |i ∈ ¯Ua
+o
+based on non-zero entries of
+estimated HDDA2
+b .
+11: end for
+IV. GAMP-PCSBL-L A ALGORITHM
+A. GAMP-PCSBL and Laplacian Prior
+To achieve block sparse vector recovery, y = Ax+n, Fang
+et.al proposed the PCSBL algorithm [28]. In this algorithm,
+akin to conventional sparse Baysian learning (SBL), the atoms
+of the block sparse vector are modeled using a two-layer
+hierarchical probability model. Specifically, it is assumed that
+there exists hyperparameter α, and the prior distribution of
+the sparse vector is given by:
+p(x) =
+Z
+p(x|α)p(α)dα. (58)
+In the conventional SBL framework, the likelihood distribution p(x|α) is defined as a conditional Gaussian distribution,
+given by:
+p(x|α) =
+Y
+i
+CN
+ 
+xi; 0, α−1
+i
+
+. (59)
+At this point, the vector α is defined as the precision of
+x, where α−1
+i represents the variance of xi. By assuming αi
+follows a Gamma distribution, α is ensured to be non-negative,
+which in turn can control the sparsity of vector x. Specifically,
+when αi is a large value, the corresponding xi tends to be
+zero. By maximizing the posterior probability p(α|x, y), the
+hyperparameters can be learned based on the estimated values
+of the sparse vector.
+Unlike conventional SBL, PCSBL leverages the fact that
+the sparse patterns of adjacent coefficients exhibit a certain
+degree of correlation. Therefore, the likelihood probability is
+defined not as a Gaussian distribution dependent on a single
+hyperparameter, but as a conditional Gaussian distribution
+related to the hyperparameters of ”neighboring regions” [28].
+Specifically, the likelihood distribution of x given α is expressed as:
+p(x|α) =
+Y
+i
+CN
+ 
+xi; 0, τ −1
+i
+
+, (60)
+τi = αi + βαi−1 + βαi+1. (61)
+=============================
+9
+β represents the coupling factor, which characterizes the
+degree of correlation between the current element xi and
+the elements in its neighboring region {xi−1, xi+1}. At t-th
+iteration, we first fix the current estimate of the hyperparameter
+α(t). Then using Bayes’ theorem, the posterior distribution of
+x is given by:
+p(x|y, α) ∝ p(y|x)p(x|α(t))
+= CN (x; µ, Σ) , (62)
+with
+Σ =
+
+γ−1AHA + D
+−1
+, (63)
+D = diag (τ1, . . . , τN) , (64)
+µ = γ−1ΣAHy. (65)
+Here, γ and A represent the noise variance and measurement matrix, respectively. Subsequently, according to the
+expectation-maximization (EM) algorithm, hyperparameters
+α(t + 1) is updated. Specifically, we have:
+α(t + 1) = arg max
+α
+Ep(x|y,α) [log (p (x|α) p (α))] , (66)
+where Ep [·] denotes expectation according to the distribution
+p. It should be noted that equation (63) involves a matrix
+inversion process, which makes the algorithm computationally
+intensive. To achieve lower complexity in computing the
+posterior distribution, Fang et.al. proposed the pattern-coupled
+sparse Bayesian learning via generalized approximate message
+passing (GAMP-PCSBL) algorithm [30]. Its core idea is to use
+the GAMP algorithm with p(x|α(t)) as the prior distribution,
+replacing the computational process of equation (63). The
+GAMP algorithm was introduced by Rangan et.al [31]. Based
+on the BP algorithm, it leverages the central limit theorem and
+quadratic approximation to avoid the computationally intensive
+marginal posterior probability calculations, especially effective
+in high-dimensional settings. Literature [30] concludes that
+GAMP-PCSBL performs similarly to conventional PCSBL in
+terms of performance but significantly reduces the average
+execution time.
+Furthermore, inspired by reference [29], the Laplacian distribution can be utilized to capture the sparsity of signals
+after undergoing DCT. The probability density function of the
+Laplacian distribution with mean 0 and scale parameter b is
+represented as follows:
+LA(x; b) = 1
+2b exp
+
+− |x|
+2b
+
+. (67)
+Compared to the Gaussian distribution, the Laplacian distribution enhances sparsity constraints by placing more posterior
+probability mass along the axes, as described in references [32]
+and [33]. In the field of image processing, the Laplacian distribution is widely used as a prior distribution for approximating
+sparsity generated by natural images after DCT, achieving
+more accurate estimation results than Gaussian mixture model
+priors [34]. Considering the presence of fractional Doppler
+and arrival angles in our system model, DFT in respective
+domains also produces sparsity, similar to that in image DCT.
+Combining these superiorities, we propose a novel GAMPPCSBL-La algorithm for two-dimensional block sparse matrix
+recovery. Compared to existing algorithms, our proposed algorithm achieves superior estimation performance with lower
+complexity.
+B. Probability Model
+Given an AWGN channel model:
+˜Y = ˜A˜X + ˜N, (68)
+where ˜Y ∈ CL×M is the observed matrix, ˜A ∈ CL×K is the
+measurement matrix (its values are known at the receiver),
+˜X ∈ CK×M is the block sparse matrix to be estimated, and
+˜N ∈ CL×M is the additive noise matrix. Since the Laplacian
+distribution is defined only for real-valued random variables,
+we need to convert the complex form model of equation (68)
+into the following real equivalent model:
+Y = AX + N
+Y
+∆
+=
+
+ R
+n
+˜Y
+o
+I
+n
+˜Y
+o
+
+ ∈ R2L×M
+A
+∆
+=
+
+ R
+n
+˜A
+o
+−I
+n
+˜A
+o
+I
+n
+˜A
+o
+R
+n
+˜A
+o
+
+ ∈ R2L×2K
+X
+∆
+=
+
+ R
+n
+˜X
+o
+I
+n
+˜X
+o
+
+ ∈ R2K×M
+N
+∆
+=
+
+ R
+n
+˜N
+o
+I
+n
+˜N
+o
+
+ ∈ R2L×M
+(69)
+Here, R {·} and I {·} represent the operations of taking the
+real and imaginary parts of a complex matrix, respectively. In
+practical systems, the noise variance is often unpredictable.
+We assume that the communication between the transmitter
+and receiver occurs over an AWGN channel, i.e.:
+p(Y|Z) =
+Y
+l,j
+N (yl,j; zl,j, γ), (70)
+where zl,j is (i, j)-th element of matirx Z, Z = AX
+and γ denotes the noise variance. Referencing the two-layer
+hierarchical probabilistic model of SBL, we assume the hyperparameters {αi,j} and establish the probability distribution
+of X as:
+p(X|α) =
+Y
+0<i<N+1,j
+LA
+ 
+xi,j; τ −1
+i,j
+ Y
+N <i<2N,j
+LA
+ 
+xi,j; τ −1
+i−N,j
+
+=
+Y
+0<i<N+1,j
+1
+2 τi,j exp
+
+−1
+2 τi,j |xi,j|
+
+Y
+N <i<2N,j
+1
+2 τi−N,j exp
+
+−1
+2 τi−N,j |xi,j|
+
+(71)
+τi,j = αi,j + βαi−1,j + βαi+1,j + βαi,j−1 + βαi,j+1, (72)
+p(αi,j) = GA (αi,j; a, b) . (73)
+Among them, GA (αi,j; a, b) = Γ(a)−1baαa
+i,je−bαi,j denotes
+the Gamma distribution with parameters a and b. Γ (a) =R ∞
+0 ta−1e−tdt is the Gamma funcation. Equation (71) shows
+that the real and imaginary parts of ˜xi,j share the same
+hyperparameter τi,j, as defined in equation (72).
+=============================
+10
+C. GAMP Algorithm for Sparse Matrix Recovery
+As previously explained, given a prior distribution, the
+GAMP algorithm can achieve sparse signal recovery with
+relatively low computational complexity. Following the sumproduct and max-sum forms of the BP algorithm, the GAMP
+algorithm uses Gaussian and quadratic approximations to
+provide the minimum mean square error (MMSE) estimation
+and maximum a posteriori (MAP) estimation of the sparse
+matrix, respectively. By defining scalar estimation functions,
+gin (·) and gout (·), the GAMP algorithm iteratively performs
+scalar operations at the input and output nodes to decompose
+the vector-valued estimation problem. Assuming that in t-th
+iteration, the prior distribution of the sparse matrix is expressed
+as p(X|α(t)), with α(t) is the hyperparameter obtained in
+the t-th iteration. For AWGN channel, the GAMP algorithm
+process is shown from line 3 to line 13 in Algorithm 2. For
+Algorithm 2 GAMP-PCSBL-La
+Input: Y, A, p(X|α), p(α), β
+Output: ˆX (t + 1), α(t + 1), and γ(t + 1)
+1: Initialize: α(1), ˆX (1) = 0, S (0) = 0, γ(1), ux
+i,j(1);
+2: for t = 1 to T do
+3: ∀l, j, up
+l,j(t) =P
+i |al,i|2ux
+i,j(t)
+4: ∀l, j, ˆpl,j(t) =P
+i al,iˆxi,j(t) − up
+l,j(t)ˆsl,j(t − 1)
+5: ∀l, j, uz
+l,j(t) =
+up
+l,j(t)γ(t)
+up
+l,j(t)+γ(t)
+6: ∀l, j, ˆzl,j(t) =
+up
+l,j(t)yl,j+γ(t)ˆpl,j(t)
+up
+l,j(t)+γ(t)
+7: ∀l, j, ˆsl,j(t) = gout
+
+t, ˆpl,j(t), yl,j, up
+l,j(t)
+
+8: ∀l, j, us
+l,j(t) = −
+∂gout(t,ˆpl,j(t),yl,j ,up
+l,j(t))
+∂ ˆpl,j(t)
+9: ∀i, j, ur
+i,j(t) =
+hP
+l |al,i|2us
+l,j(t)
+i−1
+10: ∀i, j, ˆri,j(t) = ˆxi,j(t) + ur
+i,j(t)P
+l al,iˆsl,j(t)
+11: ∀i, j, τi,j(t) = αi,j(t) + βαi−1,j(t) + βαi+1,j(t) +
+βαi,j−1(t) + βαi,j+1(t)
+12: ∀i, j, ˆxi,j(t + 1) = gin
+ 
+t, ˆri,j(t), τi,j(t), ur
+i,j(t)
+
+13: ∀i, j, ux
+i,j(t + 1) = ur
+i,j(t)
+∂gin(t,ˆri,j(t),τi,j(t),ur
+i,j(t))
+∂ˆri,j(t)
+14: ∀i, j, αi,j(t + 1) = a
+b+ωi,j(t+1)+ωN+i,j(t+1)
+15: Update γ(t + 1) =
+P
+l,j ∥yl,j −ˆzl,j(t)∥2+uz
+l,j(t)
+2M N
+16: If ∥ ˆX(t+1)− ˆX(t)∥
+2
+F
+∥ ˆX(t+1)∥
+2
+F
+< ε, break
+17: end for
+sum-product GAMP, gout
+
+t, ˆpl,j(t), yl,j, up
+l,j(t)
+
+is defined
+as
+gout
+ 
+t, ˆpl,j(t), yl,j, up
+l,j(t)
+
+= ˆzl,j(t) − ˆpl,j(t)
+up
+l,j(t) = yl,j − ˆpl,j(t)
+up
+l,j(t) + γ(t) .
+(74)
+Then us
+l,j(t) = −
+∂gout(t,ˆpl,j(t),yl,j ,up
+l,j(t))
+∂ ˆpl,j(t) = 1
+up
+l,j(t)+γ(t).
+Based on MMSE estimation, in input node, we have
+gin
+ 
+t, ˆri,j(t), τi,j(t), ur
+i,j(t)
+
+= Ep(x|r,τ,ur){xi,j}, (75)
+∂gin
+ 
+t, ˆri,j(t), τi,j(t), ur
+i,j(t)
+
+∂ˆri,j(t) τi,j(t) = Vp(x|r,τ,ur){xi,j}. (76)
+ˆxi,j(t + 1) and ux
+i,j(t + 1) represent the mean and variance
+of the approximate posterior distribution of (i, j)-th element
+of the matrix to be estimated, respectively. In the sum-product
+derivation, the messages from the factor node p (y|x) to the
+variable node xi,j are approximated like:
+⃗ mxi,j (t) ≈ N
+ 
+xi,j; ˆri,j(t), ur
+i,j(t)
+
+. (77)
+As previously mentioned, the prior of xi,j is defined as:
+p(xi,j|τ˜i,j(t)) = LA
+
+xi,j;
+
+τ˜i,j(t)
+−1
+,
+with
+˜i =
+
+i 1 ≤ i ≤ N
+i − N N + 1 ≤ i ≤ 2N .
+Therefore, the approximate posterior distribution of xi,j can
+be expressed as:
+p
+ 
+xi,j|ˆri,j(t), τi,j(t), ur
+i,j(t)
+
+∝ ⃗ mxi,j (t)p(xi,j|τ˜i,j(t))
+= N
+ 
+xi,j; ˆri,j(t), ur
+i,j(t)
+
+LA
+
+xi,j;
+
+τ˜i,j(t)
+−1
+= 1
+ψi,j(t) exp
+
+−ξi,j (t) − 1
+2ur
+i,j(t)(xi,j − φi,j (t))2
+
+,
+(78)
+where
+ψi,j(t) =
+Z
+exp
+
+−ξi,j (t) − 1
+2ur
+i,j(t)(xi,j − φi,j (t))2
+
+dxi,j
+=
+Z 0
+−∞
+exp
+
+τ˜i,j(t)ˆri,j(t) + 1
+2 ur
+i,j(t)
+ 
+τ˜i,j(t)
+2
+
+exp
+
+− 1
+2ur
+i,j(t)
+ 
+xi,j −
+ 
+ˆri,j(t) + ur
+i,j(t)τ˜i,j(t)
+2
+
+dxi,j+
+Z ∞
+0
+exp
+1
+2 ur
+i,j(t)
+ 
+τ˜i,j(t)
+2
+− τ˜i,j(t)ˆri,j(t)
+
+exp
+
+− 1
+2ur
+i,j(t)
+ 
+xi,j −
+ 
+ˆri,j(t) − ur
+i,j(t)τ˜i,j(t)
+2
+
+dxi,j
+=
+q
+2πur
+i,j(t)
+h
+exp
+
+−ξ−
+i,j (t)
+	
+Q
+
+φ−
+i,j(t)/
+q
+ur
+i,j(t)
+
++
+exp
+
+−ξ+
+i,j (t)
+	
+Q
+
+φ+
+i,j(t)/
+q
+ur
+i,j(t)
+i
+, (79)
+ξi,j (t) = τ˜i,j(t)ˆri,j(t)sign (xi,j) − 1
+2 ur
+i,j(t)
+ 
+τ˜i,j(t)
+2
+, (80)
+φi,j (t) = ˆri,j(t) − ur
+i,j(t)τ˜i,j(t)sign (xi,j) , (81)
+ξ−
+i,j (t) = −τ˜i,j(t)ˆri,j(t) − 1
+2 ur
+i,j(t)
+ 
+τ˜i,j(t)
+2
+, (82)
+ξ+
+i,j (t) = τ˜i,j(t)ˆri,j(t) − 1
+2 ur
+i,j(t)
+ 
+τ˜i,j(t)
+2
+, (83)
+φ−
+i,j (t) = ˆri,j(t) + ur
+i,j(t)τ˜i,j(t), (84)
+φ+
+i,j (t) = ˆri,j(t) − ur
+i,j(t)τ˜i,j(t), (85)
+sign(xi,j) =
+
+
+
+1 xi,j > 0
+0 xi,j = 0
+−1 xi,j < 0
+. (86)
+According to equation (78), the posterior mean and variance
+of xi,j can be calculated as in equations (87) and (88),
+where Q (·) is the standard Q-function, representing the tail
+probability of the normal distribution, defined as:
+Q (x) = 1√
+2π
+Z ∞
+x
+e− u2
+2 du. (89)
+The derivation process of equations (87) and (88) can be
+found in Appendix D. This completes the GAMP portion of
+Algorithm 2.
+=============================
+11
+ˆxi,j(t + 1) =
+q
+2πur
+i,j(t)
+ψi,j(t)
+h
+e−ξ−
+i,j(t)φ−
+i,j(t)Q
+
+φ−
+i,j(t)/
+q
+ur
+i,j(t)
+
++ e−ξ+
+i,j(t)φ+
+i,j(t)Q
+
+φ+
+i,j(t)/
+q
+ur
+i,j(t)
+i
+(87)
+ux
+i,j(t + 1) =
+q
+2πur
+i,j(t)
+ψi,j(t)
+ 
+φ+
+i,j(t)
+2
++ ur
+i,j(t)
+
+e−ξ+
+i,j(t)Q
+
+−φ+
+i,j(t)/
+q
+ur
+i,j(t)
+
++
+ 
+φ−
+i,j(t)
+2
++ ur
+i,j(t)
+
+e−ξ−
+i,j(t)
+Q
+
+φ−
+i,j(t)/
+q
+ur
+i,j(t)
+
+−2τi,j(t)ur
+i,j(t)2
+q
+2πur
+i,j(t)
+e−ˆri,j(t)2/2ur
+i,j(t)
+
+ − (ˆxi,j(t))2
+(88)
+D. Learning Hyperparameters via EM Algorithm
+After obtaining the posterior distribution of X, our objective
+shifts to finding appropriate hyperparameters α and γ that
+maximize the posterior probability of them. A direct strategy
+is to use the EM algorithm, where X is treated as a hidden
+variable. In the E-step, the log-posterior mean is computed,
+and in the M-step, the log-posterior is maximized. The iterative
+process of these two steps is summarized as follows.
+E Step: Given the posterior distribution of X and the
+observed matrix Y, we compute the mean of the log-posterior
+of the hyperparameters α with respect to the hidden variable
+X. Let θ = {α, γ} and we define R function as:
+R (θ|θ(t)) = Ep(X|Y,θ(t)) {log p (θ|X, Y, θ(t))}
+= R (α|θ(t)) + R (γ|θ(t)) + c, (90)
+where c represents a constant that is independent of θ. Next,
+we calculate R (α|θ(t)) and R (γ|θ(t)) as follow.
+R (α|θ(t)) = Ep(X|Y,θ(t)) {log p (X|α) + logp (α)}
+=
+X
+i,j
+2 ln(αi,j + βαi−1,j + βαi+1,j + βαi,j−1 + βαi,j+1)
+−(αi,j + βαi−1,j + βαi+1,j + βαi,j−1 + βαi,j+1)×
+⟨|xi,j(t)| + |xi+N,j(t)|⟩ + a ln αi,j − bαi,j,
+(91)
+R (γ|θ(t)) = Ep(X|Y,θ(t)) {log p (Y|Z, γ)}
+= −M N ln γ −
+Y − ˆZ (t)
+
+2
+F
++P
+i,j uz
+i,j(t)
+2γ .
+(92)
+⟨|xi,j(t)|⟩ represents the mean of the absolute value of xi,j(t),
+that is
+⟨|xi,j(t)|⟩ =
+Z
+|xi,j(t)| p(xi,j(t)|Y, θ(t))dxi,j(t)
+= 1
+ψi,j(t)
+
+e−ξ+
+i,j(t)
+q
+2πur
+i,j(t)φ+
+i,j(t)Q
+
+ φ+
+i,j(t)q
+ur
+i,j(t)
+
+ −
+e−ξ−
+i,j(t)
+q
+2πur
+i,j(t)φ−
+i,j(t)Q
+
+ φ−
+i,j(t)q
+ur
+i,j(t)
+
+ + 2ur
+i,j(t)e
+−(ˆri,j(t))
+2
+2ur
+i,j(t)
+
+ .
+(93)
+M Step: We update the hyperparameters α and γ by maximizing R funcation:
+α(t + 1) = arg max
+α
+R (α|θ(t)) , (94)
+γ(t + 1) = arg max
+γ
+R (γ|θ(t)) . (95)
+First, we consider α. Unlike conventional SBL, in PCSBL,
+the hyperparameters are interdependent, meaning that the
+element-wise estimation of parameters cannot be performed
+independently. Directly solving the result of equation (94)
+is challenging. To address this, we refer to the derivation
+process in [29] and consider an alternative suboptimal solution
+that achieves good estimation accuracy while simplifying the
+computation process. Assuming α∗ is the optimal solution to
+equation (94), the first-order derivative of R funcation with
+respect to α equals zero at α∗. That is, for any i, j, the
+following condition holds:
+∂Q
+
+α|θ(t)
+
+∂αi,j
+|α=α∗ = a
+α∗
+i,j
++ 2 (υi,j + βυi−1,j + βυi+1,j+
+βυi,j−1 + βυi,j+1) − b − ωi,j(t) − ωN+i,j(t) = 0,
+(96)
+where
+ωi,j(t)
+∆
+= ⟨|xi,j(t)|⟩ + β ⟨|xi−1,j(t)|⟩
++β ⟨|xi+1,j(t)|⟩ + β ⟨|xi,j−1(t)|⟩ + β ⟨|xi,j+1(t)|⟩ ,
+(97)
+υi,j
+∆
+= 1
+α∗
+i,j + βα∗
+i−1,j + βα∗
+i+1,j + βα∗
+i,j−1 + βα∗
+i,j+1
+. (98)
+In our model, the parameters β ≥ 0 and αi,j ≥ 0 hold true for
+any i, j. Building on this, based on equation (98), υi,j satisfies
+the following inequality constraint:
+0 ≤ υi,j ≤ 1
+α∗
+i,j
+,
+0 ≤ υi,j ≤ 1
+βα∗
+i−1,j
+,
+0 ≤ υi,j ≤ 1
+βα∗
+i+1,j
+,
+0 ≤ υi,j ≤ 1
+βα∗
+i,j−1
+,
+0 ≤ υi,j ≤ 1
+βα∗
+i,j+1
+.
+(99)
+Substituting the above results into equation (96), we obtain:
+a
+α∗
+i,j
+≤ b + ωi,j(t) + ωN+i,j(t) ≤ a + 10
+α∗
+i,j
+. (100)
+Then α∗
+i,j ∈
+h
+a
+b+ωi,j(t)+ωN+i,j(t) , a+10
+b+ωi,j(t)+ωN+i,j(t)
+i
+is held.
+Therefore, a simple suboptimal solution for equation (94) can
+be given by:
+αi,j(t + 1) = a
+b + ωi,j(t) + ωN+i,j(t) , (101)
+where a > 0 and b = 10 −4 are shape parameter and scale
+parameter of Gamma distribution, respectively. As analyzed
+in [29], typically a takes much larger values than b. In
+=============================
+12
+our scenario, considering the estimated matrix as a twodimensional block sparse matrix with a Laplacian distribution
+as the prior, a is empirically set to 2. This value has been found
+through simulation validation to achieve good convergence of
+the algorithm.
+Then we focus on noise variance γ. Suppose γ∗ is the
+optimal solution of equation (95), according to equation (92),
+γ∗ satisfies:
+∂R (γ|θ(t))
+∂γ |γ=γ∗ = − M N
+γ∗ +
+Y − ˆZ (t)
+
+2
+F
++P
+i,j uz
+i,j(t)
+2(γ∗)2 = 0.
+(102)
+It is easy to obtain the expression of γ(t + 1) is:
+γ(t + 1) = γ∗ =
+Y − ˆZ (t)
+
+2
+F
++P
+i,j uz
+i,j(t)
+2M N . (103)
+Thus completes the update process for θ. The conclusions
+from equations (101) and (103) serve as the output of the
+EM algorithm, reflected in lines 14 and 15 of Algorithm
+2. With this, we have completed the entire derivation process of the GAMP-PCSBL-La algorithm. In Section V , we
+validate that the proposed GAMP-PCSBL-La algorithm can
+more accurately estimate block sparse matrix with DCT sparse
+properties. Furthermore, compared to other algorithms, it
+exhibits lower computational complexity. We will employ this
+algorithm for rough AUD, accurate AUD, and CE.
+V. S IMULATIONS
+To validate the effectiveness and superiority of the proposed
+scheme, we conducted numerical simulations. The specific
+simulation parameters are detailed in the table below. We
+consider the 3GPP vehicular models, namely extended vehicular A (EV A) with number of path is 9 and τmax = 9 µs
+[35]. Assuming that the channel gain for each path follows
+a Gaussian distribution with zero mean and a variance equal
+to the corresponding LSFC. The delay and Doppler parameters are randomly generated within the range of 0 to their
+respective maximum values. For the uniform planar antenna
+array at the receiver, the elevation angle θu,b,i,e is uniformly
+distributed within the range [0, π], while the azimuth angle
+θu,b,i,a is uniformly distributed within
+
+− π
+2 , π
+2
+
+. To evaluate
+TABLE I
+SIMULATION PARAMETERS
+Parameters Value
+Doppler dimension for a block N 128
+Delay dimension for a block M 512
+Number of paths P 9
+Coupling factor β 0.3
+Shape parameter for Gamma distribution a 1.5
+Scale parameter for Gamma distribution b 1e-3
+UEs’ maximum velocity vmax 300Km/h
+Maximum path delay τmax 2.5us
+Number of total UEs U 1000
+Carrier frequency fc 4GHz
+Subcarrier spacing ∆f 15KHz
+Doppler dimension for preamble 1 N ′ 64
+Delay dimension for preamble 1 M ′ 4
+Doppler dimension for preamble 2 Kp 20
+Delay dimension for preamble 2 Lp 20
+LSFC λu,b at distance du,b in km -128.1-37.6log 10(du,b)dB
+Background noise power -174dBm/Hz
+Transmission power 10dBm
+the performance of the massive random access scheme, we
+use the detection error rate (DER) and the normalized mean
+squared error (NMSE) as performance metrics for AUD and
+CE, respectively. They are defined as follows:
+DER =
+Ka\ ¯Ua
+ +
+ ¯Ua\Ka
+
+K , (104)
+NMSE = 10log10
+ ¯HDDA2 − HDDA22
+F
+∥HDDA2∥2
+F
+. (105)
+A\B represents a set whose elements are in A but not in B. |A|
+denotes the cardinality of set A. ∥·∥F denotes Frobenius norm.
+A smaller DER or NMSE indicates more accurate detection
+and estimation results, corresponding to better AUD and CE
+performance.
+(a)
+ (b)
+ (c)
+Fig. 6. Performance comparisons for block sparse matrix recovery algorithms.
+=============================
+13
+The performance of the proposed GAMP-PCSBL-La algorithm are compared with other existing algorithms in block
+sparse matrix recovery at first. we set the dimensions of the
+block sparse matrix to 256 × 64, the observation matrix to
+64 × 64, and the sensing matrix to 64 × 256. A block sparse
+matrix was generated by randomly creating non-zero values
+and applying a DCT. The elements of the sensing matrix and
+noise matrix followed a Gaussian distribution. Compared algorithms including generalized approximate message passing and
+pattern coupling sparse Bayesian learning with Gaussian prior
+(GAMP-PCSBL-Gs) [30], PCSBL [28], Orthogonal Matching
+Pursuit (OMP) [36], Block OMP (BOMP), Turbo-Variational
+Bayesian Inference-Markov Random Field (Turbo-VBI-MRF)
+[37], and GAMP-SBL [38]. The GAMP-based algorithms
+avoid matrix inversion or optimization processes, resulting in
+lower computational complexity.
+In Fig. 6 (a), with the number of non-zero blocks fixed
+at 5, we compared the performance of various algorithms in
+recovering block sparse matrix under different signal-to-noise
+ratios (SNRs). The simulation curves show that as the SNR
+increases, the NMSE performance of all algorithms improves.
+In Fig. 6 (b), with the SNR fixed at 12.5 dB, we analyzed
+the impact of varying the column dimensions of the block
+sparse matrix on the performance of each algorithm. It is
+evident that as the dimensions of the sparse matrix increase,
+the estimation accuracy of all algorithms gradually declines.
+Additionally, in Fig. 6 (c), with the SNR fixed at 12.5 dB and
+the sparse matrix dimensions set to 256 × 64, we compared
+the performance trends of each algorithm under different
+numbers of non-zero blocks. This figure implies that as the
+number of non-zero blocks increases, the estimated accuracy
+decreases across all algorithms. The simulation results in Fig.
+6 (b) and (c) are consistent with the relevant conclusions
+of compressed sensing theory. These simulation curves also
+demonstrate that algorithms utilizing PCSBL outperform other
+algorithms in block sparse matrix recovery. Moreover, the
+proposed GAMP-PCSBL-La algorithm outperforms the other
+algorithms, showcasing its unique performance advantages in
+recovering block sparse matrices formed through DCT.
+In Fig. 7, we compare the convergence trends of several
+iterative algorithms, with the simulation settings being consistent with those in Fig. 6. The ”estimated error” in the
+figure is defined as the non-logarithmic form of NMSE, i.e.,
+10NMSE/10. The figure shows that the PCSBL and turbo-VBIMRF algorithms, which are based on direct matrix inversion,
+converge faster than the GAMP-based algorithms, reaching
+convergence in approximately 5 iterations. In contrast, the
+GAMP-based algorithms converge after about 20 iterations.
+This simulation result demonstrates that the proposed GAMPPCSBL-La algorithm exhibits good convergence performance
+and reliability.
+To compare the proposed hybrid preamble scheme, we
+set up control groups using only the superimposed preamble
+and only the embedded preamble. Additionally, to avoid the
+complex computation of large matrix inversions, we limited
+our comparison to low-complexity GAMP-based algorithms
+to evaluate their performance in massive random access,
+thereby verifying the superiority of the proposed scheme. For
+Fig. 7. Convergence trends of iterative algorithms.
+simplicity, we set the magnitude of non-zero entries of XDD
+u,1
+to be ten times that of XDD
+u,2 . Especially, we use ‘HP’, ‘SP’ and
+‘EP’ to denote hybrid preamble, superimposed preamble and
+embedded preamble schemes, respectively. In Fig. 8, with the
+number of active UEs fixed at 30, we simulated the impact of
+antenna array dimensions on the performance of massive random access schemes. The results indicate that as the number
+of antennas increases, both the hybrid preamble scheme and
+the superimposed preamble scheme exhibit improved AUD
+and CE performance. Due to the absence of a rough activity
+detection step to reduce the dimensionality of the matrix to
+be estimated, the embedded preamble scheme alone, with
+its excessively large block-sparse channel matrix, fails to
+achieve effective AUD and CE results. It is evident that in
+massive random access, the proposed hybrid preamble scheme
+significantly outperforms the schemes that utilize either the
+superimposed or embedded preamble alone. Additionally, the
+simulation curves demonstrate that, compared to the GAMPPCSBL-Gs and GAMP-SBL algorithms, the proposed GAMPPCSBL-La algorithm more effectively captures the blocksparsity caused by fractional channel parameters, resulting in
+superior AUD and CE performance.
+In Fig. 9, with the number of active UEs fixed at 30 and
+the antenna array dimension set at 8 × 8, we experimented
+with different dimensions of preamble 2 sequence, ranging
+from 12 12 to 24 24. The simulation curves indicate that,
+due to the increased dimensionality of the received signals,
+a larger preamble sequence dimension in the hybrid preamble
+scheme leads to more accurate AUD and CE performance. The
+performance of the superimposed preamble scheme remains
+unaffected by the preamble 2 sequence dimension. Similarly,
+although the embedded preamble scheme shows limited improvement as the preamble2 dimension increases, it still lacks
+reliability. Consistent with previous simulation results, among
+the three algorithms tested, the GAMP-PCSBL-La algorithm
+exhibits superior performance compared to GAMP-PCSBL-Gs
+and GAMP-SBL.
+Similar conclusions can be drawn from the simulation
+=============================
+14
+(a)
+ (b)
+Fig. 8. Performance comparisons for massive random access schemes versus dimensions of antenna array: (a) DER; (b) NMSE.
+(a)
+ (b)
+Fig. 9. Performance comparisons for massive random access schemes versus dimensions of embedded preamble sequence: (a) DER; (b) NMSE.
+(a)
+ (b)
+Fig. 10. Performance comparisons for massive random access schemes versus number of active UEs: (a) DER; (b) NMSE.
+=============================
+15
+curves in Fig. 10. With the antenna array dimension fixed
+at 8 × 8, we varied the number of active UEs from 10
+to 40. The simulation results show that as the number of
+active UEs increases, the performance of all the massive
+random access schemes declines. This decline is attributed
+to the fact that more active UEs correspond to more nonzero elements, making the matrix less sparse. The proposed
+hybrid preamble scheme achieves significantly better AUD and
+CE performance compared to the other two preamble schemes
+when addressing the demands of massive random access. The
+larger dimension of the channel matrix to be estimated causes
+the embedded preamble scheme to fail when used alone.
+Moreover, the simulation curves in Figure 3 demonstrate that
+the proposed GAMP-PCSBL-La algorithm outperforms other
+iterative algorithms in block-sparse matrix recovery.
+VI. C ONCLUSION
+This paper proposes a hybrid preamble scheme for massive
+machine-type random access in high-mobility scenarios within
+cell-free massive MIMO systems using OTFS modulation.
+This scheme employs a superimposed preamble for rough
+AUD and then performs accurate AUD and CE based on the
+rough detected UE set and embedded preamble. By leveraging
+the advantages of both preamble schemes, the proposed hybrid
+preamble scheme achieves more precise detection and estimation with reduced preamble overhead. Additionally, a GAMPPCSBL-La algorithm is introduced to estimate the channel
+matrix, effectively capturing the block-sparse characteristics
+of the channel caused by fractional channel parameters, while
+maintaining low computational complexity. Simulation results
+demonstrate that the proposed hybrid preamble scheme better
+meets the requirements for massive random access in cellfree massive MIMO systems, and that the GAMP-PCSBL-La
+algorithm is particularly well-suited for this scheme.
+APPENDIX A
+By substituting equations (1) and (8), (9) into equation (7),
+we obtain:
+Y [n, m] = 1
+T
+X
+i
+hi
+X
+m′
+1√
+N M
+X
+k′
+X
+l′
+X DD
+k′, l′
+e
+−j2π
+
+m′ l′
+M − nk′
+N
+
+e−j2π m′ li
+M e−j2π
+li(ki+˜ki)
+N M ej2π n(ki+˜ki)
+N
+MX
+p=li
+1
+M∆f e−j2π p
+M (m−m′− ki+˜ki
+N ) + 1
+T
+X
+i
+hi
+X
+m′
+1√
+N M
+X
+k′
+X
+l′
+X DD
+k′, l′
+e
+−j2π
+
+m′ l′
+M − nk′
+N
+
+e−j2π m′ li
+M e−j2π
+li(ki+˜ki)
+N M
+ej2π (n−1)(ki+˜ki)
+N
+liX
+p=0
+1
+M∆f e−j2π p
+M (m−m′− ki+˜ki
+N ) + N[n, m].
+(106)
+Furthermore, substituting equation (10) into the above equation then we get:
+Y DD [k, l] =
+X
+n
+X
+m
+X
+i
+hi
+X
+m′
+1
+N M
+X
+k′
+X
+l′
+X DD
+k′, l′
+e
+−j2π
+
+m′ l′
+M − nk′
+N
+
+e−j2π m′ li
+M e−j2π
+li(ki+˜ki)
+N M ej2π n(ki+˜ki)
+N
+MX
+p=li
+1
+M e−j2π p
+M (m−m′− ki+˜ki
+N )ej2π( ml
+M − nk
+N ) +
+X
+n
+X
+m
+X
+i
+hi
+X
+m′
+1
+N M
+X
+k′
+X
+l′
+X DD
+k′, l′
+e
+−j2π
+
+m′l′
+M − (n−1)k′
+N
+
+e−j2π m′ li
+M
+e−j2π
+li(ki+˜ki)
+N M ej2π n(ki+˜ki)
+N
+liX
+p=0
+1
+M e−j2π p
+M (m−m′− ki+˜ki
+N )
+ej2π( ml
+M − nk
+N )
+=
+X
+i
+hi
+X
+k′
+X
+l′
+X DD
+k′, l′
+e−j2π
+li(ki+˜ki)
+N M
+MX
+p=li
+ej2π p
+M ( ki+˜ki
+N )
+X
+m′
+1
+M e−j2π m′
+M (l′+li−p)X
+m
+1
+M e−j2π m
+M (p−l)X
+n
+1
+N e−j2π n
+N (k−ki−˜ki−k′) +
+X
+i
+hi
+X
+k′
+X
+l′
+X DD
+k′, l′
+e−j2π k′
+N
+liX
+p=0
+ej2π p−li
+M ( ki+˜ki
+N )X
+m′
+1
+M e−j2π m′
+M (l′+li−p)X
+m
+1
+M e−j2π m
+M (p−l)
+X
+n
+1
+N e−j2π n
+N (k−ki−˜ki−k′). (107)
+We define Q
+N (x − a) = 1
+N
+N −1P
+n=0
+e−j2π n
+N (x−a), thus, the
+above equation can be expressed as:
+Y DD [k, l] =
+X
+i
+hi
+X
+k′
+X
+l′
+X DD
+k′, l′
+MX
+p=li
+ej2π
+(p−li)(ki+˜ki)
+M N δ
+ 
+l′ + li − p
+
+δ (p − l)
+Y
+N
+
+k − ki − ˜ki − k′
+
++
+X
+i
+hi
+X
+k′
+X
+l′
+X DD
+k′, l′
+e−j2π k′
+N
+li−1X
+p=0
+ej2π
+(p−li)(ki+˜ki)
+M N δ
+ 
+l′ + li − p
+
+δ (p − l)
+Y
+N
+
+k − ki − ˜ki − k′
+
+.
+(108)
+Analyzing the equation (108), and using the properties of the
+Dirac delta function, it can be written as a segment function.
+When li ≤ l, we have:
+Y DD [k, l] =
+X
+i
+hi
+X
+k′
+X DD
+k′, l − li
+
+ej2π
+(l−li)(ki+˜ki)
+N M
+Y
+N
+
+k − ki − ˜ki − k′
+
+a
+≈
+X
+i
+hi
+X
+k′′
+X DD
+k − k′′, l − li
+
+ej2π
+(l−li)(ki+˜ki)
+N M
+1
+N
+1 − ej2π˜ki
+1 − e−j2π k′′ −ki −˜ki
+N
+(109)
+Here, the approximate equality a retains only the
+2ε + 1 integer points near the extremum to approximateQ
+N
+
+k − ki − ˜ki − k′
+
+, with k′′ ∈ [ki − ε, ki + ε]. Similarly,
+when li > l, we have
+Y DD [k, l] =
+X
+i
+hi
+X
+k′
+X DD
+k′, l − li
+
+e−j2π k′
+N
+ej2π
+(l−li)(ki+˜ki)
+N M
+Y
+N
+
+k − ki − ˜ki − k′
+
+≈
+X
+i
+hi
+X
+k′′
+X DD
+k − k′′, l − li
+
+e−j2π k−k′′
+N
+=============================
+16
+ej2π
+(l−li)(ki+˜ki)
+N M
+1
+N
+1 − ej2π˜ki
+1 − e−j2π k′′−ki −˜ki
+N
+. (110)
+Combining the above derivations, we obtain equation (11).
+APPENDIX B
+In the case where M is very small, the received signal in
+the time-frequency domain can be expressed as:
+Y [n, m] = 1
+T
+X
+i
+hi
+X
+m′
+1√
+N M
+X
+k′
+X
+l′
+X DD
+k′, l′
+e
+−j2π
+
+m′ l′
+M − nk′
+N
+
+e−j2π m′˜li
+M e−j2π
+˜li(ki+˜ki)
+N M ej2π n(ki+˜ki)
+N
+ MX
+p=0
+1
+M∆f e−j2π p
+M (m−m′− ki+˜ki
+N ) −
+Z τi
+0
+e−j2π∆f t(m−m′− νi
+∆f )dt
+!
+a
+≈ 1
+T
+X
+i
+hi
+X
+m′
+1√
+N M
+X
+k′
+X
+l′
+X DD
+k′, l′
+e
+−j2π
+
+m′l′
+M − nk′
+N
+
+e−j2π m′˜li
+M e−j2π
+˜li(ki+˜ki)
+N M ej2π n(ki+˜ki)
+N
+MX
+p=0
+1
+M∆f
+e−j2π p
+M (m−m′− ki+˜ki
+N ).
+(111)
+In our system, assuming that the delay parameter is much
+smaller than the duration of one symbol, we can roughly
+establish the approximation a in the above equation. Similar
+to the derivation in Appendix A, we can substitute equations
+(1), (8), (9), and (10) to obtain:
+Y DD [k, l] ≈
+X
+n
+X
+m
+X
+i
+hi
+X
+m′
+1
+N M
+X
+k′
+X
+l′
+X DD
+k′, l′
+e
+−j2π
+
+m′ l′
+M − nk′
+N
+
+e−j2π m′˜li
+M e−j2π
+˜li(ki+˜ki)
+N M ej2π n(ki+˜ki)
+N
+MX
+p=li
+1
+M ej2π( ml
+M − nk
+N )e−j2π p
+M (m−m′− ki+˜ki
+N )
+=
+X
+i
+hi
+X
+k′
+X
+l′
+X DD
+k′, l′
+e−j2π
+˜li(ki+˜ki)
+N M
+MX
+p=li
+ej2π p
+M ( ki+˜ki
+N )
+X
+m′
+1
+M e−j2π m′
+M (l′+˜li−p)X
+m
+1
+M e−j2π m
+M (p−l)
+X
+n
+1
+N e−j2π n
+N (k−ki−˜ki−k′)
+=
+X
+i
+hi
+X
+k′
+X
+l′
+X DD
+k′, l′
+e−j2π
+˜li(ki+˜ki)
+N M
+MX
+p=li
+ej2π p
+M ( ki+˜ki
+N )
+Y
+M
+
+l′ + ˜li − p
+
+δ (p − l)
+Y
+N
+
+k − ki − ˜ki − k′
+
+=
+X
+i
+hi
+X
+k′
+X
+l′
+X DD
+k′, l′
+ej2π
+(l−˜li)(ki+˜ki)
+N M
+Y
+M
+
+l′ + ˜li − l
+
+Y
+N
+
+k − ki − ˜ki − k′
+
+≈ 1
+N M
+X
+i
+hi
+X
+k′′
+X DD
+k − k′′, l
+
+ej2π (l−˜li)(ki+˜ki)
+N M
+1 − ej2π˜ki
+1 − e−j2π k′′−ki −˜ki
+N
+1 − e−j2π˜li
+1 − e−j2π
+˜li
+M
+.
+Then we can derive equation (12) based on above results.
+APPENDIX C
+For the case where M is small, the derivation of equation
+(36) can be found in Appendix B. For the case where M is
+large, according to equation (7), we have:
+Yb
+ n′
+α , m′
+
+= 1
+T
+X
+i
+hu,b,i
+X
+m′′
+XT F
+u,1
+ n′
+α , m′′
+
+e−j2πm′′∆f τu,b,i e−j2πνu,b,iτu,b,i ej2πνu,b,i n′
+α T
+Z T
+τu,b,i
+e−j2π∆f t(m′−m′′−
+νu,b,i
+∆f )dt
++ 1
+T
+X
+i
+hu,b,i
+X
+m′′
+XT F
+u,1
+ n′
+α − 1, m′′
+
+e−j2πm′′∆f τu,b,i
+e−j2πm′′∆f T e−j2πνu,b,iτu,b,i ej2πνu,b,i n′
+α T
+Z τu,b,i
+0
+e−j2π∆f t(m′−m′′−
+νu,b,i
+∆f )dt
+a
+= 1
+T
+X
+i
+hu,b,i
+X
+m′′
+XT F
+u,1
+ n′
+α , m′′
+
+e−j2πm′′∆f τu,b,i
+e−j2πνu,b,iτu,b,i ej2πνu,b,i n′
+α T
+M −1X
+p=0
+1
+M∆f e−j2π p
+M (m′−m′′−
+νu,b,i
+∆f )
++ 1
+T
+X
+i
+hu,b,i
+X
+m′′
+liX
+p=0
+1
+M∆f e−j2π p
+M (m′−m′′−
+νu,b,i
+∆f )
+e−j2πm′′∆f τu,b,i e−j2πνu,b,iτu,b,i ej2πνu,b,i n′
+α T
+
+XT F
+u,1
+ n′
+α − 1, m′′
+
+e−j2πm′′∆f T − XT F
+u,1
+ n′
+α , m′′
+
+.
+Assuming the time-frequency domain symbols XT F
+u,1[n′, m′]
+follow a zero-mean Gaussian distribution, according to the
+central limit theorem, the ratio of variances between the first
+and second terms on the right-hand side of the equation a is
+M
+2¯l , where ¯l is the expected value of the delay quantization
+value lu,b,i. Typically, delays are assumed to be uniformly
+randomly distributed, so 2¯l = lmax and lmax ≪ M It can be
+considered that the first term on the right-hand side of equation
+a dominates the numerical value. By placing the second term
+of equation a into the noise, we obtain the equation (36).
+APPENDIX D
+According to equations (78)-(86), the posterior mean of xi,j
+can be expressed as:
+ˆxi,j(t + 1) =
+Z
+xi,jp (xi,j|Y, τ, γ) dxi,j
+=
+q
+2πur
+i,j(t)
+ψi,j(t)
+h
+e−ξ+
+i,j(t)ψ1
+ 
+φ+
+i,j (t) , ur
+i,j(t)
+
+− e−ξ−
+i,j(t)
+ψ1
+ 
+−φ−
+i,j (t) , ur
+i,j(t)
+
+,
+(112)
+where
+ψ1 (φ, u) = 1√
+2πu
+Z +∞
+0
+t exp
+
+−(t − φ)2
+2u
+
+dt
+= φQ
+
+− φ√u
+
++ u√
+2πu
+exp
+
+− φ2
+2u
+
+.
+(113)
+Then we have
+ˆxi,j(t + 1) =
+q
+2πur
+i,j(t)
+ψi,j(t)
+h
+e−ξ+
+i,j(t)φ+
+i,j (t) Q
+
+−φ+
+i,j (t)/
+q
+ur
+i,j(t)
+
+=============================
+17
++ e−ξ−
+i,j(t)φ−
+i,j (t) Q
+
+φ−
+i,j (t)/
+q
+ur
+i,j(t)
+
++ ur
+i,j(t)q
+2πur
+i,j(t)
+
+e
+−ξ+
+i,j(t)−(φ+
+i,j(t))
+2
+2ur
+i,j(t)
+− e
+−ξ−
+i,j(t)−(φ−
+i,j(t))
+2
+2ur
+i,j(t)
+
+
+
+ .
+(114)
+From equations (82) to (85), we can get that
+ξ+
+i,j (t) +
+ 
+φ+
+i,j (t)
+2
+2ur
+i,j(t) = ξ−
+i,j (t) +
+ 
+φ−
+i,j (t)
+2
+2ur
+i,j(t) = (ˆri,j(t))2
+2ur
+i,j(t) . (115)
+The last two terms of equation (114) can be eliminated,
+resulting in equation (87). We define
+χi,j(t + 1) =
+Z
+x2
+i,jp (xi,j|Y, τ, γ) dxi,j
+=
+q
+2πur
+i,j(t)
+ψi,j(t)
+h
+e−ξ+
+i,j(t)ψ2
+ 
+φ+
+i,j (t) , ur
+i,j(t)
+
++ e−ξ−
+i,j(t)
+ψ2
+ 
+−φ−
+i,j (t) , ur
+i,j(t)
+
+,
+(116)
+where
+ψ2 (φ, u) = 1√
+2πu
+Z +∞
+0
+t2 exp
+
+−(t − φ)2
+2u
+
+dt. (117)
+First we have
+g (t) = exp
+n
+− (t−φ)2
+2u
+o
+→ g′ (t) = − t−φ
+u g (t)
+f (t) = t → f ′ (t) = 1
+, (118)
+using the fact that
+Z +∞
+0
+f (t) g′ (t) dt = f (t) g (t)|+∞
+0 −
+Z +∞
+0
+f ′ (t) g (t) dt, (119)
+and f (t) g (t)|+∞
+0 = 0 to get
+Z +∞
+0
+t (t − φ)
+u exp
+
+−(t − φ)2
+2u
+
+dt =
+Z +∞
+0
+exp
+
+−(t − φ)2
+2u
+
+dt.
+(120)
+In the right-hand side of equation (120), we set x =
+(t − φ) /√u and substitute the definitions of ψ1 (φ, u) and
+ψ2 (φ, u) into the left-hand side, yielding:
+√
+2πu
+u ψ2 (φ, u) − φ
+√
+2πu
+u ψ1 (φ, u) =
+√
+2πuQ
+ −γ√u
+
+. (121)
+Then we get
+ψ2 (φ, u) = φψ1 (φ, u) + uQ
+ −γ√u
+
+. (122)
+With the definition of ψ1 (φ, u), it can be obtained that
+e−ξ+
+i,j(t)ψ2
+ 
+φ+
+i,j (t) , ur
+i,j(t)
+
+=
+ 
+φ+
+i,j (t)
+2
++ ur
+i,j(t)
+
+e−ξ+
+i,j(t)Q
+
+ −φ+
+i,j (t)q
+ur
+i,j(t)
+
+
++ ur
+i,j(t)φ+
+i,j (t)q
+2πur
+i,j(t)
+exp
+
+−(ˆri,j(t))2
+2ur
+i,j(t)
+
+,
+(123)
+e−ξ−
+i,j(t)ψ2
+ 
+−φ−
+i,j (t) , ur
+i,j(t)
+
+=
+ 
+φ−
+i,j (t)
+2
++ ur
+i,j(t)
+
+e−ξ−
+i,j(t)Q
+
+ −φ−
+i,j (t)q
+ur
+i,j(t)
+
+
++ ur
+i,j(t)φ−
+i,j (t)q
+2πur
+i,j(t)
+exp
+
+−(ˆri,j(t))2
+2ur
+i,j(t)
+
+.
+(124)
+Combining equations (84) and (85), and substituting (123)
+and (124) into (116), finally using the variance definition
+ux
+i,j(t + 1) = χi,j(t + 1)− (ˆxi,j(t + 1))2, we obtain the result
+of equation (88).
+REFERENCES
+[1] M. Matthaiou, O. Yurduseven, H. Q. Ngo, D. Morales-Jimenez, S. L.
+Cotton, and V . F. Fusco, “The road to 6G: Ten physical layer challenges for communications engineers,” IEEE Communications Magazine, vol. 59, no. 1, pp. 64–69, 2021.
+[2] Y . Wu, X. Gao, S. Zhou, W. Yang, Y . Polyanskiy, and G. Caire,
+“Massive access for future wireless communication systems,” IEEE
+Wireless Communications, vol. 27, no. 4, pp. 148–156, 2020.
+[3] B. Ai, A. F. Molisch, M. Rupp, and Z.-D. Zhong, “5G key technologies
+for smart railways,” Proceedings of the IEEE , vol. 108, no. 6, pp. 856–
+893, 2020.
+[4] M. B. Shahab, R. Abbas, M. Shirvanimoghaddam, and S. J. Johnson,
+“Grant-free non-orthogonal multiple access for IoT: A survey,” IEEE
+Communications Surveys & Tutorials , vol. 22, no. 3, pp. 1805–1838,
+2020.
+[5] H. Chen, R. Abbas, P. Cheng, M. Shirvanimoghaddam, W. Hardjawana,
+W. Bao, Y . Li, and B. Vucetic, “Ultra-reliable low latency cellular
+networks: Use cases, challenges and approaches,”IEEE Communications
+Magazine, vol. 56, no. 12, pp. 119–125, 2018.
+[6] O. Kodheli, E. Lagunas, N. Maturo, S. K. Sharma, B. Shankar, J. F. M.
+Montoya, J. C. M. Duncan, D. Spano, S. Chatzinotas, S. Kisseleff, et al.,
+“Satellite communications in the new space era: A survey and future
+challenges,” IEEE Communications Surveys & Tutorials , vol. 23, no. 1,
+pp. 70–109, 2020.
+[7] Y . Liu, S. Zhang, X. Mu, Z. Ding, R. Schober, N. Al-Dhahir, E. Hossain,
+and X. Shen, “Evolution of NOMA toward next generation multiple
+access (NGMA) for 6G,” IEEE Journal on Selected Areas in Communications, vol. 40, no. 4, pp. 1037–1071, 2022.
+[8] W. C. Jakes and D. C. Cox, Microwave mobile communications . WileyIEEE press, 1994.
+[9] R. Hadani, S. Rakib, M. Tsatsanis, A. Monk, A. J. Goldsmith, A. F.
+Molisch, and R. Calderbank, “Orthogonal time frequency space modulation,” in 2017 IEEE Wireless Communications and Networking Conference (WCNC), pp. 1–6, IEEE, 2017.
+[10] A. Farhang, A. RezazadehReyhani, L. E. Doyle, and B. FarhangBoroujeny, “Low complexity modem structure for OFDM-based orthogonal time frequency space modulation,” IEEE Wireless Communications
+Letters, vol. 7, no. 3, pp. 344–347, 2017.
+[11] Z. Wei, W. Yuan, S. Li, J. Yuan, G. Bharatula, R. Hadani, and
+L. Hanzo, “Orthogonal time-frequency space modulation: A promising
+next-generation waveform,” IEEE Wireless Communications , vol. 28,
+no. 4, pp. 136–144, 2021.
+[12] J. Wang, C. Jiang, and L. Kuang, “High-mobility satellite-UA V communications: Challenges, solutions, and future research trends,” IEEE
+Communications Magazine , vol. 60, no. 5, pp. 38–43, 2022.
+[13] J. Zhang, E. Bj ¨ornson, M. Matthaiou, D. W. K. Ng, H. Yang, and D. J.
+Love, “Prospective multiple antenna technologies for beyond 5G,” IEEE
+Journal on Selected Areas in Communications , vol. 38, no. 8, pp. 1637–
+1660, 2020.
+[14] H. Q. Ngo, A. Ashikhmin, H. Yang, E. G. Larsson, and T. L. Marzetta,
+“Cell-free massive MIMO versus small cells,” IEEE Transactions on
+Wireless Communications, vol. 16, no. 3, pp. 1834–1850, 2017.
+[15] E. Bj ¨ornson and L. Sanguinetti, “Scalable cell-free massive MIMO systems,” IEEE Transactions on Communications , vol. 68, no. 7, pp. 4247–
+4261, 2020.
+[16] D. Wang, X. You, Y . Huang, W. Xu, J. Li, P. Zhu, Y . Jiang, Y . Cao,
+X. Xia, Z. Zhang, et al., “Full-spectrum cell-free RAN for 6G systems:
+system design and experimental results,” Science China Information
+Sciences, vol. 66, no. 3, p. 130305, 2023.
+[17] M. Mohammadi, H. Q. Ngo, and M. Matthaiou, “Cell-free massive
+MIMO meets OTFS modulation,” IEEE Transactions on Communications, vol. 70, no. 11, pp. 7728–7747, 2022.
+[18] Z. Gao, X. Zhou, J. Zhao, J. Li, C. Zhu, C. Hu, P. Xiao, S. Chatzinotas,
+D. W. K. Ng, and B. Ottersten, “Grant-free NOMA-OTFS paradigm: Enabling efficient ubiquitous access for LEO satellite Internet-of-Things,”
+IEEE Network , vol. 37, no. 1, pp. 18–26, 2023.
+[19] B. Shen, Y . Wu, J. An, C. Xing, L. Zhao, and W. Zhang, “Random
+access with massive MIMO-OTFS in LEO satellite communications,”
+IEEE Journal on Selected Areas in Communications , vol. 40, no. 10,
+pp. 2865–2881, 2022.
+=============================
+18
+[20] X. Zhou, K. Ying, Z. Gao, Y . Wu, Z. Xiao, S. Chatzinotas, J. Yuan,
+and B. Ottersten, “Active terminal identification, channel estimation, and
+signal detection for grant-free NOMA-OTFS in LEO satellite Internetof-Things,” IEEE Transactions on Wireless Communications , vol. 22,
+no. 4, pp. 2847–2866, 2022.
+[21] Y . Ma, G. Ma, N. Wang, Z. Zhong, and B. Ai, “OTFS-TSMA for massive
+Internet of Things in high-speed railway,”IEEE Transactions on Wireless
+Communications, vol. 21, no. 1, pp. 519–531, 2021.
+[22] A. K. Sinha, S. K. Mohammed, P. Raviteja, Y . Hong, and E. Viterbo,
+“OTFS based random access preamble transmission for high mobility
+scenarios,” IEEE Transactions on V ehicular Technology, vol. 69, no. 12,
+pp. 15078–15094, 2020.
+[23] W. Shen, L. Dai, J. An, P. Fan, and R. W. Heath, “Channel estimation
+for orthogonal time frequency space (OTFS) massive MIMO,” IEEE
+Transactions on Signal Processing, vol. 67, no. 16, pp. 4204–4217, 2019.
+[24] P. Raviteja, K. T. Phan, and Y . Hong, “Embedded pilot-aided channel
+estimation for OTFS in delay–Doppler channels,” IEEE Transactions on
+V ehicular Technology, vol. 68, no. 5, pp. 4906–4917, 2019.
+[25] H. B. Mishra, P. Singh, A. K. Prasad, and R. Budhiraja, “OTFS channel
+estimation and data detection designs with superimposed pilots,” IEEE
+Transactions on Wireless Communications , vol. 21, no. 4, pp. 2258–
+2274, 2021.
+[26] E. J. Cand `es, J. Romberg, and T. Tao, “Robust uncertainty principles: Exact signal reconstruction from highly incomplete frequency information,”
+IEEE Transactions on Information Theory , vol. 52, no. 2, pp. 489–509,
+2006.
+[27] S. Rangan, “Generalized approximate message passing for estimation
+with random linear mixing,” in 2011 IEEE International Symposium on
+Information Theory Proceedings , pp. 2168–2172, IEEE, 2011.
+[28] J. Fang, Y . Shen, H. Li, and P. Wang, “Pattern-coupled sparse Bayesian
+learning for recovery of block-sparse signals,” IEEE Transactions on
+Signal Processing, vol. 63, no. 2, pp. 360–372, 2014.
+[29] F. Bellili, F. Sohrabi, and W. Yu, “Generalized approximate message
+passing for massive MIMO mmWave channel estimation with Laplacian
+prior,” IEEE Transactions on Communications , vol. 67, no. 5, pp. 3205–
+3219, 2019.
+[30] J. Fang, L. Zhang, and H. Li, “Two-dimensional pattern-coupled sparse
+Bayesian learning via generalized approximate message passing,” IEEE
+Transactions on Image Processing , vol. 25, no. 6, pp. 2920–2930, 2016.
+[31] S. Rangan, P. Schniter, A. K. Fletcher, and S. Sarkar, “On the convergence of approximate message passing with arbitrary matrices,” IEEE
+Transactions on Information Theory , vol. 65, no. 9, pp. 5339–5351,
+2019.
+[32] M. W. Seeger and H. Nickisch, “Compressed sensing and Bayesian experimental design,” in Proceedings of the 25th International Conference
+on Machine learning , pp. 912–919, 2008.
+[33] S. D. Babacan, R. Molina, and A. K. Katsaggelos, “Bayesian compressive sensing using Laplace priors,” IEEE Transactions on Image
+Processing, vol. 19, no. 1, pp. 53–63, 2009.
+[34] E. Y . Lam and J. W. Goodman, “A mathematical analysis of the
+DCT coefficient distributions for images,” IEEE Transactions on Image
+Processing, vol. 9, no. 10, pp. 1661–1666, 2000.
+[35] M. Series, “Guidelines for evaluation of radio interface technologies for
+IMT-Advanced,” Report ITU , vol. 638, no. 31, 2009.
+[36] J. A. Tropp and A. C. Gilbert, “Signal recovery from random measurements via orthogonal matching pursuit,” IEEE Transactions on
+Information Theory , vol. 53, no. 12, pp. 4655–4666, 2007.
+[37] M. Zhang, X. Yuan, and Z.-Q. He, “Variance state propagation for
+structured sparse bayesian learning,” IEEE Transactions on Signal
+Processing, vol. 68, pp. 2386–2400, 2020.
+[38] X. Zhang, P. Fan, L. Hao, and X. Quan, “Generalized approximate
+message passing based Bayesian learning detectors for uplink grant-free
+NOMA,” IEEE Transactions on V ehicular Technology , vol. 72, no. 11,
+pp. 15057–15061, 2023.

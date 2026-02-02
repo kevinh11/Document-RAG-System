@@ -1,0 +1,1640 @@
+=============================
+arXiv:2407.04378v2 [math.KT] 6 Apr 2025
+ON PRO-CDH DESCENT ON DERIVED SCHEMES
+SHANE KELLY, SHUJI SAITO, AND GEORG TAMME
+Abstract. We prove a ‘pro-cdh descent’ result for suitably connective localizing invariants
+and the cotangent complex on arbitrary qcqs derived schemes . As an application, we deduce
+that the K-groups of arbitrary qcqs schemes vanish below the negative of their valuative
+dimension.
+Contents
+1. Introduction 1
+2. Preliminaries on derived algebraic geometry 5
+3. Modiﬁcations of derived schemes 11
+4. Pro-cdh descent for connective localizing invariants 13
+5. Pro-cdh descent for the cotangent complex and motivic coh omology 18
+6. Generalized Weibel vanishing 21
+References 30
+1. Introduction
+The algebraic K-groups of a blowup Bl Z(X) of a quasi-compact, quasi-separated (qcqs, for
+short) scheme X in a regularly immersed center Z have been computed by Thomason [Tho93]
+(see also [CHSW08, Prop. 1.5]). In particular, the blowup sq uare
+E BlZ(X)
+Z X
+gives rise to a cartesian square of algebraic K-theory spectra and hence to a long exact
+sequence of algebraic K-groups. If the closed immersion֒→X is not regular, this will
+fail in general. However, if X is Noetherian, and one takes inﬁnitesimal information into
+account, one still gets a cartesian square. More precisely, if Z(n) and E(n) denote the n-th
+Date: April 8, 2025.
+The ﬁrst author is supported by JSPS KAKENHI Grant (19K14498 ) and Bilateral Joint Research Projects
+(120213206). The second author is supported by JSPS Grant-i n-aid (B) #20H01791 representative Shuji Saito.
+The third author is partially supported by the DFG through TR R 326 (Project-ID 444845124).
+1
+=============================
+2 SHANE KELLY, SHUJI SAITO, AND GEORG TAMME
+inﬁnitesimal thickenings of Z in X and E in Bl Z(X), respectively, the square of pro-spectra
+K(X) {K(Z(n))}n
+K(BlZ (X)) {K(E(n))}n
+is weakly cartesian and hence induces a long exact sequence o f pro-abelian groups. Note
+here that the pro-systems only depend on the underlying topo logical space of Z (and E)
+as a closed subset of X (and Bl Z(X), respectively) but not on the particular subscheme
+structure. In fact, more generally any abstract blowup squa re of Noetherian schemes gives
+rise to a weakly cartesian square of K-theory pro-spectra. In this form, this result, often
+coined “pro-cdh descent”, 1 is ﬁrst proven in [KST18], but there are important precursor s
+[KS02, Cor06, Kri10, GH06, GH11, Mor16b, Mor18]. A variant f or Noetherian ANS stacks
+has been considered in [BKRS22]. These pro-cdh descent resu lts play a central role in the
+resolution of Weibel’s K-dimension conjecture [KST18] (and [BKRS22] for stacks) an d the
+development of a continuous K-theory of rigid spaces [Mor16a, KST19, KST23].
+Given the rising interest in non-Noetherian schemes, which appear naturally, for example,
+when working over a perfectoid base ring such as OCp, it is an obvious question, whether, or
+in which form, pro-cdh descent also holds in this general set ting. The following example, a
+variant of which was constructed by Dahlhausen and the third author [DT22] precisely for
+that purpose and which was independently studied by the ﬁrst two authors [Kel24, Footnote
+2] with respect to the pro-cdh topology, shows that pro-cdh d escent as formulated above does
+not hold for general abstract blowup squares of non-Noether ian schemes.
+Example 1.1. Let R be a valuation ring of dimension at least 2. Let 0 ⊊ p ⊊ m be prime
+ideals in R, and choose x∈ m\p and y∈ p\{0}. Then xn divides y for all n≥ 1 and for
+each n the square
+Spec(R/ (xn)) Spec( R/ (y))
+Spec(R/ (xn)) Spec( R/ (xy))
+id
+is an abstract blowup square. If the induced square of K-theory pro-spectra would be weakly
+cartesian, the map K(R/ (xy))→ K(R/ (y)) would be an equivalence. However, as y2 = 0
+in R/ (xy), 1 + y is a unit and deﬁnes a non-trivial element in the kernel of K1(R/ (xy))→
+K1(R/ (y)).
+A posteriori, this is not surprising: A key point in [KST18] w as to prove Thomason’s
+blowup formula for derived blowups in quasi-smooth centers together with the fact that for
+every closed subscheme of an aﬃne Noetherian scheme there ex ists a quasi-smooth derived
+closed subscheme with the same underlying classical scheme . The condition that all (derived) rings and schemes appearing be Noetherian then allow ed to pass from derived schemes
+back to classical schemes. For instance, for a Noetherian co mmutative ring A and elements
+f1, . . . , f r in A generating the ideal I⊆ A, the pro-system of (Koszul type) derived quotients
+1We remark that it would be more appropriate to call this “pro- cdh excision” since it is not precisely a
+descent statement for some topology. However, together wit h Nisnevich excision, it does imply actual ( ˇCech)
+descent for the pro-cdh topology of [KS24], see Theorem 6.1 t here. For this reason, and to be in line with the
+existing literature we stick to the term “pro-cdh descent.”
+=============================
+ON PRO-CDH DESCENT ON DERIVED SCHEMES 3
+{A/ /f n
+1 , . . . , f n
+r}n is equivalent to the pro-system of discrete rings {A/I n}n. This suggested
+that some variant of the above pro-cdh descent statement, wh ere one takes “derived” inﬁnitesimal thickenings everywhere, could still be true. This i s precisely what we achieve in this
+paper. Our main K-theoretic result is the following.
+Theorem A. Let f : Y → X be a proper, locally almost ﬁnitely presented morphism of
+qcqs derived schemes which is an isomorphism outside a close d subset Z⊆| X| whose open
+complement is quasi-compact. Denote by X ∧
+Z and Y ∧
+Z the formal completion of X (respectively
+Y ) along Z (respectively f − 1(Z)) viewed as ind-derived schemes. Then the square of prospectra
+K(X) K(X ∧
+Z )
+K(Y ) K(Y ∧
+Z )
+is weakly cartesian.
+Let us point out that this result is not speciﬁc to K-theory. It holds more generally for
+every localising invariant which is k-connective in the sense of [LT19] for some integer k; see
+Theorem 4.6 for the general statement. For instance, it also applies to THH, TC, and rational
+negative cyclic homology.
+Remark 1.2. One may ask whether the same statement also holds for spectra l schemes. As
+our proof makes essential use of the theory of derived blowup s of derived schemes developed
+by Khan and Rydh [KR18], we cannot treat this more general cas e with our methods.
+We also prove the analogous result for the cotangent complex , see Theorem 5.4. By the
+arguments of [EM23] one then obtains pro-cdh descent in the a bove form for motivic cohomology (Corollary 5.5). We thank Matthew Morrow for suggesting this result for the cotangent
+complex and indicating the application to motivic cohomolo gy.
+In [KST18], pro-cdh descent of K-theory was used to derive Weibel’s conjecture on the
+vanishing of negative K-groups of a Noetherian scheme X below− dim(X). It is an obvious
+question what we can say about negative K-groups if we merely assume X to be qcqs; see
+e.g. Morrow’s Oberwolfach talk [Mor23]. As the Krull dimens ion doesn’t have good properties
+for general non-Noetherian schemes, one might expect that i nstead the valuative dimension
+introduced by Jaﬀard [Jaf60] (see [EHIK20] or [KS24, §7.1] for accounts) gives the correct
+bounds. It coincides with the Krull dimension if X is Noetherian. Indeed, we prove the
+following.
+Theorem B (Theorem 6.5) . Let X be a qcqs spectral scheme. Then the following hold.
+(1) K− i(X) = 0 for all i > vdim(X).
+(2) For all i≥ vdim(X) and any integer r≥ 0, the pullback map K− i(X)→ K− i(Ar
+X) is
+an isomorphism. In other words, X is K− vdim(X)-regular.
+Here by a spectral scheme we mean more precisely one with conn ective structure sheaf,
+and in (2), Ar denotes either the ﬂat or the smooth aﬃne space.
+Remark 1.3. We don’t know an example of a scheme X with vdim( X) > dim(X) and
+K− vdim(X)(X)̸= 0.
+=============================
+4 SHANE KELLY, SHUJI SAITO, AND GEORG TAMME
+This theorem immediately implies the same vanishing for Wei bel’s homotopy K-theory
+KH (X). In other words, we get a new proof of assertion (1) in the fol lowing theorem, which
+we include here for the sake of completeness. As we discuss be low, this theorem is well known
+to the experts. We write Lcdh for the cdh sheaﬁﬁcation functor on presheaves of spectra an d
+K≥ 0 for the presheaf of connective algebraic K-theory.
+Theorem 1.4. Let X be a qcqs scheme of ﬁnite valuative dimension.
+(1) KH − i(X) = 0 for all i > vdim(X).
+(2) The natural maps LcdhK≥ 0→ LcdhK→ KH are equivalences.
+For schemes essentially of ﬁnite type over a ﬁeld of characte ristic 0, this was ﬁrst proven in
+[Hae04]. For general Noetherian X, (1) was ﬁrst proven in [KS17] and (2) in [KST18]. The fact
+that KH is a cdh sheaf is [Cis13]. In the general case, the theorem fol lows easily from recent
+results on the cdh-topology [EHIK20] and the K-theory of valuation rings [KM21, KST21].
+In fact, the proof given under Noetherian assumptions in [KM 21] still works, and for the
+reader’s convenience we reproduce this proof at the end of th e paper. Alternatively, the proof
+of [KS17] respectively [KST18] works mutatis mutandis, usi ng the fact that a blowup does
+not increase the valuative dimension (this is not necessari ly true for the Krull dimension).
+Remark 1.5. For arbitrary qcqs schemes X, Theorem 1.4 together with the cartesian square
+K KH
+TC LcdhTC,
+(− 1)-connectivity of topological cyclic homology on aﬃnes, a nd [EHIK20] imply the slightly
+weaker vanishing K− i(X) = 0 for i > vdim(X) + 2. Elmanto and Morrow (over ﬁelds)
+and Bouis (in general) prove reﬁnements of this for the motiv ic ﬁltration [EM23, Proof of
+Thm. 4.12], [Bou24, Prop. 5.5.4].
+Structure of the arguments and the paper. The proof of Theorem A follows the outline
+of [KST18], but requires substantially more input from deri ved geometry. It is reduced to
+the two special cases of derived blowups and ﬁnite morphisms , respectively. This reduction is
+achieved by a structural result about modiﬁcations of deriv ed schemes, Theorem 3.2, which
+we view as our main contribution here. In its proof, we need se veral preliminary results from
+derived algebraic geometry which we discuss in Section 2.
+The case of Theorem A for derived blowups could essentially b e proved as in [KST18]. We
+here present a stronger result with a simpliﬁed proof due to A ntieau ([Ant18]; we reproduce
+his proof in Proposition 4.1). For the case of ﬁnite morphism s in Theorem A, compared to
+[KST18] we give a simple proof of a more general result (Propo sition 4.2).
+To prove Theorem B in Section 6, we roughly follow Kerz’s appr oach [Ker18] combined
+with our pro-cdh-descent for ﬁnite morphisms. Another new i nput is a generalization of
+results of Swanson and Huneke [HS06] on reductions of ideals to the non-Noetherian setting
+in Subsection 6.2.
+Related work. Another approach to pro-cdh descent statements has been pro posed by
+Clausen and Scholze. It is based on condensed mathematics [S ch] and Eﬁmov’s theory of
+localizing invariants of large categories [Eﬁ24].
+=============================
+ON PRO-CDH DESCENT ON DERIVED SCHEMES 5
+In forthcoming work, the ﬁrst two authors introduce a “pro-c dh topology” on qcqs derived
+schemes. It will follow from Theorem A (or 4.6) that every loc alizing invariant which is
+k-connective for some integer k satisﬁes descent for that topology.
+Acknowledgement. We thank Christian Dahlhausen for discussions about pro-cd h descent
+in the non-Noetherian setting which led to the variant of Exa mple 1.1 and which was one
+of the starting points of this project. We are grateful to Ben Antieau for allowing us to
+include his pro-excision result for derived blowups, which is stronger than the one obtained
+in [KST18]. We thank Matthew Morrow for bringing our attenti on to the cotangent complex
+and further comments and Mauro Porta for related discussion s. Finally we thank David Rydh
+for enlightening comments on our Sections 2 and 3. In particu lar, he proposed to formulate
+the more precise version of Theorem 3.2 including diﬀerent ﬁn iteness hypotheses.
+2. Preliminaries on derived algebraic geometry
+We freely use the language of derived algebraic geometry as d eveloped by To¨ en–Vezzosi
+[TV08, TV05], Lurie [Lur18] and others. The following subse ctions mainly serve to ﬁx some
+notation and recall some notions and facts that will be used l ater on. Readers familiar with
+derived algebraic geometry may safely skip this section and only come back when needed.
+2.1. Derived rings and schemes. We write CAlg ∆ for the ∞ -category of simplicial commutative rings [Lur18, §25.1] and refer to its objects as derived rings . There is a forgetful
+functor CAlg ∆→ CAlgcn, where CAlg cn denotes the ∞ -category of connective E∞ -algebras
+in spectra. This functor preserves small limits and colimit s and is conservative.
+A derived scheme is a pair X = (|X|,OX ) consisting of a topological space |X| and a
+sheafOX of derived rings on |X| such that clX := (|X|, π0OX ) is a classical scheme and the
+higher homotopy sheaves πiOX are quasi-coherent π0OX -modules. We call clX the underlying
+classical scheme or the classical truncation of X. Derived schemes form the objects of an
+∞ -category dSch, and similarly as above there is a forgetful f unctor from derived schemes to
+spectral schemes. There is also a functor of points approach to derived schemes. In other
+words, there is a fully faithful functor
+dSch→ Fun(CAlg∆, Spc),
+which coincides with the Yoneda embedding on aﬃne derived sc hemes [Lur18, §1.6].
+A map f : X→ Y of derived schemes is called proper, a closed immersion, aﬃne, or ﬁnite ,
+respectively, if the underlying map of classical schemes clf has the corresponding property. If
+U⊆| X| is an open subset, then ( U,OX|U ) is itself a derived scheme. Such a derived scheme
+is called an open subscheme of X which we simply denote by U .
+2.2. Quasi-coherent modules. If A is a derived ring, we write Mod( A) for the symmetric
+monoidal∞ -category of A-modules (in spectra). For a derived scheme X, we denote by
+QCoh(X) the category of quasi-coherent sheaves on X. These are stable ∞ -categories with
+canonical t-structures, and we denote their connective par t by Mod( A)cn and QCoh( X)cn,
+respectively. Moreover, they only depend on the underlying spectrum or spectral scheme,
+respectively. If X = Spec( A) is aﬃne, we have an equivalence QCoh( X) = Mod( A).
+If Z⊆| X|is a closed subset, we denote by QCoh( X on Z) the full subcategory of QCoh( X)
+spanned by those quasi-coherent sheaves which are supporte d on Z. If X is quasi-compact
+and quasi-separated (qcqs, for short) and the open compleme nt of Z is quasi-compact, then
+QCoh(X on Z) is compactly generated and its compact objects coincide wi th the perfect
+=============================
+6 SHANE KELLY, SHUJI SAITO, AND GEORG TAMME
+ones, [Lur18, Prop. 9.6.1.1], [CMNN20, Prop. A.9]. Here a qu asi-coherent sheaf on X is
+called perfect if and only its restriction to each aﬃne open subscheme U = Spec( A)⊆ X
+belongs to the smallest thick stable subcategory of QCoh( U ) = Mod( A) containing A. We
+write Perf( X) and Perf( X on Z) for the corresponding subcategories. The arguments used t o
+prove this also apply to the case of connective sheaves:
+Lemma 2.1. Let X be a qcqs derived scheme, and let Z⊆| X| be a closed subset with quasicompact open complement. Then QCoh(X on Z)cn is compactly generated and the inclusion
+QCoh(X on Z)cn֒→QCoh(X)cn preserves compact objects. An object of QCoh(X on Z)cn is
+compact if and only if it is perfect (as an object of QCoh(X)).
+Proof. The same argument as in the proof of [CMNN20, Prop. A.9] prove s the ﬁrst two claims:
+In case X is aﬃne, these follow from [Lur18, Prop. 7.1.1.12(e)] and th e fact that QCoh( X)cn
+is compactly generated by [Lur18, Prop. 9.6.1.2]. The reduc tion of the global case to the local
+case is done by [Lur18, Ex. 10.3.0.2 (4), Prop. 10.3.0.3, Th. 10.3.2.1 (b)]. It then follows that
+an object of QCoh( X on Z)cn is compact if and only if its image in QCoh( X)cn is compact.
+The compact objects in the latter category coincide with the perfect, connectiveOX-modules
+by [Lur18, Prop. 9.6.1.2.] again. □
+2.3. F ree algebras. If A is a derived ring, we denote the category of derived A-algebras by
+CAlg∆
+A . Its objects are derived rings B together with a map of derived rings A→ B. There is
+an obvious forgetful functor CAlg ∆
+A→ Mod(A)cn which admits a left adjoint, the free algebra
+functor, LSym ∗
+A : Mod( A)cn→ CAlg∆
+A . If M is a connective A-module, the underlying Amodule of LSym ∗
+A(M ) is the direct sum ⨁
+n≥ 0 LSymn
+A(M ), where LSym n
+A(M ) is the n-th
+derived symmetric power of M as studied for instance by Quillen [Lur18, Constr. 25.2.2.6 ],
+whence the notation.
+These constructions globalise: For a derived scheme X, write CAlg ∆
+OX for the∞ -category
+of sheaves of derived rings on |X| equipped with a map from OX such that the underlying
+sheaf ofOX -modules is quasi-coherent. There is an adjunction
+LSym∗
+OX : QCoh( X)cn ⇄ CAlg∆
+OX : forget,
+the forgetful functor is conservative and preserves sifted colimits. Consequently, LSym ∗
+OX
+sends compact objects to compact objects.
+ForA∈ CAlg∆
+OX one can form the relative spectrum Spec( A) which comes with an aﬃne
+morphism Spec(A)→ X.
+2.4. Finiteness conditions. A map of derived rings A→ B is called locally of ﬁnite presentation if B is a compact object of CAlg ∆
+A . It is called almost of ﬁnite presentation if B is an
+almost compact object CAlg ∆
+A , i.e. each truncation τ≤ nB is a compact object of τ≤ nCAlg∆
+A ;
+see [Lur04, §3.1] and [Lur18, §4.1] for the analog notions for E∞ -algebras. It turns out that
+A→ B is almost of ﬁnite presentation if and only if the underlying map of E∞ -algebras is
+almost of ﬁnite presentation; the analog for being locally o f ﬁnite presentation is wrong.
+For completeness, we also mention that for an integer n≥ 0, there is a notion of ﬁnite
+generation to order n , see [Lur18, Def. 4.1.1.1], and a morphism is almost ﬁnitely presented
+if and only if it is of ﬁnite generation to order n for all n.
+These ﬁniteness conditions are stable under base change: If A→ B is locally or almost of
+ﬁnite presentation or of ﬁnite generation to order n and A→ A′ is an arbitrary map, then
+also A′→ B⊗ A A′ is locally or almost of ﬁnite presentation or of ﬁnite genera tion to order
+=============================
+ON PRO-CDH DESCENT ON DERIVED SCHEMES 7
+n, respectively [Lur17, Rem. 7.2.4.28], [Lur18, Prop. 4.1.3 .2]. They are also stable under
+composition [Lur17, Rem. 7.2.4.29, Cor. 7.4.3.19], [Lur18 , Prop. 4.1.3.1].
+If A is Noetherian, i.e. π0(A) is Noetherian in the classical sense and all higher homotop y
+groups are ﬁnitely generated π0(A)-modules, then a derived A-algebra B is almost of ﬁnite
+presentation if and only if B is Noetherian and π0(B) is a classically ﬁnitely generated π0(A)algebra [Lur04, Prop. 3.1.5] or [Lur17, Prop. 7.2.4.31].
+A map f : Y → X of derived schemes is called locally of ﬁnite presentation or locally
+almost of ﬁnite presentation (lafp, for short) if for all aﬃne open subschemes U = Spec( A)⊆
+X and V = Spec( B) ⊆ Y with f (V ) ⊆ U the induced morphism A → B is locally of
+ﬁnite presentation or almost of ﬁnite presentation, respec tively. As in the aﬃne case, these
+notions are stable under base change and composition, and th ere is a characterization in the
+Noetherian case.
+For example, ifF is a perfect, connective OX -module, i.e. a compact object of QCoh( X)cn,
+then Spec(LSym ∗
+OX (F)) is locally of ﬁnite presentation over X. Using this observation, we
+prove the following lemma.
+Lemma 2.2. Let X be a qcqs derived scheme, and let U ⊆ X be a qc open subset with
+complement Z. Let i : Y → X be a closed immersion which is an isomorphism over U and
+such that the underlying map of classical schemes clY → clX is ﬁnitely presented. Then there
+exists a factorization Y→ Y ′→ X of i such that
+(1) the morphism Y→ Y ′ is an isomorphism on underlying classical schemes,
+(2) the morphism Y ′→ X is a closed immersion locally of ﬁnite presentation and an
+isomorphism over U .
+Proof. LetI = ﬁb(OX → i∗OY ). As i is a closed immersion and an isomorphism over U ,
+we haveI∈ QCoh(X on Z)cn. As the morphism of classical schemes clY → clX is classically
+of ﬁnite presentation, it follows that the image J of π0(I) in π0(OX ) is of ﬁnite type. By
+Lemma 2.1, we can writeI as a ﬁltered colimitI = colim αIα where each Iα∈ Perf(X on Z)cn.
+As π0(− ) commutes with ﬁltered colimits, we have colim α π0(Iα ) = π0(I). As π0(I)→J
+is surjective and J is of ﬁnite type, there exists an index α such that the induced map
+π0(Iα )→J is surjective. By construction, we have the following commu tative diagram in
+QCoh(X)cn.
+Iα 0
+OX i∗OY
+By adjunction, this induces a commutative diagram
+LSym∗
+OX (Iα ) OX
+OX i∗OY
+in CAlg ∆
+OX . We deﬁne A∈ CAlg∆
+OX to be the tensor product OX⊗ LSym∗
+OX (Iα)OX . The
+above diagram classiﬁes a morphism A→ i∗OY in CAlg ∆
+OX . We claim that it induces an
+=============================
+8 SHANE KELLY, SHUJI SAITO, AND GEORG TAMME
+isomorphism on π0. Indeed, we compute 2
+π0(A)∼
+= π0(OX )⊗ ♥
+π 0(LSym∗
+OX (Iα)) π0(OX )
+∼
+= π0(OX )⊗ ♥
+Symπ0(OX )(π 0(Iα)) π0(OX )
+∼
+= π0(OX )/ im(π0(Iα )→ π0(OX ))
+= π0(OX )/J
+∼
+= π0(i∗OY ).
+We set Y ′ = Spec(A). By construction, we get the factorization Y → Y ′→ X of i. The
+above computation shows that Y → Y ′ is an isomorphism on underlying classical schemes.
+Moreover, as Iα is supported on Z, Y ′→ X is an isomorphism over U . Finally, as Iα is
+perfect, it follows that Y ′→ X is locally of ﬁnite presentation, as desired. □
+2.5. F ormal completion. Let X be a qcqs derived scheme and let Z ⊆| X| be a closed
+subset whose open complement |X|\ Z is quasi-compact. The formal completion X ∧
+Z is an
+ind-object of derived schemes with a map i : X ∧
+Z → X. It is determined by the following
+universal property: For any derived ring R, composition with i induces an equivalence of
+MapInd(dSch)(Spec(R), X∧
+Z ) with the union of components of Map dSch(Spec(R), X) consisting of those morphisms Spec( R)→ X that set-theoretically factor through Z; see [GR14,
+Prop. 6.5.5] for the existence of X ∧
+Z as an ind-derived scheme. More concretely, we can write
+X ∧
+Z as the ind-system
+(1) X ∧
+Z ={Z ′}Z ′֒→X
+of (a small coﬁnal subsystem of) all closed immersions of der ived schemes Z ′֒→X with
+|Z ′|= Z.
+If X = Spec( A) is aﬃne, there exist ﬁnitely many elements f1, . . . , f r∈ π0(A) whose zero
+locus is Z. In this case, X ∧
+Z can also be represented by
+(2) X ∧
+Z ={Spec(A/ /f α
+1 , . . . , f α
+r )}α ≥ 1
+where the symbol / / indicates the derived quotient, i.e. the (derived) tensor p roduct A⊗ Z[t1,...,t r]
+Z where the maps send ti to f α
+i and 0, respectively; see [Lur04, Prop. 6.1.1] or [Lur18,
+Lemma 8.1.2.2].
+It follows immediately from the universal property that the formation of the derived completion commutes with base change: If f : Y → X is a quasi-compact map, then Y ∧
+f − 1(Z)≃
+X ∧
+Z× X Y . We therefore also write Y ∧
+Z instead of Y ∧
+f − 1(Z).
+If X is a Noetherian classical scheme, then the formal completio n is itself classical, equal
+to the classical formal completion. This follows for exampl e from [Lur18, Lemma 17.3.5.7].
+2.6. Ample line bundles. Ample line bundles on Noetherian derived schemes have been
+studied by Annala [Ann22]. We need some of the results in the m ore general setting of qcqs
+derived schemes. These are certainly well-known, the proof s are essentially the same as for
+classical schemes.
+Let X be a qcqs derived scheme. A line bundle L on X is called ample if for any point
+x∈ X there exists an n≥ 1 and a global section s∈ π0Γ(X,L⊗ n) such that the non-vanishing
+locus Xs of s is aﬃne and contains x. If f : X→ Y is a morphism of derived schemes, then
+2here the ⊗♥ indicates the underived tensor product and Sym denotes the c lassical symmetric algebra
+=============================
+ON PRO-CDH DESCENT ON DERIVED SCHEMES 9
+L is called f -ample if for every aﬃne open subscheme U⊆ Y the restriction of L to f − 1(U )
+is ample.
+Let nowL be any line bundle on X and s∈ π0Γ(X,L) a global section. We view the latter
+as a map s :OX→L . If F is any quasi-coherent sheaf on X, we get a diagram
+(3) F ⊗ s− − →F⊗L⊗ s− − →F⊗L⊗ 2− − →. . .
+In the case of classical schemes, the following lemma is stan dard. For Noetherian derived
+schemes, it is [Ann22, Lemma 2.6].
+Lemma 2.3. In the above situation, there is a canonical equivalence
+colim
+n
+Γ(X,F⊗L ⊗ n)≃ Γ(Xs,F).
+Proof. If we take sections over Xs in (3), then all maps become equivalences. Thus the
+restriction maps induce a map
+colim
+n
+Γ(X,F⊗L ⊗ n)→ colim
+n
+Γ(Xs,F⊗L ⊗ n)≃ Γ(Xs,F).
+We claim that this map is an equivalence. As X is qcqs, a standard induction reduces us
+to the case where X = Spec( A) is aﬃne and L is trivial. So we may assume X = Spec( A),
+Γ(X,L) = A, andF corresponds to the A-module M = Γ(X,F). In this case, the colimit in
+question identiﬁes with M [s− 1] which also identiﬁes with Γ( Xs,F) asF is quasi-coherent. □
+Exactly as in [Ann22, Lemma 2.11], this can be used to prove th e following lemma.
+Lemma 2.4. Let f : X→ Y be a morphism of qcqs derived schemes, L a line bundle on X,
+and (Ui)i∈ I an open covering of Y . Write fi for the restricted morphism f − 1(Ui)→ Ui. Then
+the following are equivalent:
+(1)L is f -ample;
+(2) for every i∈ I, the restriction L|f − 1(Ui) ofL is fi-ample. □
+The existence of an ample line bundle implies the resolution property in the following form:
+Lemma 2.5. Let X be a qcqs derived scheme which carries an ample line bundle, a nd let F
+be a connective, quasi-coherentOX-module such that π0F is of ﬁnite type as a π0OX -module.
+Then there exists a vector bundle, i.e. a locally free OX -module of ﬁnite rank,E on X together
+with a map E ։ F which is surjective on π0.
+Proof. Choose an ample line bundle L. Replacing L by an appropriate tensor power, we may
+assume that there exist ﬁnitely many global sections si∈ π0Γ(X,L), whose non-vanishing
+loci Xsi form an aﬃne covering of X. As each Xsi is aﬃne and F is quasi-coherent, we
+have isomorphisms π0Γ(Xsi,F) = π0Γ(Xsi, π0F) and similarly for OX in place of F. The
+assumption that π0F is a π0OX -module of ﬁnite type then implies that each π0Γ(Xsi,F) is a
+ﬁnitely generated π0Γ(Xsi,OX )-module. Choose ﬁnitely many generators mij∈ π0Γ(Xsi,F).
+By Lemma 2.3 there exists an integer N such that all the mij extend to global sections of
+F⊗L ⊗ N . These give rise to a map E := ⨁
+ijL⊗ (− N ) →F which is surjective on π0 by
+construction. □
+=============================
+10 SHANE KELLY, SHUJI SAITO, AND GEORG TAMME
+2.7. Quasi-smooth closed immersions and derived blowups. Derived blowups were
+ﬁrst introduced in [KST18] for aﬃne schemes in order to prove pro-cdh descent of algebraic
+K-theory on Noetherian schemes. They were then systematical ly studied and developed much
+further by Khan, Rydh, and Hekking [KR18, Hek21].
+Let X be a derived scheme, and let֒→X be a quasi-smooth closed immersion [KR18,
+2.3.6], i.e., Zariski locally on X,֒→X is the derived pullback of the map {0}֒→Ar
+Z for
+some r and some morphism X→ Ar
+Z. Equivalently, Zariski locally on X,֒→X is given
+by Spec( A/ /f 1, . . . , f r)֒→Spec(A) for suitable elements fi∈ π0(A). The number r is called
+the virtual codimension of the closed immersion. Then one can form the derived blowup
+p : dBl Z (X)→ X of X in Z (or with center Z) which is characterized by a universal property: it classiﬁes virtual Cartier divisors on derived X-schemes; see [KR18, §4.1] for details.
+The construction of the derived blowup commutes with arbitr ary base change. Locally, if Z
+is the derived pullback of {0}֒→Ar
+Z along a map X → Ar
+Z, then dBl Z (X) is the derived
+pullback of the classical blowup Bl { 0} (Ar
+Z)→ Ar
+Z. By [KR18, Thm. 4.1.5(v)], the morphism
+p : dBl Z (X)→ X is quasi-smooth, i.e. Zariski locally factors as a quasi-sm ooth closed immersion followed by a smooth morphism, and in particular is l ocally of ﬁnite presentation.
+Clearly, p is an isomorphism outside Z and proper.
+It follows from the description of the underlying classical scheme of dBl Z (X) in [KR18,
+Thm. 4.1.5(vii)] that there is always a closed immersion Bl clZ (clX)֒→cldBlZ (X) and this is
+an isomorphism over clU where U is the open complement of Z.
+The derived blowup dBl Z (X) carries a canonical line bundle O(1) (the ideal sheaf deﬁning
+the universal virtual Cartier divisor) and this line bundle is p-ample. Indeed, by Lemma 2.4
+we may work aﬃne-locally on X and hence assume that p : dBl Z(X)→ X is the pullback
+of the classical blowup Bl { 0} (An
+Z)→ An
+Z, and the line bundle O(1) is the pullback of the
+classical canonical line bundle on Bl { 0} (An) which is ample. As being relatively ample is
+stable under base change (the proof in [Ann22, Prop. 2.12] wo rks in general), it follows that
+O(1) is p-ample.
+In presence of an ample line bundle, every closed subset with quasi-compact complement
+is the support of a quasi-smooth closed subscheme. More prec isely, we have the following
+lemma.
+Lemma 2.6. Let X be a qcqs derived scheme which carries an ample line bundle. L et Z0֒→
+clX be a classically ﬁnitely presented closed subscheme. Then th ere exists a quasi-smooth
+closed subscheme֒→X whose classical truncation is Z0.
+Proof. This is very similar to [BKRS22, Constr. A.2.2]. Let J = ﬁb(OX→O Z0). As OZ0 is
+a discrete, quasi-coherent sheaf and OX→O Z0 is surjective on π0, the sheaf J is connective,
+quasi-coherent, and π0J is the ideal sheaf deﬁning Z0 in clX. As Z0֒→clX is classically
+of ﬁnite presentation, π0J is a π0OX -module of ﬁnite type. Hence Lemma 2.5 implies the
+existence of a vector bundle E on X and a map E → J which is surjective on π0. Let
+V (E) be the geometric vector bundle V (E) := Spec(LSym ∗
+OX (E)) over X. The composition
+E→J→O X deﬁnes a section s : X→ V (E), and we form the ﬁbre product
+Z X
+X V (E).
+i 0
+s
+=============================
+ON PRO-CDH DESCENT ON DERIVED SCHEMES 11
+Equivalently, we have
+Z = Spec(OX⊗ LSym∗
+OX (E)OX ).
+By construction, i :֒→X is quasi-smooth. The same computation as in the proof of
+Lemma 2.2 shows that clZ = Z0, as desired. □
+2.8. Pushouts of derived schemes. We also need certain pushouts of derived schemes.
+These have been studied in [GR17]:
+Lemma 2.7. Let i : Y1→ Y ′
+1 be a closed immersion of derived schemes which is an isomorphism on underlying topological spaces, and let f : Y1→ Y2 be an aﬃne map in dSch. Then
+the following hold.
+(1) The pushout square
+Y1 Y ′
+1
+Y2 Y2⊔ Y1 Y ′
+1
+i
+f f ′
+i′
+exists in dSch. Write Y ′
+2 := Y2⊔ Y1 Y ′
+1. The map Y2→ Y ′
+2 is a closed immersion and
+an isomorphism on underlying topological spaces. In particu lar, if Y2 is qcqs, then so
+is Y ′
+2.
+(2) For an aﬃne open subscheme U2⊆ Y2 with U1 := f − 1(U2)⊆ Y1, and the corresponding open subschemes U ′
+i⊆ Y ′
+i (i = 1, 2), the map
+U2⊔ U1 U ′
+1→ U ′
+2
+is an isomorphism.
+(3) If f is an open immersion, then so is f ′.
+(4) Assume i exhibits Y1 as the underlying classical scheme of Y ′
+1. Then i′: Y2→ Y ′
+2 is
+an isomorphism on underlying classical schemes.
+Proof. Except for (4), this is [GR17, Ch. 1, Cor. 1.3.5]. By (2), we ma y assume Yi = Spec( Ai)
+(i = 1, 2) and Y ′
+1 = Spec( A′
+1) are aﬃne and A1 = π0(A′
+1). By the construction of the pushout,
+Y ′
+2 = Spec( A′
+2) where A′
+2 = A2× A1 A′
+1 is the pullback in derived rings. We thus have an exact
+sequence of homotopy groups
+π1(A1)→ π0(A′
+2)→ π0(A2)⊕ π0(A′
+1)→ π0(A1),
+which implies (4) as π1(A1) = 0 and π0(A′
+1)∼
+= π0(A1). □
+3. Modifications of derived schemes
+In the following, X always denotes a qcqs derived scheme.
+Deﬁnition 3.1. Let U⊆ X be a quasi-compact open subscheme. A U -modiﬁcation of X is
+a proper morphism f : Y → X which is an isomorphism over U . A closed U -modiﬁcation is
+a U -modiﬁcation which is a closed immersion.
+Note that we do not assume that a U -modiﬁcation induces a bijection of the set of generic
+points. For example, if֒→X is a quasi-smooth closed immersion with |Z|∩| U|=∅, then
+the derived blowup Bl Z (X)→ X is a U -modiﬁcation which is moreover lafp (see 2.7). In
+fact, derived blowups and lafp closed U -modiﬁcations generate all lafp U -modiﬁcations in the
+following sense:
+=============================
+12 SHANE KELLY, SHUJI SAITO, AND GEORG TAMME
+Theorem 3.2. Assume that X carries an ample line bundle. Let U⊆ X be a quasi-compact
+open subscheme. Let f : Y→ X be a U -modiﬁcation of X, whose underlying map of classical
+schemes clY → clX is classically ﬁnitely presented. Then there exists a commut ative diagram
+Y ′ Y
+˜X X
+h
+g
+f
+p
+where g is U -modiﬁcation of Y , h is a closed U -modiﬁcation, p is a derived blowup with center
+set-theoretically contained in X\U , and the induced map (h, g) : Y ′→ ˜X× X Y is locally of
+ﬁnite presentation. In particular, g is locally of ﬁnite presentation, and, if f is locally of ﬁnite
+presentation (or lafp, or locally of ﬁnite generation to ord er n, respectively), then h is locally
+of ﬁnite presentation (or lafp, or locally of ﬁnite generati on to order n).
+Moreover, Y ′ carries a (p◦ h)-ample line bundle.
+Proof. By assumption, the morphism of classical schemes clf : clY → clX is proper and
+classically of ﬁnite presentation. It is also an isomorphis m over clU . By [RG71, Cor. 5.7.12] (or
+[Sta25, Tag 081T]), there exists a clU -admissible blowup 3 Y0→ clX such that the morphism
+Y0 → clX factors through clY → clX. For the constructions to come, we need the open
+immersion clU→ Y0 to be aﬃne. As this is not necessarily the case, we make a furth er blowup:
+As clU is quasi-compact, there exists a ﬁnitely presented closed s ubscheme T0֒→Y0 whose
+underlying topological space is Y0\ clU : This follows for instance from [GD71, Cor. 6.9.15]
+which allows us to write the ideal sheaf of some closed subsch eme of Y0 with support Y0\clU
+as a ﬁltered colimit of quasi-coherent sub-ideal sheaves of ﬁnite type. By quasi-compactness
+of clU , the closed subscheme deﬁned by one of them will have support Y0\clU . Let Y1→ Y0
+be the blowup of Y0 in T0. Then the canonical open immersion clU → Y1 is aﬃne as its
+complement is a Cartier divisor. As the composite of two clU -admissible blowups is a clU admissible blowup [Sta25, Tag 080L], the composition Y1→ Y0→ clX is a clU -admissible
+blowup, say Y1 = BlS0(clX) for some classically ﬁnitely presented closed subscheme S0֒→clX.
+As X carries an ample line bundle, Lemma 2.6 implies the existenc e of a quasi-smooth closed
+immersion of derived schemes֒→X whose classical truncation is S0֒→clX. Let p : ˜X→ X
+be the derived blowup of X in S. Then there is a canonical closed immersion Y1֒→
+cl ˜X, which
+is an isomorphism over clU . Note that Y1 need not be classically of ﬁnite presentation over
+X. However, using [GD71, Cor. 6.9.15] again we see that the clo sed immersion Y1֒→
+cl ˜X can
+be written as a coﬁltered limit of classically ﬁnitely prese nted closed immersions Yα→
+cl ˜X all
+of which are isomorphisms over clU . As clY → clX is classically of ﬁnite presentation, there
+exists an α such that the clX-morphism Y1→ clY factors through a morphism Yα→ clY , see
+[Gro66, Prop. 8.14.2]. Thus, so far, we have constructed a co mmutative diagram of classical
+3i.e., a blowup in a ﬁnitely presented closed subscheme of clX which is set-theoretically contained in the
+complement of clU ⊆ clX
+=============================
+ON PRO-CDH DESCENT ON DERIVED SCHEMES 13
+schemes ﬁnitely presented over clX
+Yα clY
+cl ˜X clX
+in which all morphisms are isomorphisms over clU . The lower right corner is the classical
+truncation of the cospan ˜X
+p
+− →X
+f
+← −Y .
+As the composite of the aﬃne open immersion clU→ Y1 with the closed immersion Y1֒→
+Yα , the open immersion clU→ Yα is aﬃne, too. By Lemma 2.7 we may hence form the pushout
+Y2 = Yα⊔ clU U of derived schemes, for which we have clY 2 = Yα . As p and f are isomorphisms
+over U , we get induced morphisms h2 : Y2→ ˜X, g2 : Y2→ Y , and a commutative diagram
+Y2 Y
+˜X X.
+h2
+g2
+f
+p
+Note that h2 is a closed immersion, as this only depends on the underlying map of classical
+schemes. Moreover, all morphisms in the above diagram are U -modiﬁcations. However, h2
+and g2 need not satisfy the desired ﬁniteness condition. In order t o remedy this, we consider
+the induced morphism k2 = (h2, g2) : Y2→ ˜X× X Y . As clY→ clX is separated, and as h2 is
+a closed immersion, k2 is a closed immersion, too. It is also an isomorphism over U . By construction, the map of underlying classical schemes clk2 : Yα = clY 2→ cl( ˜X× X Y ) is classically
+of ﬁnite presentation. We can hence apply Lemma 2.2 to obtain a factorization of k2 through
+a closed derived subscheme k′: Y ′֒→˜X× X Y such that k′ is locally of ﬁnite presentation
+and an isomorphism over U , and clY ′∼
+= clY 2. Deﬁne g and h to be the composites of k′ with
+the two projections from ˜X× X Y to Y and ˜X, respectively. Both are U -modiﬁcations. As
+p : ˜X → X is locally of ﬁnite presentation, so is the ﬁrst projection, and hence g. If f is
+locally of ﬁnite presentation (or lafp, or locally of ﬁnite g eneration to order n), then so is the
+second projection and hence also h. As the underlying map of classical schemes clh identiﬁes
+with clh2 : clY 2֒→
+cl ˜X, it is a closed immersion. This ﬁnishes the construction of t he asserted
+commutative diagram, and the proof of the required ﬁnitenes s conditions.
+It remains to prove the claim about ample line bundles. As dis cussed in 2.7, the canonical
+line bundle O(1) on the derived blowup ˜X is p-ample. As h is a closed immersion and thus
+in particular aﬃne, the pullback h∗O(1) is then ( p◦ h)-ample. □
+4. Pro-cdh descent for connective localizing invariants
+In this section, we prove our main results on pro-descent for localizing invariants. The
+strategy is the same as in [KST18]: We ﬁrst prove the result fo r the special cases of derived
+blowups and ﬁnite modiﬁcations and then use the geometric in put from Theorem 3.2 to handle
+the general case.
+We begin by ﬁxing some notation. Let k be a ﬁxed commutative base ring (e.g. k = Z). If
+E is an additive invariant of small k-linear∞ -categories with values in a stable presentable
+∞ -categoryC, e.g. the ∞ -category of spectra, and X is a qcqs derived k-scheme, we write
+=============================
+14 SHANE KELLY, SHUJI SAITO, AND GEORG TAMME
+E(X) for E(Perf(X)). Let Z⊆| X|be a closed subset with quasi-compact open complement.
+Recall from 2.5 that the formal completion X ∧
+Z is an ind-derived scheme. Applying E we thus
+obtain a pro-object E(X ∧
+Z ). We write E(X, X∧
+Z ) for the relative term ﬁb( E(X)→ E(X ∧
+Z ))
+in Pro(C).
+A version of the following Proposition was ﬁrst proven in [KS T18]. There all schemes were
+assumed to be classical Noetherian schemes, E was K-theory, and the result only gave a
+weakly cartesian square of pro-spectra, see below for this n otion. In a letter to Kerz, Antieau
+[Ant18] described a simpliﬁcation of the proof which at the s ame time gives a cartesian square.
+We thank Ben Antieau for allowing us to include his argument i n our paper.
+Proposition 4.1. Let X, Z, and E be as above. Let ˜X→ X be a derived blowup in some
+quasi-smooth closed immersion֒→X with S set-theoretically contained in Z. Then the
+square
+E(X) E(X ∧
+Z )
+E( ˜X) E( ˜X ∧
+Z )
+is cartesian in Pro(C).
+Proof. Let r≥ 1 be the virtual codimension of the derived blowup, and let D be its exceptional
+divisor, i.e., the universal virtual Cartier divisor on the derived blowup, so that there is a
+commutative diagram
+D ˜X
+S X.
+q
+j
+p
+i
+Recall from [Kha20, Thm. C] that Perf( ˜X) has a semi-orthogonal decomposition as follows.
+The functor p∗ : Perf( X)→ Perf( ˜X) is fully faithful, denote its essential image by B(0).
+For 1 ≤ k≤ r− 1, the composed functor j∗(q∗(− )⊗ ODOD(− k)) : Perf( S)→ Perf( ˜X) is
+fully faithful, denote its essential image by B(− k). Then the sequence of full subcategories
+(B(0),B(− 1), . . . , B(− r+1)) forms a semi-orthogonal decomposition of Perf( ˜X). In particular,
+there is a decomposition
+(4) E( ˜X)≃ E(B(0))⊕
+r− 1⨁
+k=1
+E(B(− k))≃ E(X)⊕
+r− 1⨁
+k=1
+E(S).
+Now let Z ′֒→X be any closed derived subscheme with|Z ′|= Z. Note that all ∞ -categories
+appearing above are in fact Perf( X)-linear, as are the functors between them. In particular, w e
+can base change the semi-orthogonal decomposition of Perf( ˜X) along Perf( X)→ Perf(Z ′). As
+there are canonical equivalences (as follows from [Lur18, C or. 9.4.3.8] by passing to compact
+objects; see also [BZFN10, Thm. 4.7] with slightly diﬀerent h ypotheses)
+Perf( ˜X)⊗ Perf(X) Perf(Z ′)≃ Perf( ˜X× X Z ′),
+Perf(S)⊗ Perf(X) Perf(Z ′)≃ Perf(S× X Z ′),
+we conclude that Perf( ˜X× X Z ′) admits a semi-orthogonal decomposition
+(B(0)Z ′,B(− 1)Z ′, . . . , B(− r + 1)Z ′)
+=============================
+ON PRO-CDH DESCENT ON DERIVED SCHEMES 15
+withB(0)Z ′≃ Perf(Z ′) andB(− k)Z ′≃ Perf(S× X Z ′) for 1 ≤ k≤ r− 1. In particular,
+(5) E( ˜X× X Z ′)≃ E(Z ′)⊕
+r− 1⨁
+k=1
+E(S× X Z ′).
+Recall from (1) that E(X ∧
+Z )∈ Pro(C) is given concretely as the pro-object {E(Z ′)}Z ′֒→X,| Z ′| =Z
+where Z ′ runs through all closed derived subschemes of X with|Z ′| = Z. As formal completion is compatible with base change (see 2.5), we similar ly have E( ˜X ∧
+Z ) = {E( ˜X× X
+Z ′)}Z ′֒→X,| Z ′| =Z. Comparing the decompositions (4) and (5) it thus suﬃces to p rove that the
+functor induced by pullback
+Perf(S)→{ Perf(S× X Z ′)}Z ′֒→X,| Z ′| =Z
+is an equivalence of pro-∞ -categories. For this, it suﬃces to check that the map of ind- derived
+schemes{S× X Z ′}Z ′֒→X,| Z ′| =Z→ S is an equivalence. But this is clear: By 2.5 again, the
+source represents the Z-completion S∧
+Z of the target. As S is set-theoretically contained in
+Z, we clearly have S∧
+Z = S. □
+Let ℓ be an integer. Recall from [LT19, Def. 2.5] that a spectra val ued localizing invariant
+E is called ℓ-connective if, for any n-connective map ( n≥ 1) of connective E1-ring spectra
+A→ B, the induced map E(A) → E(B) is ( n + ℓ)-connective. For example, K-theory,
+topological cyclic homology TC and rational negative cycli c homology HN( −⊗ Q/ Q) are
+1-connective, THH is 0-connective; see [LT19, Ex. 2.6].
+Recall also that a map of pro-spectra {Cα}α→{ Dα}α is called a weak equivalence if each
+truncation{τ≤ nCα}α→{ τ≤ nDα}α is an equivalence in Pro(Sp) and there are similar notions
+of being weakly cartesian, weakly contractible, and so on; s ee [LT19, Def. 2.27].
+Proposition 4.2. Let E be a localizing invariant of small k-linear∞ -categories that is ℓconnective for some integer ℓ. Let f : Y → X be a ﬁnite, lafp morphism of qcqs derived
+k-schemes which is an isomorphism outside the closed subset Z with|X|\Z quasi-compact.
+Then the commutative square of pro-spectra
+(6)
+E(X) E(X ∧
+Z )
+E(Y ) E(Y ∧
+Z ).
+is weakly cartesian.
+Proof. We ﬁrst reduce to the case that X is aﬃne: As X is qcqs, we can write X as the
+colimit of a ﬁnite diagram of open aﬃne subschemes Vi֒→X. As any localizing invariant
+satisﬁes Zariski descent , we get E(X) = lim i E(Vi) and E(Y ) = lim i E(Y× X Vi). If Z ′֒→X
+is a closed subscheme with |Z ′|= Z, we also have E(Z ′) = lim i E(Vi× X Z ′). As ﬁnite limits
+in Pro(C) are computed level-wise and formal completion is compatib le with base change, this
+implies E(X ∧
+Z ) = lim i E((Vi)∧
+Z ) and similarly for E(Y ∧
+Z ). Replacing X by Vi and Z by Vi∩ Z
+we thus reduce to the case that X is aﬃne.
+So assume now that X is aﬃne, say X = Spec( A). As f is ﬁnite, also Y is aﬃne, say
+Y = Spec( B). Let φ : A→ B be the corresponding morphism of derived rings and write
+J = ﬁb(A→ B). As A and B are connective, J is (− 1)-connective. By [Lur18, Cor. 5.2.2.2]
+=============================
+16 SHANE KELLY, SHUJI SAITO, AND GEORG TAMME
+the A-algebra B is almost perfect as an A-module, hence also J is almost perfect as an
+A-module, i.e. τ≤ nJ is a compact object in τ≤ n+1 Mod(A)≥− 1 = Mod( A)[− 1,n] for every n.4
+Choose f1, . . . , f r∈ π0(A) whose zero set is Z. Recall from (2) that X ∧
+Z is then represented
+by the ind-derived scheme {Spec(A/ /f α
+1 , . . . , f α
+r )}α ≥ 1. Consider the commutative diagram of
+derived rings
+(7)
+A A/ /f α
+1 , . . . , f α
+r
+B B/ /f α
+1 , . . . , f α
+r .
+We claim that as pro-system in α , this square is weakly cartesian. The map of vertical ﬁbres
+(in A-modules) is the canonical map
+J−→ J/ /f α
+1 , . . . , f α
+r ,
+so we have to prove that this map is a weak equivalence as a pro- system in α . For any
+i = 1, . . . , r , the ﬁbre of the map of pro-systems J→{ J/ /f α
+i}α is the pro-system
+(8) { J
+fi
+←− J
+fi
+←− . . . }.
+We show below that this system is weakly contractible. We the n get weak equivalences
+J ≃− →{J/ /f α
+1}α and, taking derived quotients by powers of f2,{J/ /f α
+2}α
+≃− →{J/ /f α
+1 , f α
+2}α .
+Composing with J ≃− →{J/ /f α
+2}α we get the weak equivalence J ≃− →{J/ /f α
+1 , f α
+2}α and continuing like this we ﬁnally arrive at the weak equivalence J ≃− →{J/ /f α
+1 , . . . , f α
+r}α . So {(7)}α is
+indeed weakly cartesian.
+The assumption that f be an isomorphism outside Z implies that J[f − 1
+i ] = 0 for i =
+1, . . . , r . Note that
+J[f − 1
+i ] = colim( J
+fi
+− →J
+fi
+− →J
+fi
+− →. . . ).
+As the standard t-structure on Mod( A) is compatible with ﬁltered colimits, we have
+0 = τ≤ nJ[f − 1
+i ] = colim( τ≤ nJ
+fi
+− →τ≤ nJ
+fi
+− →τ≤ nJ
+fi
+− →. . . )
+As τ≤ nJ is compact in Mod( A)[− 1,n], we have
+0 = π0(map(τ≤ nJ, τ≤ nJ[f − 1
+i ]))∼
+= colim π0(map(τ≤ nJ, τ≤ nJ))
+which means that there is an N such that the power f N
+i acts nullhomotopically on τ≤ nJ. It
+follows that (8) is weakly contractible, and hence the pro-s ystem of squares {(7)}α is indeed
+weakly cartesian.
+Note that for every α the canonical map B⊗ A (A/ /f α
+1 , . . . , f α
+r ) → B/ /f α
+1 , . . . , f α
+r is an
+equivalence. Thus we may apply the variant of [LT19, Thm. 2.3 2] for ℓ-connective localizing
+invariants to deduce that {(7)}α induces a weakly cartesian square of E-theory pro-spectra.
+□
+Remark 4.3. In Proposition 4.2 one can actually relax the ﬁniteness assu mption if one adds
+other hypotheses: As the proof shows, we only need that the pr o-systems (8) are weakly
+4The ( n + 1)-truncated objects in Mod( A)≥− 1 are precisely the n-truncated, ( −1)-connective objects in
+Mod(A) with respect to the standard t-structure. Hence the usual t runcation τ≤ nJ coming from the t-structure
+is the categorical ( n + 1)-truncation Mod( A)≥− 1 → τ≤ n+1 Mod(A)≥− 1.
+=============================
+ON PRO-CDH DESCENT ON DERIVED SCHEMES 17
+contractible for each i (using notation of the proof). This is satisﬁed if, on each tr uncation
+τ≤ nJ, some power of each fi acts null-homotopically.
+If X and Y are n-truncated, then also J is n-truncated. It is then enough to assume that
+J is perfect to order n in the sense of [Lur18, Def. 2.7.0.1] in order to conclude tha t the
+pro-systems (8) are weakly contractible.
+As a special case, if the map f in Proposition 4.2 is a closed immersion of classical qcqs
+schemes which is classically ﬁnitely presented, then the co nclusion of the proposition holds,
+i.e. (6) is weakly cartesian. On the other hand, we cannot dro p the ﬁnite presentation assumption, as the following example shows.
+Example 4.4. Let A be a discrete, commutative ring containing an element f and a nontrivial ideal J such that J[f − 1] = 0 and J is f -divisible. Note that this implies that J 2 = 0.
+For example, take A = Z⊕ Qp/ Zp, f = p, J = Qp/ Zp.
+The closed immersion Y = Spec( A/J )→ X = Spec( A) is then an isomorphism outside
+Z = V (f ). We claim that the square
+(9)
+K(X) K(X ∧
+Z )
+K(Y ) K(Y ∧
+Z )
+is not weakly cartesian.
+Aiming at a contradiction, assume (9) is weakly cartesian. F ix some positive integer n. As
+J is f -divisible,
+J/ /f n = ﬁb(A/ /f n→ (A/J )/ /f n)
+is 1-connective. As a consequence, the map of K-theory spectra
+K(A/ /f n)→ K((A/J )/ /f n)
+is 2-connective. So also the right vertical map, and hence th e left vertical map in (9) is
+2-connective. In particular, the map K1(A)→ K1(A/J ) is an isomorphism. However, its
+retract A∗→ (A/J )∗ is not injective as every 1 + x with x∈ J is an element of its kernel.
+Remark 4.5. There is a version of the above Proposition for stacks: Let X be a qcqs ANS
+derived algebraic stack [BKRS22, A.1], Y → X a ﬁnite, locally almost ﬁnitely presented
+morphism of derived algebraic stacks, and֒→X a closed immersion with quasi-compact
+open complement. Let E be any connected localizing invariant in the sense of [BKRS2 2,
+Def. C.1.3] (e.g. a 2-connective or a ﬁnitary 1-connective l ocalizing [BKRS22, Rem. C.1.5]).
+Then the square (6) of pro-spectra is weakly cartesian.
+Indeed, the proof of [BKRS22, Thm. 4.2.1] works with the foll owing changes: As in the
+proof of Lemma 2.3.2 in op. cit. , the proof of our Proposition 4.2 shows that the formally
+completed square
+(10)
+Y ∧
+Z Y
+X ∧
+Z X
+is weakly cocartesian. As in the proof of Theorem 2.4.1 of op. cit. this implies that the square
+of derived (pro-)categories induced by (10) is weak pro-Mil nor and satisﬁes weak pro-base
+=============================
+18 SHANE KELLY, SHUJI SAITO, AND GEORG TAMME
+change in the sense of Deﬁnitions C.2.4 and C.2.6 there. Henc e by Theorem C.3.1 there the
+square (6) is weakly cartesian.
+We now come to our main descent result, which in particular in cludes Theorem A.
+Theorem 4.6. Let E be a localizing invariant of small k-linear∞ -categories which is ℓconnective for some integer ℓ. Let X be a qcqs derived k-scheme, U ⊆ X a quasi-compact
+open subscheme, and denote by Z the closed subset X\U . Let f : Y→ X be a locally almost
+ﬁnitely presented U -modiﬁcation of X. Then the square of pro-spectra
+(11)
+E(X) E(X ∧
+Z )
+E(Y ) E(Y ∧
+Z )
+is weakly cartesian.
+If X and Y are Noetherian classical schemes, and f is classically of ﬁnite type, then f is
+lafp (see 2.4). Moreover, the formal derived completions ar e equivalent to the classical formal
+completions (see 2.5). We thus recover the classical pro-cd h descent statement as formulated
+(for K-theory) for example in [KST18, Thm. A].
+Proof of Theorem 4.6. We ﬁrst prove the theorem under the additional assumption th at Y
+carries an f -ample line bundle. Exactly as in the proof of Proposition 4. 2 we reduce to the
+case that X is aﬃne. Then Y carries an ample line bundle.
+By Theorem 3.2, we ﬁnd an lafp U -modiﬁcation g : Y ′→ Y such that f◦ g factors as an
+lafp, closed U -modiﬁcation h : Y ′֒→˜X followed by a derived blowup p : ˜X→ X with center
+set-theoretically contained in Z. Both of these are isomorphisms over U . By Proposition 4.1
+and Proposition 4.2, the maps of relative E-theory pro-spectra
+E(X, X∧
+Z )→ E( ˜X, ˜X ∧
+Z )→ E(Y ′, Y ′∧
+Z )
+are weak equivalences. Hence also the composite
+(12) E(X, X∧
+Z )→ E(Y, Y ∧
+Z )→ E(Y ′, Y ′∧
+Z )
+is a weak equivalence. It follows that E(X, X∧
+Z )→ E(Y, Y ∧
+Z ) is the inclusion of a direct
+summand (in the weak sense). As Y carries an ample line bundle, we can repeat this argument
+for the U -modiﬁcation Y ′→ Y . So also the second map in (12) is the inclusion of a direct
+summand. It now follows that both maps are in fact weak equiva lences.
+We now prove the theorem for general Y . As before, we may assume that X is aﬃne. By
+Theorem 3.2 again, there exists an lafp U -modiﬁcation g : Y ′→ Y such that Y ′ carries an
+ample line bundle relative to X. As X is aﬃne, this line bundle is in fact ample and it is also
+ample relative to Y . Hence, by Step 1, the maps of pro-spectra E(X, X∧
+Z )→ E(Y ′, Y ′∧
+Z) and
+E(Y, Y ∧
+Z )→ E(Y ′, Y ′∧
+Z ) both are weak equivalences. By 3-for-2, also E(X, X∧
+Z )→ E(Y, Y ∧
+Z )
+is a weak equivalence, as desired. □
+5. Pro-cdh descent for the cotangent complex and motivic cohom ology
+We ﬁx some base ring k (e.g., k = Z). For X a qcqs derived k-scheme, we denote by
+LX∈ QCoh(X) its (algebraic) cotangent complex relative to k, and by Li
+X its i-th derived
+exterior power ( i≥ 0). If X = Spec( A) is aﬃne, we also write Li
+A for the A-module Γ( X, Li
+X )
+corresponding to Li
+X . If Y → X is a morphism of qcqs derived k-schemes, we denote by
+=============================
+ON PRO-CDH DESCENT ON DERIVED SCHEMES 19
+LY /X its relative cotangent complex and by Li
+Y /X its derived exterior powers. Similarly for a
+morphism of derived k-algebras A→ B.
+If Z ⊆ |X| is a closed subset with quasi-compact open complement, we ob tain a procompletion along Z functor
+(− )∧
+Z : QCoh( X)→ Pro(QCoh(X))
+by pulling back to the ind-derived scheme X ∧
+Z and pushing forward. The usual formal completion along Z is given by composing the above functor with lim : Pro(QCoh( X))→ QCoh(X).
+Lemma 5.1. Let X = Spec( A) be an aﬃne derived k-scheme, Z⊆| X| a closed subset with
+quasi-compact open complement. Let M∈ Mod(A on Z)aperf be an almost perfect A-module
+supported on Z. Then the canonical map
+M→ M ∧
+Z
+is a weak equivalence in Pro(Mod(A)).
+Proof. This was proven in the proof of Proposition 4.2 (replace J there by M ). □
+For a pro-system of derived rings{A(α )}α we denote by Pro(Mod)({A(α )}) the∞ -category
+of pro-systems of modules over the pro-ring {A(α )}α (see [LT19, §2.4] for a precise deﬁnition).
+Lemma 5.2. In the situation of the previous lemma, choose f1, . . . , f r∈ π0(A) deﬁning Z,
+and write A(α ) = A/ /f α
+1 , . . . , f α
+r . Then the pro-system
+{LA(α )/A}α∈ Pro(Mod)({A(α )})
+vanishes. In fact, all transition maps in this pro-system are null-homotopic.
+Proof. This follows by base change from the universal case: Let R = k[T1, . . . , T r] be the
+polynomial ring over k, let R→ k be the map sending all Ti to 0, and let gα : R→ A be the
+map sending Ti to f α
+i . Then A(α ) = k⊗ R,gα A and consequently
+LA(α )/A ≃ Lk/R ⊗ R,gα A≃ Lk/R ⊗ k A(α ).
+Consider the pro-system {Lk/R}α∈ Pro(Mod(k)) whose transition maps are induced by the
+maps R→ R sending the Ti to T β
+i . Then
+{LA(α )/A}α≃{ Lk/R}α⊗ k{A(α )}α .
+Hence it suﬃces to prove that all transition maps Lk/R → Lk/R are null-homotopic in Mod( k).
+As R→ k has a section, the transitivity triangle yields an equivale nce Lk/R ≃ ΣLR/k ⊗ R k.
+As R is a polynomial ring, LR/k is discrete, given by the module of K¨ ahler diﬀerentials
+Ω1
+R/k = ⨁
+i RdTi. The map Ti↦→ T β
+i induces dTi↦→ βT β − 1
+i dTi in Ω 1
+R/k , and hence the zero
+map in Ω 1
+R/k ⊗ R k≃ Σ− 1Lk/R for β > 1. This proves our claim. □
+Lemma 5.3. In the situation of Lemma 5.2, the canonical map
+{Li
+A⊗ A A(α )}α→{ Li
+A(α )}α
+is an equivalence in Pro(Mod)({A(α )}).
+Proof. The transitivity triangle for the maps A→ A(α ) and Lemma 5.2 imply the case i = 1.
+Passing to derived exterior powers over {A(α )} implies the general case. □
+The following theorem was suggested by Matthew Morrow. It ge neralizes [Mor16b, Thm. 2.4]
+(see also [EM23, Lemma 8.5]).
+=============================
+20 SHANE KELLY, SHUJI SAITO, AND GEORG TAMME
+Theorem 5.4. Let X be a qcqs derived k-scheme, U⊆ X a quasi-compact open subscheme,
+and denote by Z the closed subset X\U . Let f : Y→ X be a locally almost ﬁnitely presented
+U -modiﬁcation of X. Then for every i≥ 0, the square of pro-spectra (or pro-complexes)
+(13)
+Γ(X, Li
+X ) Γ( X ∧
+Z , Li
+X ∧
+Z
+)
+Γ(Y, Li
+Y ) Γ( Y ∧
+Z , Li
+Y ∧
+Z
+)
+is weakly cartesian.
+Here, similarly as in the previous section, Γ( X ∧
+Z , Li
+X ∧
+Z
+) denotes the pro-object{Γ(Z ′, Li
+Z ′)}Z ′֒→X
+where Z ′֒→X runs through all closed immersions of derived schemes with |Z ′|= Z.
+Proof. By Zariski descent we may assume that X = Spec( A) is aﬃne. Choose f1, . . . , f r∈
+π0(A) deﬁning Z, and write A(α ) = A/ /f α
+1 , . . . , f α
+r so that X ∧
+Z ={Spec(A(α ))}α ≥ 1. Abusing
+notation slightly, we also write f∗Li
+Y ∈ Mod(A) for the module Γ( X, f∗Li
+Y ) = Γ( Y, Li
+Y )
+corresponding to f∗Li
+Y∈ QCoh(X).
+By Lemma 5.3 we have
+Γ(X ∧
+Z , Li
+X ∧
+Z
+)≃ Li
+A⊗ A{A(α )}.
+Similarly, using aﬃne coverings of Y and the usual induction we get
+Γ(Y ∧
+Z , Li
+Y ∧
+Z
+)≃ (f∗Li
+Y )⊗ A{A(α )}.
+So we have to prove that
+(14)
+Li
+A Li
+A⊗ A{A(α )}
+f∗Li
+Y (f∗Li
+Y )⊗ A{A(α )}
+is weakly cartesian. The map Li
+A→ f∗Li
+Y factors as Li
+A→ f∗f ∗Li
+A→ f∗Li
+Y , so it suﬃces to
+show that the two squares
+(15)
+Li
+A Li
+A⊗ A{A(α )}
+f∗f ∗Li
+A (f∗f ∗Li
+A)⊗ A{A(α )}
+and
+f∗f ∗Li
+A (f∗f ∗Li
+A)⊗ A{A(α )}
+f∗Li
+Y (f∗Li
+Y )⊗ A{A(α )}
+are weakly cartesian.
+We ﬁrst treat the left one. Using the projection formula, we r ewrite that square as the
+tensor product of Li
+A with the square
+(16)
+A {A(α )}
+f∗OY f∗OY⊗ A{A(α )}.
+As f is lafp, f∗OY is almost perfect [Lur18, Thm. 5.6.0.2]. On the other hand, b y assumption A→ f∗OY is an isomorphism outside Z. Hence the left vertical ﬁbre in (16) lies in
+=============================
+ON PRO-CDH DESCENT ON DERIVED SCHEMES 21
+Mod(A on Z)aperf . It now follows from Lemma 5.1 that the map on vertical ﬁbres i s a weak
+equivalence, and hence that (16) is weakly cartesian. As Li
+A is connective, tensoring with
+Li
+A preserves weak equivalences and weakly cartesian squares ( see e.g. [LT19, Lemma 2.29]).
+Thus the left-hand square in (15) is weakly cartesian.
+We now consider the right square in (15). The transitivity tr iangle for f gives rise to a
+ﬁnite ﬁltration on Li
+Y whose graded pieces are given by
+f ∗Lk
+X⊗ OY Li− k
+Y /X , k = 0, . . . , i.
+It follows that the left vertical coﬁbre in our square has a ﬁn ite ﬁltration whose graded pieces
+are given by
+f∗(f ∗Lk
+X⊗ OY Li− k
+Y /X )≃ Lk
+X⊗ A f∗Li− k
+Y /X , k = 0, . . . , i − 1.
+As f is lafp, the relative cotangent complex LY /X is almost perfect [Lur04, Prop. 3.2.14]
+and so are its wedge powers Li− k
+Y /X . Again because f is lafp, the direct images f∗Li− k
+Y /X are
+almost perfect [Lur18, Thm. 5.6.0.2]. As f is an isomorphism outside Z, the sheaf f∗Li− k
+Y /X
+is supported on Z for k < i . So we may again apply Lemma 5.1 to deduce that the map
+f∗Li− k
+Y /X → (f∗Li− k
+Y /X )⊗ A{A(α )}α is a weak equivalence for k = 0 , . . . , i − 1 and hence so is
+the map
+Lk
+X⊗ A f∗Li− k
+Y /X → (Lk
+X⊗ A f∗Li− k
+Y /X )⊗ A{A(α )}α .
+Using the above ﬁltration, it follows that the map on vertica l ﬁbres in the right-hand square
+in (16) is a weak equivalence, and hence that square is also we akly cartesian. This ﬁnishes
+the proof of the theorem. □
+Combining Theorem 5.4 with the arguments of [EM23, §8.1] we obtain pro-cdh descent for
+Elmanto–Morrow’s motivic cohomology denoted by Z(j)mot(− ).
+Corollary 5.5. Let F be a prime ﬁeld. Let X be a qcqs derived F-scheme, U⊆ X a quasicompact open subscheme, and denote by Z the closed subset X\U . Let f : Y→ X be a locally
+almost ﬁnitely presented U -modiﬁcation of X. Then the square of pro-complexes
+Z(j)mot(X) Z(j)mot(X ∧
+Z )
+Z(j)mot(Y ) Z(j)mot(Y ∧
+Z )
+is weakly cartesian.
+Proof. The proof of Elmanto and Morrow goes through verbatim once we replace their
+Lemma 8.5 by the above Theorem 5.4. □
+6. Generalized Weibel vanishing
+In this section we prove our generalized Weibel vanishing re sult. As its formulation involves
+the valuative dimension, we start by recalling the latter (S ubsection 6.1). In Subsection 6.2
+we generalize some results about reductions of ideals from [ HS06] to non-Noetherian rings.
+These will go into the proof of Weibel vanishing in Subsectio n 6.3.
+=============================
+22 SHANE KELLY, SHUJI SAITO, AND GEORG TAMME
+6.1. V aluative dimension. The valuative dimension of a commutative ring was introduce d
+and studied by Jaﬀard [Jaf60]; we refer to [EHIK20, §2.3] for an account and to [KS24,
+Lemma 7.2] which reproves some of Jaﬀard’s key results in mode rn language. For an integral
+domain A, it is deﬁned as
+vdim(A) = sup{n|∃A⊆ V0 ⊊ V1 ⊊···⊊ Vn⊆ Frac(A), V i valuation ring},
+and in general as vdim( A) = sup{vdim(A/ p)|p∈ Spec(A)}. For a classical scheme X, one
+then sets
+vdim(X) = sup{vdim(OX (U ))|U⊆ X aﬃne open}.
+We remark that that vdim( X) = sup dim RZ( Xλ ) is the supremum of the Krull dimensions of
+the Riemann–Zariski spaces as Xλ ranges over the irreducible components of X. That is, the
+supremum of the Krull dimensions of all blowups (of ﬁnite typ e) of all Xλ . We always have
+dim(X)≤ vdim(X) and equality holds if X is Noetherian [Jaf60, Ch. IV, Thm. 1, Cor. 2 of
+Thm. 5]. Note that the valuative dimension only depends on th e underlying reduced scheme
+of a scheme. In particular, it makes sense to talk about the va luative dimension of a closed
+subset of a scheme, by equipping it with any closed subscheme structure.
+Let now X be a derived or spectral scheme. The Krull dimension dim( X) of X is deﬁned
+to be the Krull dimension of the underlying topological spac e of X. The valuative dimension
+vdim(X) is deﬁned to be the valuative dimension of the underlying cl assical scheme clX.
+We will need the following result.
+Lemma 6.1. For a scheme X and a point x∈ X with closure
+{x} in X,
+vdim(OX,x) + vdim({x})≤ vdim(X).
+In particular,
+vdim(OX,x) + dim({x})≤ vdim(X).
+Proof. By deﬁnition it suﬃces to prove the lemma in case X = Spec( A) with A integral. In
+this case, the ﬁrst assertion is [Jaf60, Ch. IV, Prop. 2]; ind eed, this follows from the basic
+facts that for any ﬁeld extension L/K any valuation R⊆ K admits at least one extension
+S⊆ L, and Spec( S)→ Spec(R) is always surjective. The second assertion follows from th e
+fact that dim( Y )≤ vdim(Y ) for every scheme Y . □
+6.2. Reductions. Let R be a ring, and let J⊆ I be ideals in R. Then J is called a reduction
+of I if there is a positive integer n such that J In = I n+1. Associated with an ideal I we have
+its Rees algebra
+R[It] =
+∑
+n≥ 0
+I ntn⊆ R[t], R [It]∼
+=
+⨁
+n≥ 0
+I n
+and its extended Rees algebra
+R[It, t− 1] =
+∑
+n<0
+Rtn +
+∑
+n≥ 0
+I ntn⊆ R[t, t− 1].
+So Proj( R[It]) is the blowup of Spec( R) in Spec( R/I ), and Spec( R[It, t− 1]) is a ﬂat deformation of Spec( R) to the normal cone Spec( ⨁
+n≥ 0 I n/I n+1).
+Lemma 6.2. Assume that J⊆ I are ideals in R.
+(1) If I is ﬁnitely generated, and J is a reduction of I, then the ring extension R[J t]⊆
+R[It] is ﬁnite.
+(2) Conversely, if the ring extension R[J t]⊆ R[It] is ﬁnite, then J is a reduction of I.
+=============================
+ON PRO-CDH DESCENT ON DERIVED SCHEMES 23
+Proof. This is [HS06, Th. 8.2.1] which is formulated for ideals in No etherian rings. The proof
+given there works verbatim in the asserted generality. □
+Let R be a local ring with maximal ideal m and residue ﬁeld κ. Let I⊂ R be a ﬁnitely
+generated, proper ideal. Then the ﬁbre cone
+FI (R) = R[It]⊗ ♥
+R κ = κ⊕ I/ mI⊕ I 2/ mI 2⊕ . . .
+is a ﬁnitely generated κ-algebra and in particular Noetherian. Its Krull dimension ℓ(I) :=
+dimFI (R) is called the analytic spread of I.
+Proposition 6.3. Let R be a local ring, I⊆ R a ﬁnitely generated, proper ideal. Then the
+analytic spread of I is bounded by the valuative dimension of R:
+ℓ(I)≤ vdim(R).
+Proof. This proof follows [HS06, Prop. 5.1.6], which treats the Noe therian case. We may assume that vdim( R) is ﬁnite. Let gr I (R) = R[It]⊗ ♥
+R R/I = R/I ⊕ I/I 2⊕··· = R[It, t− 1]/ (t− 1).
+AsFI (R) is a quotient of gr I (R) andFI (R) is Noetherian, we have
+ℓ(I) = vdimFI (R)≤ vdim grI (R).
+As t− 1 is a non-zero divisor in R[It, t− 1], it is not contained in any minimal prime ideal of
+R[It, t− 1]. Thus vdim gr I (R)≤ vdim R[It, t− 1]− 1 by [EHIK20, Prop. 2.3.2(4)]. We claim that
+vdim R[It, t− 1] = vdim R + 1. This will ﬁnish the proof. To prove the claim, as the minim al
+prime ideals of R[It, t− 1] are in bijection with those of R (see the general discussion in [HS06]
+before Thm. 5.1.4), we may assume that R is a domain. As Frac( R[It, t− 1]) = Frac( R)(t)
+has transcendence degree 1 over Frac( R), [Jaf60, Ch. I, Thm. 2, p. 10] implies that if v′ is
+any valuation of Frac( R[It, t− 1]) extending a valuation v of Frac(R) then the rank rank( v′)
+of v′ is at most rank( v) + 1. It follows that vdim R[It, t− 1]≤ vdim R + 1. The kernel of the
+surjection R[It, t− 1]→ R, t↦→ 1, is a non-trivial prime ideal, hence vdim R[It, t− 1] > vdim R,
+for example by Lemma 6.1. □
+Proposition 6.4. Let R be a local ring and I⊆ R be a ﬁnitely generated, proper ideal with
+analytic spread ℓ(I). Then there exists an n≥ 1 and a reduction J of I n which is generated
+by ℓ(I) elements.
+Proof. We follow the proof of [HS06, Prop. 8.3.8]. Let m denote the maximal ideal of
+R, κ = R/ m. By graded Noether normalization (see e.g. [HS06, Thm. 4.2. 3]) there exists an integer n and homogeneous elements ¯ a1, . . . , ¯aℓ ∈ FI (R)n = I n/ mI n such that
+A = κ[¯a1, . . . , ¯aℓ] ⊆ FI (R) is a polynomial ring and the extension A ⊆ FI (R) is ﬁnite.
+In particular, ℓ = dimFI (R) = ℓ(I). Moreover, also the subextension A⊆ ⨁
+k≥ 0 I nk/ mI nk
+is then ﬁnite (up to grading, the latter algebra is FI n(R)). Let nd be the maximal degree
+of a ﬁnite set of homogeneous generators. Then I n(d+1)/ mI n(d+1) = ∑ℓ
+i=1 ¯ai·I nd/ mI nd.
+Choose lifts ai ∈ I n of the ¯ai and let J = ( a1, . . . , a ℓ)⊆ I n. The previous equality implies J Ind + mI n(d+1) = I n(d+1). As I is ﬁnitely generated, the Nakayama lemma gives
+J Ind = I n(d+1), i.e. J is a reduction of I n. □
+6.3. W eibel vanishing. The following theorem generalizes [KST18, Thm. B], which tr eats
+the case of Noetherian classical schemes.
+Theorem 6.5. Let X be a qcqs spectral scheme. Then the following hold.
+(1) K− i(X) = 0 for all i > vdim(X).
+=============================
+24 SHANE KELLY, SHUJI SAITO, AND GEORG TAMME
+(2) For all i≥ vdim(X) and any integer r≥ 0, the pullback map K− i(X)→ K− i(Ar
+X) is
+an isomorphism.
+In the spectral setting, the aﬃne space in (2) is either the ﬂa t one or the smooth one, the
+assertion holds for both. In fact, one reduces immediately t o underlying classical schemes
+(see the beginning of the proof in Subsection 6.5), and in bot h cases this is just the classical
+aﬃne space.
+The proof of Theorem 6.5 is along the lines of Kerz’s proof in t he Noetherian case in [Ker18]
+which is a bit more direct than the one in [KST18, Thm. B]. It us es the theory of reductions
+presented in Subsection 6.2 in order to prove better descent results for blowups. The following
+lemma replaces [KS17, Lemma 4] and is essentially due to Sche iderer [Sch92].
+Lemma 6.6. Let X be a spectral space, and F a sheaf of abelian groups on X. Let r≥ 0 be
+an integer. Assume that Fy = 0 for all points y∈ X with dim(
+{y}) > r . Then H n(X,F) = 0
+for all integers n > r .
+Proof. This is a direct consequence of results of Scheiderer [Sch92 ], see the proof of Proposition 4.7 there. Let sp •(X)→ X be the quasi-augmented simplicial topological space deﬁne d
+in [Sch92, §2]: Its set of n-simplices is given by chains of specialisations
+x0≻···≻ xn
+of points in X with coincidences between the xi allowed. The topology is induced by the
+constructible topology on X n+1. The quasi-augmentation is given by the canonical map
+sp0(X)→ X. Let γn : sp n(X)→ X be the map sending a chain as above to x0. By [Sch92,
+Rem. 2.5 and Thm. 4.1], the cohomology groups H ∗(X,F) are computed by the complex
+Γ(sp0(X), γ∗
+0F)→ Γ(sp1(X), γ∗
+1F)→ Γ(sp2(X), γ∗
+2F)→···
+which arises from the cosimplicial abelian group [ n]→ Γ(spn(X), γ∗
+nF). Let
+B0→ B1→ B2→···
+be the associated normalized subcomplex, which also comput es H ∗(X,F). As in the proof of
+[Sch92, Prop. 4.7], Bn coincides with the group of those sections a∈ Γ(spn(X), γ∗
+nF) whose
+supports consist only of non-degenerate simplices x∈ spn(X). Hence, it suﬃces to show
+(γ∗
+nF)x = 0 for such x if n > r . So let now x∈ spn(X) be given by a chain of specialisations
+x0≻···≻ xn with pairwise diﬀerent xi’s. Then, we must have dim( {x0})≥ n > r . Thus the
+assumption implies ( γ∗
+nF)x =Fx0 = 0 as wanted. This completes the proof of the lemma. □
+Lemma 6.7. Let X be a qcqs spectral scheme of ﬁnite valuative dimension. Let F be a sheaf
+of spectra on X for the Zariski topology. Assume that for every x∈ X, the homotopy groups
+of the stalks π− i(Fx) vanish for i > vdim(OX,x). Then π− i(F (X)) = 0 for all i > vdim(X).
+Note that if F is K-theory, then π− i(Kx)∼
+= K− i(OX,x) as K-theory commutes with ﬁltered
+colimits.
+Proof. This is deduced from Lemma 6.6 by the same argument as the proo f of [KS17, Prop. 3].
+From [CM21, Thm. 3.12] we know that the homotopy dimension of XZar is bounded by the
+Krull dimension dim( X), and in particular the ∞ -topos of sheaves of spaces on XZar is
+hypercomplete. Hence there is a convergent Zariski descent spectral sequence
+Ep,q
+2 = H p(X, ˜F− q) =⇒ π− p− q(F (X)),
+=============================
+ON PRO-CDH DESCENT ON DERIVED SCHEMES 25
+where ˜F− q is the Zariski sheaf of abelian groups on X associated to the presheaf U ↦→
+π− q(F (U )), and Ep,∗
+2 = 0 unless 0 ≤ p ≤ dim(X). It suﬃces to show Ep,q
+2 = 0 for
+p + q > vdim(X). We may assume p≤ dim(X) so that q > 0. Note that ˜F− q,x = π− q(Fx).
+By Lemma 6.6 it now suﬃces to check that π− q(Fx) = 0 for all points x with dim({x}) >
+vdim(X)− q. But for such points x we have
+vdim(OX,x)≤ vdim(X)− dim({x}) < q
+by Lemma 6.1, and hence π− q(Fx) = 0 by assumption. □
+6.4. K-theoretic preparations. In the proof of Theorem 6.5, we use the following well
+known facts about non-positive K-theory on aﬃne (derived) schemes.
+Lemma 6.8. (1) Let A be a derived ring. Then the canonical map K(A)→ K(π0(A)) is
+2-connective, i.e. it induces an isomorphism on πi for i≤ 1 and a surjection on π2.
+(2) Let A be a discrete commutative ring, and let I⊆ A be a locally nilpotent ideal (i.e.,
+every element of I is nilpotent). Then the map K(A)→ K(A/I ) is 1-connective.
+(3) Let A be a discrete, commutative ring, X = Spec( A), and let X = X1∪ X2 be a closed
+covering of X. Write X12 = X1∩ X2. Then there is a long exact sequence
+K1(X)→ K1(X1)⊕ K1(X2)→ K1(X12)→ K0(X)→ . . .
+Proof. (1) For connective K-theory, this is due to Waldhausen [Wal78, Prop. 1.1]. The
+general case follows from this together with [BGT13, Thm. 9. 53] (or [KST18, Thm. 2.16]).
+Alternatively, see [LT19, Lemma 2.4] for a slightly more gen eral statement.
+(2) Writing I as a ﬁltered colimit of nilpotent ideals, we may assume that I itself is
+nilpotent. Then K0(I) = 0 by [Wei13, Exc. II.2.5] and hence K1(A)→ K1(A/I ) is surjective by Prop. III.2.3 there. Moreover, K0(A)→ K0(A/I ) is an isomorphism by [Wei13,
+Lemma II.2.2]. As the ideal generated by I in any A-algebra is still nilpotent, it then follows
+from the deﬁnition of negative K-groups [Wei13, Def. III.4.1] that Ki(A)→ Ki(A/I ) is an
+isomorphism for all i≤ 0.
+(3) Let I and J be the ideals deﬁning X1 and X2, respectively. Hence X12 = Spec( A/I +J).
+Let A′ = A/I ∩ J. Then A′ sits in a Milnor square
+A′ A/I
+A/J A/I + J.
+Hence, by [Wei13, Thm. III.4.3], there is a long exact sequen ce
+K1(A′)→ K1(A/I )⊕ K1(A/J )→ K1(A/I + J)→ K0(A′)→ . . .
+As X1∪ X2 = X, the ideal I∩ J is contained in the nilradical of A and so is locally nilpotent.
+Using (2), we may thus replace A′ by A in the above sequence to get a long exact sequence
+of the statement. □
+The previous lemma has as a simple consequence the following lemma which will allow us
+to get some control on the negative K-theory of certain blowups in Proposition 6.12.
+Lemma 6.9. Let X be a separated derived scheme admitting a covering by ℓ aﬃne open
+subschemes. Then the canonical morphism
+K(X)→ K(clX ′),
+=============================
+26 SHANE KELLY, SHUJI SAITO, AND GEORG TAMME
+where clX ′ denotes clX with any closed subscheme structure between clX red and clX, is (− ℓ+
+2)-connective.
+Proof. Induction on ℓ. If ℓ = 1, this is Lemma 6.8 (1, 2). For ℓ > 1 write X = V∪ U with
+U aﬃne and V admitting an open covering by ℓ− 1 aﬃnes. As X is separated, also V∩ U
+has an open covering by ℓ− 1 aﬃnes. The claim follows from the inductive hypothesis by
+considering the map from the cartesian square
+K(X) K(V )
+K(U ) K(V∩ U )
+to the similar cartesian square with the underlying classic al schemes with the subscheme
+structure induced from X ′. □
+In the following, if X is a qcqs derived scheme and֒→X is a derived subscheme, we
+denote by K(X, Z) the relative K-theory ﬁb( K(X)→ K(Z)).
+Lemma 6.10. Let X, Y be quasi-compact, separated classical schemes,֒→X a classically
+ﬁnitely presented closed subscheme. Let f : Y → X be a ﬁnite morphism which is an isomorphism outside Z. Assume that X has a covering by ℓ aﬃne open subschemes. Then the
+canonical map
+K(X, Z)→ K(Y, f − 1(Z))
+is (− ℓ + 1)-connective.
+Proof. By induction on ℓ, as in the proof of Lemma 6.9, it suﬃces to treat the case ℓ = 1, i.e.
+X and hence Y aﬃne. As K-theory commutes with ﬁltered colimits, by Lemma 6.11 below
+we may assume that f : Y→ X is ﬁnitely presented. By Remark 4.3 the square of pro-spectr a
+K(X) K(X ∧
+Z )
+K(Y ) K(Y ∧
+Z )
+is then weakly cartesian. Hence the square of spectra obtain ed by applying lim : Pro(Sp) →
+Sp,
+K(X) lim K(X ∧
+Z )
+K(Y ) lim K(Y ∧
+Z ),
+is cartesian. By Lemma 6.8(1, 2), each transition map in the p ro-spectrum K(X ∧
+Z ) is 1connective. In particular, using the Milnor sequence we get isomorphisms π0(lim K(X ∧
+Z ))∼
+=
+lim K0(X ∧
+Z )∼
+= K0(Z) and surjections π1(lim K(X ∧
+Z ))→ lim K1(X ∧
+Z )→ K1(Z). In other
+words, lim K(X ∧
+Z )→ K(Z) is 1-connective. Consider the following diagram in which t he left
+=============================
+ON PRO-CDH DESCENT ON DERIVED SCHEMES 27
+vertical map is an equivalence by the previous cartesian squ are.
+ﬁb(K(X)→ lim K(X ∧
+Z )) K(X, Z)
+ﬁb(K(Y )→ lim K(Y ∧
+Z )) K(Y, f − 1(Z))
+≃
+The ﬁbre of the top horizontal map identiﬁes with Ω ﬁb(lim K(X ∧
+Z )→ K(Z)) and is hence
+0-connective. By the same arguments, the lower horizontal m ap is 0-connective. It follows
+that also the right vertical map is 0-connective. □
+Lemma 6.11. Let ϕ : A→ B be a ﬁnite morphism of rings such that Spec(ϕ ) : Spec( B)→
+Spec(A) is an isomorphism outside V (I) where I = ( f1, . . . , f r)⊆ A. Then we can write ϕ
+as a ﬁltered colimit of ﬁnitely presented, ﬁnite maps ϕ λ : A→ Bλ such that each Spec(ϕ λ ) is
+an isomorphism outside V (I).
+Proof. Choose A-module generators b1, . . . , b s of B. We get a surjection A[T1, . . . , T s]→ B,
+Ti↦→ bi. Let J denote its kernel. As bi is integral over A, there exists a monic polynomial
+pi∈ A[X] with pi(bi) = 0. Clearly, pi(Ti)∈ J.
+Let f be one of the generators fj of I. As Spec( ϕ ) is an isomorphism outside V (I), we
+have A[f − 1] ≃− →B[f − 1]. In particular, B[f − 1] is ﬁnitely presented as an A[f − 1]-algebra, and
+it follows that J[f − 1]⊆ A[f − 1][T1, . . . , T s] is a ﬁnitely generated ideal. We may pick ﬁnitely
+many generators qjk which already live in J.
+Now write J as increasing union of ﬁnitely generated ideals Jλ where each Jλ contains all
+the pi(Ti) and all qjk ’s. By construction, Bλ = A[T1, . . . , T s]/J λ is then ﬁnitely presented over
+A, ﬁnite (as in Bλ each Ti is integral over A), and Spec( Bλ )→ Spec(A) is an isomorphism
+outside V (I) (as Jλ [f − 1
+j ] = J[f − 1
+j ] for all j). Clearly, colim λ Bλ = B. □
+Proposition 6.12. Let R be a local ring, I ⊆ R be a ﬁnitely generated, proper ideal of
+analytic spread ℓ = ℓ(I). Let Z = V (I), f : Bl Z (X)→ X the blowup, and E = f − 1(Z) the
+classical exceptional divisor. Then the pullback map
+K(X, Z)→ K(BlZ (X), E)
+is (− ℓ + 1)-connective. More generally, for any r≥ 0, the pullback map
+K(Ar× X, Ar× Z)→ K(Ar× BlZ(X), Ar× E)
+is (− ℓ + 1)-connective.
+Proof. By Proposition 6.4, there exists a reduction J of some power I n of I generated by ℓ
+elements, say J = ( f1, . . . , f ℓ). As Bl I n(R) = Bl I (R) canonically, Lemma 6.2 yields a ﬁnite
+X-morphism Bl Z (X) = Bl I (R)→ BlJ (R). Let ˜X be the derived blowup of X in f1, . . . , f ℓ.
+Then we have a closed immersion Bl J (R)֒→˜X and in total a ﬁnite morphism Bl I (X)→ ˜X.
+Moreover, ˜X has a covering by ℓ aﬃne open subschemes. Write D = cl( ˜X× X Z). We now
+argue similarly as in the proof of Lemma 6.10. Consider the fo llowing commutative diagram.
+ﬁb(K(X)→ lim K(X ∧
+Z )) K(X, Z)
+ﬁb(K( ˜X)→ lim K( ˜X ∧
+Z )) K( ˜X, D)
+≃
+=============================
+28 SHANE KELLY, SHUJI SAITO, AND GEORG TAMME
+The left vertical map is an equivalence by Proposition 4.1 (n ote that|Z|=|V (J)|). The top
+horizontal map is 0-connective, the lower horizontal map is (− ℓ+1)-connective by Lemma 6.9.
+Hence the right vertical map is ( − ℓ + 1)-connective. Using Lemma 6.9 again, we see that
+K( ˜X, D)→ K(
+cl ˜X, D) is (− ℓ + 2)-connective. In total, K(X, Z)→ K(
+cl ˜X, D) is (− ℓ + 1)connective.5 By Lemma 6.10, the map K(
+cl ˜X, D)→ K(BlZ(X), E) is (− ℓ + 1)-connective.
+Hence the composite is ( − ℓ + 1)-connective, as asserted.
+The more general claim can be proved by exactly the same argum ent, using that Ar is
+aﬃne and ﬂat over Z and derived blowups commute with arbitrary base change. □
+6.5. Proof of W eibel vanishing.
+Proof of Theorem 6.5. We write N (r)K(X) for the coﬁber of the canonical split inclusion
+K(X)→ K(Ar
+X) so that we have K(Ar
+X)∼
+= K(X)⊕ N (r)K(X). Then assertion (2) of the
+theorem is equivalent to the statement that N (r)K− i(X) = 0 for all i≥ vdim(X).
+We may assume that d = vdim(X) is ﬁnite and prove the theorem by induction on d. By
+Lemma 6.7, applied to K and ΣN (r)K respectively, we may assume that X is aﬃne and local.
+In this case, K− i(Ar
+X)∼
+= K− i(Ar
+clX red) for all i≥ 0 and all r≥ 0 by Lemma 6.8 (1), (2). So
+we can assume that X is a classical reduced aﬃne local scheme.
+If d = 0, then also the Krull dimension dim( X) is 0. As X is local and reduced, it is the
+spectrum of a ﬁeld. Hence K− i(X) = 0 and for all i > 0 and N (r)K(X) = 0 (by [Wei13,
+Thm. II.7.8] and the deﬁnition of negative K-groups), as X is regular Noetherian.
+Now assume that d is positive and the assertion is proven for all qcqs derived s chemes that
+are of valuative dimension < d.
+Claim. The assertion of Theorem 6.5 holds for X as above under the additional assumption
+that X is irreducible.
+Proof of the claim. Write X = Spec( R). So R is a local integral domain. Let γ be an element
+in K− i(R) with i > d or in N (r)K− i(R)⊆ K− i(Ar
+R) with i≥ d in case r > 0. We have to
+show that γ = 0.
+As K-theory commutes with ﬁltered colimits, there exists a subr ing R0 of R, ﬁnitely generated as a Z-algebra, and γ0 ∈ K− i(Ar
+R0) pulling back to γ. By [KS17, Prop. 5], there
+exists a (ﬁnitely generated) ideal I0⊆ R0 such that γ0 is annihilated in K− i(Ar× BlI0(R0)).
+Let I = RI0 ⊆ R, and Z = V (I). By functoriality of the blowup, γ is annihilated in
+K− i(Ar× BlZ (X)). Let E⊆ BlZ (X) denote the exceptional divisor. By construction Z⊆ X
+is a ﬁnitely presented, proper subscheme, hence Bl Z (X)→ X is a modiﬁcation and thus
+vdim BlZ (X) = vdim X = d [EHIK20, Prop. 2.3.2(6)]. Furthermore vdim( Z), vdim(E) < d
+by loc. cit. , Assertion 4.
+We now treat the case of γ∈ K− i(R) with i > d . Consider the commutative diagram of
+exact sequences
+K− i+1(Z) K− i(X, Z) K− i(X) K− i(Z)
+K− i+1(E) K− i(BlZ (X), E) K− i(BlZ(X)) K− i(E).
+5In fact, using the above connectivity estimates, this follo ws more easily from the derived generalization of
+Thomason’s theorem [Tho93] in [KST18, Thm. 3.7] which holds without any Noetherianity assumptions (with
+the same proof as in loc. cit. )
+=============================
+ON PRO-CDH DESCENT ON DERIVED SCHEMES 29
+As vdim( Z), vdim(E) < d , the four outer groups vanish by induction. If I = R, then
+BlZ(X) = X and hence γ = 0. So we may now assume that I⊂ R is a proper ideal. By
+Proposition 6.3 we then have ℓ(I)≤ vdim(R) = d. As i > d , Proposition 6.12 implies that the
+second vertical map is an isomorphism. Hence K− i(X)→ K− i(BlZ (X)) is an isomorphism,
+too, and hence γ = 0.
+The argument in the case γ∈ N (r)K− i(R) with i≥ d is exactly the same with the K-groups
+above replaced by the N (r)K-groups. This ﬁnishes the proof of the Claim. □
+We now consider the general case. So X is now a classical, reduced, aﬃne, local scheme
+of valuative dimension d > 0. For ease of notation, we only consider assertion (1) of the
+theorem. The proof of (2) is completely parallel. To reduce t o the integral case treated in the
+Claim above, we apply an argument from [EHIK20, Thm. 2.4.15] as follows: Take an integer
+i > d = vdim(X) and an element γ∈ K− i(X). We wish to show that γ = 0. Let
+E ={֒→X reduced, closed|γ| Z̸= 0∈ K− i(Z)}.
+We need to prove thatE =∅. Note that every Z∈E is itself a reduced local aﬃne scheme and
+thatE is ordered by inclusion. Let ( Zλ )λ ∈ Λ be a descending chain inE and put Z = lim λ ∈ Λ Zλ .
+As K-theory commutes with ﬁltered colimits of rings, we have K− i(Z) = colim λ ∈ Λ K− i(Zλ ).
+So if γ| Z = 0, then there exists a λ such that γ| Zλ = 0, which is a contradiction. Hence γ| Z̸= 0
+so that Z∈E and Z is a lower bound of ( Zλ )λ ∈ Λ. If E̸ =∅, we may apply Zorn’s lemma to
+conclude thatE has a minimal element Z. As K− i(Z)̸= 0, Z must be reducible. Let Z gen be
+the set of the generic points of Z equipped with the induced topology from the underlying
+topological space of Z. By [HJ65, Cor. 2.4] (see also [EHIK20, Lemma 2.4.14]), ther e exists
+a decomposition Z gen = S1⊔ S2 with Si closed and non-empty for i = 1, 2. Letting Zi be the
+closure of Si in Z with reduced scheme structure, we have Z = Z1∪ Z2 and Zi∩ Z gen = Si
+for i = 1 , 2. In particular, Z1∩ Z2∩ Z gen =∅ so that vdim( Z1∩ Z2) < d by [EHIK20,
+Prop. 2.3.2(4)]. By excision in non-positive K-theory for closed coverings of aﬃne schemes
+(Lemma 6.8(3)), we have an exact sequence
+K− i+1(Z1∩ Z2)→ K− i(Z)→ K− i(Z1)⊕ K− i(Z2).
+The group on the left-hand side vanishes by induction. As Z was minimal inE, we must have
+γ| Zi = 0 for i = 1 , 2. Thus we get γ| Z = 0, which is a contradiction. Thus we must have
+E =∅, which completes the proof of Theorem 6.5. □
+We now give a proof of Theorem 1.4, reproduced from [KM21, Rem . 3.5]. We refer to
+[EHIK20, §2.1] for a discussion of the cdh topology in this generality b ut note that the deﬁnition of the cdh topology used in [EHIK20] is the one used by S uslin and Voevodsky, [SV00,
+Def. 5.7], and the proof that cdh ˇCech descent is equivalent to cdh excision is Voevodsky’s
+proof from [Voe10], rewritten in modern language in [AHW17, Thm. 3.2.5]. Voevodsky’s proof
+that cdh ˇCech descent is equivalent to cdh hyperdescent requires Noe therian hypotheses that
+were lifted in [EHIK20].
+Proof of Theorem 1.4. We note that homotopy K-theory is a cdh sheaf. This was ﬁrst proven
+by Cisinski [Cis13] for Noetherian schemes of ﬁnite dimensi on (and in characteristic 0 previously by Haesemeyer [Hae04]), which implies the general s tatement by absolute Noetherian approximation; alternatively it follows from the fact t hat KH is truncating, see [LT19,
+Cor. A.5]. In particular, we get the maps
+(17) LcdhK≥ 0→ LcdhK→ KH
+=============================
+30 SHANE KELLY, SHUJI SAITO, AND GEORG TAMME
+which we want to show are equivalences. By [EHIK20, Thm. 2.4. 15, Cor. 2.3.3] the∞ -topos of
+cdh sheaves of spaces on ﬁnitely presented X-schemes is locally of ﬁnite homotopy dimension
+and of homotopy dimension ≤ vdim(X). This implies that we get a convergent spectral
+sequence
+(18) Ep,q
+2 = H p(Xcdh, ˜π− qKH ) =⇒ KH − p− q(X).
+where ˜πqKH denotes the cdh sheaﬁﬁed homotopy groups of KH . A conservative family of
+points for the cdh topology is given by the spectra of henseli an valuation rings [GL01], [GK15,
+Thm. 2.3, Thm. 2.6], [EHIK20, Cor. 2.4.19]. As K-theory of valuation rings is connective
+and agrees with its homotopy K-theory [KM21, Thm. 3.4], [KST21, Lem. 4.3], and K and
+KH commute with ﬁltered colimits, the maps (17) are equivalenc es so we get part (2) of
+Theorem 1.4. The vanishing
+KH − i(X) = 0 , for all i > vdim(X)
+claimed in part (1) follows from the spectral sequence (18). □
+References
+[AHW17] Aravind Asok, Marc Hoyois, and Matthias Wendt, Aﬃne representability results in A1-homotopy
+theory, I: Vector bundles , Duke Mathematical Journal 166 (2017), no. 10, 1923 – 1953.
+[Ann22] Toni Annala, Base independent algebraic cobordism , J. Pure Appl. Algebra 226 (2022), no. 6,
+Paper No. 106977, 44. MR 4346005
+[Ant18] Ben Antieau, Various remarks on Weibel’s conjecture , Letter to Kerz, June 2018.
+[BGT13] Andrew J. Blumberg, David Gepner, and Gon¸ calo Tabu ada, A universal characterization of higher
+algebraic K-theory, Geom. Topol. 17 (2013), no. 2, 733–838. MR 3070515
+[BKRS22] Tom Bachmann, Adeel A. Khan, Charanya Ravi, and Vla dimir Sosnilo, Categorical Milnor squares
+and K-theory of algebraic stacks , Selecta Math. (N.S.) 28 (2022), no. 5, Paper No. 85, 72.
+MR 4487748
+[Bou24] Tess Bouis, On the motivic cohomology of mixed characteristic schemes , Ph.D. thesis, Universit´ e
+Paris-Saclay, 2024.
+[BZFN10] David Ben-Zvi, John Francis, and David Nadler, Integral transforms and Drinfeld centers in derived
+algebraic geometry, J. Amer. Math. Soc. 23 (2010), no. 4, 909–966. MR 2669705
+[CHSW08] Guillermo Corti˜ nas, Christian Haesemeyer, Marc o Schlichting, and Charles Weibel, Cyclic homology, cdh-cohomology and negative K-theory, Ann. of Math. (2) 167 (2008), no. 2, 549–573.
+[Cis13] Denis-Charles Cisinski, Descente par ´ eclatements enK-th´ eorie invariante par homotopie, Ann. of
+Math. (2) 177 (2013), no. 2, 425–448. MR 3010804
+[CM21] Dustin Clausen and Akhil Mathew, Hyperdescent and ´ etaleK-theory, Invent. Math. 225 (2021),
+no. 3, 981–1076. MR 4296353
+[CMNN20] Dustin Clausen, Akhil Mathew, Niko Naumann, and Ju stin Noel, Descent in algebraic K-theory
+and a conjecture of Ausoni-Rognes , J. Eur. Math. Soc. (JEMS) 22 (2020), no. 4, 1149–1200.
+MR 4071324
+[Cor06] Guillermo Corti˜ nas, The obstruction to excision in K-theory and in cyclic homology , Invent. Math.
+164 (2006), no. 1, 143–173.
+[DT22] Christian Dahlhausen and Georg Tamme, A counterexample to pro-cdh descent for non-noetherian
+schemes, https://cdahlhausen.eu/Notes/pro-cdh-counterex.pdf , 2022.
+[Eﬁ24] Alexander I. Eﬁmov, K-theory and lozalizing invariants of large categories , arXiv:2405.12169, 2024.
+[EHIK20] Elden Elmanto, Marc Hoyois, Ryomei Iwasa, and Shan e Kelly, Cdh descent, cdarc descent, and
+Milnor excision , Mathematische Annalen 379 (2020), no. 3–4, 1011–1045.
+[EM23] Elden Elmanto and Matthew Morrow, Motivic cohomology of equicharacteristic schemes ,
+arXiv:2309.08463, 2023.
+[GD71] Alexander Grothendieck and Jean A. Dieudonn´ e, ´El´ ements de g´ eom´ etrie alg´ ebrique. I, Grundlehren
+der mathematischen Wissenschaften [Fundamental Principl es of Mathematical Sciences], vol. 166,
+Springer-Verlag, Berlin, 1971. MR 3075000
+=============================
+ON PRO-CDH DESCENT ON DERIVED SCHEMES 31
+[GH06] Thomas Geisser and Lars Hesselholt, Bi-relative algebraic K-theory and topological cyclic homology,
+Invent. Math. 166 (2006), no. 2, 359–395.
+[GH11] , On relative and bi-relative algebraic K-theory of rings of ﬁnite characteristic , J. Amer.
+Math. Soc. 24 (2011), no. 1, 29–49.
+[GK15] Ofer Gabber and Shane Kelly, Points in algebraic geometry , J. Pure Appl. Algebra 219 (2015),
+no. 10, 4667–4680. MR 3346512
+[GL01] Thomas G. Goodwillie and Stephen Lichtenbaum, A cohomological bound for the h-topology, Amer.
+J. Math. 123 (2001), no. 3, 425–443. MR 1833147
+[GR14] Dennis Gaitsgory and Nick Rozenblyum, DG indschemes , Perspectives in representation theory,
+Contemp. Math., vol. 610, Amer. Math. Soc., Providence, RI, 2014, pp. 139–251. MR 3220628
+[GR17] , A study in derived algebraic geometry. Vol. II. Deformation s, Lie theory and formal geometry, Mathematical Surveys and Monographs, vol. 221, American M athematical Society, Providence,
+RI, 2017. MR 3701353
+[Gro66] Alexander Grothendieck, ´El´ ements de g´ eom´ etrie alg´ ebrique. IV.´Etude locale des sch´ emas et des
+morphismes de sch´ emas. III, Inst. Hautes ´Etudes Sci. Publ. Math. (1966), no. 28, 255. MR 217086
+[Hae04] Christian Haesemeyer, Descent properties of homotopy K-theory, Duke Math. J. 125 (2004), no. 3,
+589–620.
+[Hek21] Jeroen Hekking, Graded algebras, projective spectra and blow-ups in derive d algebraic geometry ,
+arXiv:2106.01270, 2021.
+[HJ65] Melvin Henriksen and Meyer Jerison, The space of minimal prime ideals of a commutative ring ,
+Trans. Amer. Math. Soc. 115 (1965), 110–130. MR 194880
+[HS06] Craig Huneke and Irena Swanson, Integral closure of ideals, rings, and modules , London Mathematical Society Lecture Note Series, vol. 336, Cambridge U niversity Press, Cambridge, 2006.
+MR 2266432
+[Jaf60] Paul Jaﬀard, Th´ eorie de la dimension dans les anneaux de polynomes , M´ emor. Sci. Math., Fasc.
+146, Gauthier-Villars, Paris, 1960. MR 117256
+[Kel24] Shane Kelly, Non-reduced valuation rings and descent for smooth blowup s quares, arXiv:2401.02706,
+2024.
+[Ker18] Moritz Kerz, On negative algebraic K-groups, Proceedings of the International Congress of
+Mathematicians—Rio de Janeiro 2018. Vol. II. Invited lectu res, World Sci. Publ., Hackensack,
+NJ, 2018, pp. 163–172. MR 3966761
+[Kha20] Adeel A. Khan, Algebraic K-theory of quasi-smooth blow-ups and CDH descen t, Ann. H. Lebesgue
+3 (2020), 1091–1116. MR 4149835
+[KM21] Shane Kelly and Matthew Morrow, K-theory of valuation rings , Compos. Math. 157 (2021), no. 6,
+1121–1142. MR 4264079
+[KR18] Adeel A. Khan and David Rydh, Virtual cartier divisors and blow-ups , arXiv:1802.05702, 02 2018.
+[Kri10] Amalendu Krishna, An Artin-Rees theorem in K-theory and applications to zero cycles , J. Algebraic Geom. 19 (2010), no. 3, 555–598. MR 2629600
+[KS02] Amalendu Krishna and Vaseduvan Srinivas, Zero-cycles and K-theory on normal surfaces , Ann.
+of Math. (2) 156 (2002), no. 1, 155–195. MR 1935844
+[KS17] Moritz Kerz and Florian Strunk, On the vanishing of negative homotopy K-theory, J. Pure Appl.
+Algebra 221 (2017), no. 7, 1641–1644. MR 3614971
+[KS24] Shane Kelly and Shuji Saito, A procdh topology, arXiv:2401.02699, 2024.
+[KST18] Moritz Kerz, Florian Strunk, and Georg Tamme, Algebraic K-theory and descent for blow-ups ,
+Invent. Math. 211 (2018), no. 2, 523–577.
+[KST19] Moritz Kerz, Shuji Saito, and Georg Tamme, K-theory of non-Archimedean rings. I , Doc. Math.
+24 (2019), 1365–1411. MR 4012551
+[KST21] Moritz Kerz, Florian Strunk, and Georg Tamme, Towards Vorst’s conjecture in positive characteristic, Compos. Math. 157 (2021), no. 6, 1143–1171. MR 4270122
+[KST23] Moritz Kerz, Shuji Saito, and Georg Tamme, K-theory of non-Archimedean rings II , Nagoya Math.
+J. 251 (2023), 669–685. MR 4637146
+[LT19] Markus Land and Georg Tamme, On the K-theory of pullbacks , Ann. of Math. (2) 190 (2019),
+no. 3, 877–930.
+[Lur04] Jacob Lurie, Derived algebraic geometry, Ph.D. thesis, Massachusetts Institute of Technology. Dep t.
+of Mathematics., 2004.
+=============================
+32 SHANE KELLY, SHUJI SAITO, AND GEORG TAMME
+[Lur17]
+, Higher Algebra , Available at the author’s homepage http://www.math.ias.edu/~lurie,
+2017.
+[Lur18] , Spectral Algebraic Geometry , Available at the author’s homepage
+http://www.math.ias.edu/~lurie, 2018.
+[Mor16a] Matthew Morrow, A historical overview of pro cdh descent in algebraic K-theory and its relation
+to rigid analytic varieties , arXiv:1612.00418, 2016.
+[Mor16b] , Pro CDH-descent for cyclic homology and K-theory, J. Inst. Math. Jussieu 15 (2016),
+no. 3, 539–567.
+[Mor18] , Pro unitality and pro excision in algebraic K-theory and cyclic homology , J. Reine Angew.
+Math. 736 (2018), 95–139.
+[Mor23] , Thoughts on Weibel’s conjecture in Algebraic K-Theory, Oberwolfach Reports 19 (2023),
+no. 2, 1354–1356.
+[RG71] Michel Raynaud and Laurent Gruson, Crit` eres de platitude et de projectivit´ e. Techniques de “platiﬁcation ” d’un module, Invent. Math. 13 (1971), 1–89. MR 308104
+[Sch] Peter Scholze, Lectures on condensed mathematics, https://www.math.uni-bonn.de/people/scholze/Condensed.pdf
+[Sch92] Claus Scheiderer, Quasi-augmented simplicial spaces, with an application to cohomological dimension, J. Pure Appl. Algebra 81 (1992), no. 3, 293–311. MR 1179103
+[Sta25] The Stacks project authors, The stacks project , https://stacks.math.columbia.edu, 2025.
+[SV00] Andrei Suslin and Vladimir Voevodsky, Bloch-Kato conjecture and motivic cohomology with ﬁnite
+coeﬃcients, The arithmetic and geometry of algebraic cycles, Springer , 2000, pp. 117–189.
+[Tho93] Robert W. Thomason, Les K-groupes d’un sch´ ema ´ eclat´ e et une formule d’intersecti on
+exc´ edentaire, Invent. Math. 112 (1993), no. 1, 195–215. MR 1207482
+[TV05] Bertrand To¨ en and Gabriele Vezzosi, Homotopical algebraic geometry. I. Topos theory , Adv. Math.
+193 (2005), no. 2, 257–372. MR 2137288
+[TV08] , Homotopical algebraic geometry. II. Geometric stacks and a pplications, Mem. Amer. Math.
+Soc. 193 (2008), no. 902, x+224. MR 2394633
+[Voe10] Vladimir Voevodsky, Homotopy theory of simplicial sheaves in completely decomp osable topologies,
+Journal of pure and applied algebra 214 (2010), no. 8, 1384–1398.
+[Wal78] Friedhelm Waldhausen, Algebraic K-theory of topological spaces. I , Proceedings of Symposia in
+Pure Mathematics 32 (1978).
+[Wei13] Charles Weibel, The K-book, Graduate Studies in Mathematics, vol. 145, American Mathe matical
+Society, Providence, RI, 2013, An introduction to algebrai c K-theory.
+Graduate School of Mathematical Sciences, University of To kyo, 3-8-1 Komaba Meguro-ku,
+Tokyo 153-8914, Japan
+Email address : shanekelly@g.ecc.u-tokyo.ac.jp
+Graduate School of Mathematical Sciences, University of To kyo, 3-8-1 Komaba Meguro-ku,
+Tokyo 153-8914, Japan
+Email address : sshuji.goo@gmail.com
+Institut f ¨ur Mathematik, F achbereich 08, Johannes Gutenberg-Univer sit¨at Mainz, D-55099
+Mainz, Germany
+Email address : georg.tamme@uni-mainz.de

@@ -1,0 +1,50 @@
+version: '3.8'
+
+# Development configuration with live reload
+services:
+  # Frontend - Static files served by nginx
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: rag-frontend-dev
+    ports:
+      - "80:80"
+    depends_on:
+      - api
+    networks:
+      - rag-network
+    restart: unless-stopped
+
+  # Unified API - Development mode with live reload
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: rag-api-dev
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      - ./backend/app:/app/app  # Live reload
+    environment:
+      - ENVIRONMENT=development
+      - LOG_LEVEL=debug
+    networks:
+      - rag-network
+    restart: unless-stopped
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:8000/health', timeout=2)"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 60s
+
+networks:
+  rag-network:
+    driver: bridge
+
+volumes:
+  data:
+    driver: local

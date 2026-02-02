@@ -1,0 +1,1526 @@
+=============================
+Empirical Coordination of Separable Quantum
+Correlations
+Husein Natur and Uzi Pereg
+Electrical and Computer Engineering and Helen Diller Quantum Center, Technion
+Abstract
+We introduce the notion of empirical coordination for quantum correlations. Quantum mechanics enables the calculation of
+probabilities for experimental outcomes, emphasizing statistical averages rather than detailed descriptions of individual events.
+Empirical coordination is thus a natural framework for quantum systems. Focusing on the cascade network, the optimal coordination
+rates are established, indicating the minimal resources required to simulate on average a quantum state. As we consider a network
+with classical communication links, superposition cannot be maintained, hence the quantum correlations are separable (i.e., a convex
+combination of product states). This precludes entanglement. Providing the users with shared randomness, before communication
+begins, does not affect the optimal rates for empirical coordination. We begin with a rate characterization for a basic two-node
+network, and then generalize to a cascade network. The special case of a network with an isolated node is considered as well.
+The results can be further generalized to other networks as our analysis includes a generic achievability scheme. The optimal rate
+formula involves optimization over a collection of state extensions. This is a unique feature of the quantum setting, as the classical
+parallel does not include optimization. As demonstrated through examples, the performance depends heavily on the choice of
+decomposition. We further discuss the consequences of our results for quantum cooperative games.
+Index Terms
+Quantum information theory, quantum communication, empirical coordination, quantum measurements, reverse Shannon
+theorem, separable correlations.
+I. I NTRODUCTION
+Recent advances in the Internet of Things (IoT) have drawn attention to the role of coordination in networks with diverse
+topologies [1, 2]. Cuff et al. [3] presented a general information-theoretic model for network coordination, where as opposed
+to traditional coding tasks, the objective is not to exchange messages between network nodes but rather generate correlation
+[4]. Two types of coordination tasks were introduced in the classical framework [3]. In strong coordination, the users produce
+actions in order to simulate a product distribution. That is, the joint distribution resembles that of a particular memoryless
+source [5]. Empirical coordination imposes a weaker and less stringent condition compared to strong coordination. It requires
+the type, i.e., the frequency of actions, to converge into a desired distribution [6]. There are many information-theoretic tasks
+that are closely related to coordination, such as channel/source simulation [7–12], randomness extraction [13, 14], entanglement
+distirbution [15], state transformation [16, 17], state merging [18, 19], entanglement dilution [20–23], and compression [24–29].
+Empirical coordination and its variations are widely studied in the classical information theory literature. Le Treust [4]
+considered joint source-channel empirical coordination. Le Treust and Bloch [30] further used empirical coordination as
+a unified perspective for masking, amplification, and parameter estimation at the receiver. Cuff and Zhao [31] studied
+empirical coordination using implicit communication, with information embedding applications, such as digital watermarking,
+steganography, cooperative communication, and strategic play in team games. Cervia et al. [32] devised a polar coding scheme
+for empirical coordination. Related models can also be found in [33, 34].
+Quantum mechanics enables the calculation of probabilities for experimental outcomes, emphasizing statistical averages
+rather than detailed descriptions of individual events. For instance, the Heisenberg uncertainty principle states that the standard
+deviations of position and momentum cannot be minimized simultaneously [35]. Some scholars, such as Fuchs and Peres [36],
+contend that the quantum theory describes physical reality at all, but is instead confined to representing statistical correlations
+[37]. Empirical coordination is thus a natural framework for quantum systems.
+Empirical coordination also plays a role in quantum data compression [38]. The optimal compression rate for a general
+ensemble of mixed states is unknown [39]. Barnum et al. [40] have reformulated the model for a source of commuting density
+operators, and Kramer and Savari [25] developed a rate-distortion theory that unifies the visible and blind approaches (cf. [41]
+and [42]). Coordination of separable correlations with classical links is described as follows. Consider a network of K nodes,
+where Node i performs an encoding operation Ei on a system Ai, for i ∈ [K]. Some of the nodes are connected by one-way
+classical links. We denote the rate limit for the link from Node i to Node j by Ri,j. Before the coordination protocol begins,
+the nodes may also share common randomness (CR). Furthermore, some of the nodes can have access to side information. The
+objective in the coordination problem is to establish a specific correlation, i.e., to simulate a desired quantum state ωA1...AK .
+Since the links are classical, the correlation is separable. The optimal performance is defined by the communication rates that
+are necessary and sufficient for simulating the desired correlation on average.
+In analogy to the classical framework, we separate between two types of coordination tasks. In strong coordination, the users
+encode in order to simulate an n-fold product state, ω⊗n
+A1...AK . That is, the joint state resembles that of a memoryless (i.i.d.)
+arXiv:2412.17119v3 [quant-ph] 5 Mar 2025
+=============================
+Alice Bob CharlieR1/shortrightarrow2 R2/shortrightarrow3
+An Bn C n
+Fig. 1. Cascade network.
+quantum source. In our previous work, we have considered strong coordination. In particular, we addressed strong coordination
+for entanglement generation using quantum links [43] and for classical-quantum (c-q) correlations with classical links [44].
+Here, we introduce the notion of empirical coordination for separable correlations, imposing a weaker and less stringent
+condition compared to strong coordination. We require the empirical average state to converge into the desired state ωA1...AK . In
+this work, we focus on the quantum empirical coordination of separable correlations. Our networks consist of nodes possessing
+quantum systems, and are connected with classical links of limited communication rates.
+We define empirical coordination for quantum states, and discuss the justification for our definition and its physical
+interpretation. We focus on the cascade network and determine the optimal coordination rates, which represent the minimal
+resources for the empirical simulation of a separable state among multiple parties. The cascade setting is depicted in Figure 1.
+Alice, Bob, and Charlie wish to simulate a separable state ωABC . They are provided with rate-limited communication links,
+R12 from Alice to Bob, and R23 from Bob to Charlie.
+Our results are summarized below. We show that CR between the network users does not affect the optimal rates for empirical
+coordination. We begin with the rate characterization for the basic two-node network, and then generalize to a cascade network.
+The special case of a network with an isolated node is considered as well. The results can be further generalized to other
+networks as our analysis includes a generic achievability scheme. The characterization involves optimization over a collection
+of state extensions. This is a unique feature of the quantum setting, as the classical parallel does not include optimization [3].
+As will be seen in the examples, the performance depends heavily on the choice of decomposition. We further discuss the
+consequences of our results for cooperative games.
+In Section II, we set our notation conventions. In Section III, we present the definitions for our model and their physical
+interpretation. Section IV is dedicated to the results, including the statement about CR and the capacity theorems for the twonode network, the cascade network and the isolated node. Section V and Section VI provide the achievability and converse
+analysis, respectively. Section VII concludes with a discussion about the comparison between strong coordination and empirical
+coordination, as well as the implications of our results on quantum cooperative games.
+II. N OTATION
+We use standard notation in quantum information theory, as in [45], X, Y, Z, . . . are discrete random variables on finite
+alphabets X , Y, Z, ..., respectively, The distribution of X is specified by a probability mass function (PMF) pX(x) on X . The
+set of all PMFs over X is denoted by P(X ). The normalized total variation distance between two PMFs in P(X ) is defined
+as
+1
+2 ∥pX − qX ∥1 = 1
+2
+X
+a∈X
+|pX(a) − qX(a)| (1)
+for every pX, qX ∈ P (X ).
+The classical Shannon entropy is then defined as H(pX) = P
+x∈supp(pX) pX(x) log
+
+1
+pX(x)
+
+, with logarithm to base 2.
+We often use the short notation H(X) ≡ H(pX) for X ∼ pX. Similarly, given a joint PMF pXY ∈ P (X × Y ), we write
+H(XY ) ≡ H(pXY ). The mutual information between X and Y is I(X; Y ) = H(X) +H(Y ) − H(XY ). A classical channel
+is defined by a probability kernel {pY |X(y|x) : x ∈ X , y ∈ Y} . The conditional entropy with respect to pX × pY |X is defined
+as H(Y |X) =P
+x∈supp(pX) pX(x)H(Y |X = x), where H(Y |X = x) ≡ H(pY |X(·|x)). According to the entropy chain rule,
+H(Y |X) = H(XY ) − H(X).
+We use xn = ( xi : i ∈ [n]) for a sequence of letters from X . We define the type of a sequence xn as the empirical
+distribution, ˆPxn(a) = 1
+n N(a|xn), where N(a|xn) is the number of occurrences of the letter a in the sequence xn, for a ∈ X .
+The δ-typical set for a PMF pX, is defined here as the set of sequences whose type is δ-close to pX in total variation distance.
+Formally,
+T (n)
+δ (pX) ≡
+
+xn ∈ X n : 1
+2
+ ˆPxn − pX
+
+1
+< δ
+
+. (2)
+A quantum system is associated with a Hilbert space, H. The dimensions are assumed to be finite throughout. Denote the set
+of all operators F : H → H by L(H). The Hermitian conjugate of F is denoted F †. The extension of a real-valued function
+=============================
+Alice Bob Charlie
+S
+R1/shortrightarrow2 R2/shortrightarrow3
+X n
+An Bn C n
+Random bits
+Fig. 2. Cascade network with common randomness.
+to Hermitian operators is defined in the usual manner. Analogically to the total variation distance between classical PMFs, the
+normalized trace distance between two Hermitian operators satisfies
+1
+2 ∥P − Q∥1 = 1
+2 Tr
+h
+|P − Q|
+i
+(3)
+for every Hermitian P , Q ∈ L(H).
+Let System A be associated with HA. The quantum state of A is described by a density operator ρA ∈ L(HA), i.e., a
+unit-trace positive semidefinite operator. Let ∆(HA) denote the set of all such operators. The probability distribution of a
+measurement outcome is derived from a positive operator-valued measure (POVM). In finite dimensions, this reduces to a
+finite set of positive semidefinite operators {Dj : j ∈ [N]} that satisfy PN
+j=1 Dj = 1 , where 1 denotes the identity operator.
+By the Born rule, the probability of a measurement outcome j is given by pJ(j) = Tr(DjρA), for j ∈ [N].
+The von Neumann entropy of a quantum state ρA ∈ ∆(HA) is defined as H(ρA) ≡ −Tr[ρA log(ρA)]. We often denote the
+quantum entropy by H(A)ρ ≡ H(ρA). Similarly, given a joint state ρAB ∈ ∆(HA ⊗ HB), we write H(AB)ρ ≡ H(ρAB). A
+pure state has zero entropy, in which case, there exists |ψ⟩ ∈ H A such that ρ = |ψ⟩ ⟨ψ|, where ⟨ψ| ≡ (|ψ⟩)†. The conditional
+quantum entropy is defined by H(A|B)ρ = H(AB)ρ − H(B)ρ. The conditional mutual information is defined accordingly, as
+I(A; B|C)ρ ≡ H(A|C)ρ + H(B|C)ρ − H(A, B|C)ρ for ρABC ∈ ∆(HA ⊗ HB ⊗ HC).
+A bipartite state ρAB is said to be separable if a set of product states {ρx ⊗ σx} in ∆(HA ⊗ HB) can be found such that
+ρAB =
+X
+x∈X
+pX(x)ρx ⊗ σx (4)
+for some alphabet X and PMF pX on X . Otherwise, ρAB is called entangled. If the state is entangled, then the conditional
+entropy H(A|B)ρ can be negative. The definition can also be extended to a multipartite system. A state ρA1...AK in ∆(HA1 ⊗
+· · · ⊗ HAK) is said to be separable if such that
+ρA1...AK =
+X
+x∈X
+pX(x)ρ(1)
+x ⊗ · · · ⊗ ρ(K)
+x (5)
+for some ensemble {pX , ρ (1)
+x ⊗ · · · ⊗ ρ(K)
+x , x ∈ X }.
+A quantum channel is defined by a completely-positive trace-preserving map, NA→B : L(HA) → L(HB). In general, the
+channel maps a state ρ ∈ ∆(HA) into a state NA→B(ρ) ∈ ∆(HB). A classical-quantum (c-q) channel NX→B is specified by
+a collection of quantum states {ρ(x)
+B : x ∈ X } in ∆(HB), where ρ(x)
+B ≡ N X→B(x) for x ∈ X .
+III. M ODEL DEFINITION AND PHYSICAL INTERPRETATION
+A. Coding definitions
+In this subsection, we introduce the basic definitions for empirical coordination. Consider the cascade network shown in
+Figure 2, which involves three users, Alice, Bob, and Charlie. Let {pX(x) , ω x
+ABC , x ∈ X } be a given ensemble, with an
+average
+ωABC =
+X
+x∈X
+pX(x)ωx
+ABC . (6)
+Suppose that Alice receives a random sequence X n, drawn from a memoryless (i.i.d.) source ∼ pX. This can be viewed as
+side information Alice obtains from a local measurement on her environment. Alice sends a classical message m12 to Bob
+via a noiseless link of limited rate R12, and Bob sends m23 to Charlie at a limited rate R23. Next, Alice, Bob, and
+Charlie encode their respective quantum outputs An, Bn, and C n. The objective of the empirical coordination protocol is for
+the average state to be arbitrarily close to a particular state ωABC .
+=============================
+In other words, the users utilize a coding scheme that simulate on average a desired state ωABC . We are interested in the
+lowest communication rates (R12, R23) that are required in order to achieve this goal.
+At the beginning, we assume that Alice, Bob, and Charlie share unlimited common randomness (CR). That is, a random
+element S is drawn a priori and distributed to Alice, Bob, and Charlie before the protocol begins. Later, we will show that
+CR does not affect the achievable rates.
+Definition 1. A (2nR12 , 2nR23 , n) empirical coordination code for the cascade network shown in Figure 2 consists of:
+• a CR source pS over a randomization set Sn,
+• a pair of classical encoding channels, pM12|X nS and pM23|M12S, over the index sets
+
+2nR12
+
+and
+
+2nR23
+
+,
+respectively, and
+• c-q encoding channels,
+EXS →A : X × Sn → ∆(H⊗n
+A ) , (7)
+FM12M23S→Bn : [2nR12] × [2nR23] × Sn → ∆(H⊗n
+B ) , (8)
+and
+DM23S→Cn : [2nR23] × Sn → ∆(HC
+⊗n) , (9)
+for Alice, Bob, and Charlie, respectively, where Sn is an unbounded set of realizations for the CR resource that is shared
+between the users a priori.
+The protocol works as follows. Before communication begins, Alice, Bob, and Charlie share a CR element s, drawn from the
+source pS. Alice receives a sequence xn, generated from a memoryless source pX. That is, the random sequence is distributed
+according to pn
+X(xn) ≡Qn
+i=1 pX(xi). She selects an index
+m12 ∼ pM12|X nS(·|xn, s) (10)
+at random, and sends it through a noiseless classical link at rate R12. She then applies the encoding channel E ⊗n
+XS →A, to
+prepare the state of her system An, hence
+ρ(xn,s)
+An =
+nO
+i=1
+EXS →A(xi, s) . (11)
+As Bob receives the message m12 and the CR element s, he selects a random index
+m23 ∼ pM23|M12S(·|m12, s) (12)
+and sends it through a noiseless classical link at rate R23 to Charlie. Bob and Charlie encode their systems, Bn and C n, by
+ρ(m12,m23,s)
+Bn = FM12M23S→Bn(m12, m23, s) , (13)
+and
+ρ(m23,s)
+Cn = DM23S→Cn(m23, s) (14)
+respectively.
+Given a value s, i.e., a realization of the random element, consider the average state ρABC(s) ∈ ∆(HA ⊗ HB ⊗ HC) that
+is induced by the code:
+ρABC(s) ≡ 1
+n
+nX
+i=1
+X
+xn∈X n
+X
+m12∈[2nR12]
+X
+m23∈[2nR23]
+pn
+X(xn)pM12|X nS(m12|xn, s)pM23|M12S(m23|m12, s)
+· ρ(xi,s)
+Ai ⊗ ρ(m12,m23,s)
+Bi ⊗ ρ(m23,s)
+Ci . (15)
+We now define achievable rates as rates that are sufficient in order to encode ρABC(s) that converges to ωABC .
+Definition 2. A rate pair (R12, R23) is achievable for empirical coordination of a desired separable state ωABC , if for every
+α, ε, δ > 0 and a sufficiently large n, there exists a
+ 
+2n(R12+α), 2n(R23+α), n
+
+coordination code that achieves
+Pr
+1
+2 ∥ρABC(S) − ωABC ∥1 > ε
+
+≤ δ , (16)
+where the probability is computed with respect to the CR element S ∼ pS.
+Equivalently, there exists a sequence of empirical coordination codes such that the error converges to zero in probability,
+i.e.,
+∥ρABC(S) − ωABC ∥1 − →0 in probability. (17)
+=============================
+Remark 1. Since the communication links are classical, entanglement cannot be generated. Therefore, we only consider
+separable states ωABC .
+B. Quantum measurements
+In this subsection, we discuss the justification and the physical interpretation of our coordination criterion. As mentioned in
+the Introduction, quantum mechanics enables the calculation of probabilities for experimental outcomes, emphasizing statistical
+averages rather than detailed descriptions of individual events. For instance, the Heisenberg uncertainty principle states that
+the standard deviations of position and momentum cannot be minimized simultaneously [35]. Some scholars, such as Fuchs
+and Peres [36], contend that quantum theory describe physical reality at all, but is instead confined to representing statistical
+correlations [37]. Empirical coordination is thus a natural framework for quantum systems. Further justification is provided
+below.
+Consider an observable represented by an Hermitian operator ˆO on HA ⊗ HB ⊗ HC. In practice, statistics are collected by
+performing measurements on n systems (Ai, Bi, Ci : i ∈ [n]). The expected value of the observable in the ith measurement
+is thus,
+⟨ ˆO⟩i = Tr
+h
+ˆO · ρAiBiCi
+i
+(18)
+for i ∈ [n]. Therefore, the empirical average is
+1
+n
+nX
+i=1
+⟨ ˆO⟩i = Tr
+"
+ˆO ·
+ 
+1
+n
+nX
+i=1
+ρAiBiCi
+!#
+= Tr
+h
+ˆO · ρABC
+i
+(19)
+Similarly, consider a POVM {Dℓ : ℓ ∈ [L]} on HA ⊗ HB ⊗ HC. The probability that we obtain the measurement outcome
+ℓ in the ith measurement is pi(ℓ) = Tr(Dℓ · ρAiBiCi). Thereby, the average distribution is given by
+¯p(ℓ) = Tr(Dℓ · ρABC) . (20)
+IV. M AIN RESULTS
+A. Common randomness does not help
+Theorem 1. Any desired state ωABC that can be simulated at rate (R12, R23) through empirical coordination in the cascade
+network with CR assistance, can also be simulated with no CR, i.e., with |Sn| = 1.
+We will discuss the interpretation of this result in Subsection VII-D. The proof is provided below.
+Proof. Let (R12, R23) be an achievable rate pair for empirical coordination. Consider the setting in Section III. Let the
+CR element S and the classical side information X n be drawn according to pS and pn
+X, respectively. Then, Alice, Bob, and
+Charlie encode by
+m12 ∼ pM12|X nS(·|xn, s) , ρ (xn,s)
+An =
+nO
+i=1
+EXS →A(xi, s) , (21)
+m23 ∼ pM23|M12S(·|m12, s) , ρ (m12,m23,s)
+Bn = FM12M23S→Bn(m12, m23, s) , (22)
+ρ(m23,s)
+Cn = DM23S→Cn(m23, s) . (23)
+Denote the normalized trace distance by
+d(s) = 1
+2 ∥ρABC(s) − ωABC ∥1 (24)
+for s ∈ Sn.
+According to Definition 2, if a rate pair (R12, R23) is achievable, then for every α, ε, δ > 0 and sufficiently large n, there
+exists a sequence of
+ 
+2n(R12+α), 2n(R23+α), n
+
+empirical coordination codes, for which the following holds:
+Pr
+
+d(S) > ε
+2
+
+≤ δ . (25)
+Averaging over the CR element yields the following average state
+ˆρAnBnCn = E
+h
+ρ(m12,S)
+An ⊗ ρ(m12,S)
+Bn ⊗ ρ(m23,S)
+Cn
+i
+=
+X
+s∈Sn
+pS(s)ρ(m12,s)
+An ⊗ ρ(m12,s)
+Bn ⊗ ρ(m23,s)
+Cn . (26)
+=============================
+Alice BobR1/shortrightarrow2
+X n
+An Bn
+Fig. 3. Two-node network.
+By the total expectation formula,
+E [d(S)] = Pr
+
+d(S) > ε
+2
+
+· E
+h
+d(S)
+d(S) > ε
+2
+i
++ Pr
+
+d(S) ≤ ε
+2
+
+· E
+h
+d(S)
+d(S) ≤ ε
+2
+i
+≤ δ · 1 + 1 · ε
+2
+< ε (27)
+where the second line follows from (25), and the last inequality holds by choosing δ < ε
+2. Therefore, there exists s∗ ∈ Sn for
+which d(s∗) ≤ ε. We can thus satisfy the coordination requirement with the following encoding maps,
+m12 ∼ pM12|X nS(·|xn, s∗) , ρ (xn)
+An =
+nO
+i=1
+EXS →A(xi, s∗) , (28)
+m23 ∼ pM23|M12S(·|m12, s∗) , ρ (m12,m23)
+Bn = FM12M23S→Bn(m12, m23, s∗) , (29)
+ρ(m23)
+Cn = DM23S→Cn(m23, s∗) . (30)
+which no longer require CR.
+Next, we characterize the achievable rates for empirical coordination. We begin with a basic two-node network, and then
+generalize to a cascade network. Based on Theorem 1 above, introducing CR does not affect the achievable rates. Therefore,
+we will focus our definitions on empirical coordination without CR.
+B. Two-node network
+Consider the two-node network. See Figure 3. Alice and Bob would like to simulate a separable state ωAB using the scheme
+below. Alice receives classical side information from a memoryless source pX. She encodes An, and then sends an index
+m12, i.e., a classical message to Bob, at a rate R12.
+Formally, a
+ 
+2nR12 , n
+
+empirical coordination code for a separable state ωAB consists of an input distribution pM12|X n
+over an index set
+
+2nR12
+
+, a c-q encoding channel EX→A : X → ∆(HA), and a c-q decoding channel FM12→Bn. The
+protocol works as follows. Alice receives xn, drawn according to pn
+X. She selects a random index,
+m12 ∼ pM12|X n(·|xn) (31)
+and sends it through a noiseless link. Furthermore, she encodes An by
+ρ(xn)
+An =
+nO
+i=1
+EX→A(xi) . (32)
+As Bob receives the message m12, he prepares the state
+ρ(m12)
+Bn = DM12→Bn(m12) . (33)
+Hence, the resulting average (joint) state is
+ρAB = 1
+n
+nX
+i=1
+X
+xn∈X n
+X
+m12∈[2nR12]
+pn
+X(xn)pM12|X n(m12|xn)ρ(xn)
+Ai ⊗ ρ(m12)
+Bi . (34)
+Definition 3. A rate R12 ≥ 0 is achievable for the empirical coordination of ωAB, if for every ε, α > 0 and sufficiently large
+n, there exists a
+ 
+2n(R12+α), n
+
+code that achieves
+∥ρAB − ωAB∥1 ≤ ε . (35)
+=============================
+Definition 4. The empirical coordination capacity for the simulation of a separable state ωAB over the two-node network is
+defined as the infimum of achievable rates. We denote the capacity by C2-node(ω).
+The optimal rate for empirical coordination is established below. Consider the extended c-q state,
+ωXAB =
+X
+x∈X
+pX(x) |x⟩ ⟨x|X ⊗ ωx
+AB (36)
+where here, X plays the role of a classical register. Furthermore, let S2-node(ω) be the set of all c-q extensions
+σXY AB =
+X
+(x,y)∈X ×Y
+pXY (x, y) |x⟩ ⟨x| ⊗ |y⟩ ⟨y| ⊗ σx
+A ⊗ σy
+B (37a)
+such that
+σXAB = ωXAB . (37b)
+Notice that given a classical pair (X, Y ) = ( x, y), there is no correlation between A and B. We also note that if ωAB is
+entangled, then S2-node(ω) is an empty set.
+Theorem 2. Let ωAB be a bipartite state in ∆(HA ⊗ HB). If the set S2-node(ω) is nonempty, then the empirical coordination
+capacity for the two-node network in Figure 3 is given by
+C2-node(ω) = inf
+σ∈S2-node(ω)
+I(X; Y )σ . (38)
+Otherwise, if S2-node(ω) = ∅, then coordination is impossible.
+The achievability proof for Theorem 2 is given in Subsection V-B. The converse proof is provided in Subsection VI-A.
+Remark 2. The set S2-node(ω) is empty if and only if ωAB is entangled. As mentioned in Remark 1, classical links cannot
+generate entanglement, hence, coordination is impossible in this case.
+Remark 3. The characterization involves optimization over a collection of separable states, S2-node(ω). This is a unique feature
+of the quantum setting. In the classical setting, there is no optimization. As will be seen in Examples 1 and 2, the performance
+depends heavily on the chosen decomposition.
+Remark 4. In the special case of orthonormal sets, {|σx
+A⟩} and {|σy
+B⟩}, the coordination capacity satisfies C2-node(ω) =
+I(A; B)ω. This case is essentially classical.
+Remark 5. One may always find a decomposition of a separable state into a combination of pure states. In particular, consider
+ωAB =
+X
+(x,y)∈X ×Y
+pXY (x, y)σx
+A ⊗ σy
+B . (39)
+By inserting spectral decompositions,
+σx
+A =
+X
+v1∈V1
+pV1|X(v1|x) |ψx,v1
+A ⟩ ⟨ψx,v1
+A | , σ y
+B =
+X
+v2∈V2
+pV2|Y (v2|y) |ϕy,v2
+B ⟩ ⟨ϕy,v2
+B | , (40)
+we obtain
+ωAB =
+X
+w1,w2
+pW1W2(w1, w2) |ψw1
+A ⟩ ⟨ψw1
+A | ⊗ |ϕw2
+B ⟩ ⟨ϕw2
+B | (41)
+where W1 ≡ (X, V1) and W2 ≡ (Y, V2). If one uses this pure-state decomposition, then the coordination rate would be
+R > I (W1; W2)σ. Nevertheless, the theorem shows that this can be suboptimal, since I(XV1; Y V2)σ ≥ I(X; Y )σ.
+Remark 6. Based on our previous result [44], strong coordination can be achieved at the same rate if Alice and Bob share
+sufficient CR before communication begins. Here, however, we assume that CR is not available to Alice and Bob. Yet, they
+can perform the coordination task at this rate, since the requirement of empirical coordination is less strict.
+Example 1. Let A and B be a qubit pair, i.e., dim(HA) = dim(HB) = 2. Consider the state
+ωAB = 1
+2 |0⟩ ⟨0| ⊗ |0⟩ ⟨0| + 1
+4 |1⟩ ⟨1| ⊗ |0⟩ ⟨0| + 1
+4 |1⟩ ⟨1| ⊗ |+⟩ ⟨+| (42)
+where {|0⟩ , |1⟩} and {|+⟩ , |−⟩} are the computational basis and conjugate basis, respectively. Such decomposition can be
+associated with a joint distribution pXY , where Y = X with probability 1, an alphabet of size |X | = 3, and
+pX =
+1
+2 , 1
+4 , 1
+4
+
+. (43)
+=============================
+Alice Bob CharlieR1/shortrightarrow2 R2/shortrightarrow3
+X n
+An Bn C n
+Fig. 4. Cascade network.
+Based on Theorem 2, we can achieve the rate R12 = I(X; Y )σ = 1.5. The coordination rate can be significantly improved
+by using the decomposition below instead,
+ρAB = 1
+2 |0⟩ ⟨0| ⊗ |0⟩ ⟨0| + 1
+2 |1⟩ ⟨1| ⊗ η (44)
+where η is the BB84 state,
+η = 1
+2 |0⟩ ⟨0| + 1
+2 |+⟩ ⟨+| . (45)
+This yields the improved rate of R12 = I(X; Y )σ = 0.3112.
+Example 2. Consider the following qubit state,
+ωAB = 1
+2 |0⟩ ⟨0| ⊗ [(1 − p) |+⟩ ⟨+| + p |−⟩ ⟨−|] + 1
+2 |1⟩ ⟨1| ⊗ [p |+⟩ ⟨+| + (1 − p) |−⟩ ⟨−|] (46)
+where the second qubit can be viewed as the output of a phase-flip channel, p ∈ (0, 1). In this case, we obtain
+I(X; Y )σ = 1 − h(p) (47)
+where h(x) = −(1 − x) log(1 − x) − x log(x) is the binary entropy function on (0, 1). For p = 1
+2, we have a product state
+ωAB = 1
+2 ⊗ 1
+2 . Hence, communication is not necessary and the coordination capacity is C2-node(ω) = 0.
+C. Cascade network
+Consider the cascade network (see Figure 4). Alice, Bob, and Charlie wish to simulate a separable state ωABC using the
+following scheme. Alice receives classical side information from a memoryless source pX. She encodes An, and she sends an
+index m12, i.e., a classical message to Bob, at a rate R12. Then Bob uses the message m12 to encode his systems Bn,
+and sends a message m23 to Charlie who uses it to encode his systems C n.
+Formally, a
+ 
+2nR12 , 2nR23 , n
+
+empirical coordination code for the simulation of a separable state ωABC in the cascade
+network consists two input distributions pM12|X n and pM23|X nM12 over index sets
+
+2nR12
+
+and
+
+2nR23
+
+, a c-q encoding
+channel EX→A : X → ∆(HA), and two c-q decoding channel FM12→Bn, and DM12M23→Cn The protocol works as
+follows.
+Alice selects a random index,
+m12 ∼ pM12 (48)
+and sends it through a noiseless link. Furthermore, she encodes An by
+ρ(xn)
+An =
+nO
+i=1
+EX→A(xi) . (49)
+As Bob receives the message m12, he generates m23 according to pM23|X nM12(·|xn, m12), sends m23 to Charlie, and
+prepares the state
+ρ(m12)
+Bn = FM12→Bn(m12) . (50)
+Having received the classical message m23, Charlie applies his c-q encoding map and prepares
+ρ(m23)
+Cn = DM23→Cn(m23) . (51)
+Hence, the resulting average (joint) state is
+ρABC =
+X
+xn∈X n
+pn
+X(xn)
+X
+m12∈[2nR12]
+X
+m23∈[2nR23]
+pM12|X n(m12|xn)pM23|M12X n(m23|m12, xn)
+=============================
+Alice Bob
+Charlie
+R1/shortrightarrow2
+X n
+An Bn
+C n
+Fig. 5. Isolated node network.
+· 1
+n
+nX
+i=1
+ρ(xn)
+Ai ⊗ ρ(m12)
+Bi ⊗ ρ(m23)
+Ci . (52)
+Definition 5. A rate pair (R12, R23) is achievable for the empirical coordination of ωABC if for every ε, δ > 0 and a
+sufficiently large n, there exists a
+ 
+2n(R12+δ), 2n(R23+δ), n
+
+code that achieves
+∥ρABC − ωABC ∥1 ≤ ε . (53)
+Definition 6. The empirical coordination capacity region for the simulation of a separable state ωABC over the cascade network
+is defined as the closure of all the achievable rate pairs (R1,2, R2,3).
+We denote the capacity region by CCascade(ω).
+The main result for the cascade network is established below. Consider the extended c-q state,
+ωXABC =
+X
+x∈X
+pX(x) |x⟩ ⟨x|X ⊗ ωx
+ABC . (54)
+Furthermore, let SCascade(ω) be the set of all c-q extensions
+σXY ZABC =
+X
+(x,y,z)∈X ×Y×Z
+pXY Z (x, y, z) |x⟩ ⟨x| ⊗ |y⟩ ⟨y| ⊗ |z⟩ ⟨z| ⊗ σx
+A ⊗ σy
+B ⊗ σz
+C (55a)
+such that
+σXABC = ωXABC . (55b)
+As before, coordination with classical links is limited to separable states (see Remarks 1 and 2).
+Theorem 3. Let ωABC be a tripartite state in ∆(HA ⊗ H B ⊗ H C). If the set SCascade(ω) is nonempty, then the empirical
+coordination capacity region for the cascade network in Figure 4 is
+CCascade(ω) =
+[
+SCascade(ω)
+ (R12, R23) : R12 ≥ I(X; Y Z)σ ,
+R23 ≥ I(X; Z)σ
+
+. (56)
+Otherwise, if SCascade(ω) = ∅, then coordination is impossible.
+The achievability proof for Theorem 3 is provided in Subsection V-C, and the converse part in Subsection VI-B.
+D. Isolated node
+Consider the isolated node network in Figure 5. This a special case of a cascade network with R23 = 0. The coordination
+capacity CIsolated(ω) is defined similarly as in Definition 4, and can be established as a consequence of Theorem 3. Consider
+the extended c-q state,
+ωXABC =
+X
+x∈X
+pX(x) |x⟩ ⟨x|X ⊗ ωx
+ABC . (57)
+Let SIsolated(ω) be the set of all c-q extensions σXY ZABC of the form
+σXY ZABC =
+X
+(x,y,z)∈X ×Y×Z
+pXY Z (x, y, z) |x⟩ ⟨x| ⊗ |y⟩ ⟨y| ⊗ |z⟩ ⟨z| ⊗ σx
+A ⊗ σy
+B ⊗ σz
+C (58a)
+=============================
+Alice BobR1/shortrightarrow2
+xn yn
+An
+yn zn
+Bn
+Fig. 6. Generic two-node network
+such that
+σXABC = ωXABC (58b)
+and
+σAC = σA ⊗ σC . (58c)
+Corollary 4. Let ωABC be as in Theorem 3. If the set SIsolated(ω) is nonempty, then the empirical coordination capacity for
+the isolated node network in Figure 5 is given by
+CIsolated(ω) = inf
+σ∈SIsolated(ω)
+I(X; Y |Z)σ (59)
+Otherwise, if SIsolated(ω) = ∅, then coordination is impossible.
+In this case, coordination is only possible for a separable state ωABC such that ωAC = ωA ⊗ ωC.
+Remark 7. Notice that B and C can still be correlated. Given unlimited CR, it is clear that we may generate such a correlation.
+Even in the extreme case of no communication, we can generate Y n from a memoryless source, treat Y n as the CR element,
+and let Z n = Y n (see discussion in [3, Sec. III-B]). We have seen that CR does not affect the coordination capacity, and thus,
+the same rates can be achieved without CR. Further intuition is given in the discussion in Subsection VII-D.
+Example 3. Consider the following qubit state,
+ωABC = (1 − α) |0⟩ ⟨0| ⊗
+
+(1 − p) |+⟩ ⟨+| ⊗ |+⟩ ⟨+| + p |−⟩ ⟨−| ⊗ |−⟩ ⟨−|
+
++ α |1⟩ ⟨1| ⊗
+
+(1 − p) |+⟩ ⟨+| ⊗ |−⟩ ⟨−|+ p |−⟩ ⟨−| ⊗ |+⟩ ⟨+|
+
+(60)
+with α, p ∈ (0, 1). In this case, I(X; Y |Z)σ = H(X) = h(α).
+V. A CHIEVABILITY ANALYSIS
+To show the direct part of our coordination capacity theorems, we will use the generic lemma below. Consider the generic
+two-node network in Figure 6, where Alice receives xn and yn as input to her encoder and encodes a quantum system An.
+Whereas, Bob receives yn and zn as input and encodes a quantum system Bn. In this case, Alice has encoding maps of the
+form pM12|X nY nS and EX nY nS→An, and Bob encodes by FM12Y nZnS→Bn. The resulting average state is
+ρAB(xn, yn, zn, s) = 1
+n
+nX
+i=1
+X
+m12∈[2nR12]
+pM12|S(m12|s)ρ(m12,xn,yn,s)
+Ai ⊗ ρ(m12,yn,zn,s)
+Bi , (61)
+where ρ(xn,yn,s)
+An = EX nY nS→An(xn, yn, s) and ρ(m12,yn,zn,s)
+Bn = FM12Y nZnS→Bn(m12, yn, zn, s).
+Lemma 5. Consider a state ensemble, {pXY Z pU |XY , σ x,y
+A ⊗ σy,z,u
+B }. Let
+ηx,y,z
+B =
+X
+u∈U
+pU |XY (u|x, y)σy,z,u
+B . (62)
+For every δ > 0, if
+R12 > I (X; U |Y Z)σ + γ(δ) , (63)
+then there exists a sequence of randomized (2nR12 , n) empirical coordination codes such that
+lim
+n→∞
+Pr
+ ρAB(xn, yn, zn, S) − 1
+n
+nX
+i=1
+σxi,yi
+A ⊗ ηxi,yi,zi
+B
+
+1
+> γ(δ)
+!
+= 0 , (64)
+uniformly for all (xn, yn, zn) ∈ T (n)
+δ (pXY Z ), where the probability is computed with respect to the CR element S, and γ(δ)
+tends to zero as δ → 0.
+=============================
+A. Generic scheme: Achievability proof for Lemma 5
+The proof for Lemma 5 is provided below. Consider the extended c-q state,
+σXY ZU AB =
+X
+(x,y,z,u)∈X ×Y×Z×U
+pXY Z (x, y, z)pU |XY (u|x, y) |x, y, z, u⟩ ⟨x, y, z, u| ⊗ σx,y
+A ⊗ σy,z,u
+B (65)
+where X, Y , Z, and U are classical registers. We note that Z (X, Y ) U forms a Markov chain.
+By Theorem 1, we may assume that Alice and Bob share unlimited CR. Therefore, they can generate the codebook jointly
+using their random element.
+Classical codebook construction: Select 2nR0 sequences un(ℓ), ℓ ∈
+
+2nR0
+
+, independently at random, each i.i.d. according
+to pU , where
+pU(u) =
+X
+x,y,z
+pXY Z (x, y, z)pU |XY (u|x, y) . (66)
+Assign each sequence with a bin index b (un(ℓ)), where b : U n →
+
+2nR12
+
+, independently at random. We thus identify the
+CR element S as the random codebook {un(·), b(·)}.
+Encoding: First, consider the classical encoding function M12 : X n×Y n →
+
+2nR12
+
+. Given a pair (xn, yn) ∈ X n×Y n,
+find an index ℓ ∈
+
+2nR0
+
+such that (xn, yn, un(ℓ)) ∈ T (n)
+2δ (pXY U ). If there is none, set ℓ = 1 . If there is more than one,
+choose the smallest. Send the corresponding bin index, i.e., m12(xn, yn) = b (un(ℓ)).
+Then, prepare
+ρxn,yn
+An ≡
+nO
+i=1
+σxi,yi
+A (67)
+Decoding: Given (yn, zn) and m12, find an index ˆℓ ∈
+
+2nR0
+
+such that
+(yn, zn, un(ˆℓ)) ∈ T (n)
+8δ (pY ZU ) and b
+
+un(ˆℓ)
+
+= m12 . (68)
+If there is none, set ˆℓ = 1. If there is more than one, choose the smallest. Prepare the state
+ρyn,zn,un(ˆℓ)
+Bn ≡
+nO
+i=1
+σyi,zi,ui(ˆℓ)
+B (69)
+This results in an average state,
+ρAB(un, xn, yn, zn) = 1
+n
+nX
+i=1
+ρxn,yn
+Ai ⊗ ρyn,zn,un
+Bi
+= 1
+n
+nX
+i=1
+σxi,yi
+A ⊗ σyi,zi,ui
+Bn , (70)
+with un ≡ un(ˆℓ).
+Error analysis: Given U n(ˆℓ) = un, we have
+ρAB(un, xn, yn, zn) = 1
+n
+X
+(a,b,c,d)∈X ×Y×Z×U
+X
+i:(xi,yi,zi,ui)=(a,b,c,d)
+σxi,yi
+A ⊗ σyi,zi,ui
+B
+= 1
+n
+X
+(a,b,c,d)∈X ×Y×Z×U
+X
+i:(xi,yi,zi,ui)=(a,b,c,d)
+σa,b
+A ⊗ σb,c,d
+B
+=
+X
+(a,b,c,d)∈X ×Y×Z×U
+ˆPxn,yn,zn,un(a, b, c, d)σa,b
+A ⊗ σb,c,d
+B
+=
+X
+(a,b,c)∈X ×Y×Z
+ˆPxn,yn,zn(a, b, c)
+X
+d∈U
+ˆPun|xn,yn,zn(d|a, b, c)σa,b
+A ⊗ σb,c,d
+B . (71)
+For every un such that (xn, yn, zn, un) ∈ T (n)
+γ(δ)(pXY ZU ),
+∥ρAB(un, xn, yn, zn) − τAB∥1 ≤ γ(δ) (72)
+where
+τAB =
+X
+(a,b,c)∈X ×Y×Z
+ˆPxn,yn,zn(a, b, c)
+X
+d∈U
+pU |XY Z (d|a, b, c)σa,b
+A ⊗ σb,c,d
+B
+=============================
+=
+X
+(a,b,c)∈X ×Y×Z
+ˆPxn,yn,zn(a, b, c)σa,b
+A ⊗
+X
+d∈U
+pU |XY (d|a, b)σb,c,d
+B
+=
+X
+(a,b,c)∈X ×Y×Z
+ˆPxn,yn,zn(a, b, c)σa,b
+A ⊗ ηa,b,c
+B
+= 1
+n
+X
+(a,b,c)∈X ×Y×Z
+N(a, b, c|xn, yn, zn)σa,b
+A ⊗ ηa,b,c
+B
+= 1
+n
+X
+(a,b,c)∈X ×Y×Z
+X
+i:(xi,yi,zi)=(a,b,c)
+σa,b
+A ⊗ ηa,b,c
+B
+= 1
+n
+X
+(a,b,c)∈X ×Y×Z
+X
+i:(xi,yi,zi)=(a,b,c)
+σxi,yi
+A ⊗ ηxi,yi,zi
+B
+= 1
+n
+nX
+i=1
+σxi,yi
+A ⊗ ηxi,yi,zi
+B . (73)
+Consider the event
+A1 ≡
+n
+(xn, yn, zn, U n(ˆj)) ∈ T (n)
+γ(δ)(pXY ZU )
+o
+(74)
+Based on the classical result due to Cuff et al. [3, Lemm. 14],
+Pr(A1) ≥ 1 − αn (75)
+for all (xn, yn, zn) ∈ T (n)
+δ (pXY Z ), where γ ≡ γ(δ) tends to zero as δ → 0, and αn tends to zero as n → ∞, provided that
+R > I (X; U |Y Z) + γ(δ) . (76)
+Therefore,
+Pr
+ρAB(U n(ˆℓ), xn, yn, zn) − τAB
+
+1
+> γ(δ)
+
+≤ αn . (77)
+This completes the proof of Lemma 5.
+We are now in a position to give the achievability proofs for the two-node and cascade networks.
+B. Two-node network: Achievability proof for Theorem 2
+The proof essentially follows from Lemma 5, with the following addition. If Alice receives a random sequence X n that
+is not δ-typical, then she sends an arbitrary transmission. Otherwise, she encodes using the encoder in Lemma 5. Since
+Pr
+
+X n ∈ T (n)
+δ (pX)
+
+tends to 1 as n → ∞, achievability for the two-node network follows.
+C. Cascade network: Achievability proof for Theorem 3
+We use rate splitting, where Alice’s message consists of two components m′
+12 and m′′
+12, at rates R′
+12 and R′′
+12,
+respectively, where R12 = R′
+12 + R′′
+12.
+Classical codebook construction: Select 2 · 2nR0 sequences yn(ℓ′), zn(ℓ′′), ℓ′, ℓ′′ ∈
+
+2nR0
+
+, independently at random,
+each i.i.d. according to pY and pZ, where
+pY Z(y, z) =
+X
+x
+pX(x)pY Z |X(y, z|x) . (78)
+Assign each sequence with a bin index b (yn(ℓ′)) and c (zn(ℓ′′)), where b : Y n → [2nR′
+12] and c : Z n → [2nR′′
+12],
+independently at random.
+Alice’s encoder: As before, if Alice receives xn /∈ T (n)
+δ (pX), she sends an arbitrary transmission. Otherwise, consider
+the classical encoding function M12 : X n → [2nR′
+12] × [2nR′′
+12] below. Given xn ∈ T (n)
+δ (pX), find an index pair (ℓ′, ℓ′′) ∈
+2nR0
+
+×
+
+2nR0
+
+such that (xn, yn(ℓ′), zn(ℓ′′)) ∈ T (n)
+2δ (pXY Z ). If there is none, set (ℓ′, ℓ′′) = (1, 1). If there is more than one,
+choose the first. Send the corresponding bin indices, i.e., m′
+12(xn) = b (yn(ℓ′)) and m′′
+12(xn) = c (zn(ℓ′′)).
+Then, prepare
+ρxn
+An ≡
+nO
+i=1
+σxi
+A . (79)
+=============================
+Bob’s encoder: Bob receives m12 = (m′
+12, m′′
+12), and encodes in three stages:
+(i) Given m′′
+12, find an index ˆℓ′′ ∈
+
+2nR0
+
+such that
+zn(ˆℓ′′) ∈ T (n)
+8δ (pZ) and c
+
+zn(ˆℓ′′)
+
+= m′′
+12 . (80)
+If there is none, set ˆℓ′′ = 1. If there is more than one, choose the smallest. Send m23 = m′′
+12 to Charlie.
+(ii) Now given m′
+12 and ˆℓ′′, find an index ˆℓ′ ∈
+
+2nR0
+
+such that
+(yn(ˆℓ′), zn(ˆℓ′′)) ∈ T (n)
+8δ (pY Z) and b
+
+yn(ˆℓ′)
+
+= m′
+12 . (81)
+If there is none, set ˆℓ′ = 1. If there is more than one, choose the smallest.
+(iii) Prepare the state
+ρyn(ˆℓ′)
+Bn ¯Zn ≡
+nO
+i=1
+σyi(ˆℓ′)
+B ⊗
+zi(ˆℓ′′)
+ED
+zi(ˆℓ′′)
+ ¯Z
+(82)
+where ¯Z n is an auxiary system for Bob.
+Charlie’s encoder: Given m23 = m′′
+12, find an index ˜ℓ′′ ∈
+
+2nR0
+
+such that
+zn(˜ℓ′′) ∈ T (n)
+8δ (pZ) and c
+
+zn(˜ℓ′′)
+
+= m′′
+12 . (83)
+If there is none, set ˜ℓ′′ = 1. If there is more than one, choose the smallest.
+Prepare the state
+ρ
+zn(˜ℓ′′)
+Cn ≡
+nO
+i=1
+σ
+zi(˜ℓ′′)
+C (84)
+This results in an average state,
+ρAB ¯ZC (xn, yn, zn) = 1
+n
+nX
+i=1
+ρxn
+Ai ⊗ ρyn
+Bi ⊗ |¯zn⟩ ⟨¯zn| ⊗ ρzn
+Ci
+= 1
+n
+nX
+i=1
+σxi
+A ⊗ σyi
+B ⊗ |¯zi⟩ ⟨¯zi| ⊗ σzi
+C , (85)
+with yn ≡ yn(ˆℓ′), ¯zn ≡ zn(ˆℓ′′), and zn ≡ zn(˜ℓ′′). Based on the analysis in the proof of Lemma 5 (see Section V-A), Alice,
+Bob, and Charlie achieve empirical coordination of σABZC , provided that
+R23 = R′′
+12 > I (X; Z) , (86)
+R′
+12 > I (X; Y |Z) (87)
+which requires R12 = R′
+12 + R′′
+12 > I (X; Y Z).
+VI. C ONVERSE PART ANALYSIS
+We now show the converse part for our coordination capacity theorems.
+A. Two-node network: Converse proof for Theorem 2
+Consider the two-node network in Figure 3. Let R12 be an achievable rate for empirical coordination with a desired state
+ωAB. Then, there exists a sequence of
+ 
+2nR12 , n
+
+empirical coordination codes that achieves an error,
+∥ρXAB − ωXAB ∥1 ≤ εn , (88)
+where εn tends to zero as n → ∞. Now, suppose that Bob performs a projective measurement in a particular basis, say, {|y⟩}.
+This yields a sequence Y n as the measurement outcome, with some distribution pY n|X n(yn|xn).
+Then, consider the classical variables XJ and YJ, where J is a uniformly distributed random variable, over the index set
+[n], drawn independently of X n, Y n. Their joint distribution is
+¯pXJ YJ (x, y) = 1
+n
+nX
+i=1
+pXiYi(x, y)
+= (⟨x| ⊗ ⟨y|) ρXB (|x⟩ ⊗ |y⟩) , (89)
+=============================
+where pXiYi is the marginal distribution of pn
+X × pY n|X n. Based on (88), we have the following total variation bound:
+∥¯pXJ YJ − πXY ∥1 ≤ εn , (90)
+where πXY is defined as
+πXY (x, y) = (⟨x| ⊗ ⟨y|) ωAB (|x⟩ ⊗ |y⟩) , (91)
+for (x, y) ∈ X × Y .
+Next, consider that
+nR12 ≥ H(M12)
+≥ I(X n; M12)
+≥ I(X n; Y n)
+=
+nX
+i=1
+I(Xi; Y n|X i−1)
+=
+nX
+i=1
+I(Xi; X i−1Y n)
+≥
+nX
+i=1
+I(Xi; Yi)
+= nI(XJ; YJ |J)¯p (92)
+where the third inequality holds by the data processing inequality and the following equalities by the chain rule. Since X n is
+i.i.d., it follows that XJ and J are statistically independent, hence,
+I(XJ; YJ |J)¯p = I(XJ; YJ J)¯p
+≥ I(XJ; YJ)¯p . (93)
+Based on entropy continuity [46],
+I(XJ; YJ)¯p ≥ I(X; Y )π − αn (94)
+where αn = −3εn log(εn|X ||Y|) [47, Lemm. 2.7], which tends to zero as n → ∞. This concludes the converse proof for the
+two-node network.
+B. Cascade network: Converse proof for Theorem 3
+Consider the cascade network in Figure 4. If (R12, R23) is achievable, then there exists a sequence of
+ 
+2nR12 , 2nR23 , n
+
+codes such
+∥ρXABC − ωXABC ∥1 ≤ εn , (95)
+where εn tends to zero as n → ∞ . Suppose that Bob and Charlie perform projective measurements in a particular basis,
+say, {|y⟩} and {|z⟩}, respectively. This yields a sequence (Y n, Zn) as the measurement outcomes, with some distribution
+pY nZn|X n(yn, zn|xn).
+Then, consider the classical variables XJ, YJ, and ZJ, where J is uniform over [n], independent of X n, Y n, and Z n. Their
+joint distribution is
+¯pXJ YJ ZJ (x, y, z) = 1
+n
+nX
+i=1
+pXiYiZi(x, y, z)
+= (⟨x| ⊗ ⟨y| ⊗ ⟨z|)ρXBC (|x⟩ ⊗ |y⟩ ⊗ |z⟩) , (96)
+where pXiYiZi is the marginal distribution of pn
+X × pY nZn|X n. By (95),
+∥¯pXJ YJ ZJ − πXY Z ∥1 ≤ εn , (97)
+where
+πXY Z (x, y, z) = (⟨x| ⊗ ⟨y| ⊗ ⟨z|)ωABC(|x⟩ ⊗ |y⟩ ⊗ |z⟩) , (98)
+for (x, y, z) ∈ X × Y × Z .
+=============================
+Alice Bob CharlieR1/shortrightarrow2
+X n
+An Bn C n
+Fig. 7. Encoding by Bob and Charlie.
+Consider Alice’s communication rate, R12. Now, we may view the overall encoding operation of Bob and Charlie as a
+“black box” with M12 as input and (Bn, Cn) as output, as shown in Figure 7. Thus,
+nR12 ≥ H(M12)
+≥ I(X n; M12)
+≥ I(X n; Y nZ n)
+=
+nX
+i=1
+I(Xi; Y nZ n|X i−1)
+=
+nX
+i=1
+I(Xi; X i−1Y nZ n)
+≥
+nX
+i=1
+I(Xi; YiZi)
+= nI(XJ; YJ ZJ |J)¯p (99)
+based on the same arguments as in (92). Since XJ and J are statistically independent, we have
+R12 ≥ I(XJ; YJ ZJ |J)¯p
+= I(XJ; J YJ ZJ)¯p
+≥ I(XJ; YJ ZJ)¯p (100)
+Following similar steps, we also have
+R23 ≥ I(XJ; ZJ)¯p . (101)
+Based on entropy continuity [46],
+I(XJ; YJ ZJ)¯p ≥ I(X; Y Z)π − αn , (102)
+I(XJ; ZJ)¯p ≥ I(X; Z)π − αn (103)
+where αn = −3εn log(εn|X ||Y||Z|) [47, Lemm. 2.7], which tends to zero as n → ∞.
+VII. S UMMARY AND DISCUSSION
+A. Summary
+We have introduced the notion of empirical coordination for quantum correlations. Quantum mechanics enables the calculation
+of probabilities for experimental outcomes, emphasizing statistical averages rather than detailed descriptions of individual events.
+Empirical coordination is thus a natural framework for quantum systems. Focusing on the cascade network, we established the
+optimal coordination rates, indicating the minimal resources for the empirical simulation of a quantum state. As we consider a
+network with classical communication links, superposition cannot be maintained, hence the quantum correlations are separable.
+This precludes entanglement. We have shown that providing the users with shared randomness, before communication begins,
+does not affect the optimal rates for empirical coordination (see Theorem 1). We began with the rate characterization for the
+basic two-node network (Theorem 2), and then generalized to a cascade network (Theorem 3). The special case of a network
+with an isolated node was addressed as well (see Corollary 4). The results generalize to other networks as our analysis includes
+a generic achievability scheme (see Lemma 5) . Nonetheless, we do not claim to have solved all coordination scenarios or
+network topologies.
+Next, we discuss the consequences of our results for quantum cooperative games.
+=============================
+B. Game-theoretic implications
+In many cooperative games, the payoff is associated with the correlation between the players. In the penny matching game ,
+as introduced by Gossner et al. [48], Alice receives a classical sequence xn from an i.i.d source, thereafter Alice and Bob
+produce sequences an and bn that should be close to one another and to xn as well. In other words, Alice and Bob try to
+guess the source sequence one bit at a time. They gain a point for every bit they both guess correctly. Alice’s action an is
+referred to as a guess, even though she knows the original source sequence xn. As it turns out, an optimal strategy could let
+Alice guess wrong, i.e., ai ̸= xi, for some of the time [48]. Cuff and Zhao [31] analyzed a generalized version of the game
+through the classical two-node network. Here, we introduce a quantum version of the game.
+Suppose that Alice receives a classical sequence xn from an i.i.d source pX, as depicted in the two-node network 3. The
+quantum encoding of each user is viewed as the actions [49]. The game is specified by a payoff map
+G : ∆(HA ⊗ HB) → [0, ∞) . (104)
+Given a joint strategy ωAB, the payoff to Alice and Bob is G(ωAB).
+Suppose that Alice uses an empirical coordination code and send nR12 bits to Bob. Furthermore, let SEP(γ) be the set
+of all separable strategies ωAB for which Alice and Bob receive a payoff γ = G(ωAB). Alice and Bob can then reach an
+average payoff γ ≥ 0 asymptotically, if and only if Alice can send a message to Bob at rate R12 > C 2-node(ω) for some
+ωAB ∈ SEP(γ). The optimal rate C2-node(ω) is characterized by Theorem 2.
+C. Strong coordination vs. empirical coordination
+In analogy to the classical framework, we separate between two types of coordination tasks; strong coordination and empirical
+coordination.
+1) Strong coordination: In the classical setting, strong coordination means that a statistician cannot reliably distinguish
+between the constructed sequence of actions X n
+1 , Xn
+2 , . . . , Xn
+K, and random samples from the desired distribution [3]. This
+requires the joint distribution pX n
+1 X n
+2 ...X n
+K that the code induces to be arbitrarily close to the desired source π ≡ πX1X2...XK
+in total variation distance. That is, strong coordination is achieved if there exists a code sequence such that
+lim
+n→∞
+pX n
+1 X n
+2 ...X n
+K − πn
+1 = 0 , (105)
+where πn denotes the i.i.d. distribution corresponding to the desired source.
+Consider a network of K quantum nodes, where the users have access to classical communication links with limited rates
+Ri,j and may share common randomness (CR) at a limited rate R0. We say that strong coordination is achieved if there exists
+a code sequence such that the joint state ρAn
+1 An
+2 ...An
+K that is the code induces converges to the desired state, i.e.,
+lim
+n→∞
+ρAn
+1 An
+2 ...An
+K − ω⊗n
+1 = 0 , (106)
+where ω ≡ ωA1A2...AK is the desired state. In our previous work [44], we have considered strong coordination for classicalquantum (c-q) correlations with classical links.
+2) Empirical coordination: In the classical description, empirical coordination uses network communication in order to
+construct a sequence of actions that have an empirical joint distribution closely matching the desired distribution [3]. In this
+case, the error criterion sets a weaker requirement, given in terms of the joint type, i.e., the empirical distribution of the actions
+in the network. Formally, the requirement for empirical coordination is that for every ε > 0,
+lim
+n→∞
+Pr
+ ˆPX n
+1 X n
+2 ...X n
+K − π
+
+1
+≥ ε
+
+= 0 , (107)
+where X n
+1 , Xn
+2 , . . . , Xn
+K are the encoded actions, and the probability is computed with respect to the CR distribution.
+We say that empirical coordination is achieved in a quantum coordination network if there exists a sequence of coordination
+codes of length n, such that the time-average state 1
+n
+Pn
+i=1 ρA1,iA2,i...AK,i that is induced by the code converges in probability
+to the desired source ωA1A2...AK , i.e.,
+lim
+n→∞
+Pr
+ 
+1
+n
+nX
+i=1
+ρA1,iA2,i...AK,i − ω
+
+1
+≥ ε
+!
+= 0 , (108)
+where ω ≡ ωA1A2...AK is the desired state, and the probability is computed with respect to the CR distribution. We note that
+the quantum definition differs in nature from the classical one (c.f. (107) and (108)).
+We have discussed the justification and the physical interpretation of our coordination criterion in Subsection III-B. Consider
+an observable represented by an Hermitian operator ˆO on HA1 ⊗ · · · HAK . In practice, statistics are collected by performing
+measurements on n systems (A1,i, . . . , AK,i : i ∈ [n]). The expected value of the observable in the ith measurement is thus,
+⟨ ˆO⟩i = Tr
+h
+ˆO · ρA1,i...AK,i
+i
+(109)
+=============================
+for i ∈ [n]. Roughly speaking, our coordination criterion guarantees that the empirical average is close to the expected value
+with respect to a desired state, i.e.,
+1
+n
+nX
+i=1
+⟨ ˆO⟩i = Tr
+"
+ˆO ·
+ 
+1
+n
+nX
+i=1
+ρA1,i...AK,i
+!#
+≈ Tr
+h
+ˆO · ωA1...AK
+i
+, (110)
+with high probability.
+D. Common randomness does not help
+We have shown that CR does not improve the coordination capacity. That is, if Rℓj is achievable with CR, it is also
+achievable without CR. We provide an intuitive explanation below. Suppose we use a coding scheme where the CR element is
+a sequence U n, drawn from a memoryless source pU over U, and each user encodes by a collection of maps {E(u)}, taking
+u = Ui at time i. Then, this CR-assisted coding scheme can be replaced with a code based on a fixed agreed upon sequence
+˜un of type ˆP˜un ≈ pU .
+Since our coding scheme uses binning and not an encoder of the form E(ui), the description above is only a rough explanation
+to gain intuition.
+E. Applications
+Recent advances in machine-to-machine communication [6] and the Internet of Things (IoT) [1] have raised interest in
+networks with various topologies [2]. These network topologies are relevant for various applications, such as distributed
+computing [50], autonomous vehicles [51], embedded sensors [52], players in a cooperative game [31], and quantum-enhanced
+IoT [53, 54]. Coordination with classical links is motivated by quantum-enhanced IoT networks in which the communication
+links are classical [53–56]. The problem at hand is to find the optimal transmission rates required in order to establish a desired
+correlation. Empirical coordination also plays a role in quantum data compression [38, 40, 42]. The optimal compression rate
+for a quantum source of pure states was first established by Schumacher [57] for a quantum source of pure states (see also
+[58, 59]). However, the problem remains unsolved for a general ensemble of mixed states [39]. Barnum et al. [40] have
+reformulated the model for a source of commuting density operators. The problem can be divided into two scenarios: in the
+visible scenario, the encoder has access to the entire sequence of quantum states [41], whereas in the blind scenario, the
+encoder only has access to a sequence of measurements but not the actual states [42]. Kramer and Savari [25] developed a
+rate-distortion theory that unifies those variants. Rate distortion can be viewed as a special case of empirical coordination.
+F . Future directions
+In another work by the authors [43], we have also considered strong coordination in a network with quantum links. This
+allows for the generation of multipartite entanglement and is closely related to tasks such as quantum channel/source simulation
+[7–12, 60], state merging [18, 19], state redistribution [61, 62], zero-communication state transformation [16, 17], entanglement
+dilution [20–23], randomness extraction [13, 14], source coding [24–29], and many others. An interesting avenue for future
+research is to study empirical coordination in such networks. There are many other coordination scenarios and network
+topologies that could be studied further, e.g., empirical coordination with entanglement assistance. Other interesting directions
+include the one-shot setting ( n = 1) and coordination with two-way communication.
+ACKNOWLEDGEMENTS
+The authors would like to thank Ian George (National University of Singapore), Eric Chitambar (University of Illinois
+at Urbana-Champaign), and Marius Junge (University of Illinois at Urbana-Champaign) for useful discussions during the
+conference “Beyond IID in Information Theory,” held at the University of Illinois Urbana-Champaign from July 29 to August
+2, 2024, supported by NSF Grant n. 2409823.
+H. Natur and U. Pereg were supported by Israel Science Foundation (ISF), Grants n. 939/23 and 2691/23, German-Israeli
+Project Cooperation (DIP) n. 2032991, Ollendorff Minerva Center (OMC) of the Technion n. 86160946, and Nevet Program
+of the Helen Diller Quantum Center at the Technion n. 2033613. U. Pereg was also supported by the Israel V ATAT Junior
+Faculty Program for Quantum Science and Technology n. 86636903, and the Chaya Career Advancement Chair through Grant
+n. 8776026.
+=============================
+REFERENCES
+[1] L. Torres-Figueroa, R. Ferrara, C. Deppe, and H. Boche, “Message identification for task-oriented communications:
+Exploiting an exponential increase in the number of connected devices,” IEEE Internet of Things Mag. , vol. 6, no. 4, pp.
+42–47, 2023.
+[2] L. He, M. Xue, and B. Gu, “Internet-of-things enabled supply chain planning and coordination with big data services:
+Certain theoretic implications,” J. Manage. Sci. Eng. , vol. 5, no. 1, pp. 1–22, 2020.
+[3] P. W. Cuff, H. H. Permuter, and T. M. Cover, “Coordination capacity,” IEEE Trans. Inf. Theory , vol. 56, no. 9, pp.
+4181–4206, 2010.
+[4] M. Le Treust, “Joint empirical coordination of source and channel,” IEEE Trans. Inf. Theory, vol. 63, no. 8, pp. 5087–5114,
+2017.
+[5] M. R. Bloch and J. Kliewer, “Strong coordination over a line network,” in 2013 IEEE Int. Symp. Inf. Theory (ISIT 2013) ,
+2013, pp. 2319–2323.
+[6] M. Mylonakis, P. A. Stavrou, and M. Skoglund, “Remote empirical coordination,” in 2020 Int. Symp. Inf. Theory Appl.
+(ISITA 2020). IEEE, 2020, pp. 31–35.
+[7] M. Berta, F. G. Brand ˜ao, M. Christandl, and S. Wehner, “Entanglement cost of quantum channels,” IEEE Trans. Inf.
+Theory, vol. 59, no. 10, pp. 6779–6795, 2013.
+[8] C. H. Bennett, I. Devetak, A. W. Harrow, P. W. Shor, and A. Winter, “The quantum reverse Shannon theorem and resource
+tradeoffs for simulating quantum channels,” IEEE Trans. Inf. Theory , vol. 60, no. 5, pp. 2926–2959, 2014.
+[9] M. M. Wilde, “Entanglement cost and quantum channel simulation,” Phys. Rev. A, vol. 98, no. 4, p. 042338, 2018.
+[10] H.-C. Cheng, L. Gao, and M. Berta, “Quantum broadcast channel simulation via multipartite convex splitting,” arXiv
+preprint, arXiv:2304.12056 [quant-ph], 2023.
+[11] I. George, M.-H. Hsieh, and E. Chitambar, “One-shot bounds on state generation using correlated resources and local
+encoders,” in IEEE Int. Symp. Inf. Theory (ISIT 2023) , 2023, pp. 96–101.
+[12] H. A. Salehi, F. Shirani, and S. S. Pradhan, “Quantum advantage in non-interactive source simulation,” arXiv preprint,
+arXiv:2402.00242 [quant-ph], 2024.
+[13] M. Berta, O. Fawzi, and S. Wehner, “Quantum to classical randomness extractors,” IEEE Trans. Inf. Theory , vol. 60,
+no. 2, pp. 1168–1192, 2014.
+[14] M. Tahmasbi and M. R. Bloch, “Steganography protocols for quantum channels,” J. Math. Phys. , vol. 61, no. 8, 2020.
+[15] G. Vardoyan, E. van Milligen, S. Guha, S. Wehner, and D. Towsley, “On the bipartite entanglement capacity of quantum
+networks,” IEEE Trans. Quantum Eng. , vol. 5, pp. 1–14, 2024.
+[16] I. George and E. Chitambar, “Revisiting pure state transformations with zero communication,” arXiv preprint,
+arXiv:2301.04735, 2023.
+[17] ——, “Reexamination of quantum state transformations with zero communication,” Phys. Rev. A , vol. 109, no. 6, p.
+062418, 2024.
+[18] I. Bjelakovi ´c, H. Boche, and G. Janßen, “Universal quantum state merging,” J. Math. Phys. , vol. 54, no. 3, 2013.
+[19] M. Horodecki, J. Oppenheim, and A. Winter, “Quantum state merging and negative information,” Commun. Math. Phys. ,
+vol. 269, pp. 107–136, 2007.
+[20] P. Hayden and A. Winter, “Communication cost of entanglement transformations,” Phys. Rev. A, vol. 67, no. 1, p. 012326,
+2003.
+[21] A. W. Harrow and H.-K. Lo, “A tight lower bound on the classical communication cost of entanglement dilution,” IEEE
+Trans. Inf. Theory, vol. 50, no. 2, pp. 319–327, 2004.
+[22] W. Kumagai and M. Hayashi, “Entanglement concentration is irreversible,” Phys. Rev. Lett., vol. 111, no. 13, p. 130407,
+2013.
+[23] F. Salek and A. Winter, “Multi-user distillation of common randomness and entanglement from quantum states,” IEEE
+Trans. Inf. Theory, vol. 68, no. 2, pp. 976–988, 2022.
+[24] Z. Goldfeld, H. H. Permuter, and G. Kramer, “The Ahlswede-K ¨orner coordination problem with one-sided encoder
+cooperation,” in Proc. IEEE Int. Symp. Inf. Theory (ISIT 2014) . IEEE, 2014, pp. 1341–1345.
+[25] G. Kramer and S. A. Savari, “Quantum data compression of ensembles of mixed states with commuting density operators,”
+arXiv preprint, arXiv:quant-ph/0101119,2001 , 2001.
+[26] E. Soljanin, “Compressing quantum mixed-state sources by sending classical information,” IEEE Trans. Inf. Theory ,
+vol. 48, no. 8, pp. 2263–2275, 2002.
+[27] Z. Goldfeld, H. H. Permuter, and G. Kramer, “Duality of a source coding problem and the semi-deterministic broadcast
+channel with rate-limited cooperation,” IEEE Trans. Inf. Theory , vol. 62, no. 5, pp. 2285–2307, 2016.
+[28] M. A. Sohail, T. A. Atif, and S. S. Pradhan, “A new formulation of lossy quantum-classical and classical source coding
+based on a posterior channel,” in IEEE Int. Symp. Inf. Theory (ISIT 2023) , 2023, pp. 743–748.
+[29] H. M. Garmaroudi, S. S. Pradhan, and J. Chen, “Rate-limited quantum-to-classical optimal transport: A lossy source
+coding perspective,” in IEEE Int. Symp. Inf. Theory (ISIT 2023) , 2023, pp. 1925–1930.
+=============================
+[30] M. Le Treust and M. Bloch, “Empirical coordination, state masking and state amplification: Core of the decoder’s
+knowledge,” in 2016 IEEE Int. Symp. Inf. Theory (ISIT 2016) . IEEE, 2016, pp. 895–899.
+[31] P. Cuff and L. Zhao, “Coordination using implicit communication,” in 2011 IEEE Inf. Theory Workshop (ITW 2011) .
+IEEE, 2011, pp. 467–471.
+[32] G. Cervia, L. Luzzi, M. R. Bloch, and M. Le Treust, “Polar coding for empirical coordination of signals and actions over
+noisy channels,” in 2016 IEEE Inf. Theory Workshop (ITW 2016) . IEEE, 2016, pp. 81–85.
+[33] R. Blasco-Serrano, R. Thobaben, and M. Skoglund, “Communication and interference coordination,” in 2014 Inf. Theory
+Appl. Workshop (ITA 2014) . IEEE, 2014, pp. 1–8.
+[34] F. Haddadpour, M. H. Yassaee, A. Gohari, and M. R. Aref, “Coordination via a relay,” in 2012 IEEE Int. Symp. Inf.
+Theory Proc. (ISIT 2012) . IEEE, 2012, pp. 3048–3052.
+[35] C. A. Fuchs and A. Peres, “Quantum-state disturbance versus information gain: Uncertainty relations for quantum
+information,” Phys. Rev. A, vol. 53, no. 4, p. 2038, 1996.
+[36] ——, “Quantum theory needs no ‘interpretation’,” Phys. today, vol. 53, no. 3, pp. 70–71, 2000.
+[37] J. Bricmont, Making sense of quantum mechanics . Springer, 2016, vol. 37.
+[38] E. Soljanin, “Compressing quantum mixed-state sources by sending classical information,” IEEE Trans. Inf. Theory ,
+vol. 48, no. 8, pp. 2263–2275, 2002.
+[39] M. Horodecki, “Towards optimal compression for mixed signal states,” preprint available at http://xxx. lanl. gov/quantph/9905058, 1999.
+[40] H. Barnum, C. M. Caves, C. A. Fuchs, R. Jozsa, and B. Schumacher, “On quantum coding for ensembles of mixed
+states,” J. Phys. A: Math. General , vol. 34, no. 35, p. 6767, 2001.
+[41] W. D ¨ur, G. Vidal, and J. Cirac, “Visible compression of commuting mixed states,” Phys. Rev. A, vol. 64, no. 2, p. 022308,
+2001.
+[42] M. Horodecki, “Limits for compression of quantum information carried by ensembles of mixed states,” Phys. Rev. A ,
+vol. 57, no. 5, p. 3364, 1998.
+[43] H. Nator and U. Pereg, “Entanglement coordination rates in multi-user networks,” Accepted for publication in Proc. IEEE
+Inf. Theory Workshop (ITW 2024). arXiv preprint, arXiv:2403.11893 [quant-ph], 2024.
+[44] ——, “Coordination capacity for classical-quantum correlations,” Accepted for publication in Proc. IEEE Inf. Theory
+Workshop (ITW 2024). arXiv preprint, arXiv:2404.18297 [quant-ph], 2024.
+[45] M. M. Wilde, Quantum Information Theory , 2nd ed. Cambridge Univ. Press, 2017.
+[46] C. E. Shannon, “A mathematical theory of communication,” The Bell System Tech. J. , vol. 27, no. 3, pp. 379–423, 1948.
+[47] I. Csisz ´ar and J. K ¨orner, Information theory: coding theorems for discrete memoryless systems . Cambridge Univ. Press,
+2011.
+[48] O. Gossner, P. Hernandez, and A. Neyman, “Online Matching Pennies,” The Federmann Center for the Study
+of Rationality, Hebrew University of Jerusalem, Discussion Paper Series dp316, May 2003. [Online]. Available:
+https://ideas.repec.org/p/huj/dispap/dp316.html
+[49] A. P. Flitney and D. Abbott, “An introduction to quantum game theory,” Fluctuation and Noise Lett. , vol. 2, no. 04, pp.
+R175–R187, 2002.
+[50] C. Borcea, D. Iyer, P. Kang, A. Saxena, and L. Iftode, “Cooperative computing for distributed embedded systems,” in
+Proc. 22nd Int. Conf. Distrib. Comput. Syst. IEEE, 2002, pp. 227–236.
+[51] M. N. Ahangar, Q. Z. Ahmed, F. A. Khan, and M. Hafeez, “A survey of autonomous vehicles: Enabling communication
+technologies and challenges,” Sensors, vol. 21, no. 3, p. 706, 2021.
+[52] J. A. Stankovic, T. Abdelzaher, C. Lu, L. Sha, and J. C. Hou, “Real-time communication and coordination in embedded
+sensor networks,” Proc. IEEE, vol. 91, no. 7, pp. 1002–1022, 2003.
+[53] I. Burenkov, M. Jabir, and S. Polyakov, “Practical quantum-enhanced receivers for classical communication,” AVS quantum
+Sci., vol. 3, no. 2, 2021.
+[54] F. Granelli, R. Bassoli, J. N ¨otzel, F. H. Fitzek, H. Boche, N. L. da Fonseca et al. , “A novel architecture for future
+classical-quantum communication networks,” Wireless Commun. Mobile Comput. , vol. 2022, 2022.
+[55] J. N ¨otzel, “Entanglement-enabled communication,” IEEE J. Sel. Areas Inf. Theory , vol. 1, no. 2, pp. 401–415, 2020.
+[56] J. N ¨otzel and S. DiAdamo, “Entanglement-enabled communication for the Internet of things,” in 2020 Int. Conf. Comput.,
+Inf. Telecommun. Syst. (CITS 2020) , 2020, pp. 1–6.
+[57] B. Schumacher, “Quantum coding,” Phys. Rev. A, vol. 51, no. 4, p. 2738, 1995.
+[58] R. Jozsa and B. Schumacher, “A new proof of the quantum noiseless coding theorem,” J. Modern Opt. , vol. 41, no. 12,
+pp. 2343–2349, 1994.
+[59] H. Barnum, C. A. Fuchs, R. Jozsa, and B. Schumacher, “General fidelity limit for quantum channels,” Phys. Rev. A ,
+vol. 54, no. 6, p. 4707, 1996.
+[60] S. Pirandola, S. L. Braunstein, R. Laurenza, C. Ottaviani, T. P. Cope, G. Spedalieri, and L. Banchi, “Theory of channel
+simulation and bounds for private communication,” Quantum Sci. Technol., vol. 3, no. 3, p. 035009, 2018.
+[61] J. T. Yard and I. Devetak, “Optimal quantum source coding with quantum side information at the encoder and decoder,”
+=============================
+IEEE Trans. Inf. Theory , vol. 55, no. 11, pp. 5339–5351, 2009.
+[62] M. Berta, M. Christandl, and D. Touchette, “Smooth entropy bounds on one-shot quantum state redistribution,” IEEE
+Trans. Inf. Theory, vol. 62, no. 3, pp. 1425–1439, 2016.

@@ -1,0 +1,1164 @@
+=============================
+1
+Explainable AI for Fraud Detection: An
+Attention-Based Ensemble of CNNs, GNNs, and A
+Confidence-Driven Gating Mechanism
+Mehdi Hosseini Chagahi, Niloufar Delfan, Saeed Mohammadi Dashtaki, Behzad Moshiri (Senior Member, IEEE),
+Md. Jalil Piran (Senior Member, IEEE)
+Abstract—The rapid expansion of e-commerce and the
+widespread use of credit cards in online purchases and financial
+transactions have significantly heightened the importance of
+promptly and accurately detecting credit card fraud (CCF). Not
+only do fraudulent activities in financial transactions lead to
+substantial monetary losses for banks and financial institutions,
+but they also undermine user trust in digital services. This study
+presents a new stacking-based approach for CCF detection by
+adding two extra layers to the usual classification process: an
+attention layer and a confidence-based combination layer. In the
+attention layer, we combine soft outputs from a convolutional
+neural network (CNN) and a recurrent neural network (RNN)
+using the dependent ordered weighted averaging (DOW A) operator, and from a graph neural network (GNN) and a long
+short-term memory (LSTM) network using the induced ordered
+weighted averaging (IOW A) operator. These weighted outputs
+capture different predictive signals, increasing the model’s accuracy. Next, in the confidence-based layer, we select whichever
+aggregate (DOW A or IOW A) shows lower uncertainty to feed
+into a meta-learner. To make the model more explainable, we
+use shapley additive explanations (SHAP) to identify the top
+ten most important features for distinguishing between fraud
+and normal transactions. These features are then used in our
+attention-based model. Experiments on three datasets show that
+our method achieves high accuracy and robust generalization,
+making it effective for CCF detection.
+Index Terms —Credit card fraud detection, Attention mechanism, Explainable AI, Information fusion, Ensemble learning.
+I. I NTRODUCTION
+The convenience of financial services for consumers around
+the world has been tremendously improved by digital technology. However, this development also opened up new avenues
+for financial fraud, especially in credit card transactions [1],
+[2]. Looking at the numbers, one can tell that credit card
+fraud (CCF) is a big concern. According to Nilson’s report;
+global losses from card fraud amounted to 28.65 billion dollars
+in 2019. These figures are expected surpassing 38.5 billion
+(Corresponding Authors: B. Moshiri and M. J. Piran)
+M. H. Chagahi, N. Delfan, and S. M. Dashtaki are with the School of
+Electrical and Computer Engineering, College of Engineering, University of
+Tehran, Tehran, Iran, (e-mail: mhdi.hoseini@ut.ac.ir; niloufar.delfan@ut.ac.ir;
+saeedmohammadi.d@ut.ac.ir )
+B. Moshiri is with the School of Electrical and Computer Engineering,
+College of Engineering, University of Tehran, Tehran, Iran and the Department
+of Electrical and Computer Engineering University of Waterloo, Waterloo,
+Canada, (e-mail: moshiri@ut.ac.ir)
+M. J. Piran is with the Department of Computer Science and Engineering,
+Sejong University, Seoul 05006, South Korea, (e-mail: piran@sejong.ac.kr)
+dollars by 2027 [3], [4]. In the United States alone, CCF
+cases reported to the federal trade commission (FTC) were
+over 393 thousand during 2020, indicating a significant rise
+from the previous year [5], [6]. The advent of internet-based
+transactions worsened matters leading into rise of fraud cases
+involving card-not-present (CNP) transactions, which are quite
+common currently [1], [7].
+Traditional fraud detection methods, such as rule-based systems and manual transaction reviews, are often inadequate in
+the face of evolving fraud patterns [8], [9]. These approaches
+are limited in their ability to adapt to new tactics employed
+by fraudsters and frequently generate high false-positive rates,
+leading to unnecessary inconvenience for legitimate customers
+[10], [11]. In contrast, machine learning (ML) and deep learning (DL) methodologies offer data-driven solutions that are
+capable of learning complex patterns and adapting to emerging
+fraud strategies [12], [13]. By analyzing vast amounts of transaction data, these techniques provide more accurate, scalable,
+and efficient ways to identify fraudulent transactions.
+Recent progress in data-driven computational intelligence
+has introduced powerful classification algorithms, such as
+decision trees, random forests, gradient boosting, convolutional neural networks (CNNs), and recurrent neural networks
+(RNNs), specifically tailored for fraud detection [14]–[17].
+Additionally, ensemble techniques that synthesize the outputs
+of multiple models have shown notable success by exploiting
+the strengths of diverse classifiers [14], [18]. However, despite
+these achievements, critical challenges persist in balancing
+predictive accuracy ( Ac) with interpretability, particularly
+within financial institutions that require clear, trustworthy
+insights into automated decisions [19].
+Despite these notable advances, significant research gaps
+persist in CCF detection. First, many approaches still rely
+on a single classification model or a simple ensemble of
+models, which may fail to leverage complementary predictive
+signals and overlook more sophisticated aggregation strategies [20]. Second, although graph neural networks (GNNs),
+CNNs, and recurrent architectures like RNNs and long shortterm memories (LSTMs) each show promise individually,
+their combined outputs are often integrated through naive
+averaging or straightforward stacking, diluting critical predictive cues. Third, most current work does not adequately
+address model uncertainty, potentially leading to unreliable
+predictions, particularly in highly imbalanced datasets. Finally,
+interpretability remains a pressing concern: despite its imporarXiv:2410.09069v2 [q-fin.RM] 22 Feb 2025
+=============================
+2
+tance in promoting stakeholder trust, the majority of methods
+do not offer transparent or user-friendly ways to understand
+feature importance and decision rationale. These limitations
+underscore the need for a more robust, uncertainty-aware, and
+interpretable framework that intelligently fuses multiple neural
+models to enhance both Ac and trust in credit card fraud
+detection systems. Our main contributions to this study are
+outlined below:
+• A diversity-based classifier selection is proposed, where
+an attention-based stacking framework is designed to
+leverage four distinct classifiers- CNN, RNN, LSTM, and
+GNN- to achieve a balanced trade-off between reliability
+and robustness. Specifically, CNN and RNN outputs are
+combined using the dependent ordered weighted averaging (DOW A) operator, while LSTM and GNN outputs
+are fused via the induced ordered weighted averaging
+(IOW A) operator.
+• A confidence-aware combination layer is introduced, enabling dynamic selection of the more reliable aggregate
+(DOW A or IOW A) based on uncertainty estimates. This
+best-performing output is then fed into a meta-learner,
+ensuring higher Ac, particularly under highly imbalanced
+conditions.
+• Interpretability is enhanced through the use of Shapley
+Additive Explanations (SHAP), allowing the identification of the top ten most influential features affecting model decisions. This feature-level insight improves
+transparency and facilitates stakeholder trust in the fraud
+detection process.
+• An extensive evaluation and benchmarking are conducted
+using three benchmark datasets, where the proposed
+method is compared against individual classifiers (CNN,
+RNN, LSTM, GNN). The results demonstrate superior
+performance and robust generalization, validating the
+effectiveness of the proposed framework in credit card
+fraud detection.
+The remainder of this paper is organized as follows. Section II introduces the datasets used in our experiments and
+identifies the key features driving the proposed approach. It
+then discusses the aggregation operators (DOW A and IOW A)
+and concludes with a detailed exposition of the system’s
+architecture. Section III presents the experimental results,
+offering a comprehensive analysis of the findings. Section IV
+provides a broader discussion of these results, highlighting
+their implications and suggesting potential avenues for future
+research. Finally, Section V provides the concluding remarks.
+II. P ROPOSED ATTENTION -BASED ENSEMBLE SYSTEM
+FOR CCF D ETECTION
+In this section, we detail the methodology adopted to
+develop and evaluate our stacking-based approach for CCF detection. We begin by introducing the three benchmark datasets,
+highlighting their characteristics and the rationale behind their
+selection. We then describe the process for identifying key
+features using SHAP, focusing on the top attributes that
+distinguish fraudulent from legitimate transactions. Next, we
+explain how the DOW A and IOW A operators are employed to
+TABLE I: Data partition.
+Datasets samples Fraud Imbalance ratio
+Public 1 Train set 454 905 227 452 50%
+Test set 113 725 56 863 50%
+Public 2 Train set 227 845 394 0.17%
+Test set 56 962 98 0.17%
+Public 3 Train set 568 630 284 315 50%
+Test set 284 807 492 0.17%
+fuse the outputs of our neural network classifiers, CNN, RNN,
+LSTM, and GNN, in an attention mechanism. Finally, we outline the overall system architecture, including the confidencebased combination layer, which helps select the most reliable
+ensemble output before passing it to a meta-learner, ensuring
+both high Ac and robust generalization.
+A. Datasets
+For fraud detection, we use three datasets, each containing
+anonymized transaction-related features labeled V 1 through
+V 28 to preserve user privacy. These features capture various
+aspects of the transaction process, ranging from timing information to geographical context. Each dataset also includes
+the feature Amount, representing the monetary value of the
+transaction, and the binary attribute Class, where transactions
+are labeled as fraudulent (1) or legitimate (0). Table I provides
+a statistical overview of all three datasets. Notably, Dataset
+3 was constructed by concatenating Dataset 1 and Dataset
+2, resulting in a larger sample size for more comprehensive
+analysis and model training.
+To rigorously assess our framework in both balanced and
+imbalanced scenarios, we first employ a balanced dataset
+(Dataset 1) for initial training and testing. This approach
+allows us to observe the model’s baseline performance when
+both classes are represented more evenly. Next, we train our
+proposed framework on the highly imbalanced Dataset 2 and
+subsequently evaluate it on this same dataset to investigate
+how the skew in class distribution influences predictive Ac.
+Finally, we tune the model’s hyperparameters on the balanced
+dataset and test the refined model on the unbalanced dataset,
+mirroring real-world conditions where fraudulent transactions
+constitute only a small fraction of all transactions. Since the
+features in two datasets were anonymized, we assumed their
+equivalence when training on Dataset 1 and testing on Dataset
+2. This step-by-step procedure ensures that our model is both
+reliable under balanced conditions and robust to the challenges
+posed by heavily imbalanced data.
+B. Feature Importance Analysis Using SHAP
+We employ SHAP with a bootstrap-based approach using
+100 decision trees to assess feature importance in our fraud
+detection model. The results, visualized in Fig. 1, rank features
+by their average SHAP values. The analysis highlights V 14,
+V 10, and V 4 as the most influential features, while others,
+such as V 24 and V 27, have minimal impact. Interestingly, the
+Amount feature contributes negligibly, indicating that fraud
+detection relies more on transaction behavior than monetary
+=============================
+3
+Importance
+V14
+V10
+V4
+V17
+V12
+V11
+V16
+V8
+V3
+V1
+V7
+V2
+V5
+V18
+V13
+V9
+V28
+V26
+V21
+V25
+V19
+V15
+V23
+V20
+V6
+V22
+V27
+V24
+Amount Predictor
+0.48
+0.19
+0.091
+0.06
+0.046
+0.015
+0.015
+0.014
+0.012
+0.0075
+0.0075
+0.0057
+0.0053
+0.0045
+0.0043
+0.0041
+0.0037
+0.0036
+0.0034
+0.003
+0.0028
+0.0027
+0.0024
+0.0024
+0.0023
+0.0019
+0.0018
+0.0011
+0
+ 0.0
+0.1
+0.2
+0.3
+0.4
+Fig. 1: SHAP-based feature importance ranking for fraud
+detection.
+values. To improve efficiency and reduce complexity, we
+selected only the top 10 features ( V 14, V 10, V 4, V 17, V 12,
+V 11, V 16, V 8, V 3, and V 1) for the final model. This selection
+enhances interpretability, reduces overfitting risks, and ensures
+practical deployment while maintaining high predictive performance.
+C. Aggregation Operators, DOWA and IOWA
+The Ordered Weighted Averaging (OW A) operator is a
+mathematical tool commonly employed in decision-making
+and aggregation tasks. It arranges inputs in a specified order
+before applying designated weights, as highlighted in [21]. In
+this study, Definition 1 introduces the DOW A operator, while
+Definition 2 presents the IOW A operator. In section II-D, each
+operator is used independently to merge the predictions of the
+first-layer classifiers within our proposed framework.
+Definition 1. Let p1, p2, ..., pn represent the probabilistic outputs or forecasts from initial classifiers regarding a particular sample, indicating the likelihood of the
+sample’s classification into each category. Let m denote
+the mean of these predictions across all classes, i.e.,
+m = 1
+n
+nX
+j=1
+pj, (α(1), α(2), ..., α(n)) is a permutation of
+(1, 2, ..., n) such that pα(j−1) ≥ pα(j) for all j = 2 , ..., n,
+then we call
+c(pα(j), m) = 1 − |pα(j) − m|
+nP
+j=1
+|pj − m|
+, j = 1, 2, ..., n, (1)
+the similarity degree between the j-th highest value pα(j) and
+the mean value m.
+The DOW A operator calculates the weighted mean of the
+predictions using a set of weights, each of which emphasizes
+the relevance or significance of the respective prediction.
+Denote by w = ( w1, w2, ..., wn)T the weight vector for the
+OW A operator, and we establish:
+wj = c(pα(j), m)
+nP
+j=1
+c(pα(j), m)
+, j = 1, 2, ..., n, (2)
+where c(pα(j), m) is defined by (1). Clearly, we have wj ∈
+[0, 1] and
+nP
+j=1
+wj = 1. Since
+nX
+j=1
+c(pα(j), m) =
+nX
+j=1
+c(pj, m), (3)
+then (2) can be reformulated as
+wj = c(pα(j), m)
+nP
+j=1
+c(pj, m)
+, j = 1, 2, ..., n, (4)
+under these circumstances, it follows that
+OW A(p1, p2, ..., pn) =
+nP
+j=1
+c(pα(j), m)pα(j)
+nX
+j=1
+c(pj, m)
+. (5)
+Using (4) weights corresponding to the predictions of each
+classifier are calculated. These weights can have different
+values for each sample. Then, the predictions of the first layer
+classifiers are aggregated based on the weights assigned to
+them by (5). This operator effectively converts the separate
+and independent predictions of single first layer classifiers into
+a single prediction.
+Definition 2. The development of the weighting vector is
+a critical aspect widely discussed, as seen in [22], [23]. Filev
+and Yager proposed a method in [24] for deriving the weighting vector for an OW A aggregation through the analysis of
+observational data. This approach closely aligns with learning
+algorithms typical of neural networks, as referenced in [25],
+[26], utilizing the gradient descent method as its foundation.
+This section outlines the process for determining the OW A
+weighting vector’s weights based on observational input.
+We are presented with a set of samples, each comprising
+a series of values (pk1, pk2, ..., pkn), referred to as the arguments, and a corresponding single value named the aggregated
+value, denoted as dk. Our aim is to develop a model that
+accurately captures this aggregation process using the OW A
+method. In essence, the task is to derive a weighting vector W
+that effectively represents the aggregation mechanism across
+the dataset. The aim is to determine the weighting vector W
+based on the data provided.
+The task focuses on simplifying the challenge of identifying
+the weights by leveraging the OW A aggregation’s linear nature
+with the reordered inputs. For the kth data point, the reordered
+arguments are signified as bk1, bk2, ..., bkn, with bkj being the
+jth largest value within the set (pk1, pk2, ..., pkn). With the
+arguments now ordered, the objective turns into determining
+the OW A weight vector W T = [ w1, w2, ..., wn] in such a
+manner that the equation bk1w1 + bk2w2 + ... + bknwn = dk
+holds true for each instance k, from 1 up to N.
+=============================
+4
+We will adjust our method by searching for a weights vector,
+W , for OW A, aiming to closely resemble the aggregating
+function by reducing immediate errors ek
+ek = 1
+2 (bk1w1 + bk2w2 + ... + bknwn − dk)2. (6)
+In relation to the weights wi, this learning challenge
+represents a constrained optimization issue. This is because
+the OW A weights wi must adhere to two specific criteria:
+nP
+i=1
+wi = 1 and wi ∈ [0, 1] for i = 1 to n.
+To bypass the restrictions, each of the OW A weights is
+represented in the following manner.
+wi = eβi
+nP
+j=1
+eβj
+. (7)
+With the transformation, regardless of the parameter values
+βi, the weights wi will fall within the unit interval and their
+sum will equal 1. Hence, the original constrained minimization
+issue is converted into an unconstrained nonlinear programming problem:
+Minimize the immediate errors ek :
+By integrating (7) into (6), it can be stated:
+ek = 1
+2 (bk1
+eβ1
+nP
+j =1
+eβj
++ bk2
+eβ2
+nP
+j =1
+eβj
++ ... + bkn
+eβn
+nP
+j =1
+eβj
+− dk)2
+(8)
+Motivated by the significant achievements of gradient descent methodologies in the backpropagation approach utilized
+for training in neural networks, we adopt it here. By applying
+the gradient descent technique, we establish the subsequent
+rule for parameter updates βi, i = (1, n);
+βi(l + 1) = βi(l) − α ∂ek
+∂βi
+|βi=βi(l), (9)
+where α represents the rate of learning (0 < α < 1) and βi(l)
+signifies the approximation of βi following the lth iteration.
+To simplify notation, we represent the estimate of the
+aggregated value dk as ˆdk
+ˆdk = bk1w1 + bk2w2 + ... + bknwn. (10)
+Then, regarding the partial derivative ∂ek
+∂βi
+we get
+∂ek
+∂βi
+= wi(bki − ˆdk)( ˆdk − dk), i = [1, n]. (11)
+Finally, we establish the formula for adjusting the parameters
+βi in the following manner:
+βi(l + 1) = βi(l) − αwi(bki − ˆdk)( ˆdk − dk), (12)
+where the wi values are determined at each iterative step based
+on the current estimates of the βi values
+wi = eβi(l)
+nP
+j=1
+eβj (l)
+, i = [1, n], (13)
+and ˆdk represents the current approximation of the aggregated
+values dk.
+Fig. 2: Traditional stacking classifier
+This outlines the procedure implemented at each step of the
+iteration.
+• We possess a current estimation of the βi, denoted as
+βi(l), and a new observation composed of the ordered arguments bk1, bk2, ..., bkn along with an aggregated value
+dk.
+• We utilize βi(l) to generate a current estimation for the
+weights
+wi = eβi(l)
+nP
+j=1
+eβj (l)
+. (14)
+• We apply the estimated weights and the ordered arguments to derive a computed aggregated value
+ˆdk = bk1w1(l) + bk2w2(l) + ... + bknwn(l). (15)
+• We update our estimations of the λi.
+βi(l + 1) = βi(l) − αwi(l)(bki − ˆdk)( ˆdk − dk). (16)
+In summary, both the DOW A and IOW A operators offer a
+systematic approach to aggregating probabilistic outputs by
+considering the order and relative similarity of predictions.
+By learning appropriate weights from training data and then
+applying them to sorted inputs, these operators capture subtle
+variations in classifier outputs, thereby enhancing the overall
+ensemble’s reliability. In the following section, we detail how
+these aggregation techniques are integrated into our proposed
+fraud detection framework, illustrating their role in the model’s
+multi-layer architecture.
+D. CCF detection Framework: Structure, Development, and
+Examination
+Fig. 2 illustrates the structure of the traditional stacking classifier, an ensemble learning technique that improves predictive
+Ac by combining multiple ML models. In this method, several
+learners are trained on the dataset, and their predictions are
+then used as input features for a meta-learner. The meta-learner
+learns how to optimally combine the outputs of the first layer
+models to make the final prediction.
+This study enhances the traditional stacking architecture
+by incorporating an attention layer and a confidence-aware
+combination layer. Fig. 3 shows the block diagram of the
+proposed architecture for CCF detection. In the following, we
+delve into the details of this entirely attention-based ensemble
+architecture.
+=============================
+5
+Fig. 3: The block diagram of proposed architecture for detecting CCF.
+1) Diversity-Based Selection Strategy: To evaluate the performance of deep learning models in fraud detection, we
+compare four architectures: CNN, RNN, LSTM, and GNN.
+These models are trained and optimized using cross-validation
+to ensure fair comparison. The main hyperparameters for each
+method are as follows.
+(1) CNN [27]: Number of convolutional layers = 3, Kernel
+size = 3, Stride = 1, Pooling type = MaxPooling, Pool size
+= 2, Activation function = ReLU, Fully connected layers = 2
+(with 128 and 64 neurons), Optimizer = Adam (learning rate
+= 0.001), Epochs = 200.
+(2) RNN [28]: Number of recurrent layers = 2, Hidden units
+per layer = 128, Activation function = Tanh, Dropout rate =
+0.2, Optimizer = RMSprop (learning rate = 0.001), Epochs =
+200,
+(3) LSTM [28]: Number of LSTM layers = 2, Hidden units
+per layer = 128, Activation function = Tanh, Dropout rate =
+0.3, Recurrent dropout = 0.2, Optimizer = Adam (learning rate
+= 0.0005), Epochs = 200.
+(4) GNN [29]: Number of graph convolution layers = 3,
+Hidden units per layer = 64, Graph aggregation method =
+Mean pooling, Activation function = LeakyReLU, Dropout
+rate = 0.2, Optimizer = Adam (learning rate = 0.001), Epochs
+= 200.
+Based on the correlation matrix in Fig. 4, we observe that
+RNN and LSTM have the highest correlation (0.87), indicating
+considerable overlap in their predictive patterns. Consequently,
+combining them would offer limited diversity and might
+not significantly improve overall performance. By contrast,
+CNN and RNN (correlation: 0.71) exhibit moderate similarity,
+providing enough redundancy for reliability while maintaining
+enough difference for enhanced coverage. Similarly, GNN and
+LSTM show the lowest correlation (0.55), suggesting that each
+model captures distinct aspects of the data and could thus
+complement one another well. Therefore, in our framework,
+CNN and RNN are aggregated via the DOW A operator, while
+GNN and LSTM are combined using the IOW A operator. This
+diversity-based selection ensures a balanced trade-off between
+redundancy (stability) and complementarity (robustness), ultimately improving the ensemble’s ability to detect fraud across
+a variety of transaction patterns.
+2) Attention Layer: DOWA and IOWA Combinations: In
+our proposed framework, we first introduce an attention layer
+that uses the DOW A operator to combine the soft outputs of
+CNN and RNN. DOW A assigns higher weights to classifiers
+whose predictions lie closer to the overall mean, preventing
+any single classifier with inconsistent outputs from excessively
+skewing the final aggregate. Since CNN and RNN exhibit a
+moderate correlation (0.71), this approach balances reliability
+and diversity by emphasizing their areas of agreement while
+retaining their distinct predictive signals, ultimately yielding a
+more robust and stable ensemble.
+Building on this, we extend the attention layer by incorporating the IOW A operator to merge the soft outputs of
+LSTM and GNN. In contrast to DOW A, which highlights
+predictions near the mean, IOW A weights inputs according
+to their order and assigned significance, making it especially
+suitable for combining classifiers with low correlation. Given
+that LSTM and GNN demonstrate the lowest correlation
+(0.55), this weighted strategy exploits their complementary
+strengths, LSTM’s ability to capture temporal patterns and
+GNN’s capacity for graph-structured data representation. By
+=============================
+6
+RNN GNN CNN LstM
+RNNGNNCNNLstM
+1.00
+0.63 1.00
+0.71 0.68 1.00
+0.87 0.55 0.64 1.00
+0.55
+0.60
+0.65
+0.70
+0.75
+0.80
+0.85
+0.90
+0.95
+1.00
+Fig. 4: Correlation matrix illustrating the diversity among
+predictions from RNN, GNN, CNN, and LSTM. Darker shades
+indicate higher agreement, whereas lighter shades reflect lower
+correlation.
+carefully assigning weights through IOW A, our framework
+amplifies reliable signals from each model while minimizing
+the influence of outlier predictions, further strengthening the
+ensemble’s overall performance in fraud detection.
+Therefore, the DOW A operator is used to compute weights
+for the RNN and CNN classifiers, and the IOW A operator
+does the same for the GNN and LSTM classifiers. Once
+these weights are learned, the soft probabilities from each
+first-layer classifier are combined accordingly and sorted in
+descending order. For a sample i ∈ {1, 2, . . . , N}, the DOW A
+operator produces a two-dimensional output of the form
+FDOW A =
+
+f
+ 
+p0
+RNN, p0
+CNN
+
+, f
+ 
+p1
+RNN, p1
+CNN
+T
+, while the
+IOW A operator yields
+FIOW A=
+
+f
+ 
+p0
+GNN, p0
+LSTM
+
+, f
+ 
+p1
+GNN, p1
+LSTM
+T
+.
+Here, p0
+RNN denotes the probability that sample i belongs
+to class 0 as predicted by the RNN, and f
+ 
+p0
+RNN, p0
+CNN
+
+represents the fused value of the respective class-0 probabilities
+from the RNN and CNN. Because each of these operators
+aggregates the outputs of two classifiers, they effectively map
+from R4 (the four class probabilities, two from each classifier)
+to a reduced space R2.
+3) Confidence-Aware Combination (CAC) Layer: After
+generating two fused probability vectors, FDOW A from the
+CNN–RNN pair and FIOW A from the GNN–LSTM pair, the
+framework applies a confidence-based mechanism to decide
+which set of fused probabilities is passed to the meta-learner.
+Specifically, we quantify uncertainty by comparing the absolute difference between class-0 and class-1 probabilities for
+each aggregator. Formally, for each sample i, ∆DOW A =f
+ 
+p0
+RNN, p 0
+CNN
+
+− f
+ 
+p1
+RNN, p 1
+CNN
+ and ∆IOW A =f
+ 
+p0
+GNN, p 0
+LSTM
+
+− f
+ 
+p1
+GNN, p 1
+LSTM
+.
+We interpret the operator with the smaller absolute differAlgorithm 1 : Confidence-Aware aggregator selection choosing between the DOW A- and IOW A-fused outputs based on
+uncertainty measures for each sample.
+Input: fi(p0
+RN N, p0
+CN N), fi(p1
+RN N, p1
+CN N),
+fi(p0
+GN N, p0
+LST M), fi(p1
+GN N, p1
+LST M)
+Output: One of the aggregate values, FDOW A or FIOW A,
+for each sample
+i ← 1
+while i ≤ N do
+if |fi(p0
+RN N, p0
+CN N) − fi(p1
+RN N, p1
+CN N)| ≥
+|fi(p0
+GN N, p0
+LST M) − fi(p1
+GN N, p1
+LST M)| then
+return FDOW A
+else
+return FIOW A
+end if
+i ← i + 1
+end while
+ence as having higher uncertainty. Consequently, if ∆IOW A ≤
+∆DOW A, we feed FDOW A (the DOW A-fused output) into
+a multi-layer perceptron (MLP) meta-learner; otherwise, we
+select FIOW A. As detailed in Algorithm 1, this decision
+process is repeated for each sample. By always routing the
+more confident fused probabilities to the meta-learner, the
+final classification performance is enhanced, particularly under
+challenging conditions such as imbalanced datasets.
+4) Meta-Learner Configuration : In our final classification
+stage, we employ a MLP as the meta-learner to process the
+fused probabilities (i.e., FDOW A or FIOW A selected by the
+confidence-aware combination layer. The MLP architecture
+consists of two hidden layers, each containing 32 neurons with
+ReLU activation, to capture non-linear relationships between
+the fused features. A dropout rate of 0.2 is applied to mitigate
+overfitting and improve generalization. We train the MLP
+using the Adam optimizer with a learning rate of 10−3, a
+batch size of 64, and early stopping based on a validation loss
+threshold. This configuration ensures both effective learning
+and a balance between model complexity and computational
+efficiency.
+III. R ESULTS
+In this section, we delve deeper into the results of our
+proposed algorithm and present a comprehensive set of performance metrics, including Ac, recall ( Re), precision ( Pr),
+specificity (Sp), and the F1-Score (F1). The subsequent figures
+illustrate how the attention-based ensemble model performs
+on three different datasets. For each dataset, we provide two
+visualizations: a confusion matrix, which displays classification outcomes for the test set, green areas indicate correct
+predictions and red areas denote misclassifications, and a
+performance comparison graph, contrasting the ensemble’s key
+evaluation metrics against those of the individual deep learning
+models (CNN, RNN, LSTM, and GNN). The fitted probability
+threshold is shown in each confusion matrix, defining the
+boundary for classifying instances as either fraudulent (1)
+or legitimate (0). Additionally, a bar chart adjacent to each
+=============================
+7
+Fig. 5: Confusion matrix for Dataset 1, using the proposed
+ensemble model with an 80-20 stratified train-test split.
+Accuracy Precision Recall Specificity F1-score
+Metrics
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0Score
+CNN
+RNN
+LSTM
+GNN
+Ensemble
+Fig. 6: Performance comparison of CNN, RNN, LSTM, GNN,
+and the proposed ensemble model on Dataset 1.
+matrix offers a quick snapshot of how many samples fall into
+each category. This side-by-side comparison underscores the
+benefits of our attention-based approach in terms of Ac, Re,
+Pr, Sp, and the F1.
+Dataset 1 (balanced): In Fig. 5 and Fig. 6, the model is
+trained and tested with an 80–20 stratified split on a balanced
+dataset (Dataset 1). As shown in the confusion matrix (Fig.
+5), the proposed model achieves a high true negative rate,
+effectively identifying legitimate transactions. However, the
+number of correctly identified fraud cases remains limited,
+an expected result given the overall lower prevalence of
+fraud in this dataset. The performance comparison (Fig. 6)
+demonstrates that the ensemble model consistently surpasses
+individual deep learning models, with a particularly strong
+showing in Re, a critical metric for fraud detection.
+Dataset 2 (heavily imbalanced): For Dataset 2 (Fig. 7 and
+Fig. 8), the same 80–20 stratified split is applied, but the task
+becomes more challenging due to a significantly skewed class
+distribution. The confusion matrix (Fig. 7) reveals an increased
+Fig. 7: Confusion matrix for Dataset 2, using the proposed
+ensemble model with an 80-20 stratified train-test split.
+Accuracy Precision Recall Specificity F1-score
+Metrics
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0Score
+CNN
+RNN
+LSTM
+GNN
+Ensemble
+Fig. 8: Performance comparison of CNN, RNN, LSTM, GNN,
+and the proposed ensemble model on Dataset 2.
+number of false negatives, indicating that detecting fraudulent
+transactions is harder under these conditions. This likely stems
+from distinct fraud patterns and their lower representation in
+Dataset 2. Nonetheless, the ensemble model still outperforms
+each individual model, as evident in Fig. 8, maintaining
+higher Re and Sp, even under difficult, highly imbalanced
+circumstances.
+Dataset 3 (cross-dataset evaluation): In Dataset 3 (Fig. 9
+and Fig. 10), we adopt a different training strategy: Dataset 1
+(balanced) is used for training, while Dataset 2 (imbalanced)
+is reserved for testing. The confusion matrix (Fig. 9) shows
+that, although the model tends to be conservative, leading
+to a higher false positive rate, it nonetheless captures a
+substantial number of fraudulent transactions. Fig. 10 confirms
+that, despite this trade-off, our ensemble model continues to
+outperform the standalone classifiers, demonstrating a strong
+balance between Re and Sp when transitioning from balanced
+training data to highly imbalanced real-world scenarios.
+Fig. 11 and Fig. 12 evaluate the impact of incorporating
+=============================
+8
+Fig. 9: Confusion matrix for Dataset 3, where the ensemble
+model was trained on balanced Dataset 1 and tested on
+imbalanced Dataset 2.
+Accuracy Precision Recall Specificity F1-score
+Metrics
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0Score
+CNN
+RNN
+LSTM
+GNN
+Ensemble
+Fig. 10: Performance comparison of CNN, RNN, LSTM,
+GNN, and the proposed ensemble model on Dataset 3.
+attention-based fusion and confidence-aware combination layers into the stacking model by comparing two versions: a
+baseline model without these layers and an enhanced version
+that integrates them. The results show that adding these extra
+layers significantly improves performance. This improvement
+indicates that intelligently combining model outputs and reducing uncertainty in final predictions enhances fraud detection effectiveness.
+Table II presents a comparative evaluation of various ensemble learning models, including LightGBM, Random Forest
+(RF), XGBoost, Deep Forest (DF), AdaBoost, Extra Trees
+(ET), and Boosted Decision Trees (BDT), against the proposed
+attention-based stacking model for CCF detection. The models
+are assessed across three datasets and multiple evaluation
+metrics: Pr, Re, and F1. The proposed model consistently
+outperforms others, achieving the highest Pr, Re, and F1,
+especially in Dataset 1 ( F1 = 0.9992) and Dataset 2 ( F1 =
+0.8556). Since the features in two datasets were anonymized,
+Accuracy Precision Recall F1-score
+Evaluation Metrics
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0Score
+0.94 0.95 0.93 0.94
+1.00 1.00 1.00 1.00
+Baseline (No Extra Layers)
+Enhanced (With Extra Layers)
+Fig. 11: Impact of incorporating the attention and confidenceaware combination layers in the stacking model on the test
+data of Dataset 1.
+Accuracy Precision Recall F1-score
+Evaluation Metrics
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0Score
+0.91
+0.83
+0.79 0.81
+1.00
+0.91
+0.81
+0.86
+Baseline (No Extra Layers)
+Enhanced (With Extra Layers)
+Fig. 12: Impact of incorporating the attention and confidenceaware combination layers in the stacking model on the test
+data of Dataset 2.
+we assumed their equivalence when training on Dataset 1
+and testing on Dataset 2. However, differences in underlying
+distributions due to potential variations in feature anonymization may have contributed to the lower F1 score observed in
+Dataset 3 (F1 = 0.0187). This suggests that while the proposed
+model generalizes well across datasets with similar feature
+representations, discrepancies introduced by anonymization
+could affect its ability to transfer knowledge effectively across
+different datasets.
+Overall, the results across all three datasets confirm the
+effectiveness and adaptability of the proposed ensemble approach. On the balanced dataset (Dataset 1), the model demonstrates high reliability, particularly in correctly identifying
+legitimate transactions and maintaining a strong Re rate. When
+faced with a heavily imbalanced dataset (Dataset 2), the
+method preserves its comparative advantage over individual
+models, underscoring its robustness in challenging real-world
+conditions. Finally, in the cross-dataset evaluation (Dataset 3),
+the ensemble model again proves its versatility, striking an
+=============================
+9
+TABLE II: Performance comparison of various ensemble learning models and the proposed attention-based stacking model for
+CCF detection across multiple evaluation metrics.
+Datasets LightGBM RF XGBoost DF AdaBoost ET BDT Proposed
+Dataset 1
+Pr 0.9313 0.8727 0.9280 0.9238 0.9281 0.8853 0.8815 0.9984
+Re 0.8606 0.9172 0.8172 0.8592 0.8595 0.8931 0.9114 1.0000
+F1 0.8945 0.8942 0.8693 0.8901 0.8923 0.8885 0.8959 0.9992
+Dataset 2
+Pr 0.8847 0.8158 0.8814 0.8799 0.8875 0.7433 0.8375 0.9091
+Re 0.7596 0.8204 0.7400 0.7298 0.7596 0.8827 0.8327 0.8081
+F1 0.8172 0.8181 0.8042 0.7975 0.8162 0.8079 0.8347 0.8556
+Dataset 3
+Pr 0.0003 0.0012 0.0008 0.0006 0.0018 0.0007 0.0010 0.0095
+Re 0.7155 0.7850 0.7395 0.7104 0.7157 0.7785 0.7874 0.8069
+F1 0.0005 0.0023 0.0015 0.0012 0.0035 0.0014 0.0019 0.0187
+efficient trade-off between Re and Sp when transitioning from
+a balanced training set to testing on imbalanced data.
+IV. D ISCUSSION
+Fraud detection, which has gained significant research interest in recent years, has been tackled using a wide range
+of methodologies and algorithms. The following paragraphs
+highlight notable studies in this area.
+Fanai et al. [30] leveraged a deep Autoencoder for representation learning. The Autoencoder reduced the dimensionality
+of the data, extracting compact and informative representations, which were then used to train models, such as DNN,
+RNN, and a hybrid CNN-RNN. The Bayesian optimization
+algorithm was employed to fine-tune hyperparameters.
+Tian et al. [31] employed adaptive sampling and
+aggregation-based graph neural network (ASA-GNN). This
+model addressed challenges such as noisy data, fraudsters’
+camouflage behavior, and the over-smoothing issue in GNNs.
+ASA-GNN employed a neighbor sampling strategy that used
+cosine similarity to filter irrelevant nodes.
+Zhu et al. [32] proposed a noisy-sample-removed undersampling scheme for imbalanced classification. This approach
+addressed the negative impact of noisy samples on classifier
+performance. The method utilized K-means clustering to remove noisy samples from both majority and minority classes.
+The study [33] proposed an attention-based ensemble
+model. The model improved generalization and reduce variance by introducing a feature-wise attention mechanism and
+feature diversity regularization. The attention mechanism
+learned the most informative features, while the regularization
+term optimized the balance between bias and variance.
+The study [34] focus on a federated learning approach which
+enabled the development of a global model by aggregating
+locally computed updates from distributed datasets without
+sharing raw data, ensuring privacy. To tackle class imbalance,
+the study implemented both individual and hybrid resampling
+techniques, such as synthetic minority over-sampling technique (SMOTE) and adaptive synthetic (ADASYN).
+Zhu et al. [35] proposed an adaptive heterogeneous framework integrating deep RL and attention mechanisms. It used
+a reinforcement reward mechanism to select source domain
+instances and a CNN with an attention module to extract
+semantic features.
+TABLE III: Comparison summary of the proposed method
+with existing approaches.
+Work Dataset ObjectiveDeep Learning ModelPerformance
+2022 [6]
+Public: 284 807 samples,492 fraudulent cases
+Private: 5 120 000 transactions,140 000 fraudulent records
+Binary Time-awarehistorical-attention-based LSTM
+Pr = 0.504Re = 0.996F1 = 0.669
+Pr = 0.921Re = 0.972F1 = 0.946
+2023 [30]
+Public: 284 807 samples,492 fraudulent cases
+Private: 1000 samples,30% labledas bad credit
+Binary
+Deep neural network+ RNN+ Hybric CNN + RNN
+F1 = 0.837AUC = 0.921
+F1 = 0.807AUC = 0.908
+2023 [31]
+Private: 5 120 000 samples,140 000 fraudulent cases
+Public: 160 764 samples,(28% fraudulent cases)
+Public: 20 000 samples,(balanced dataset)
+Binary
+Aggregation-basedgraph neuralnetwork
+Re = 0.884F1 = 0.904AUC = 0.922
+Re = 0.737F1 = 0.774AUC = 0.835
+Re = 0.731F1 = 0.593AUC = 0.571
+2023 [32]
+Private: 614 samples,192 fraudulent cases
+Private: 3 075 samples,448 fraudulent cases
+Private: 30 000 samples,6 636 fraudulent cases
+Binary
+Decision tree +Logistic regression +Random forestas base classifierin the NUS framework
+F1 = 0.890G-mean = 0.910
+F1 = 0.860G-mean = 0.870
+F1 = 0.830G-mean = 0.850
+2023 [33]
+Public: 284 807 samples,492 fraudulent cases
+Private: 3 500 000 samples,fraud rate 1.59%
+Binary
+A feature-wiseattention-basedboosting ensemblemodel
+F1 = 0.885
+F1 = 0.929
+2024 [34]Public: 284 807 samples,492 fraudulent cases Binary
+Federated CNNmodels andbase classifiers
+Ac = 0.999Pr = 0.826Re = 0.809
+2024 [35]
+Private: 5 125 107 samples,147 829 fraudulent cases
+Public: 284 807 samples,492 fraudulent cases
+Binary
+A CNN withattentionmechanism
+Pr = 0.921F1 = 0.946
+Pr = 0.902F1 = 0.880
+2024 [36]
+Public: 284 807 samples,492 fraudulent cases
+590 540 samples Binary Federated graphlearning
+Pr = 0.925Re = 0.910F1 = 0.918Ac = 0.935
+Pr = 0.710Re = 0.615F1 = 0.640Ac = 0.800
+2025 [37]Public: 284 807 samples,492 fraudulent cases Binary
+Sequential detection:LSTM
+Non-Sequentialdetection:LightGBM
+F1 = 0.850AUC = 0.870
+F1 = 0.870AUC = 0.960
+Our work
+Public: 568 630 samples,284 615 fraudulent cases
+Public: 284 807 samples,492 fraudulent cases
+Public: 853 437 samples,284 807 fraudulent cases
+Binary
+Attention-basedensemble of CNNsand GNN
+Ac = 0.9992F1 = 0.9992Pre = 0.9984Re = 1.0
+Ac= 0.9995F1 = 0.8556Pre = 0.9091Re = 0.8081
+Ac = 0.830Re = 0.8069Sp = 0.8539
+Tang et al. [36] concentrated on a federated graph learning
+approach, combining federated learning and GNN to model
+transaction relationships while preserving privacy. A graph
+extension algorithm and adaptive aggregation improved crossinstitutional collaboration and addressed data imbalance.
+The study [37] developed integrated resampling methods
+and data-dependent classifiers. It combines one-class SVM
+=============================
+10
+with SMOTE and random under-sampling to preserve the
+distribution of fraud instances. The framework outputs are
+analyzed using LightGBM for non-sequential fraud detection
+and LSTM for sequential fraud detection.
+Table III compares this study’s approach with other recent fraud detection methods that employ deep neural networks. While many existing solutions have achieved respectable performance, our ensemble framework distinguishes
+itself through its uncertainty-aware design, combining DOW A,
+IOW A, and a confidence-driven gating mechanism, to effectively handle both balanced and highly imbalanced datasets.
+This architecture not only delivers strong Ac and Re but
+also remains computationally feasible, making it adaptable
+for deployment in real-time payment gateways. Moreover,
+by integrating SHAP-based feature selection, each chosen
+attribute can be mapped to concrete transactional insights,
+thereby enhancing transparency for financial stakeholders.
+Such interpretability is pivotal for fostering trust in AI-driven
+fraud detection systems, as compliance teams and analysts can
+readily validate the rationale behind each flagged transaction.
+A. Prospects for Future Studies
+In future research, we aim to explore:
+• In complex tasks, by adding multiple layers of prediction, attention, and selection to the traditional stacking
+classifier structure, a richer model can identify complex
+patterns, which could be the focus of future research.
+• Future studies are recommended to focus on other aggregation methods, such as fuzzy integral operators and
+approaches with a higher level of complexity than OW A
+operators.
+• Credit card transaction patterns can shift rapidly over time
+due to evolving fraud tactics or changes in consumer
+behavior. Incorporating online or incremental learning
+approaches could allow the model to adapt continuously
+and maintain high performance under these dynamic
+conditions.
+• Deploying the proposed approach in real-world payment
+systems requires further examination of computational
+efficiency. Investigations into parallelization, cloud-based
+infrastructures, or lightweight model variants would help
+ensure the method can scale for high-throughput, realtime fraud detection scenarios.
+• We randomly selected four models as the first layer
+classifiers. Future work could optimize the number of
+first layer classifiers by relying on forward selection and
+backward elimination approaches.
+V. C ONCLUSION
+Given the accelerating shift toward digital transactions and
+the alarming surge in credit card fraud, effective detection
+systems have become critically important for financial security.
+This study introduced an attention-based stacking framework
+for CCF detection, incorporating both DOW A and IOW A
+aggregation strategies, along with a confidence-aware combination layer, to address the challenges of data imbalance,
+model uncertainty, and interpretability. Empirical evaluation
+on three datasets, ranging from balanced to heavily imbalanced, highlighted the method’s resilience and superiority over
+individual classifiers, consistently achieving strong Re and
+Sp. Additionally, by integrating SHAP to illuminate the most
+influential features, the model promotes transparency and fosters stakeholder trust. Notably, this framework is adaptable to
+varying computational constraints: in resource-limited settings,
+users may opt for one of the standalone classifiers to reduce
+complexity and speed up inference, whereas those with more
+robust computational resources can deploy the full ensemble
+approach for enhanced Ac and robustness.
+REFERENCES
+[1] I. D. Mienye and N. Jere, “Deep learning for credit card fraud detection:
+A review of algorithms, challenges, and solutions,” IEEE Access, 2024.
+[2] B. Lebichot, W. Siblini, G. M. Paldino, Y .-A. Le Borgne, F. Obl ´e, and
+G. Bontempi, “Assessment of catastrophic forgetting in continual credit
+card fraud detection,” Expert Systems with Applications , vol. 249, p.
+123445, 2024.
+[3] A. Cherif, A. Badhib, H. Ammar, S. Alshehri, M. Kalkatawi, and
+A. Imine, “Credit card fraud detection in the era of disruptive technologies: A systematic review,” Journal of King Saud University-Computer
+and Information Sciences , vol. 35, no. 1, pp. 145–174, 2023.
+[4] A. Marchioni, A. Enttsel, M. Mangia, R. Rovatti, and G. Setti, “Anomaly
+detection based on compressed data: An information theoretic characterization,” IEEE Transactions on Systems, Man, and Cybernetics: Systems,
+2023.
+[5] M. Madhurya, H. Gururaj, B. Soundarya, K. Vidyashree, and A. Rajendra, “Exploratory analysis of credit card fraud detection using machine
+learning techniques,” Global Transitions Proceedings, vol. 3, no. 1, pp.
+31–37, 2022.
+[6] Y . Xie, G. Liu, C. Yan, C. Jiang, and M. Zhou, “Time-aware attentionbased gated network for credit card fraud detection by extracting
+transactional behaviors,” IEEE Transactions on Computational Social
+Systems, 2022.
+[7] U. G. Gurun, N. Stoffman, and S. E. Yonker, “Trust busting: The effect
+of fraud on investor behavior,” The Review of Financial Studies, vol. 31,
+no. 4, pp. 1341–1376, 2018.
+[8] S. Shibata, “Digitalization or flexibilization? the changing role of
+technology in the political economy of japan,” Review of International
+Political Economy, vol. 29, no. 5, pp. 1549–1576, 2022.
+[9] A. U. BARMO, A. HARUNA, Y . U. W ALI, and K. ABID, “Analysis and
+comparison of fraud detection on credit card transactions using machine
+learning algorithms,” 2024.
+[10] C. Wang, Y . Dou, M. Chen, J. Chen, Z. Liu, and S. Y . Philip, “Deep
+fraud detection on non-attributed graph,” in 2021 IEEE International
+Conference on Big Data (Big Data) . IEEE, 2021, pp. 5470–5473.
+[11] Z. Li, G. Liu, and C. Jiang, “Deep representation learning with full
+center loss for credit card fraud detection,” IEEE Transactions on
+Computational Social Systems , vol. 7, no. 2, pp. 569–579, 2020.
+[12] A. R. Khalid, N. Owoh, O. Uthmani, M. Ashawa, J. Osamor, and
+J. Adejoh, “Enhancing credit card fraud detection: an ensemble machine
+learning approach,” Big Data and Cognitive Computing , vol. 8, no. 1,
+p. 6, 2024.
+[13] S. Han, K. Zhu, M. Zhou, and X. Cai, “Competition-driven multimodal
+multiobjective optimization and its application to feature selection for
+credit card fraud detection,” IEEE Transactions on Systems, Man, and
+Cybernetics: Systems, vol. 52, no. 12, pp. 7845–7857, 2022.
+[14] Z. Zhao and T. Bai, “Financial fraud detection and prediction in listed
+companies using smote and machine learning algorithms,” Entropy,
+vol. 24, no. 8, p. 1157, 2022.
+[15] D. K. Ghosh, A. Chakrabarty, H. Moon, and M. J. Piran, “A spatiotemporal graph convolutional network model for internet of medical
+things (iomt),” Sensors, vol. 22, no. 21, p. 8438, 2022.
+[16] M. Valavan and S. Rita, “Predictive-analysis-based machine learning
+model for fraud detection with boosting classifiers.” Computer Systems
+Science & Engineering , vol. 45, no. 1, 2023.
+[17] M. Chen, “Credit card fraud detection based on multiple machine learning models,” in Proceedings of the 2022 6th International Conference
+on Electronic Information Technology and Computer Engineering, 2022,
+pp. 1801–1805.
+=============================
+11
+[18] K. Kowsalya, M. Vasumathi, and S. Selvakani, “Credit card fraud detection using machine learning algorithms,” EPRA International Journal of
+Multidisciplinary Research (IJMR) , vol. 10, no. 3, pp. 109–116, 2024.
+[19] P. Chatterjee, D. Das, and D. B. Rawat, “Digital twin for credit card fraud
+detection: Opportunities, challenges, and fraud detection advancements,”
+Future Generation Computer Systems , 2024.
+[20] A. Abd El-Naby, E. E.-D. Hemdan, and A. El-Sayed, “An efficient
+fraud detection framework with credit card imbalanced data in financial
+services,” Multimedia Tools and Applications , vol. 82, no. 3, pp. 4139–
+4160, 2023.
+[21] M. H. Chagahi, S. M. Dashtaki, B. Moshiri, and M. J. Piran, “Cardiovascular disease detection using a novel stack-based ensemble classifier
+with aggregation layer, dowa operator, and feature transformation,”
+Computers in Biology and Medicine , p. 108345, 2024.
+[22] R. R. Yager and N. Alajlan, “Some issues on the owa aggregation with
+importance weighted arguments,” Knowledge-Based Systems , vol. 100,
+pp. 89–96, 2016.
+[23] S. M. Dashtaki, M. Alizadeh, and B. Moshiri, “Stock market prediction
+using hard and soft data fusion,” in 2022 13th International Conference
+on Information and Knowledge Technology (IKT) . IEEE, 2022, pp.
+1–7.
+[24] D. Filev and R. R. Yager, “On the issue of obtaining owa operator
+weights,” Fuzzy sets and systems , vol. 94, no. 2, pp. 157–169, 1998.
+[25] A. Khaled, K. Mishchenko, and C. Jin, “Dowg unleashed: An efficient
+universal parameter-free gradient descent method,” Advances in Neural
+Information Processing Systems , vol. 36, pp. 6748–6769, 2023.
+[26] Y . Wang, Y . He, and Z. Zhu, “Study on fast speed fractional order
+gradient descent method and its application in neural networks,” Neurocomputing, vol. 489, pp. 366–376, 2022.
+[27] A. Krizhevsky, I. Sutskever, and G. E. Hinton, “Imagenet classification
+with deep convolutional neural networks,” Communications of the ACM,
+vol. 60, no. 6, pp. 84–90, 2017.
+[28] A. Sherstinsky, “Fundamentals of recurrent neural network (rnn) and
+long short-term memory (lstm) network,” Physica D: Nonlinear Phenomena, vol. 404, p. 132306, 2020.
+[29] J. Zhou, G. Cui, S. Hu, Z. Zhang, C. Yang, Z. Liu, L. Wang, C. Li, and
+M. Sun, “Graph neural networks: A review of methods and applications,”
+AI open, vol. 1, pp. 57–81, 2020.
+[30] H. Fanai and H. Abbasimehr, “A novel combined approach based on
+deep autoencoder and deep classifiers for credit card fraud detection,”
+Expert Systems with Applications , vol. 217, p. 119562, 2023.
+[31] Y . Tian, G. Liu, J. Wang, and M. Zhou, “Asa-gnn: Adaptive sampling and
+aggregation-based graph neural network for transaction fraud detection,”
+IEEE Transactions on Computational Social Systems , 2023.
+[32] H. Zhu, M. Zhou, G. Liu, Y . Xie, S. Liu, and C. Guo, “Nus: Noisysample-removed undersampling scheme for imbalanced classification
+and application to credit card fraud detection,” IEEE Transactions on
+Computational Social Systems , 2023.
+[33] R. Cao, J. Wang, M. Mao, G. Liu, and C. Jiang, “Feature-wise attention
+based boosting ensemble method for fraud detection,” Engineering
+Applications of Artificial Intelligence , vol. 126, p. 106975, 2023.
+[34] M. Abdul Salam, K. M. Fouad, D. L. Elbably, and S. M. Elsayed,
+“Federated learning model for credit card fraud detection with data
+balancing techniques,” Neural Computing and Applications , vol. 36,
+no. 11, pp. 6231–6256, 2024.
+[35] K. Zhu, N. Zhang, W. Ding, and C. Jiang, “An adaptive heterogeneous
+credit card fraud detection model based on deep reinforcement training
+subset selection,” IEEE Transactions on Artificial Intelligence , 2024.
+[36] Y . Tang and Y . Liang, “Credit card fraud detection based on federated
+graph learning,” Expert Systems with Applications , p. 124979, 2024.
+[37] B. Yousefimehr and M. Ghatee, “A distribution-preserving method
+for resampling combined with lightgbm-lstm for sequence-wise fraud
+detection in credit card transactions,” Expert Systems with Applications ,
+vol. 262, p. 125661, 2025.

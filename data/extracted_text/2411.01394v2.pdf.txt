@@ -1,0 +1,1234 @@
+=============================
+Centrality in Collaboration: A Novel Algorithm
+for Social Partitioning Gradients in Community
+Detection for Multiple Oncology Clinical Trial
+Enrollments
+Benjamin Smith 1, Tyler Pittman 2, and Wei Xu 1,2
+1University of Toronto, Toronto, Canada
+2University Health Network, Toronto, Canada
+Abstract
+Patients at a comprehensive cancer center who do not achieve cure
+or remission following standard treatments often become candidates for
+clinical trials. Patients who participate in a clinical trial may be suitable for other studies. A key factor influencing patient enrollment in
+subsequent clinical trials is the structured collaboration between oncologists and most responsible physicians. Possible identification of these
+collaboration networks can be achieved through the analysis of patient
+movements between clinical trial intervention types with social network
+analysis and community detection algorithms. In the detection of oncologist working groups, the present study evaluates three community
+detection algorithms: Girvan-Newman, Louvain and an algorithm developed by the author. Girvan-Newman identifies each intervention as their
+own community, while Louvain groups interventions in a manner that is
+difficult to interpret. In contrast, the author’s algorithm groups interventions in a way that is both intuitive and informative, with a gradient
+evident in social partitioning that is particularly useful for epidemiological research. This lays the groundwork for future subgroup analysis of
+clustered interventions.
+1
+arXiv:2411.01394v2 [cs.SI] 5 Nov 2024
+=============================
+1 Introduction
+When cancer patients complete standard treatments, and have not responded
+with being cured or in remission, they become candidates for clinical trials.
+These clinical trials are regulated studies registered by Health Canada 1 as opposed to quality assurance studies 2. Patients who qualify may have been screen
+failures for other trials, have experienced progressive disease, or are receiving
+maintenance therapy and have been referred to a clinical trial by their oncologist
+or most responsible physician. Ground truth shows that collaboration networks
+between oncologists is a primary factor for further engagement in subsequent
+clinical trials by patients after completion of the given clinical trial that they are
+enrolled in. A possible approach to understanding the structure of these collaboration networks is through use of social network analysis (SNA) and community
+detection algorithms.
+Social network analysis examines individual entities and their relationships
+among them. The data is represented as a “graph” where individual entities
+are referred to as “nodes” and their relationships between them as “edges”,
+which may be directional if specified (see Figure 1). A primary area of study
+in SNA is the analysis of interconnectivity of nodes, called ”communities” and
+identification of clusters through the use of algorithms called ”community detection algorithms”. Rostami et al 1 (2023) note that there is no specific model
+which describes exactly what a ”community” is. Generally, community detection algorithms employ specific optimization strategies to partition a large-scale
+complex network into a set of disjoint and compact subgroups, often (but not
+always) without prior knowledge regarding the number of subgroups and their
+sizes. Rostami et al further note that it is commonly acknowledged that there
+is no unique community detection algorithm that can accommodate all kinds
+of graphs, because of the inherent variability in network structures and their
+respective objective(s).
+Application of community detection algorithms with oncology clinical trial
+data has been preformed in the past. Georgiev et al 2 (2011) applied the GirvanNewman3 (2002) algorithm and noted a lack of cohesion among researchers
+who studied treatments for multiple myeloma. Haq and Wang 4 (2016) applied
+the Louvain algorithm (by Blondel et al 5 (2008)) to identify communities of
+cancer patients with significantly different survival curves. The present study
+applies SNA, and compares multiple community detection algorithms to identify
+collaboration networks between oncologists through the interventions studied in
+clinical trials via enrollment data of patients in multiple, nonconcurrent clinical
+trials. Inspired by work from Gorgiev et al (2011), Haq and Wang (2016),
+Ostovari and Yu6 (2019) and Bissoyi and Patra 7 (2020) this research considers
+the Girvan-Newman and Louvain algorithms and compares them to an author1For more information, see https://www.canada.ca/en/health-canada/services/clinicaltrials.html
+2Quality assurance studies in the context of medical studies are studies which look at drugs
+which are already approved for use, but the goals are focused on other aspects of care such as
+drug delivery or quality of care.
+2
+=============================
+Figure 1: Two simple graphs with directed and undirected edges. Direction is
+noted by arrowheads at the end of the edges.
+developed algorithm, referred to as ”Smith-Pittman” 3, to identify collaboration
+networks between clinical trials classified by intervention.
+2 Materials and Methods
+2.1 The Data
+The data is simulated oncology clinical trials. There were 2970 patients enrolled
+in 515 clinical trials involving 41 principal investigators. For the identification of
+collaboration networks between oncologists, the analytic sample only consists of
+patients who were enrolled in more than one clinical trial within the time period
+studied. The resulting analytic sample consists of 389 patients enrolled in 288
+clinical trials. Among these clinical trials, some interventions can be classified
+into broader categories of targeted therapies, or immunotherapy. This has been
+identified in the data with “T:” and “I:” prefixes respectively. The clinical trials
+were classified by intervention type, presenting as 16 distinct intervention types
+among 470 patient enrollments. With this classification, the patient referral
+graph is constructed (see Figure 2).
+The analysis is preformed with the R programming language, and makes use
+of an extensive array of libraries and dependencies. The primary libraries that
+were utilized include igraph, tidyverse, and tidygraph. For the complete
+script, please refer to the Appendix - Program Syntax.
+2.2 Methods
+The goal of applying community detection algorithms with this data is to identify oncologist working groups among treatment interventions, based on the
+movement (incoming and outgoing referrals) of patients between the intervention types. These movements in the network are understood through measures
+3Named after the author and his co-supervisor, Tyler Pittman.
+3
+=============================
+Figure 2: Patient movement between clinical trials classified by intervention
+type at PM. Nodes indicate the treatment type, and labeled edges indicate
+the movement (subsequent enrollment) of patients between clinical trials in a
+given intervention of the same type (self loop), or differing. Among the clinical
+trials, some interventions can be classified into broader categories consisting of
+targeted therapies or immunotherapy. This has been identified in the data with
+“T:” and “I:” prefixes respectively.
+4
+=============================
+that are considered by the community detection algorithms’ optimization strategies. While the Girvan-Newman, Louvain and Smith-Pittman algorithms differ
+in their approaches to the identification of collaboration networks, their identification strategies are based on the maximization of modularity, Q- a measure
+that scores the degree of segregation within a network through tightly connected
+communities or clusters (See Newman 8 (2006)).
+The mathematical representation of modularity is defined in the igraph R
+package9 (2006) as:
+Q = 1
+m
+X
+i,j
+ 
+Aij − kout
+i kin
+j
+m
+!
+δ (ci, cj)
+Where m is the number of edges (patient movements), Aij is the number of
+connections shared by nodes i and j (movements between interventionsi and j),
+kout
+i and kin
+j are the number of edges coming out from nodei and going into node
+j (patient movements from intervention i and j) and δ (ci, cj) is an indicator
+variable identifying if nodes i and j are connected - either directly or through
+another node (if there is a patient movement between interventions i and j
+either directly or through some other intervention). For directed graphs, kout
+i
+and kin
+j are simply the number of connected edges possessed by nodes i and j,
+respectfully. For a more comprehensive overview modularity and other measures
+in social network analysis, see Newman (2006), Wasserman and Faust 10 (1994)
+and Latora et al 11 (2017).
+2.2.1 Girvan-Newman
+The Girvan-Newman algorithm is based on the evaluation of edges in a social
+network through edge-betweenness centrality. Edge-betweenness centrality is
+defined by Girvan and Newman (2002) as the number of shortest paths that
+go through an edge in a graph, divided by the total number of shortest paths
+between nodes i and j. Each edge in a graph has its own edge-betweenness
+centrality value. The igraph (2006) documentation defines edge-betweenness
+centrality for an edge e in a social network in mathematical terms as:
+X
+i̸=j
+giej/gij
+Where gij is the number of shortest paths between nodes i and j (patient
+movements between interventions i and j, either directly or through some other
+intervention(s)), and giej is the number of shortest paths which pass through
+edge e. Figure 3 provides an illustration of a simple network, showing the edge
+with the highest edge-betweenness centrality highlighted in red.
+Edge betweenness can be calculated for directed and undirected edges. As
+a result, the Girvan-Newman algorithm can be applied to directed or undirected graphs without any transformations. The steps of the Girvan-Newman
+algorithm are as follows:
+5
+=============================
+Figure 3: A simple network demonstrating an edge with a high edge-betweenness
+centrality, highlighted in red. The network consists of two densely connected
+clusters, with the red edge serving as the sole connection between them. This
+edge is crucial for communication between the two clusters, as most of the
+shortest paths that connect nodes from opposite clusters pass through it.
+1. Calculate edge-betweenness centrality for all edges in the network.
+2. Find the edge with the highest edge-betweenness centrality, and remove
+it from the network.
+3. Recalculate edge-betweenness centrality for all remaining edges.
+4. Repeat from step 2.
+Girvan-Newman can be utilized when the community structure is known, and
+will classify nodes into a predetermined number of communities based on the
+hierarchy produced by the algorithm (see Girvan and Newman 2002). When the
+community structure is not known, modularity is evaluated after each iteration
+of the algorithm. The grouping of nodes into distinct communities is selected
+via modularity maximization.
+2.2.2 Louvain
+The Louvain algorithm (by Blondel et al 2008) operates in two distinct phases.
+(i) In the first phase, each node in the network is considered as their own
+community, resulting in the initial partition with as many communities as there
+are nodes. The algorithm then assesses the potential modularity gain for each
+node i if it were to leave its current community and join the community of node
+j. After evaluating the potential modularity gain across all communities, node
+i is reassigned to the community of node j, where the modularity increase is
+maximized. The process is iteratively and sequentially applied for all nodes,
+until no further improvement can be achieved. This first phase stops when
+6
+=============================
+Figure 4: Reproduced illustration of the Louvain algorithm (originally designed
+by Blondel et al (2008)).
+a local maximum of modularity is reached, meaning that no subsequent node
+move can enhance modularity. (ii) The second phase involves constructing a
+new network as represented by the communities identified in the first phase.
+Links between nodes of the same community are viewed as “self-loops” for the
+community in the new network. Once this second phase is complete, the first
+phase of the algorithm can be reapplied. The combination of these two phases
+is referred to as a “pass”. The algorithm terminates when there is no other local
+maxima in modularity to be achieved in subsequent passes.
+A key limitation of the Louvain algorithm is that it is generally programmed
+to work only with undirected graphs 4. In order to apply the Louvain algorithm
+to a directed graph, it must first be converted to an undirected graph. Figure
+4 is a reproduction of Blodel et al’s (2008) illustration of the algorithm.
+2.2.3 Smith-Pittman
+The ”Smith-Pittman” algorithm is a modification of the Girvan-Newman algorithm, where degree centrality is considered. Degree centrality of a node is
+simply defined as the number of connections a node has within a given network
+(see figure 5). The algorithm proceeds through the following steps:
+1. Calculate the degree centrality for each node, and the edge-betweenness
+4Work on extending the Louvain algorithm to accommodate directed graphs has been an
+outstanding issue in the igraph developer community since 2015 (See: https://github.com/
+igraph/igraph/issues/890). However, Dugu´ e and Perez12 (2022) have done some work on
+this.
+7
+=============================
+Figure 5: A simple network highlighting node degree. The center node (colored
+red) possesses the highest number of connections and as a result possesses the
+highest degree and degree centrality index.
+centrality of all edges in the network.
+2. Identify the subgraph associated with the node that has the highest degree
+centrality.
+3. Remove the edge possessing the highest calculated edge-betweenness centrality.
+4. Recalculate the degree centrality for all nodes, and the edge-betweenness
+centrality for the remaining edges in the network.
+5. Repeat from step 2.
+Figure 6 provides a visual representation of this algorithm. Like GirvanNewman, the Smith-Pittman algorithm can be applied to both directed and
+undirected graphs. Conceptually, the algorithm can be specified to terminate
+once a predetermined number of communities have been identified. However, its
+primary design is for use in an unsupervised setting, where clusters are identified
+through the maximization of modularity as evaluated after each iteration of the
+algorithm.
+3 Results
+Figures 7-9 show the communities identified by the algorithms, through convex
+hulls highlighting the grouped interventions. Tables 1-3 show the grouping of
+interventions into communities, and the breakdown by frequency of incoming
+and outgoing patient referrals for each treatment intervention studied. Figure 7
+demonstrates that the Girvan-Newman algorithm identified each intervention as
+a separate community (Q = 0.044). This result is particularly uninformative, as
+8
+=============================
+Figure 6: Illustration of the Smith-Pittman algorithm. Highlighted convex hulls
+denote the identification of distinct communities.
+it is equivalent to not applying any community detection method to identify oncologist collaboration networks between the interventions. Figure 8 shows that
+the Louvain algorithm groups interventions into four distinct working groups,
+achieving the highest modularity score ( Q = 0.177). However, the underlying rationale and meaning behind these groupings remains unclear, beyond the
+objective to cluster interventions as to maximize modularity.
+Figure 9 shows that the Smith-Pittman algorithm ( Q = 0.08) identified
+eight communities. Six of these communities consist of individual interventions
+- namely T: Small Molecule, I:MAbs 5 Checkpoint, I:Combined, I:MAbs Targeting, Combined Modality and Radioconjugate - while the remaining two communities encompass multiple interventions. The interpretation of the communities
+identified by the Smith-Pittman algorithm can be facilitated by the degree of
+connectivity among the interventions within these communities. Communities
+comprised of individual interventions either have the highest or a substantial
+number of patient referrals, whether incoming from or outgoing to other interventions, or they have the least. Figure 10 illustrates the distribution of
+interventions by patient referrals, ordered from smallest to largest, and highlights the thresholds beyond which single intervention communities are positioned. The interpretation of the communities identified by the Smith-Pittman
+algorithm suggests the existence of both highly connected, and less connected
+interventions, as well as broader groups corresponding to typical intervention
+types - there is a gradient that is evident in social partitioning. This interpretation offers an intuitive understanding related to the formation of collaboration
+networks being a function of intervention “popularity” - i.e. patient referrals
+outgoing and incoming to and from other interventions.
+5Short for Monoclonal Antibodies.
+9
+=============================
+Figure 7: Detected communities via Girvan-Newman with modularity maximization. Sixteen distinct communities.
+10
+=============================
+Figure 8: Detected communities via Louvain algorithm with modularity maximization. Four distinct communities.
+11
+=============================
+Figure 9: Detected communities via Smith-Pittman algorithm with modularity
+maximization. Eight distinct communities.
+12
+=============================
+Figure 10: Referral distribution among interventions. Interventions outside
+the boundaries (T: Small Molecule, I:MAbs Checkpoint, I: Combined, I:Mabs
+Targeting, Radioconjugate and Combined Modality) are each identified as individual communities, while interventions within them are identified as belonging
+to communities consisting of multiple interventions.
+13
+=============================
+Intervention Referrals In Referrals Out Total
+Chemotherapy 4 10 14
+Combined Modality 0 1 1
+Drug Repurposing 7 3 10
+I: Adoptive Cell Transfer 10 3 13
+I: Anti Cancer Vaccine 4 7 11
+I: Combined 54 22 76
+I: MAbs Checkpoint 92 147 239
+I: MAbs Co-Stimulatory 31 22 53
+I: MAbs Targeting 31 22 53
+I: Oncolytic Virus 4 5 9
+I: Other 25 6 31
+Radioconjugate 1 0 1
+T: Antibody-Drug Conjugate 18 10 28
+T: Combined 9 8 17
+T: Monoclonal Antibody 6 16 22
+T: Small Molecule 174 188 362
+Table 1: Girvan-Newman communities identified. Each intervention is their
+own community.
+4 Discussion
+Where the Girvan-Newman algorithm failed to identify communities, the Louvain and Smith-Pittman algorithms succeeded. A possible explanation for this
+discrepancy lies in the nature of the data analyzed, which includes patient referrals to clinical trials that investigate the same intervention types as the clinical trials patients were previously enrolled in. In graph theory, such referrals
+are represented as “self loops” and introduce complexity in the network. The
+Girvan-Newman algorithm - whose original design was not for complex networks
+- struggles in such contexts, leading to its failure to group multiple interventions
+into communities based on modularity maximization.
+The Louvain algorithm successfully detected communities. However, the resulting groups were difficult to interpret. This difficulty arises because the Louvain algorithm bases its community selection purely on modularity maximization, and does not consider the direction of patient movements the underlying
+structural or functional significance of particular interventions in the context of
+the network. The primary advantage of the Louvain algorithm is its efficiency in
+preforming community detection on large networks. It has been widely used in
+applications such as the Twitter Social Network (Pujol et al. 2009) which consisted of 2.4 million nodes and 38 million links, and mobile phone network data
+(Greene et al. 2010) with 4 million nodes, 100 million links. These networks are
+orders of magnitude larger than the patient referral network analyzed in this
+study, highlighting the scalability of the Louvain algorithm. However, utility
+14
+=============================
+Intervention Referrals In Referrals Out Total
+Community: 1
+Drug Repurposing 7 3 10
+I: Other 25 6 31
+T: Monoclonal Antibody 6 16 22
+T: Small Molecule 174 188 362
+Community: 2
+Combined Modality 0 1 1
+I: Adoptive Cell Transfer 10 3 13
+I: Anti Cancer Vaccine 4 7 11
+I: MAbs Checkpoint 92 147 239
+Radioconjugate 1 0 1
+T: Antibody-Drug Conjugate 18 10 28
+Community: 3
+I: Combined 54 22 76
+I: MAbs Co-Stimulatory 31 22 53
+I: Oncolytic Virus 4 5 9
+Community: 4
+Chemotherapy 4 10 14
+I: MAbs Targeting 31 22 53
+T: Combined 9 8 17
+Table 2: Louvain communities identified and grouped interventions
+15
+=============================
+Intervention Referrals In Referrals Out Total
+Community: 1
+T: Small Molecule 174 188 362
+Community: 2
+I: MAbs Checkpoint 92 147 239
+Community: 3
+Chemotherapy 4 10 14
+I: Adoptive Cell Transfer 10 3 13
+I: Anti Cancer Vaccine 4 7 11
+I: MAbs Co-Stimulatory 31 22 53
+I: Oncolytic Virus 4 5 9
+T: Antibody-Drug Conjugate 18 10 28
+T: Combined 9 8 17
+Community: 4
+I: Combined 54 22 76
+Community: 5
+I: MAbs Targeting 31 22 53
+Community: 6
+Drug Repurposing 7 3 10
+I: Other 25 6 31
+T: Monoclonal Antibody 6 16 22
+Community: 7
+Combined Modality 0 1 1
+Community: 8
+Radioconjugate 1 0 1
+Table 3: Smith-Pittman communities and identified and grouped interventions
+16
+=============================
+of such a algorithm is limited in smaller, more specialized networks where the
+interpretability and justification of communities identified is important.
+In contrast, the Smith-Pittman algorithm directly addresses connectivity of
+interventions studied in the clinical trials, by incorporating degree centrality
+and edge-betweenness centrality. This approach allows for the identification of
+communities with a more ordered structure, distinguishing between highly connected and minor interventions as they reflect the relational dynamics in the
+network. The results from the Smith-Pittman algorithm are promising, however,
+the results from this analysis alone is insufficient to establish generalizability of
+the algorithm. To fully assess its usefulness, a formal simulation study with further application of the Smith-Pittman algorithm in diverse settings is necessary.
+Additionally, the practical value of identified communities will become evident
+when they are applied as grouping variables in downstream analysis, such as
+outcome prediction or intervention effectiveness studies.
+Further research should focus on subgroup analysis, and exploring extensions
+back to traditional statistical methods, such as regression and survival analysis.
+This research can further validate the utility of the identified communities, and
+the use of SNA and community detection algorithms in clinical research settings. The results of the Smith-Pittman algorithm lay the groundwork for these
+efforts, and potentially offer a robust tool for community detection in social
+and complex networks. Further work with the identified communities should
+involve assessment of the impact of community structure on patient outcomes,
+and identify if there are any structural inequities present in clinical trial enrollments. This line of research can lead to the identification of collaboration
+networks that improve patient care in clinical settings.
+17
+=============================
+5 References
+1. Rostami, M., Oussalah, M., Berahmand, K. & Farrahi, V. Community Detection Algorithms in Healthcare Applications: A Systematic Review. IEEE
+Access 11, 30247–30272 (2023).
+2. Georgiev, H., Tsalatsanis, A., Kumar, A. & Djulbegovic, B. Social Network Analysis (SNA) of Research Programs In Multiple Myeloma (MM). Blood
+118, 3144–3144 (2011).
+3. Girvan, M. & Newman, M. E. J. Community structure in social and
+biological networks. Proceedings of the National Academy of Sciences 99, 7821–
+7826 (2002).
+4. Haq, N. & Wang, Z. J. Community detection from genomic datasets across
+human cancers. in 2016 IEEE Global Conference on Signal and Information Processing (GlobalSIP) 1147–1150 (IEEE, 2016). doi:10.1109/GlobalSIP.2016.7906021.
+5. Blondel, V. D., Guillaume, J.-L., Lambiotte, R. & Lefebvre, E. Fast
+unfolding of communities in large networks. Journal of Statistical Mechanics:
+Theory and Experiment 2008, P10008 (2008).
+6. Ostovari, M. & Yu, D. Impact of care provider network characteristics on
+patient outcomes: Usage of social network analysis and a multi-scale community
+detection. PLoS One 14, e0222016 (2019).
+7. Bissoyi, S. & Patra, M. R. Community Detection in a Patient-Centric
+Social Network. in 171–182 (2021). doi:10.1007/978-981-15-7394-1 17.
+8. Newman, M. E. J. Modularity and community structure in networks.
+Proceedings of the National Academy of Sciences 103, 8577–8582 (2006).
+9. Csardi, G. & Nepusz, T. The igraph software package for complex network
+research. InterJournal, Complex Systems 1695 (2006).
+10. Wasserman, S. & Faust, K. Social Network Analysis. (Cambridge University Press, 1994). doi:10.1017/CBO9780511815478.
+11. Latora, V., Nicosia, V. & Russo, G. Complex Networks. (Cambridge
+University Press, 2017). doi:10.1017/9781316216002.
+12. Dugu´ e, N. & Perez, A. Direction matters in complex networks: A theoretical and applied study for greedy modularity optimization. Physica A: Statistical Mechanics and its Applications 603, 127798 (2022).
+18
+=============================
+6 Appendix - Program Syntax
+1 library ( ti dy gr ap h )
+2 library ( igraph )
+3 library ( ig . degree . b e t w e e n n e s s ) # Author de ve lo ped
+methodology , pending public release
+4 library ( plyr ) # for join _ all
+5 library ( gt ) # for tables
+6 # Load R Data
+7 real _ df <- readRDS ( " path / to / data . rds " )
+8
+9 real _ df $ New _ I n t e r v e n t i o n _ Name [ real _ df$ New _ I n t e r v e n t i o n _ Name
+% in % c ( " Immunotherapy MAbs - immunomodulatory - C h e c k p o i n t " ) ] <- " I : MAbs
+C h e c k p o i n t " ;
+10 real _ df $ New _ I n t e r v e n t i o n _ Name [ real _ df$ New _ I n t e r v e n t i o n _ Name
+% in % c ( " Tageted therapy - antibody - drug co nj ug at e " ) ] <" T : Antibody - Drug Co nj ug at e " ;
+11 real _ df $ New _ I n t e r v e n t i o n _ Name [ real _ df$ New _ I n t e r v e n t i o n _ Name
+% in % c ( " Immunotherapy MAbs - immunomodulatory - Co - S t i m u l a t o r y " ) ] <- " I : MAbs
+Co - S t i m u l a t o r y " ;
+12 real _ df $ New _ I n t e r v e n t i o n _ Name [ real _ df$ New _ I n t e r v e n t i o n _ Name
+% in % c ( " Immunotherapy - Immuno + other i n v e s t i g a t i o n a l
+agent " ) ] <- " I : Combined " ;
+13 real _ df $ New _ I n t e r v e n t i o n _ Name [ real _ df$ New _ I n t e r v e n t i o n _ Name
+% in % c ( " Targeted therapy - combined ( small molecule +
+m o n o c l o n a l antibody ) " ) ] <- " T : Combined " ;
+14 real _ df $ New _ I n t e r v e n t i o n _ Name [ real _ df$ New _ I n t e r v e n t i o n _ Name
+% in % c ( " Immunotherapy - MAbs - Tumour - ta rg et in g ( includes
+immunoconjugates , naked MAbs ) " ) ] <- " I : MAbs Ta rg et in g " ;
+15 real _ df $ New _ I n t e r v e n t i o n _ Name [ real _ df$ New _ I n t e r v e n t i o n _ Name
+% in % c ( " Targeted therapy - small molecule " ) ] <- " T :
+Small Molecule " ;
+16 real _ df $ New _ I n t e r v e n t i o n _ Name [ real _ df$ New _ I n t e r v e n t i o n _ Name
+% in % c ( " Immunotherapy - Other " ) ] <- " I : Other " ;
+17 real _ df $ New _ I n t e r v e n t i o n _ Name [ real _ df$ New _ I n t e r v e n t i o n _ Name
+% in % c ( " Targeted therapy - m o n o c l o n a l antibody " ) ] <- " T :
+M o n o c l o n a l Antibody " ;
+18 real _ df $ New _ I n t e r v e n t i o n _ Name [ real _ df$ New _ I n t e r v e n t i o n _ Name
+% in % c ( " Immunotherapy - Adoptive Cell Transfer ( e . g .
+TILS ) " ) ] <- " I : Adoptive Cell Transfer " ;
+19 real _ df $ New _ I n t e r v e n t i o n _ Name [ real _ df$ New _ I n t e r v e n t i o n _ Name
+% in % c ( " Immunotherapy - combined types " ) ] <- " I :
+Combined " ;
+20 real _ df $ New _ I n t e r v e n t i o n _ Name [ real _ df$ New _ I n t e r v e n t i o n _ Name
+% in % c ( " Other - drug r e p u r p o s i n g " ) ] <- " Drug
+R e p u r p o s i n g " ;
+19
+=============================
+21 real _ df $ New _ I n t e r v e n t i o n _ Name [ real _ df$ New _ I n t e r v e n t i o n _ Name
+% in % c ( " Immunotherapy - Cy to ki ne s ( eg . INFa , IL ,
+H e m a t o p o i e t i c growth factors ) " ) ] <- " I : MAbs
+Co - S t i m u l a t o r y " ;
+22 real _ df $ New _ I n t e r v e n t i o n _ Name [ real _ df$ New _ I n t e r v e n t i o n _ Name
+% in % c ( " Multiple - Bi om ar ke r Targeted " ) ] <- " T : Combined " ;
+23 real _ df $ New _ I n t e r v e n t i o n _ Name [ real _ df$ New _ I n t e r v e n t i o n _ Name
+% in % c ( " Immunotherapy - Anti Cancer Vaccine - Peptide
+based vaccine " ) ] <- " I : Anti Cancer Vaccine " ;
+24 real _ df $ New _ I n t e r v e n t i o n _ Name [ real _ df$ New _ I n t e r v e n t i o n _ Name
+% in % c ( " C h e m o t h e r a p y " ) ] <- " C h e m o t h e r a p y " ;
+25 real _ df $ New _ I n t e r v e n t i o n _ Name [ real _ df$ New _ I n t e r v e n t i o n _ Name
+% in % c ( " Immunotherapy - On co ly ti c Virus " ) ] <- " I :
+On co ly ti c Virus " ;
+26 real _ df $ New _ I n t e r v e n t i o n _ Name [ real _ df$ New _ I n t e r v e n t i o n _ Name
+% in % c ( " Combined modality ( e . g chemoradiation ,
+EBRT + Brachy ) " ) ] <- " Combined Modality " ;
+27 real _ df $ New _ I n t e r v e n t i o n _ Name [ real _ df$ New _ I n t e r v e n t i o n _ Name
+% in % c ( " Immunotherapy - Anti Cancer Vaccine - Gene Therapy
+( e . g DNA / RNA vaccines ) " ) ] <- " I : Anti Cancer Vaccine " ;
+28 real _ df $ New _ I n t e r v e n t i o n _ Name [ real _ df$ New _ I n t e r v e n t i o n _ Name
+% in % c ( " Other - r a d i o c o n j u g a t e " ) ] <- " R a d i o c o n j u g a t e " ;
+29 real _ df $ New _ I n t e r v e n t i o n _ Name [ real _ df$ New _ I n t e r v e n t i o n _ Name
+% in % c ( " Homonal Tr ea tm en t " ) ] <- " Drug R e p u r p o s i n g " ;
+30
+31
+32 i n t e r v e n t i o n _ graph _ real _ directed <- real _ df | >
+33 dplyr :: group _ by ( Subject _ ID , Study _ ID ) | >
+34 dplyr :: filter ( dplyr :: n () > 1) | >
+35 dplyr :: distinct ( pick ( Subject _ ID , Study _ ID ) ,. keep _ all =
+TRUE ) | >
+36 dplyr :: ungroup () | >
+37 dplyr :: filter ( Subject _ ID % in %
+names ( table ( Subject _ ID ) ) [ table ( Subject _ ID ) > 1]) | >
+38 dplyr :: group _ by ( Subject _ ID ) | >
+39 dplyr :: group _ split () | >
+40 lapply ( function ( x ) x | >
+41 dplyr :: mutate (x , index = 1: nrow ( x ) ,
+42 di re ct io n = ifelse ( index %% 2 == 1 ,
+" from " ," to " ) ) ) | >
+43 do . call ( what = rbind ) | >
+44 dplyr :: select ( Subject _ ID , Study _ ID , direction ,
+New _ I n t e r v e n t i o n _ Name ) | >
+45 tidyr :: pivot _ wider (
+46 id _ cols = c ( Subject _ ID ) ,
+47 names _ from = direction ,
+48 values _ from = c ( New _ I n t e r v e n t i o n _ Name , Study _ ID ) ) | >
+49 dplyr :: rename ( from = New _ I n t e r v e n t i o n _ Name _ from ,
+50 to = New _ I n t e r v e n t i o n _ Name _ to ,
+51 Study _ ID = Study _ ID _ from ) | >
+20
+=============================
+52 tidyr :: unnest ( from ) | >
+53 tidyr :: unnest ( to ) | >
+54 tidyr :: unnest ( Study _ ID ) | >
+55 tidyr :: unnest ( Study _ ID _ to ) | >
+56 dplyr :: mutate ( from = str _ wrap ( from , width = 30) ,
+57 to = str _ wrap ( to , width = 30) ) | >
+58 # dplyr :: group _ by ( from , to ) | >
+59 # dplyr :: count ( name =" Num _ Patients ") | >
+60 t id yg ra ph :: as _ tbl _ graph ( directed = TRUE ) | >
+61 igraph :: as . igraph ()
+62
+63
+64 i n t e r v e n t i o n _ graph _ real _ u n d i r e c t e d <- real _ df | >
+65 dplyr :: group _ by ( Subject _ ID ) | >
+66 dplyr :: filter ( dplyr :: n () > 1) | >
+67 dplyr :: distinct ( pick ( Subject _ ID , Study _ ID ) ,. keep _ all =
+TRUE ) | >
+68 dplyr :: ungroup () | >
+69 dplyr :: filter ( Subject _ ID % in %
+names ( table ( Subject _ ID ) ) [ table ( Subject _ ID ) > 1]) | >
+70 dplyr :: group _ by ( Subject _ ID ) | >
+71 dplyr :: group _ split () | >
+72 lapply ( function ( x ) x | >
+73 dplyr :: mutate (x , index = 1: nrow ( x ) ,
+74 di re ct io n = ifelse ( index %% 2 == 1 ,
+" from " ," to " ) ) ) | >
+75 do . call ( what = rbind ) | >
+76 dplyr :: select ( Subject _ ID , Study _ ID , direction ,
+New _ I n t e r v e n t i o n _ Name ) | >
+77 tidyr :: pivot _ wider (
+78 id _ cols = c ( Subject _ ID ) ,
+79 names _ from = direction ,
+80 values _ from = c ( New _ I n t e r v e n t i o n _ Name , Study _ ID ) ) | >
+81 dplyr :: rename ( from = New _ I n t e r v e n t i o n _ Name _ from ,
+82 to = New _ I n t e r v e n t i o n _ Name _ to ,
+83 Study _ ID = Study _ ID _ from ) | >
+84 tidyr :: unnest ( from ) | >
+85 tidyr :: unnest ( to ) | >
+86 tidyr :: unnest ( Study _ ID ) | >
+87 tidyr :: unnest ( Study _ ID _ to ) | >
+88 dplyr :: mutate ( from = str _ wrap ( from , width = 30) ,
+89 to = str _ wrap ( to , width = 30) ) | >
+90 t id yg ra ph :: as _ tbl _ graph ( directed = FALSE ) | >
+91 igraph :: as . igraph ()
+92
+93
+94 own _ subj _ mult _ studies _ check <- real _ df | >
+95 dplyr :: distinct ( Subject _ ID , Study _ ID ) | >
+96 dplyr :: group _ by ( Subject _ ID ) | >
+97 dplyr :: count ( name = " N _ Studies " ) | >
+21
+=============================
+98 dplyr :: filter ( N _ Studies > 1)
+99 # 389 p a r t i c i p a n t s enrolled in more than 1 study in 470
+in st an ce s ;
+100
+101
+102
+103 # ## Limit analysis to p a r t i c i p a n t s who enrolled in more
+than 1 clinical trial ;
+104
+105
+106 own <- real _ df | >
+107 # Adding this line because Tyler has it as well .
+108 dplyr :: mutate ( eligible = " eligible " ) | >
+109 dplyr :: filter ( Subject _ ID % in %
+unique ( own _ subj _ mult _ studies _ check $ Subject _ ID ) ) | >
+110 dplyr :: select (
+111 " Subject _ ID " ,
+112 " Study _ ID " ,
+113 " Enrolled _ Date _ Time " ,
+114 " New _ I n t e r v e n t i o n _ Name " ,
+115 " PI _ ID " ,
+116 " AE _ Grade _ 3 _ Plus " ,
+117 " New _ I n t e r v e n t i o n _ Name " ,
+118 " eligible " ,
+119 " Age _ 40 " ,
+120 " Age _ 65 " ,
+121 " Baseline _ AE " ,
+122 " New _ Int _ Name " ,
+123 " Phase " ,
+124 " R a n d o m i z e d " ,
+125 " C o m b i n a t i o n " ,
+126 " Sponsor _ Type " ,
+127 " Disease _ Site _ Group "
+128 )
+129
+130
+131
+132 own _ check <- own | >
+133 dplyr :: select ( Subject _ ID , Study _ ID ,
+New _ I n t e r v e n t i o n _ Name , PI _ ID ) | >
+134 dplyr :: filter ( Subject _ ID % in %
+unique ( own _ subj _ mult _ studies _ check $ Subject _ ID ) ) | >
+135 dplyr :: distinct ( Subject _ ID , Study _ ID ,
+New _ I n t e r v e n t i o n _ Name , PI _ ID ) | >
+136 dplyr :: group _ by ( Subject _ ID , Study _ ID ,
+New _ I n t e r v e n t i o n _ Name , PI _ ID )
+137
+138 own _ check <- as . data . frame ( own _ check )
+139
+22
+=============================
+140 # ## have to do New _ I n t e r v e n t i o n _ Name in here for correct
+d e p a r t m e n t ;
+141 l i n k e d D a t a S t u d i e s _ 0 <- own | >
+142 dplyr :: distinct ( New _ I n t e r v e n t i o n _ Name , Study _ ID ,
+Subject _ ID , . keep _ all = TRUE ) | >
+143 dplyr :: group _ by ( New _ I n t e r v e n t i o n _ Name , Study _ ID ) | >
+144 dplyr :: count ( name = " Num _ Patients " )
+145
+146
+147 l i n k e d D a t a S t u d i e s <- own | >
+148 dplyr :: select ( New _ I n t e r v e n t i o n _ Name ) | >
+149 dplyr :: group _ by ( New _ I n t e r v e n t i o n _ Name )
+150
+151 l i n k e d D a t a P I s _ 0 <- own | >
+152 dplyr :: distinct ( PI _ ID , New _ I n t e r v e n t i o n _ Name , Study _ ID ,
+Subject _ ID ) | >
+153 dplyr :: group _ by ( PI _ ID , New _ I n t e r v e n t i o n _ Name , Study _ ID ) | >
+154 dplyr :: count ( name = " Num _ Patients " )
+155
+156
+157 l i n k e d D a t a P I s <- own | >
+158 dplyr :: distinct ( PI _ ID , New _ I n t e r v e n t i o n _ Name , Study _ ID ) | >
+159 dplyr :: group _ by ( PI _ ID )
+160
+161 l i n k e d D a t a S u b j e c t _ ID <- own | >
+162 dplyr :: select (
+163 Subject _ ID ,
+164 Enrolled _ Date _ Time ,
+165 Study _ ID ,
+166 New _ I n t e r v e n t i o n _ Name ,
+167 New _ Int _ Name ,
+168 eligible ,
+169 Combination ,
+170 Randomized ,
+171 AE _ Grade _ 3 _ Plus ,
+172 Age _ 65
+173 ) | >
+174 dplyr :: arrange (
+175 Subject _ ID ,
+176 Enrolled _ Date _ Time ,
+177 Study _ ID ,
+178 New _ I n t e r v e n t i o n _ Name ,
+179 New _ Int _ Name ,
+180 eligible ,
+181 desc ( AE _ Grade _ 3 _ Plus )
+182 ) | >
+183 dplyr :: group _ by ( Subject _ ID , Study _ ID ,
+New _ I n t e r v e n t i o n _ Name ) | >
+184 dplyr :: filter ( row _ number () == 1)
+185
+23
+=============================
+186 reach2 = function ( x ) {
+187 r = vector ( length = vcount ( x ) )
+188 for ( i in 1: vcount ( x ) ) {
+189 n = n e i g h b o r h o o d (x ,2 , nodes = i )
+190 ni = unlist ( n )
+191 l = length ( ni )
+192 r [ i ]=( l ) / vcount ( x ) }
+193 r }
+194
+195 reach3 = function ( x ) {
+196 r = vector ( length = vcount ( x ) )
+197 for ( i in 1: vcount ( x ) ) {
+198 n = n e i g h b o r h o o d (x ,3 , nodes = i )
+199 ni = unlist ( n )
+200 l = length ( ni )
+201 r [ i ]=( l ) / vcount ( x ) }
+202 r }
+203
+204 dwreach = function ( x ) {
+205 d is ta nc es = shortest . paths ( x ) # create matrix of geodesic
+di st an ce s
+206 diag ( d is ta nc es ) =1 # replace the diagonal with 1 s
+207 weights =1 / di st an ce s # take the r e c i p r o c a l of d is ta nc es
+208 apply ( weights ,1 , sum ) # sum for each node ( row )
+209 }
+210
+211 #
+212
+213 fpntable <- table ( own $ Subject _ ID ) ;
+214 otable <- table ( own $ PI _ ID ) ;
+215 rtable <- table ( own $ New _ I n t e r v e n t i o n _ Name ) ;
+216 ownSmall <- own ;
+217 three _ way _ count <- ownSmall | >
+218 dplyr :: select ( PI _ ID , New _ I n t e r v e n t i o n _ Name , Study _ ID ,
+Subject _ ID ) | >
+219 dplyr :: group _ by ( PI _ ID , New _ I n t e r v e n t i o n _ Name , Study _ ID ,
+Subject _ ID ) | >
+220 dplyr :: count ( name = " freq " )
+221 three _ way _ count <- as . data . frame ( three _ way _ count ) ;
+222
+223
+224 edgelist <- cbind ( three _ way _ count $ PI _ ID ,
+three _ way _ count $ New _ I n t e r v e n t i o n _ Name ,
+three _ way _ count $ Study _ ID , three _ way _ count $ Subject _ ID ,
+three _ way _ count $ freq ) ;
+225
+226 colnames ( edgelist ) <- c ( " PI _ ID " , " New _ I n t e r v e n t i o n _ Name " ,
+" Study _ ID " , " Subject _ ID " , " freq " ) ;
+227 edgelist <- as . data . frame ( edgelist ) ;
+228 l i n k e d D a t a P I s _ 0 <- as . data . frame ( l i n k e d D a t a P I s _ 0) ;
+24
+=============================
+229 l i n k e d D a t a P I s <- as . data . frame ( l i n k e d D a t a P I s ) ;
+230 l i n k e d D a t a S t u d i e s _ 0 <- as . data . frame ( l i n k e d D a t a S t u d i e s _ 0) ;
+231 l i n k e d D a t a S t u d i e s <- as . data . frame ( l i n k e d D a t a S t u d i e s ) ;
+232 l i n k e d D a t a S u b j e c t _ ID <- as . data . frame ( l i n k e d D a t a S u b j e c t _ ID ) ;
+233
+234 ed ge li st 0 <- join _ all ( list ( edgelist , l i n k e d D a t a P I s _ 0 ,
+l i n k e d D a t a S t u d i e s _ 0) , by = c ( " New _ I n t e r v e n t i o n _ Name " ,
+" Study _ ID " ) , type = " left " , match = " first " ) ;
+235 e d g e l i s t 0 0 <- join _ all ( list ( edgelist0 ,
+l i n k e d D a t a S u b j e c t _ ID ) , by = c ( " Subject _ ID " ,
+" New _ I n t e r v e n t i o n _ Name " , " Study _ ID " ) , type = " left " , match
+= " first " ) ;
+236 e d g e l i s t 0 0 _ tibble <- as _ tibble ( e d g e l i s t 0 0 ) ;
+237
+238
+239 edgelist <- e d g e l i s t 0 0 [ , colnames ( e d g e l i s t 0 0 ) % in %
+c ( " Subject _ ID " , " Study _ ID " , " Enrolled _ Date _ Time " ,
+" New _ I n t e r v e n t i o n _ Name " , " PI _ ID " , " Num _ Patients " ,
+" eligible " , " R a n d o m i z e d " , " C o m b i n a t i o n " , " freq " ,
+" D e p a r t m e n t " , " Enrolled _ Date _ Time " ,
+" Status _ Change _ Date _ Time " , " New _ Int _ Name " ,
+" AE _ Grade _ 3 _ Plus " , " Age _ 65 " ) ];
+240
+241 edgelist _ count <- length ( edgelist $ Subject _ ID ) ;
+242
+243 n _ pi <- length ( unique ( edgelist $ PI _ ID ) ) ;
+244 n _ subjects <- length ( unique ( edgelist $ Subject _ ID ) ) ;
+245 n _ studies <- length ( unique ( edgelist $ New _ I n t e r v e n t i o n _ Name ) ) ;
+246 strat <- unique ( eval ( parse ( text = paste ( " edgelist $ " ,
+" eligible " , sep = " " ) ) ) ) ;
+247 strat <- na . omit ( strat ) ;
+248
+249 edgelist <- edgelist [ order ( edgelist $ Subject _ ID ,
+edgelist $ Enrolled _ Date _ Time ,
+edgelist $ New _ I n t e r v e n t i o n _ Name ) ,];
+250 # which ( is . na ( eval ( parse ( text = paste (" edgelist $ " , var [ k ] ,
+sep ="") ) ) ) ) ; # none , good check ;
+251
+252 edgelist <- edgelist [ , colnames ( edgelist ) % in %
+c ( " Subject _ ID " , " Study _ ID " , " New _ I n t e r v e n t i o n _ Name " ,
+" PI _ ID " , " Num _ Patients " , " freq " , " eligible " ,
+" R a n d o m i z e d " , " C o m b i n a t i o n " , " D e p a r t m e n t " ,
+" Enrolled _ Date _ Time " , " Status _ Change _ Date _ Time " ,
+" New _ Int _ Name " , " AE _ Grade _ 3 _ Plus " , " Age _ 65 " ) ];
+253
+254 edgelist $ Subject _ ID <- as . ch ar ac te r ( edgelist $ Subject _ ID ) ;
+255 edgelist $ Study _ ID <- as . ch ar ac te r ( edgelist $ Study _ ID ) ;
+256 edgelist $ PI _ ID <- as . c ha ra ct er ( edgelist $ PI _ ID ) ;
+257 edgelist $ New _ I n t e r v e n t i o n _ Name <as . ch ar ac te r ( edgelist $ New _ I n t e r v e n t i o n _ Name ) ;
+25
+=============================
+258 edgelist $ freq <- as . numeric ( as . c ha ra ct er ( edgelist $ freq ) ) ;
+259
+260 e d g e l i s t P r e _ st <- edgelist
+261
+262 c o u n t e r S t r a t <- length ( strat )
+263
+264 st = strat ;
+265 st ra ta Ca t = st ;
+266 edgelist <- e d g e l i s t P r e _ st | >
+267 filter ( eval ( parse ( text = " eligible " ) ) == st )
+268 edgelist <- as . data . frame ( edgelist ) ;
+269 n _ studies _ strata <length ( unique ( edgelist $ New _ I n t e r v e n t i o n _ Name ) ) ;
+270
+271 edgelist <- edgelist [ order ( edgelist $ Subject _ ID ,
+edgelist $ Enrolled _ Date _ Time ,
+edgelist $ New _ I n t e r v e n t i o n _ Name ) ,];
+272
+273
+274 # ##
+275 # ## DO THIS FOR A SIMPLER DATASET TO CHECK CODE ;
+276 # ##
+277 edgelist <- edgelist | >
+278 dplyr :: arrange ( Subject _ ID , Enrolled _ Date _ Time ) | >
+279 dplyr :: group _ by ( Subject _ ID ) | >
+280 dplyr :: mutate ( order = row _ number () ) | >
+281 dplyr :: mutate ( from = Study _ ID ,
+282 to = Study _ ID ,
+283 order _ from = order ,
+284 order _ to = order )
+285
+286 igraph0 <- edgelist | >
+287 dplyr :: bind _ rows ( edgelist ) | >
+288 dplyr :: arrange ( Subject _ ID , Study _ ID ) | >
+289 dplyr :: group _ by ( Subject _ ID , Study _ ID ) | >
+290 dplyr :: ungroup () | >
+291 dplyr :: group _ by ( Subject _ ID ) | >
+292 dplyr :: group _ split () | >
+293 lapply ( function ( x ) x | >
+294 dplyr :: mutate (x , index = 1: nrow ( x ) ,
+295 di re ct io n = ifelse ( index %% 2 == 1 ,
+" from " ," to " ) ) ) | >
+296 do . call ( what = rbind ) | >
+297 dplyr :: select ( Subject _ ID , Study _ ID , di re ct io n ) | >
+298 tidyr :: pivot _ wider (
+299 id _ cols = c ( Subject _ ID ) ,
+300 names _ from = direction ,
+301 values _ from = c ( Study _ ID ) ) | >
+302 tidyr :: unnest ( from , . drop = TRUE ) | >
+303 tidyr :: unnest ( to , . drop = TRUE )
+26
+=============================
+304
+305 igraph1 <- plyr :: join _ all ( list ( igraph0 ,
+edgelist [ , c ( " Subject _ ID " , " from " , " order _ from " ) ]) ,
+by = c ( " Subject _ ID " , " from " ) , type = ’ left ’) ;
+306
+307 igraph2 <- plyr :: join _ all ( list ( igraph1 ,
+edgelist [ , c ( " Subject _ ID " , " to " , " order _ to " ) ]) ,
+by = c ( " Subject _ ID " , " to " ) , type = ’ left ’) ;
+308
+309 igraph2 <- igraph2 | >
+310 dplyr :: filter ( order _ from < order _ to ) | >
+311 dplyr :: arrange ( Subject _ ID , order _ from , order _ to ) | >
+312 dplyr :: group _ by ( Subject _ ID , from ) | >
+313 dplyr :: filter ( row _ number () == 1) | >
+314 dplyr :: mutate ( Study _ ID _ from = from ,
+315 Study _ ID _ to = to )
+316
+317 edgelist <- edgelist | >
+318 dplyr :: arrange ( Subject _ ID , Enrolled _ Date _ Time ) | >
+319 dplyr :: group _ by ( Subject _ ID ) | >
+320 dplyr :: mutate ( order = row _ number () ) | >
+321 dplyr :: mutate ( New _ I n t e r v e n t i o n _ Name _ from =
+New _ I n t e r v e n t i o n _ Name ,
+322 New _ I n t e r v e n t i o n _ Name _ to =
+New _ I n t e r v e n t i o n _ Name )
+323
+324 igraph3 <- plyr :: join _ all ( list ( igraph2 ,
+edgelist [ , c ( " Subject _ ID " , " from " ,
+" New _ I n t e r v e n t i o n _ Name _ from " ) ]) , by = c ( " Subject _ ID " ,
+" from " ) , type = ’ left ’) ;
+325 igraph4 <- plyr :: join _ all ( list ( igraph3 ,
+edgelist [ , c ( " Subject _ ID " , " to " ,
+" New _ I n t e r v e n t i o n _ Name _ to " ) ]) , by = c ( " Subject _ ID " , " to " ) ,
+type = ’ left ’) ;
+326
+327 igraph5 <- igraph4 | >
+328 dplyr :: mutate ( Study _ ID _ from = from ,
+329 Study _ ID = to ,
+330 from = New _ I n t e r v e n t i o n _ Name _ from ,
+331 to = New _ I n t e r v e n t i o n _ Name _ to ) | >
+332 dplyr :: select ( - c ( " New _ I n t e r v e n t i o n _ Name _ from " ,
+" New _ I n t e r v e n t i o n _ Name _ to " ) )
+333
+334 igraph <- igraph5 | >
+335 dplyr :: mutate ( from = str _ wrap ( from , width = 30) ,
+336 to = str _ wrap ( to , width = 30) ) | >
+337 t id yg ra ph :: as _ tbl _ graph ( directed = TRUE ) | >
+338 igraph :: as . igraph ()
+339
+340 e <- igraph :: get . edgelist ( igraph , names = FALSE ) ;
+27
+=============================
+341 l <- qgraph :: qgraph . layout . f r u c h t e r m a n r e i n g o l d (e ,
+vcount = vcount ( igraph ) ,
+area =30 * ( vcount ( igraph ) ^2) , repulse . rad =( vcount ( igraph ) ^2.1) ) ;
+342
+343 # # # # # # # # # # # Do this for a simpler graph just before
+plotting ;
+344 igraph _ s i m p l i f i e d <- igraph
+345 E ( igraph _ s i m p l i f i e d )$ weight <- 1
+346 igraph _ s i m p l i f i e d <- igraph :: simplify (
+347 igraph _ simplified ,
+348 remove . multiple = T ,
+349 remove . loops = F ,
+350 edge . attr . comb = list ( weight = " sum " , " ignore " )
+351 )
+352 E ( igraph _ s i m p l i f i e d )$ label <- E ( igraph _ s i m p l i f i e d ) $ weight
+353
+354
+355 # FOR VISUALS IN THIS REPORT
+356
+357 # Figure 1
+358
+359 g _ directed <- graph ( c (1 , 2 , 2 , 3 , 3 , 1) , directed = TRUE )
+360 g _ u n d i r e c t e d <- as . u n d i r e c t e d ( g _ directed )
+361
+362 V ( g _ directed ) $ color <- " red "
+363 V ( g _ u n d i r e c t e d )$ color <- " red "
+364 E ( g _ directed ) $ color <- " black "
+365 E ( g _ u n d i r e c t e d )$ color <- " black "
+366 set . seed (5208)
+367 par ( mfrow = c (1 ,2) , mar = c (0 ,0 ,0 ,0) +.1)
+368 plot ( g _ undirected ,
+369 vertex . label = " " ,
+370 edge . arrow . size = 0.5 ,
+371 vertex . size = 20)
+372 set . seed (5208)
+373 plot ( g _ directed ,
+374 vertex . label = " " ,
+375 edge . arrow . size = 0.5 ,
+376 vertex . size = 20)
+377
+378 # Figure 2
+379
+380
+381
+382 par ( mar = c (0 ,0 ,0 ,0) +1)
+383 plot (
+384 igraph _ simplified ,
+385 edge . label . color = " #801818 " ,
+386 edge . label = E ( igraph ) $ label ,
+387 edge . label . cex = 1 ,
+28
+=============================
+388 edge . color = " grey " ,
+389 edge . arrow . size = 0.3 ,
+390 vertex . size = 5 ,
+391 vertex . shape = " square " ,
+392 vertex . color = " orange " ,
+393 vertex . label = V ( igraph ) $ name ,
+394 vertex . label . cex = 1.0 ,
+395 vertex . label . dist = 1.5 ,
+396 vertex . label . degree = pi / 2 ,
+397 edge . curved = TRUE ,
+398 layout = l
+399 )
+400
+401 # Figure 3
+402
+403
+404 set . seed (5208)
+405 par ( mfrow = c (1 ,1) , mar = c (0 ,0 ,0 ,0) +.1)
+406 # Create two clusters
+407 cluster1 <- sample (1:10 , 5 , replace = FALSE )
+408 cluster2 <- sample (11:20 , 5 , replace = FALSE )
+409 # Create edges within clusters
+410 edges _ within _ cluster1 <- t ( combn ( cluster1 , 2) )
+411 edges _ within _ cluster2 <- t ( combn ( cluster2 , 2) )
+412 # Create edge c o n n e c t i n g the clusters
+413 edge _ between _ clusters <- matrix ( c ( sample ( cluster1 , 1) ,
+sample ( cluster2 , 1) ) , ncol = 2)
+414 # Combine edges
+415 edges <- rbind ( edges _ within _ cluster1 ,
+edges _ within _ cluster2 , edge _ between _ clusters )
+416 # Create graph
+417 g <- igraph :: graph _ from _ edgelist ( edges , directed = FALSE )
+418 # C alc ul at e b e t w e e n n e s s c e n t r a l i t y
+419 b e t w e e n n e s s _ values <- igraph :: edge _ b e t w e e n n e s s ( g )
+420 # Get the edge with the highest b e t w e e n n e s s
+421 max _ b e t w e e n n e s s _ edge <- which . max ( b e t w e e n n e s s _ values )
+422 # Set edge color
+423 igraph :: E ( g ) $ color <- " black "
+424 igraph :: E ( g ) [ max _ b e t w e e n n e s s _ edge ]$ color <- " red "
+425 g <- igraph :: induced _ subgraph (g , which ( igraph :: degree ( g ) >
+0) )
+426 # Plot the graph
+427 plot (
+428 g ,
+429 vertex . label = " " ,
+430 vertex . color = " grey " ,
+431 edge . curved = FALSE ,
+432 edge . label = NA
+433 )
+434
+29
+=============================
+435 # Figure 5
+436
+437 set . seed (5208)
+438 par ( mfrow = c (1 ,1) , mar = c (0 ,0 ,0 ,0) +.1)
+439
+440 num _ nodes <- 6
+441
+442 # Create an empty graph
+443 g <- igraph :: make _ empty _ graph ( n = num _ nodes )
+444
+445 # Add edges to connect all nodes to the central node ( node
+1)
+446 for ( i in 2: num _ nodes ) {
+447 g <- igraph :: add _ edges (g , c (1 , i ) )
+448 }
+449
+450 g | >
+451 igraph :: as . u n d i r e c t e d () | >
+452 plot (
+453 vertex . label = " " ,
+454 vertex . color = ifelse ( igraph :: V ( g ) == 1 , " red " , " grey " ) ,
+455 edge . color = " black "
+456 )
+457
+458
+459 # Figures 7 -10
+460
+461
+462 # Putting this chunk here
+463 gn _ igraph <- igraph :: cluster _ edge _ b e t w e e n n e s s ( igraph )
+464
+465 louvain _ igraph <- igraph | >
+466 igraph :: as . u n d i r e c t e d () | >
+467 igraph :: cluster _ louvain ()
+468
+469 sp _ igraph <- igraph | >
+470 ig . degree . b e t w e e n n e s s :: cluster _ degree _ b e t w e e n n e s s ()
+471
+472
+473 # Figure 7
+474
+475 par ( mar = c (0 ,0 ,0 ,0) +1)
+476 plot (
+477 gn _ igraph ,
+478 igraph _ simplified ,
+479 edge . label . color = " #801818 " ,
+480 edge . label = E ( igraph ) $ label ,
+481 edge . label . cex = 1 ,
+482 edge . color = " grey " ,
+483 edge . arrow . size = 0.3 ,
+30
+=============================
+484 vertex . size = 5 ,
+485 vertex . shape = " square " ,
+486 vertex . color = " orange " ,
+487 vertex . label = V ( igraph ) $ name ,
+488 vertex . label . cex = 1.0 ,
+489 vertex . label . dist = 1.5 ,
+490 vertex . label . degree = pi / 2 ,
+491 edge . curved = TRUE ,
+492 layout = l
+493 )
+494
+495 # Figure 8
+496
+497 par ( mar = c (0 ,0 ,0 ,0) +1)
+498 plot (
+499 louvain _ igraph ,
+500 igraph _ simplified ,
+501 edge . label . color = " #801818 " ,
+502 edge . label = E ( igraph ) $ label ,
+503 edge . label . cex = 1 ,
+504 edge . color = " grey " ,
+505 edge . arrow . size = 0.3 ,
+506 vertex . size = 5 ,
+507 vertex . shape = " square " ,
+508 vertex . color = " orange " ,
+509 vertex . label = V ( igraph ) $ name ,
+510 vertex . label . cex = 1.0 ,
+511 vertex . label . dist = 1.5 ,
+512 vertex . label . degree = pi / 2 ,
+513 edge . curved = TRUE ,
+514 layout = l
+515 )
+516
+517 # Figure 9
+518
+519 par ( mar = c (0 ,0 ,0 ,0) +1)
+520 plot (
+521 sp _ igraph ,
+522 igraph _ simplified ,
+523 edge . label . color = " #801818 " ,
+524 edge . label = E ( igraph ) $ label ,
+525 edge . label . cex = 1 ,
+526 edge . color = " grey " ,
+527 edge . arrow . size = 0.3 ,
+528 vertex . size = 5 ,
+529 vertex . shape = " square " ,
+530 vertex . color = " orange " ,
+531 vertex . label = V ( igraph ) $ name ,
+532 vertex . label . cex = 1.0 ,
+533 vertex . label . dist = 1.5 ,
+31
+=============================
+534 vertex . label . degree = pi / 2 ,
+535 edge . curved = TRUE ,
+536 layout = l
+537 )
+538
+539 # Figure 10
+540
+541 all _ degree <- igraph :: degree ( igraph ) | >
+542 as . data . frame () | >
+543 tibble :: rownames _ to _ column () | >
+544 dplyr :: rename ( degree = ‘ igraph :: degree ( igraph ) ‘ ,
+545 study = rowname )
+546
+547 in _ degree <- igraph :: degree ( igraph , mode = " in " ) | >
+548 as . data . frame () | >
+549 tibble :: rownames _ to _ column () | >
+550 dplyr :: rename ( in _ degree = ‘ igraph :: degree ( igraph , mode =
+" in " ) ‘ ,
+551 study = rowname )
+552
+553 out _ degree <- igraph :: degree ( igraph , mode = " out " ) | >
+554 as . data . frame () | >
+555 tibble :: rownames _ to _ column () | >
+556 dplyr :: rename ( out _ degree = ‘ igraph :: degree ( igraph , mode =
+" out " ) ‘ ,
+557 study = rowname )
+558
+559 degree _ df <- merge ( in _ degree ,
+560 out _ degree ) | >
+561 merge ( all _ degree ) | >
+562 dplyr :: mutate ( in _ degree = - in _ degree ) | >
+563 tidyr :: pivot _ longer ( cols = c ( in _ degree , out _ degree ) )
+564
+565 ggplot ( degree _ df ,
+566 mapping = aes ( y = reorder ( study , degree ) , x = - value ,
+fill = name ) ) +
+567 theme _ minimal () +
+568 geom _ col () +
+569 geom _ hline ( y i n t e r c e p t = 2.5 , linetype = ’ dashed ’ , lwd =1) +
+570 geom _ hline ( y i n t e r c e p t = 12.5 , linetype = ’ dashed ’ , lwd =1) +
+571 theme ( axis . title . y = element _ blank () ,
+572 legend . title = element _ blank () ,
+573 legend . position = " bottom " ,
+574 axis . title . x = element _ blank () ) +
+575 scale _ fill _ manual ( labels = c ( " Re fe rr al s In " , " Re fe rr al s
+Out " ) , values = scales :: hue _ pal () (2) ) +
+576 scale _ x _ c o n t i n u o u s ( labels = abs )
+577
+578 # Tables
+579
+32
+=============================
+580 # Table 1
+581
+582 gn _ df <- data . frame (
+583 I n t e r v e n t i o n = igraph :: V ( igraph ) $ name ,
+584 " Patient R e f f e r a l l s : In " =
+igraph :: degree ( igraph , mode = " in " ) ,
+585 " Patient Re fe rr al s : Out " = igraph :: degree ( igraph ,
+mode = " out " ) ,
+586 " Total Patient Re ff er al s " = igraph :: degree ( igraph ,
+mode = " total " ) ,
+587 row . names = NULL ,
+588 check . names = FALSE
+589 ) | >
+590 dplyr :: group _ by ( I n t e r v e n t i o n ) | >
+591 dplyr :: su mm ar is e (
+592 ‘ R e f f e r a l l s In ‘ = sum ( ‘ Patient R e f f e r a l l s : In ‘) ,
+593 ‘ Re fe rr als Out ‘ = sum ( ‘ Patient R ef er ra ls : Out ‘) ,
+594 ‘ Total ‘ = sum ( ‘ Total Patient Refferals ‘)
+595 )
+596
+597 gt :: gt ( gn _ df ) | >
+598 gt :: tab _ header ( " Table 1: Girvan - Newman c o m m u n i t i e s
+i d e n t i f i e d . Each i n t e r v e n t i o n is their own
+co mm un it y . " ) | >
+599 gt :: cols _ width (
+600 I n t e r v e n t i o n ~ gt :: pct (40) ,
+601 ‘ R e f f e r a l l s In ‘ ~ gt :: pct (15) ,
+602 ‘ Re fe rr als Out ‘ ~ gt :: pct (20) ,
+603 ‘ Total ‘ ~ gt :: pct (15)
+604 ) | >
+605 gt :: tab _ options ( table . font . size =42)
+606
+607
+608
+609 # Table 2
+610
+611 louvain _ df <- data . frame (
+612 I n t e r v e n t i o n = igraph :: V ( igraph ) $ name ,
+613 C om mu ni ty = paste0 ( " Co mm un it y : " ,
+igraph :: m e m b e r s h i p ( louvain _ igraph ) | > as . vector () ) ,
+614 " Patient R e f f e r a l l s : In " =
+igraph :: degree ( igraph , mode = " in " ) ,
+615 " Patient Re fe rr al s : Out " = igraph :: degree ( igraph ,
+mode = " out " ) ,
+616 " Total Patient Re ff er al s " = igraph :: degree ( igraph ,
+mode = " total " ) ,
+617 row . names = NULL ,
+618 check . names = FALSE
+619 )
+620
+33
+=============================
+621 louvain _ df | >
+622 dplyr :: group _ by ( Community , I n t e r v e n t i o n ) | >
+623 dplyr :: su mm ar is e (
+624 ‘ R e f f e r a l l s In ‘ = sum ( ‘ Patient R e f f e r a l l s : In ‘) ,
+625 ‘ Re fe rr als Out ‘ = sum ( ‘ Patient R ef er ra ls : Out ‘) ,
+626 ‘ Total ‘ = sum ( ‘ Total Patient Refferals ‘)
+627 ) | >
+628 gt :: gt () | >
+629 gt :: tab _ header ( " Table 2: Louvain c o m m u n i t i e s i d e n t i f i e d
+and grouped i n t e r v e n t i o n s . " ) | >
+630 gt :: cols _ width (
+631 I n t e r v e n t i o n ~ gt :: pct (40) ,
+632 ‘ R e f f e r a l l s In ‘ ~ gt :: pct (15) ,
+633 ‘ Re fe rr als Out ‘ ~ gt :: pct (20) ,
+634 ‘ Total ‘ ~ gt :: pct (15)
+635 ) | >
+636 gt :: tab _ options ( table . font . size =42)
+637
+638
+639
+640 # Table 3
+641
+642 sp _ df <- data . frame (
+643 I n t e r v e n t i o n = igraph :: V ( igraph ) $ name ,
+644 C om mu ni ty = paste0 ( " Co mm un it y : " ,
+igraph :: m e m b e r s h i p ( sp _ igraph ) | > as . vector () ) ,
+645 " Patient R e f f e r a l l s : In " =
+igraph :: degree ( igraph , mode = " in " ) ,
+646 " Patient Re fe rr al s : Out " = igraph :: degree ( igraph ,
+mode = " out " ) ,
+647 " Total Patient Re ff er al s " = igraph :: degree ( igraph ,
+mode = " total " ) ,
+648 row . names = NULL ,
+649 check . names = FALSE
+650 )
+651
+652 sp _ df | >
+653 dplyr :: group _ by ( Community , I n t e r v e n t i o n ) | >
+654 dplyr :: su mm ar is e (
+655 ‘ R e f f e r a l l s In ‘ = sum ( ‘ Patient R e f f e r a l l s : In ‘) ,
+656 ‘ Re fe rr als Out ‘ = sum ( ‘ Patient R ef er ra ls : Out ‘) ,
+657 ‘ Total ‘ = sum ( ‘ Total Patient Refferals ‘)
+658 ) | >
+659 gt :: gt () | >
+660 gt :: tab _ header ( " Table 3: Smith - Pittman c o m m u n i t i e s and
+i d e n t i f i e d and grouped i n t e r v e n t i o n s . " ) | >
+661 gt :: cols _ width (
+662 I n t e r v e n t i o n ~ gt :: pct (40) ,
+663 ‘ R e f f e r a l l s In ‘ ~ gt :: pct (15) ,
+664 ‘ Re fe rr als Out ‘ ~ gt :: pct (20) ,
+34
+=============================
+665 ‘ Total ‘ ~ gt :: pct (15)
+666 )
+35

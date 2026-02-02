@@ -1,0 +1,2956 @@
+=============================
+Hierarchical cell identities emerge from animal
+gene regulatory mechanisms
+Anton Grishechkin1, Abhirup Mukherjee 1, Omer Karin 1*
+1*Department of Mathematics, Imperial College London, Exhibition
+Road, South Kensington, London, SW7 2AZ, UK.
+*Corresponding author(s). E-mail(s): o.karin@imperial.ac.uk;
+Abstract
+The hierarchical organisation of cell identity is a fundamental feature of animal development with rich and well-characterized experimental phenomenology,
+yet the mechanisms driving its emergence remain unknown. The regulation of
+cell identity genes relies on a distinct mechanism involving higher-order interactions of transcription factors on distant regulatory regions called enhancers.
+These interactions are mediated by epigenetic regulators that are broadly shared
+between enhancers. Through the development of a new and predictive mathematical theory on the effects of epigenetic regulator activity on gene network
+dynamics, we demonstrate that hierarchical identities are essential emergent
+properties of animal-specific gene regulatory mechanisms. Hierarchical identities
+arise from the interplay between enhancer competition for epigenetic readers and
+cooperation through activation of shared transcriptional programs. We show that
+epigenetic regulatory mechanisms provide the network with self-similar properties that enable multilineage priming and signal-dependent control of progenitor
+states. The stabilisation of progenitor states is predicted to be controlled by the
+balance in activities between epigenetic writers and erasers. Our model quantitatively predicts lineage relationships, reconstructs all known blood progenitor
+states from terminal states, and explains mechanisms of cell identity dysregulation in cancer and the general differentiation effects of histone deacetylase
+inhibition. We identify non-specific modulation of enhancer competition as a
+central regulatory axis, with implications for developmental biology, cancer, and
+differentiation therapy.
+1
+arXiv:2412.11336v3 [q-bio.CB] 5 Apr 2025
+=============================
+Introduction
+Animals are composed of a wide range of cell types, each with specialised functions that
+collectively enable the formation of complex systems such as the brain and immune
+system. During development, cell types emerge through processes of hierarchical differentiation, in which precursor cells progressively adopt distinct identities [1, 2]. These
+processes continue in many adult tissues, including the blood, where stem cells give
+rise to diverse lineages [3–6], with cells in these lineages further specialising in response
+to signals [7–10]. Similarly, neural development generates many distinct neuron types
+through sequential specification [11–17].
+The hierarchical nature of cell identity is reflected in the underlying dynamics of
+gene expression and chromatin state. Recent studies revealed that individual cell types
+exhibit distinct high-dimensional gene expression programs, which are associated with
+cell-type specific activation of genomic regulatory elements called enhancers [11, 18–
+22]. Along differentiation hierarchies, progenitor cells often co-express at lower levels
+the expression programs of their target progeny, a phenomenon known as multilineage priming [2, 12, 23–32] (Figure 1A). Priming is tightly linked to differentiation
+potential, with signals that bias toward specific fates modulating the contribution of
+fate-specific programs in progenitor states. For example, erythropoietin enhances the
+erythrocyte program in erythrocyte-primed progenitors, while neural crest progenitor
+potential correlates with relative target program expression [12, 33–35] (Figure 1B).
+While hierarchical differentiation is often depicted as a tree-like structure, akin
+to evolutionary phylogeny, this view does not align with our current understanding
+of cell type specification. For many cell types, fate convergence occurs, where a single cell type can arise through multiple differentiation trajectories [6, 35, 36] (Figure
+1C). This is evident in the blood, where many progenitor cell types with overlapping
+fate potentials have been identified [4]. During regeneration, differentiated cells can
+undergo de-differentiation that can recapitulate hierarchical differentiation programs
+[32]. Finally, mutations can lead to cellular transformation, sometimes stabilising
+novel progenitor states, including hybrid identities that blend stem and differentiated
+expression programs [37, 38] (Figure 1D).
+The ubiquity of hierarchical differentiation raises the question of how it emerges
+from the underlying molecular regulatory networks. Early models of gene regulatory
+networks argued that hierarchy may be encoded within the structure of the network
+itself, which was assumed to be both highly modular and hierarchical [39–41]. However, in many systems, including the blood, gene interaction networks are densely
+interconnected, without clear hierarchy or modularity [42–44], and, across cell types,
+specification is combinatorial, with transcription factors frequently overlapping in
+expression [20, 45, 46]. In addition, the underlying molecular mechanisms of animal
+gene regulation, in which transcription factors have limited specificity compared with
+their bacterial counterparts, appear to deviate substantially from the strict circuit
+image proposed in gene regulatory models [47]. Despite this complexity, hierarchical
+differentiation is a robust phenomena with distinct dynamical features. A particularly
+crucial question concerns the origin and nature of progenitor states - both in normal
+development and disease conditions.
+2
+=============================
+Here, through the development of a predictive mathematical theory, we propose
+that hierarchical cell identity is an emergent property of the distinct mechanisms
+of animal gene regulation. Specifically, we show that hierarchical identity emerges
+naturally from the interplay between enhancer competition for epigenetic readers and
+enhancer cooperation in activating overlapping transcriptional programs, with the
+relative contribution of each process tuned by cells to facilitate hierarchical transitions.
+Fig. 1 F eatures of hierarchical cell identity . (A) Hierarchical differentiation, based on specific
+transitions between primed progenitors, is a hallmark of animal development and homeostasis. (B)
+Progenitors may display fate bias, where an increase in the likelihood of obtaining a target fate
+is associated with an increase in the relative contribution of the expression program of that fate
+to the progenitor state. (C) Some target fates may be achieved through alternative differentiation
+trajectories associated with progenitors with overlapping fate potential. (D) Mutation can result in
+transformation in which progenitor states are stabilised, and new overlapping progenitor states may
+be formed.
+3
+=============================
+Model for enhancer-regulated gene expression
+Animal cell types are associated with distinct gene expression patterns, which emerge
+from a regulatory mechanism based on the differential activation of enhancer elements
+[18–20, 48, 49]. Enhancers facilitate transcription by recruiting molecular machinery
+that initiates and enables transcription at distant genetic elements. A given genome
+may encode for hundreds of thousands of potential enhancer elements, yet, in a given
+cell type, only a small subset of these will be active and facilitate transcription [21].
+At the microscopic (single enhancer) level, the activation of enhancer elements
+involves a sequence of regulatory events unique to metazoans. The process begins
+with the recruitment of coactivator molecules, including the histone acetyltransferases
+(HATs) CBP/p300, to specific enhancer sites, by transcription factors [48, 50, 51]
+(Figure 2A). These HATs function as epigenetic writers, acetylating histone proteins associated with enhancers. Acetylation is subsequently turned over by epigenetic
+erasers - histone deacetylases (HDACs), a process that occurs on a timescale of minutes [48, 50]. Histone acetylation then enables the recruitment of epigenetic reader
+molecules, which play a critical role in facilitating transcription. For genes associated
+with cell-type specific expression, the bromodomain protein Brd4 emerges as a key
+regulator, essential for recruiting factors that promote transcriptional elongation—a
+major rate-limiting step in gene expression [21, 52–56], with other epigenetic readers,
+including Taf1, also implicated in transcriptional control [48]. (Figure 2B).
+At the macroscopic (many enhancer) level, enhancer activities are interconnected
+through the shared use of transcription factors and cofactor molecules. Although
+animal transcription factors can recognize and bind specific DNA sequences, their
+interactions are transient, targeting short and degenerate motifs [57]. As a result, a
+single transcription factor may bind to thousands of enhancer elements across the
+genome. In contrast, transcriptional cofactors do not recognize specific DNA sequences,
+and their activity is broadly distributed across multiple enhancers. This coupling of
+enhancers through cofactors occurs at both the epigenetic writing and reading stages.
+While HDACs are highly abundant, coactivators such as CBP/p300 are often stoichiometrically limiting compared to transcription factors, leading competition between
+transcription factors over their recruitment [58, 59]. In addition, bromodomain proteins
+exhibit high mobility, and their rapid redistribution in response to differential enhancer
+acetylation plays a critical role in modulating enhancer activity [60–69] (Figure 2C).
+Together, these mechanisms determine gene expression at the whole-cell level.
+We first introduce a mathematical framework designed to model gene expression
+in the context of enhancer coupling, based on the EnhancerNet framework introduced
+in Karin [49]. This framework focuses on the combined activities of transcription factors and histone acetylation-associated cofactors, although its principles are general
+and could be extended to other regulatory mechanisms. Additionally, while our study
+focuses on experimental results from the analysis of mammalian cells, the underlying
+mechanisms discussed appear to play a similar role across metazoa [47]. Our analysis considers a set of K enhancers (i = 1,...,K ) that regulate the expression of
+N ”core” transcription factors, denoted x1,...,xN, which, in turn, can bind any of
+these enhancers. These enhancers constitute a subset of all enhancers in the cell, as
+enhancers controlling genes that are not transcription factors represent outputs, and
+4
+=============================
+Fig. 2 Mechanism of enhancer-based gene regulation. (A) Transcription factor binding
+recruits HAT molecules (”epigenetic writers”) to acetylate histone sites on enhancers, which are
+turned over by HDAC molecules (”epigenetic erasers”). (B) Acetylated histones recruit Brd4
+molecules (”epigenetic readers”), (C) Acetylation facilitates competition between enhancers over epigenetic reader recruitment and drives gene expression changes.
+their exclusion does not affect model dynamics (Appendix). Additionally, we note that
+genes activated in a broadly cell-type-independent manner (”housekeeping genes”) are
+expressed through mechanisms that are largely independent of enhancer acetylation
+and are less sensitive to inhibition of p300/CBP or Brd4 [48, 53, 70–72]. We also consider L transcription factors that act as downstream effectors of signalling pathways
+y1,...,yL. The model is high dimensional, with hundreds of relevant transcription
+factors, and thousands of relevant enhancer sites.
+The mechanism of enhancer histone acetylation involves the recruitment of HATs
+to specific genomic sites by transcription factors. Transcription factors possess DNAbinding domains that recognize and bind to enhancer DNA sequences, as well as
+activation domains that interact with transcription factor-binding domains on HATs
+[51, 73]. This interaction facilitates the recruitment of HATs to the enhancer region,
+where the chromatin-interacting domain of the HAT catalyzes histone acetylation
+[51, 74, 75]. Histones can be acetylated by HATs on many sites, and brodomain readers
+respond sensitively to histone hyperacetylation [50, 74–76]. This is captured by our
+model (Appendix) whereby the overall histone acetylation on enhancer i, denoted,
+mi, increases with HAT recruitment, which itself depends on binding of transcription
+factors to the enhancer,
+˙mi =κ1
+
+
+N∑
+j=1
+ξi,jxj +
+N∑
+j=1
+υi,jyj
+
+−κ−1mi (1)
+5
+=============================
+where κ1 is proportional to active HAT molecules, κ−1 is proportional to active
+HDAC molecules,ξi,j denotes the affinity of transcription factor xj to the enhancer i,
+andυi,j denotes the affinity of signalling transcription factoryj to enhanceri. Finally,
+we note that the turnover associated with mi (determined by κ−1) is rapid with a
+timescale of minutes [48].
+To facilitate transcription, acetylated histones recruit bromodomain proteins,
+including Brd4, which redistributes on the genome on the timescale of minutes
+[60, 63, 64]. At the timescale of cell identity changes (hours-days), their distribution
+on relevant enhancer sites is proportional to
+pi = e−fi
+∑
+ke−fk
+(2)
+where fk is the energy associated with Brd4 binding at site k. Since Brd4 binding
+depends sensitively on the degree of histone acetylation [69, 76, 77], we consider a first
+order approximation for the binding energy,fk =−αmk−bk, wherebk corresponds to
+the baseline binding energy of a given site in the absence of acetylation, noting that
+bk may be affected by the presence of other chromatin or DNA modifications.
+Finally, the distribution of bromodomain proteins plays a critical role in regulating
+the expression of enhancer-associated cell identity genes through the mechanism of
+transcriptional pause-release and the recruitment of Mediator complex [56, 78, 79].
+Both genetic deletion and pharmacological inhibition of these proteins lead to dramatic
+alterations in the expression of cell identity genes and block the expression of key cell
+identity transcription factors [48, 65, 70, 80–82]. As such, we consider the expression
+dynamics of the core transcription factors as driven by this distribution (Appendix),
+˙xj =
+K∑
+i=1
+qijpi−xj =
+K∑
+i=1
+qij
+eαmi+bi
+∑
+keαmk+bk
+−xj (3)
+where qi,j corresponds to the contribution of enhancer i to the expression of xj, and
+time is rescaled to unity. Therefore, on the timescale of cell identity changes, gene
+expression changes of the regulatory network are given by
+˙x = QT softmax (βΞ x +βUy + b)−x
+= QT softmax (βΞ x + w)−x
+=g(x,β,Q, Ξ, w)
+(4)
+denoting β= κ1α
+κ−1
+as the effective ”inverse-temperature-like” parameter, Q, Ξ, U are
+the corresponding rate matrices forqi,j,ξi,j,υi,j, the vectors x, y are the corresponding
+expression levels of the core and signalling transcription factorsxj,yj, and b is a vector
+whose entries correspond to bi. We also set w =βUy + b as the overall activation of
+enhancers that is not driven by the core transcription factors. We note that due to
+competition over HAT proteins we do not expect the dynamics to be sensitive to overall
+recruitment of bromodomain proteins to enhancers (Appendix). Importantly, while the
+6
+=============================
+derivation was based on p300/CBP mediated acetylation and Brd4 recruitment, the
+dynamics described by Eq. 4 are general and capture essential aspects of transcription
+factor-mediated epigenetic writer recruitment and epigenetic reader competition.
+The dynamics described in Eq. 4 involve the activation of enhancers by signalling
+and core transcription factors, followed by competition among enhancers for the
+recruitment of epigenetic reader molecules. When signalling pathways activate specific enhancers, they induce hyperacetylation, which drives changes in gene expression
+by redistributing epigenetic readers, as demonstrated experimentally [63, 64, 67]. The
+competitive strength between enhancers can be modulated by altering the activity of
+epigenetic readers or erasers, which influence the parameter β. For instance, inhibiting HDAC activity (reducing κ−1) leads to an overall increase in Brd4 binding to
+genomic sites [67, 69], and, within our modelling framework, is predicted to elevate β.
+This enhances the relative competitiveness of different enhancers, potentially driving
+further changes in gene expression that could, in turn, modulate enhancer activity in
+a feedback loop.
+Eq. 4 is general, and it is unclear how it results in cell identity behavior. In [49] we
+simplified it using a crucial experimental observation - that, across cell types, the transcription factors that control cell identity form dense autoregulatory networks where
+they co-bind adjacent enhancers [20, 22], as illustrated in Figure 3A. These enhancers,
+which have very similar binding profiles, will be co-activated by the core transcription
+factors in the same cellular context, and, therefore, we can coarse-grain them into a
+single ”enhancer type”. Since these enhancers activate the same transcription factors
+that co-bind them, after coarse-graining the rows of Q and Ξ will be correlated, and,
+therefore, Eq. 4 can be approximated by a symmetric form:
+˙x = ΞT softmax (βΞ x + w)−x (5)
+The symmetric dynamics are associated with gradient descent along an energy
+(potential) function:
+˙x =−∇V (x,β,Ξ, w) (6)
+with V (x,β,Ξ, w) = −β−1 logZ + 1
+2 xT x, where Z is the normalising constant of
+softmax in Eq. 5.
+Results
+Emergence of hierarchical cell identity in transcription
+factor-enhancer interaction networks
+Eq. 5 recapitulates a key aspect of cell identity specification, namely, at sufficiently
+large β, each of the observed cell identity profiles is indeed a stable configuration
+(attractor state) of the gene regulatory network. As such, the matrix Ξ can be approximated from observed gene expression profiles. Using this initialisation, Eq. 5 makes
+a range of predictions on cell identity dynamics that do not require fitting unobserved
+parameters. One prediction regards the effect of transcription factor over-expression,
+where it correctly identifies the reprogramming effect of established recipes [49]. The
+other prediction concerns hierarchical differentiation. A decrease in β, followed by a
+7
+=============================
+slow increase in β, transitions gene expression dynamics through a bifurcating landscape. When initialised with the target expression patterns of 11 major blood lineages,
+this process appears to recapitulate the blood progenitor landscape, including alternative differentiation trajectories. These observations suggest that changes in βin Eq. 5
+may underlie progenitor states in hierarchical differentiation landscapes.
+A regulatory mechanism supporting hierarchical cell identity must achieve two
+critical objectives: first, it must enable the stable maintenance of ”coarse-grained”
+cellular identities (each linked to multiple ”fine-grained” subtypes), and second, it
+must facilitate transitions between these states. This includes transitions toward ”finegrained” identities (as in differentiation) and reversions to ”coarse-grained” identities,
+such as during shifts from stem cells to multipotent progenitor states or during
+de-differentiation in tissue repair. This dual capacity is not an inherent feature of
+dynamical systems, and it is particularly striking when considering the highly interconnected architecture of transcriptional networks, which generate combinatorial cell
+identities.
+To understand how hierarchical regulation emerges from the dynamics of Eq. 5, we
+observe that asβdecreases, competition between enhancers relaxes, supporting the coactivation of enhancers with more distinct binding patterns that activate overlapping
+transcriptional programs. The intuition behind our analysis is illustrated in Figure 3B.
+We first coarse-grain the enhancers in autoregulatory motifs into enhancer types, as
+they are always co-activated in the same cellular context. Whenβis sufficiently large,
+competition between enhancer types is strong, and, therefore, enhancer types will
+uniquely determine cell identity. At lower levels of β, different enhancer types may
+be co-activated, and, by activating overlapping gene expression programs, they may
+support each other’s activity. Remarkably, we will show that in this case, different
+enhancer types coarse-grain and act as effective enhancer types that drive an equivalent
+coarse-grained expression program, resulting in hierarchical cell identity.
+To make this quantitatively precise, we show that specific weighted averages of terminal expression programs act as effective attractor programs at intermediate values
+ofβthrough self-similarity of the dynamics of Eq. 4. The analysis hereafter considers
+patterns (rows of Ξ) of magnitude unity; a straightforward generalisation to patterns
+of unequal magnitude is provided in the Appendix. To see how progenitor patterns
+emerge from Eq. 4, consider a subset of indicesL⊆{1...K}and denote the transformation Q
+L
+− →Q′, Ξ
+L
+− →Ξ′, w
+L
+− →w′, where Q′= Qi/∈L∪{Q∗
+L}, Ξ′= Ξi/∈L∪{Ξ∗
+L}, w′=
+wi/∈L∪{w∗
+L}, with:
+Q∗
+L =
+∑
+i∈LQiewi
+∑
+i∈Lewi
+Ξ∗
+L =
+∑
+i∈LΞiewi
+∑
+i∈Lewi
+w∗
+L = log
+∑
+k∈L
+ewk
+(7)
+8
+=============================
+Fig. 3 Scheme of process underlying emergence of hierarchical cell identity . (A) Autoregulatory motifs in cell identity networks are made of enhancers with similar binding profiles that are
+co-bound by the genes they activate, (B-D) Coarsening of autoregulatory motifs (B) into enhancer
+types at high level of enhancer competition (C), and further coarsening into progenitors at lower level
+of enhancer competition (D).
+where Qi is the i-th row of Q, Ξi is the i-th row of Ξ, and wi is the i-th element of
+w. The transformation coarse-grains the dynamics as the patterns and weights associated with the transformed dynamics are weighted averages of the original patterns.
+We refer to Ξ ∗
+L as the progenitor pattern associated with L. We refer to the transformed dynamics as gL(x,β,Q, Ξ, w) and refer to the transformed potential (if it
+exists) as VL(x,β,Ξ, w). Note that if the rows Ξ i,i∈Lare identical then the transformation leaves the dynamics unchanged; that is, when Ξ i = Ξk for i,k ∈Lthen
+gL(x,β,Q, Ξ, w) =g(x,β,Q, Ξ, w). This observation explains the emergence of symmetric dynamics due to the auto-regulatory motif described in the previous section
+(Figure 3B,C), and we will therefore assume that the ”baseline” dynamics are captured
+by the symmetric form Eq. 5, and note that the transformation preserves symmetry,
+that is, if Ξ i =Qi for all i∈Lthen Q∗
+L = Ξ∗
+L.
+The coarse-graining of a subset of expression patterns into a single progenitor
+pattern is associated with a βthreshold denoted βL. In the symmetric case, where
+the patterns are isolated and are of equal angle µwith each other, they destabilise
+the progenitor pattern Ξ ∗
+L at a critical β= 2|L|µ−2. More generally, for patterns of
+unequal angle, the coarse-grained dynamics are similar to the original dynamics up to
+9
+=============================
+a correction term,
+VL(x,β,Ξ, w)≈V (x,β,Ξ′, w′) +O(βµ2
+L) (8)
+where the correction term is at most 1
+4βµ2
+L. The progenitor Ξ∗
+L thus has a persistence
+length which depends on the statistical structure of the associated patterns Ξ i∈Land
+is of order βL ≈µ−2
+L . Thus, as βdecreases, subsets of enhancer types activating
+overlapping transcriptional programs may become effective enhancers of the dynamics
+(Figure 3D, Figure 4), with the transition occurring at larger βfor enhancer types
+with more overlapping target programs.
+Importantly, the coarse-graining transformation can be applied to overlapping sets,
+whose persistence lengths can be distinct. For example, two overlapping pairs of patterns may be similar ∠(Ξi, Ξk) =µ,∠(Ξi, Ξl) =µ, while the third pair is less similar
+∠(Ξl, Ξk) = 2µ, and the persistence length of the progenitor of Ξl, Ξk is much shorter
+compared with the progenitors of Ξ i, Ξk and Ξ i, Ξl. Finally, while the persistence
+length can capture precisely patterns of stabilisation and destabilisation of progenitors
+in strictly hierarchical sets of patterns with strong separation in pattern similarities,
+in other cases more complex stability properties can emerge. However, by Eq. 7, a subset of patternsL become coupled through their progenitor Ξ∗
+L for values of βsmaller
+than their persistence length.
+Fig. 4 Hierarchical coarsening of dynamics. (A) Stream plots, patterns (black) and stable
+steady-states (red) for the dynamics given by Eq. 5 and parameterized with w = 0 (upper panels) or
+the dynamics where the two patterns associated with positive x1 are coarse-grained by Eq. 7 (lower
+panels). Coarse-graining is accurate for β≪βcrit (here βcrit = 15) but fails for β >βcrit.
+Hierarchical control of cell identity transitions
+The analysis so far indicates that different expression patterns, specified by autoregulatory circuits, as well as their weighted combinations, act as effective patterns of the
+10
+=============================
+dynamics for different values of β. The dependence on the maximal angle in the subset suggests that lower values of βcan support the stable expression of larger subsets
+of more distinct expression patterns. We now show that the weight vector w, which is
+modulated by signalling, plays a crucial role in determining which expression patterns
+achieve this stability.
+In general, under the dynamics of Eq. 5, an increase of wi (the associated w entry
+of patterni) results in an increase in the basin of attraction of patterni, at the expense
+of competing patterns. As an example, consider two stable competing patterns Ξ i, Ξk
+with an angle ∠(Ξi, Ξk) = µ. When wi increases to a sufficient extent, a bifurcation
+will occur where one of the competing patterns becomes destabilised, resulting in
+reprogramming. Thus, expression patterns associated with larger w are more likely to
+be stable cell types.
+While the weight vector entries of terminal and progenitor patterns appear mathematically indistinguishable, their biological interpretations are distinct. The weight
+entries of terminal patterns are directly interpretable within the physical framework of
+Eq. 4, reflecting a baseline level associated with persistent chromatin and DNA modifications, as well as the binding of signaling transcription factors upstream of the cell
+identity network. In contrast, the weight entries of progenitor patterns are log-sum-exp
+transformations of the weights of their constitutive patterns. This distinction has two
+important implications for our analysis. The first is that progenitor patterns always
+have larger weights than their constitutive patterns, with progenitors of larger subsets having larger associated w entries. The second is that increasing (or decreasing)
+the associated wi of a physical enhancer propagates upwards with both (a) increasing
+(resp. decreasing) the w entry of its associated progenitor states, and (b) increasing (resp. decreasing) the contribution of its associated expression pattern Ξ i to its
+progenitors. Crucially, this effect is inherently modular, with other progenitor states
+remaining unperturbed despite potentially sharing overlapping expression programs.
+The modulation of wi thus controls both progenitor identity and the basin of
+attraction of Ξ i. While the basin of attraction of Ξ i increases with wi, that is, Ξ i is
+attractive from a wider range of states, the identities of progenitors associated with
+Ξi become more similar to Ξ i. Thus, modulation of wi changes the likelihood that a
+progenitor of Ξi will be within its basin of attraction. Our analysis similarly extends to
+progenitor states, as an increase in wi leads to an increase in the basins of attractions
+of all progenitor patterns, due to an increase in their associated weights, and increases
+their similarity compared with competing patterns that do not incorporate Ξ i.
+The observation on howw controls progenitor identity and basins of attraction suggests that an annealing mechanism, wherebyβis decreased, and then slowly increased,
+can be used to transition between attractor states (Figure 5). Namely, modulation of
+w, such as by signalling, can control the end states of the annealing process. In the
+presence of noise or variability in parameters, an increase in wi can increase the rate
+at which pattern Ξi is formed. A feedback controller that adjusts wi according to the
+production rate of different patterns can therefore control the fractions of patterns
+produced.
+11
+=============================
+Fig. 5 Hierarchical coarsening of dynamics allows for control of transitions through
+progenitor states. Enhancer transitions occur by a decrease followed by an increase in enhancer
+competition (β). Upper panel: βinput. Middle and lower panels: corresponding simulations of the
+model with the addition of noise to allow for variation in outcomes (Appendix). Bold red lines denote
+simulation outcome at the time points corresponding to bold input segments. Patterns (rows of Ξ)
+are marked as black circles, predicted bi-progenitor states are marked as empty triangles, and the
+predicted di-progenitor state is marked as an empty square. Stream plots of the correspondignβvalue
+are plotted in the background of each panel. Middle panels: w = 0, lower panels, w ={0, 0, 0, 0.25},
+with the last entry corresponding to the lowest pattern.
+Emergence of hierarchical state transitions in hematopoiesis
+We now apply the framework to study the origin of progenitor states in blood formation. Blood formation, or hematopoiesis, occurs through the differentiation of a stem
+cell population capable of generating all blood lineages. This process follows a welldefined hierarchical structure, starting with stem cells transitioning into multipotent
+progenitors, which then differentiate into more restricted cell types, ultimately giving
+rise to one of 11 major lineages. The potential of blood progenitors and their differentiation trajectories have been extensively characterized using various experimental
+approaches, including in vitro culture assays, transplantation studies, single-cell gene
+expression and chromatin analysis, and fate mapping [4, 83]. Progenitor states can
+exhibit self-renewal and longevity, suggesting they represent stable attractors within
+the gene regulatory network. Furthermore, after acquiring their initial differentiated
+12
+=============================
+identity, many blood cell types undergo additional specialisation, such as during tissue
+migration or in response to immune challenges.
+A central question in hematopoiesis concerns the origin and nature of blood progenitor states. These states exhibit low-level expression of transcriptional programs
+associated with their descendant cell types [23–25, 29–31] and are responsive to differentiation signals. Importantly, different progenitors can possess partially overlapping
+fate potentials, leading to deviations from a strict hierarchical tree structure and
+enabling alternative differentiation routes to the same terminal fate [4]. While, in theory, a vast number of progenitor states could exist (on the order of 2 11 = 2048), far
+fewer have been observed. This discrepancy raises the question of why these specific
+sets of progenitors and differentiation trajectories are favored.
+The model offers three key predictions to address this: (a) differentiation through
+multilineage priming reflects changes inβthat facilitate transitions between stem and
+differentiated states; (b) progenitor states with longer persistence lengths, compared to
+competing states, are more likely to be observed, as they act as attractor states across
+a broader range of βvalues during the annealing process; and (c) among competing
+progenitor states with similar persistence lengths, those that encompass a wider range
+of terminal states are more likely to be observed due to their larger associated w
+entries.
+To test whether these predictions explain the observed progenitor states in blood
+formation, we analyzed gene expression data of transcription factors in blood lineages to compute the persistence lengths of all possible progenitor states (Figure 6A).
+Observed progenitor states, as reviewed in [4, 84], were represented as pie charts
+with black circumferences, reflecting their composition. Recently identified progenitors, such as the basophil/megakaryocyte/erythrocyte progenitors [85, 86] and the
+eosinophilic/neutrophilic progenitor [87–89], were highlighted with red circumferences,
+while unobserved states were marked as grey dots. Our analysis revealed that observed
+restricted-potential progenitors exhibit longer persistence lengths compared to their
+competitors, while at lower βvalues, multipotent progenitor states dominate. This
+analysis correctly predicts the identity of the progenitor states.
+We use blood as a model system to illustrate how signalling can regulate the relative production of terminal lineages by biasing progenitor states, thereby explaining
+observed effects such as erythropoietin’s influence on blood differentiation. Our analysis also demonstrates how the transformation defined by Eq.7 can predict progenitor
+expression patterns. Following the approach of Karin [49], we examine the dynamics
+of annealing for blood lineages in the presence of noise, which introduces variability
+in the annealing outcomes. Additionally, we define w through proportional negative
+feedback, simulating the body’s regulatory mechanisms that balance cellular production [90, 91]. This results in a balanced differentiation landscape, where all fates are
+proportionally represented through a bifurcating process. Increasing wi enhances the
+production rate of lineage i by amplifying the contribution of its expression pattern
+to progenitor states.
+To illustrate this, we increased the w entry corresponding to the erythrocyte fate
+(Figure 6C,D). This adjustment both increased the erythrocyte production rate and
+13
+=============================
+increased the relative contribution of the erythrocyte expression profile to its associated progenitor states, effectively recapitulating the known effects of erythropoietin
+on red blood cell production [33, 92] (Figure 6D). Such progenitor-biasing mechanisms may be a common feature in developing tissues [12, 93, 94]. Finally, the identity
+of progenitor states and their persistence lengths are accurately captured by the
+coarse-graining transformation (Figure 6E).
+Fig. 6 Hierarchical regulation of cell identity in blood formation. (A) Progenitor states
+were plotted at a radius proportional to their corresponding persistence length, set by 1 /µ2
+L. (B-D)
+Simulations of annealing on hematopoietic lineages, with w set by a proportional negative feedback
+controller with an error proportional to the imbalance of blood cell production. In all simulations the
+noisy version of Eq. 5 was used (Appendix). (B) Annealing trajectories were plotted using Uniform
+Manifold Approximation and Projection (UMAP) and colored by terminal cell type. (C) average
+contribution of different blood lineage expression programs to x(t) during annealing that results in
+erythrocytes, given by softmax (βΞ x + w). (D) The relative production of different blood cell types,
+with the parameters inferred in (B-C) (blank) and with the w entry of erythrocytes increased by 10%
+(hatched), demonstrating how signalling can increase the relative production of different cell types
+in the annealing procedure. (E) Heuristic prediction of progenitor states during an annealing process
+that results in erythrocyte differentiation. At each persistence length the largest progenitor state that
+is associated with an erythrocyte lineage is selected and plotted according to the relative contributions
+of each blood lineage to its expression profile, given by the transformation Eq. 7. The matrix Ξ
+was initialised from the averaged mouse gene expression profiles of 11 major blood lineages from
+Haemopedia [95], initialised as in Karin [49]. Simulation parameters are provided in the Appendix.
+Pathways to dysregulation in cancer and implications for
+differentiation therapy
+The hierarchical cell identity model provides a framework for analyzing and predicting
+the dysregulation of cell identity in cancer. A hallmark of many cancers is the profound
+disruption of cellular identity, often driven by failures in differentiation processes [96].
+This phenomenon is particularly evident in the blood system, where numerous blood
+cancers arise from the inability of progenitor states to undergo proper maturation [97].
+Our analysis shows that, at a given level ofβ, progenitor states represent stable cell
+types with long-term persistence. Differentiation requires an increase in βthat results
+14
+=============================
+in appropriate cell fate bifurcations. Consequently, failures in differentiation can result
+from two distinct forms of dysregulation: either βis maintained at an inappropriately
+low level, or the critical threshold of βrequired for differentiation is elevated. Both
+mechanisms appear to play significant roles in cancer development.
+The model predicts that inhibiting HDACs will increase β, while inhibiting HATs
+will decrease it. These predictions are consistent with experimental observations
+[48, 98–102]. Broad inhibition of HDACs directly induces differentiation in cancers
+characterized by maturation failures, as well as in multipotent progenitors, resulting
+in cell cycle arrest and the upregulation of lineage-specific gene expression [102–109].
+Within our modelling framework, HDAC inhibitors are predicted to decrease κ−1 and
+therefore increase β, resulting in differentiation.
+In addition to the dysregulation of epigenetic processes, many cancers—particularly blood cancers—are driven by mutations that disrupt the activity of
+transcription factors governing cell identity [110]. These mutations often involve deletions or regulatory changes caused by chromosomal translocations. Consistent with the
+predictions of the model, transcription factor alterations linked to differentiation failures frequently occur in factors that are strongly and differentially expressed between
+cell fates. Notable examples include Pu.1 and Gata2, which are strongly and differentially expressed in myeloid lineages [111–113], and Pax5, which is uniquely expressed
+in B cells [114, 115]. Similarly, certain transcription factors are highly expressed in
+stem cells compared to differentiated lineages, and their dysregulation can lead to the
+aberrant stabilisation of a mixed stem-differentiated state. For instance, Lmo2 and
+Tal1, which are strongly expressed in hematopoietic stem cells but downregulated in
+lymphocytes, can drive lymphoblastic leukemias when mis-expressed [116–118]. Erg,
+another key transcription factor, is typically downregulated during stem cell differentiation, but its upregulation promotes a mixed stem/differentiated state in both
+myeloid [37, 119] and lymphoblastic leukemias [119, 120].
+Our analysis suggests that a critical mechanism underlying transformation following transcription factor dysregulation is a change in the persistence length of associated
+progenitor states, which follows from a larger overlap between their transcriptional
+profiles following mutation. This perspective provides a straightforward explanation
+for the effectiveness of HDAC inhibitors in differentiation therapy for blood cancers
+[103, 104, 106, 121, 122], as they may help restore normal differentiation by increasing
+βfurther to facilitate differentiation.
+Discussion
+In this study we developed a predictive mathematical framework to explain the mechanistic basis of progenitor states and hierarchical differentiation landscapes in animal
+gene regulatory networks. We demonstrate that hierarchical cell identity is an essential outcome of the epigenetic write/erase/read mechanisms that control animal gene
+expression. Our model provides specific predictions at multiple levels, including on the
+perturbation of epigenetic regulators, transcription factors, and enhancers. We identify cell types as emergent properties reflecting the balance of enhancer cooperation
+15
+=============================
+and competition and demonstrate how progenitor states can facilitate sensitive state
+transitions through progenitor biasing.
+From a mathematical perspective, our analysis relates animal gene regulation
+through enhancer activation to models of associative memories in neural networks.
+Cell identity behavior in animals exhibits many qualitative similarities to associative
+memory networks [49, 123, 123–125]. Different cell types in an animal have unique
+gene expression profiles that remain stable throughout its life. These profiles correspond to the ’memory patterns’ of the gene regulatory network. Dynamic retrieval
+of these expression patterns is crucial during differentiation processes, such as during development or in the self-renewal of adult tissues from stem populations. Our
+analysis identifies the gene regulatory networks that control cell identity with models
+known as Dense Associative Memories, which allow for the storage and retrieval of
+many memory patterns through higher order interactions [126–130], providing essential functional benefits for cell identity regulation [49]. Through this mathematical
+analogy, Eq. 5 is relevant to a wide range of applications in neuroscience and machine
+learning [129, 131, 132]. Our discovery that the attractor landscape at intermediate β
+is dominated by self-similar dynamics may thus have broad implications, including for
+understanding phenomena such as learning generalisation in neural networks [133].
+Unlike classical gene regulatory models that presuppose hierarchical or modular network architectures [39–41], our framework reveals hierarchy as an emergent
+property arising from fundamental enhancer dynamics. By modeling the interplay of
+enhancer cooperation and competition, we unify diverse phenomena—from combinatorial cell fate specification and multilineage priming to progenitor state plasticity
+and perturbation responses—without imposing any a priori hierarchical structure on
+the regulatory network. Our analysis also demonstrates that enhancer competition
+enables a highly modular control of differentiation, even in the absence of modularity at the level of the transcriptional network. Signalling pathways that activate a
+specific transcriptional program through its enhancers will selectively perturb the associated progenitor states without impacting other states. This finding is unexpected,
+given that transcription factors are widely shared across different cell types, resulting in densely interconnected regulatory networks at the transcription factor level.
+Modularity emerges only when regulation is examined through the lens of enhancertranscription factor interactions. Our findings highlight that incorporating enhancer
+structure—whether implicitly through symmetry considerations, as in this study, or
+explicitly—is crucial for accurately modeling the regulation of cell identity.
+Within our modelling framework, competing fates are resolved by global modulation of enhancer competition. From a functional point of view, this modulation is
+essential to allow for sensitive transitions between cellular states, such as stem and differentiated states, in a signalling-sensitive manner. While, in principle, many biological
+mechanisms may underlie enhancer competition, a key candidate mechanisms is differential recruitment of bromodomain proteins, including Brd4, by differential enhancer
+acetylation. Bromodomain proteins are specifically associated with the regulation of
+cell identity genes, and, as such, their modulation allows for perturbation of the
+cell identity network without dysregulating more ubiquitously expressed housekeeping
+16
+=============================
+genes. Lower βstates are thus predicted to be associated with broader enhancerassociated transcription due to broader sharing of transcriptional regulators between
+enhancers.
+Our model primarily examines the role of HDACs and HATs in the global modulation of enhancer competition and correctly predicts their effects on differentiation.
+However, additional pathways for this response are also possible. For instance, Myc
+proteins are important regulators of differentiation across various cell types, transitioning from high to low expression levels across many differentiation hierarchies. They
+exhibit anti-differentiation effects that may be independent of their pro-proliferation
+functions [134–136]. How do Myc proteins mediate this effect? Myc proteins has been
+demonstrated to bind promiscuously across regulatory sites, amplifying transcription
+[137] and recruiting and sequestering coactivators such as p300/CBP [138]. Within our
+modelling framework, by recruiting coactivators at competing regulatory sites, Myc
+can drive a reduction in β, thereby inhibiting differentiation.
+The dynamics of differentiation in our model exhibit both similarities and differences compared to Waddington’s classic epigenetic landscape picture of cellular
+differentiation [1, 124, 139]. As in the Waddingtonian picture, differentiation in our
+model proceeds in a hierarchical manner through a series of bifurcations, from multipotent to ever more restricted progenitors. The modelling framework presented here
+makes the concept of potency quantitatively precise, in that we show that a differentiation signal for fate i, which modulates wi, will perturb all progenitors associated
+with this fate towards it, while other progenitors will not be affected. Our analysis
+thus unifies the experimental observations on hierarchical differentiation, multilineage
+priming, and differentiation potency, into a single mathematical framework. In contrast to the classical Waddingtonian picture, however, our hierarchical picture does
+not entail tree-like differentiation landscape. Rather, analysis suggests that differentiation landscapes may be much more flexible, with multiple possible trajectories to the
+same target fate. Moreover, the trajectories taken may themselves change according
+to signalling which can lead to changes in the basins of attraction of the progenitor
+states. These flexible and non-tree like dynamics are in line with experimental knowledge on complex differentiation dynamics in systems such as blood formation and the
+neural crest [4, 35]. While our analysis proposes flexible differential landscapes, these
+landscapes are nevertheless constrained by the statistical structure of the target states
+and can be quantitatively predicted through the persistence length measure.
+References
+[1] Waddington, C.: The strategy of the genes: a discussion of some aspecs of
+theoretical biology (1957)
+[2] Briggs, J.A., Weinreb, C., Wagner, D.E., Megason, S., Peshkin, L., Kirschner,
+M.W., Klein, A.M.: The dynamics of gene expression in vertebrate embryogenesis at single-cell resolution. Science 360(6392), 5780 (2018)
+[3] M˚ ansson, R., Hultquist, A., Luc, S., Yang, L., Anderson, K., Kharazi, S., AlHashmi, S., Liuba, K., Thor´ en, L., Adolfsson, J.,et al. : Molecular evidence for
+17
+=============================
+hierarchical transcriptional lineage priming in fetal and adult stem cells and
+multipotent progenitors. Immunity 26(4), 407–419 (2007)
+[4] Ceredig, R., Rolink, A.G., Brown, G.: Models of haematopoiesis: seeing the wood
+for the trees. Nature Reviews Immunology 9(4), 293–300 (2009)
+[5] Dzierzak, E., Bigas, A.: Blood development: hematopoietic stem cell dependence
+and independence. Cell stem cell 22(5), 639–651 (2018)
+[6] Weinreb, C., Rodriguez-Fraticelli, A., Camargo, F.D., Klein, A.M.: Lineage
+tracing on transcriptional landscapes links state to fate during differentiation.
+Science 367(6479), 3381 (2020)
+[7] Allman, D., Pillai, S.: Peripheral b cell subsets. Current opinion in immunology
+20(2), 149–157 (2008)
+[8] Bluestone, J.A., Mackay, C.R., O’shea, J.J., Stockinger, B.: The functional
+plasticity of t cell subsets. Nature Reviews Immunology 9(11), 811–816 (2009)
+[9] Guilliams, M., Mildner, A., Yona, S.: Developmental and functional heterogeneity of monocytes. Immunity 49(4), 595–613 (2018)
+[10] Ballesteros, I., Rubio-Ponce, A., Genua, M., Lusito, E., Kwok, I., Fern´ andezCalvo, G., Khoyratty, T.E., Grinsven, E., Gonz´ alez-Hern´ andez, S., Nicol´ as´Avila, J. ´A., et al. : Co-option of neutrophil fates by tissue environments. Cell
+183(5), 1282–1297 (2020)
+[11] Blankvoort, S., Witter, M.P., Noonan, J., Cotney, J., Kentros, C.: Marked diversity of unique cortical enhancers enables neuron-specific tools by enhancer-driven
+gene expression. Current Biology 28(13), 2103–2114 (2018)
+[12] Soldatov, R., Kaucka, M., Kastriti, M.E., Petersen, J., Chontorotzea, T.,
+Englmaier, L., Akkuratova, N., Yang, Y., H¨ aring, M., Dyachuk, V., et al. :
+Spatiotemporal structure of cell fate decisions in murine neural crest. Science
+364(6444), 9536 (2019)
+[13] Li, Z., Tyler, W.A., Zeldich, E., Santpere Bar´ o, G., Okamoto, M., Gao, T., Li,
+M., Sestan, N., Haydar, T.F.: Transcriptional priming as a conserved mechanism
+of lineage diversification in the developing mouse and human neocortex. Science
+advances 6(45), 2068 (2020)
+[14] Sharma, N., Flaherty, K., Lezgiyeva, K., Wagner, D.E., Klein, A.M., Ginty, D.D.:
+The emergence of transcriptional identity in somatosensory neurons. Nature
+577(7790), 392–398 (2020)
+[15] Faure, L., Wang, Y., Kastriti, M.E., Fontanet, P., Cheung, K.K., Petitpr´ e, C.,
+18
+=============================
+Wu, H., Sun, L.L., Runge, K., Croci, L., et al. : Single cell rna sequencing identifies early diversity of sensory neurons forming via bi-potential intermediates.
+Nature communications 11(1), 4175 (2020)
+[16] Laddach, A., Chng, S.H., Lasrado, R., Progatzky, F., Shapiro, M., Erickson, A.,
+Sampedro Castaneda, M., Artemov, A.V., Bon-Frauches, A.C., Amaniti, E.-M.,
+et al.: A branching model of lineage differentiation underpinning the neurogenic
+potential of enteric glia. Nature Communications 14(1), 5904 (2023)
+[17] Li, C., Gehring, J., Bronner, M.E.: Spatiotemporal dynamics of the developing
+zebrafish enteric nervous system at the whole-organ level. Developmental Cell
+(2024)
+[18] Creyghton, M.P., Cheng, A.W., Welstead, G.G., Kooistra, T., Carey, B.W.,
+Steine, E.J., Hanna, J., Lodato, M.A., Frampton, G.M., Sharp, P.A., et al.: Histone h3k27ac separates active from poised enhancers and predicts developmental
+state. Proceedings of the National Academy of Sciences 107(50), 21931–21936
+(2010)
+[19] Whyte, W.A., Orlando, D.A., Hnisz, D., Abraham, B.J., Lin, C.Y., Kagey, M.H.,
+Rahl, P.B., Lee, T.I., Young, R.A.: Master transcription factors and mediator
+establish super-enhancers at key cell identity genes. Cell153(2), 307–319 (2013)
+[20] Hnisz, D., Abraham, B.J., Lee, T.I., Lau, A., Saint-Andr´ e, V., Sigova, A.A.,
+Hoke, H.A., Young, R.A.: Super-enhancers in the control of cell identity and
+disease. Cell 155(4), 934–947 (2013)
+[21] Heinz, S., Romanoski, C.E., Benner, C., Glass, C.K.: The selection and function
+of cell type-specific enhancers. Nature reviews Molecular cell biology 16(3), 144–
+154 (2015)
+[22] Saint-Andr´ e, V., Federation, A.J., Lin, C.Y., Abraham, B.J., Reddy, J., Lee, T.I.,
+Bradner, J.E., Young, R.A.: Models of human core transcriptional regulatory
+circuitries. Genome research 26(3), 385–396 (2016)
+[23] Hu, M., Krause, D., Greaves, M., Sharkis, S., Dexter, M., Heyworth, C.,
+Enver, T.: Multilineage gene expression precedes commitment in the hemopoietic
+system. Genes & development 11(6), 774–785 (1997)
+[24] Miyamoto, T., Iwasaki, H., Reizis, B., Ye, M., Graf, T., Weissman, I.L., Akashi,
+K.: Myeloid or lymphoid promiscuity as a critical step in hematopoietic lineage
+commitment. Developmental cell 3(1), 137–147 (2002)
+[25] Mercer, E.M., Lin, Y.C., Benner, C., Jhunjhunwala, S., Dutkowski, J., Flores,
+M., Sigvardsson, M., Ideker, T., Glass, C.K., Murre, C.: Multilineage priming of
+enhancer repertoires precedes commitment to the b and myeloid cell lineages in
+hematopoietic progenitors. Immunity 35(3), 413–425 (2011)
+19
+=============================
+[26] Brunskill, E.W., Park, J.-S., Chung, E., Chen, F., Magella, B., Potter, S.S.:
+Single cell dissection of early kidney development: multilineage priming. Development 141(15), 3093–3101 (2014)
+[27] Ohnishi, Y., Huber, W., Tsumura, A., Kang, M., Xenopoulos, P., Kurimoto,
+K., Ole´ s, A.K., Ara´ uzo-Bravo, M.J., Saitou, M., Hadjantonakis, A.-K.,et al. :
+Cell-to-cell expression variability followed by signal reinforcement progressively
+segregates early mouse lineages. Nature cell biology 16(1), 27–37 (2014)
+[28] Kim, T.-H., Li, F., Ferreiro-Neira, I., Ho, L.-L., Luyten, A., Nalapareddy, K.,
+Long, H., Verzi, M., Shivdasani, R.A.: Broadly permissive intestinal chromatin
+underlies lateral inhibition and cell plasticity. Nature506(7489), 511–515 (2014)
+[29] Olsson, A., Venkatasubramanian, M., Chaudhri, V.K., Aronow, B.J., Salomonis,
+N., Singh, H., Grimes, H.L.: Single-cell analysis of mixed-lineage states leading
+to a binary cell fate choice. Nature 537(7622), 698–702 (2016)
+[30] Zheng, S., Papalexi, E., Butler, A., Stephenson, W., Satija, R.: Molecular transitions in early progenitors during human cord blood hematopoiesis. Molecular
+systems biology 14(3), 8041 (2018)
+[31] Martin, E.W., Krietsch, J., Reggiardo, R.E., Sousae, R., Kim, D.H., Forsberg, E.C.: Chromatin accessibility maps provide evidence of multilineage gene
+priming in hematopoietic stem cells. Epigenetics & Chromatin 14(1), 1–15
+(2021)
+[32] Singh, P.N., Madha, S., Leiter, A.B., Shivdasani, R.A.: Cell and chromatin transitions in intestinal stem cell regeneration. Genes & Development 36(11-12),
+684–698 (2022)
+[33] Grover, A., Mancini, E., Moore, S., Mead, A.J., Atkinson, D., Rasmussen, K.D.,
+O’Carroll, D., Jacobsen, S.E.W., Nerlov, C.: Erythropoietin guides multipotent
+hematopoietic progenitor cells toward an erythroid fate. Journal of Experimental
+Medicine 211(2), 181–188 (2014)
+[34] Herman, J.S., Sagar, n., Gruen, D.: Fateid infers cell fate bias in multipotent
+progenitors from single-cell rna-seq data. Nature methods15(5), 379–386 (2018)
+[35] Erickson, A.G., Kameneva, P., Adameyko, I.: The transcriptional portraits of
+the neural crest at the individual cell level. In: Seminars in Cell & Developmental
+Biology, vol. 138, pp. 68–80 (2023). Elsevier
+[36] Erickson, A.G., Isaev, S., Artemov, A., He, J., Semsch, B., Murtazina, A., Sun,
+J., Mangold, K., Chalou, A., Frisen, J., et al.: Unbiased profiling of multipotency
+landscapes reveals spatial modulators of clonal fate biases. bioRxiv, 2024–11
+(2024)
+20
+=============================
+[37] Diffner, E., Beck, D., Gudgin, E., Thoms, J.A., Knezevic, K., Pridans, C., Foster,
+S., Goode, D., Lim, W.K., Boelen, L., et al. : Activity of a heptad of transcription factors is associated with stem cell programs and clinical outcome in acute
+myeloid leukemia. Blood, The Journal of the American Society of Hematology
+121(12), 2289–2300 (2013)
+[38] Smith, B.A., Balanis, N.G., Nanjundiah, A., Sheu, K.M., Tsai, B.L., Zhang, Q.,
+Park, J.W., Thompson, M., Huang, J., Witte, O.N., et al.: A human adult stem
+cell signature marks aggressive variants across epithelial cancers. Cell reports
+24(12), 3353–3366 (2018)
+[39] Bolouri, H., Davidson, E.H.: Modeling transcriptional regulatory networks.
+BioEssays 24(12), 1118–1129 (2002)
+[40] Betancur, P., Bronner-Fraser, M., Sauka-Spengler, T.: Assembling neural crest
+regulatory circuits into a gene regulatory network. Annual review of cell and
+developmental biology 26(1), 581–603 (2010)
+[41] Peter, I.S., Davidson, E.H.: Evolution of gene regulatory networks controlling
+body plan development. Cell 144(6), 970–985 (2011)
+[42] Novershtern, N., Subramanian, A., Lawton, L.N., Mak, R.H., Haining, W.N.,
+McConkey, M.E., Habib, N., Yosef, N., Chang, C.Y., Shay, T., et al. :
+Densely interconnected transcriptional circuits control cell states in human
+hematopoiesis. Cell 144(2), 296–309 (2011)
+[43] Hamey, F.K., Nestorowa, S., Kinston, S.J., Kent, D.G., Wilson, N.K., G¨ ottgens,
+B.: Reconstructing blood stem cell regulatory network models from single-cell
+molecular profiles. Proceedings of the National Academy of Sciences 114(23),
+5822–5829 (2017)
+[44] Trevers, K.E., Lu, H.-C., Yang, Y., Thiery, A.P., Strobl, A.C., Anderson, C.,
+P´ alink´ aˇ sov´ a, B., Oliveira, N.M., Almeida, I.M., Khan, M.A.,et al. : A gene
+regulatory network for neural induction. Elife 12, 73189 (2023)
+[45] Arendt, D., Musser, J.M., Baker, C.V., Bergman, A., Cepko, C., Erwin, D.H.,
+Pavlicev, M., Schlosser, G., Widder, S., Laubichler, M.D., et al.: The origin and
+evolution of cell types. Nature Reviews Genetics 17(12), 744–757 (2016)
+[46] Reilly, M.B., Cros, C., Varol, E., Yemini, E., Hobert, O.: Unique homeobox codes
+delineate all the neuron classes of c. elegans. Nature 584(7822), 595–601 (2020)
+[47] Newman, S.A.: Cell differentiation: What have we learned in 50 years? Journal
+of theoretical biology 485, 110031 (2020)
+[48] Narita, T., Ito, S., Higashijima, Y., Chu, W.K., Neumann, K., Walter, J., Satpathy, S., Liebner, T., Hamilton, W.B., Maskey, E.,et al.: Enhancers are activated
+21
+=============================
+by p300/cbp activity-dependent pic assembly, rnapii recruitment, and pause
+release. Molecular Cell 81(10), 2166–2182 (2021)
+[49] Karin, O.: Enhancernet: A predictive model of cell identity dynamics through
+enhancer selection. Development 151(19), 202997 (2024)
+[50] Weinert, B.T., Narita, T., Satpathy, S., Srinivasan, B., Hansen, B.K., Sch¨ olz, C.,
+Hamilton, W.B., Zucconi, B.E., Wang, W.W., Liu, W.R., et al. : Time-resolved
+analysis reveals rapid dynamics and broad scope of the cbp/p300 acetylome.
+Cell 174(1), 231–244 (2018)
+[51] Ferrie, J.J., Karr, J.P., Graham, T.G., Dailey, G.M., Zhang, G., Tjian, R.,
+Darzacq, X.: p300 is an obligate integrator of combinatorial transcription factor
+inputs. Molecular Cell 84(2), 234–243 (2024)
+[52] Chapuy, B., McKeown, M.R., Lin, C.Y., Monti, S., Roemer, M.G., Qi, J., Rahl,
+P.B., Sun, H.H., Yeda, K.T., Doench, J.G., et al. : Discovery and characterization of super-enhancer-associated dependencies in diffuse large b cell lymphoma.
+Cancer cell 24(6), 777–790 (2013)
+[53] Lov´ en, J., Hoke, H.A., Lin, C.Y., Lau, A., Orlando, D.A., Vakoc, C.R., Bradner, J.E., Lee, T.I., Young, R.A.: Selective inhibition of tumor oncogenes by
+disruption of super-enhancers. Cell 153(2), 320–334 (2013)
+[54] Kanno, T., Kanno, Y., LeRoy, G., Campos, E., Sun, H.-W., Brooks, S.R., Vahedi,
+G., Heightman, T.D., Garcia, B.A., Reinberg, D., et al.: Brd4 assists elongation
+of both coding and enhancer rnas by interacting with acetylated histones. Nature
+structural & molecular biology 21(12), 1047–1057 (2014)
+[55] Winter, G.E., Mayer, A., Buckley, D.L., Erb, M.A., Roderick, J.E., Vittori,
+S., Reyes, J.M., Iulio, J., Souza, A., Ott, C.J., et al. : Bet bromodomain proteins function as master transcription elongation factors independent of cdk9
+recruitment. Molecular cell 67(1), 5–18 (2017)
+[56] Altendorfer, E., Mochalova, Y., Mayer, A.: Brd4: a general regulator of
+transcription elongation. Transcription 13(1-3), 70–81 (2022)
+[57] Ferrie, J.J., Karr, J.P., Tjian, R., Darzacq, X.: “structure”-function relationships
+in eukaryotic transcription factors: the role of intrinsically disordered regions in
+gene regulation. Molecular Cell 82(21), 3970–3984 (2022)
+[58] Gillespie, M.A., Palii, C.G., Sanchez-Taltavull, D., Shannon, P., Longabaugh,
+W.J., Downes, D.J., Sivaraman, K., Espinoza, H.M., Hughes, J.R., Price, N.D.,
+et al. : Absolute quantification of transcription factors reveals principles of gene
+regulation in erythropoiesis. Molecular cell 78(5), 960–974 (2020)
+[59] Polansky, H., Schwab, H.: Dynamics of sequestering the limiting p300/cbp, viral
+22
+=============================
+cis-regulatory elements, and disease. Journal of Biosciences 45, 1–5 (2020)
+[60] Dey, A., Chitsaz, F., Abbasi, A., Misteli, T., Ozato, K.: The double bromodomain protein brd4 binds to acetylated chromatin during interphase and mitosis.
+Proceedings of the National Academy of Sciences 100(15), 8758–8763 (2003)
+[61] Hah, N., Danko, C.G., Core, L., Waterfall, J.J., Siepel, A., Lis, J.T., Kraus, W.L.:
+A rapid, extensive, and transient transcriptional response to estrogen signaling
+in breast cancer cells. Cell 145(4), 622–634 (2011)
+[62] Step, S.E., Lim, H.-W., Marinis, J.M., Prokesch, A., Steger, D.J., You, S.-H.,
+Won, K.-J., Lazar, M.A.: Anti-diabetic rosiglitazone remodels the adipocyte
+transcriptome by redistributing transcription to pparγ-driven enhancers. Genes
+& development 28(9), 1018–1028 (2014)
+[63] Brown, J.D., Lin, C.Y., Duan, Q., Griffin, G., Federation, A.J., Paranal, R.M.,
+Bair, S., Newton, G., Lichtman, A.H., Kung, A.L., et al.: Nf-κb directs dynamic
+super enhancer formation in inflammation and atherogenesis. Molecular cell
+56(2), 219–231 (2014)
+[64] Schmidt, S.F., Larsen, B.D., Loft, A., Nielsen, R., Madsen, J.G.S., Mandrup, S.:
+Acute tnf-induced repression of cell identity genes is mediated by nf κb-directed
+redistribution of cofactors from super-enhancers. Genome research 25(9), 1281–
+1294 (2015)
+[65] Lee, J.-E., Park, Y.-K., Park, S., Jang, Y., Waring, N., Dey, A., Ozato, K., Lai,
+B., Peng, W., Ge, K.: Brd4 binds to active enhancers to control cell identity
+gene induction in adipogenesis and myogenesis. Nature communications 8(1),
+2217 (2017)
+[66] Mishra, V.K., Wegwitz, F., Kosinsky, R.L., Sen, M., Baumgartner, R., Wulff, T.,
+Siveke, J.T., Schildhaus, H.-U., Najafova, Z., Kari, V.,et al.: Histone deacetylase
+class-i inhibition promotes epithelial gene expression in pancreatic cancer cells
+in a brd4-and myc-dependent manner. Nucleic acids research 45(11), 6334–6349
+(2017)
+[67] Mari´ e, I.J., Chang, H.-M., Levy, D.E.: Hdac stimulates gene expression through
+brd4 availability in response to ifn and in interferonopathies. Journal of
+Experimental Medicine 215(12), 3194–3212 (2018)
+[68] Brown, J.D., Feldman, Z.B., Doherty, S.P., Reyes, J.M., Rahl, P.B., Lin, C.Y.,
+Sheng, Q., Duan, Q., Federation, A.J., Kung, A.L., et al. : Bet bromodomain
+proteins regulate enhancer function during adipogenesis. Proceedings of the
+National Academy of Sciences 115(9), 2144–2149 (2018)
+[69] Slaughter, M.J., Shanle, E.K., Khan, A., Chua, K.F., Hong, T., Boxer, L.D.,
+Allis, C.D., Josefowicz, S.Z., Garcia, B.A., Rothbart, S.B., et al.: Hdac inhibition
+23
+=============================
+results in widespread alteration of the histone acetylation landscape and brd4
+targeting to gene bodies. Cell reports 34(3) (2021)
+[70] Di Micco, R., Fontanals-Cirera, B., Low, V., Ntziachristos, P., Yuen, S.K., Lovell,
+C.D., Dolgalev, I., Yonekubo, Y., Zhang, G., Rusinova, E., et al. : Control of
+embryonic stem cell identity by brd4-dependent transcriptional elongation of
+super-enhancer-associated pluripotency genes. Cell reports 9(1), 234–247 (2014)
+[71] Lipinski, M., Mu˜ noz-Viana, R., Del Blanco, B., Marquez-Galera, A., MedranoRelinque, J., Caram´ es, J.M., Szczepankiewicz, A.A., Fernandez-Albert, J.,
+Navarr´ on, C.M., Olivares, R.,et al. : Kat3-dependent acetylation of cell typespecific genes maintains neuronal identity in the adult mouse brain. Nature
+communications 11(1), 2588 (2020)
+[72] Neumayr, C., Haberle, V., Serebreni, L., Karner, K., Hendy, O., Boija, A.,
+Henninger, J.E., Li, C.H., Stejskal, K., Lin, G.,et al.: Differential cofactor dependencies define distinct types of human enhancers. Nature 606(7913), 406–413
+(2022)
+[73] Inge, M.M., Miller, R., Hook, H., Bray, D., Keenan, J.L., Zhao, R., Gilmore,
+T.D., Siggers, T.: Rapid profiling of transcription factor–cofactor interaction networks reveals principles of epigenetic regulation. Nucleic Acids Research 52(17),
+10276–10296 (2024)
+[74] Narita, T., Higashijima, Y., Kilic, S., Liebner, T., Walter, J., Choudhary, C.:
+Acetylation of histone h2b marks active enhancers and predicts cbp/p300 target
+genes. Nature Genetics 55(4), 679–692 (2023)
+[75] Kikuchi, M., Morita, S., Wakamori, M., Sato, S., Uchikubo-Kamo, T., Suzuki, T.,
+Dohmae, N., Shirouzu, M., Umehara, T.: Epigenetic mechanisms to propagate
+histone acetylation by p300/cbp. Nature Communications 14(1), 4103 (2023)
+[76] Filippakopoulos, P., Picaud, S., Mangos, M., Keates, T., Lambert, J.-P., BarsyteLovejoy, D., Felletar, I., Volkmer, R., M¨ uller, S., Pawson, T., et al. : Histone
+recognition and large-scale structural analysis of the human bromodomain
+family. Cell 149(1), 214–231 (2012)
+[77] Jung, M., Philpott, M., M¨ uller, S., Schulze, J., Badock, V., Ebersp¨ acher, U.,
+Moosmayer, D., Bader, B., Schmees, N., Fern´ andez-Montalv´ an, A.,et al.: Affinity map of bromodomain protein 4 (brd4) interactions with the histone h4 tail
+and the small molecule inhibitor jq1. Journal of biological chemistry 289(13),
+9304–9319 (2014)
+[78] Liu, W., Ma, Q., Wong, K., Li, W., Ohgi, K., Zhang, J., Aggarwal, A.K., Rosenfeld, M.G.: Brd4 and jmjd6-associated anti-pause enhancers in regulation of
+transcriptional pause release. Cell 155(7), 1581–1595 (2013)
+24
+=============================
+[79] Bhagwat, A.S., Roe, J.-S., Mok, B.Y., Hohmann, A.F., Shi, J., Vakoc, C.R.: Bet
+bromodomain inhibition releases the mediator complex from select cis-regulatory
+elements. Cell reports 15(3), 519–530 (2016)
+[80] Najafova, Z., Tirado-Magallanes, R., Subramaniam, M., Hossan, T., Schmidt,
+G., Nagarajan, S., Baumgart, S.J., Mishra, V.K., Bedi, U., Hesse, E., et al. :
+Brd4 localization to lineage-specific enhancers is associated with a distinct
+transcription factor repertoire. Nucleic acids research 45(1), 127–141 (2017)
+[81] Arnold, M., Bressin, A., Jasnovidova, O., Meierhofer, D., Mayer, A.: A brd4mediated elongation control point primes transcribing rna polymerase ii for 3’processing and termination. Molecular Cell 81(17), 3589–3603 (2021)
+[82] Bressin, A., Jasnovidova, O., Arnold, M., Altendorfer, E., Trajkovski, F., Kratz,
+T.A., Handzlik, J.E., Hnisz, D., Mayer, A.: High-sensitive nascent transcript
+sequencing reveals brd4-specific control of widespread enhancer and target gene
+transcription. Nature Communications 14(1), 4971 (2023)
+[83] Laurenti, E., G¨ ottgens, B.: From haematopoietic stem cells to complex differentiation landscapes. Nature 553(7689), 418–426 (2018)
+[84] Brown, G., Sanchez-Garcia, I.: Is lineage decision-making restricted during
+tumoral reprograming of haematopoietic stem cells? Oncotarget 6(41), 43326
+(2015)
+[85] Wanet, A., Bassal, M.A., Patel, S.B., Marchi, F., Mariani, S.A., Ahmed, N.,
+Zhang, H., Borchiellini, M., Chen, S., Zhang, J., et al. : E-cadherin is regulated
+by gata-2 and marks the early commitment of mouse hematopoietic progenitors
+to the basophil and mast cell fates. Science immunology 6(56), 0178 (2021)
+[86] Park, J., Kang, S.-J.: The ontogenesis and heterogeneity of basophils. Discovery
+Immunology 3(1), 003 (2024)
+[87] Metcalf, D., Mifsud, S., Di Rago, L.: Stem cell factor can stimulate the formation
+of eosinophils by two types of murine eosinophil progenitor cells. Stem Cells
+20(5), 460–469 (2002)
+[88] Kim, K., Hwang, S.M., Kim, S.M., Park, S.W., Jung, Y., Chung, I.Y.: Terminally
+differentiating eosinophils express neutrophil primary granule proteins as well
+as eosinophil-specific granule proteins in a temporal manner. Immune Network
+17(6), 410–423 (2017)
+[89] Kwok, I., Becht, E., Xia, Y., Ng, M., Teh, Y.C., Tan, L., Evrard, M., Li, J.L.,
+Tran, H.T., Tan, Y., et al. : Combinatorial single-cell analyses of granulocytemonocyte progenitor heterogeneity reveals an early uni-potent neutrophil
+progenitor. Immunity 53(2), 303–318 (2020)
+25
+=============================
+[90] Stanoev, A., Koseska, A.: Robust cell identity specifications through transitions
+in the collective state of growing developmental systems. Current Opinion in
+Systems Biology 31, 100437 (2022)
+[91] Simons, B.D., Karin, O.: Tuning of plasma cell lifespan by competition explains
+the longevity and heterogeneity of antibody persistence. Immunity 57(3), 600–
+611 (2024)
+[92] Eisele, A.S., Cosgrove, J., Magniez, A., Tubeuf, E., Bento, S.T., Conrad, C.,
+Cayrac, F., Tak, T., Lyne, A.-M., Urbanus, J., et al. : Erythropoietin directly
+remodels the clonal composition of murine hematopoietic multipotent progenitor
+cells. Elife 11, 66922 (2022)
+[93] Moreau, M.X., Saillour, Y., Cwetsch, A.W., Pierani, A., Causeret, F.: Singlecell transcriptomics of the early developing mouse cerebral cortex disentangle
+the spatial and temporal components of neuronal fate acquisition. Development
+148(14), 197962 (2021)
+[94] Nusser, A., Sagar, Swann, J.B., Krauth, B., Diekhoff, D., Calderon, L., Happe,
+C., Gruen, D., Boehm, T.: Developmental dynamics of two bipotent thymic
+epithelial progenitor types. Nature 606(7912), 165–171 (2022)
+[95] Choi, J., Baldwin, T.M., Wong, M., Bolden, J.E., Fairfax, K.A., Lucas, E.C.,
+Cole, R., Biben, C., Morgan, C., Ramsay, K.A., et al. : Haemopedia rna-seq: a
+database of gene expression during haematopoiesis in mice and humans. Nucleic
+acids research 47(D1), 780–785 (2019)
+[96] Hanahan, D.: Hallmarks of cancer: new dimensions. Cancer discovery 12(1),
+31–46 (2022)
+[97] Bispo, J.A.B., Pinheiro, P.S., Kobetz, E.K.: Epidemiology and etiology of
+leukemia and lymphoma. Cold Spring Harbor perspectives in medicine 10(6),
+034819 (2020)
+[98] Kang-Decker, N., Tong, C., Boussouar, F., Baker, D.J., Xu, W., Leontovich,
+A.A., Taylor, W.R., Brindle, P.K., Van Deursen, J.M.: Loss of cbp causes t
+cell lymphomagenesis in synergy with p27kip1 insufficiency. Cancer cell 5(2),
+177–189 (2004)
+[99] Iyer, N.G., ¨Ozdag, H., Caldas, C.: p300/cbp and cancer. Oncogene23(24), 4225–
+4231 (2004)
+[100] Tou, L., Liu, Q., Shivdasani, R.A.: Regulation of mammalian epithelial differentiation and intestine development by class i histone deacetylases. Molecular and
+Cellular Biology 24(8), 3132–3139 (2004)
+[101] Pasqualucci, L., Dominguez-Sola, D., Chiarenza, A., Fabbri, G., Grunn, A.,
+26
+=============================
+Trifonov, V., Kasper, L.H., Lerach, S., Tang, H., Ma, J.,et al.: Inactivating mutations of acetyltransferase genes in b-cell lymphoma. Nature 471(7337), 189–195
+(2011)
+[102] Likasitwatanakul, P., Li, Z., Doan, P., Spisak, S., Akhouri, K.R., Liu, Q., Liow,
+P., Lee, S.E., Chen, D., Bala, P., et al.: Chemical perturbations impacting histone
+acetylation govern colorectal cancer differentiation. bioRxiv, 2024–12 (2024)
+[103] Marks, P.A., Richon, V.M., Rifkind, R.A.: Histone deacetylase inhibitors: inducers of differentiation or apoptosis of transformed cells. Journal of the National
+Cancer Institute 92(15), 1210–1216 (2000)
+[104] G¨ ottlicher, M., Minucci, S., Zhu, P., Kr¨ amer, O.H., Schimpf, A., Giavara, S.,
+Sleeman, J.P., Coco, F.L., Nervi, C., Pelicci, P.G., et al.: Valproic acid defines a
+novel class of hdac inhibitors inducing differentiation of transformed cells. The
+EMBO journal (2001)
+[105] Hsieh, J., Nakashima, K., Kuwabara, T., Mejia, E., Gage, F.H.: Histone deacetylase inhibition-mediated neuronal differentiation of multipotent adult neural
+progenitor cells. Proceedings of the National Academy of Sciences 101(47),
+16659–16664 (2004)
+[106] San Jos´ e-En´ eriz, E., Gimenez-Camino, N., Agirre, X., Prosper, F.: Hdac
+inhibitors in acute myeloid leukemia. Cancers 11(11), 1794 (2019)
+[107] Egolf, S., Aubert, Y., Doepner, M., Anderson, A., Maldonado-Lopez, A., Pacella,
+G., Lee, J., Ko, E.K., Zou, J., Lan, Y., et al.: Lsd1 inhibition promotes epithelial
+differentiation through derepression of fate-determining transcription factors.
+Cell reports 28(8), 1981–1992 (2019)
+[108] Anastas, J.N., Zee, B.M., Kalin, J.H., Kim, M., Guo, R., Alexandrescu, S.,
+Blanco, M.A., Giera, S., Gillespie, S.M., Das, J., et al. : Re-programing chromatin with a bifunctional lsd1/hdac inhibitor induces therapeutic differentiation
+in dipg. Cancer cell 36(5), 528–544 (2019)
+[109] Xie, J., Wang, Z., Fan, W., Liu, Y., Liu, F., Wan, X., Liu, M., Wang, X., Zeng,
+D., Wang, Y., et al.: Targeting cancer cell plasticity by hdac inhibition to reverse
+ebv-induced dedifferentiation in nasopharyngeal carcinoma. Signal Transduction
+and Targeted Therapy 6(1), 333 (2021)
+[110] Sive, J.I., G¨ ottgens, B.: Transcriptional network control of normal and leukaemic
+haematopoiesis. Experimental cell research 329(2), 255–264 (2014)
+[111] Rosenbauer, F., Wagner, K., Kutok, J.L., Iwasaki, H., Le Beau, M.M., Okuno,
+Y., Akashi, K., Fiering, S., Tenen, D.G.: Acute myeloid leukemia induced by
+graded reduction of a lineage-specific transcription factor, pu. 1. Nature genetics
+36(6), 624–630 (2004)
+27
+=============================
+[112] Hahn, C.N., Chong, C.-E., Carmichael, C.L., Wilkins, E.J., Brautigan, P.J., Li,
+X.-C., Babic, M., Lin, M., Carmagnac, A., Lee, Y.K., et al. : Heritable gata2
+mutations associated with familial myelodysplastic syndrome and acute myeloid
+leukemia. Nature genetics 43(10), 1012–1017 (2011)
+[113] Will, B., Vogler, T.O., Narayanagari, S., Bartholdy, B., Todorova, T.I., Silva Ferreira, M., Chen, J., Yu, Y., Mayer, J., Barreyro, L., et al. : Minimal pu. 1
+reduction induces a preleukemic state and promotes development of acute
+myeloid leukemia. Nature medicine 21(10), 1172–1181 (2015)
+[114] Mikkola, I., Heavey, B., Horcher, M., Busslinger, M.: Reversion of b cell
+commitment upon loss of pax5 expression. Science 297(5578), 110–113 (2002)
+[115] Cobaleda, C., Jochum, W., Busslinger, M.: Conversion of mature b cells into t
+cells by dedifferentiation to uncommitted progenitors. Nature 449(7161), 473–
+477 (2007)
+[116] McCormack, M.P., Young, L.F., Vasudevan, S., Graaf, C.A., Codrington, R.,
+Rabbitts, T.H., Jane, S.M., Curtis, D.J.: The lmo2 oncogene initiates leukemia
+in mice by inducing thymocyte self-renewal. Science 327(5967), 879–883 (2010)
+[117] Cleveland, S.M., Smith, S., Tripathi, R., Mathias, E.M., Goodings, C., Elliott,
+N., Peng, D., El-Rifai, W., Yi, D., Chen, X., et al.: Lmo2 induces hematopoietic
+stem cell-like features in t-cell progenitor cells prior to leukemia. Stem Cells
+31(5), 882–894 (2013)
+[118] Sanda, T., Leong, W.Z.: Tal1 as a master oncogenic transcription factor in t-cell
+acute lymphoblastic leukemia. Experimental hematology 53, 7–15 (2017)
+[119] Carmichael, C.L., Metcalf, D., Henley, K.J., Kruse, E.A., Di Rago, L., Mifsud, S.,
+Alexander, W.S., Kile, B.T.: Hematopoietic overexpression of the transcription
+factor erg induces lymphoid and erythro-megakaryocytic leukemia. Proceedings
+of the National Academy of Sciences 109(38), 15437–15442 (2012)
+[120] Thoms, J.A., Birger, Y., Foster, S., Knezevic, K., Kirschenbaum, Y., Chandrakanthan, V., Jonquieres, G., Spensberger, D., Wong, J.W., Oram, S.H.,et al.:
+Erg promotes t-acute lymphoblastic leukemia and is transcriptionally regulated
+in leukemic cells by a stem cell enhancer. Blood, The Journal of the American
+Society of Hematology 117(26), 7079–7089 (2011)
+[121] Bots, M., Verbrugge, I., Martin, B.P., Salmon, J.M., Ghisi, M., Baker, A., Stanley, K., Shortt, J., Ossenkoppele, G.J., Zuber, J., et al. : Differentiation therapy
+for the treatment of t (8; 21) acute myeloid leukemia using histone deacetylase
+inhibitors. Blood, The Journal of the American Society of Hematology 123(9),
+1341–1352 (2014)
+[122] Wang, P., Wang, Z., Liu, J.: Role of hdacs in normal and malignant
+28
+=============================
+hematopoiesis. Molecular cancer 19, 1–21 (2020)
+[123] Lang, A.H., Li, H., Collins, J.J., Mehta, P.: Epigenetic landscapes explain
+partially reprogrammed cells and identify key reprogramming genes. PLoS
+computational biology 10(8), 1003734 (2014)
+[124] Boukacem, N.E., Leary, A., Th´ eriault, R., Gottlieb, F., Mani, M., Fran¸ cois, P.:
+Waddington landscape for prototype learning in generalized hopfield networks.
+Physical Review Research 6(3), 033098 (2024)
+[125] Pusuluri, S.T., Lang, A.H., Mehta, P., Castillo, H.E.: Cellular reprogramming
+dynamics follow a simple 1d reaction coordinate. Physical Biology 15(1), 016001
+(2017)
+[126] Krotov, D., Hopfield, J.J.: Dense associative memory for pattern recognition.
+Advances in neural information processing systems 29 (2016)
+[127] Demircigil, M., Heusel, J., L¨ owe, M., Upgang, S., Vermet, F.: On a model of
+associative memory with huge storage capacity. Journal of Statistical Physics
+168, 288–299 (2017)
+[128] Krotov, D., Hopfield, J.: Large associative memory problem in neurobiology and
+machine learning. arXiv preprint arXiv:2008.06996 (2020)
+[129] Ramsauer, H., Sch¨ afl, B., Lehner, J., Seidl, P., Widrich, M., Adler, T., Gruber,
+L., Holzleitner, M., Pavlovi´ c, M., Sandve, G.K., et al.: Hopfield networks is all
+you need. arXiv preprint arXiv:2008.02217 (2020)
+[130] Lucibello, C., M´ ezard, M.: Exponential capacity of dense associative memories.
+Physical Review Letters 132(7), 077301 (2024)
+[131] Ambrogioni, L.: In search of dispersed memories: Generative diffusion models
+are associative memory networks. arXiv preprint arXiv:2309.17290 (2023)
+[132] Spens, E., Burgess, N.: A generative model of memory construction and
+consolidation. Nature Human Behaviour 8(3), 526–543 (2024)
+[133] Pham, B., Raya, G., Negri, M., Zaki, M.J., Ambrogioni, L., Krotov, D.: Memorization to generalization: The emergence of diffusion models from associative
+memory. In: NeurIPS 2024 Workshop on Scientific Methods for Understanding
+Deep Learning
+[134] Ryan, K.M., Birnie, G.D.: Cell-cycle progression is not essential for c-myc to
+block differentiation. Oncogene 14(23), 2835–2843 (1997)
+[135] Leon, J., Ferrandiz, N., Acosta, J.C., Delgado, M.D.: Inhibition of cell differentiation: a critical mechanism for myc-mediated carcinogenesis? Cell cycle 8(8),
+1148–1157 (2009)
+29
+=============================
+[136] Bahr, C., Von Paleske, L., Uslu, V.V., Remeseiro, S., Takayama, N., Ng,
+S.W., Murison, A., Langenfeld, K., Petretich, M., Scognamiglio, R., et al. : A
+myc enhancer cluster regulates normal and leukaemic haematopoietic stem cell
+hierarchies. Nature 553(7689), 515–520 (2018)
+[137] Sab` o, A., Amati, B.: Genome recognition by myc. Cold Spring Harbor perspectives in medicine 4(2), 014191 (2014)
+[138] Faiola, F., Liu, X., Lo, S., Pan, S., Zhang, K., Lymar, E., Farina, A., Martinez,
+E.: Dual regulation of c-myc by p300 via acetylation-dependent control of myc
+protein turnover and coactivation of myc-induced transcription. Molecular and
+cellular biology 25(23), 10220–10234 (2005)
+[139] Nimmo, R.A., May, G.E., Enver, T.: Primed and ready: understanding lineage
+commitment through single cell analysis. Trends in cell biology 25(8), 459–467
+(2015)
+30
+=============================
+Supplemental Material for Hierarchical cell identity emerges from
+animal gene regulatory mechanisms
+Contents
+A Derivation of model for cell identity regulation 2
+A.1 Enhancer acetylation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2
+A.2 Recruitment of epigenetic readers . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 3
+A.3 Enhancer-mediated transcription . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 3
+A.4 Dynamics of transcriptional network . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 3
+B Coarse-graining 4
+B.1 Coarse-graining transformation for patterns of identical magnitude . . . . . . . . . . . . . . . . . 4
+B.2 Invariance of dynamics to transformation for identical memory patterns . . . . . . . . . . . . . . 5
+B.3 Symmetric dynamics derived from autoregulatory dynamics . . . . . . . . . . . . . . . . . . . . . 6
+B.4 Coarse-graining for general patterns of identical magnitude . . . . . . . . . . . . . . . . . . . . . 6
+B.4.1 Similarity of the coarse-grained energy function in the two-pattern case . . . . . . . . . . 6
+B.4.2 Coarse-graining for subsets of many patterns . . . . . . . . . . . . . . . . . . . . . . . . . 7
+B.5 Coarse-graining transformation for patterns of arbitrary magnitude . . . . . . . . . . . . . . . . . 7
+C Dimensionality reduction of the dynamics 8
+D Dynamics in the vicinity of the coarse-grained pattern 9
+E w-Modulation of the energy function and basins of attraction 11
+E.1 Estimation of the basins of attractions . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 11
+E.1.1 Theoretical considerations . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 11
+E.1.2 Eigenvalues of the Hessian . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 11
+E.1.3 Calculation of the estimated separatrix . . . . . . . . . . . . . . . . . . . . . . . . . . . . 15
+E.2 Separatrix between two patterns . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 16
+E.2.1 Effect of a far away pattern on the separatrix . . . . . . . . . . . . . . . . . . . . . . . . . 17
+E.3 Control of progenitor basins by modulation of w . . . . . . . . . . . . . . . . . . . . . . . . . . . 18
+F Local instability and the calculation of βcrit for equal-angle patterns 18
+G Simulation 21
+G.1 Simulation of annealing in blood production . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 21
+G.2 Simulation code . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 22
+1
+arXiv:2412.11336v3 [q-bio.CB] 5 Apr 2025
+=============================
+A Derivation of model for cell identity regulation
+1 Enhancer acetylation
+The first step in the model involves the acetylation of histone proteins at a specific enhancer site j. Each
+regulatory transcription factor (TF) is associated with an expression level zj (j∈1...N), corresponding to its
+protein concentration in the cell. Enhancer activation begins with the recruitment of histone acetyltransferases
+(HATs), such as p300 and CBP, to specific genomic sites, followed by the acetylation of nearby histones by
+these HATs [1]. We denote the concentration of HATs (H) as h and model their recruitment to a genomic site
+i as a two-step process involving the formation of a complex.
+Zj +H
+k1
+⇌
+k−1
+Cj
+Forj∈1...N. This corresponds to an ODE system,
+˙cj =k1zjh−k−1cj, j∈1...N
+˙h =k−1
+∑
+j
+cj−k1h
+∑
+j
+zj
+these equations imply the conservation law, h =h0−∑
+jcj. Thus, at steady-state, we have that, for all j,
+cj = k1
+k−1
+zjh = k1
+k−1
+zj
+
+h0−
+∑
+j
+cj
+
+
+summing over all j, and denoting ctot = ∑
+jcj,z tot = ∑
+jzj, we have,
+ctot
+h0−ctot
+= k1
+k−1
+ztot
+and therefore,
+ctot =h0
+k1
+k−1
+ztot
+k1
+k−1
+ztot + 1
+and
+h =h0−ctot =h0
+(
+1−k1
+k−1
+ztot
+k1
+k−1
+ztot + 1
+)
+= h0
+k1
+k−1
+ztot + 1
+and
+cj = k1
+k−1
+zj
+(
+h0−h0
+k1
+k−1
+ztot
+k1
+k−1
+ztot + 1
+)
+=
+k1
+k−1
+h0
+k1
+k−1
+ztot + 1zj≈h0
+ztot
+zj
+where in the last approximation we used the observation that the levels of HATs are considered limiting relative
+to transcription factor abundance [2, 3], and, as such, we expect to observe a relatively small amount of free
+h (that is, we are at the regime where k1
+k−1
+ztot≫1). The acetylation rate of site i will then depend on its
+transcription factor binding profile. Denoting Mi as level of acetylation of site i, and denoting ζi,j as the
+relative binding affinity of TF j for site i, we have that:
+Mi
+∑
+jζi,jcj
+−−−−−−→Mi + 1
+Histone deacetylation, on the other hand, is driven by histone deacetylases (HDACs) which, unlike HATs, are
+highly abundant and have broad genomic localization [4, 3]. Denoting by κ−1 the activity of HDACs (which is
+proportional to their abundance),
+Mi
+κ−1
+−−→∅
+resulting in the dynamics
+˙mi =
+∑
+j
+ζi,jcj−κ−1mi =
+∑
+j
+ζi,j
+h0
+ztot
+zj−κ−1mi
+=h0
+∑
+j
+ζi,j
+zj
+ztot
+−κ−1mi
+2
+=============================
+2 Recruitment of epigenetic readers
+Enhancer acetylation plays a crucial role in recruiting bromodomain-containing proteins, such as Brd4, which
+are important regulators of transcription. Brd4 recognizes acetylated histones through its bromodomains and
+facilitates transcription by promoting RNA polymerase II (RNAPII) pause-release and interacting with the
+Mediator complex. Brd4 recruits positive transcription elongation factor b (P-TEFb) to phosphorylate RNAPII,
+enabling productive elongation. These proteins possess acetylation-binding domains that confer sensitivity to
+hyperacetylated states, enabling them to respond dynamically to changes in chromatin acetylation levels [5, 6].
+Let ri denote the number of bromodmain proteins (e.g. Brd4) recruited to site i. This is given by
+ri =r0
+e−fi
+Kr + ∑
+ke−fk
+where r0 is the total number of bromodomain proteins, fi is the energy associated with the binding of a
+bromodomain protein to site i, and Kr represents the fraction of unbound bromodomain proteins (which may
+be otherwise bound to other sites in genome, or unbound to the genome). Taking a first order approximation
+for the energy function, we have fk =−αmk−bk, where bk corresponds to the baseline binding energy of a
+given site in the absence of acetylation, noting that bk may be affected by the presence of other chromatin or
+DNA modifications.
+We can also consider the relative bromodomain protein distribution among the relevant enhancer sites, given
+by
+pi = ri∑
+krk
+= e−fi
+∑
+ke−fk
+Note that the number of bound bromodomain proteins is given by rbound = ∑
+krk =r0
+∑
+ke−fk
+Kr+∑
+ke−fk .
+3 Enhancer-mediated transcription
+We now estimate the rate of transcription of an (arbitrary) gene indexed j mediated by an enhancer site i.
+This is proportional to qi,jri where qi,j is the coupling of the site to the gene, which is related to the contact
+frequency between the sites. The overall transcriptional dynamics of a gene zj are given by
+τ−1 ˙zj =
+∑
+i
+qi,jri−γzj =
+∑
+i
+rboundqi,jpi−zj
+where τ−1 is the timescale of dynamics of transcription. As overall transcription of enhancer-regulated genes
+increases in proportion to rbound, we can denote ˆzj =zjrbound, and mark ˆztot = ∑
+k ˆzk. Then
+τ−1 ˙ˆzj =
+∑
+i
+qi,jpi−ˆzj
+and
+˙mi = h0
+ˆztot
+∑
+j
+ζi,j ˆzj−κ−1mi =κ1
+∑
+j
+ζi,j ˆzj−κ−1mi
+where we denote κ1 = h0
+ˆztot
+. We will set β=ακ1
+κ−1
+. It is important to note that κ1 is a dynamical quantity that
+changes with the overall scaled transcription factor levels ˆztot. However, within the context of this manuscript,
+it will be more useful to consider it to be constant, as its main effects will be to rescale the effective βat the
+vicinity of various attractor patterns.
+4 Dynamics of transcriptional network
+We will partition the transcription factors ˆ z1, ˆz2,... into two sets. The first are transcription factors with
+constitutive binding. These are transcription factors whose activity patterns are dominated by whether they
+are transcribed. We denote these as xj (j ∈1,...,N ) and their binding affinities as ξi,j. The second are
+signaling dependent transcription factors, whose activity patterns are dominated by the signalling environment.
+As such we will assume that the latter are constitutively expressed within a given context (ignoring their
+enhancer-dependent production) and denote them as yj (j∈1,...,L ) and their binding affinities as υi,j. We
+therefore have the dynamics:
+τ−1 ˙xj =
+∑
+i
+qi,jpi−xj
+˙mi =κ1
+N∑
+j=1
+ξi,jxj +κ1
+L∑
+j=1
+υi,jyj−κ−1mi
+(1)
+3
+=============================
+Since the turnover of histone acetylation is rapid, with a timescale of minutes, we can take the quasi-steadystate of mi as
+mi = κ1
+κ−1
+
+
+N∑
+j=1
+ξi,jxj +κ1
+L∑
+j=1
+υi,jyj
+
+
+set
+pi = e−fi
+∑
+ke−fk
+= eαmi+bi
+∑
+keαmk+bk
+= eβ(
+∑N
+j=1ξi,jxj+∑L
+j=1υi,jyj)+bi
+∑
+keβ(
+∑N
+j=1ξk,jxj+∑L
+j=1υk,jyj)+bk
+which, when substituted into the dynamical equation for xj, and rescaling time τ= 1, yields the dynamical
+system
+˙x = QT softmax (βΞx +βUy + b)−x (2)
+where the matrices Q, Ξ, U are the corresponding rate matrices for qi,j,ξi,j,υi,j, the vectors x, y are the corresponding expression levels of the core and signalling transcription factors xj,yj, and b is a vector whose entries
+correspond to bi. This can further simplified by setting w =βUy + b,
+˙x =g(x,β,Q, Ξ, w) = QT softmax (βΞx + w)−x (3)
+B Coarse-graining
+1 Coarse-graining transformation for patterns of identical magnitude
+In this section, we present the coarse graining transformation for patterns of identical magnitude and inspect
+its mathematical properties. Suppose we have N nodes (TFs in the gene regulatory network) and K memory
+patterns. We consider a subset of indices L ⊆ {1...K}and define our coarse-graining transformation for
+patterns of identical magnitude by Q
+L
+− →Q′, Ξ
+L
+− →Ξ′, w
+L
+− →w′, where:
+Q′= Qi/∈L∪{Q∗
+L}, Ξ′= Ξi/∈L∪{Ξ∗
+L}, w′= wi/∈L∪{w∗
+L} (4)
+with:
+Q∗
+L =
+∑
+i∈LQiewi
+∑
+i∈Lewi
+= softmax (wi∈L)Qi∈L
+Ξ∗
+L =
+∑
+i∈LΞiewi
+∑
+i∈Lewi
+= softmax (wi∈L) Ξi∈L
+w∗
+L = log
+∑
+k∈L
+ewk
+(5)
+This transforms the dimension of the matrices from N×K to N×K′with K′=K−|L|+ 1. We denote the
+transformed dynamics as gL(x,β,Q, Ξ, w).
+We will begin by showing that the order in which we apply the coarse-graining transformation in Eq. 5
+does not matter, i.e. our transformation is in essence commutative. More precisely, consider two subsets of
+indicesL1,L2⊆{1,...,K}, such that L1∩L2 = ∅ and letL =L1∪L2. We let L1,Q be the transformation
+corresponding to the transformation in Eq. 5 above with indices given by L1 acting on the Q matrices, and
+similarly for Ξ and w. We define L1,Q⊙L2,Q as the transformation that reduces all rows given by indices inL2
+to one row (as above) and then reducing all the indices in L1 (with the labelling corresponding to the original
+labelling) to one row.
+Proposition B.1. WhenL1∩L2 = ∅, we have L1,Q⊙L2,Q =L2,Q⊙L1,Q and similarly for transformations
+acting on Ξ and w.
+Proof. Note that asL1∩L2 = ∅, L1,Q⊙L2,Q(Q) =L1,Q(Qi/∈L2∪{Q∗
+L2}) = Qi/∈L1∪Qi/∈L2∪{Q∗
+L1}∪{Q∗
+L2}
+and so
+L1,Q⊙L2,Q =L2,Q⊙L1,Q.
+Exactly the same arguments work for L1,w and L1,Ξ.
+Now suppose as above that L1,L2⊆{1,...,K}, such that L1∩L2 = ∅ and let L =L1∪L2. And let
+L1,L 2,L be the corresponding maps (acting on the same variables, i.e. either Q, w or Ξ), further define the
+mapL∗as the map associated with the transformation given by the indices L∗={1∗, 2∗}, where 1∗, 2∗are the
+indices to whichL1 andL2 are mapped respectively. Then we have the following:
+4
+=============================
+Proposition B.2. SupposeL1,L2 ⊆ {1,...,K}such that L1∩L2 = ∅ and let L =L1∪L2. Then L =
+L∗⊙L1⊙L2 for Q, Ξ, w.
+Proof. Consider Q, then from the previous proposition we know thatL1,Q⊙L2,Q(Q) = Qi/∈L1∪Qi/∈L2∪{Q∗
+L1}∪
+{Q∗
+L2}. Therefore we have that
+L =L∗⊙L1⊙L2(Q) = Qi/∈L∪{Q∗∗
+L{1,2}},
+where Q∗∗
+L{1,2}
+is given by
+Q∗∗
+L{1,2}= Q∗
+1ew∗
+1 +Q∗
+2ew∗
+2
+ew∗
+1 +ew∗
+2
+.
+As such to prove our claim we need to show that
+Q∗
+1ew∗
+1 +Q∗
+2ew∗
+2
+ew∗
+1 +ew∗
+2
+=
+∑
+i∈LQiewi
+∑
+i∈Lewi
+.
+Now note that exp(w∗
+1) = ∑
+j∈L1 exp(wj). Thus
+Q∗
+L1ew∗
+1 =
+∑
+i∈L1
+Qi,
+and as such we precisely have that
+Q∗
+1ew∗
+1 +Q∗
+2ew∗
+2
+ew∗
+1 +ew∗
+2
+=
+∑
+i∈LQiewi
+∑
+i∈Lewi
+,
+which concludes our proof for Q. Similar arguments show the equivalence for Ξ , w.
+As such we see that our transformations are commutative and the sequential application of transformations
+corresponds to the application of one transformation on the entire set of indices.
+2 Invariance of dynamics to transformation for identical memory patterns
+We will show that the application of the transformation in Eq. 5 on identical patterns (identical rows of Ξ)
+leaves the dynamics invariant. This has been previously demonstrated in Karin [7] and is included here for
+completeness.
+Proposition B.3. Consider a subsetL such that for eachr,s∈Lwe have that Ξr = Ξs. Then g(x,β,Q, Ξ, w) =
+gL(x,β,Q, Ξ, w) .
+Proof. Consider the original dynamics for xj:
+˙xj =
+K∑
+i=1
+qi,j
+ewi+β∑
+lξi,lxl
+∑
+kewk+β∑
+lξk,lxl
+−xj =
+=
+∑
+i∈L
+qi,jewi+β∑
+lξi,lxl
+∑
+k∈Lewk+β∑
+lξk,lxl + ∑
+k/∈Lewk+β∑
+lξk,lxl
++
+∑
+i/∈L
+qi,jewi+β∑
+lξi,lxl
+∑
+k∈Lewk+β∑
+lξk,lxl + ∑
+k/∈Lewk+β∑
+lξk,lxl
+−xj
+Now, under the transformation, and noting that for k∈Lwe have that Ξk = Ξ∗
+L, we have:
+∑
+k∈L
+ewk+β∑
+lξk,lxl =
+∑
+k∈L
+ewk+βΞ∗
+L·x =ew∗
+L+βΞ∗
+L·x
+And:
+∑
+k∈L
+qk,jewk+β∑
+lξk,lxl =eβΞ∗
+L·x ∑
+k∈L
+qk,jewk = (Q∗
+L)jew∗
+L+βΞ∗
+L·x
+And thus the transformed dynamics are given by:
+˙xj = (Q∗
+L)jew∗
+L+βΞ∗
+L·x
+ew∗
+L+βΞ∗
+L·x + ∑
+k/∈Lewk+β∑
+lξk,lxl
++
+∑
+i/∈L
+qi,j
+ewi+β∑
+lξi,lxl
+ew∗
+L+βΞ∗
+L·x + ∑
+k/∈Lewk+β∑
+lξk,lxl
+−xj
+=
+∑
+i/∈Lor i=∗
+qi,j
+ewi+β∑
+lξi,lxl
+∑
+kewk+β∑
+lξk,lxl
+−xj
+And thus the dynamics are invariant under the transformation.
+5
+=============================
+3 Symmetric dynamics derived from autoregulatory dynamics
+A recurring motif, across dozens of cell types, is autoregulation, where specific sets of TFs co-bind adjacent
+enhancers [8]. Within our modelling framework, such a motif corresponds to a set L such that for i∈L, we
+have that Ξ i = z where z has large positive entries for all i∈Land zero entries for i /∈L; and that Qi has
+a large positive entry at index i and zero otherwise. Coarse-graining on L, which is associated with identical
+memory patterns, leaves the dynamics invariant; and its associated coarse-grained patterns are Ξ ∗
+L = z and
+Q∗
+L≈z since it is averaged of all Qi. Thus, the effective dynamics of the cell identity network approximates
+the symmetric dynamics of Eq. 6.
+4 Coarse-graining for general patterns of identical magnitude
+B.4.1 Similarity of the coarse-grained energy function in the two-pattern case
+Throughout this section we suppose that the patterns in question have equal magnitude, which without loss of
+generality we set to unity. Our analysis will focus on the symmetric case, namely when Q = Ξ so that we have
+an energy functional:
+V (x,β,Ξ, w) =−β−1 log(Z) +||x||2/2 (6)
+with Z = ∑
+ieβΞi·x+wi. Notice that the values that V (x) takes are, in general, of order unity. The main idea
+is that now, while the transformed dynamics are not identical to the original dynamics, they are similar to the
+original dynamics up to a perturbative term of order βµ2 with µbeing the angle between the patterns; and
+thus for a small enough βthe dynamics will be effectively identical. To see this, consider a coarse-graining
+transformation on the indicesL and let VL(x) be the coarse-grained energy functional. Then we have that
+VL(x)−V (x) = 1
+β
+(
+log
+( K∑
+i=1
+e(wi+βΞi·x)
+)
+−log
+(
+e(w∗
+L+βΞ∗
+L·x) +
+∑
+i/∈L
+e(wi+βΞi·x)
+))
+.
+And thus if we let R = ∑
+i/∈Lewi+βΞi·x, we have
+VL(x)−V (x) = 1
+β
+(
+log(R +
+∑
+i∈L
+e(wi+βΞi·x))−log(R +e(w∗
+L+βΞ∗
+L·x))
+)
+.
+IfL is just two indices,L ={r,s}, the above reads
+VL(x)−V (x) = 1
+β
+
+log(R + [e(wr+βΞr·x) +e(ws+βΞs·x)])−log
+
+R + [ews +ewr]e
+β
+ewsΞs·x +ewrΞr·x
+ews +ewr
+
+
+
+.
+Let θ−ϕ,θ+ϕ,µr,s denote∠(Ξr, x),∠(Ξs, x),∠(Ξr, Ξs), noting that from the triangle inequality of angles
+we have that ϕ≤µr,s/2. Recall that we assume ||Ξr||=||Ξs||= 1. Then we have that β(VL(x)−V (x)) is
+equal to
+log(R + [e(wr+β||x||cos(θ−ϕ)) +e(ws+β||x||cos(θ+ϕ))])−log(R + [ews +ewr]e
+β||x||
+ews cos(θ−ϕ) +ewr cos(θ+ϕ)
+ews +ewr ).
+Expanding around a small angle ϕ≪1, we get that
+VL(x)−V (x) = 2β||x||2 sin2(θ)ϕ2eβ||x||cos(θ)+wr+ws
+(ewr +ews)(eβ||x||cos(θ)(ewr +ews) +R) +O(ϕ3).
+By letting
+ν= 2eβ||x||cos(θ)+wr+ws
+(ewr +ews)(eβ||x||cos(θ)(ewr +ews) +R),
+we can find an upper bound in the following way.
+ν≤2ewr+ws
+(ewr +ews)2≤1
+2,
+with the final inequality following from the AM-GM inequality. From this we in particular have that
+VL(x)−V (x) =βν||x||2 sin2(θ)ϕ2 +O(ϕ3)≤1
+8βµ2
+where in the last inequality we also used ||x||≤1.
+6
+=============================
+B.4.2 Coarse-graining for subsets of many patterns
+Our previous results can be generalized in a straightforward manner to subsets of many patterns. Consider a
+set of unit vector patterns Ξ 1,..., Ξn and a vector x such that the angle between x and pattern i is denoted
+∠(Ξi, x) =θ+kiϕ(we may set θas the minimal angle between x and any of the patterns). We denote the set
+of indices of patterns we are coarse-graining by L, and we set ∠(Ξi, Ξj) = µij (with µL as the maximal angle
+between any two patterns inL). We have, from the triangle inequality of angles:
+µij +θ+kiϕ≥θ+kjϕ
+And thus:
+µij≥(kj−ki)ϕ
+Consider the energy difference:
+VL(x)−V (x) = 1
+β
+(
+log(R +
+∑
+i∈L
+ewi+βΞi·x)−log
+(
+R +ew∗
+L+βΞ∗
+L·x
+))
+= 1
+β
+
+log(R +
+∑
+i∈L
+ewi+βΞi·x)−log
+
+R +
+∑
+i∈L
+ewie
+β
+∑
+i∈LewiΞi·x∑
+i∈Lewi
+
+
+
+
+= 1
+β
+
+log(R +
+∑
+i∈L
+ewi+β||x||cos (θ+kiϕ))−log
+
+R +
+∑
+i∈L
+ewie
+∑
+i∈Lewiβ||x||cos (θ+kiϕ)∑
+i∈Lewi
+
+
+
+
+We can expand over ϕto a second order:
+|VL(x)−V (x)|≈
+∑
+i,j∈L,i<j (ki−kj)2ewi+wj
+2 ∑
+i∈Lewi
+eβcos(θ) R + 2
+(∑
+i∈Lewi
+)2β||x||2ϕ2 sin2(θ)
+≤
+∑
+i,j∈L,i<j (ki−kj)2ewi+wj
+(∑
+i∈Lewi
+)2
+β||x||2ϕ2 sin2(θ)
+2
+≤
+∑
+i,j∈L,i<jewi+wj
+(∑
+i∈Lewi
+)2
+β||x||2µ2
+L sin2(θ)
+2
+=
+∑
+i,j∈L,i<jewi+wj
+2 ∑
+i,j∈L,i<jewi+wj + ∑
+i∈Le2wi
+β||x||2µ2
+L sin2(θ)
+2
+≤sin2(θ)
+4 βµ2
+L≤1
+4βµ2
+L
+The coarse grained dynamics are thus similar to the fine-grained dynamics when β≪1/µ2
+L.
+5 Coarse-graining transformation for patterns of arbitrary magnitude
+We will now generalize the coarse-graining transformation to be valid for patterns of any magnitude. The idea
+behind the generalized transformation is identical to the previous sections - we will look for a transformation for
+which the transformed dynamics are identical to the original dynamics up to a factor of magnitude βµ2
+L. For a
+subset of indicesL⊆{1...K}corresponding to patterns of magnitudes ui,i∈L, we define our coarse-graining
+transformation by Q
+L
+− →Q′, Ξ
+L
+− →Ξ′, w
+L
+− →w′, where:
+Q′= Qi/∈L∪{Q∗
+L}, Ξ′= Ξi/∈L∪{Ξ∗
+L}, w′= wi/∈L∪{w∗
+L}
+with:
+Q∗
+L =
+∑
+i∈LQiewi+βui
+∑
+i∈Lewi+βui
+= softmax(wi∈L+βui∈L)Qi∈L
+Ξ∗
+L =
+∑
+i∈LΞiewi+βui
+∑
+i∈Lewi+βui
+= softmax(wi∈L+βui∈L)Ξi∈L
+w∗
+L =−
+∑
+i∈Luiewi+uiβ
+∑
+i∈Lewi+uiββ+ log
+∑
+k∈L
+ewk+ukβ=−softmax(wi∈L+βui∈L)·βu + log
+∑
+k∈L
+ewk+ukβ
+(7)
+While the transformation appears similar to the equal magnitude case, a key difference is the β-dependence,
+where at large βthe largest pattern dominates the transformation. For an example of the application of the
+transformation, see Fig. 1.
+7
+=============================
+Similar to the equal-magnitude case, this transformation is self-similar. It also maintains symmetry - if
+Qi = Ξi for all i∈LthenQ∗
+L = Ξ∗
+L. The transformation coarse-grains the energy function in a similar manner
+to the equal-magnitude case, namely by:
+VL(x,β,Ξ, w) =V (x,β,Ξ′, w’) +O(βµ2
+L)
+where here theO(βµ2
+L) involves a more complex dependence on the magnitudes.
+Figure 1: Example of application of transformation for patterns of arbitrary magnitude.
+Left: Dynamics at β= 3 for two clustered sets of patterns (black dots correspond to patterns, red dots
+correspond to stable fixed points). Right: Coarse-grained dynamics with the transformation 7 applied to
+pattern clusters. Black dots correspond to coarse-grained patterns, red dots correspond to stable fixed points,
+gray dots correspond to fine-grained patterns and pink dots to stable fixed points of the original dynamics.
+C Dimensionality reduction of the dynamics
+In this section we will demonstrate that it is possible to capture the dynamics of a system in a reduced form
+based on dimensionality reduction and rotation. Consider the dynamics given by Eq. 3, where the dimensions of
+Q, Ξ are K×N. We can see that x is confined to the convex hull whose vertices are the rows ofQ (since softmax
+produces a probability vector). This convex hull is a subspace of dimension at most K−1. In addition, the
+dynamics of Eq. 3 are invariant to orthogonal transformations. This is the subject of the following proposition:
+Proposition C.1. Let M∈RN×N be an orthogonal matrix. Then if x satisfies Eq. 3, with Q, Ξ, then y = Mx,
+satisfies Eq. 3 with ˜Q = QMT, ˜Ξ = Ξ MT .
+Proof. We have that ˙y = M ˙x and so from Eq. 3
+˙y = MQT softmax (βΞx + w)−y
+By the fact that M is an orthogonal matrix we have MTM =I and so
+˙y = ˜QT softmax
+(
+β˜Ξy + w
+)
+−y.
+Now we will examine how the invariance of the dynamics of Eq. 3 to orthogonal transformations, can lead
+to the decoupling of the dynamics of some of the components, and how in the symmetric case, where we have
+a potential given by Eq. 6, it leads to a dimensional reduction. Consider the case where N > K, and let A
+be a K×N real matrix. We may apply the singular value decomposition to get A = USVT, where U is a
+K×K orthogonal matrix, V is a N×N orthogonal matrix, and S is a K×N matrix, with the diagonal
+entries corresponding to the singular values of A, and the rest of the entries being zeros. Crucially note that
+the number of non-zero entries of S is equal to the rank of A. Multiplying by V, and calling this quantity, ˜A,
+we get that
+˜A := AV = US.
+Now consider the form ˜A takes. By choosing appropriate V, U in the decomposition, we may always ensure
+that the diagonal entries of S appear in descending order, i.e. d1≥d2≥dK≥0 (note that singular values will
+always be non-negative). I.e. S has the following block form
+8
+=============================
+S =
+
+
+d1 0 0 ... 0
+0 d2 0 ... 0
+0 ... 0 dK−1 0
+0 0 dK
+0
+
+
+So if we look at the ijth component of ˜A, we get
+˜aij =
+K∑
+r=1
+uirsrj =
+{∑K
+r=1uirδrjdj if j≤K
+0 otherwise .
+And thus
+˜aij =
+{
+uijdj if j≤K
+0 otherwise .
+Thus for any column m, of ˜A such that N≥m>K , all the entries of that column will be 0.
+Therefore returning to the dynamics of Eq. 3, and considering the singular value decomposition for A = Q,
+with the transformation of proposition C.1 given by MT = V, we get that the dynamics of our equation will
+be given by
+˙y = ˜QT softmax
+(
+β˜Ξy + w
+)
+−y,
+and from our particular choice of the transformation we know that for K <j≤N, we have
+˙yj =−yj, (8)
+since ∑
+k=1
+qkj[softmax(β˜Ξy−w)]k = 0.
+From this we deduce that our system decouples, with the dynamics of yj for j ≥K being completely
+determined1. Now this means that in the general case of the dynamics being given by Eq. 3, provided our
+dynamics start at 0, we can reduce the dynamics of our system from N to K dimensions.
+However, in the symmetric case when Q = Ξ, i.e. our system is given by a potential function as in Eq. 6,
+we do get a full decoupling of the system, as now
+N∑
+r=1
+˜ξiryr =
+K∑
+r=1
+˜ξiryr,
+as Q = Ξ and so ˜ξir = 0, forr>K . And as such, with our orthogonal transformation, we reduce the dimension
+of the system from N to K.
+D Dynamics in the vicinity of the coarse-grained pattern
+We want to understand the local dynamics of the system. One would expect that when you are close to a
+coarse-grained pattern Ξ∗, the patterns that contribute to the dynamics, are precisely the ones that form the
+coarse-grained pattern. This is indeed the case as we will see below, for a parameter regime, which we will
+derive in this section.
+As before suppose all patterns have a magnitude of unity and suppose we have two isolated patterns in our
+system, Ξr, Ξs, i.e. we have that for l̸=r,s,µr,s≪µl,r andµr,s≪µl,s, whereµij is the angle between patterns
+i andj. Let us also define µm to be the value, such that µm = minl̸=r,s{µl,s,µl,r}, i.e. µm is the smallest angle
+of separation between the isolated patterns and the rest of the patterns. We are interested in the dynamics in
+the vicinity of the progenitor pattern of the two isolated patterns, that is, we consider x such that
+x = Ξ∗+ y,
+where y is some perturbation away from the coarse-grained pattern. The only restriction we place on y is that
+it must lie in the region ”between” the two patterns Ξ r, Ξs, i.e. for any non-isolated pattern Ξ i, we must have
+∠(Ξi, y)≥µm, while for the isolated patterns we have ∠(y, Ξr)≤∠(Ξr, Ξs) and∠(y, Ξs)≤∠(Ξr, Ξs). Then
+our dynamical system can be written as
+˙y = QT softmax (βΞ(Ξ∗+ y) + w)−y−Ξ∗.
+1In fact since the number of non-zero singular values is the same as the rank of the matrix, if Q has a smaller rank, R < K then
+yj will decouple for all j > R
+9
+=============================
+Writing out the ith component of the soft-max, we have
+[softmax (βΞ(Ξ∗+ y) + w)]i = 1
+Ze(β(Ξi·Ξ∗+Ξi·y)+wi) (9)
+= 1
+Ze
+β
+
+cos(µi,r)ewr + cos(µi,s)ews
+ewr +ews
++Ξi·y
+
++wi
+(10)
+Now consider in particular a pattern, Ξ i, which is not one of the two isolated ones, so that i̸= r,s. Now
+µm≤µr,s and as such cos(µm)≥cos(µr,s). Therefore we can bound the ith soft-max component, as follows
+[softmax (βΞ(Ξ∗+ y) + w)]i≤1
+Zeβ(cos(µm)+Ξi·y)+wi
+Now recall we consider y, such that the angle between y satisfies∠(Ξi, y)≥µm, and therefore cos(∠(Ξi, y))≤
+cos(µm). From this we get the further bound
+[softmax (βΞ(Ξ∗+ y) +w)]i≤1
+Zeβcos(µm)(1+||y||)+wi (11)
+If we consider (without loss of generality) the rth component of the soft-max (i.e. one corresponding to one
+of the isolated patterns), we get from Eq. 10 that
+[softmax (βΞ(Ξ∗+ y))]r = 1
+Ze
+β
+
+ewr + cos(µr,s)ews
+ewr +ews
++Ξr·y
+
++wi
+.
+Recall that we chose y above, such that we have∠(y, Ξr)≤∠(Ξr, Ξs) and as such cos(∠(Ξr, Ξs))≥cos(µr,s).
+By further setting p =ewr/(ewr +ews), we get
+[softmax (βΞ(Ξ∗+ y))]r≥1
+Zeβ(p+(1−p) cos(µr,s)+||y||cos(µr,s))+wi (12)
+With this preliminary calculation, we now look at the ratio of the soft-max components of a non-isolated
+pattern, compared to an isolated pattern. Let’s call this ratio S, i.e.
+S = [softmax (βΞ(Ξ∗+ y) +w)]i
+[softmax (βΞ(Ξ∗+ y) +w)]r
+.
+The reason we are looking at this ratio is as follows. If S≪1, then that would mean that the isolated pattern
+dominates the non-isolated one, and as such we are safe to ignore the contribution of the non-isolated patterns.
+While ifS≪1, then the non-isolated patterns do contribute to an extent, which we cannot ignore. With this
+we look atS, and by combining Eq. 11 and Eq. 12 we get
+S≤ eβcos(µm)(1+||y||)+wi
+eβ(p+(1−p) cos(µr,s)+||y||cos(µr,s))+wi
+And thus simplifying we have
+S≤eβ[{cos(µm)−cos(µr,s)}(1+||y||)−p+p cos(µr,s)]+(wi−wr). (13)
+Note when log(S)≪0, we in particular have S≪1. We will look at the logarithmic inequality corresponding
+to Eq. 13,
+log(S)≤β{cos(µm)−cos(µr,s)}(1 +||y||)−p +p cos(µr,s) +wi−wr.
+To have a more explicit picture, let us consider an approximation for the angle between the isolated patterns,
+µr,s, and for µm. Proceeding via a Taylor expansion, we have
+log(S)≤β
+(
+µ2
+r,s
+2 −µ2
+m
+2
+)
+(1 +||y||)−pµ2
+r,s
+2 +wi−wr +O(µ4
+r,s,µ4
+m)
+≤β
+(
+µ2
+r,s
+2 −µ2
+m
+2
+)
+(1 +||y||) +wi−wr +O(µ4
+r,s,µ4
+m)
+Now, recall that we assumed that µr,s≪µm. As such, for sufficiently large β(when βµ2
+r,s is of order unity,
+compared with wi,wr that are of order unity), we will expect to have log(S)≪0 and the non-isolated patterns
+do not contribute to the dynamics in the vicinity of Ξ ∗.
+10
+=============================
+E w-Modulation of the energy function and basins of attraction
+In this section we explore how w changes the energy landscape of our system. We aim to show that an increase
+in wi leads to a decrease of the energy in the neighbourhood of Ξ i, while leaving the energy around the other
+patterns virtually unchanged. As such we consider the symmetric case of Q = Ξ, so that we have an energy
+function V (x) given by Eq. 6. We focus on how the modulation of one component of w, wi, affects the energy
+landscape in the vicinity of our stable patterns.
+To do this let us consider, how a small increase δin wi, affects the energy landscape. Let ˜V (x) be the
+modified energy landscape, i.e. one where ˜wi =wi +δ, then
+˜V (x)−V (x) = 1
+β(log(Z)−log( ˜Z)) = 1
+β
+(
+log
+( R +eβΞi·x+wi
+R +eβΞi·x+wi+δ
+))
+,
+where R = ∑
+j̸=ieβΞj·x+wj. Considering the case where δis small and doing a Taylor expansion we get
+˜V (x)−V (x) =−eβΞi·x+wi
+R +eβΞi·x+wi
+δ+O(δ2) =−siδ+O(δ2),
+where si is the ith component of the soft-max function. From this form, it is easy to see what a small increase
+in wi will do to the energy landscape. Namely in the vicinity of Ξ i, where 1≈si≫sj, for all j̸=i, we get a
+significant decrease in the energy, while close to other patterns, where si≈0, the change in the energy will be
+negligible.
+1 Estimation of the basins of attractions
+In this section, we aim to derive a heuristic estimate for the basins of attractions. We aim to find the equations
+for the separatrices. Once again we assume that the dynamics arise from a potential function V (x) given by
+Eqn. 6, so that Q = Ξ.
+E.1.1 Theoretical considerations
+Assume we have a fixed point, p close to one of our patterns, Ξ i say, i.e. it’s the fixed point associated with
+Ξi. Suppose then we have a closed and convex region Ω ⊆RN, around p, and for all x∈Ω, D2V (x)> 0. Here
+D2V (x) is the Hessian of V at a point x and by D2V (x) > 0 we mean that the Hessian is positive definite.
+Then the restriction of our potential to Ω, V : Ω →R is a strictly convex function. Therefore V has at most
+1 minimum in Ω. So since our fixed point p is in Ω, p, will be a stable fixed point (as D2V (p) > 0 by the
+assumption on Ω) and by the strict convexity it will be the only stable fixed point in Ω.
+Now let us define the local sublevel sets of V on Ω to be Λ( h), i.e. Λ( h) := {x∈Ω|V (x)≤h}. Note
+that this set is closed as V is continuous. Also considering V as a function from Ω to R, which is convex by
+definition of Ω, we get that Λ h is convex, as sublevel sets of a convex function are convex. Therefore as in our
+dynamical system,V is decreasing ( ˙V ≤0), Λh is an invariant-set, provided we choseh so that Λh is non-empty
+and Λh∩∂Ω = ∅, where ∂Ω is the boundary of Ω. This implies that for Λ h satisfying these properties, Λ h is
+a subset of the basin of attraction of p, i.e. all trajectories starting in Λ h will converge to p. Thus it will be
+imperative for us to be able to identify, when D2V >0.
+E.1.2 Eigenvalues of the Hessian
+A matrix is positive-definite if and only if all it’s eigenvalues are real and positive. As such our first task will be
+to compute the Hessian and figure out its eigenvalues. Note that we already know (from the dynamics of the
+system), that
+∂V(x)
+∂xi
+=−(ΞT [softmax(w +βΞx)])i +xi,
+and as such by differentiating w.r.t xj, we have
+∂2V (x)
+∂xi∂xj
+=−
+K∑
+k=1
+ξki[ ∂
+∂xj
+softmax(w +βΞx)]k +δij =−
+K∑
+k=1
+ξki[ ∂
+∂xj
+ewk+β∑N
+m=1ξkmxm
+Z ] +δij,
+where δij is the Kronecker delta and Z is our partition function as before. Thus
+∂2V (x)
+∂xi∂xj
+=−
+K∑
+k=1
+ξki[−ewk+β∑N
+m=1ξkmxm
+Z2
+∂Z
+∂xj
++ ewk+β∑N
+m=1ξkmxm
+Z βξkj] +δij (14)
+=−
+K∑
+k=1
+ξki[−sk
+Z
+∂Z
+∂xj
++skβξkj] +δij. (15)
+11
+=============================
+where sk is the kth component of our softmax function. Looking at the partition function we have
+∂Z
+∂xj
+=
+K∑
+r=1
+∂
+∂xj
+[ewr+β∑N
+mξrmxm] =
+K∑
+r=1
+[ewr+β∑N
+mξrmxm]βξrj.
+Thus putting this back into Eq. 15, we have
+∂2V (x)
+∂xi∂xj
+=−
+K∑
+k=1
+ξki[−skβ
+K∑
+r=1
+srξrj +skβξkj] +δij =−β[
+K∑
+k=1
+ξkiskξkj−
+K∑
+k=1
+K∑
+r=1
+ξkisksrξrj] +δij.
+The first term inside the square bracket corresponds to the ijth component of ΞTDsΞ, where Ds is the diagonal
+matrix formed from the soft-max vector. While the second term corresponds to the ijth entry of ΞT (s⊗s)Ξ,
+where s⊗s refers to the outer product of the softmax with itself. Putting it all together, we thus have that
+D2V (x) =I−βΞT (Ds−s⊗s)Ξ = I−βΞTJs(w +βΞx)Ξ, (16)
+where Js is the Jacobian of the softmax, i.e. [ Js]ij = ∂/∂zj[softmax(z)], which we evaluate at z = w +βΞx.
+(Note that Js =Ds−s⊗s), and s is our softmax vector s = softmax(w +βΞx).
+Note that as our potentialV (x) is aC2 function, it’s Hessian matrix is symmetric, and as such all eigenvalues
+are real. Recall that if we have a positive-definite Hessian (D2V >0) at a steady state, the steady state will be
+stable (as ˙x =−∇V (x)) and if the Hessian is indefinite at a steady state, the steady state will be a saddle-point.
+Now an equivalent condition for a symmetric matrix to be positive definite is that the minimal eigenvalue,
+λmin of the matrix is positive, i.e. λmin > 0. Now in general we cannot find the λmin explicitly for our Hessian,
+however we can find a subset of the regions, where the Hessian is positive-definite. Namely we have
+Proposition E.1. If λmax(Js)[x] < ||Ξ||−2
+opβ−1 then D2V (x) > 0, where ||.||op is the operator norm 2 and
+λmax(Js)[x], refers to the maximal eigenvalue of the Jacobian of the softmax evaluated at z = w +βΞ x.
+Proof. Now the Hessian is positive-definite iffλmin(I−βΞTJsΞ) > 0. As I is an identity matrix, we can rewrite
+this condition as 1 + λmin(−βΞTJsΞ) > 0. From this we see that
+λmax(ΞTJsΞ) < 1/β, (17)
+where we’ve employed the scaling of an eigenvalue and the fact that when we take out the minus sign, we change
+from a maximal to a minimal eigenvalue.
+Recall that our matrix Ξ TJsΞ is real and symmetric, and so we may use the variational characterization of
+the maximal eigenvalue, namely for a real and symmetric matrix M, the maximal eigenvalue is given by the
+maximum over all vectors v of the quadratic form (vTMv )/(vTv) As such we may rewrite Eq. 17 as
+max
+v∈RN
+[vT ΞTJsΞv
+vTv ]< 1
+β. (18)
+Now consider an arbitrary vector v, and let z = Ξv, note that ||z||≤||Ξ||op||v||, where||.||op, is the operator
+norm2 of Ξ. Then we have
+vT ΞTJsΞv
+vTv = zTJsz
+vTv =||z||2
+||v||2
+zTJsz
+||z||2 ≤||Ξ||2
+op
+zTJsz
+||z||2 ≤||Ξ||2
+op max
+z∈RK
+[zTJsz
+||z||2 ] (19)
+Recall that Js = Ds−s⊗s and thus in particular Js is a real symmetric matrix, so that the variational
+description of the maximal eigenvalue is applicable to it. Thus by combining Eq. 18, Eq. 19 and the variational
+definition of the maximal eigenvalue we have
+vT ΞTJsΞv
+vTv ≤||Ξ||2
+opλmax(Js).
+Taking the maximum over v∈RN we have that
+λmax(ΞTJsΞ) <||Ξ||2
+opλmax(Js),
+and as such we arrive at a sufficient condition for D2V >0, namely λmax(Js)<||Ξ||−2
+opβ−1.
+From this proposition we see that when the maximal eigenvalue of the Jacobian of the softmax,Js is smaller
+than||Ξ||−2
+opβ−1 then the Hessian of the energy functional D2V is positive-definite. As such we proceeded to
+investigate the form of the eigenvalues of Js. We do this by breaking it down into several propositions, for
+simplicity. The result for the maximal eigenvalue, which we are looking for is then presented in Proposition E.5.
+2The operator norm of a linear operator, A : V →W , where V, W are normed vector spaces, is defined as ||A||op = inf{c :
+||Av||W≤c||v||V}
+12
+=============================
+Proposition E.2. ∀x∈RN, 0 is always an eigenvalue of Js.
+Proof. To see this take the vector of 1’s, inRK, which we denote by1 i.e. 1 = (1, 1,...,1). Then asJs =Ds−s⊗s,
+the ith component of Js1 is
+[Js1]i = [Ds1]i−[(s⊗s)1]i =si−
+K∑
+k=1
+sisk.
+Now note that as the softmax is a probability vector, we have ∑
+ksk = 1 and thus
+[Js1]i =si−si = 0.
+Hence Js1 = 0 and 0 is an eigenvalue of Js.
+Now we proceed to derive an implicit equation for the eigenvalues in the specific case when the entries of
+the softmax are all different.
+Proposition E.3. The non-zero eigenvalues of Js[w +βΞ x] are given by the solutions to the equation on the
+softmax entries
+K∑
+i=1
+si
+si−λ= 0, (20)
+wheres = (s1,...,sK), si = [softmax(w +βΞ x)]i, provided for all i,j , such that i̸=j we have si̸=sj.(I.e. all
+the entries of the softmax are unique).
+Proof. Takez an eigenvector andλan eigenvalue ofJs. By definition we have thatDsz−(s⊗s)z =λz. Writing
+this in component form we have that,
+sizi−
+K∑
+k=1
+siskzk =λzi ∀i∈{1,...,K}.
+Now set ¯z := ∑
+kskzk, to get
+(si−λ)zi =si¯z ∀i∈{1,...,K}. (21)
+Summing over the i’s in Eq. 21, and recalling that as softmax is a probability vector, ∑si = 1, we get
+¯z−λ
+∑
+zi = ¯z,
+and as such either λ= 0, which we already know is an eigenvalue, or
+∑
+zi = 0. (22)
+As we are in the non-zero eigenvalue case, we know that Eq. 22 holds. Now from Eq. 21 we also have that for
+a given i∈{1,...,K}either si =λor zi =si¯z/(si−λ).
+Let us examine the first case with the i, for which si =λ, fixed. Now recall that in this proposition we are
+considering the case that si̸=sj for any i̸=j. As such for all j∈{1,...,K}\{i}, sj̸=λ. Now returning back
+to Eq. 21 for the ith case and utilizing si =λ, we get ¯z = 0. But then for any other j̸=i, Eq. 21 gives
+(sj−λ)zj = 0,
+and as sj̸=λ, zj = 0. But then from Eq. 22, we must have that zi = 0 and as such z = 0 and so cannot be an
+eigenvector.
+As such we conclude that under the conditions of our propositions the second case must hold, and in fact it
+must hold for every i∈{1,...,K}i.e.
+zi = si¯z
+si−λ∀i∈{1,...,K}.
+Summing this equation over the i’s and by Eq. 22, we have that any eigenvalue must satisfy
+K∑
+i=1
+si¯z
+si−λ= 0,
+and thus
+K∑
+i=1
+si
+si−λ= 0.
+13
+=============================
+Now to finish our proof, we only need to check that any solution of Eq. 20 is an eigenvalue. Hence suppose
+λsatisfies our equation and take a vector z to be given by zi =si/(si−λ). Then
+[Jsz−λz]i = [Dsz−(s⊗s)z−λz]i = s2
+i
+si−λ−si
+K∑
+k=1
+s2
+k
+sk−λ−λsi
+si−λ=si
+(
+1−
+K∑
+k=1
+s2
+k
+sk−λ
+)
+Therefore
+[Jsz−λz]i =si
+( K∑
+k=1
+sk−
+K∑
+k=1
+s2
+k
+sk−λ
+)
+=si
+(
+−
+K∑
+k=1
+λsk
+sk−λ
+)
+= 0
+and so λis indeed an eigenvalue.
+With this proposition, the only case left unexamined, is the case where some of the softmax entries are
+equal. This is precisely the subject of the following proposition.
+Proposition E.4. Suppose we have equal entries in the softmax. Denote them by σ1,..,σr, i.e. for any m, σm
+is such that there exists some i,j (i̸=j) for which si =sj =σm. (Note it can be the case that when more than
+2 entries are equal, e.g. s1 =s2 =s3, and we will still assign the same sigma to them, i.e. σ1 =s1 =s2 =s3
+and so on for more identical entries.) Then the non-zero eigenvalues are given by the solutions of Eq 20 in
+Proposition E.3 and λ1 =σ1,...,λr =σr.
+Proof. We start by showing that any repeated entry is indeed an eigenvalue, si1 = si2 = ...= siM =: σ, for
+some collection of indices {i1,...,iM}, which we denote by I. For our proof we will split our indices {1,...,K}
+into those inI and those not inI.
+We first look at the case when {1,...,K}\I=∅, to illustrate the idea. In this scenario all entries of the
+softmax are equal and take the value σ. In this case take our candidate for eigenvector to be, el−ei, where
+i̸=l and ei is one of the canonical basis vectors, i.e. the value of the jth component is [ei]j =δij. By looking
+at the kth component of the vector[Js(el−ei)]k = [(Ds−(s⊗s))(el−ei)]k, we have
+[(Ds−(s⊗s))(el−ei)]k =slδlk−skδik−
+K∑
+m=1
+sksmδlm +
+K∑
+m=1
+sksmδim =σδlk−σδik−σ2 +σ2.
+As such we have
+[(Ds−(s⊗s))(el−ei)]k =σδlk−σδik =σ[el−ei]k,
+and we have that Js(el−ei) =σ(el−ei).Thus we have shown that σis an eigenvalue of Js (and in fact we’ve
+shown that it is the only non-zero eigenvalue, as el−ei span a (K−1)-dimensional subspace).
+Now we move onto the general case, suppose {1,...,K}\I ̸=∅. We denote by z, our candidate for our
+eigenvector and we take it to have the following form. We pick two arbitrary indices a,b∈I. (Recall that by
+definition ofI, we must have|I|≥2). Set
+za = 1,zb =−1 and∀(r̸=a,b ) set zr = 0
+Let us examine the vector (Ds−(s⊗)s)z for our choice of z. Consider a component k. We have
+[(Ds−(s⊗s))z]k =skzk−
+K∑
+m=1
+srsmzm =sk(δka−δkb)−sk(sa−sb).
+Proceeding further with the calculation we get
+[(Ds−(s⊗s))z]k =sk(δka−δkb)−sk(σ−σ).
+where we have utilised the definition of σ. Now this gives us that for our choice of z, we get
+Jsz = [Ds−(s⊗s)]z =σz,
+where the last equality, crucially, follows from the fact that when k̸=a,b, (δka = 0 = δkb) and when k =a or
+k =b,sk =σ. Thus z is indeed an eigenvector, with the eigenvalue σ. Note also that this eigenspace will be of
+dimension at least|I|−1, due to the free choices of a,b .
+Finally, we need to show that the rest of the eigenvalues are given as before by the solutions to Eq. 20. We
+do this by the same calculation as in Proposition E.3. Let λbe a solution 3 of Eq. 20. Take z to be a vector
+given by zi =si/(si−λ). By doing the exact same calculation as in Proposition E.3, we get
+[Jsz−λz]i = [Dsz−(s⊗s)z−λz]i = s2
+i
+si−λ−si
+K∑
+k=1
+s2
+k
+sk−λ−λsi
+si−λ=si
+(
+1−
+K∑
+k=1
+s2
+k
+sk−λ
+)
+3Note that the only case when there are no solutions to the Eq. 20 is when all entries are equal
+14
+=============================
+Therefore
+[Jsz−λz]i =si
+( K∑
+k=1
+sk−
+K∑
+k=1
+s2
+k
+sk−λ
+)
+=si
+(
+−
+K∑
+k=1
+λsk
+sk−λ
+)
+= 0
+and soλis indeed an eigenvalue. (Note also that λhas an eigenspace of dimension at least 1, and now summing
+over all the eigenspaces dimensions, we get that we have a complete characterization of the eigenvalues of
+Js).
+As such we can state the following about the maximal eigenvalue:
+Proposition E.5. The maximal eigenvalue of J(s) is given by the maximal component of the soft-max, si, if
+there is another sj such that sj =si and otherwise, it is given by the maximal solution of the equation
+K∑
+i=1
+si
+si−λ= 0. (20)
+E.1.3 Calculation of the estimated separatrix
+We are interested in finding the separating surfaces, which form the boundaries between the basins of attractions
+and by above we expect thatλmax(J) can be used as a good estimate for this. To find the separatrix, we employ
+the following observation.
+Consider the case when we are in a region where a single pattern Ξm is dominating the dynamics, i.e. sm≈1.
+Then we can write for j̸=m, sj =ϵρj, where ϵ >0 is small and ρj is a rescaled variable, so that ρj =O(1).
+This then means sm = 1−ϵ(∑
+j̸=mρj), and so Eq. 20 becomes
+1−ϵ∑
+j̸=mρj
+1−ϵ∑
+j̸=mρj−λ(ϵ) +
+∑
+j̸=m
+ϵρj
+ϵρj−λ(ϵ) = 0,
+where we have written λ(ϵ) to signify that λis dependent on ϵ. Multiplying through to eliminate the fractions
+we get
+(1−ϵ
+∑
+j̸=m
+ρj)
+∏
+j̸=m
+(ϵρj−λ(ϵ)) + (1−ϵ
+∑
+j̸=m
+ρj−λ(ϵ))
+∑
+j̸=m
+ϵρj
+∏
+k̸=j,m
+(ϵρm−λ(ϵ)) = 0.
+Employing an asymptotic expansion for λ(ϵ) of the form λ(ϵ) =λ0 +ϵλ1 +O(ϵ2), we have
+(1−ϵ
+∑
+j̸=m
+ρj)
+∏
+j̸=m
+(ϵρj−λ0−ϵλ1) + (1−ϵ
+∑
+j̸=m
+ρj−λ0−ϵλ1)
+∑
+j̸=m
+ϵρj
+∏
+k̸=j,m
+(ϵρm−λ0−ϵλ1) +O(ϵ2) = 0.
+Now focusing on theO(1) we get,
+(−λ0)K−1 = 0.
+Therefore λ0 = 0. So at a steady state we have λmax≈0.
+Now imagine following a path π(r) between two points p and q, parametrized by r so that π(0) = p and
+π(1) = q. If p and q are two stable steady states, then considering λmax(r) as a function of r, we have
+λmax(0)≈0≈λmax(1). As between two stable steady states, there will necessarily be a separating surface,
+on that surface D2V is not positive definite and hence in particular, λmax > 1/β. Moreover this means that
+λmax(r) must have at least one turning point, and we will utilise it as our indicator of the position of the
+separatrix. As such we are interested in the points where
+∂λmax(r)
+∂r = 0
+by the chain rule we get,
+∂λmax(r)
+∂r =
+K∑
+i=1
+∂λmax
+∂si
+∂si
+∂r.
+By differentiating Eq. 20, we have that λmax has to satisfy,
+1
+si−λmax
+− si
+(si−λmax)2 (1−∂λmax
+∂si
+) = 0,
+and so λmax
+si
+= ∂λmax
+∂si
+. Plugging this back in we have ∂λmax(r)
+∂r = λmax
+∑K
+i=1
+1
+si
+∂si
+∂r. As such we will have a
+turning point when λmax = 0, which is the case when we are at a steady state or
+0 =
+K∑
+i=1
+1
+si
+∂si
+∂r.
+15
+=============================
+Now recall that our position on the path x is given by x = π(r). By differentiating the soft-max function
+we have
+∂si
+∂r=−ewi+∑
+mξimxm
+Z2
+∂Z
+∂r+ ewi+∑
+mξimxm
+Z β
+∑
+m
+ξim
+∂xm
+∂r,
+and thus, by denoting πm(r) as the mth co-ordinate of the path π(r), we get
+∂si
+∂r=−si
+Z
+∑
+j
+ewj+β∑
+mξjmxm(β
+∑
+m
+ξjm
+∂πm
+∂r) +siβ
+∑
+m
+ξim
+∂πm
+∂r,
+and therefore we have ∂si
+∂r=−si
+∑
+j
+sj(β
+∑
+m
+ξjm
+∂πm
+∂r) +siβ
+∑
+m
+ξim
+∂πm
+∂r,
+∂si
+∂r=βsi
+
+
+N∑
+m=1
+ξim
+∂πm
+∂r−
+K∑
+j=1
+N∑
+m=1
+sjξjm
+∂πm
+∂r
+
+.
+Rewriting this in terms of patterns Ξ k, we get
+∂si
+∂r=βsi
+[
+Ξi−
+K∑
+k=1
+skΞk
+]
+·∂π
+∂r.
+Therefore the derivative of our maximal eigenvalue is given by
+∂λmax(r)
+∂r =λmaxβ
+K∑
+i=1
+[(1−Ksi)Ξi]·∂π
+∂r.
+And so we have a turning point, and thus we predict a separatrix when
+0 =
+K∑
+i=1
+[(1−Ksi)Ξi]·∂π
+∂r. (23)
+We note that when π(r) is just a straight line between p and q, we have
+0 =
+K∑
+i=1
+[(1−Ksi)Ξi]·(p−q). (24)
+2 Separatrix between two patterns
+In this subsection we aim to derive the equation approximating the separatrix, between two patterns. Suppose
+we have two patterns Ξi, Ξk, with the angle between them being ∠(Ξi, Ξk) =µ(note that this will also be the
+relevant effective dynamics when the softmax entries of the other patterns are small). Further let us assume
+thatβis such that the bifurcation separating Ξi from Ξk occurred. As before we assume that the patterns have
+norm unity. From Eq. 24, we predict that a point on our separatrix must satisfy
+0 = [(1−2si)Ξi + (1−2sk)Ξk]·(p−q).
+And so 0 = [(sk−si)Ξi + (si−sk)Ξk]·(p−q) = (sk−si)(Ξi−Ξk)·(p−q). Therefore provided Ξ i and Ξk are
+linearly independent, we have that si =sk and so our estimate for the separatrix equation is
+wi +βΞi·x =wk +βΞk·x
+As such we get that any point on the separatrix must satisfy x·(Ξi−Ξk) = −(wi−wk)/β, which we
+recognize as an equation for a hyperplane.
+To see how far from the mid-point between two patterns the separatrix, we look at x = (Ξi + Ξk)/2 +r(Ξi−
+Ξk), i.e. the straight line connecting the two patterns, we find that:
+r||(Ξi−Ξk)||2 =−wi−wk
+β
+and so
+r =− wi−wk
+β(2−2 cos(µ))
+16
+=============================
+Therefore the offset from the middle point between two patterns ((Ξ i + Ξk)/2) will be given by
+∆ = (wi−wk)||(Ξi−Ξk)||
+β(2−2 cos(µ)) .
+Finally note that when we only have two patterns we may write Ξi = (cos(µ/2), sin(µ/2)), Ξr = (cos(µ/2),−sin(µ/2))
+and thus
+∆ = (wi−wk) sin(µ/2)
+β(1−cos(µ)) , (25)
+where the offset moves the separatrix ∆ closer to Ξ k. A comparison between our analytical prediction and
+numerical results, and an illustration of the w-modulated offset can be seen in Figure 2.
+Figure 2: An example of how modulating w1 moves the separatrix between two patterns In this example
+we have 2 patterns, represented by black dots. Ξ 1 is the pattern on the left. The red dashed line represents the analytic
+estimate for the separatrix. In this simulation β= 7, w = (w1, 0).
+E.2.1 Effect of a far away pattern on the separatrix
+In this section, we will show that an addition of a pattern that is far away from the two patterns doesn’t affect
+the position of the separatrix between the two close patterns. In this section we suppose that all patterns are
+of unit magnitude. Consider then two isolated patterns, Ξ i, Ξk, with an angle µbetween them and a pattern
+far away, Ξr, say. As in section D, we suppose that µ≪∠(Ξi, Ξr),∠(Ξk, Ξr)). We further suppose that βis
+large enough so that the bifurcation separating Ξ i and Ξk occurred.
+To see this let us consider our separatrix equation given by Eq. 24, when πis just a straight line between
+p = Ξi and q = Ξk, i.e. we are looking at the straight line between the two patterns. We have
+0 =
+K∑
+m=1
+[(1−Ksm)Ξm]·(Ξi−Ξk).
+As K = 3, in our case, expanding we get
+0 = [(1−3si)Ξi + (1−3sk)Ξk + (1−3sr)Ξr]·(Ξi−Ξk).
+Now as our patterns have a unity magnitude, we get
+0 = (1−3si)(1−cos(µ)) + (1−3sk)(cos(µ)−1) + (1−3sr)(cos(∠(Ξi, Ξr))−cos(∠(Ξk, Ξr))),
+and so simplifying we have
+0 = 3(sk−si)(1−cos(µ)) + (1−3sr)(cos(∠(Ξi, Ξr))−cos(∠(Ξk, Ξr))). (26)
+Now as Ξr is the isolated pattern, we will have that ∠(Ξi, Ξr)≈∠(Ξk, Ξr) and thus Eq. 26 becomes
+0≈3(sk−si)(1−cos(µ)),
+and so sk =si, and the position of the separatrix is thus the same as in the case where we only considered two
+patterns.
+17
+=============================
+3 Control of progenitor basins by modulation of w
+Consider now modulating one component of w, wi. And suppose we coarse-grain the patterns with the indices
+given byL such that,i∈L. Then comparing the separatrix between the coarse-grained pattern, Ξ∗and another
+pattern Ξr, we have from Eq. 25 that the offset from the separatrix is given by
+∆ = (w∗−wk) sin(µ/2)
+β(1−cos(µ)) =
+(log(∑
+j∈Lewj)−wk) sin(µ/2)
+β(1−cos(µ)) ,
+where µis the angle between Ξ∗and Ξk. Note that we have the following bounds on log( ∑
+j∈Lewj), namely
+max
+j∈L
+(wj)≤log(
+∑
+j∈L
+ewj)≤max
+j∈L
+(wj) + log(|L|)
+Now consider increasing wi, starting from 0, we see that while wi < maxj∈L(wj), it makes negligible
+contribution to the position of the separatrix of the progenitor pattern. However once wi = max(wj), then it is
+the main contributor to the position of the separatrix and we have that
+∆ ≥(wi−wk) sin(µ/2)
+β(1−cos(µ)) .
+This is precisely what we see in our simulations. We present an example of the modulation of the separatrix of
+the coarse-grained pattern by w in Figure 3.
+Figure 3: An example of how modulating w1 moves the separatrix of the coarse-grained pattern In this
+example we have 3 patterns, represented by black dots, with a coarse-grained pattern (gray dot), stemming from Ξ 1
+and Ξ 2. Ξ 1 is the upper right pattern. The red dashed line represents the analytic estimate for the separatrix. In this
+simulationβ= 7, w = (w1, 1, 0). As seen w1 has little effect on the position of the separatrix until w1 >w 2 = 1.
+F Local instability and the calculation of βcrit for equal-angle
+patterns
+Consider a set of K patterns Ξ of dimension N for which each pattern is of magnitude unity and at angle
+µrelative to all other patterns. Furthermore we assume that w = 0. As per Section B, since the dynamics
+are rotationally invariant, we can assume, without loss of generality, that these patterns are given by any K
+dimensional set of vectors for which:
+Ξi·Ξj =
+{
+cosµ if i̸=j
+1 i =j (27)
+18
+=============================
+as an example, in two dimensions, we have that:
+Ξ1 = (1, 0), Ξ2 = (cosµ,sinµ) (28)
+while in three dimensions, we have that
+Ξ1 = (1, 0, 0), Ξ2 = (cosµ,sinµ,0), Ξ3 =
+(
+cosµ,cosµtan
+(µ
+2
+)
+,
+√
+(2 cosµ+ 1) tan2
+(µ
+2
+))
+(29)
+we further assume that the weights are all identical, and thus the system is entirely symmetric. In this case,
+our ”progenitor” state corresponds to:
+Ξ∗= 1
+K
+∑
+i
+Ξi (30)
+What is the stability of Ξ ∗? We can address this by linear stability analysis, by estimating the Jacobian of
+Eq. 3 around x = Ξ∗. Since the dynamics are associated with a potential function (symmetric Jacobian) the
+eigenvalues are real at any evaluated point, and Ξ∗may be a stable fixed point only if all its associated eigenvalues
+are negative. For two equidistant patterns, these eigenvalues are given by λ1,2 =−1, 1
+2(β(1−cosµ)−2), and
+there is thus a bifurcation at β(1−cosµ) = 2 (that is, around βµ2 = 4). For three patterns, the eigenvalues
+areλ1,2,3 =−1, 1
+3(β(1−cosµ)−3), 1
+3(β(1−cosµ)−3), and the bifurcation occurs at around β(1−cosµ) = 3.
+Similarly, forK patterns, we expect the bifurcation to occur at the critical β(1−cosµ) =K, which we indeed
+verify numerically. Thus, a transition from progenitor to terminal pattern, for an isolated subset of K patterns,
+occurs at a critical βcrit≈2Kµ−2.
+In fact we can analytically derive the critical value of β, βcrit for which the bifurcation occurs. The rest of
+this section is dedicated to showing this result.
+Proposition F.1. ForK patterns, with all having an angle µbetween each other, as above, all the eigenvalues
+of the Jacobian of Eq. 3 evaluated at x = Ξ∗are negative, provided
+β(1−cos(µ))<K,
+and cos(µ)̸=−1/(K−1).
+To prove this we will utilise the following lemma.
+Lemma F.2. If a collection of patterns Ξ1,...,ΞK, satisfy Eq. 27, then provided
+cos(µ)̸=− 1
+(K−1)
+holds, the collection of patterns is linearly independent.
+Proof. Consider the equation c1Ξ1 +...+cKΞK = 0, by looking at the inner product with Ξ i, we have from
+Eq. 27
+1 +
+∑
+j̸=i
+cj cos(µ) = 0.
+Now let c = ∑K
+j=1cj, then our equation becomes
+ci + (c−ci) cos(µ) = 0. (31)
+Note that this is true for all i∈{1,...,K}, so summing over the indices we have c + (Kc−c) cos(µ) = 0, and so
+c(1 + (K−1) cos(µ)) = 0.
+Thus we must have eitherc = 0 or cos(µ) =−1/(K−1) and the second case is excluded due to our assumption.
+So we have c = 0 and so plugging this into Eq. 31, we get
+ci(1−cos(µ)) = 0.
+As cos(µ) = 1 implies µ= 0 (i.e. there is no angle between patterns and so there is only one pattern), and we
+haveµ>0, we conclude that ci = 0 and so our patterns are linearly independent.
+We remark that the case that is excluded from the lemma above, namely cos( µ) =−1/(K−1) cannot give
+linear independence. In that case Ξ ∗= 0 and so we have a linear dependence of patterns 4. With the lemma in
+mind we return back to the proof of Proposition F.1.
+4However as mentioned previously, as we’re in the symmetric case of Ξ = Q, our singular value decomposition would give 0 as
+one of the singular values, as we’ve just seen that in this case the rank of Ξ is K−1, and we could further reduce the dimension
+of our problem by one
+19
+=============================
+Proof of Proposition F.1. We are interested in the stability of the progenitor pattern
+Ξ∗= 1
+K
+K∑
+i=1
+Ξi.
+Recall that we are working in the case, when Q = Ξ, and so we have an energy functional given by Eq. 6. In this
+case, we know that the Hessian of the energy function (which is the negative of the Jacobian of the dynamics)
+is given by Eq. 16, i.e.
+D2V (x) =I−βΞTJs(w +βΞx)Ξ.
+Now recall that we are assuming w = 0 and we are interested at x = Ξ∗. Looking then at the ith component
+of the softmax we have
+[softmax(w +βΞx)]i = eβΞi·Ξ∗
+Z = eβ(1+cos(µ)(K−1)/K)
+Z .
+In particular this shows that all the components of the softmax are equal atx = Ξ∗and thus as it is a probability
+vector
+[softmax(w +βΞx)]i = 1
+K. (32)
+Note that the eigenvalues of a real symmetric matrix are all positive if and only if the minimal eigenvalue is
+positive. Thus, as in Section D, we employ a variational characterisation of the maximal eigenvalue, i.e. the
+eigenvalues of the Jacobian of our dynamics at Ξ∗are all negative (meaning the Hessian of the energy is positive
+definite) if anf only if Eq. 18 holds at x = Ξ∗, namely
+max
+v∈RK
+[vT ΞTJsΞv
+vTv ]< 1
+β,
+which is equivalent to the condition
+max
+v∈RK,||v||=1
+[vT ΞTJsΞv]< 1
+β, (33)
+so now throughout we will assume ||v||= 1. If we set u = Ξv, we have
+vT ΞTJsΞv =uTJsu =uT (Ds−s⊗s)u =
+K∑
+r=1
+u2
+rsr−
+( K∑
+r=1
+ursr
+)2
+,
+where si is the ith component of the softmax at x = Ξ∗. Now by Eq. 32 we get
+vT ΞTJsΞv = 1
+K
+K∑
+r=1
+u2
+r−1
+K2
+( K∑
+r=1
+ur
+)2
+. (34)
+Now utilising the assumption that cos( µ)̸=−1/(K−1), we have by Lemma F.2 that Ξ 1,...,ΞK are linear
+independent, and thus form a basis (as we have K dimensional vector space) so we may write
+v =
+K∑
+m=1
+αmΞm,
+and so
+ui = [Ξv]i = Ξi·v =
+K∑
+m=1
+αmΞi·Ξm =αi + cos(µ)
+∑
+m̸=i
+αm =αi + cos(µ)(A−αi),
+where A = ∑K
+m=1αi. Plugging this back into Eq. 34, we have
+vT ΞTJsΞv = 1
+K
+K∑
+r=1
+(αr + cos(µ)(A−αr))2−1
+K2
+( K∑
+r=1
+(αr + cos(µ)(A−αr))
+)2
+.
+So setting S = ∑K
+m=1α2
+m, and expanding we have
+vT ΞTJsΞv = 1
+K
+K∑
+r=1
+[
+α2
+r + 2αr cos(µ)(A−αr) + cos2(µ)(A−αr)2]
+−1
+K2 [A + cos(µ)(AK−A)]2,
+and thus
+vT ΞTJsΞv = 1
+K [S + 2 cos(µ)(A2−S) + cos2(µ)(A2K−2A2 +S)]−1
+K2 [A + cos(µ)A(K−1)]2.
+20
+=============================
+Expanding further and simplifying we get
+vT ΞTJsΞv = 1
+K [S(1−2 cos(µ) + cos(µ)2) +A2K cos2(µ)]−A2
+K2 [1 + (K−1) cos(µ)]2,
+giving
+vT ΞTJsΞv = 1
+K [S(1−cos(µ))2 +A2K cos2(µ)]−A2
+K2 [1 + (K−1) cos(µ)]2. (35)
+Before proceeding further with this calculation, recall that we are interested in the vectors such that ||v||= 1
+and thus
+1 =||v||2 =v·v =
+( K∑
+l=1
+αlΞl
+)
+·
+( K∑
+m=1
+αmΞm
+)
+=
+K∑
+l=1
+K∑
+m=1
+αlαmΞl·Ξm.
+Thus
+1 =
+K∑
+l=1
+
+α2
+l +αl
+K∑
+m̸=l
+αm cos(µ)
+
+ =S +
+K∑
+l=1
+αl cos(µ)(A−αl) =S + cos(µ)(A2−S).
+And as such we have
+S = 1−A2 cos(µ)
+1−cos(µ) .
+Plugging this back into Eq. 35,
+vT ΞTJsΞv = 1
+K [(1−A2 cos(µ))(1−cos(µ)) +A2K cos2(µ)]−A2
+K2 [1 + (K−1) cos(µ)]2.
+Simplifying this we get
+vT ΞTJsΞv = 1
+K [(1−A2 cos(µ))(1−cos(µ))] +A2 cos2(µ)−A2
+K2 [1 + (K−1) cos(µ)]2,
+= 1
+K [(1−A2 cos(µ))(1−cos(µ))] + A2
+K2
+[
+K2 cos(µ)2−1 + 2(K−1) cos(µ)−(K−1)2 cos(µ)2]
+,
+= (1−cos(µ))
+K −(A2 cos(µ))(1−cos(µ))
+K + A2
+K2
+[
+−1 + 2(K−1) cos(µ) + (2K−1) cos(µ)2]
+,
+= (1−cos(µ))
+K + A2
+K2
+[
+−1 + (K−2) cos(µ) + (3K−1) cos(µ)2]
+.
+Recall that by Eq. 33 we want to maximise vT ΞTJsΞv and as such, since A is the only variable at play, this is
+achieved when ∂(vT ΞTJsΞv)/∂A= 0, i.e. precisely when A = 0, and thus condition(33) now gives
+1−cos(µ)
+K < 1
+β.
+Therefore whenever this condition holds, the maximal eigenvalue of the Jacobian of our dynamics is negative,
+and hence all eigenvalues are negative.
+From this proposition we deuce that when K =β(1−cos(µ)), one of the eigenvalues of the Jacobian of the
+dynamics, becomes zero. Hence we get a change in the dynamical behaviour and thus a bifurcation.
+G Simulation
+1 Simulation of annealing in blood production
+Data preparation of gene expression profiles of haematopoietic lineages was based on mouse RNA sequencing
+data from Haemopedia [9] and preprocessed as in Karin [7]. Annealing was executed as follows. The dynamics
+were given by the noisy version of Eq. 3:
+dx =
+(
+ΞT softmax (βΞx + w)−x
+)
+dt +σdW, (36)
+where W is a Wiener process and σcorresponds to the noise magnitude (set to σ= 0.05). Simulation was
+performed using the Euler-Maruyama procedure. Annealing was performed with initial conditions as x(0) =
+softmax(w) +ζwhere ζis a random vector of length N with entries drawn from a uniform distribution over
+[0, 0.1]. Annealing itself was executed by a gradual increase of βfrom β= 0 to β= 50 over t = 20 time units.
+To estimate w for balanced differentiation, we used proportional feedback, namely, after each annealing
+iteration (performed over n = 1000 cellular instances), we calculated the error vector:
+err = 1−Kρ (37)
+21
+=============================
+where ρis a K dimensional vector (with an entry for each cell type) with its i-th entry corresponding to the
+relative prevalence of cell type i in the annealing output. Note that a perfectly balanced annealing process
+would produce err = 0; and that the control process can be adjusted to produce any output range by replacing
+1 in Eq. 37 by the desired output profile. The error was then fed to w by the feedback procedure: w(t + 1)←
+w(t) +Gperr with Gp denoting the feedback gain. In our simulations, the procedure was executed by running
+100 iterations at gain Gp = 0.1, followed by 100 iterations at Gp = 0.01 and 100 iterations at Gp = 0.001.
+2 Simulation code
+The code for the simulation, as well as for generating all other figures in the manuscript, is available at www.
+github.com/karin-lab/hierarchical_control_state_transitions.
+22
+=============================
+References
+[1] John J Ferrie, Jonathan P Karr, Thomas GW Graham, Gina M Dailey, Gloria Zhang, Robert Tjian, and
+Xavier Darzacq. p300 is an obligate integrator of combinatorial transcription factor inputs. Molecular Cell,
+84(2):234–243, 2024.
+[2] Antonio Giordano and Maria Laura Avantaggiati. p300 and cbp: partners for life and death. Journal of
+cellular physiology, 181(2):218–230, 1999.
+[3] Mark A Gillespie, Carmen G Palii, Daniel Sanchez-Taltavull, Paul Shannon, William JR Longabaugh,
+Damien J Downes, Karthi Sivaraman, Herbert M Espinoza, Jim R Hughes, Nathan D Price, et al. Absolute
+quantification of transcription factors reveals principles of gene regulation in erythropoiesis. Molecular cell,
+78(5):960–974, 2020.
+[4] Susanne Bornel¨ ov, Nicola Reynolds, Maria Xenophontos, Sarah Gharbi, Ewan Johnstone, Robin Floyd,
+Meryem Ralser, Jason Signolet, Remco Loos, Sabine Dietmann, et al. The nucleosome remodeling and
+deacetylation complex modulates chromatin structure at sites of active transcription to fine-tune gene expression. Molecular Cell, 71(1):56–72, 2018.
+[5] Panagis Filippakopoulos, Sarah Picaud, Maria Mangos, Tracy Keates, Jean-Philippe Lambert, Dalia
+Barsyte-Lovejoy, Ildiko Felletar, Rudolf Volkmer, Susanne M¨ uller, Tony Pawson, et al. Histone recognition and large-scale structural analysis of the human bromodomain family. Cell, 149(1):214–231, 2012.
+[6] Mariesa J Slaughter, Erin K Shanle, Abid Khan, Katrin F Chua, Tao Hong, Lisa D Boxer, C David Allis,
+Steven Z Josefowicz, Benjamin A Garcia, Scott B Rothbart, et al. Hdac inhibition results in widespread
+alteration of the histone acetylation landscape and brd4 targeting to gene bodies. Cell reports, 34(3), 2021.
+[7] Omer Karin. Enhancernet: A predictive model of cell identity dynamics through enhancer selection. Development, 151(19):dev202997, 2024.
+[8] Violaine Saint-Andr´ e, Alexander J Federation, Charles Y Lin, Brian J Abraham, Jessica Reddy, Tong Ihn
+Lee, James E Bradner, and Richard A Young. Models of human core transcriptional regulatory circuitries.
+Genome research, 26(3):385–396, 2016.
+[9] Jarny Choi, Tracey M Baldwin, Mae Wong, Jessica E Bolden, Kirsten A Fairfax, Erin C Lucas, Rebecca
+Cole, Christine Biben, Clare Morgan, Kerry A Ramsay, et al. Haemopedia rna-seq: a database of gene
+expression during haematopoiesis in mice and humans. Nucleic acids research, 47(D1):D780–D785, 2019.
+23

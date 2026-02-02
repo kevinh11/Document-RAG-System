@@ -1,0 +1,6601 @@
+=============================
+Distributed Tensor Principal Component
+Analysis with Data Heterogeneity
+Elynn Chen♭ Xi Chen♮ Wenbo Jing♯ Yichen Zhang†
+♭,♮,♯Stern School of Business, New York University
+† Mitchell E. Daniels, Jr. School of Business, Purdue University
+Abstract
+As tensors become widespread in modern data analysis, Tucker low-rank Principal
+Component Analysis (PCA) has become essential for dimensionality reduction and
+structural discovery in tensor datasets. Motivated by the common scenario where largescale tensors are distributed across diverse geographic locations, this paper investigates
+tensor PCA within a distributed framework where direct data pooling is theoretically
+suboptimal or practically infeasible.
+We offer a comprehensive analysis of three specific scenarios in distributed Tensor
+PCA: a homogeneous setting in which tensors at various locations are generated from a
+single noise-affected model; a heterogeneous setting where tensors at different locations
+come from distinct models but share some principal components, aiming to improve
+estimation across all locations; and a targeted heterogeneous setting, designed to boost
+estimation accuracy at a specific location with limited samples by utilizing transferred
+knowledge from other sites with ample data.
+We introduce novel estimation methods tailored to each scenario, establish statistical guarantees, and develop distributed inference techniques to construct confidence
+regions. Our theoretical findings demonstrate that these distributed methods achieve
+sharp rates of accuracy by efficiently aggregating shared information across different tensors, while maintaining reasonable communication costs. Empirical validation
+through simulations and real-world data applications highlights the advantages of our
+approaches, particularly in managing heterogeneous tensor data.
+Keywords: Tensor Principal Component Analysis; Distributed Inference; Data Heterogeneity; Communication Efficiency; Tucker Decomposition;
+1
+arXiv:2405.11681v3 [stat.ME] 7 Apr 2025
+=============================
+1 Introduction
+In recent years, the prevalence of large-scale tensor datasets across diverse fields has garnered
+significant attention. Tucker low-rank tensor Principal Component Analysis (PCA) and Singular Value Decomposition (SVD) have become indispensable for unsupervised learning and
+dimension reduction, proving crucial in deriving valuable insights across various applications. These techniques are extensively utilized in recommendation systems (Karatzoglou
+et al., 2010), biomedicine (Wen et al., 2024), natural image and video processing (Gatto
+et al., 2021), and health care systems (Ren et al., 2023), among others.
+Despite their wide applicability, the geographical dispersion of large-scale tensor datasets
+presents substantial challenges in data aggregation and analysis due to high communication
+costs, privacy concerns, and data security and ownership issues. For example, IT corporations face practical limitations in centralizing globally gathered customer data for recommendation systems due to communication budgets and network bandwidth constraints.
+Similarly, health records spread across multiple hospitals or jurisdictions pose significant
+privacy and ownership challenges for centralized processing.
+Addressing these challenges, our paper makes several critical contributions to the field of
+tensor decomposition, particularly focusing on its application in distributed and heterogeneous environments. While recent studies have begun exploring distributed Tucker decomposition, they primarily concentrate on computational aspects such as parallelization and
+memory usage, focusing on environments where tensors share identical principal spaces (Shin
+et al., 2016; Chakaravarthy et al., 2018; Jang and Kang, 2020). These studies often overlook
+the importance of providing statistical guarantees and also fail to address the challenges
+posed by heterogeneous tensors, especially prevalent in fields like medical care, where tensor
+data from various locations differ in their underlying structures. Our research fills this gap
+2
+=============================
+by not only providing statistical convergence and inference theories for distributed Tucker
+decomposition but also extending its applicability beyond homogeneous data settings.
+In this paper, we address the challenge of tensor PCA within a distributed framework,
+where tensors are stored across different machines without the feasibility of pooling them together. Our comprehensive analysis delineates three distinct scenarios: In the homogeneous
+scenario in Section 2, we develop a method that involves computing local estimators for each
+tensor’s subspace, then transmitting these estimators to a central processor, and finally aggregating them to produce a global estimate, reducing communication by only transmitting
+essential subspace information.
+In the second scenario in Section 3, tensors observed on different machines are allowed to
+be generated from different underlying models that share common leading principal components. Our focus is to improve estimation across all machines handling heterogeneous data.
+We formally define the partition of the common and individual components for each tensor and develop a generalized distributed Tensor PCA method to efficiently estimate these
+shared components and also identify and extract unique components specific to each tensor.
+This approach allows us to accommodate the distinct characteristics of each dataset within
+the collective framework.
+The third scenario in Section 4 focuses on another setting of heterogeneous distributed
+learning, aiming at enhancing the estimation accuracy of a tensor at a specific location by
+intelligently integrating abundant data from other locations. We develop a novel knowledge
+transfer algorithm based on a weighted averaging scheme that involves calibrating the influence of data based on their noise levels and relevance, thereby improving the precision of
+the target site’s tensor estimation.
+We have established comprehensive statistical error results for our proposed estimators
+3
+=============================
+across different scenarios. In Section 2.3, our analysis involves a detailed decomposition
+and quantification of the bias and variance terms. We demonstrate that our estimator
+achieves the optimal minimax rate when the signal-to-noise ratio (SNR) exceeds a certain
+threshold, thus equating the performance of the pooled estimator that aggregates tensors
+directly (further details in Section 2.1). Essentially, our distributed algorithm attains the
+highest possible estimation accuracy achievable in a non-distributed setting.
+In the heterogeneous scenario detailed in Section 3.2, we show that our estimator for
+common components matches the performance of the homogeneous scenario, while the estimators for individual components maintain rates consistent with individual tensor PCA. This
+underscores the effectiveness of our method in simultaneously learning shared and unique
+tensor structures. Importantly, even when pooling of tensors is possible, creating an efficient estimator through direct aggregation is challenging due to data heterogeneity—a fact
+corroborated by our numerical studies where our distributed methods surpass the pooled
+estimator in various heterogeneous configurations.
+Furthermore, we provide theoretical guarantees for our knowledge-transfer estimator,
+optimizing the weight allocations in our algorithm to enhance estimation accuracy beyond
+what is achievable with the target dataset alone. In addition, we derive the asymptotic
+distribution of the distance between our proposed estimator and the truth in Section E of
+the supplementary material, facilitating statistical inference and enabling the construction
+of confidence regions for the singular subspaces.
+Our extensive numerical evaluations, detailed in Section 5, assess the empirical performance of our methods. The results demonstrate that our approaches not only significantly
+outperform the “single” method, which applies PCA on individual tensors without aggregation, but also exceed the performance of the pooled method in both simulated heterogeneous
+4
+=============================
+settings and real data analyses. These findings highlight the superiority of our distributed
+approaches, which enhance estimation accuracy by effectively aggregating common information across diverse tensors amid data heterogeneity.
+Our work, while related to distributed matrix PCA (e.g., Fan et al., 2019; Chen et al.,
+2022), tackles the more complex issue of distributed tensor PCA, which is inherently more
+challenging both practically and technically. Unlike matrices, tensors often involve three or
+more modes, increasing their dimensionality and complicating their analysis. The estimators
+of tensor PCA are often calculated from optimization algorithms iteratively over multiple
+modes of low-rank components and a core tensor, whereas the estimator of matrix PCA is
+based on non-iterative schemes. Due to the intricate statistical dependencies involved in
+iterative optimization algorithms, the establishment of theoretical guarantees for the distributed estimators in tensor PCA, including statistical convergence and inference, presents
+significantly greater challenges than its matrix counterpart.
+The contributions and novelty of our work are summarized as follows.
+• Modeling: We introduce a new model to represent the distributed and heterogeneous
+environments encountered in tensor PCA. This model addresses a gap in the current
+literature, which has largely overlooked the complexities of real-world distributed data
+analysis where tensors are heterogeneous on different machines or servers.
+• Methodological Advances: We propose novel distributed methods for tensor PCA that
+function effectively under both homogeneous and heterogeneous settings. These methods are designed to aggregate common components shared across different tensors,
+thereby enhancing estimation accuracy. Additionally, we expand our methodology to
+address scenarios akin to transfer learning, making considerable strides in distributed
+tensor analysis. To the best of our knowledge, we are the first to develop such methods
+5
+=============================
+for distributed tensor analysis, which, as discussed above, are highly different from the
+existing methods for matrix PCA.
+• Theoretical Contributions: We establish statistical guarantees for our distributed methods, demonstrating that they achieve a sharp statistical error rate that aligns with the
+minimax optimal rate possible in a non-distributed setting. Additionally, we calculate
+the asymptotic distribution of the proposed distributed estimator. This calculation
+aids in statistical inference and supports the construction of confidence regions for
+the singular subspaces. These contributions represent a theoretical advancement in
+utilizing aggregated common components, a finding that has not been previously documented in tensor analysis literature and thus enhances the existing computational
+approaches to distributed Tucker decomposition.
+1.1 Related works
+This paper is situated at the intersection of two bodies of literature: tensor decomposition
+and distributed estimation and inference. The literature on both areas is broad and vast.
+Here we only review the closely related studies, namely tensor decomposition and distributed
+learning that provides statistical guarantees. The readers are referred to Bi et al. (2021) and
+Sun et al. (2021) for recent surveys of statistical tensor learning.
+Tensor Decomposition. Tensor decompositions have become increasingly important in
+machine learning, electrical engineering, and statistics. While low-rank matrix decomposition theory is well-established, tensors present unique challenges, with multiple notions
+of low-rankness (Kolda and Bader, 2009), primarily CANDECOMP/PARAFAC (CP) and
+multilinear/Tucker decompositions. Early work by Richard and Montanari (2014), Hopkins
+6
+=============================
+et al. (2015), and Perry et al. (2020) focused on rank-1 spiked tensor PCA models, proposing methods like tensor unfolding and sum of square optimization. Zhang and Xia (2018)
+later developed a general tensor SVD framework based on Tucker decomposition, with Xia
+et al. (2022) extending this to inference for tensor PCA. Recent advances include sparse
+tensor SVD (Zhang and Han, 2019), binary tensor decomposition (Wang and Li, 2020),
+semi-parametric tensor factor models with covariates (Chen et al., 2024), and theoretical
+guarantees for Tucker/CP decomposition with correlated entries and missing data (Chen
+et al., 2024a,b).
+Part of our analysis under the homogeneous scenario utilizes the decomposition technique
+in Xia et al. (2022) established for a non-distributed environment. Compared to their work,
+we highlight several major innovations in our study from the theoretical perspective. In the
+homogeneous setting, we conduct a delicate bias-variance analysis for the error decomposition to establish the theoretical results for the distributed estimator. For the heterogeneous
+setting, we develop the decomposition for the common-component estimators using a different technique from Xia et al. (2022), due to the existence of distinct individual components.
+Additionally, the procedure for determining the common component ranks and the extension to data-adaptive weighted estimators in the knowledge transfer setting are, to our best
+knowledge, new to the literature.
+Distributed Estimation and Inference. To handle the challenges posed by massive
+and decentralized data, there has been a significant amount of recent literature developing
+distributed estimation or inference techniques for a variety of statistical problems (Li et al.,
+2013; Chen and Xie, 2014; Garber et al., 2017; Lee et al., 2017; Shi et al., 2018; Jordan et al.,
+2019; Fan et al., 2019; Volgushev et al., 2019; Chen et al., 2019; Li et al., 2020; Yu et al.,
+2020; Tan et al., 2022; Luo et al., 2022; Yu et al., 2022; Chen et al., 2022, 2024). We refer
+7
+=============================
+readers to Gao et al. (2022) for a comprehensive review. Among these works, our paper is
+most closely related to the literature on distributed matrix PCA. Fan et al. (2019) notably
+proposed a convenient one-shot approach that computes the top- K-dim eigenspace of the
+covariance matrix on each local machine and aggregates them on a central machine. They
+established a rigorous statistical guarantee showing that this approach achieves a sharp error
+rate as long as the sample size on each local machine is sufficiently large. An alternative
+multi-round method was simultaneously developed by Garber et al. (2017), which mainly
+estimates the first eigenspace by leveraging shift-and-invert preconditioning. Subsequently,
+Chen et al. (2022) proposed an improved multi-round algorithm for estimating the top- Kdim eigenspace that enjoys a fast convergence rate under weaker restrictions compared to
+Fan et al. (2019). Other works focused on providing more general statistical error bounds
+(Zheng and Tang, 2022) or improving the communication efficiency (Huang et al., 2021;
+Charisopoulos et al., 2021).
+Organizations. The structure of this paper is as follows: Section 2 introduces our distributed tensor PCA algorithm for homogeneous settings and establishes its statistical error
+rates. Section 3 adapts the algorithm for heterogeneous environments and includes theoretical analysis. Section 4 explores knowledge transferring from source tensors to a target tensor
+within a heterogeneous setting. Section 5 presents simulations and real data analyses to
+evaluate the performance of our methods. Some commonly used notations in this paper are
+defined in Section A of the supplementary material. Sections B and C provide supplemental
+theoretical results regarding Theorems 2.1 and 4.1, respectively. Section E, notably, presents
+the asymptotic distribution of our proposed estimator, featuring distributed inference. All
+technical proofs and additional numerical experiments are presented in Sections D and F of
+the supplementary material, respectively.
+8
+=============================
+2 Estimation for Homogeneous Tensors
+In this section, we present the distributed tensor PCA algorithm for the homogeneous setting
+where each machine observes a tensor generated from the same underlying model. We first
+formulate the problem setup and illustrate the pooled estimator as a benchmark in Section
+2.1, followed by our estimator and the intuition behind its construction detailed in Section
+2.2. Finally, Section 2.3 establishes theoretical guarantees on the statistical error rate for
+our estimator.
+2.1 Problem Setup and the Pooled Estimator
+Assume a J-mode tensor T ∗ ∈ Rp1×p2×···×pJ has a Tucker decomposition
+T ∗ = G ×1 U1 ×2 U2 · · · ×J UJ , U j ∈ Opj ×rj , G ∈ Rr1×r2×···×rJ , (1)
+which decomposes T ∗ into a core tensor G multiplied by factor matrices {Uj} with orthogonal
+columns. Suppose we observe L tensors {Tℓ}L
+ℓ=1 that are distributed on L machines and
+cannot be pooled together. For each machine ℓ, the tensor Tℓ is generated by Tℓ = T ∗ + Zℓ,
+where T ∗ is a common low-rank tensor of interest given by (1), and the noise tensor Zℓ has
+i.i.d. normal entries with mean zero and variance σ2. Our goal is to estimate the singular
+subspace Col( Uj), j ∈ [J], i.e., the linear space spanned by the columns of Uj, under the
+distributed setting.
+The model defined in (1) is non-identifiable since it is equivalent to the model with
+eG = G × 1 O⊤
+1 ×2 O⊤
+2 · · · ×J O⊤
+J and eUj = UjOj, for any Oj ∈ Orj ×rj, j ∈ [J]. However, the
+singular subspace Col(Uj) remains invariant under such orthogonal transformation and thus
+is identifiable. The singular subspace Col( Uj) can further be represented by the projection
+matrix UjU ⊤
+j , which projects Rpj onto Col(Uj) and satisfies eUjeU ⊤
+j = UjOjO⊤
+j U ⊤
+j = UjU ⊤
+j .
+To measure the estimation error between a singular subspace spanned by U ∈ Op×r and that
+9
+=============================
+spanned by an estimator bU ∈ Op×r, we use a metric ρ
+ bU , U
+
+:=
+bUbU ⊤ − U U⊤
+F, which is
+the Frobenius norm of the difference between the projection matrices of U and bU. We note
+that ρ is equivalent to the well-known sin Θ distance (Davis and Kahan, 1970) that measures
+the distance between the subspaces Col( U) and Col
+ bU
+
+using principal angles, defined as
+ sin Θ
+ 
+U,bU
+
+F =
+diag
+ 
+sin(cos−1 σ1), . . . ,sin(cos−1 σr)
+
+F =
+vuutr −
+rX
+i=1
+σ2
+i ,
+where σ1, . . . , σr are the singular values of U ⊤bU. The equivalence between ρ and sin Θ
+distance can be established by
+ρ2 
+U,bU
+
+=
+U U⊤2
+F +
+bUbU ⊤2
+F − 2
+U ⊤bU
+2
+F = 2r − 2
+rX
+i=1
+σ2
+i = 2
+ sin Θ
+ 
+U,bU
+2
+F .
+If the tensors {Tℓ} were allowed to be pooled onto a central machine, a standard way for
+estimating the singular space Col( Uj) would be to conduct a Tucker decomposition on the
+averaged tensor T = 1
+L
+LP
+ℓ=1
+Tℓ = T ∗ + Z, where Z = 1
+L
+LP
+ℓ=1
+Zℓ is a tensor with i.i.d. N (0, σ2
+L )
+entries. Denote the estimator obtained through this method as bUpooled,j, j ∈ [J], which
+serves as a benchmark against which we evaluate the effectiveness of our approach in the
+distributed environment.
+2.2 Distributed Tensor PCA for Homogeneous Tensors
+We first propose Algorithm 1 for estimating the singular subspace spanned by Uj in the
+distributed setting. Algorithm 1 starts with an initial estimate {bU (0)
+j,ℓ } that can be obtained from a prototypical Tucker decomposition algorithm, for instance, higher-order SVD
+(HOSVD) or higher order orthogonal iteration (HOOI) (De Lathauwer et al., 2000a,b), on
+the corresponding individual tensors {Tℓ}.
+Given initial estimators {bU (0)
+j,ℓ }, we obtain a local estimator for Uj by computing the left
+singular value matrix of Mj,ℓ on each machine ℓ, where the matrix Mj,ℓ ∈ Rpj ×(r1r2···rJ /rj) is
+10
+=============================
+Algorithm 1 Distributed Tensor PCA for Homogeneous Data
+Input: Tensors distributed on local machines {Tℓ} and initial estimatorsbU (0)
+1,ℓ ,bU (0)
+2,ℓ , . . . ,bU (0)
+J,ℓ
+	
+, for all ℓ ∈ [L].
+Output: Estimators
+bU1,bU2, . . . ,bUJ
+	
+.
+1: for ℓ = 1, 2, . . . , L do
+2: for j = 1, 2, . . . , J do
+3: Compute a local estimator bUj,ℓ = svdrj(Mj,ℓ), where Mj,ℓ is defined in (2);
+4: Send bUj,ℓ to the central machine;
+5: end for
+6: end for
+7: for j = 1, 2, . . . , J do
+8: On the central machine, compute bUj = svdrj
+h
+1
+L
+LP
+ℓ=1
+bUj,ℓbU ⊤
+j,ℓ
+i
+;
+9: end for
+defined as the matricization of a projected version of Tℓ, given by
+Mj,ℓ = Mj
+ 
+Tℓ ×1 bU (0)⊤
+1,ℓ ×2 bU (0)⊤
+2,ℓ · · · ×j−1 bU (0)⊤
+j−1,ℓ ×j+1 bU (0)⊤
+j+1,ℓ · · · ×J bU (0)⊤
+J,ℓ
+
+. (2)
+Under mild conditions, we show that Mj,ℓ approximately equals UjMj(G), and therefore, the
+left singular vector matrices of {Mj,ℓ} provide estimators {bUj,ℓ} for Uj. The local estimators
+{bUj,ℓ} are then sent to a central machine and further aggregated by averaging the projection
+matrices bUj,ℓbU ⊤
+j,ℓ over all ℓ. Finally, we compute the left singular vectors of the averaged
+matrix as the output estimator bUj. The communication cost of Algorithm 1 is of the order
+O(PJ
+j=1 pjrj), which is a significant reduction from O(QJ
+j=1 pj), the communication cost for
+transferring the individual tensors themselves across machines.
+Remark 1. In the aggregation step of Algorithm 1, we average the projection matricesbUj,ℓbU ⊤
+j,ℓ
+instead of the singular vectors bUj,ℓ due to the non-identifiability of bUj,ℓ, as discussed in Section 2.1. For instance, if a singular value has a multiplicity greater than 1, the corresponding
+singular vectors bUj,ℓ can be any orthonormal basis spanning the same singular subspace associated with that repeated singular value. Even if all singular values are distinctive, there
+11
+=============================
+is still a sign ambiguity issue, i.e., both bUj,ℓ and −bUj,ℓ may be obtained from the SVD of the
+same matrix, which may lead to cancellations in the averaging of bUj,ℓ. In contrast, averaging
+the projection matrices avoids these issues and provides a valid estimate for the singular
+space spanned by Uj. Moreover, since the estimated projection matrices
+bUj,ℓbU ⊤
+j,ℓ
+	
+ℓ∈[L] are
+not guaranteed to represent the same subspace, their average may have a rank larger than rj.
+Therefore, we add an additional SVD in the final step to obtain a low-rank approximation of
+the averaged projection matrices, denoted as bUj, and output it as the final estimator.
+Remark 2. In practice, the ranks {rj}j∈[J] may be unknown and need to be specified for
+Algorithm 1 in the distributed way. Since the local matrix Mj,ℓ in (2) provides an approximation for UjMj(G) which has rank rj, one may first compute a consistent rank estimator
+brj,ℓ for Mj,ℓ using existing rank determination methods (e.g., Choi et al., 2017; Charkaborty
+and Panaretos, 2022; Han et al., 2022) and further aggregate the locally estimated ranks
+{brj,ℓ}ℓ∈[L], for example, by averaging, to obtain a more accurate estimate for rj. Another
+approach is to overparametrize each local model by specifying a conservative rank brj,ℓ ≥ rj,
+as studied in Xu et al. (2023), and then aggregate conservatively, for example, by choosing
+brj as the maximum or certain quantile of {brj,ℓ}ℓ∈[L]. It is a potentially interesting future
+direction to investigate the performance of Algorithm 1 under overparametrization.
+2.3 Theoretical Guarantee
+In this section, we provide theoretical guarantees for the statistical performance of Algorithm
+1. For j ∈ [J], let Λ j be the rj × rj singular value matrix of Mj(G). Let r = maxj rj and
+p = maxj pj. Moreover, define λmax, λmin to be the maximum and minimum singular value
+of Λj across all j ∈ [J], and let κ0 = λmaxλ−1
+min.
+Theorem 2.1. Assume that there exist constants C1, c1, and C2 such that, with probability
+12
+=============================
+at least 1 − C1e−c1p,
+bU (0)
+j,ℓ bU (0)⊤
+j,ℓ − UjU ⊤
+j
+
+2 ≤ C2
+√pσλ−1
+min for any j ∈ [J] and ℓ ∈ [L]. If
+pj ≍ p for all j, L = O(pc3) for some c3 > 0, rJ−1 = O(p), κ0 = O(1), and √pr = o(λmin/σ),
+then we have
+sup
+j
+ρ
+ bUj, Uj
+
+≤ eC2
+ σ
+λmin
+r pr
+L + prσ2
+λ2
+min
+
+, (3)
+with probability at least 1 − eC1e−ec1p for some constants eC1 ,ec1, and eC2, where {bUj} is the
+output of Algorithm 1.
+Theorem 2.1 establishes the error rate of the estimators
+bUj
+	
+obtained by Algorithm
+1, which can be explained by a bias-variance decomposition. We take J = 3, j = 1 for
+an example. On each machine ℓ, the estimation error of the local estimator bU1,ℓ can be
+decomposed as
+bU1,ℓbU ⊤
+1,ℓ − U1U ⊤
+1 = U1Λ−2
+1 G1
+ 
+U ⊤
+2 ⊗ U ⊤
+3
+
+Z ⊤
+1,ℓU1⊥U ⊤
+1⊥ + U1⊥U ⊤
+1⊥Z1,ℓ (U2 ⊗ U3) G⊤
+1 Λ−2
+1 U ⊤
+1 + R1,ℓ,
+(4)
+where G1 = M1(G), Z1,ℓ = M1(Zℓ), U1⊥ is the orthogonal complement of U1, and R1,ℓ
+is a remainder term. When the signal-to-noise ratio (SNR) satisfies √pr = o(λmin/σ),
+the Frobenius norm of the first two mean-zero terms on the RHS of (4) is of the order
+O
+ √prσλ−1
+min
+
+, and the remainder term R1,ℓ has a higher order O
+ 
+prσ2λ−2
+min
+
+. By averaging
+the projection matrices on all machines, the order of the first two terms can be reduced
+to O
+ √prσλ−1
+minL−1/2
+, while that of R1,ℓ does not change, leading to the error rate in (3).
+When the SNR is sufficiently large with respect to L, the first term in (3) dominates the
+second one, which leads to the following corollary.
+Corollary 2.1. Under the same assumptions in Theorem 1, if we further assume that
+λmin/σ ≳ √prL, then we have
+sup
+j
+ρ
+ bUj, Uj
+
+≤
+eC2σ
+λmin
+r pr
+L , (5)
+13
+=============================
+with probability at least 1 − eC1e−ec1p for some constants eC1 ,ec1, and eC2.
+Corollary 2.1 shows that, when the SNR satisfies λmin/σ ≳ √prL, the estimator bUj
+achieves the error rate of O(√prσλ−1
+minL−1/2), which matches the minimax optimal lower
+bound. Concretely, for a tensor T = T ∗ + Z with T ∗ satisfying (1) and Z having i.i.d.
+N (0, σ2) entries, Theorem 3 in Zhang and Xia (2018) shows that
+inf
+bU
+sup
+T ∗∈Fp,r(λ)
+Er−1/2
+j
+ sin Θ(bU , Uj)
+
+F ≳
+ √pj
+λ/σ ∧ 1
+
+, (6)
+where Fp,r(λ) is the class of tensors with dimension p = (p1, . . . , pJ), rank r = (r1, . . . , rJ),
+and minimum singular value λ over all matricizations of T ∗. Recall that if we are allowed to
+pool all the tensors {Tℓ} on a single machine and average them, the averaged tensor satisfies
+T = T ∗ + Z, where Z has i.i.d. N (0, σ2
+L ) entries. By (6) and the equivalence between the
+ρ distance and sin Θ distance, the minimax error rate that the pooled estimator bUpooled,j
+(defined in Section 2.1) can achieve is the same as the rate in (5), which is the optimal rate
+one can expect in a non-distributed setting. Therefore, our proposed method enjoys a sharp
+rate when the SNR is sufficiently large.
+Remark 3. The second-order term prσ2λ−2
+min in Theorem 2.1 cannot be improved. We establish this through a lower bound result in Section B of the supplementary material, which
+shows that when the condition λmin/σ ≳ √prL is violated, there exists a target tensor T ∗ and
+a set of initial estimators that, despite satisfy all the assumptions in Theorem 2.1, achieve
+only the sub-optimal convergence rate prσ2λ−2
+min. This result demonstrates the sharpness of
+the error rate in (3) and implies the necessity of the condition λmin/σ ≳ √prL in Corollary
+2.1 for achieving the minimax optimal rate.
+The assumption for the initial estimators
+bU (0)
+j,ℓ
+	
+in Theorem 2.1 is consistent with Assumption 1 in Xia et al. (2022), which can be achieved by the HOOI algorithm under a
+14
+=============================
+requirement that λmin/σ ≳ pJ/4 (Zhang and Xia, 2018). In some scenarios, a certain number
+of tensors can be pooled together and averaged into a new tensorT ′
+ℓ with a noise level σ′
+ℓ < σ.
+The requirement can be relaxed into λmin/ minℓ σ′
+ℓ ≳ pJ/4 in such scenarios by computing the
+initial estimators using the locally-aggregated tensor with the smallest noise level. On the
+other hand, with initial estimators that satisfy the assumption in Theorem 2.1, our method
+only requires a weaker condition λmin/σ ≳ √prL to achieve the optimal rate, as shown in
+Corollary 2.1.
+Moreover, we do not require sample splitting for initialization, that is, the set of tensors
+{Tℓ} used for initialization can be the same as that used for the distributed estimation
+procedure in Algorithm 1. Indeed, our theoretical error bound (3) uniformly holds for all
+initial estimators that satisfy the assumption in Theorem 2.1, since the first two terms in
+decomposition (4) do not rely on the initial estimators, and the remainder term R1,ℓ can be
+uniformly bounded.
+3 Estimation for Heterogeneous Tensors
+In this section, we generalize Algorithm 1 to a heterogeneous setting where we allow different
+truth tensors T ∗ on different machines. Suppose we observe L tensors {Tℓ}L
+ℓ=1 distributed
+on L machines, and Tℓ = T ∗
+ℓ + Zℓ, where Zℓ has i.i.d. N (0, σ2) entries. Assume the truth
+T ∗
+ℓ ∈ Rp1×p2···×pJ on machine ℓ satisfies a Tucker decomposition
+T ∗
+ℓ = Gℓ ×1 [U1 V1,ℓ] ×2 [U2 V2,ℓ] · · · ×J [UJ VJ,ℓ], (7)
+where Uj ∈ Opj ×rj,U, Vj,ℓ ∈ Opj ×rj,V,ℓ, U ⊤
+j Vj,ℓ = 0, Gℓ ∈ Rr1,ℓ×r2,ℓ···×rJ,ℓ, and rj,ℓ = rj,U + rj,V,ℓ.
+For each j, the component Uj spans a common singular subspace shared by all tensors {Tℓ},
+while Vj,ℓ spans an individual subspace specific to each tensor. Moreover, the core Gℓ is
+allowed to be different for different ℓ. The goal is to estimate the shared singular subspace
+15
+=============================
+and the individual subspace separately for j ∈ [J] and ℓ ∈ [L]. Note that in this section, we
+assume the noise levelσ2 is identical on all machines for clear presentation. The heterogeneity
+on σ2 will be further investigated in Section 4.
+In addition to (7), we need a regularity condition to ensure the identifiability of the model.
+As discussed in Section 2.1, the model defined in (1) is non-identifiable since it is equivalent to
+the model witheG = G ×1 O⊤
+1 ×2 O⊤
+2 · · ·×J O⊤
+J andeUj = UjOj , for any Oj ∈ Orj ×rj, j ∈ [J]. In
+the homogeneous case, the non-identifiability has no impact on estimation since the singular
+subspace Col( Uj) remains invariant under orthogonal transformation. However, under the
+heterogeneous setting (7), the partition of the common component Uj and the individual
+component Vj,ℓ is not orthogonally invariant, which necessitates identifying a fixed Oj for
+each j. Therefore, we require that the core tensors Gℓ satisfy
+Mj(Gℓ)Mj(Gℓ)⊤ = Λ2
+j,ℓ, (8)
+where Λj,ℓ is a diagonal matrix with decreasing singular values for all j ∈ [J], ℓ ∈ [L].
+Remark 4. Condition (8) is closely related to the all-orthogonality condition in the HOSVD
+framework (De Lathauwer et al., 2000a). The all-orthogonality condition states that the
+mode-j subtensors of the core tensor (i.e., the subtensor obtained by fixing the j-th index and
+letting the other indices be free) are mutually orthogonal with respect to the scalar product,
+which leads to orthogonal rows in Mj(Gℓ) and implies (8).
+To clearly illustrate how this condition guarantees the uniqueness of Col(Uj), we first restate the non-identifiablility of our heterogeneous model,T ∗
+ℓ = Gℓ×1[U1,ℓ V1,ℓ]×2[U2,ℓ V2,ℓ] · · ·×J
+[UJ,ℓ VJ,ℓ], where we initially do not assume that the components Uj,ℓ are shared across the
+tensors. This model is non-identifiable: it remains unchanged under the transformation
+eGℓ = Gℓ ×1 O⊤
+1,ℓ ×2 O⊤
+2,ℓ · · · ×J O⊤
+J,ℓ and
+eUj,ℓeVj,ℓ
+
+= [ Uj,ℓVj,ℓ]Oj,ℓ, for any orthogonal matrices {Oj,ℓ ∈ Orj,ℓ×rj,ℓ}j∈[J]. Note that Mj
+ 
+Gℓ
+
+= Oj,ℓMj
+ eGℓ
+ N
+j′̸=j
+O⊤
+j′,ℓ
+
+. There exists
+16
+=============================
+Algorithm 2 Distributed Tensor PCA for Heterogeneous Data
+Input: Tensors distributed on local machines {Tℓ} and initial estimators
+bU (0)
+1,ℓ bV (0)
+1,ℓ
+
+,
+bU (0)
+2,ℓ bV (0)
+2,ℓ
+
+, . . . ,
+bU (0)
+J,ℓ bV (0)
+J,ℓ
+	
+, where ℓ = 1, 2, . . . , L.
+Output: Estimators
+bU1,bV1,ℓ,bU2,bV2,ℓ, . . . ,bUJ ,bVJ,ℓ
+	
+.
+1: for ℓ = 1, 2, . . . , L do
+2: for j = 1, 2, . . . , J do
+3: Compute a local estimator bUj,ℓ = svdrj,U
+ fMj,ℓ
+
+, where fMj,ℓ is defined in (9);
+4: Send bUj,ℓ to the central machine;
+5: end for
+6: end for
+7: for j = 1, 2, . . . , J do
+8: On the central machine, compute bUj = svdrj,U
+h
+1
+L
+LP
+ℓ=1
+bUj,ℓbU ⊤
+j,ℓ
+i
+;
+9: end for
+10: Send bUj to all machines;
+11: for ℓ = 1, 2, . . . , L do
+12: Compute bVj,ℓ = svdrj,V,ℓ
+h 
+Ipj −bUjbU ⊤
+j
+fMj,ℓ
+i
+;
+13: end for
+a unique Oj,ℓ—the left singular vector matrix of Mj
+ eGℓ
+
+—such that Mj(Gℓ)Mj(Gℓ)⊤ =
+O⊤
+j,ℓMj
+ eGℓ
+
+Mj
+ eGℓ
+⊤
+Oj,ℓ is a diagonal matrix with decreasing singular values. This uniquely
+determines [Uj,ℓ Vj,ℓ] =
+eUj,ℓeVj,ℓ
+
+O⊤
+j,ℓ. Based on this condition, we further assume that
+Uj,ℓ = Uj to be the common components shared across all tensors, yielding model (7).
+3.1 Distributed Tensor PCA for Heterogeneous Tensors
+We propose Algorithm 2 for estimating the subspace spanned by Uj and Vj,ℓ under the
+heterogeneous setting. The initial estimators
+
+[bU (0)
+j,ℓ bV (0)
+j,ℓ ]
+	
+can be obtained in the same
+way as the homogeneous case, for example, by the HOOI algorithm, and do not need to be
+partitioned into bU (0)
+j,ℓ and bV (0)
+j,ℓ . Similar to Algorithm 1, we first obtain a local estimator bUj,ℓ
+17
+=============================
+for Uj on each machine ℓ by taking the top singular vectors of fMj,ℓ, where
+fMj,ℓ := Mj
+ 
+Tℓ ×1
+bU (0)
+1,ℓ bV (0)
+1,ℓ
+⊤
+· · · ×j−1
+bU (0)
+j−1,ℓ bV (0)
+j−1,ℓ
+⊤
+×j+1
+bU (0)
+j+1,ℓ bV (0)
+j+1,ℓ
+⊤
+· · · ×J
+bU (0)
+J,ℓ bV (0)
+J,ℓ
+⊤
+≈ [Uj Vj,ℓ]Mj(Gℓ). (9)
+We then send bUj,ℓ to the central machine and aggregate the projection matrices bUj,ℓbU ⊤
+j,ℓ to
+compute a global estimator bUj. To estimate Col( Vj,ℓ), we send bUj back to each machine and
+compute the top singular vectors of
+ 
+Ipj −bUjbU ⊤
+j
+fMj,ℓ, the projection of fMj,ℓ onto the orthogonal space of Col(bUj), whose top singular subspace provides a local estimator for Col( Vj,ℓ).
+3.2 Theoretical Guarantee
+In this section, we establish the statistical error rate for the estimators in Algorithm 2. For
+j ∈ [J], ℓ ∈ [L], let Λ j,ℓ be the rj,ℓ × rj,ℓ singular value matrix of Mj(Gℓ) defined in (8).
+Define λmax, λmin to be the maximum and minimum singular value over all Λj,ℓ, respectively,
+and let κ0 = λmaxλ−1
+min. Moreover, define ∆ = min j,ℓ{λrj,U ,j,ℓ − λrj,U+1,j,ℓ} and κ = λmax/∆,
+where λr,j,ℓ denotes the r-th largest singular value of Λ j,ℓ. Additionally, let r = max j,ℓ rj,ℓ
+and rV = maxj,ℓ rj,V,ℓ.
+Theorem 3.1. Assume that there exist constants C1, c1, C2 such that, with probability at
+least 1 − C1e−c1p,
+bU (0)
+j,ℓ bU (0)⊤
+j,ℓ +bV (0)
+j,ℓ bV (0)⊤
+j,ℓ − UjU ⊤
+j − Vj,ℓV ⊤
+j,ℓ
+
+2 ≤ C2
+√pσλ−1
+min for all j, ℓ. If
+pj ≍ p for all j, L = O(pc3) for some c3 > 0, rJ−1 = O(p), κ0 = O(1), κ = O(1), and
+√pr = o(min(∆, λmin)/σ), then we have
+sup
+j
+ρ
+ bUj, Uj
+
+≤ eC2
+r pr
+L
+σ
+∆ + prσ2
+∆2
+
+, (10)
+and
+sup
+j,ℓ
+ρ
+ bVj,ℓ, Vj,ℓ
+
+≤ eC2
+ √prV σ(1 +
+p
+r/L)
+λmin
++
+√rV prσ2
+λ2
+min
+!
+, (11)
+18
+=============================
+with probability at least 1 − eC1e−ec1p for some constants eC1 ,ec1, and eC2, where bUj and bVj,ℓ’s
+are the output of Algorithm 2.
+The statistical rate in (10) is similar to the rate established in Theorem 2.1 in the homogeneous case with the SNR changing from λmin/σ to ∆/σ. Indeed, the quantity ∆ denotes the
+minimum gap between the minimum singular value corresponding to Uj and the maximum
+singular value corresponding to Vj,ℓ over all j, ℓ, which indicates the strength of the signal for
+estimating Uj in this heterogeneous setting and is equal to λmin in the homogeneous setting
+where Vj,ℓ = 0. Similar to Corollary 2.1, when SNR is sufficiently large, i.e., ∆ /σ ≳ √prL,
+our estimator bUj enjoys the sharp rate O
+ √prσ∆−1L−1/2
+. For the local estimator bVj,ℓ, the
+rate established in (11) matches the local rate for [ U V ], √prσλ−1
+min, under a mild condition
+that rV ≲ L and (λmin/σ) ≳ √prrV .
+It is worth noting that, the definition of ∆ is related to our theoretical framework that
+assumes the common components Uj correspond to the large singular values for clear presentation. While extension to settings where Uj’s are not necessarily the top singular vectors
+is technically feasible, we leave it to future work as the analysis would involve introducing
+numerous additional notations and case-specific definitions without providing significant new
+insights. We anticipate that the error rate will remain the same as Theorem 3.1, requiring
+only a redefinition of the signal strength ∆. This redefined ∆ still represents the minimum
+eigenvalue gap between singular values of common and individual components, but writing
+out its explicit form would be notationally cumbersome.
+3.3 Rank Determination
+In this section, we provide an estimation method for determining the ranks rj,U and rj,V,ℓ
+in model (7) if they are unknown in practice. Note that in Remark 2, we discuss how to
+19
+=============================
+use the existing rank determination methods to obtain an accurate estimate for rj under the
+homogeneous setting. Similarly, these methods can be applied to estimate the rank of fMj,ℓ
+defined in (9), i.e., rj,U + rj,V,ℓ. Therefore, we focus on how to obtain a consistent estimate
+for rj,U, assuming that we have already correctly estimated brj,ℓ = rj,U + rj,V,ℓ for all ℓ. For
+each tensor Tℓ, compute the left brj,ℓ singular vectors of fMj,ℓ and denote it by cWj,ℓ. We then
+compute W j = 1
+L
+PL
+ℓ=1
+cWj,ℓcW ⊤
+j,ℓ and its singular values σ1
+ 
+W j
+
+≥ σ2
+ 
+W j
+
+≥ · · · ≥ σpj
+ 
+W j
+
+.
+Finally, we estimate rj,U as
+brj,U = max
+
+k | σk
+ 
+W j
+
+≥ 1 − δ0
+	
+,
+for some constant δ0 > 0. The motivation behind brj,U stems from the fact that W j is a consistent estimator for the matrix UjU ⊤
+j + 1
+L
+PL
+ℓ=1 Vj,ℓV ⊤
+j,ℓ. Its eigenvalues exhibit a distinctive
+pattern: those corresponding to UjU ⊤
+j are 1, whereas those corresponding to 1
+L
+PL
+ℓ=1 Vj,ℓV ⊤
+j,ℓ
+should be less than 1 due to the heterogeneity among Col( Vj,ℓ) subspaces. To formalize
+this intuition, we introduce a heterogeneity measure ηV := minj,ℓ
+1
+L−1
+P
+ℓ′̸=ℓ(1 −
+V ⊤
+j,ℓVj,ℓ′
+
+2),
+which quantifies the dissimilarity among the individual components Vj,ℓ across different tensors. The largest singular value of V ⊤
+j,ℓVj,ℓ′, i.e.,
+V ⊤
+j,ℓVj,ℓ′
+
+2, represents the cosine of the
+smallest principal angle between the subspaces Col( Vj,ℓ) and Col( Vj,ℓ′). A larger value of
+V ⊤
+j,ℓVj,ℓ′
+
+2 indicates a smaller distance between the corresponding principal vectors of these
+subspaces. Consequently, ηV can be interpreted as the minimum (over ℓ) of the average
+distance between the principal vectors of Col( Vj,ℓ) and Col( Vj,ℓ′), for ℓ′ ̸= ℓ.
+We then present the consistency results for brj,U, whose proof is provided in Section D.2
+of the supplementary material.
+Theorem 3.2. Under the assumptions of Theorem 3.1, further assume that
+ηV = min
+j,ℓ
+1
+L − 1
+X
+ℓ′̸=ℓ
+(1 −
+V ⊤
+j,ℓVj,ℓ′
+
+2) ≥ η0,
+20
+=============================
+for some constant η0 > 0. For any 0 < δ0 < η0/3, we have
+P (brj,U = rj,U) ≥ 1 − eC1e−ec1p,
+for some constants ec1,eC1 > 0.
+Theorem 3.2 demonstrates that, for a sufficiently small constant δ0, the estimator brj,U is
+consistent under the requirement ηV ≥ η0. This requirement ensures adequate heterogeneity
+among Vj,ℓ components. Indeed, the quantity ηV = 0 if there exists a common principal
+vector across all Col( Vj,ℓ), as this implies
+V ⊤
+j,ℓVj,ℓ′
+
+2 = 1 for all ℓ′ ̸= ℓ. Conversely, ηV > 0
+indicates that no principal vector is universally shared across all Col(Vj,ℓ) subspaces, thereby
+quantifying the heterogeneity among the individual components.
+4 Knowledge Transfer in Distributed Tensor PCA
+In this section, we explore the task of transferring knowledge from source locations to a
+target location within a heterogeneous setting. Knowledge Transfer seeks to enhance learning
+performance at a target site by leveraging insights from related source tasks. To illustrate our
+approach clearly, we concentrate on transferring knowledge between a single source dataset
+and a target dataset. The generalization to knowledge transfer across multiple tasks is
+provided in Section C of the supplementary material.
+4.1 Transferred Tensor PCA
+Formally, suppose the source tensor Ts = T ∗
+s + Zs and the target tensor Tt = T ∗
+t + Zt, where
+T ∗
+s = Gs ×1 [U1 V1,s] ×2 [U2 V2,s] · · · ×J [UJ VJ,s], U j ∈ Opj ×rj,U , Vj,s ∈ Opj ×rj,V,s , Gs ∈ Rr1,s×r2,s···×rJ,s,
+T ∗
+t = Gt ×1 [U1 V1,t] ×2 [U2 V2,t] · · · ×J [UJ VJ,t], U j ∈ Opj ×rj,U , Vj,t ∈ Opj ×rj,V,t , Gt ∈ Rr1,t×r2,t···×rJ,t,
+21
+=============================
+Algorithm 3 Transferred Tensor PCA
+Input: Target tensor Tt, source tensor Ts, initial estimators
+
+[bU (0)
+1,ℓ bV (0)
+1,ℓ ], . . . ,[bU (0)
+J,ℓ bV (0)
+J,ℓ ]
+	
+,
+and weights wℓ for ℓ = s, t that satisfy ws + wt = 1;
+Output: Estimators
+bU1,bV1,t,bU2,bV2,t, . . . ,bUJ ,bVJ,t
+	
+.
+1: for ℓ = s, t do
+2: for j = 1, 2, . . . , J do
+3: Compute a local estimator bUj,ℓ = svdrj,U
+ fMj,ℓ
+
+, where fMj,ℓ is defined in (9).
+4: Send bUj,ℓ to the target machine;
+5: end for
+6: end for
+7: for j = 1, 2, . . . , J do
+8: On the target machine, compute bUj = svdrj,U
+h
+wsbUj,sbU ⊤
+j,s + wtbUj,tbU ⊤
+j,t
+i
+;
+9: Compute bVj,t = svdrj,V,t
+h 
+Ipj −bUjbU ⊤
+j
+fMj,t
+i
+;
+10: end for
+with U ⊤
+j Vj,ℓ = 0 and rj,ℓ = rj,U + rj,V,ℓ for j ∈ [J] and ℓ = s, t. In other words, we assume
+the source and target tensors share a common top- rj,U singular subspace spanned by Uj, but
+either task can have different individual componentsVj,ℓ. The goal is to estimate the singular
+subspaces spanned by Uj and Vj,t of the target tensor Tt. Meanwhile, we assume the noise
+Zℓ has i.i.d. N (0, σ2
+ℓ ) entries for ℓ = s, t, where the noise levels σs and σt are allowed to be
+different. To achieve knowledge transfer between Ts and Tt, we propose Algorithm 3, which
+is carefully designed for dealing with the heterogeneity in the transfer setting. Different
+from Algorithm 2 who treats all tensors equally, Algorithm 3 aggregates the local estimators
+bUj,s and bUj,t through a weighted average. The weights ws and wt are designed to optimally
+balance the contributions from the source and target tensors, respectively, accounting for
+the potential heterogeneity in their noise levels σ2
+s and σ2
+t . The choice for the weights will
+be specified in the next section.
+22
+=============================
+4.2 Theoretical Guarantee
+Analogous to the notations in the heterogeneous settings, for j ∈ [J] and ℓ = s, t, let Λ j,ℓ be
+the rj,ℓ × rj,ℓ singular value matrix of Mj(Gℓ). Define λmax, λmin to be the maximum and
+minimum singular value over all Λ j,ℓ, respectively, and let κ0 = λmaxλ−1
+min. Moreover, define
+∆ = minj∈[J],ℓ∈{s,t}{λrj,U ,j,ℓ − λrj,U+1,j,ℓ} and κ = λmax/∆, where λr,j,ℓ denotes the r-th largest
+singular value of Λ j,ℓ. Additionally, let r = maxj,ℓ rj,ℓ and rV = maxj,ℓ rj,V,ℓ.
+Theorem 4.1. Assume that there exist constants C1, c1, C2 such that, with probability at
+least 1 − C1e−c1p,
+bU (0)
+j,ℓ bU (0)⊤
+j,ℓ + bV (0)
+j,ℓ bV (0)⊤
+j,ℓ − UjU ⊤
+j − Vj,ℓV ⊤
+j,ℓ
+
+2 ≤ C2
+√pσℓλ−1
+min for all j ∈
+[J], ℓ ∈ { s, t}. Assume pj ≍ p for all j, rJ−1 = O(p), κ0 = O(1), κ = O(1), and √pr =
+o
+ 
+min(∆, λmin)/ max(σt, σs)
+
+. There exists constants eC1,ec1,eC2 such that
+sup
+j
+bUjbU ⊤
+j − UjU ⊤
+j
+
+F
+≤ eC2
+√pr
+p
+w2
+sσ2
+s + w2
+t σ2
+t
+∆ , (12)
+sup
+j
+bVj,tbV ⊤
+j,t − Vj,tV ⊤
+j,t
+
+F
+≤ eC2
+ √prV
+λmin
+
+σt + √r
+q
+w2
+sσ2
+s + w2
+t σ2
+t
+
+, (13)
+with probability at least 1 − eC1e−ec1p, where bUj,bVj,t’s are the outputs of Algorithm 3.
+Theorem 4.1 establishes the statistical error rate for the estimators obtained by Algorithm 3. We note that the best rate that an estimator for the common component Uj
+can attain without transfer is O(√prσt∆−1), compared to which our transfer learning approach improves σt into
+p
+w2
+sσ2
+s + w2
+t σ2
+t if σs ≲ σt. At the same time, the individual component estimator bVj,t matches the local rate O(√prσtλ−1
+min) under a mild condition that
+√rV
+p
+w2
+sσ2
+s + w2
+t σ2
+t ≲ σt.
+Based on the error rates established in (12) and (13), we further give the optimal choice
+for ws and wt. Specifically, by minimizing w2
+sσ2
+s + w2
+t σ2
+t under the constraint ws + wt = 1, we
+obtain that the optimal weights are w∗
+s = σ2
+t
+σ2s+σ2
+t
+and w∗
+t = σ2
+s
+σ2s+σ2
+t
+, leading to the error rates
+sup
+j
+bUjbU ⊤
+j − UjU ⊤
+j
+
+F
+= OP
+ √prσ
+∆
+
+and sup
+j
+bVj,tbV ⊤
+j,t − Vj,tV ⊤
+j,t
+
+F
+= OP
+ √prV σt
+λmin
+
+1 +
+√rσ
+σt
+
+,
+23
+=============================
+where σ2 = 1/(σ−2
+s + σ−2
+t ). In practice, we can estimate σℓ for ℓ = s, t by
+bσℓ =
+Tℓ − Tℓ ×1
+bU1,ℓ bV1,ℓ
+bU1,ℓ bV1,ℓ
+⊤
+×2 · · · ×J
+bUJ,ℓ bVJ,ℓ
+bUJ,ℓ bVJ,ℓ
+⊤
+
+F
+/√p1p2 · · · pJ , (14)
+and estimate the optimal weights by bws = bσ2
+t
+bσ2s+bσ2
+t
+and bwt = bσ2
+s
+bσ2s+bσ2
+t
+.
+In Theorem C.1 of the supplementary material, we generalize our knowledge transfer
+methodology and theoretical guarantee from the two-machine setting into an arbitrary number of machines L. Furthermore, we establish the statistical error rate for the estimators
+using data-adaptive weights bwℓ in Theorem C.2.
+5 Numerical Study
+In this section, we conduct numerical studies to verify the theoretical properties and evaluate
+the empirical performance of our proposed distributed tensor PCA algorithms. Section 5.1
+presents simulation studies for both the homogeneous and heterogeneous settings. Section
+5.2 illustrates the performance of our algorithms on two real datasets of molecule structure.
+5.1 Simulations
+In this section, we use Monte Carlo simulations to verify the performance of our proposed
+distributed Tensor PCA methods under various settings. Throughout the simulation, we
+consider 3-mode tensors (i.e., J = 3). All results are averaged over 1,000 independent runs.
+Estimation for Homogeneous Tensors We first simulate the distributed homogeneous
+tensor setting described in Section 2.1, where T ∗ = G × 1 U1 ×2 U2 ×3 U3, Uj ∈ Opj ×rj,
+G ∈ Rr1×r2×r3. We set the dimensions p1 = p2 = p3 = p and the ranks r1 = r2 = r3 = r.
+The core tensor G is generated by first sampling a tensor eG ∈ Rr1×r2×r3 with i.i.d. N (0, 1)
+entries and rescaling it as G = λ ·eG/λmin
+ eG
+
+, where λmin
+ eG
+
+denotes the minimum singular
+24
+=============================
+value of all matricizations Mj
+ eG
+
+. The generation procedure of G ensures that the minimum
+singular value of G is λ, which is denoted as the signal strength λmin defined in Section 2.3.
+For j = 1, 2, 3, the matrix Uj is generated via QR decomposition on a matrix eUj ∈ Rpj ×rj
+with i.i.d. N (0, 1) entries. Then we independently generate Zℓ with i.i.d. N (0, σ2) entries
+and obtain Tℓ = T ∗ + Zℓ for ℓ = 1, 2, . . . , L.
+In particular, we fix r = 3, σ = 1, and let p ∈ {50, 100}, L ∈ {10, 20}, and λ = pγ with
+γ ∈ [0.45, 0.95]. We report the estimation error of our proposed Algorithm 1 (referred to
+as “distributed”) for U1, i.e., ρ
+ bU1, U1
+
+, with the SNR λ/σ ranging from p0.45 to p0.95. For
+comparison, we also report the estimation error of the pooled estimator bUpooled,1 (referred
+to as “pooled”) defined in Section 2.1 under the same settings. The estimation errors for
+p = 50, 100 and L = 10, 20 are displayed in Figure 1.
+Figure 1 shows that the estimation errors of both our proposed estimator bU1 and the
+pooled estimator bUpooled,1 decrease as the SNR λ/σ increases, and moreover, when the SNR
+is sufficiently high (e.g., λ/σ ≥ p0.7 for p = 100, L = 20), the performance of bU1 becomes
+indistinguishable from that of the pooled estimator, verifying that our distributed algorithm
+achieves the optimal minimax rate as stated in Corollary 2.1. Furthermore, we observe that
+increasing L from 10 to 20 leads to a noticeable reduction in the estimation error of both bU1
+and the pooled estimator, consistent with the L−1/2 rate in Theorem 2.1 and Corollary 2.1.
+Estimation for Heterogeneous Tensors We then conduct simulations for the distributed heterogeneous setting described in Section 3, where
+T ∗
+ℓ = Gℓ ×1[U1 V1,ℓ]×2[U2 V2,ℓ]×3[U3 V3,ℓ], U j ∈ Rpj ×rj,U , Vj,ℓ ∈ Rpj ×rj,V,ℓ , Gℓ ∈ Rr1,ℓ×r2,ℓ×r3,ℓ.
+We set the dimensions pj = p ∈ {50, 100} and the ranks rj,U = 3, rj,V,ℓ = 3, and rj,ℓ = rj,U +
+rj,V,ℓ = 6, for all j = [3], ℓ ∈ [L]. Similar to the homogeneous setting, the shared component
+25
+=============================
+(a) p = 50
+ (b) p = 100
+Figure 1: The estimation errors of different methods under the homogeneous setting.
+(a) p = 50
+ (b) p = 100
+Figure 2: Estimation errors under heterogeneous settings where tensors share the same core.
+Uj is generated via QR decomposition on a matrix eUj ∈ Rpj ×rj,U with i.i.d. N (0, 1) entries.
+The individual component Vj,ℓ is generated via QR decomposition on ( Ip − UjU ⊤
+j )eVj,ℓ, where
+eVj,ℓ ∈ Rpj ×rj,V,ℓ has i.i.d. N (0, 1) entries. The projection matrix Ip − UjU ⊤
+j ensures that
+U ⊤
+j Vj,ℓ = 0. Moreover, the core tensors {Gℓ} are generated as follows.
+Given a pre-specified λ ∈ R+, we independently sample two tensors eGU ∈ R3×3×3 and
+26
+=============================
+eGV ∈ R3×3×3, both with i.i.d. N (0, 1) entries. Then we rescale them as GU = λ·eGU /λmin
+ eGU
+
+and GV = ( λ/2) · eGV /λmax
+ eGV
+
+, where λmin(λmax)(X ) denotes the minimum (maximum)
+singular value over all matricizations Mj(X ). Finally, we generate G as a “block-diagonal”
+tensor such that
+Gi1,i2,i3 =
+
+
+
+(GU)i1,i2,i3 if 1 ≤ i1, i2, i3 ≤ 3,
+(GV )i1,i2,i3 if 4 ≤ i1, i2, i3 ≤ 6,
+0 otherwise .
+(15)
+In other words, only the top-left 3 × 3 × 3 block and the bottom-right 3 × 3 × 3 block of G
+are non-zero. Furthermore, we consider two cases to generate the local core tensors {Gℓ}:
+• same core: After generating G, let Gℓ = G for all ℓ ∈ [L];
+• different cores: For each ℓ, independently generate Gℓ using the same procedure of
+generating G as described above.
+The core tensors are constructed such that the minimum singular value gap ∆ between
+the common and individual components equals λ/2, representing the signal strength for
+estimating Uj. We report the estimation errors of our proposed estimator bU1 in Algorithm
+2, along with the errors of the local estimator bU1,1 in Algorithm 2 (referred to as “single”)
+and the pooled estimator bUpooled,1, for p = 50, 100 and L = 10, 20.
+The results are displayed in Figures 2 and 3. In Figure 2, where all tensors share the same
+core tensor, our distributed estimatorbU1 achieves a similar error rate as the pooled estimator
+when the SNR is sufficiently high, which verifies the theoretical results established in Theorem 3.1. Meanwhile, the local estimator (“single”) exhibits a much higher error, highlighting
+the advantage of combining information across multiple tensors. In Figure 3, where the core
+tensors are different across machines, the performance of the pooled estimator deteriorates
+27
+=============================
+(a) p = 50
+ (b) p = 100
+Figure 3: Estimation errors under heterogeneous settings where tensors have different cores.
+significantly, as the simple averaging of the tensors is invalidated due to the different cores.
+In contrast, our distributed estimator still achieves a decent error rate, outperforming both
+the pooled and local estimators. This further demonstrates the effectiveness of our method
+in learning the shared component in the presence of heterogeneity.
+5.2 Real Data Analysis
+In this section, we illustrate the usefulness of our proposed methods on two real-world
+molecule datasets, PROTEINS (Borgwardt et al., 2005; Morris et al., 2020) and PRC FM
+(Helma et al., 2001; Kriege and Mutzel, 2012). PROTEINS consists of 1,113 protein graphs
+labeled according to whether they are enzymes. Each graph represents the structure of a
+single protein, where the vertices represent the secondary structure elements (i.e., the helices,
+sheets, and turns) of the protein, and the edges connect nodes that are neighbors along the
+amino acid sequence or neighbors in space within the protein structure. PRC FM contains
+349 compound graphs classified according to the carcinogenicity on female mice, where the
+vertices represent atoms, and the edges represent chemical bonds. Following the procedure
+28
+=============================
+(a) PROTEINS
+ (b) PTC FM
+Figure 4: Comparison of the reconstruction errors within class 0 of the two datasets.
+in Wen et al. (2024), Topological Data Analysis (TDA) is employed to encode the topological
+and structural features of each graph into a three-mode tensor of dimensions 2 × 50 × 50 for
+PROTEINS and 5×50×50 for PTC FM, composed of 50×50 persistence images constructed
+by several filtration functions.
+Since obtaining the ground truth Uj for real data is difficult, we evaluate the performance
+of different methods by the reconstruction error of the estimators. Formally, given a tensor
+T , the reconstruction error of estimators
+bUj
+	
+j=1,2,3 on T is defined as
+RE
+ bU1,bU2,bU3; T
+
+=
+T − T × 1 bU1bU ⊤
+1 ×2 bU2bU ⊤
+2 ×3 bU3bU ⊤
+3
+
+F
+∥T ∥F
+,
+which measures the difference between the original tensor and the tensor reconstructed from
+the estimated principal components, normalized by the Frobenius norm of the original tensor.
+Concretely, we randomly select L tensors as the training samples, denoted by {Tℓ}ℓ∈I,
+where I is an index set with cardinality L. The training samples {Tℓ}ℓ∈I are input into
+Algorithm 2 to obtain estimators
+bUj
+	
+j=1,2,3. Next, we randomly select L′ tensors other than
+the training samples as the test set, denoted by {Tℓ}ℓ∈I′ (I ∩ I ′ = ∅), and then compute the
+29
+=============================
+averaged reconstruction error of
+bUj
+	
+over the test samples, i.e., 1
+L′
+P
+ℓ∈I′
+RE
+ bU1,bU2,bU3; Tℓ
+
+.
+For comparison, we also record the reconstruction errors of two other methods:
+(1) “single”: the local estimators
+bUj,ℓ
+	
+j=1,2,3 obtained using each training sample Tℓ,
+ℓ ∈ I ;
+(2) “pooled”: the pooled estimators obtained by decomposing the averaged tensor 1
+L
+P
+ℓ∈I
+Tℓ.
+Specifically, we fix L′ = 100 and let L range from 1 to 100.
+Figure 4 presents the reconstruction errors of the three methods for the two datasets,
+which are averaged over 200 independent repeats of random sample selection. For the “single” method, we report the average reconstruction error over all training samples Tℓ, that
+is, 1
+LL′
+P
+ℓ∈I
+P
+ℓ′∈I′
+RE
+ bU1,ℓ,bU2,ℓ,bU3,ℓ; Tℓ′
+
+. As shown in Figure 4, our distributed method significantly reduces the reconstruction error compared to the “single” and “pooled” estimators,
+highlighting the advantage of our approach in correctly integrating different tensors in the
+presence of heterogeneity. This superior performance is attributed to the fundamental differences in how each method handles tensor heterogeneity. The “pooled” estimator performs
+direct averaging of the raw tensors, which can be inappropriate given the heterogeneity of
+core tensors across different tensors, as evidenced by the simulation results in Figure 3. In
+contrast, our distributed estimator identifies and aggregates the common principal components shared across tensors, which leads to better performance than direct tensor averaging.
+Notably, this finding suggests that even in scenarios where tensor pooling is technically feasible, a distributed estimator may still be preferred as it more appropriately extracts and
+integrates the common information. Additional real data experiments on transfer learning
+tasks are explored in Section F of the supplementary material.
+30
+=============================
+6 Conclusion
+This paper presents innovative distributed tensor PCA methods for both homogeneous and
+heterogeneous settings, addressing the challenges of analyzing high-dimensional tensor data
+stored across multiple locations. We develop and theoretically validate algorithms that
+efficiently aggregate shared low-rank subspaces and identify unique components, enhancing
+estimation accuracy under various data heterogeneity conditions. Our methods demonstrate
+significant improvements over traditional approaches in extensive numerical analyses. Future
+research will focus on expanding these techniques to more complex distributed frameworks,
+exploring adaptive algorithms that can dynamically adjust to varying data characteristics
+and network conditions.
+Acknowledgment
+The authors gratefully thank the editor, the associate editor, and the anonymous referees
+for their helpful comments and suggestions.
+Disclosure Statement
+The authors report there are no competing interests to declare.
+Funding
+Elynn Chen’s research was supported in part by the National Science Foundation under
+Award ID 2412577. Xi Chen would like to thank the support from National Science Foundation via the grant IIS-1845444.
+31
+=============================
+References
+Bi, X., X. Tang, Y. Yuan, Y. Zhang, and A. Qu (2021). Tensors in statistics. Annual Review
+of Statistics and its Application 8 , 345–368.
+Borgwardt, K. M., C. S. Ong, S. Sch¨ onauer, S. V. N. Vishwanathan, A. J. Smola, and H.-P.
+Kriegel (2005). Protein function prediction via graph kernels. Bioinformatics 21 , i47–i56.
+Chakaravarthy, V. T., J. W. Choi, D. J. Joseph, P. Murali, S. S. Pandian, Y. Sabharwal, and
+D. Sreedhar (2018). On optimizing distributed Tucker decomposition for sparse tensors.
+In International Conference on Supercomputing.
+Charisopoulos, V., A. R. Benson, and A. Damle (2021). Communication-efficient distributed
+eigenspace estimation. SIAM Journal on Mathematics of Data Science 3 (4), 1067–1092.
+Charkaborty, A. and V. M. Panaretos (2022). Testing for the rank of a covariance operator.
+The Annals of Statistics 50 (6), 3510–3537.
+Chen, E., Y. Han, and J. Li (2024a). High-dimensional tensor classification with cp low-rank
+discriminant structure. arXiv preprint arXiv:2409.14397 .
+Chen, E., Y. Han, and J. Li (2024b). High-dimensional tensor discriminant analysis with
+incomplete tensors. arXiv preprint arXiv:2410.14783 .
+Chen, E. Y., D. Xia, C. Cai, and J. Fan (2024). Semi-parametric tensor factor analysis by
+iteratively projected singular value decomposition. Journal of the Royal Statistical Society
+Series B: Statistical Methodology 86 (3), 793–823.
+Chen, X., W. Jing, W. Liu, and Y. Zhang (2024). Distributed estimation and inference for
+semiparametric binary response models. The Annals of Statistics 52 (3), 922–947.
+Chen, X., J. D. Lee, H. Li, and Y. Yang (2022). Distributed estimation for principal component analysis: An enlarged eigenspace analysis. Journal of the American Statistical
+Association 117 (540), 1775–1786.
+32
+=============================
+Chen, X., W. Liu, and Y. Zhang (2019). Quantile regression under memory constraint. The
+Annals of Statistics 47 (6), 3244–3273.
+Chen, X., W. Liu, and Y. Zhang (2022). First-order Newton-type estimator for distributed
+estimation and inference. Journal of the American Statistical Association 117 (540), 1858–
+1874.
+Chen, X. and M. Xie (2014). A split-and-conquer approach for analysis of extraordinarily
+large data. Statistica Sinica 24 (4), 1655–1684.
+Choi, Y., J. Taylor, and R. Tibshirani (2017). Selecting the number of principal components:
+Estimation of the true rank of a noisy matrix. The Annals of Statistics 45 (6), 2590–2617.
+Davis, C. and W. M. Kahan (1970). The rotation of eigenvectors by a perturbation. III.
+SIAM Journal on Numerical Analysis 7 (1), 1–46.
+De Lathauwer, L., B. De Moor, and J. Vandewalle (2000a). A multilinear singular value
+decomposition. SIAM Journal on Matrix Analysis and Applications 21 (4), 1253–1278.
+De Lathauwer, L., B. De Moor, and J. Vandewalle (2000b). On the best rank-1 and rank(R1, R2, . . . , RN) approximation of higher-order tensors. SIAM Journal on Matrix Analysis
+and Applications 21 (4), 1324–1342.
+Fan, J., D. Wang, K. Wang, and Z. Zhu (2019). Distributed estimation of principal
+eigenspaces. The Annals of Statistics 47 (6), 3009–3031.
+Gao, Y., W. Liu, H. Wang, X. Wang, Y. Yan, and R. Zhang (2022). A review of distributed
+statistical inference. Statistical Theory and Related Fields 6 (2), 89–99.
+Garber, D., O. Shamir, and N. Srebro (2017). Communication-efficient algorithms for distributed stochastic principal component analysis. In International Conference on Machine
+Learning.
+33
+=============================
+Gatto, B. B., E. M. dos Santos, A. L. Koerich, K. Fukui, and W. S. Junior (2021). Tensor analysis with n-mode generalized difference subspace. Expert Systems with Applications 171 , 114559.
+Han, Y., R. Chen, and C.-H. Zhang (2022). Rank determination in tensor factor model.
+Electronic Journal of Statistics 16 (1), 1726–1803.
+Helma, C., R. D. King, S. Kramer, and A. Srinivasan (2001). The predictive toxicology
+challenge 2000–2001. Bioinformatics 17 (1), 107–108.
+Hopkins, S. B., J. Shi, and D. Steurer (2015). Tensor principal component analysis via
+sum-of-square proofs. In Conference on Learning Theory.
+Huang, Z., X. Lin, W. Zhang, and Y. Zhang (2021). Communication-efficient distributed
+covariance sketch, with application to distributed PCA. Journal of Machine Learning
+Research 22 (80), 1–38.
+Jang, J.-G. and U. Kang (2020). D-Tucker: Fast and memory-efficient tucker decomposition
+for dense tensors. In International Conference on Data Engineering .
+Jordan, M. I., J. D. Lee, and Y. Yang (2019). Communication-efficient distributed statistical
+inference. Journal of the American Statistical Association 114 (526), 668–681.
+Karatzoglou, A., X. Amatriain, L. Baltrunas, and N. Oliver (2010). Multiverse recommendation: N-dimensional tensor factorization for context-aware collaborative filtering. In
+Proceedings of the fourth ACM conference on Recommender systems .
+Kolda, T. G. and B. W. Bader (2009). Tensor decompositions and applications. SIAM
+Review 51 (3), 455–500.
+Kriege, N. and P. Mutzel (2012). Subgraph matching kernels for attributed graphs. In
+International Conference on Machine Learning .
+Laurent, B. and P. Massart (2000). Adaptive estimation of a quadratic functional by model
+selection. The Annals of Statistics 28 (5), 1302–1338.
+34
+=============================
+Lee, J. D., Q. Liu, Y. Sun, and J. E. Taylor (2017). Communication-efficient sparse regression. Journal of Machine Learning Research 18 (5), 1–30.
+Li, B., S. Cen, Y. Chen, and Y. Chi (2020). Communication-efficient distributed optimization
+in networks with gradient tracking and variance reduction. Journal of Machine Learning
+Research 21 (180), 1–51.
+Li, R., D. K. Lin, and B. Li (2013). Statistical inference in massive data sets. Applied
+Stochastic Models in Business and Industry 29 (5), 399–409.
+Luo, J., Q. Sun, and W.-X. Zhou (2022). Distributed adaptive Huber regression. Computational Statistics & Data Analysis 169 , 107419.
+Morris, C., N. M. Kriege, F. Bause, K. Kersting, P. Mutzel, and M. Neumann (2020).
+TUDataset: A collection of benchmark datasets for learning with graphs.
+Perry, A., A. S. Wein, and A. S. Bandeir (2020). Statistical limits of spiked tensor models.
+Annales de l’Institut Henri Poincar´ e, Probabilit´ es et Statistiques 56(1), 230–264.
+Ren, B., L. T. Yang, Q. Zhang, J. Feng, and X. Nie (2023). Blockchain-powered tensor metalearning-driven intelligent healthcare system with IoT assistance. IEEE Transactions on
+Network Science and Engineering 10 (5), 2503–2513.
+Richard, E. and A. Montanari (2014). A statistical model for tensor PCA. In Advances in
+Neural Information Processing Systems.
+Shi, C., W. Lu, and R. Song (2018). A massive data framework for M-estimators with
+cubic-rate. Journal of the American Statistical Association 113 (524), 1698–1709.
+Shin, K., L. Sael, and U. Kang (2016). Fully scalable methods for distributed tensor factorization. IEEE Transactions on Knowledge and Data Engineering 29 (1), 100–113.
+Sun, W. W., B. Hao, and L. Li (2021). Tensors in modern statistical learning.Wiley StatsRef:
+Statistics Reference Online, 1–25.
+35
+=============================
+Tan, K. M., H. Battey, and W.-X. Zhou (2022). Communication-constrained distributed
+quantile regression with optimal statistical guarantees. Journal of Machine Learning Research 23 (272), 1–61.
+Vershynin, R. (2010). Introduction to the non-asymptotic analysis of random matrices.arXiv
+preprint arXiv:1011.3027 .
+Volgushev, S., S.-K. Chao, and G. Cheng (2019). Distributed inference for quantile regression
+processes. The Annals of Statistics 47 (3), 1634–1662.
+Wang, M. and L. Li (2020). Learning from binary multiway data: Probabilistic tensor decomposition and its statistical optimality. Journal of Machine Learning Research 21 (154),
+1–38.
+Wen, T., E. Chen, and Y. Chen (2024). Tensor-view topological graph neural network. In
+Proceedings of the 27th International Conference on Artificial Intelligence and Statistics .
+Xia, D. (2021). Normal approximation and confidence region of singular subspaces.Electronic
+Journal of Statistics 15 (2), 3798–3851.
+Xia, D., A. R. Zhang, and Y. Zhou (2022). Inference for low-rank tensors – no need to
+debias. The Annals of Statistics 50 (2), 1220–1245.
+Xu, X., Y. Shen, Y. Chi, and C. Ma (2023). The power of preconditioning in overparameterized low-rank matrix sensing. In International Conference on Machine Learning .
+Yu, Y., S.-K. Chao, and G. Cheng (2020). Simultaneous inference for massive data: Distributed bootstrap. In International Conference on Machine Learning .
+Yu, Y., S.-K. Chao, and G. Cheng (2022). Distributed bootstrap for simultaneous inference
+under high dimensionality. Journal of Machine Learning Research 23 (195), 1–77.
+Yu, Y., T. Wang, and R. J. Samworth (2015). A useful variant of the Davis–Kahan theorem
+for statisticians. Biometrika 102 (2), 315–323.
+36
+=============================
+Zhang, A. and R. Han (2019). Optimal sparse singular value decomposition for highdimensional high-order data. Journal of the American Statistical Association 114 (528),
+1708–1725.
+Zhang, A. and D. Xia (2018). Tensor SVD: Statistical and computational limits. IEEE
+Transactions on Information Theory 64 (11), 7311–7338.
+Zheng, R. and M. Tang (2022). Limit results for distributed estimation of invariant subspaces
+in multiple networks inference and PCA. arXiv preprint arXiv:2206.04306 .
+37
+=============================
+SUPPLEMENTARY MATERIAL of
+“Distributed Tensor Principal Component Analysis with Data
+Heterogeneity”
+A Notations
+For any integer N, let [N] denote the set {1, 2, . . . , N}. For any positive sequences {an} and
+{bn}, we write an ≲ bn if an = O(bn), and an ≍ bn if an ≲ bn and bn ≲ an. For a sequence
+of random variables Xn and a sequence of real numbers an, we let Xn = OP(an) denote that
+{Xn/an} is bounded in probability and Xn = oP(an) denote that {Xn/an} converges to zero
+in probability.
+Define Op×r =
+
+U ∈ Rp×r | U ⊤U = Ir
+	
+, where Ir is the r × r identity matrix. For any
+matrix M, denote the top- r left singular vectors of M as svd r(M), and let Col( M) denote
+the linear space spanned by the columns of M. Let ∥M ∥2 and ∥M ∥F be the spectral norm
+and Frobenius norm of M, respectively.
+For any two matrices M1 ∈ Rp1×q1 and M2 ∈ Rp2×q2, define M1 ⊗ M2 ∈ Rp1p2×q1q2 to be
+their Kronecker product. For any tensor X ∈ Rp1×p2···×pJ, matrix M ∈ Rqj ×pj, and j ∈ [J],
+let X × j M denote the mode- j matrix product of X . That is, ( X × j M) ∈ Rp1×···×qj ×···×pJ,
+and
+(X × j M)i1,i2,...,k,...,iJ =
+pjX
+ij=1
+Xi1,i2,...,ij ,...,iJ Mk,ij .
+Moreover, let Mj(X ) ∈ Rpj ×(p1p2···pJ /pj) denote the mode- j matricization (unfolding) of X ,
+which reorders the mode- j fibers of the tensor X to be the columns of the matrix Mj(X ).
+Let λmin(X ) denote the minimum singular value over all the matricizations Mj(X ), j ∈ [J].
+38
+=============================
+Additionally, define ∥X ∥F = ∥M1(X )∥F.
+B Discussions on the Second-Order Term
+In this section, we provide an example to show that the second-order term prσ2λ−2
+min in Theorem 2.1 is not improvable, which implies the necessity of the condition √prL = o(λmin/σ)
+in Corollary 2.1 to achieve the optimal rate
+p
+pr/Lσλ−1
+min. For simplicity, we consider the
+case J = 3, p1 = p2 = p3 = p, and r1 = r2 = r3 = 1. We first define Fp,1,λmin :=
+{T : T = λmin ×1 U1 ×2 U2 ×3 U3, Uj ∈ Op×1, j = 1, 2, 3} to be the class of target tensors
+T ∗ satisfying model (1). Moreover, define the estimator class UC1,c1,C2 :=
+n bU1,bU2,bU3
+
+:
+P
+bUjbU ⊤
+j − UjU ⊤
+j
+
+2 ≤ C2
+√pσλ−1
+min
+
+≥ 1 − C1e−c1p,bUj ∈ Op×1, j = 1, 2, 3
+o
+, which contains
+all the possible initial estimators satisfying the assumption in Theorem 2.1 for constants C1,
+c1, and C2. Then we have the following result.
+Theorem B.1. As assumed in Theorem 2.1, suppose that √pσ/λmin = o(1) and L = O(pc3)
+for some c3 > 0. There exist constants C1, c1, and C2 > 0, such that, if λmin/σ = o(√pL),
+then
+sup
+T ∗∈Fp,1,λmin 
+bU (0)
+1,ℓ , bU (0)
+2,ℓ , bU (0)
+3,ℓ
+
+∈UC1,c1,C2
+for all ℓ=1,2,...,L
+bU1bU ⊤
+1 − U1U ⊤
+1
+
+F
+≥ec2pσ2λ−2
+min, (16)
+with probability at least 1 − eC1e−ec1p − eC1p−L for some constants ec1,eC1,ec2 > 0, where bU1 is
+the estimator for U1 obtained from Algorithm 1.
+The proof of Theorem B.1 is provided in Section D.1. Recall that Theorem 2.1 establishes that the estimation error
+bU1bU ⊤
+1 −U1U ⊤
+1
+
+F is bounded above by O
+ 
+σλ−1
+min(pr)1/2L−1/2+
+prσ2λ−2
+min
+
+. Under the condition √prL ≲ λmin/σ, the first term σλ−1
+min(pr)1/2L−1/2 dominates
+39
+=============================
+the second term prσ2λ−2
+min, leading to the minimax optimal error rate in Corollary 2.1. Theorem B.1 further provides a lower bound result: if the condition √prL ≲ λmin/σ is violated,
+there exists a tensor T ∗ and a set of initial estimators that satisfy all the assumptions in
+Theorem 2.1 but result in a sub-optimal rate prσ2λ−2
+min. This result demonstrates that the
+error bound in Theorem 2.1 is sharp and thus the condition √prL ≲ λmin/σ is necessary for
+achieving the optimal convergence rate.
+C Further Results for Knowledge Transfer
+In this section, we generalize our knowledge transfer methodology and theoretical analysis
+in Section 4 from the two-machine setting into an arbitrary number of machines L. Furthermore, we present results not only for fixed weights but also for data-adaptive weights.
+Suppose there are L tensors Tℓ = T ∗
+ℓ + Zℓ, where ℓ = 1 denotes the target tensor and
+ℓ = 2, . . . , L represent the L − 1 source tensors. Analogous to Section 4, we assume that
+T ∗
+ℓ = Gℓ ×1 [U1 V1,ℓ] ×2 [U2 V2,ℓ] · · · ×J [UJ VJ,ℓ], U j ∈ Opj ×rj,U , Vj,ℓ ∈ Opj ×rj,V,ℓ , Gℓ ∈ Rr1,ℓ×r2,ℓ···×rJ,ℓ,
+with U ⊤
+j Vj,ℓ = 0 and rj,ℓ = rj,U + rj,V,ℓ for j ∈ [J] and ℓ ∈ [L]. Our objective is to estimate
+the singular subspaces spanned by Uj and Vj,1 of the target tensor T1. The noise tensors Zℓ
+are assumed to have i.i.d. N (0, σ2
+ℓ ) entries for ℓ ∈ [L], thus accommodating different noise
+levels across the tensors.
+To transfer knowledge from T2, . . . ,TL to improve the learning performance on T1, we
+first generalize Algorithm 3 to Algorithm 4 and then provide the theoretical guarantee for
+the estimators. Similar to Section 4, for j ∈ [J] and ℓ ∈ [L], let Λ j,ℓ be the rj,ℓ × rj,ℓ
+singular value matrix of Mj(Gℓ). Define λmax, λmin to be the maximum and minimum
+40
+=============================
+Algorithm 4 Transferred Tensor PCA for L Machines
+Input: Target tensor T1, source tensors T2, . . . ,TL, initial estimators
+
+[bU (0)
+1,ℓ bV (0)
+1,ℓ ], . . . ,[bU (0)
+J,ℓ bV (0)
+J,ℓ ]
+	
+, and weights wℓ for ℓ = 1, 2, . . . , L that satisfyP
+ℓ wℓ = 1;
+Output: Estimators
+bU1,bV1,1,bU2,bV2,1, . . . ,bUJ ,bVJ,1
+	
+.
+1: for ℓ = 1, 2, . . . , L do
+2: for j = 1, 2, . . . , J do
+3: Compute a local estimator bUj,ℓ = svdrj,U
+ fMj,ℓ
+
+, where fMj,ℓ is defined in (9).
+4: Send bUj,ℓ to the target machine;
+5: end for
+6: end for
+7: for j = 1, 2, . . . , J do
+8: On the target machine, compute bUj = svdrj,U
+hPL
+ℓ=1 wℓbUj,ℓbU ⊤
+j,ℓ
+i
+;
+9: Compute bVj,1 = svdrj,V,1
+h 
+Ipj −bUjbU ⊤
+j
+fMj,1
+i
+;
+10: end for
+singular value over all Λ j,ℓ, respectively, and let κ0 = λmaxλ−1
+min. Moreover, define ∆ =
+minj∈[J],ℓ∈[L]{λrj,U ,j,ℓ − λrj,U+1,j,ℓ} and κ = λmax/∆, where λr,j,ℓ denotes the r-th largest
+singular value of Λ j,ℓ. Additionally, let r = maxj,ℓ rj,ℓ and rV = maxj,ℓ rj,V,ℓ.
+Theorem C.1. Assume that there exist constants C1, c1, C2 such that, with probability at
+least 1 − C1e−c1p,
+bU (0)
+j,ℓ bU (0)⊤
+j,ℓ + bV (0)
+j,ℓ bV (0)⊤
+j,ℓ − UjU ⊤
+j − Vj,ℓV ⊤
+j,ℓ
+
+2 ≤ C2
+√pσℓλ−1
+min for all j ∈
+[J], ℓ ∈ [L]. Assume pj ≍ p for all j, rJ−1 = O(p), κ0 = O(1), κ = O(1), and √prL =
+o(min(∆, λmin)/ maxℓ σℓ). Then there exist constants eC1,ec1,eC2 such that
+sup
+j
+bUjbU ⊤
+j − UjU ⊤
+j
+
+F
+≤ eC2
+√pr
+qPL
+ℓ=1 w2
+ℓ σ2
+ℓ
+∆ , (17)
+sup
+j
+bVj,1bV ⊤
+j,1 − Vj,1V ⊤
+j,1
+
+F
+≤ eC2
+
+
+√prV
+λmin
+
+σ1 + √r
+vuut
+LX
+ℓ=1
+w2
+ℓ σ2
+ℓ
+
+
+ , (18)
+with probability at least 1 − eC1e−ec1p, where bUj,bVj,1’s are the outputs of Algorithm 4.
+41
+=============================
+Theorem C.1 is a generalization of Theorem 4.1 from L = 2 to arbitrary L. Furthermore, it also broadens the results for the heterogeneous setting established in Section 3 to
+accommodate varying noise levels across different tensors Tℓ. If σℓ = σ for all ℓ and wℓ = 1
+L,
+the results of Theorem C.1 reduce to those of Theorem 3.1. The proof of Theorem C.1 is
+provided in Section D.3.
+Based on the error rates established in (17) and (18), we further give the optimal choice
+for wℓ by minimizingPL
+ℓ=1 w2
+ℓ σ2
+ℓ under the constraintPL
+ℓ=1 wℓ = 1, which yields the optimal
+weights w∗
+ℓ =
+σ−2
+ℓPL
+ℓ=1 σ−2
+ℓ
+. The corresponding optimal error rates are
+sup
+j
+bUjbU ⊤
+j − UjU ⊤
+j
+
+F
+= OP
+ √prσ
+∆
+
+and sup
+j
+bVj,1bV ⊤
+j,1 − Vj,1V ⊤
+j,1
+
+F
+= OP
+ √prV
+λmin
+ 
+σ1 + √rσ
+
+,
+(19)
+where σ2 = 1/PL
+ℓ=1 σ−2
+ℓ .
+In practice, we can estimate σℓ by
+bσℓ =
+Tℓ−Tℓ×1
+bU1,ℓ bV1,ℓ
+bU1,ℓ bV1,ℓ
+⊤
+×2· · ·×J
+bUJ,ℓ bVJ,ℓ
+bUJ,ℓ bVJ,ℓ
+⊤
+
+F
+/√p1p2 · · · pJ , ℓ ∈ [L],
+(20)
+and choose bwℓ =
+bσ−2
+ℓPL
+ℓ=1 bσ−2
+ℓ
+. We further provide the theoretical guarantee for the estimators
+obtained in Algorithm 4 with data-adaptive weights bwℓ.
+Theorem C.2. Let bUj,bVj,1’s be the outputs of Algorithm 4 with weights bwℓ defined above.
+Under the conditions of Theorem C.1, we have that
+sup
+j
+bUjbU ⊤
+j − UjU ⊤
+j
+
+F
+≤ eC2
+ √prσ
+∆ + r
+√
+Lσ
+pJ/2−1∆
+
+, (21)
+and
+sup
+j
+bVj,1bV ⊤
+j,1 − Vj,1V ⊤
+j,1
+
+F
+≤ eC2
+√prV
+λmin
+
+σ1 + √rσ + r
+√
+Lσ
+p(J−1)/2
+
+, (22)
+42
+=============================
+for some constants eC1 and eC2, with probability at least 1 −eC1p−1. If we further assume that
+rL/pJ−1 = o(1), then, with probability at least 1 − eC1p−1,
+sup
+j
+bUjbU ⊤
+j − UjU ⊤
+j
+
+F
+≤ eC2
+√prσ
+∆ , sup
+j
+bVj,1bV ⊤
+j,1 − Vj,1V ⊤
+j,1
+
+F
+≤ eC2
+√prV
+λmin
+ 
+σ1 + √rσ
+
+,
+which matches the error rates established in (19).
+The proof of Theorem C.2 is provided in Section D.3. Compared to (19), the error
+rate of bUj in (21) contains an additional term r
+√
+Lσ/(pJ/2−1∆) due to the estimation error
+between bwℓ and w∗
+ℓ, which is dominated by the first term √prσ/∆ under a mild condition
+that rL/pJ−1 = o(1). The same is true for the error rate of bVj,1 in (22).
+D Technical Proof of the Theoretical Results
+D.1 Proof of the Results for the Homogeneous Setting
+Proof for Theorem 2.1. For j ∈ [J], ℓ ∈ [L], define Zj,ℓ = Mj(Zℓ), Tj = Mj(T ∗), and
+Gj = Mj(G). Let Uj⊥ ∈ Rpj ×(pj −rj) be the orthogonal complement of Uj, i.e., [ Uj Uj⊥] is
+an orthogonal matrix in Rpj ×pj. Denote the compact singular value decomposition of Gj
+by UGjΛjV ⊤
+Gj, where UGj ∈ Orj ×rj, Λ j ∈ Rrj ×rj, and V ⊤
+Gj VGj = Irj. Note the model (1)
+is equivalent to the model with eG = G × 1 O⊤
+1 ×2 O⊤
+2 · · · ×J O⊤
+J and eUj = UjOj, for any
+Oj ∈ Orj ×rj, j ∈ [J]. Taking Oj = UGj leads to eGj = Λ jV ⊤
+Gj and thus eGjeG⊤
+j = Λ 2
+j, while
+the projection matrix UjOjO⊤
+j U ⊤
+j = UjU ⊤
+j remains invariant. Therefore, without loss of
+generality, we assume GjG⊤
+j = Λ2
+j in the sequel. Moreover, by the definition of λmin and κ0,
+it holds that
+Λ−1
+j
+
+2 ≤ λ−1
+min, ∥Gj∥2 = ∥Λj∥2 ≤ κ0λmin. (23)
+43
+=============================
+Hereafter, for clear presentation, we define p−j =Q
+k∈[J] pk/pj, r−j =Q
+k∈[J] rk/rj, and
+U−j = U1 ⊗ U2 ⊗ · · · ⊗ Uj−1 ⊗ Uj+1 ⊗ · · · ⊗ UJ ∈ Op−j ×r−j .
+For each j ∈ [J], ℓ ∈ [L], define a “locally-good” event
+Ej,ℓ(C)
+:=
+bU (0)
+j,ℓ bU (0)⊤
+j,ℓ − UjU ⊤
+j
+
+2
+≤ C√pσλ−1
+min, ∥Zj,ℓU−j∥2 ≤ Cσ √p,
+sup
+Xj′ ∈R
+pj′ ×rj′
+∥Xj′∥2≤1,∀j′∈[J]\{j}
+∥Zj,ℓ(X1 ⊗ X2 ⊗ · · · ⊗ Xj−1 ⊗ Xj+1 ⊗ · · · ⊗ XJ)∥2 ≤ Cσ √pr
+
+.
+(24)
+Then define a “globally-good” event
+E(C) :=
+J\
+j=1
+n L\
+ℓ=1
+Ej,ℓ(C)
+o\nZ jU−j
+
+2 ≤ Cσ
+p
+p/L
+o
+,
+where Z j := 1
+L
+PL
+ℓ=1 Zj,ℓ. We have the following lemma for the probability of E(C).
+Lemma D.1. Under the assumptions in Theorem 2.1, there exist constants C ′
+1, c′
+1, C ′
+2 such
+that P[E(C ′
+2)] ≥ 1 − C ′
+1Le−c′
+1p.
+The proof of Lemma D.1 is provided in Section D.4. Note that we assume that L ≲
+pc3 for some c3 > 0, which implies that E(C ′
+2) has probability approaching one. For the
+homogeneous setting, we follow Xia et al. (2022) to decompose bUjbU ⊤
+j − UjU ⊤
+j . By definition,
+the local estimator bUj,ℓ is composed of the first rj left singular vectors of
+Mj
+ 
+Tℓ ×1 bU (0)⊤
+1,ℓ ×2 bU (0)⊤
+2,ℓ · · · ×j−1 bU (0)⊤
+j−1,ℓ ×j+1 bU (0)⊤
+j+1,ℓ · · · ×J bU (0)⊤
+J,ℓ
+
+= (Tj + Zj,ℓ)bU (0)
+−j,ℓ,
+which are also the eigenvectors of the symmetric matrix
+(Tj + Zj,ℓ)bU (0)
+−j,ℓbU (0)⊤
+−j,ℓ (T ⊤
+j + Z ⊤
+j,ℓ) = TjU−jU ⊤
+−jT ⊤
+j + Ej,ℓ = UjΛ2
+j U ⊤
+j + Ej,ℓ, (25)
+44
+=============================
+where
+bU (0)
+−j,ℓ = bU (0)
+1,ℓ ⊗bU (0)
+2,ℓ ⊗ · · · ⊗bU (0)
+j−1,ℓ ⊗bU (0)
+j+1,ℓ ⊗ · · · ⊗bU (0)
+J,ℓ ,
+and Ej,ℓ is a remainder term defined by
+Ej,ℓ := ζj,ℓ,1 + ζ ⊤
+j,ℓ,1 + ζj,ℓ,2 + ζ ⊤
+j,ℓ,2 + ζj,ℓ,3 + ζj,ℓ,4 + ζj,ℓ,5,
+ζj,ℓ,1 := TjU−jU ⊤
+−jZ ⊤
+j,ℓ,
+ζj,ℓ,2 := Tj
+h
+bU (0)
+−j,ℓbU (0)⊤
+−j,ℓ − U−jU ⊤
+−j
+i
+Z ⊤
+j,ℓ,
+ζj,ℓ,3 := Zj,ℓU−jU ⊤
+−jZ ⊤
+j,ℓ,
+ζj,ℓ,4 := Zj,ℓ
+h
+bU (0)
+−j,ℓbU (0)⊤
+−j,ℓ − U−jU ⊤
+−j
+i
+Z ⊤
+j,ℓ,
+ζj,ℓ,5 := Tj
+h
+bU (0)
+−j,ℓbU (0)⊤
+−j,ℓ − U−jU ⊤
+−j
+i
+T ⊤
+j .
+(26)
+The last equality of (25) follows from the facts that Tj = UjGjU ⊤
+−j and GjG⊤
+j = Λ2
+j. We use
+the following lemma to provide upper bounds for each term in (26).
+Lemma D.2. Under the event E(C ′
+2) and the assumptions in Theorem 2.1, there exists some
+absolute constant C3 > 0 such that
+∥ζj,ℓ,1∥2 ≤ C3κ0λminσ√p, ∥ζj,ℓ,2∥2 ≤ C3κ0pσ2√r,
+∥ζj,ℓ,3∥2 ≤ C3pσ2, ∥ζj,ℓ,4∥2 ≤ C3p3/2√rσ3λ−1
+min, ∥ζj,ℓ,5∥2 ≤ C3κ2
+0pσ2,
+(27)
+By Lemma D.2, under the event E(C ′
+2), ∥Ej,ℓ∥2 ≲ κ0λminσ√p < λ 2
+min/2. Applying
+Theorem 1 in Xia (2021) yields
+bUj,ℓbU ⊤
+j,ℓ − UjU ⊤
+j = UjΛ−2
+j U ⊤
+j Ej,ℓUj⊥U ⊤
+j⊥ + Uj⊥U ⊤
+j⊥Ej,ℓUjΛ−2
+j U ⊤
+j
+− UjΛ−2
+j U ⊤
+j Ej,ℓUj⊥U ⊤
+j⊥Ej,ℓUjΛ−2
+j U ⊤
+j − UjΛ−2
+j U ⊤
+j Ej,ℓUjΛ−2
+j U ⊤
+j Ej,ℓUj⊥U ⊤
+j⊥
+− Uj⊥U ⊤
+j⊥Ej,ℓUjΛ−2
+j U ⊤
+j Ej,ℓUjΛ−2
+j U ⊤
+j + UjΛ−4
+j U ⊤
+j Ej,ℓUj⊥U ⊤
+j⊥Ej,ℓUj⊥U ⊤
+j⊥
++ Uj⊥U ⊤
+j⊥Ej,ℓUj⊥U ⊤
+j⊥Ej,ℓUjΛ−4
+j U ⊤
+j + Uj⊥U ⊤
+j⊥Ej,ℓUjΛ−4
+j U ⊤
+j Ej,ℓUj⊥U ⊤
+j⊥ + Rj,ℓ,
+(28)
+45
+=============================
+where ∥Rj,ℓ∥2 ≲ κ3
+0σ3p3/2/λ3
+min. Then plugging (26) into (28) and using the fact thatU ⊤
+j⊥Tj =
+0, we obtain
+bUj,ℓbU ⊤
+j,ℓ − UjU ⊤
+j = Sj,ℓ,1 + Sj,ℓ,2 + Sj,ℓ,3, (29)
+where for j ∈ [J] and ℓ ∈ [L],
+Sj,ℓ,1 := UjΛ−2
+j U ⊤
+j ζj,ℓ,1Uj⊥U ⊤
+j⊥ + Uj⊥U ⊤
+j⊥ζ ⊤
+j,ℓ,1UjΛ−2
+j U ⊤
+j
+= UjΛ−2
+j GjU ⊤
+−jZ ⊤
+j,ℓUj⊥U ⊤
+j⊥ + Uj⊥U ⊤
+j⊥Zj,ℓU−jG⊤
+j Λ−2
+j U ⊤
+j ,
+Sj,ℓ,2 := UjΛ−2
+j U ⊤
+j ζj,ℓ,2Uj⊥U ⊤
+j⊥ + Uj⊥U ⊤
+j⊥ζ ⊤
+j,ℓ,2UjΛ−2
+j U ⊤
+j
++ UjΛ−2
+j U ⊤
+j ζj,ℓ,3Uj⊥U ⊤
+j⊥ + Uj⊥U ⊤
+j⊥ζj,ℓ,3UjΛ−2
+j U ⊤
+j
+− UjΛ−2
+j U ⊤
+j ζj,ℓ,1Uj⊥U ⊤
+j⊥ζ ⊤
+j,ℓ,1UjΛ−2
+j U ⊤
+j
+− UjΛ−2
+j U ⊤
+j (ζj,ℓ,1 + ζ ⊤
+j,ℓ,1)UjΛ−2
+j U ⊤
+j ζj,ℓ,1Uj⊥U ⊤
+j⊥
+− Uj⊥U ⊤
+j⊥ζ ⊤
+j,ℓ,1UjΛ−2
+j U ⊤
+j (ζj,ℓ,1 + ζ ⊤
+j,ℓ,1)UjΛ−2
+j U ⊤
+j
++ Uj⊥U ⊤
+j⊥ζ ⊤
+j,ℓ,1UjΛ−4
+j U ⊤
+j ζj,ℓ,1Uj⊥U ⊤
+j⊥,
+(30)
+and Sj,ℓ,3 is a remainder term determined by the above equations.
+Under E(C ′
+2), it holds that ∥Zj,ℓU−j∥2 ≤ C ′
+2σ√p. Using the fact that
+Λ−1
+j Gj
+
+2 = 1 and
+Λ−1
+j
+
+2 ≤ λ−1
+min, we have
+∥Sj,ℓ,1∥2 =
+UjΛ−2
+j GjU ⊤
+−jZ ⊤
+j,ℓUj⊥U ⊤
+j⊥ + Uj⊥U ⊤
+j⊥Zj,ℓU−jG⊤
+j Λ−2
+j U ⊤
+j
+
+2 ≲ λ−1
+minσ√p. (31)
+By (27), it holds that
+∥Sj,ℓ,2∥2 ≤ C3κ2
+0pr1/2σ2λ−2
+min, ∥Sj,ℓ,3∥2 ≤ C3κ3
+0p3/2r1/2σ3λ−3
+min, (32)
+46
+=============================
+for some absolute constant C3 > 0. Then
+1
+L
+LX
+ℓ=1
+bUj,ℓbU ⊤
+j,ℓ − UjU ⊤
+j
+= Sj,1 + Sj,2 + Sj,3
+= UjΛ−2
+j GjU ⊤
+−jZ
+⊤
+j Uj⊥U ⊤
+j⊥ + Uj⊥U ⊤
+j⊥Z jU−jG⊤
+j Λ−2
+j U ⊤
+j + Sj,2 + Sj,3,
+(33)
+where Z j := (1/L)PL
+ℓ=1 Zj,ℓ and Sj,k := (1/L)PL
+ℓ=1 Sj,ℓ,k, k ∈ {1, 2, 3}. Note that
+Sj,2
+
+2 ≲ κ2
+0pr1/2σ2λ−2
+min,
+Sj,3
+
+2 ≲ κ3
+0p3/2r1/2σ3λ−3
+min.
+Under E(C ′
+2), it holds that
+Z jU−j
+
+2 ≲ σ
+p
+p/L and thus
+Sj,1
+
+2 =
+UjΛ−2
+j GjU ⊤
+−jZ
+⊤
+j Uj⊥U ⊤
+j⊥ + Uj⊥U ⊤
+j⊥Z jU−jG⊤
+j Λ−2
+j U ⊤
+j
+
+2
+≲ λ−1
+minσ
+p
+p/L. (34)
+Therefore, we obtain that
+1
+L
+LX
+ℓ=1
+bUj,ℓbU ⊤
+j,ℓ − UjU ⊤
+j = Sj,1 + Sj,2 + Sj,3, (35)
+with
+Sj,1
+
+2 ≲ λ−1
+minσ
+p
+p/L,
+Sj,2
+
+2 ≲ κ2
+0pr1/2σ2λ−2
+min,
+Sj,3
+
+2 ≲ κ3
+0p3/2r1/2σ3λ−3
+min, (36)
+with probability at least 1 − C ′
+1Le−c′
+1p for some absolute constant C ′
+1, c′
+1 > 0.
+Since the columns of bUj are the first rj eigenvectors of 1
+L
+PL
+ℓ=1
+bUj,ℓbU ⊤
+j,ℓ, similar to (28),
+bUjbU ⊤
+j − UjU ⊤
+j = UjU ⊤
+j
+ 
+Sj,1 + Sj,2
+
+Uj⊥U ⊤
+j⊥ + Uj⊥U ⊤
+j⊥
+ 
+Sj,1 + Sj,2
+
+UjU ⊤
+j
+− UjU ⊤
+j Sj,1Uj⊥U ⊤
+j⊥Sj,1UjU ⊤
+j + Uj⊥U ⊤
+j⊥Sj,1UjU ⊤
+j Sj,1Uj⊥U ⊤
+j⊥ +eRj,
+(37)
+where
+eRj
+
+2
+≲ κ3
+0p3/2r1/2σ3λ−3
+min. By (36), we obtain that
+UjU ⊤
+j Sj,1Uj⊥U ⊤
+j⊥ + Uj⊥U ⊤
+j⊥Sj,1UjU ⊤
+j
+
+2 ≲ λ−1
+minσ
+p
+p/L,
+UjU ⊤
+j Sj,2Uj⊥U ⊤
+j⊥ + Uj⊥U ⊤
+j⊥Sj,2UjU ⊤
+j
+
+2 ≲ κ2
+0pr1/2σ2λ−2
+min,
+UjU ⊤
+j Sj,1Uj⊥U ⊤
+j⊥Sj,1UjU ⊤
+j − Uj⊥U ⊤
+j⊥Sj,1UjU ⊤
+j Sj,1Uj⊥U ⊤
+j⊥
+
+2 ≲ λ−2
+minσ2p/L.
+(38)
+47
+=============================
+Therefore, with probability at least 1 − C ′
+1Le−c′
+1p,
+bUjbU ⊤
+j − UjU ⊤
+j
+
+F
+≤
+√
+2r
+bUjbU ⊤
+j − UjU ⊤
+j
+
+2
+≲ λ−1
+minσ
+p
+pr/L + κ2
+0prσ2λ−2
+min.
+Since L ≲ pc3, there exist constants eC1, ec1 such that 1 − C ′
+1Le−c′
+1p ≥ 1 − eC1e−ec1p, which
+proves (3).
+Proof of Theorem B.1. By (37) and (38), it suffices to show that, for some constants C1, c1,
+C2, there exist T ∗ ∈ F p,1,λmin and
+ bU (0)
+1,ℓ ,bU (0)
+2,ℓ ,bU (0)
+3,ℓ
+
+∈ UC1,c1,C2 for all ℓ = 1 , 2, . . . , L, such
+that
+UjU ⊤
+j Sj,2Uj⊥U ⊤
+j⊥ + Uj⊥U ⊤
+j⊥Sj,2UjU ⊤
+j
+
+2 ≳ pσ2λ−2
+min,
+with probability at least 1 − CLe −cp − Cp −L for some constants c, C.
+By definition, we have
+UjU ⊤
+j Sj,2Uj⊥U ⊤
+j⊥ + Uj⊥U ⊤
+j⊥Sj,2UjU ⊤
+j
+= 1
+L
+LX
+ℓ=1
+
+UjΛ−2
+j U ⊤
+j ζj,ℓ,2Uj⊥U ⊤
+j⊥ + Uj⊥U ⊤
+j⊥ζ ⊤
+j,ℓ,2UjΛ−2
+j U ⊤
+j
++ UjΛ−2
+j U ⊤
+j ζj,ℓ,3Uj⊥U ⊤
+j⊥ + Uj⊥U ⊤
+j⊥ζ ⊤
+j,ℓ,3UjΛ−2
+j U ⊤
+j
+− UjΛ−2
+j U ⊤
+j (ζj,ℓ,1 + ζ ⊤
+j,ℓ,1)UjΛ−2
+j U ⊤
+j ζj,ℓ,1Uj⊥U ⊤
+j⊥
+− Uj⊥U ⊤
+j⊥ζ ⊤
+j,ℓ,1UjΛ−2
+j U ⊤
+j (ζj,ℓ,1 + ζ ⊤
+j,ℓ,1)UjΛ−2
+j U ⊤
+j
+
+= 1
+L
+LX
+ℓ=1
+[Aj,ℓ,1 + Aj,ℓ,2 + Aj,ℓ,3],
+(39)
+48
+=============================
+where
+Aj,ℓ,1 := UjΛ−2
+j GjU ⊤
+−j
+h
+bU (0)
+−j,ℓbU (0)⊤
+−j,ℓ − U−jU ⊤
+−j
+i
+Z ⊤
+j,ℓUj⊥U ⊤
+j⊥
++ Uj⊥U ⊤
+j⊥Zj,ℓ
+h
+bU (0)
+−j,ℓbU (0)⊤
+−j,ℓ − U−jU ⊤
+−j
+i
+G⊤
+j Λ−2
+j U ⊤
+j ,
+Aj,ℓ,2 := UjΛ−2
+j U ⊤
+j Zj,ℓU−jU ⊤
+−jZ ⊤
+j,ℓUj⊥U ⊤
+j⊥ + Uj⊥U ⊤
+j⊥Zj,ℓU−jU ⊤
+−jZ ⊤
+j,ℓUjΛ−2
+j U ⊤
+j
+Aj,ℓ,3 := −UjΛ−2
+j U ⊤
+j (ζj,ℓ,1 + ζ ⊤
+j,ℓ,1)UjΛ−2
+j U ⊤
+j ζj,ℓ,1Uj⊥U ⊤
+j⊥
+− Uj⊥U ⊤
+j⊥ζ ⊤
+j,ℓ,1UjΛ−2
+j U ⊤
+j (ζj,ℓ,1 + ζ ⊤
+j,ℓ,1)UjΛ−2
+j U ⊤
+j .
+Now consider the following setting: Let J = 3, r1 = r2 = r3 = 1, p1 = p2 = p3 = p,
+G = λmin, and U1 = U2 = U3 = (1, 0⊤
+p−1,1)⊤, where 0n1,n2 denotes a zero matrix of size n1 ×n2.
+For machine ℓ, let the initial bU (0)
+1,ℓ = U1, bU (0)
+3,ℓ = U3, and bU (0)
+2,ℓ =
+
+Q1,ℓ, 1
+λminQ1,ℓ
+z⊤
+ℓ
+⊤
+, where
+z⊤
+ℓ := (Zp,p+1,ℓ, Zp,2p+1,ℓ, . . . , Zp,p(p−1)+1,ℓ), Q1,ℓ :=
+q
+1+
+√
+1−4∥zℓ∥2
+2λ−2
+min
+2 , and Zi1,i2,ℓ denotes the
+(i1, i2)-th entry in Z1,ℓ ∈ Rp×p2
+. Using inequality that, for all 0 < t < 1 and Zk ∼i.i.d. N (0, 1),
+P
+"
+1
+n
+nX
+k=1
+Z2
+k − 1
+ ≥ t
+#
+≤ 2e−nt2/8, (40)
+we have, with probability at least 1 − 2e−p/32,
+
+p−1X
+k=1
+Z2
+p,kp+1,ℓ − (p − 1)σ2
+ ≥ 1
+2(p − 1)σ2, (41)
+which ensures that 1−4 ∥zℓ∥2
+2 λ−2
+min > 1−6pσ2λ−2
+min > 1
+2, using the assumption that√pσ/λmin =
+o(1). Then the definition of Q1,ℓ forces that bU (0)⊤
+2,ℓ bU (0)
+2,ℓ = Q2
+1,ℓ + ∥zℓ∥2
+2
+λ2
+minQ2
+1,ℓ
+= 1. Now we show
+49
+=============================
+that this initial satisfies the assumption in Theorem 2.1. Note that
+bU (0)
+2 bU (0)⊤
+2 − U2U ⊤
+2
+
+2
+=
+
+
+
+Q2
+1,ℓ − 1 z⊤
+ℓ /λmin
+zℓ/λmin zℓz⊤
+ℓ /(Q2
+1,ℓλ2
+min)
+
+
+
+2
+≤
+
+
+
+Q2
+1,ℓ − 1 z⊤
+ℓ /λmin
+zℓ/λmin zℓz⊤
+ℓ /(Q2
+1,ℓλ2
+min)
+
+
+
+F
+=
+q
+(Q2
+1,ℓ − 1)2 + 2 ∥zℓ∥2
+2 λ−2
+min + ∥zℓ∥4
+2 λ−4
+minQ−4
+1,ℓ
+≤
+√
+21√pσ/λmin,
+with probability at least 1 − 2e−p/32, where we use (41) and that
+Q2
+1,ℓ − 1
+ = 2 ∥zℓ∥2
+2 λ−2
+min
+1 +
+q
+1 − 4 ∥zℓ∥2
+2 λ−2
+min
+≤ 3pσ2λ−2
+min. (42)
+Now we calculate the terms in (39) for j = 1 under the above setting. Note that,
+U−1 = U2 ⊗ U3 = (1, 0⊤
+p2−1,1)⊤, U1⊥U ⊤
+1⊥ =
+
+
+0 0⊤
+p−1,1
+0p−1,1 Ip−1
+
+, and G1 = Λ1 = λmin under this
+specific setting. Moreover,
+bU (0)
+−1,ℓbU (0)⊤
+−1,ℓ − U−1U ⊤
+−1 =
+
+bU (0)
+2 bU (0)⊤
+2 − U2U ⊤
+2
+
+⊗ (U3U ⊤
+3 )
+=
+
+
+Q2
+1,ℓ − 1 z⊤
+ℓ /λmin
+zℓ/λmin zℓz⊤
+ℓ /(Q2
+1,ℓλ2
+min)
+
+ ⊗
+
+
+1 0⊤
+p−1,1
+0p−1,1 0p−1,p−1
+
+
+Therefore
+U1Λ−2
+1 G1U ⊤
+−1
+h
+bU (0)
+−1,ℓbU (0)⊤
+−1,ℓ − U−1U ⊤
+−1
+i
+Z ⊤
+1,ℓU1⊥U ⊤
+1⊥
+= λ−1
+min
+
+
+1 01,p2−1
+0p−1,1 0p−1,p2−1
+
+
+
+
+
+
+Q2
+1,ℓ − 1 z⊤
+ℓ /λmin
+zℓ/λmin zℓz⊤
+ℓ /(Q2
+1,ℓλ2
+min)
+
+ ⊗
+
+
+1 0⊤
+p−1,1
+0p−1,1 0p−1,p−1
+
+
+
+ Z ⊤
+1,ℓ
+
+
+0 0⊤
+p−1,1
+0p−1,1 Ip−1
+
+
+= λ−1
+min
+
+
+0 ez⊤
+ℓ
+0p−1,1 0p−1,p−1
+
+ ,
+50
+=============================
+where the i-th entry of ezℓ ∈ Rp−1 is ( Q2
+1,ℓ − 1)Zi+1,1,ℓ + λ−1
+min
+Pp−1
+k=1 Zi+1,kp+1,ℓZp,kp+1,ℓ. In
+particular, the ( p − 1)-th entry of ezℓ is (Q2
+1,ℓ − 1)Zp,1,ℓ + λ−1
+min
+Pp−1
+k=1 Z2
+p,kp+1,ℓ. Hence,
+1
+L
+LX
+ℓ=1
+Aj,ℓ,1 = 1
+L λ−1
+min
+
+
+0 PL
+ℓ=1ez⊤
+ℓ
+PL
+ℓ=1ezℓ 0p−1,p−1
+
+
+= λ−1
+min
+
+1
+L
+LX
+ℓ=1
+ezℓ
+
+2
+
+
+√
+2
+2
+√
+2
+2
+1
+L
+PL
+ℓ=1 ezℓ
+∥ 1
+L
+PL
+ℓ=1 ezℓ∥2
+
+
+
+
+√
+2
+2
+√
+2
+2
+1
+L
+PL
+ℓ=1 ezℓ
+∥ 1
+L
+PL
+ℓ=1 ezℓ∥2
+
+
+⊤
+− λ−1
+min
+
+1
+L
+LX
+ℓ=1
+ezℓ
+
+2
+
+
+√
+2
+2
+−
+√
+2
+2
+1
+L
+PL
+ℓ=1 ezℓ
+∥ 1
+L
+PL
+ℓ=1 ezℓ∥2
+
+
+
+
+√
+2
+2
+−
+√
+2
+2
+1
+L
+PL
+ℓ=1 ezℓ
+∥ 1
+L
+PL
+ℓ=1 ezℓ∥2
+
+
+⊤
+,
+(43)
+which yields that
+
+1
+L
+LX
+ℓ=1
+Aj,ℓ,1
+
+2
+= λ−1
+min
+
+1
+L
+LX
+ℓ=1
+ezℓ
+
+2
+≥ 1
+L λ−2
+min
+LX
+ℓ=1
+p−1X
+k=1
+Z2
+p,kp+1,ℓ − 1
+L λ−1
+min
+
+LX
+ℓ=1
+(Q2
+1,ℓ − 1)Zp,1,ℓ
+ .
+(44)
+By (41) and (42), with probability at least 1 − 2Le−p/32, 1
+2(p − 1)σ2 <
+Pp−1
+k=1 Z2
+p,kp+1,ℓ
+ <
+3
+2(p − 1)σ2 and
+Q2
+1,ℓ − 1
+ ≤ 3pσ2λ−2
+min for all ℓ, which further leads to
+1
+L λ−2
+min
+LX
+ℓ=1
+p−1X
+k=1
+Z2
+p,kp+1,ℓ ≥ 1
+2(p − 1)σ2λ−2
+min.
+Also, since |Zp,1,ℓ| is σ2-sub-Gaussian, and E[|Zp,1,ℓ|] = σ
+q
+2
+π, we have
+P
+ 
+Zp,1,ℓ
+σ −
+r
+2
+π
+ > t
+!
+≤ 2e−t2/2.
+Hence, with probability at least 1 − 2Le−p/2,
+1
+L
+LX
+ℓ=1
+|Zp,1,ℓ| ≤ 2σ√p.
+51
+=============================
+Therefore,
+1
+L λ−1
+min
+
+LX
+ℓ=1
+(Q2
+1,ℓ − 1)Zp,1,ℓ
+ ≤ 6pσ2λ−2
+min(σλ−1
+min
+√p) = o(pσ2λ−2
+min),
+and thus
+
+1
+L
+LX
+ℓ=1
+Aj,ℓ,1
+
+2
+≳ pσ2λ−2
+min, (45)
+with probability at least 1 − 4Le−p/32.
+For Aj,ℓ,2 and Aj,ℓ,3, it is straightforward to calculate that
+Aj,ℓ,2 + Aj,ℓ,3 = −λ−2
+min
+
+
+0 Z1,1,ℓZ2,1,ℓ · · · Z1,1,ℓZp,1,ℓ
+Z1,1,ℓZ2,1,ℓ
+... 0p−1,p−1
+Z1,1,ℓZp,1,ℓ
+
+
+.
+Similar to (43), it holds that
+
+1
+L
+LX
+ℓ=1
+(Aj,ℓ,2 + Aj,ℓ,3)
+
+2
+= λ−2
+min
+vuut
+pX
+k=2
+ 
+1
+L
+LX
+ℓ=1
+Z1,1,ℓZk,1,ℓ
+!2
+.
+Since ∥Z1,1,ℓZk,1,ℓ∥ψ1
+≤ ∥ Z1,1,ℓ∥ψ2
+∥Zk,1,ℓ∥ψ2
+≤ Cσσ2 for some constant Cσ, applying Bernstein’s inequality leads to
+P
+ 
+LX
+ℓ=1
+Z1,1,ℓZk,1,ℓ
+ ≥ CLσ 2 log p
+!
+≤ 2p−2L, (46)
+for some constant C > 0. Therefore,
+
+1
+L
+LX
+ℓ=1
+(Aj,ℓ,2 + Aj,ℓ,3)
+
+2
+≤ Cσ 2λ−2
+min
+√p log p ≪ pσ2λ−2
+min, (47)
+with probability at least 1 − 2p−2L+1 ≥ 1 − 2p−L.
+Combining (39), (45), and (47), we have that, with probability at least 1−4Le−p/32−2p−L,
+UjU ⊤
+j Sj,2Uj⊥U ⊤
+j⊥ + Uj⊥U ⊤
+j⊥Sj,2UjU ⊤
+j
+
+2 ≥
+
+1
+L
+LX
+ℓ=1
+Aj,ℓ,1
+
+2
+−
+
+1
+L
+LX
+ℓ=1
+(Aj,ℓ,2 + Aj,ℓ,3)
+
+2
+≳ pλ−2
+minσ2.
+52
+=============================
+D.2 Proof of the Results for the Heterogeneous Setting
+Proof of Theorem 3.1. Similar to the proof of Theorem 2.1, define T ∗
+j,ℓ = Mj(T ∗
+ℓ ), and
+[U V ]−j,ℓ = [U1 V1,ℓ] ⊗ [U2 V2,ℓ] ⊗ · · · ⊗ [Uj−1 Vj−1,ℓ] ⊗ [Uj+1 Vj+1,ℓ] ⊗ · · · ⊗ [UJ VJ,ℓ].
+Recall that Λ j,ℓ denotes the singular value matrix of Mj(Gℓ) =: Gj,ℓ. By (8), Gj,ℓG⊤
+j,ℓ =
+Λ2
+j,ℓ. Let Λ j,U denote the top-left rj,U × rj,U diagonal block of Λ j,ℓ and Λj,Vℓ be the remaining
+block, i.e., Λ j,ℓ =
+
+
+Λj,U 0
+0 Λ j,Vℓ
+
+. By (8) and (25), the columns of bUj,ℓ are the first rj,U
+eigenvectors of
+UjΛ2
+j,U U ⊤
+j + Vj,ℓΛ2
+j,VℓV ⊤
+j,ℓ + Ej,ℓ, (48)
+where Ej,ℓ is a remainder term satisfying
+sup
+j,ℓ
+∥Ej,ℓ∥2 ≤ C ′
+2λminκ0σ√p, (49)
+sup
+j,ℓ
+Ej,ℓ − ζj,ℓ,1 + ζ ⊤
+j,ℓ,1
+
+2 ≤ C ′
+2κ2
+0pσ2√r, (50)
+for
+ζj,ℓ,1 = T ∗
+j,ℓ[U V ]−j,ℓ[U V ]⊤
+−j,ℓZ ⊤
+j,ℓ = [Uj Vj,ℓ]Gj,ℓ[U V ]⊤
+−j,ℓZ ⊤
+j,ℓ,
+and some absolute constant C ′
+2, with probability at least 1 − C ′
+1Le−c′
+1p.
+Let the ( u1,j,ℓ, . . . ,upj ,j,ℓ) be the eigenvectors of UjΛ2
+j,U U ⊤
+j + Vj,ℓΛ2
+j,VℓV ⊤
+j,ℓ and the corresponding eigenvalues beλ2
+1,j,ℓ > · · · > λ2
+pj ,j,ℓ. For k = 1, . . . , rj,U, let Ok,j,ℓ =Ppj
+k′=rj,U+1(λ2
+k,j,ℓ−
+λ2
+k′,j,ℓ)−1uk′u⊤
+k′, and define
+fj,ℓ : Rpj ×rj,U → Rpj ×rj,U , (w1, . . . ,wrj,U) → (O1,j,ℓw1, . . . , Orj,U ,j,ℓwrj,U).
+Since, with probability at least 1 − C ′
+1Le−c′
+1p,
+sup
+j,ℓ
+∥Ej,ℓ∥2 ≲ κ0λminσ√p ≪ λmin∆ ≤ λ2
+rj,U ,j,ℓ − λ2
+rj,U+1,j,ℓ,
+53
+=============================
+(using (∆/σ) ≫ √p and κ0 = O(1)), we can apply Lemma 2 in Fan et al. (2019) and obtain
+that
+bUj,ℓbU ⊤
+j,ℓ = UjU ⊤
+j + fj,ℓ(Ej,ℓUj)U ⊤
+j + Ujfj,ℓ(Ej,ℓUj)⊤ + Rj,ℓ, (51)
+where the remainder term satisfies
+sup
+j,ℓ
+∥Rj,ℓ∥F ≲
+√rj,U ∥Ej,ℓ∥2
+2
+∆2λ2
+min
+≲
+√rpκ2
+0σ2
+∆2 . (52)
+By the linearity of fj,ℓ, we further have
+fj,ℓ(Ej,ℓUj) = fj,ℓ
+
+ζj,ℓ,1Uj
+
++ fj,ℓ
+
+ζ ⊤
+j,ℓ,1Uj
+
++ fj,ℓ
+
+(Ej,ℓ − ζj,ℓ,1 − ζ ⊤
+j,ℓ,1)Uj
+
+.
+Note that ∥fj,ℓ(X)∥F ≤ 1
+inf j,ℓ(λ2
+rj,U ,j,ℓ−λ2
+rj,U +1,j,ℓ) ∥X∥F and λ2
+rU ,j,ℓ − λ2
+rU+1,j,ℓ ≥ ∆2. Hence
+sup
+j,ℓ
+fj,ℓ
+
+(Ej,ℓ − ζj,ℓ,1 − ζ ⊤
+j,ℓ,1)Uj
+
+F ≤ ∆−2 sup
+j,ℓ
+(Ej,ℓ − ζj,ℓ,1 − ζ ⊤
+j,ℓ,1)Uj
+
+F ≲ κ2
+0prσ2∆−2.
+(53)
+Now we bound 1
+L
+PL
+ℓ=1 fj,ℓ
+
+ζj,ℓ,1Uj
+
+and 1
+L
+PL
+ℓ=1 fj,ℓ
+
+ζ ⊤
+j,ℓ,1Uj
+
+. Since vec(Gj,ℓ[U V ]⊤
+−j,ℓZ ⊤
+j,ℓUj) =
+(U ⊤
+j ⊗ Gj,ℓ[U V ]⊤
+−j,ℓ)vec(Z ⊤
+j,ℓ), we have that
+vec(Gj,ℓ[U V ]⊤
+−j,ℓZ ⊤
+j,ℓUj) ∼ N (0, σ2(Irj,U ⊗ Λ2
+j,ℓ)),
+which shows that Gj,ℓ[U V ]⊤
+−j,ℓZ ⊤
+j,ℓUj has independent normal entries with variance at most
+λ2
+maxσ2. Let Gj,ℓ[U V ]⊤
+−j,ℓZ ⊤
+j,ℓUj = (w1,j,ℓ, . . . ,wrj,U ,j,ℓ). Since
+1
+L
+LX
+ℓ=1
+fj,ℓ
+
+ζj,ℓ,1Uj
+
+= 1
+L
+LX
+ℓ=1
+fj,ℓ([Uj Vj,ℓ]Gj,ℓ[U V ]⊤
+−j,ℓZ ⊤
+j,ℓUj),
+we can write
+1
+L
+LX
+ℓ=1
+fj,ℓ
+
+ζj,ℓ,1Uj
+
+=
+ 
+1
+L
+LX
+ℓ=1
+O1,j,ℓ[Uj Vj,ℓ]w1,j,ℓ, . . . , 1
+L
+LX
+ℓ=1
+Orj,U ,j,ℓ[Uj Vj,ℓ]wrj,U ,j,ℓ
+!
+.
+54
+=============================
+In the above matrix, each column 1
+L
+PL
+ℓ=1 Ok,j,ℓ[UjVj,ℓ]wk,j,ℓ is independent among different k and has norm distribution N (0, Σj,k), where
+Σj,k = σ2
+L2
+LX
+ℓ=1
+O1,j,ℓ[UjVj,ℓ]Λ2
+j,ℓ[UjVj,ℓ]⊤O⊤
+1,j,ℓ.
+Therefore, vec
+
+1
+L
+PL
+ℓ=1 fj,ℓ
+
+ζj,ℓ,1Uj
+
+∼ N (0, Σj), where Σ j = diag(Σ j,1, Σj,2, . . . ,Σj,rj,U).
+Since
+∥Σj∥2 ≤ max
+k
+∥Σj,k∥2 ≤ L−1σ2λ2
+maxλ−2
+min∆−2,
+we obtain that
+
+1
+L
+LX
+ℓ=1
+fj,ℓ
+
+ζj,ℓ,1Uj
+
+U ⊤
+j
+
+F
+=
+
+1
+L
+LX
+ℓ=1
+fj,ℓ
+
+ζj,ℓ,1Uj
+
+
+F
+=
+vec
+ 
+1
+L
+LX
+ℓ=1
+fj,ℓ
+
+ζj,ℓ,1Uj
+
+!
+2
+≤
+Σ1/2
+j
+
+2
+Σ−1/2
+j vec
+ 
+1
+L
+LX
+ℓ=1
+fj,ℓ
+
+ζj,ℓ,1Uj
+
+!
+2
+≤
+p
+2pr/Lκ0σ∆−1,
+(54)
+with probability at least 1 − 2e−pr/8, where we apply (41) to bound the norm of the vector
+Σ−1/2
+j vec
+
+1
+L
+PL
+ℓ=1 fj,ℓ
+
+ζj,ℓ,1Uj
+
+∼ N (0, Ipj rj,U).
+A similar argument can be used to bound
+1
+L
+LX
+ℓ=1
+fj,ℓ
+
+ζ ⊤
+j,ℓ,1Uj
+
+= 1
+L
+LX
+ℓ=1
+fj,ℓ(Zj,ℓ[U V]−j,ℓG⊤
+j,ℓ[UjVj,ℓ]⊤Uj),
+since Zj,ℓ[U V]−j,ℓG⊤
+j,ℓ[UjVj,ℓ]⊤Uj = Zj,ℓ[U V]−j,ℓG⊤
+j,ℓ
+
+
+Irj,U
+0rj,U ,rj,V,ℓ
+
+, and Zj,ℓ[U V]−j,ℓG⊤
+j,ℓ has independent normal entries with variance at most λ2
+maxσ2. Then repeating the previous procedure leads to 
+1
+L
+LX
+ℓ=1
+fj,ℓ
+
+ζ ⊤
+j,ℓ,1Uj
+
+U ⊤
+j
+
+F
+≤
+p
+2pr/Lκ0σ∆−1, (55)
+55
+=============================
+with probability at least 1 − 2e−pr/8.
+Combing (51), (52), (53), (54), and (55), we obtain that
+
+1
+L
+LX
+ℓ=1
+bUj,ℓbUj,ℓ − UjU ⊤
+j
+
+F
+≲
+r pr
+L
+κ0σ
+∆ + κ2
+0prσ2
+∆2 ,
+with probability at least 1 − C ′′
+1 Lec′′
+1 p for some constants c′′
+1 and C ′′
+1 .
+In the following proof, the Davis-Kahan Theorem refers to the variant provided in Yu
+et al. (2015). By Davis-Kahan Theorem, it holds that
+bUjbU ⊤
+j − UjU ⊤
+j
+
+F
+≤ 2
+
+1
+L
+LX
+ℓ=1
+bUj,ℓbUj,ℓ − UjU ⊤
+j
+
+F
+.
+Therefore, we conclude that
+bUjbU ⊤
+j − UjU ⊤
+j
+
+F
+≤ eC2
+rpr
+L
+κ0σ
+∆ + prκ2
+0σ2
+∆2
+
+,
+with probability 1 − C ′′
+1 Le−c′′
+1 p ≥ 1 − eC1e−ec1p, for some constants eC1,ec1,eC2.
+ForbVj,ℓ, note that its columns are the eigenvectors of
+
+Ipj −bUjbU ⊤
+j
+ 
+UjΛ2
+j,U U ⊤
+j + Vj,ℓΛ2
+j,VℓV ⊤
+j,ℓ + Ej,ℓ
+
+Ipj −bUjbU ⊤
+j
+
+=
+
+Ipj − UjU ⊤
+j + UjU ⊤
+j −bUjbU ⊤
+j
+ 
+UjΛ2
+j,U U ⊤
+j + Vj,ℓΛ2
+j,VℓV ⊤
+j,ℓ + Ej,ℓ
+
+Ipj − UjU ⊤
+j + UjU ⊤
+j −bUjbU ⊤
+j
+
+= Vj,ℓΛ2
+j,VℓV ⊤
+j,ℓ + Vj,ℓΛ2
+j,VℓV ⊤
+j,ℓ
+
+UjU ⊤
+j −bUjbU ⊤
+j
+
++
+
+UjU ⊤
+j −bUjbU ⊤
+j
+
+Vj,ℓΛ2
+j,VℓV ⊤
+j,ℓ
++
+
+UjU ⊤
+j −bUjbU ⊤
+j
+ 
+UjΛ2
+j,U U ⊤
+j + Vj,ℓΛ2
+j,VℓV ⊤
+j,ℓ
+
+UjU ⊤
+j −bUjbU ⊤
+j
+
++
+
+Ipj −bUjbU ⊤
+j
+
+Ej,ℓ
+
+Ipj −bUjbU ⊤
+j
+
+.
+Since, with probability at least 1 − eC1e−ec1p,
+sup
+j,ℓ
+Vj,ℓΛ2
+j,VℓV ⊤
+j,ℓ
+
+UjU ⊤
+j −bUjbU ⊤
+j
+
+2
+≤ eC2λ2
+max
+r pr
+L
+κ0σ
+∆ + prκ2
+0σ2
+∆2
+
+,
+sup
+j,ℓ
+
+
+UjU ⊤
+j −bUjbU ⊤
+j
+ 
+UjΛ2
+j,U U ⊤
+j + Vj,ℓΛ2
+j,VℓV ⊤
+j,ℓ
+
+UjU ⊤
+j −bUjbU ⊤
+j
+
+2
+≲ pr
+L
+λ2
+maxκ2
+0σ2
+∆2 + p2r2λ2
+maxκ4
+0σ4
+∆4
+≪
+r pr
+L
+λ2
+maxκ0σ
+∆ + prλ2
+maxκ2
+0σ2
+∆2 ,
+56
+=============================
+and
+sup
+j,ℓ
+
+
+Ipj −bUjbU ⊤
+j
+
+Ej,ℓ
+
+Ipj −bUjbU ⊤
+j
+
+2
+≲ √pλmaxσ.
+By Davis-Kahan Theorem, we obtain that
+sup
+j,ℓ
+bVj,ℓbV ⊤
+j,ℓ − Vj,ℓV ⊤
+j,ℓ
+
+F
+≲
+√prV λmaxσ +
+p
+prrV /Lλ2
+maxκ0σ/∆ +
+√rV prλ2
+maxκ2
+0σ2
+∆2
+λ2
+min
+≲
+√prV κ0σ(1 + κκ0
+p
+r/L)
+λmin
++
+√rV prκ2κ2
+0σ2
+λ2
+min
+,
+with probability at least 1 − eC1e−ec1p.
+Proof for Theorem 3.2. By the proof of Theorem 2.1, with probability at least 1−C ′
+1Le−c′
+1p ≥
+1 − eC1e−ec1p, we have that
+W j − UjU ⊤
+j − 1
+L
+LX
+ℓ=1
+Vj,ℓV ⊤
+j,ℓ
+
+F
+≤ 2C ′
+2λ−1
+minσ√pr. (56)
+Let qVjΣj,V qV ⊤
+j be the eigen-decomposition of V j := 1
+L
+PL
+ℓ=1 Vj,ℓV ⊤
+j,ℓ. Since U ⊤
+j V j = 0, we have
+U ⊤
+j qVj = 0. We will show that
+λmax(V j) = λmax(Σj,V ) ≤ 1 − ηV
+3 .
+First, rewrite V j = 1
+L
+eVjeV ⊤
+j , whereeVj := [Vj,1 Vj,2 . . . Vj,L] ∈ Rpj ×erj,V anderj,V :=PL
+ℓ=1 rj,V,ℓ.
+Note that
+Ierj,V − 1
+L
+eV ⊤
+j eVj =
+
+
+L−1
+L Irj,V,1 − 1
+L V ⊤
+j,1Vj,2 · · · − 1
+L V ⊤
+j,1Vj,L
+− 1
+L V ⊤
+j,2Vj,1
+L−1
+L Irj,V,2 · · · − 1
+L V ⊤
+j,2Vj,L
+· · · · · ·
+− 1
+L V ⊤
+j,LVj,1 − 1
+L V ⊤
+j,LVj,2 · · · L−1
+L Irj,V,L
+
+
+.
+Assume that λ is an eigenvalue of Ierj,V − 1
+L
+eV ⊤
+j eVj, and corresponding eigenvector is v. Write
+v = (v⊤
+1 , v⊤
+2 , . . . ,v⊤
+L )⊤, where vℓ ∈ Rrj,V,ℓ. Let eℓ = argmaxℓ ∥vℓ∥2. Since ( Ierj,V − 1
+L
+eV ⊤
+j eVj)v =
+57
+=============================
+λv, we have
+
+
+λ − L − 1
+L
+
+veℓ
+
+2
+= 1
+L
+
+X
+ℓ′̸=eℓ
+V ⊤
+j,eℓVj,ℓ′vℓ′
+
+2
+≤ 1
+L
+X
+ℓ′̸=eℓ
+V ⊤
+j,eℓVj,ℓ′
+
+2
+∥vℓ′∥2 ≤ (L − 1)(1 − ηV )
+L
+veℓ
+
+2 ,
+where the last inequality follows from the definition thatηV = minj,ℓ
+P
+ℓ′̸=ℓ(1−
+V ⊤
+j,ℓVj,ℓ′
+
+2)/(L−
+1) and thusP
+ℓ′̸=eℓ
+V ⊤
+j,eℓVj,ℓ′
+
+2
+≤ (L − 1)(1 − ηV ). Therefore, we obtain that λ ≥ ηV (L−1)
+L , and
+this is true for all of the eigenvalues of Ierj,V − 1
+L
+eV ⊤
+j eVj.
+By Woodbury matrix identity, it holds that
+(Ipj − V j)−1 = Ipj + 1
+L
+eVj
+
+Ierj,V − 1
+L
+eV ⊤
+j eVj
+−1
+eV ⊤
+j .
+Since
+eVj
+
+2
+≤
+qPL
+ℓ=1 ∥Vj,ℓ∥2
+2 ≤
+√
+L, we obtain
+(Ipj − V j)−1
+2 ≤ 1 + L
+ηV (L − 1) ,
+yielding that
+V j
+
+2 = 1 − λmin(Ipj − V j) = 1 −
+(Ipj − V j)−1−1
+2 ≤ 1 − ηV
+3 .
+As a result, we establish that UjU ⊤
+j + 1
+L
+PL
+ℓ=1 Vj,ℓV ⊤
+j,ℓ = [Uj qVj]diag(Irj,U , Σj,V )[Uj qVj]⊤. By
+Weyl’s theorem and (56), we obtain
+σk(W ) ≥ 1 − 2C ′
+2
+σ√pr
+λmin
+, ∀k ≤ rj,U ,
+and
+σk(W ) ≤ 1 − ηV
+3 + 2C ′
+2
+σ√pr
+λmin
+, ∀k ≥ rj,U + 1.
+Therefore, since σ√pr
+λmin
+= o(1)and ηV ≥ η0, for any δ0 ∈ (0, η0/3), we have P(brj,U = rj,U) ≥
+1 − eC1e−ec1p.
+58
+=============================
+D.3 Proof of the Results for the Knowledge Transfer Setting
+Proof of Theorems 4.1 and C.1. It suffices to show Theorem C.1 since Theorem 4.1 is a
+special case with L = 2. Analogous to (51), (52), and (53), we have that
+sup
+j,ℓ
+1
+σ2
+ℓ
+bUj,ℓbU ⊤
+j,ℓ − UjU ⊤
+j − fj,ℓ
+
+ζj,ℓ,1Uj
+
+U ⊤
+j − fj,ℓ
+
+ζ ⊤
+j,ℓ,1Uj
+
+U ⊤
+j − Ujfj,ℓ
+
+ζj,ℓ,1Uj
+⊤
+− Ujfj,ℓ
+
+ζ ⊤
+j,ℓ,1Uj
+⊤
+
+F
+≲ κ2
+0pr∆−2,
+(57)
+with probability at least 1 − C ′
+1Le−c′
+1p.
+Now we boundPL
+ℓ=1 wℓfj,ℓ
+
+ζj,ℓ,1Uj
+
+U ⊤
+j . The other three terms can be bounded similarly.
+Since vec(Gj,ℓ[U V]⊤
+−j,ℓZ ⊤
+j,ℓUj) = (U ⊤
+j ⊗ Gj,ℓ[U V]⊤
+−j,ℓ)vec(Z ⊤
+j,ℓ), we have that
+vec(Gj,ℓ[U V]⊤
+−j,ℓZ ⊤
+j,ℓUj) ∼ N (0, σ2
+ℓ (Irj,U ⊗ Λ2
+j,ℓ)),
+which shows that Gj,ℓ[U V]⊤
+−j,ℓZ ⊤
+j,ℓUj has independent normal entries with variance at most
+λ2
+maxσ2
+ℓ . Let Gj,ℓ[U V]⊤
+−j,ℓZ ⊤
+j,ℓUj = (w1,j,ℓ, . . . ,wrj,U ,j,ℓ). Since
+LX
+ℓ=1
+wℓfj,ℓ
+
+ζj,ℓ,1Uj
+
+=
+LX
+ℓ=1
+wℓfj,ℓ([UjVj,ℓ]Gj,ℓ[U V]⊤
+−j,ℓZ ⊤
+j,ℓUj),
+we can write
+LX
+ℓ=1
+wℓfj,ℓ
+
+ζj,ℓ,1Uj
+
+=
+ LX
+ℓ=1
+wℓO1,j,ℓ[UjVj,ℓ]w1,j,ℓ, . . . ,
+LX
+ℓ=1
+wℓOrj,U ,j,ℓ[UjVj,ℓ]wrj,U ,j,ℓ
+!
+.
+In the above matrix, each column PL
+ℓ=1 wℓOk,j,ℓ[UjVj,ℓ]wk,j,ℓ is independent among different k and has norm distribution N (0, Σj,k), where
+Σj,k =
+LX
+ℓ=1
+w2
+ℓ σ2
+ℓ O1,j,ℓ[UjVj,ℓ]Λ2
+j,ℓ[UjVj,ℓ]⊤O⊤
+1,j,ℓ.
+Therefore, vec
+PL
+ℓ=1 wℓfj,ℓ
+
+ζj,ℓ,1Uj
+
+∼ N (0, Σj), where Σ j = diag(Σ j,1, Σj,2, . . . ,Σj,rj,U).
+Since
+∥Σj∥2 ≤ max
+k
+∥Σj,k∥2 ≤
+LX
+ℓ=1
+w2
+ℓ σ2
+ℓ λ2
+maxλ−2
+min∆−2,
+59
+=============================
+we obtain that
+LX
+ℓ=1
+wℓfj,ℓ
+
+ζj,ℓ,1Uj
+
+U ⊤
+j
+
+F
+=
+
+LX
+ℓ=1
+wℓfj,ℓ
+
+ζj,ℓ,1Uj
+
+
+F
+=
+vec
+ LX
+ℓ=1
+wℓfj,ℓ
+
+ζj,ℓ,1Uj
+
+!
+2
+≤
+Σ1/2
+j
+
+2
+Σ−1/2
+j vec
+ LX
+ℓ=1
+wℓfj,ℓ
+
+ζj,ℓ,1Uj
+
+!
+2
+≤
+p
+2prκ0
+vuut
+LX
+ℓ=1
+w2
+ℓ σ2
+ℓ ∆−1,
+(58)
+with probability at least 1 − 2e−pr/8, where we apply (41) to bound the norm of the vector
+Σ−1/2
+j vec
+PL
+ℓ=1 wℓfj,ℓ
+
+ζj,ℓ,1Uj
+
+∼ N (0, Ipj rj,U).
+Therefore, by Davis-Kahan Theorem, we obtain
+sup
+j
+bUjbU ⊤
+j − UjU ⊤
+j
+
+F
+≤ 2
+
+LX
+ℓ=1
+wℓbUj,ℓbU ⊤
+j,ℓ − UjU ⊤
+j
+
+F
+≤ eC2
+
+
+√prκ0
+qPL
+ℓ=1 w2
+ℓ σ2
+ℓ
+∆ + prκ2
+0
+PL
+ℓ=1 wℓσ2
+ℓ
+∆2
+
+ ,
+with probability at least 1 − eC1e−ec1p.
+Using the same argument in the proof of Theorem 3.1, for any ℓ, we have
+sup
+j
+bVj,ℓbV ⊤
+j,ℓ − Vj,ℓV ⊤
+j,ℓ
+
+F
+≲
+√prV κ0
+λmin
+
+σℓ + κκ0
+√r
+vuut
+LX
+ℓ=1
+w2
+ℓ σ2
+ℓ
+
+ +
+√rV prκ2κ2
+0
+PL
+ℓ=1 wℓσ2
+ℓ
+λ2
+min
+.
+with probability at least 1 − eC1e−ec1p.
+Since κ0, κ = O(1), ∆/ maxℓ σℓ ≫ √prL and
+LX
+ℓ=1
+wℓσ2
+ℓ ≤
+√
+L max
+ℓ
+σℓ
+vuut
+LX
+ℓ=1
+w2
+ℓ σ2
+ℓ ,
+60
+=============================
+we have
+prκ2
+0
+PL
+ℓ=1 wℓσ2
+ℓ
+∆2 ≲
+√prκ0
+qPL
+ℓ=1 w2
+ℓ σ2
+ℓ
+∆ ,
+and thus, with probability at least 1 − eC1e−ec1p,
+sup
+j
+bUjbU ⊤
+j − UjU ⊤
+j
+
+F
+≲
+√prκ0
+qPL
+ℓ=1 w2
+ℓ σ2
+ℓ
+∆ .
+Similarly, it holds that
+√rV prκ2κ2
+0
+PL
+ℓ=1 wℓσ2
+ℓ
+λ2
+min
+≲
+√prV κ0
+λmin
+κκ0
+√r
+vuut
+LX
+ℓ=1
+w2
+ℓ σ2
+ℓ ,
+which yields that, with probability at least 1 − eC1e−ec1p,
+sup
+j
+bVj,ℓbV ⊤
+j,ℓ − Vj,ℓV ⊤
+j,ℓ
+
+F
+≲
+√prV κ0
+λmin
+
+σℓ + κκ0
+√r
+vuut
+LX
+ℓ=1
+w2
+ℓ σ2
+ℓ
+
+.
+Plugging in wℓ =
+σ−2
+ℓPL
+ℓ=1 σ−2
+ℓ
+leads to
+sup
+j
+bUjbU ⊤
+j − UjU ⊤
+j
+
+F
+≲
+√prκ0
+∆
+qPL
+ℓ=1 σ−2
+ℓ
+,
+and
+sup
+j
+bVj,ℓbV ⊤
+j,ℓ − Vj,ℓV ⊤
+j,ℓ
+
+F
+≲
+√prV κ0
+λmin
+
+σℓ + κκ0
+√rqPL
+ℓ=1 σ−2
+ℓ
+
+.
+Proof of Theorem C.2. With adaptive weights bwℓ, we have, by Davis-Khan Theorem,
+sup
+j
+bUjbU ⊤
+j − UjU ⊤
+j
+
+F
+≤ 2 sup
+j
+
+LX
+ℓ=1
+bwℓbUj,ℓbU ⊤
+j,ℓ − UjU ⊤
+j
+
+F
+≤ 2 sup
+j
+LX
+ℓ=1
+|bwℓ − w∗
+ℓ |
+bUj,ℓbU ⊤
+j,ℓ − UjU ⊤
+j
+
+F
++ 2 sup
+j
+
+LX
+ℓ=1
+w∗
+ℓbUj,ℓbU ⊤
+j,ℓ − UjU ⊤
+j
+
+F
+.
+61
+=============================
+By the proof of Theorem C.1, with probability at least 1 − eC1e−ec1p,
+sup
+j
+
+LX
+ℓ=1
+w∗
+ℓbUj,ℓbU ⊤
+j,ℓ − UjU ⊤
+j
+
+F
+≲
+√prκ0
+∆
+qPL
+ℓ=1 σ−2
+ℓ
+.
+Also, by (49) and Davis-Khan Theorem, with probability at least 1 − C ′
+1Le−c′
+1p,
+sup
+j,ℓ
+1
+σℓ
+bUj,ℓbU ⊤
+j,ℓ − UjU ⊤
+j
+
+F
+≲
+√prκ0
+∆ .
+Now we bound |bwℓ − w∗
+ℓ |. Recall that
+bσℓ =
+Tℓ − Tℓ ×1
+bU1,ℓ bV1,ℓ
+bU1,ℓ bV1,ℓ
+⊤
+×2 · · · ×J
+bUJ,ℓ bVJ,ℓ
+bUJ,ℓ bVJ,ℓ
+⊤
+
+F
+/√p1p2 · · · pJ .
+By the proof of Lemma 1 in Xia et al. (2022), we have that,
+|bσℓ
+√p1p2 · · · pJ − ∥Zℓ∥F| ≤ C ′
+2
+√prκ0σℓ, ∀ℓ,
+with probability 1 − C ′
+1Le−c′
+1p.
+By Lemma 1 of Laurent and Massart (2000), it holds that
+P
+ 
+∥Zℓ∥2
+F
+σ2
+ℓ
+− p1p2 · · · pJ
+ ≥ 2√p1p2 · · · pJ
+√
+c3 + 1
+p
+log p + 2(c3 + 1) logp
+!
+≤ 2p−c3−1,
+and thus, since L = O(pc3),
+sup
+ℓ
+
+∥Zℓ∥2
+F
+σ2
+ℓ
+− p1p2 · · · pJ
+ ≲ pJ/2p
+log p,
+with probability at least 1 − eC1p−1 for some constant eC1. Hence,
+|∥Zℓ∥F − σℓ
+√p1p2 · · · pJ | ≤
+∥Zℓ∥2
+F − σ2
+ℓ p1p2 · · · pJ
+
+∥Zℓ∥F + σℓ
+√p1p2 · · · pJ
+≲ σℓ
+p
+log p,
+and thus
+|bσℓ − σℓ| ≤ eC2p−(J−1)/2√rκ0σℓ,
+62
+=============================
+with probability at least 1 − eC1p−1 for some constants eC1 and eC2. This further leads to
+(1 − eC2p−(J−1)/2κ0
+√r)2
+(1 +eC2p−(J−1)/2κ0
+√r)2
+σ−2
+ℓPL
+ℓ=1 σ−2
+ℓ
+≤ bwℓ = bσ−2
+ℓPL
+ℓ=1bσ−2
+ℓ
+≤ (1 +eC2p−(J−1)/2κ0
+√r)2
+(1 − eC2p−(J−1)/2κ0
+√r)2
+σ−2
+ℓPL
+ℓ=1 σ−2
+ℓ
+,
+and thus
+|bwℓ − w∗
+ℓ | ≤ CW p−(J−1)/2κ0
+√r σ−2
+ℓPL
+ℓ=1 σ−2
+ℓ
+, ∀ℓ,
+for some constant CW , with probability at least 1 − eC1p−1. Therefore,
+sup
+j
+LX
+ℓ=1
+|bwℓ − w∗
+ℓ |
+bUj,ℓbU ⊤
+j,ℓ − UjU ⊤
+j
+
+F
+≲ p−(J−1)/2κ0
+√r
+PL
+ℓ=1 σ−1
+ℓPL
+ℓ=1 σ−2
+ℓ
+√prκ0
+∆ ≤
+s
+rL
+pJ−1
+√prκ0
+∆
+qPL
+ℓ=1 σ−2
+ℓ
+,
+with probability at least 1−eC1p−1. Then we obtain that, with probability at least 1 −eC1p−1,
+sup
+j
+bUjbU ⊤
+j − UjU ⊤
+j
+
+F
+≲
+√prκ0
+∆
+qPL
+ℓ=1 σ−2
+ℓ
++ rκ0
+√
+L
+∆
+q
+pJ−2PL
+ℓ=1 σ−2
+ℓ
+,
+and
+sup
+j
+bVj,ℓbV ⊤
+j,ℓ − Vj,ℓV ⊤
+j,ℓ
+
+F
+≲
+√prV κ0
+λmin
+
+σℓ + κκ0
+√rqPL
+ℓ=1 σ−2
+ℓ
++ κκ0r
+√
+Lq
+pJ−1PL
+ℓ=1 σ−2
+ℓ
+
+.
+D.4 Proof of Technical Lemmas
+Proof of Lemma D.1. We first show the high-probability bound for a fix (j, ℓ). It is assumed
+in Theorem 2.1 that there exist C1, c1, C2 such that
+P
+hbU (0)
+j,ℓ bU (0)⊤
+j,ℓ − UjU ⊤
+j
+
+2
+≤ C2
+√pσλ−1
+min
+i
+≥ 1 − C1e−c1p. (59)
+Since Zj,ℓ has i.i.d. N (0, σ2) entries and U ⊤
+−jU−j = Ir−j, the matrix Zj,ℓU−j also has i.i.d.
+N (0, σ2) entries. Then we need the following lemma:
+63
+=============================
+Lemma D.3. [Theorem 5.39 in Vershynin (2010)] Let M ∈ Rp1×p2 whose rows M1, . . . , Mp1
+are independent sub-Gaussian random vectors with E[MiM ⊤
+i ] = Ip2. Then for every t ≥ 0,
+there exist constants c, C > 0 such that
+P [∥M ∥2 ≤ √p1 + C√p2 + t] ≥ 1 − 2e−ct2
+,
+for any t ≥ 0.
+By Lemma D.3, for any t > 0, there exist c, C such that
+
+1
+σ Zj,ℓU−j
+
+2
+≤ √pj + C√r−j + t,
+with probability at least 1 − 2e−ct2
+. Using the assumptions p ≍ pj and p ≳ rJ−1 ≥ r−j and
+choosing t = √p, we obtain that
+P
+
+∥Zj,ℓU−j∥2 ≤ CZσ√p
+
+≥ 1 − 2e−cZ p, (60)
+for some cZ, CZ > 0. The same argument leads to
+P
+hZ jU−j
+
+2 ≤ CZσ
+p
+p/L
+i
+≥ 1 − 2e−cZ p, (61)
+since Z j = 1
+L
+PL
+ℓ=1 Zj,ℓ ∈ N (0, σ2/L).
+To show the third inequality in (24), we first define the ball Bp×r(X0, ε) := {X | X ∈
+Rp×r, ∥X − X0∥2 ≤ ε}. By Lemma 7 in Zhang and Xia (2018), for any ε > 0, there exist Cp,r :=
+
+X1, . . . ,X N
+	
+such that
+X i
+
+2 ≤ 1 and Bp×r(0, 1) ⊂ SN
+i=1 Bp×r 
+X i, ε
+
+, with
+N ≤ (1 + 2/ε)pr. In particular, let ε = 1 /(2J), and we have that, for any ( X1, . . . , XJ)
+satisfying Xj ∈ B pj ×rj(0, 1), there exists
+ eX1, . . . ,eXJ
+
+∈ C p1,r1 × C p2,r2 × · · · × C pJ ,rJ such
+64
+=============================
+that
+Xj − eXj
+
+2
+≤ 1/(2J) for all j. Since
+∥Zj,ℓ(X1 ⊗ X2 ⊗ · · · ⊗ Xj−1 ⊗ Xj+1 ⊗ · · · ⊗ XJ)∥2 −
+Zj,ℓ(eX1 ⊗ eX2 ⊗ · · · ⊗ eXj−1 ⊗ eXj+1 ⊗ · · · ⊗ eXJ)
+
+2
+≤
+X
+j′∈[J]\{j}
+Zj,ℓ
+ eX1 ⊗ eX2 ⊗ · · · ⊗ (Xj′ − eXj′) ⊗ · · · ⊗ Xj−1 ⊗ Xj+1 ⊗ · · · ⊗ XJ
+
+2
+≤
+X
+j′∈[J]\{j}
+Xj′ − eXj′
+
+2
+sup
+Xj′ ∈R
+pj′ ×rj′
+∥Xj′∥2≤1,∀j′∈[J]\{j}
+Zj,ℓ
+ 
+X1 ⊗ X2 ⊗ · · · ⊗ Xj−1 ⊗ Xj+1 ⊗ · · · ⊗ XJ
+
+2
+≤ 1
+2 sup
+Xj′ ∈R
+pj′ ×rj′
+∥Xj′∥2≤1,∀j′∈[J]\{j}
+Zj,ℓ
+ 
+X1 ⊗ X2 ⊗ · · · ⊗ Xj−1 ⊗ Xj+1 ⊗ · · · ⊗ XJ
+
+2 ,
+which implies
+sup
+Xj′ ∈R
+pj′ ×rj′
+∥Xj′∥2≤1,∀j′∈[J]\{j}
+Zj,ℓ
+ 
+X1 ⊗ X2 ⊗ · · · ⊗ Xj−1 ⊗ Xj+1 ⊗ · · · ⊗ XJ
+
+2
+≤ 2 sup 
+eX1,..., eXJ
+
+∈Cp1,r1 ×···×CpJ ,rJ
+Zj,ℓ
+ eX1 ⊗ eX2 ⊗ · · · ⊗ eXj−1 ⊗ eXj+1 ⊗ · · · ⊗ eXJ
+
+2
+.
+(62)
+Therefore, it suffices to show that there exist eC1,ec1,eC2, s.t.
+sup 
+eX1,..., eXJ
+
+∈Cp1,r1 ×···×CpJ ,rJ
+Zj,ℓ
+ eX1 ⊗ eX2 ⊗ · · · ⊗ eXj−1 ⊗ eXj+1 ⊗ · · · ⊗ eXJ
+
+2
+≤ eC2σ√pr,
+with probability at least 1 − eC1e−ec1p.
+For a fixed tuple
+ eX1, . . . ,eXJ
+
+, let Ψj,ℓ = Zj,ℓ
+ eX1⊗eX2⊗· · ·⊗eXj−1⊗eXj+1⊗· · ·⊗eXJ
+
+. The
+rows of Ψ j,ℓ are independent normal vectors N (0, Σ−j), where Σ −j = σ2 eX ⊤
+1 eX1 ⊗ eX ⊤
+2 eX2 ⊗
+· · · ⊗eX ⊤
+j−1eXj−1 ⊗ eX ⊤
+j+1eXj+1 ⊗ · · · ⊗eX ⊤
+J eXJ
+
+, and hence Ψ j,ℓΣ−1/2
+−j has i.i.d. standard normal
+entries. Applying Lemma D.3 to Ψj,ℓΣ−1/2
+−j and using that ∥Ψj,ℓ∥2 ≤
+Ψj,ℓΣ−1/2
+−j
+
+2
+Σ−1/2
+−j
+
+2
+≤
+σ
+Ψj,ℓΣ−1/2
+−j
+
+2
+leads to
+Zj,ℓ
+ eX1 ⊗ eX2 ⊗ · · · ⊗ eXj−1 ⊗ eXj+1 ⊗ · · · ⊗ eXJ
+
+2
+≤ σ(√pj + C√r−j + t),
+65
+=============================
+with probability at least 1 − 2e−ct2
+, for some absolute constants c, C > 0. Using the assumptions p ≍ pj and p ≳ rJ−1 ≥ r−j and letting t = γ′√pr, we obtain
+Zj,ℓ
+ eX1 ⊗ eX2 ⊗ · · · ⊗ eXj−1 ⊗ eXj+1 ⊗ · · · ⊗ eXJ
+
+2
+≤ C ′
+γσ√pr,
+with probability at least 1 −2e−cγ′2pr, for any γ′ > 0 and some C ′
+γ > 0 depending on γ′. This
+further leads to that
+sup 
+eX1,..., eXJ
+
+∈Cp1,r1 ×···×CpJ ,rJ
+Zj,ℓ
+ eX1 ⊗ eX2 ⊗ · · · ⊗ eXj−1 ⊗ eXj+1 ⊗ · · · ⊗ eXJ
+
+2
+≤ C ′
+γσ√pr,
+with probability at least 1 − 2(4J + 1)Jpr e−cγ′2pr. By choosing γ′ sufficiently large and
+combining the above inequality with (62), we finally obtain that there exist eC1,ec1,eC2 > 0,
+such that
+sup
+Xj′ ∈R
+pj′ ×rj′
+∥Xj′∥2≤1,j′∈[J]\{j}
+Zj,ℓ
+ 
+X1 ⊗ X2 ⊗ · · · ⊗ Xj−1 ⊗ Xj+1 ⊗ · · · ⊗ XJ
+
+2 ≤ 2eC2σ√pr, (63)
+with probability at least 1 − eC1e−ec1pr. Combining (59), (60), (61), and (63) leads to that
+P[E(C ′
+2)] ≥ 1 − C ′
+1Le−c′
+1p for some constants C ′
+1, c′
+1, C′
+2 > 0.
+Proof of Lemma D.2. Under event E(C2), it holds that supj,ℓ ∥Zj,ℓU−j∥2 ≤ C2σ√p. Combining with ∥Tj∥2 = ∥Gj∥2 ≤ κ0λmin, it is straightforward to show that ∥ζj,ℓ,1∥2 ≤ C2κ0λminσ√p
+and ∥ζj,ℓ,3∥2 ≤ ∥Zj,ℓU−j∥2
+2 ≤ C2
+2 σ2p.
+66
+=============================
+We have the following decomposition
+bU (0)
+−j,ℓbU (0)⊤
+−j,ℓ − U−jU ⊤
+−j
+=
+X
+j′̸=j
+ 
+U1U ⊤
+1
+
+⊗ · · · ⊗
+ 
+Uj′−1U ⊤
+j′−1
+
+⊗
+
+bU (0)
+j′,ℓ
+bU (0)⊤
+j′,ℓ − Uj′U ⊤
+j′
+
+⊗
+
+bU (0)
+j′+1,ℓ
+bU (0)⊤
+j′+1,ℓ
+
+⊗ · · · ⊗
+
+bU (0)
+j−1,ℓbU (0)⊤
+j−1,ℓ
+
+⊗
+
+bU (0)
+j+1,ℓbU (0)⊤
+j+1,ℓ
+
+⊗ · · · ⊗
+
+bU (0)
+J,ℓbU (0)⊤
+J,ℓ
+
+=
+X
+j′̸=j
+ 
+U1U ⊤
+1
+
+⊗ · · · ⊗
+ 
+Uj′−1U ⊤
+j′−1
+
+⊗
+
+bU (0)
+j′,ℓ
+bU (0)⊤
+j′,ℓ −bU (0)
+j′,ℓBj′,ℓA⊤
+j′,ℓU ⊤
+j′
+
+⊗
+
+bU (0)
+j′+1,ℓ
+bU (0)⊤
+j′+1,ℓ
+
+⊗ · · · ⊗
+
+bU (0)
+j−1,ℓbU (0)⊤
+j−1,ℓ
+
+⊗
+
+bU (0)
+j+1,ℓbU (0)⊤
+j+1,ℓ
+
+⊗ · · · ⊗
+
+bU (0)
+J,ℓbU (0)⊤
+J,ℓ
+
++
+ 
+U1U ⊤
+1
+
+⊗ · · · ⊗
+ 
+Uj′−1U ⊤
+j′−1
+
+⊗
+
+bU (0)
+j′,ℓBj′,ℓA⊤
+j′,ℓU ⊤
+j′ − Uj′U ⊤
+j′
+
+⊗
+
+bU (0)
+j′+1,ℓ
+bU (0)⊤
+j′+1,ℓ
+
+⊗ · · · ⊗
+
+bU (0)
+j−1,ℓbU (0)⊤
+j−1,ℓ
+
+⊗
+
+bU (0)
+j+1,ℓbU (0)⊤
+j+1,ℓ
+
+⊗ · · · ⊗
+
+bU (0)
+J,ℓbU (0)⊤
+J,ℓ
+
+=
+X
+j′̸=j
+
+U1 ⊗ · · · ⊗ Uj′−1 ⊗bU (0)
+j′,ℓ ⊗bU (0)
+j′+1 ⊗ · · · ⊗bU (0)
+J
+
+·
+
+U ⊤
+1 ⊗ · · · ⊗ U ⊤
+j′−1 ⊗
+
+bU (0)⊤
+j′,ℓ − Bj′,ℓA⊤
+j′,ℓU ⊤
+j′
+
+⊗bU (0)⊤
+j′+1 ⊗ · · · ⊗bU (0)⊤
+J
+
++
+
+U1 ⊗ · · · ⊗ Uj′−1 ⊗
+
+bU (0)
+j′,ℓBj′,ℓA⊤
+j′,ℓ − Uj′
+
+⊗bU (0)
+j′+1 ⊗ · · · ⊗bU (0)
+J
+
+·
+
+U ⊤
+1 ⊗ · · · ⊗ U ⊤
+j′−1 ⊗ U ⊤
+j′ ⊗bU (0)⊤
+j′+1 ⊗ · · · ⊗bU (0)⊤
+J
+
+k,
+(64)
+where Aj,ℓ ∈ Orj ×rj and Bj,ℓ ∈ Orj ×rj are defined by an SVD for U ⊤
+j bU (0)
+j,ℓ , that is, U ⊤
+j bU (0)
+j,ℓ =
+67
+=============================
+Aj,ℓSj,ℓB⊤
+j,ℓ. Note that
+bU (0)
+j′,ℓBj′,ℓA⊤
+j′,ℓ − Uj′
+
+2
+=
+
+
+
+U ⊤
+j′
+U ⊤
+j′⊥
+
+
+
+bU (0)
+j′,ℓBj′,ℓA⊤
+j′,ℓ − Uj′
+
+
+2
+=
+
+
+
+U ⊤
+j′bU (0)
+j′,ℓBj′,ℓA⊤
+j′,ℓ − Irj′
+U ⊤
+j′⊥bU (0)
+j′,ℓBj′,ℓA⊤
+j′,ℓ
+
+
+
+2
+≤
+rU ⊤
+j′bU (0)
+j′,ℓBj′,ℓA⊤
+j′,ℓ − Irj′
+
+2
+2
++
+U ⊤
+j′⊥
+bU (0)
+j′,ℓBj′,ℓA⊤
+j′,ℓ
+
+2
+2
+≤
+rh
+1 − λmin
+
+U ⊤
+j bU (0)
+j,ℓ
+i2
++ 1 − λ2
+min
+
+U ⊤
+j bU (0)
+j,ℓ
+
+≤
+√
+2
+r
+1 − λ2
+min
+
+U ⊤
+j bU (0)
+j,ℓ
+
+≤
+√
+2
+bU (0)
+j,ℓ bU (0)⊤
+j,ℓ − UjU ⊤
+j
+
+2
+,
+where we sequentially use the following properties:
+(1) For all block matrix [ A B], we have
+∥[A B]∥2 = sup
+∥v∥2=1
+∥[A B]v∥2 = sup
+∥v1∥2
+2+∥v2∥2
+2=1
+∥Av1∥2 + ∥Bv2∥2 ≤
+q
+∥A∥2
+2 + ∥B∥2
+2.
+(2) For all U,bU ∈ Op×r, we have
+U ⊤
+⊥bU
+
+2
+= sup
+∥v∥2=1
+U ⊤
+⊥bU v
+
+2
+= sup
+∥v∥2=1
+rbU v
+
+2
+2
+−
+U ⊤bU v
+
+2
+2
+=
+r
+1 − λ2
+min
+
+U ⊤bU
+
+.
+(3) As
+U ⊤
+j bU (0)
+j,ℓ
+
+2
+≤ 1, we have that λmin
+
+U ⊤
+j bU (0)
+j,ℓ
+
+≤ 1, and hence
+rh
+1 − λmin
+
+U ⊤
+j bU (0)
+j,ℓ
+i2
++ 1 − λ2
+min
+
+U ⊤
+j bU (0)
+j,ℓ
+
+≤
+√
+2
+r
+1 − λ2
+min
+
+U ⊤
+j bU (0)
+j,ℓ
+
+.
+(4) For all U,bU ∈ Op×r,
+U ⊤
+⊥bU
+
+2
+=
+U ⊤
+⊥bUbU ⊤
+
+2
+=
+U ⊤
+⊥ U U⊤ − U ⊤
+⊥bUbU ⊤
+
+2
+≤
+U U⊤ −bUbU ⊤
+
+2
+. (65)
+68
+=============================
+Since under E(C2), it holds that sup j,ℓ
+bU (0)
+j,ℓ bU (0)⊤
+j,ℓ − Uj,ℓU ⊤
+j,ℓ
+
+2
+≤ C2
+√pσλ−1
+min, then we
+obtain that
+sup
+j,ℓ
+bU (0)
+j′,ℓBj′,ℓA⊤
+j′,ℓ − Uj′
+
+2
+≤ C2
+√
+2√pσλ−1
+min.
+Combining the above inequality with (64) and using that ∥Tj∥2 ≤ κ0λmin and
+sup
+Xj′ ∈R
+pj′ ×rj′
+∥Xj′∥2≤1,j′∈[J]\{j}
+∥Zj,ℓ(X1 ⊗ X2 ⊗ · · · ⊗ Xj−1 ⊗ Xj+1 ⊗ · · · ⊗ XJ)∥2 ≤ C2σ√pr,
+we obtain that
+sup
+j,ℓ
+∥ζj,ℓ,2∥2 ≤ sup
+j,ℓ
+Tj
+h
+bU (0)
+−j,ℓbU (0)⊤
+−j,ℓ − U−jU ⊤
+−j
+i
+Z ⊤
+j,ℓ
+
+2
+≲ κ0pσ2√r,
+and
+sup
+j,ℓ
+∥ζj,ℓ,4∥2 ≤ sup
+j,ℓ
+Zj,ℓ
+h
+bU (0)
+−j,ℓbU (0)⊤
+−j,ℓ − U−jU ⊤
+−j
+i
+Z ⊤
+j,ℓ
+
+2
+≲ p3/2rσ3λ−1
+min.
+Moreover, since
+bU (0)
+−j,ℓbU (0)⊤
+−j,ℓ − U−jU ⊤
+−j
+=
+X
+j′̸=j
+ 
+U1U ⊤
+1
+
+⊗ · · · ⊗
+ 
+Uj′−1U ⊤
+j′−1
+
+⊗
+
+bU (0)
+j′,ℓ
+bU (0)⊤
+j′,ℓ − Uj′U ⊤
+j′
+
+⊗
+
+bU (0)
+j′+1,ℓ
+bU (0)⊤
+j′+1,ℓ
+
+⊗ · · · ⊗
+
+bU (0)
+j−1,ℓbU (0)⊤
+j−1,ℓ
+
+⊗
+
+bU (0)
+j+1,ℓbU (0)⊤
+j+1,ℓ
+
+⊗ · · · ⊗
+
+bU (0)
+J,ℓbU (0)⊤
+J,ℓ
+
+,
+and Tj = UjGjU ⊤
+−j, we have that
+Tj
+h
+bU (0)
+−j,ℓbU (0)⊤
+−j,ℓ − U−jU ⊤
+−j
+i
+T ⊤
+j
+= UjGj
+X
+j′̸=j
+
+(Ir1) ⊗ · · · ⊗
+
+Irj′−1
+
+⊗
+
+U ⊤
+j′bU (0)
+j′,ℓ
+bU (0)⊤
+j′,ℓ Uj′ − Irj′
+
+⊗
+
+U ⊤
+j′+1bU (0)
+j′+1,ℓ
+bU (0)⊤
+j′+1,ℓUj′+1
+
+⊗ · · · ⊗
+
+U ⊤
+j−1bU (0)
+j−1,ℓbU (0)⊤
+j−1,ℓUj−1
+
+⊗
+
+U ⊤
+j+1bU (0)
+j+1,ℓbU (0)⊤
+j+1,ℓUj+1
+
+⊗ · · · ⊗
+
+U ⊤
+J bU (0)
+J,ℓbU (0)⊤
+J,ℓ UJ
+
+G⊤
+j U ⊤
+j .
+Note that
+U ⊤
+j′bU (0)
+j′,ℓ
+bU (0)⊤
+j′,ℓ Uj′ − Irj′ = U ⊤
+j′
+
+bU (0)
+j′,ℓ
+bU (0)⊤
+j′,ℓ − Irj′
+
+Uj′ = U ⊤
+j′bU (0)
+j′,ℓ,⊥
+bU (0)⊤
+j′,ℓ,⊥Uj′,
+69
+=============================
+and by (65),
+U ⊤
+j′bU (0)
+j′,ℓ,⊥
+bU (0)⊤
+j′,ℓ,⊥Uj′
+
+2
+≤
+U ⊤
+j′bU (0)
+j′,ℓ,⊥
+
+2
+2
+≤
+Uj′U ⊤
+j′ −bU (0)
+j′,ℓ
+bU (0)⊤
+j′,ℓ
+
+2
+2
+≲ pσ2λ−2
+min.
+Therefore,
+sup
+j,ℓ
+∥ζj,ℓ,5∥2 ≤ sup
+j,ℓ
+Tj
+h
+bU (0)
+−j,ℓbU (0)⊤
+−j,ℓ − U−jU ⊤
+−j
+i
+T ⊤
+j
+
+2
+≲ κ2
+0pσ2.
+E Statistical Inference in the Distributed Environment
+In this section, we provide theoretical analysis for the asymptotic distribution of our proposed
+distributed method in Algorithm 1 to feature statistical inference of the singular spaces. To
+establish the asymptotic distribution, we develop a two-iteration distributed procedure that
+obtains refined local estimators using each individual tensor and then aggregates them by
+averaging the projection matrices. By establishing the asymptotic distribution, we provide
+a concise analysis of how aggregation helps to improve the statistical efficiency in the distributed environment.
+The two-iteration distributed procedure is formally displayed in Algorithm 5, and we give
+the asymptotic distribution of the estimation error ρ(bUj, Uj) in the following theorem.
+Theorem E.1. Assume the assumptions in Theorem 2.1 hold. Further assume that λmin/σ ≳
+L1/2(pr)3/4 and max(r3, rJ−1)/p = o(1). Then we have
+ρ2 bUj, Uj
+
+− 2σ2L−1pj
+Λ−1
+j
+2
+Fp8pjσ2L−1
+Λ−2
+j
+
+F
+d
+→ N (0, 1), (66)
+for j ∈ [J], where bUj is the output of Algorithm 5, and Λj denotes rj × rj singular value
+matrix of Mj(G).
+70
+=============================
+The technical reason behind the two-iteration distributed procedure is to ensure a more
+precise quantification of the local estimation error. Recall that in Theorem 2.1, we assume the
+initial estimators
+bU (0)
+j,ℓ
+	
+have an error rate of the order O(√pσλ−1
+min). However, to establish
+the asymptotic normality, we need a finer requirement for the initial estimation error, which
+may not be satisfied by
+bU (0)
+j,ℓ
+	
+but is satisfied by the local estimators {bUj,ℓ} obtained in
+Algorithm 1. Therefore, we add one more iteration for each individual tensor in Algorithm
+1 to obtain refined local estimators. This two-iteration strategy was first investigated by a
+recent work Xia et al. (2022) for single tensor decomposition. In Theorem E.1, we further
+provide the asymptotic distribution for our distributed estimator and show that aggregation
+in a distributed setting helps improve the asymptotic Mean Squared Error (MSE) from a
+local rate O(p2r2σ4λ−4
+min) to the global optimal rate O(L−2p2r2σ4λ−4
+min), when the SNR is
+sufficiently large.
+Concretely, Theorem E.1 shows that, when the SNR satisfies λmin/σ ≳ L1/2(pr)3/4, the
+squared distance ρ2(bUj, Uj) has an asymptotic bias 2 σ2L−1pj
+Λ−1
+j
+2
+F and an asymptotic
+standard deviationp8pjσ2L−1Λ−2
+j
+
+F. The SNR condition may be further weakened, which
+we leave for future investigation. Since
+Λ−1
+j
+
+F ≤ √r
+Λ−1
+j
+
+2 ≤ √rλ−1
+min, the asymptotic
+MSE of ρ2(bUj, Uj) is of the order O(p2r2σ4L−2λ−4
+min), which is consistent with the error rate
+established in Theorem 2.1. Moreover, the pooled estimator bUpooled,j (defined in Section 2.1)
+has the same asymptotic distribution as (66), indicating that our estimator achieves the
+optimal asymptotic MSE we can obtain in the distributed setting.
+Based on Theorem E.1, we can further construct confidence regions for Uj using the proposed estimator bUj. Specifically, given a pre-specified level 1 − ξ, we construct the confidence
+71
+=============================
+Algorithm 5 Distributed Tensor PCA for Inference
+Input: Tensors distributed on local machines {Tℓ} and initial estimatorsbU (0)
+1,ℓ ,bU (0)
+2,ℓ , . . . ,bU (0)
+J,ℓ
+	
+, for all ℓ ∈ [L].
+Output: Estimators
+bU1,bU2, . . . ,bUJ
+	
+.
+1: for ℓ = 1, 2, . . . , L, j = 1, 2, . . . , J, t = 1, 2 do
+2: Compute a local estimator
+bU (t)
+j,ℓ = svdrj
+h
+Mj
+ 
+Tℓ ×1bU (t−1)⊤
+1,ℓ ×2bU (t−1)⊤
+2,ℓ · · · ×j−1bU (t−1)⊤
+j−1,ℓ ×j+1bU (t−1)⊤
+j+1,ℓ · · · ×J bU (t−1)⊤
+J,ℓ
+i
+;
+3: end for
+4: Send
+bU (2)
+j,ℓ
+	
+j∈[J],ℓ∈[L] to the central machine;
+5: for j = 1, 2, . . . , J do
+6: On the central machine, compute bUj = svdrj
+h
+1
+L
+LP
+ℓ=1
+bU (2)
+j,ℓ bU (2)⊤
+j,ℓ
+i
+;
+7: end for
+region for Uj as follows,
+n
+U ∈ Opj ×rj :
+ρ2(bUj, U) − 2bσ2L−1pj
+bΛ−1
+j
+2
+F
+ ≤ z1− ξ
+2
+p
+8pjbσ2L−1bΛ−2
+j
+
+F
+o
+, (67)
+where z1− ξ
+2
+denotes the
+ 
+1 − ξ
+2
+
+-th quantile of a standard normal distribution, and bσ andbΛj
+are consistent estimators for σ and Λj. In practice, the noise level σ can be estimated by
+bσ =
+Tℓ − Tℓ ×1 bU1 ×2 bU2 · · · ×J bUJ
+
+F/√p1p2 · · · pJ ,
+and the singular value matrix Λ j can be estimated by
+bΛj = the top rj singular values of Mj
+ 
+Tℓ ×1 bU ⊤
+1 ×2 bU ⊤
+2 · · · ×j−1 bU ⊤
+j−1 ×j+1 bU ⊤
+j+1 · · · ×J bU ⊤
+J
+
+,
+on any machine ℓ.
+72
+=============================
+E.1 Proof of the Results for Distributed Inference
+Proof for Theorem E.1. Following the proof of Theorem 2.1, for j ∈ [J], t ∈ { 1, 2}, and
+ℓ ∈ [L], the estimator bU (t)
+j,ℓ is composed of the first rj eigenvectors of
+(Tj + Zj,ℓ)bU (t−1)
+−j bU (t−1)⊤
+−j (T ⊤
+j + Z ⊤
+j,ℓ) = TjU−jU ⊤
+−jT ⊤
+j + E(t)
+j,ℓ = UjΛ2
+j U ⊤
+j + E(t)
+j,ℓ, (68)
+where E(t)
+j,ℓ is a remainder term defined by
+E(t)
+j,ℓ := ζj,ℓ,1 + ζ ⊤
+j,ℓ,1 + ζ(t)
+j,ℓ,2 + ζ(t)⊤
+j,ℓ,2 + ζj,ℓ,3 + ζ(t)
+j,ℓ,4 + ζ(t)
+j,ℓ,5,
+ζj,ℓ,1 := TjU−jU ⊤
+−jZ ⊤
+j,ℓ,
+ζ(t)
+j,ℓ,2 := Tj
+h
+bU (t−1)
+−j bU (t−1)⊤
+−j − U−jU ⊤
+−j
+i
+Z ⊤
+j,ℓ,
+ζj,ℓ,3 := Zj,ℓU−jU ⊤
+−jZ ⊤
+j,ℓ,
+ζ(t)
+j,ℓ,4 := Zj,ℓ
+h
+bU (t−1)
+−j bU (t−1)⊤
+−j − U−jU ⊤
+−j
+i
+Z ⊤
+j,ℓ,
+ζ(t)
+j,ℓ,5 := Tj
+h
+bU (t−1)
+−j bU (t−1)⊤
+−j − U−jU ⊤
+−j
+i
+T ⊤
+j .
+(69)
+where
+U−j = U1 ⊗ U2 ⊗ · · · ⊗ Uj−1 ⊗ Uj+1 ⊗ · · · ⊗ UJ ,
+bU (t)
+−j = bU (t)
+1 ⊗bU (t)
+2 ⊗ · · · ⊗bU (t)
+j−1 ⊗bU (t)
+j+1 ⊗ · · · ⊗bU (t)
+J .
+For each j ∈ [J], ℓ ∈ [L], define a “locally-good” event:
+eEj,ℓ(C)
+:=
+bU (0)
+j,ℓ bU (0)⊤
+j,ℓ − UjU ⊤
+j
+
+2
+≤ C√pσλ−1
+min,
+bU (1)
+j,ℓ bU (1)⊤
+j,ℓ − UjU ⊤
+j
+
+2
+≤ C√pσλ−1
+min, ∥Zj,ℓU−j∥2 ≤ Cσ √p,
+sup
+Xj′ ∈R
+pj′ ×rj′
+∥Xj′∥2≤1,j′∈[J]\{j}
+∥Zj,ℓ(X1 ⊗ X2 ⊗ · · · ⊗ Xj−1 ⊗ Xj+1 ⊗ · · · ⊗ XJ)∥2 ≤ Cσ √pr
+
+.
+(70)
+73
+=============================
+and a “globally-good” event
+eE(C) :=
+L\
+ℓ=1
+J\
+j=1
+Ej,ℓ(C).
+By the proof of Lemma D.1 and Theorem 2.1, we have P[eE(C2)] ≥ 1 − C1e−c1p for some
+constants C1, c1, C2. By Lemma D.2, it holds that
+∥ζj,ℓ,1∥2 ≤ C ′
+2κ0λminσ√p,
+ζ(t)
+j,ℓ,2
+
+2
+≤ C ′
+2κ0pσ2√r,
+∥ζj,ℓ,3∥2 ≤ C ′
+2pσ2,
+ζ(t)
+j,ℓ,4
+
+2
+≤ C ′
+2p3/2√rσ3λ−1
+min,
+ζ(t)
+j,ℓ,5
+
+2
+≤ C ′
+2κ2
+0pσ2,
+(71)
+for some absolute constant C ′
+2 > 0, under the event eE(C2). Moreover, similar to (28), we
+have
+bU (t)
+j,ℓbU (t)⊤
+j,ℓ − UjU ⊤
+j = UjΛ−2
+j U ⊤
+j E(t)
+j,ℓUj⊥U ⊤
+j⊥ + Uj⊥U ⊤
+j⊥E(t)
+j,ℓUjΛ−2
+j U ⊤
+j
+− UjΛ−2
+j U ⊤
+j E(t)
+j,ℓUj⊥U ⊤
+j⊥E(t)
+j,ℓUjΛ−2
+j U ⊤
+j − UjΛ−2
+j U ⊤
+j E(t)
+j,ℓUjΛ−2
+j U ⊤
+j E(t)
+j,ℓUj⊥U ⊤
+j⊥
+− Uj⊥U ⊤
+j⊥E(t)
+j,ℓUjΛ−2
+j U ⊤
+j E(t)
+j,ℓUjΛ−2
+j U ⊤
+j + UjΛ−4
+j U ⊤
+j E(t)
+j,ℓUj⊥U ⊤
+j⊥E(t)
+j,ℓUj⊥U ⊤
+j⊥
++ Uj⊥U ⊤
+j⊥E(t)
+j,ℓUj⊥U ⊤
+j⊥E(t)
+j,ℓUjΛ−4
+j U ⊤
+j + Uj⊥U ⊤
+j⊥E(t)
+j,ℓUjΛ−4
+j U ⊤
+j E(t)
+j,ℓUj⊥U ⊤
+j⊥ + R(t)
+j,ℓ,
+(72)
+where
+R(t)
+j,ℓ
+
+2
+≲ κ3
+0σ3p3/2/λ3
+min. Then plugging (69) into (72) and using the fact thatU ⊤
+j⊥Tj =
+0, we obtain
+bU (t)
+j,ℓbU (t)⊤
+j,ℓ − UjU ⊤
+j = S(t)
+j,ℓ,1 + S(t)
+j,ℓ,2 + S(t)
+j,ℓ,3, (73)
+74
+=============================
+where for j ∈ [J] and t = 1, 2,
+Sj,ℓ,1 := UjΛ−2
+j U ⊤
+j ζj,ℓ,1Uj⊥U ⊤
+j⊥ + Uj⊥U ⊤
+j⊥ζ ⊤
+j,ℓ,1UjΛ−2
+j U ⊤
+j
+= UjΛ−2
+j GjU ⊤
+−jZ ⊤
+j,ℓUj⊥U ⊤
+j⊥ + Uj⊥U ⊤
+j⊥Zj,ℓU−jG⊤
+j Λ−2
+j U ⊤
+j ,
+S(t)
+j,ℓ,2 := UjΛ−2
+j U ⊤
+j ζ(t)
+j,ℓ,2Uj⊥U ⊤
+j⊥ + Uj⊥U ⊤
+j⊥ζ(t)⊤
+j,ℓ,2 UjΛ−2
+j U ⊤
+j
++ UjΛ−2
+j U ⊤
+j ζj,ℓ,3Uj⊥U ⊤
+j⊥ + Uj⊥U ⊤
+j⊥ζj,ℓ,3UjΛ−2
+j U ⊤
+j
+− UjΛ−2
+j U ⊤
+j ζj,ℓ,1Uj⊥U ⊤
+j⊥ζ ⊤
+j,ℓ,1UjΛ−2
+j U ⊤
+j
+− UjΛ−2
+j U ⊤
+j (ζj,ℓ,1 + ζ ⊤
+j,ℓ,1)UjΛ−2
+j U ⊤
+j ζj,ℓ,1Uj⊥U ⊤
+j⊥
+− Uj⊥U ⊤
+j⊥ζ ⊤
+j,ℓ,1UjΛ−2
+j U ⊤
+j (ζj,ℓ,1 + ζ ⊤
+j,ℓ,1)UjΛ−2
+j U ⊤
+j
++ Uj⊥U ⊤
+j⊥ζ ⊤
+j,ℓ,1UjΛ−4
+j U ⊤
+j ζj,ℓ,1Uj⊥U ⊤
+j⊥,
+(74)
+and S(t)
+j,ℓ,3 is a remainder term determined by the above equations.
+Then
+1
+L
+LX
+ℓ=1
+bU (t)
+j,ℓbU (t)⊤
+j,ℓ − UjU ⊤
+j
+= Sj,1 + S(t)
+j,2 + S(t)
+j,3
+= UjΛ−2
+j GjU ⊤
+−jZ
+⊤
+j Uj⊥U ⊤
+j⊥ + Uj⊥U ⊤
+j⊥Z jU−jG⊤
+j Λ−2
+j U ⊤
+j + S(t)
+j,2 + S(t)
+j,3,
+(75)
+where Z j := (1/L)PL
+ℓ=1 Zj,ℓ and S(t)
+j,k := (1/L)PL
+ℓ=1 S(t)
+j,ℓ,k for k ∈ {2, 3} satisfies
+S(t)
+j,2
+
+2
+≲ κ2
+0pr1/2σ2λ−2
+min,
+S(t)
+j,3
+
+2
+≲ κ3
+0p3/2r1/2σ3λ−3
+min.
+By (34), it holds that
+Sj,1
+
+2 =
+UjΛ−2
+j GjU ⊤
+−jZ
+⊤
+j Uj⊥U ⊤
+j⊥ + Uj⊥U ⊤
+j⊥Z jU−jG⊤
+j Λ−2
+j U ⊤
+j
+
+2
+≲ λ−1
+minσ
+p
+p/L,
+with probability at least 1 − C1e−c1p.
+75
+=============================
+Therefore, we obtain that
+1
+L
+LX
+ℓ=1
+bU (2)
+j,ℓ bU (2)⊤
+j,ℓ − UjU ⊤
+j = Sj,1 + S(2)
+j,2 + S(2)
+j,3 , (76)
+where
+Sj,1
+
+2 ≲ λ−1
+minσ
+p
+p/L,
+S(2)
+j,2
+
+2
+≲ κ2
+0pr1/2σ2λ−2
+min,
+S(2)
+j,3
+
+2
+≲ κ3
+0p3/2r1/2σ3λ−3
+min, (77)
+with probability at least 1 − C ′
+1Le−c′
+1p for some absolute constant C ′
+1, c′
+1 > 0.
+Since the columns of bUj are the first rj eigenvectors of 1
+L
+PL
+ℓ=1
+bU (2)
+j,ℓ bU (2)⊤
+j,ℓ , similar to (37),
+bUjbU ⊤
+j − UjU ⊤
+j = UjU ⊤
+j
+
+Sj,1 + S(2)
+j,2
+
+Uj⊥U ⊤
+j⊥ + Uj⊥U ⊤
+j⊥
+
+Sj,1 + S(2)
+j,2
+
+UjU ⊤
+j
+− UjU ⊤
+j Sj,1Uj⊥U ⊤
+j⊥Sj,1UjU ⊤
+j + Uj⊥U ⊤
+j⊥Sj,1UjU ⊤
+j Sj,1Uj⊥U ⊤
+j⊥ +eRj,
+(78)
+where
+eRj
+
+2
+≲ κ3
+0p3/2r1/2σ3λ−3
+min. By (77), we obtain that
+bUjbU ⊤
+j − UjU ⊤
+j
+
+F
+≤ √r
+bUjbU ⊤
+j − UjU ⊤
+j
+
+2
+= OP
+
+λ−1
+minσ
+p
+pr/L + κ2
+0prσ2λ−2
+min
+
+.
+Moreover,
+bUjbU ⊤
+j − UjU ⊤
+j
+
+2
+F
+=
+D
+bUjbU ⊤
+j − UjU ⊤
+j ,bUjbU ⊤
+j − UjU ⊤
+j
+E
+= 2tr
+ 
+U ⊤
+j Sj,1Uj⊥U ⊤
+j⊥Sj,1Uj
+
++ 4tr
+
+U ⊤
+j S(2)
+j,2 Uj⊥U ⊤
+j⊥Sj,1Uj
+
++ Qj
+= 2tr
+
+Λ−4
+j GjU ⊤
+−jZ
+⊤
+j Uj⊥U ⊤
+j⊥Z jU−jG⊤
+j
+
++ 4tr
+
+Λ−4
+j U ⊤
+j ζ(2)
+j,2 Uj⊥U ⊤
+j⊥ZjU−jG⊤
+j
+
++ 4tr
+ 
+Λ−4
+j U ⊤
+j ζj,3Uj⊥U ⊤
+j⊥ZjU−jG⊤
+j
+
+− 4tr
+(
+Λ−4
+j U ⊤
+j
+"
+1
+L
+LX
+ℓ=1
+ 
+ζj,ℓ,1 + ζ ⊤
+j,ℓ,1
+
+UjΛ−2
+j U ⊤
+j ζj,ℓ,1
+#
+Uj⊥U ⊤
+j⊥ZjU−jG⊤
+j
+)
++ Qj,
+(79)
+76
+=============================
+where ζ(t)
+j,k := (1/L)PL
+ℓ=1 ζ(t)
+j,ℓ,k and Qj is a remainder term. By the inequality that | ⟨A, B⟩ | ≤
+r ∥A∥2 ∥B∥2 for all rank- r matrices A and B, we bound the remainder term by |Qj| ≲
+κ4
+0p2r2σ4λ−4
+min.
+Now we provide bounds for the second, third and fourth terms in (79). By (73),
+U ⊤
+j bU (1)
+j,ℓ bU (1)⊤
+j,ℓ = U ⊤
+j + Λ−2
+j GjU ⊤
+−jZ ⊤
+j,ℓUj⊥U ⊤
+j⊥ + U ⊤
+j
+
+S(1)
+j,2 + S(1)
+j,3
+
+.
+Hence,
+ζ(2)
+j,ℓ,2
+= Tj
+h
+bU (1)
+−jbU (1)⊤
+−j − U−jU ⊤
+−j
+i
+Z ⊤
+j,ℓ
+= UjGjU ⊤
+−j
+h
+bU (1)
+−jbU (1)⊤
+−j − U−jU ⊤
+−j
+i
+Z ⊤
+j,ℓ
+= UjGj
+"O
+j′̸=j
+
+U ⊤
+j′bU (1)
+j′,ℓ
+bU (1)⊤
+j′,ℓ
+
+− U ⊤
+−j
+#
+Z ⊤
+j,ℓ
+= UjGj
+X
+j′̸=j
+U ⊤
+1 ⊗ · · · U ⊤
+j′−1 ⊗
+ 
+Λ−2
+j′ Gj′U−j′Z ⊤
+j′,ℓUj′⊥U ⊤
+j′⊥
+
+⊗ U ⊤
+j′+1 · · · U ⊤
+j−1 ⊗ U ⊤
+j+1 · · · ⊗ U ⊤
+J
+
+Z ⊤
+j,ℓ
++ Rζ(2)
+j,ℓ,2
+,
+(80)
+where
+Rζ(2)
+j,ℓ,2
+
+2
+≤ C4κ3
+0p3/2r1/2σ3λ−1
+min for some C4 > 0. As a result, we obtain
+tr
+
+Λ−4
+j U ⊤
+j ζ(2)
+j,2 Uj⊥U ⊤
+j⊥ZjU−jG⊤
+j
+
+=
+X
+j′̸=j
+Mj′ + RM, (81)
+where
+Mj′ := tr
+(
+Λ−4
+j Gj
+·
+ 1
+L
+LX
+ℓ=1
+ 
+U ⊤
+1 ⊗ · · · ⊗ U ⊤
+j′−1 ⊗
+ 
+Λ−2
+j′ Gj′U−j′Z ⊤
+j′,ℓUj′⊥U ⊤
+j′⊥
+
+⊗ U ⊤
+j′+1 · · · ⊗ U ⊤
+j−1 ⊗ U ⊤
+j+1 ⊗ · · · ⊗ U ⊤
+J
+
+Z ⊤
+j,ℓ
+
+·
+Uj⊥U ⊤
+j⊥ZjU−jG⊤
+j
+)
+,
+(82)
+77
+=============================
+and |RM| ≲ κ4
+0p2r2σ4λ−4
+min. Define
+eZj′,ℓ,a := U ⊤
+j′⊥Zj′,ℓU−j′,
+eZj′,ℓ,b := U ⊤
+j⊥Zj,ℓ(U1 ⊗ · · · ⊗ Uj′−1 ⊗ Uj′⊥ ⊗ Uj′+1 ⊗ · · · ⊗ Uj−1 ⊗ Uj+1 ⊗ · · · ⊗ UJ),
+eZj,ℓ,c := U ⊤
+j⊥Zj,ℓU−j,
+then Mj′ can be simplified as
+Mj′ = tr
+"
+Λ−4
+j Gj
+1
+L
+LX
+ℓ=1
+
+Ir1 ⊗ · · · Irj′−1 ⊗
+
+Λ−2
+j′ Gj′eZ ⊤
+j′,ℓ,a
+
+⊗ Irj′+1 · · · ⊗ IrJ
+
+eZ ⊤
+j′,ℓ,beZj,cG⊤
+j
+#
+,
+where eZj,c = (1/L)PL
+ℓ=1
+eZj,ℓ,c.
+Let vec denote the vectorization of a matrix. By assumption, vec( Zj′,ℓ) ∼ N (0, σ2I).
+Using the identity that vec( ABC) = ( C ⊤ ⊗ A)vec(B) for all matrices A, B, C, we obtain that vec( eZj′,ℓ,a) ∼ N (0, σ2I), i.e., the entries of eZj′,ℓ,a are i.i.d. N (0, σ2). Similarly,
+vec(eZj′,ℓ,b) ∼ N (0, σ2I) and vec( eZj,ℓ,c) ∼ N (0, σ2I). Furthermore, since U ⊤
+j′⊥Uj′ = 0,
+E[vec(eZj′,ℓ,b)vec(eZj,ℓ,c)⊤] = 0, which implies that eZj′,ℓ,b and eZj,ℓ,c are independent. Therefore,
+conditional on {eZj′,ℓ,a,eZj,ℓ,c}L
+ℓ=1,
+Mj′ | {eZj′,ℓ,a,eZj,ℓ,c}L
+ℓ=1
+∼ N
+ 
+0, σ2
+L2
+LX
+ℓ=1
+eZj,cG⊤
+j Λ−4
+j Gj
+
+Ir1 ⊗ · · · Irj′−1 ⊗
+
+Λ−2
+j′ Gj′eZ ⊤
+j′,ℓ,a
+
+⊗ Irj′+1 · · · ⊗ IrJ
+
+2
+F
+!
+.
+(83)
+By the proof of Theorem 2.1, with probability at least 1 − C1e−c1p,
+eZj′,ℓ,a
+
+2
+≤ C2σ√p and
+eZj,c
+
+2
+≤ C2σ
+p
+p/L. Note that
+rank
+h
+eZj,cG⊤
+j Λ−4
+j Gj
+
+Ir1 ⊗ · · · Irj′−1 ⊗
+
+Λ−2
+j′ Gj′eZ ⊤
+j′,ℓ,a
+
+⊗ Irj′+1 · · · ⊗ IrJ
+i
+≤ rank(Gj) = rj.
+Then, using that
+Λ−1
+j Gj
+
+2 = 1, we obtain,
+eZj,cG⊤
+j Λ−4
+j Gj
+
+Ir1 ⊗ · · · Irj′−1 ⊗
+
+Λ−2
+j′ Gj′eZ ⊤
+j′,ℓ,a
+
+⊗ Irj′+1 · · · ⊗ IrJ
+
+F
+≤ C2
+2 pr1/2L−1/2σ2λ−3
+min.
+78
+=============================
+Hence,
+sd(Mj′) :=
+vuut σ2
+L2
+LX
+ℓ=1
+eZj,cG⊤
+j Λ−4
+j Gj
+
+Ir1 ⊗ · · · Irj′−1 ⊗
+
+Λ−2
+j′ Gj′eZ ⊤
+j′,ℓ,a
+
+⊗ Irj′+1 · · · ⊗ IrJ
+
+2
+F
+≲ L−1pr1/2σ3λ−3
+min.
+By (83), for any γ > 0,
+P
+
+|Mj′| ≥ sd(Mj′)
+p
+2γ log p
+ {eZj′,ℓ,a,eZj,ℓ,c}L
+ℓ=1
+
+≤ 2p−γ.
+Therefore, with probability at least 1 − C1Le−c1p − 2p−γ,
+|Mj′| ≲ pσ3√γr log p
+λ3
+minL .
+In conclusion, the second term in (79) can be bounded by
+4tr
+
+Λ−4
+j U ⊤
+j ζ(2)
+j,2 Uj⊥U ⊤
+j⊥ZjU−jG⊤
+j
+ ≲ pσ3√γr log p
+λ3
+minL + κ4
+0p2r2σ4λ−4
+min, (84)
+with probability at least 1 − C1JLe −c1p − 2Jp −γ.
+Next, we deal with the third term in (79), i.e.,
+tr
+ 
+Λ−4
+j U ⊤
+j ζj,3Uj⊥U ⊤
+j⊥ZjU−jG⊤
+j
+
+= 1
+L
+LX
+ℓ=1
+tr
+h
+Λ−4
+j eZj,ℓ,deZ ⊤
+j,ℓ,ceZj,cG⊤
+j
+i
+:=gM0,
+where eZj,ℓ,d := U ⊤
+j Zj,ℓU−j. Since vec([ eZj,ℓ,deZj,ℓ,c]) = vec([ UjUj⊥]⊤Zj,ℓU−j) ∼ N (0, σ2I), we
+have
+gM0 | {eZj,ℓ,c}L
+ℓ=1 ∼ N
+ 
+0, σ2
+L2
+LX
+ℓ=1
+Λ−4
+j GjeZj,c
+⊤
+eZj,ℓ,c
+
+2
+F
+!
+.
+Using that
+eZj,ℓ,c
+
+2
+≤ C2σ√p and
+eZj,c
+
+2
+≤ C2σ
+p
+p/L with probability at least 1 −
+C1e−c1p, we have sd( fM0) ≲ σ3L−1r1/2pλ−3
+min. Therefore, with probability at least 1 −
+C1Le−c1p − 2p−γ, we obtain that
+fM0
+ ≲ pσ3√γr log p
+λ3
+minL . (85)
+79
+=============================
+For the fourth term in (79), note that
+tr
+(
+Λ−4
+j U ⊤
+j
+"
+1
+L
+LX
+ℓ=1
+ 
+ζj,ℓ,1 + ζ ⊤
+j,ℓ,1
+
+UjΛ−2
+j U ⊤
+j ζj,ℓ,1
+#
+Uj⊥U ⊤
+j⊥ZjU−jG⊤
+j
+)
+= 1
+L
+LX
+ℓ=1
+tr
+h
+Λ−4
+j GjeZ ⊤
+j,ℓ,dΛ−2
+j GjeZ ⊤
+j,ℓ,ceZj,cG⊤
+j
+i
++ 1
+L
+LX
+ℓ=1
+tr
+h
+Λ−4
+j eZj,ℓ,dG⊤
+j Λ−2
+j GjeZ ⊤
+j,ℓ,ceZj,cG⊤
+j
+i
+=:fM1 +fM2.
+(86)
+Repeating the analysis for fM0 yields the same result that
+fM1
+ ≲ pσ3√γr log p
+λ3
+minL ,
+fM2
+ ≲ pσ3√γr log p
+λ3
+minL . (87)
+Combining (79), (84), (85) and (87) leads to that
+
+bUjbU ⊤
+j − UjU ⊤
+j
+
+2
+F
+− 2tr
+
+Λ−4
+j GjU ⊤
+−jZ
+⊤
+j Uj⊥U ⊤
+j⊥Z jU−jG⊤
+j
+
+= OP
+ pσ3√r log p
+λ3
+minL + κ4
+0p2r2σ4
+λ4
+min
+
+.
+(88)
+Now we focus on the first term. By the proof of the final step of Theorem 1 in Xia et al.
+(2022), it holds that
+2tr
+
+Λ−4
+j GjU ⊤
+−jZ
+⊤
+j Uj⊥U ⊤
+j⊥Z jU−jG⊤
+j
+
+= 2
+Λ−2
+j GjU ⊤
+−jZ
+⊤
+j Uj⊥
+
+2
+F
+d
+= 2σ2
+L
+pj −rjX
+i=1
+Λ−1
+j zi
+2
+2 ,
+where zi
+i.i.d.
+∼ N (0, Irj). Since E
+hΛ−1
+1 zi
+2
+2
+i
+=
+Λ−1
+j
+2
+F and Var
+hΛ−1
+j zi
+2
+2
+i
+= 2
+Λ−2
+j
+2
+F, by
+Central Limit Theorem,
+2
+Λ−2
+j GjU ⊤
+−jZ
+⊤
+j Uj⊥
+
+2
+F
+− 2σ2L−1(pj − rj)
+Λ−1
+j
+2
+F
+p
+8(pj − rj)σ2L−1
+Λ−2
+j
+
+F
+d
+→ N (0, 1).
+80
+=============================
+Since
+p
+8(pj − rj)σ2L−1Λ−2
+j
+
+F ≳ √pjrjL−1σ2κ−2
+0 λ−2
+min and rj/pj = o(1), by (88), it
+holds that bUjbU ⊤
+j − UjU ⊤
+j
+
+2
+F
+− 2σ2L−1(pj − rj)
+Λ−1
+j
+2
+F
+p8pjσ2L−1
+Λ−2
+j
+
+F
+d
+→ N (0, 1),
+if
+ pσ3√r log p
+λ3
+minL + κ4
+0p2r2σ4
+λ4
+min
+
+/
+√pjrjσ2
+Lκ2
+0λ2
+min
+= o(1),
+or
+Lr3/2κ6
+0p3/2
+(λmin/σ)2 + κ2
+0
+√p log p
+λmin/σ = o(1).
+Furthermore, if r3/p = o(1), we have rj
+Λ−1
+j
+2
+F /√pj
+Λ−2
+j
+
+F = o(1), then
+bUjbU ⊤
+j − UjU ⊤
+j
+
+2
+F
+− 2σ2L−1pj
+Λ−1
+j
+2
+F
+p8pjσ2L−1
+Λ−2
+j
+
+F
+d
+→ N (0, 1).
+F Additional Results in Numerical Studies
+F.1 Simulations for Asymptotic Distribution
+In this section, we verify the validity of the asymptotic distribution established in Section E
+in the supplementary material by computing the coverage rates of our proposed distributed
+Algorithm 5, that is, the rate that the estimated confidence region (67) covers the truth Uj.
+As clarified in Section E, we estimate the noise level σ by
+bσ =
+T1 − T1 ×1 bU1 ×2 bU2 · · · ×J bUJ
+
+F/√p1p2 · · · pJ ,
+and estimate the singular value matrix Λ j by
+bΛj = the top rj singular values of Mj
+ 
+T1 ×1 bU ⊤
+1 ×2 bU ⊤
+2 · · · ×j−1 bU ⊤
+j−1 ×j+1 bU ⊤
+j+1 · · · ×J bU ⊤
+J
+
+,
+81
+=============================
+(a) p = 50
+ (b) p = 100
+Figure 5: The coverage rates of different methods under the heterogeneous setting.
+where
+bUj
+	
+j∈[J] are the outputs of Algorithm 5. For comparison, we also record the coverage
+rates of the pooled estimator, where the confidence region for Uj is given by replacing bUj in
+(67) with bUpooled,j.
+Specifically, we choose the confidence level 1 − ξ to be 0 .95 and report the coverage
+rates of bU1 and bUpooled,1 with p = 50 and 100 in Figure 5. For both cases, our proposed
+estimator performs comparably to the pooled estimator when the SNR λ/σ is sufficiently
+large, achieving a high coverage rate around the nominal 95% level. It is worth noting
+that, compared to Figure 1, the requirement for SNR to achieve the asymptotic normality
+is more stringent than that to attain the optimal statistical error rate. This observation
+is consistent with our theoretical results: Corollary 2.1 guarantees the optimal statistical
+error rate under the condition λ/σ ≥ √prL, whereas Theorem E.1, which establishes the
+asymptotic normality, assumes a stronger condition that λ/σ ≥ L1/2(pr)3/4.
+82
+=============================
+(a) PROTEINS
+ (b) PTC FM
+Figure 6: The reconstruction errors of transfer learning between class 0 and class 1 of the
+PROTEINS and PTC FM datasets.
+F.2 Knowledge Transfer in Real Data Analysis
+In the real data analysis, we further apply our transfer learning algorithm (Algorithm 3)
+to conduct knowledge transfer between class 0 and class 1. Since the sample size of class 0
+is larger in both datasets, we let class 0 be the source task and class 1 be the target task.
+Similar to the previous procedure, we randomly select L training samples on both tasks
+and L′ test samples on the target task. The training samples on each task are averaged
+into a source tensor Ts and a target tensor Tt and then input into Algorithm 3 to obtain
+estimators
+
+[bUj bVj,t]
+	
+j=1,2,3. For the sample sizes, we still let L ∈ [1, 40] and L′ = 100.
+For comparison, we also record the performance of the “non-transfer” estimators, which are
+obtained only using the training samples on the target task. The results are displayed in
+Figure 6. We observe that the transfer learning method consistently outperforms the “nontransfer” method for both datasets when L > 5, demonstrating the advantage of leveraging
+knowledge from the source task.
+83

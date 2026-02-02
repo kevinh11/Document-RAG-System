@@ -1,0 +1,13 @@
+name: ocr_env
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.10
+  - pypdf=4.0.1
+  - pdf2image=1.17.0
+  - pytesseract=0.3.10
+  - pillow=10.2.0
+  - numpy=1.24.4
+  - poppler
+  - tesseract

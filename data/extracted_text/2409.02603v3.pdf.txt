@@ -1,0 +1,920 @@
+=============================
+Formalising Inductive and Coinductive Containers
+Stefania Damato /envel⌢pe/h⌢me
+University of Nottingham, Nottingham, UK
+Thorsten Altenkirch /envel⌢pe/h⌢me
+University of Nottingham, Nottingham, UK
+Axel Ljungström /envel⌢pe/h⌢me/orcid
+Stockholm University, Stockholm, Sweden
+Abstract
+Containers capture the concept of strictly positive data types in programming. The original
+development of containers is done in the internal language of locally cartesian closed categories
+(LCCCs) with disjoint coproducts and W-types, and uniqueness of identity proofs (UIP) is implicitly
+assumed throughout. Although it is claimed that these developments can also be interpreted in
+extensional Martin-Löf type theory, this interpretation is not made explicit. In this paper, we
+present a formalisation of the results that ‘containers preserve least and greatest fixed points’ in
+Cubical Agda , thereby giving a formulation in intensional type theory. Our proofs do not make
+use of UIP and thereby generalise the original results from talking about container functors on Set
+to container functors on the wild category of types. Our main incentive for usingCubical Agda is
+that its path type restores the equivalence between bisimulation and coinductive equality. Thus,
+besides developing container theory in a more general setting, we also demonstrate the usefulness of
+Cubical Agda ’s path type to coinductive proofs.
+2012 ACM Subject ClassificationTheory of computation→Type theory
+Keywords and phrasestype theory; container; initial algebra; terminal coalgebra; Cubical Agda
+Funding Axel Ljungström: This author is supported by the Swedish Research Council (Vetenskapsrådet) under Grant No. 2019-04545.
+Acknowledgements The authors would like to thank Tom de Jong, Nicolai Kraus, Anders Mörtberg,
+and Chris Purdy for fruitful discussions on this work, as well as the Agda Zulip and Discord
+communities for useful inputs and valuable comments.
+1 Introduction
+An inductive type is a type given by a list of constructors, each specifying a way to form an
+element of the type. Defining types inductively is a central idea in Martin-Löf type theory
+(MLTT) [19], with examples including the natural numbers, lists, and finite sets. In order for
+our inductive definitions to ‘make sense’, meaning their induction principle can be properly
+expressed without leading to inconsistencies (see [24, Section 5.6]),
+we need to impose conditions on the general form of a constructor. The condition we
+would like to impose on our inductive definitions is that they arestrictly positive. Dual to
+inductive types is the notion of a coinductive type, i.e. a type defined by a list of destructors.
+While inductive types are described by the different ways we can construct them, coinductive
+types are described by the ways we can break them apart. Coinductive types are typically
+infinite structures, and examples include the conatural numbers and streams. As is the case
+for inductive definitions, coinductive definitions also ought to be strictly positive in order to
+avoid inconsistencies.1 To ensure our type systems only admit such types, we seek a semantic
+description of strict positivity — this is precisely what containers provide.
+1 To be precise, in both cases we mean that the type’s signature functor should be strictly positive.
+arXiv:2409.02603v3 [cs.LO] 7 Apr 2025
+=============================
+2 Formalising Inductive and Coinductive Containers
+The theory of containers [1–4] (also referred to as polynomial functors in the literature [14])
+was developed to capture the concept of strictly positive data types in programming, and
+has been very useful in providing semantics for inductive types and inductive families. The
+original development of containers uses a categorical language, where containers are presented
+as constructions in the internal language of locally cartesian closed categories (LCCCs)
+with disjoint coproducts and W-types (so-called Martin-Löf categories), and a standard settheoretic metatheory is used. Abbott et al. claim in [3, Section 2.1] that these developments
+can also be interpreted as constructions in extensional MLTT. While Seely, Hofmann, and
+others show that this translation can be done in principle [15,22], the construction in type
+theory is not actually carried out.
+In this paper, we remedy this by providing a formalisation of existing results by Abbott et
+al. [3]. While the aformentioned paper implicitly assumes uniqueness of identity proofs (UIP)
+throughout, we do not assume this principle for any of the types involved in our formalisation.
+More precisely, the main contributions of this paper are:
+the formalisation of the results stating ‘container functors preserve initial algebras’ and
+‘container functors preserve terminal coalgebras’ (Theorems 13 and 14), and
+the generalisation of these results by proving them not in the category of sets, but in the
+wild category of types.
+The formalisation is written inCubical Agda [26], an extension of theAgdaproof assistant
+which implements (a cubical [11] flavour of) homotopy type theory (HoTT). Although a lot
+of the interest aroundCubical Agda is arguably due to its native support for the univalence
+axiom, our main motivation for using it is due to its treatment of equality as a path type, which
+restores the symmetry between inductive and coinductive reasoning inAgda. In intensional
+type theory, and therefore in vanillaAgda, working with inductive types is facilitated by
+using structural recursion and pattern matching. For coinductive types, although we do have
+copattern matching and some guarded corecursion, we cannot get very far when working in
+this setting. In particular, many equalities on coinductive types are impossible to prove in
+much the same way that equalities on function types cannot be proved: this requires some
+form of extensionality. Fortunately,Cubical Agda makes function extensionality provable,
+and many of the equalities on coinductive types that were previously impossible in vanilla
+Agda also become provable. With our formalisation, we contribute to theagda/cubical
+library [23], and hope to demonstrate that the practical developments brought to MLTT by
+cubical type theory extend beyond just computational univalence.
+Our formalisation is available athttps://github.com/stefaniatadama/formalisin
+g-inductive-coinductive-containers in a fork of theagda/cubical library. To access
+the code corresponding to specific results in the paper, the reader can consult the README
+file at the link above, or simply click the cog symbol/cognext to the respective result. We
+have taken some liberties concerning the typesetting in this paper and, although it should
+still be easy to follow, the syntax of the formalisation may differ slightly from the paper.
+The paper is organised as follows. In Section 2, we give a brief overview ofAgda and
+Cubical Agda , W- and M-types, and some container theory. In Section 3 we motivate and
+develop the constructions to be used in the main proofs, which are then given in Section 4.
+Lastly, we conclude in Section 5 with some related work and future avenues of study.
+2 Background
+In this section, we present some background material that aids in understanding the rest of
+the paper. We start by giving an overview ofAgda and Cubical Agda concepts that will
+be used throughout the paper. We then review W- and M-types, as well as the theory of
+containers adapted to wild categories.
+=============================
+S. Damato, T. Altenkirch, and A. Ljungström 3
+2.1 Agda and Cubical Agda
+Agda is a dependently typed functional programming language and proof assistant. It supports inductive data types, e.g. the unit type, the empty type, the natural numbers
+data⊤: Type where
+tt :⊤
+data⊥: Type where data N : Type where
+zero : N
+suc : N→N
+and record types, e.g.Σ-types and (coinductive) streams.
+record Σ (A : Type) (B : A→Type) : Type where
+constructor _,_
+field
+fst : A
+snd : B fst
+record Stream (A : Type) : Type where
+coinductive
+field
+hd : A
+tl : Stream A
+Agda supports pattern matching on inductive data types, and dually supports copattern
+matching on record and coinductive data types, as shown below.
+isEven : N→Type
+isEven zero =⊤
+isEven (suc zero) =⊥
+isEven (suc (sucn)) = isEvenn
+from : N→Stream N
+hd (from n) = n
+tl (from n) = from (sucn)
+We note thatAgda uses the syntax(a :A)→B arather thanΠa:AB a; we will use both notations interchangeably throughout the paper. We also remark that the syntax{a :A}→B a
+is available inAgda and denotes the same construction but witha an implicit argument.
+Cubical Agda [26] extends Agda with primitives from cubical type theory [11,12]. While
+the original motivation behind this extension was arguably to allow for native support for
+Voevodsky’s univalence axiom [27] and higher inductive types [18], we are primarily interested
+in Cubical Agda ’s representation of equality. The equality type inCubical Agda , also called
+the path type, restores the equivalence between bisimilarity and equality for coinductive
+types. In order to explain how, let us briefly introduce some of the elementary machinery of
+Cubical Agda .
+The main novelty ofCubical Agda is the addition of an interval (pre-)typeI. This type
+has two termsi0,i1 : I denoting the endpoints of the interval. It comes equipped with
+operations, such as a ‘reversal’ operation∼: I→I, which allow us to internalise the usual
+homotopical notion of a path and take that as our definition of equality. Indeed, an equality
+p between two pointsx,y : A, denotedp : x≡y, is a path inA between x and y, i.e. a
+function p : I→A such thatp i0 is definitionally equal tox and p i1 is definitionally equal to
+y. To showcase some elementary constructions of paths inCubical Agda , consider e.g. the
+constructions/proofs of reflexivity and symmetry.
+refl : {x : A}→x≡x
+refl {x = x} i = x
+_−1 : x≡y→y≡x
+(p −1) i = p (∼i)
+As in plain MLTT, there is also a notion of dependent path inCubical Agda expressed by
+the primitive type calledPathP. This type generalises the path type by considering dependent
+functions (i : I)→Ai instead of only non-dependent onesI→A. In this paper, we adopt an
+informal approach and writea ≊b for the statement that ‘a :A is equal tob :B modulo
+=============================
+4 Formalising Inductive and Coinductive Containers
+some path of typesp :A≡B’. The definition of the path of types will often be omitted from
+the main text, as it almost always can be automatically inferred from context. However, it
+will be included in a separate text box for the interested reader, although it can generally be
+ignored by the reader focussing on the broader picture.
+On a related note, we also mention here that theCubical Agda primitives allow us to
+define transport :A≡B→A→B. As usual we have that, for anyp :A≡B, the type of
+dependent pathsa ≊b modulo p is equivalent to the typetransportpa ≡b.
+One of the key advantages ofCubical Agda ’s treatment of equality is that it renders
+function extensionality a triviality:
+funExt : ((x : A)→f x ≡g x )→f ≡g
+funExt p i x = p x i
+A consequence of this is that we can use the typesf ≡g and (x : A) →f x≡g x
+interchangeably without having to worry about introducing any bureaucracy when moving
+from one to the other; inCubical Agda , equality of functionsis by definitionpointwise
+equality. In a similar way, and especially important for us, the equality type of a coinductive
+type is bisimulation modulo copattern matching. In particular,id below can be shown to be
+an equivalence [5]. To the best of our knowledge, this feature is unique toCubical Agda .
+record _≈_ (xs ys : Stream A) : Set where
+coinductive
+field
+hd≡: hd xs≡hd ys
+tl≈: tl xs≈tl ys
+id : (xs ys : Stream A)→xs≈ys→xs≡ys
+hd (id xs ys p i ) = hd≡p i
+tl (id xs ys p i ) = id (tlxs) (tl ys) (tl≈p) i
+2.2 The W-type and the M-type
+The typeW, due to Martin-Löf [20,21], is the type of well-founded, labelled trees. A tree
+of type W can be infinitely branching, but every path in the tree is finite.W takes two
+parameters S : Type and P : S→Type. We think ofS as the type of shapes of the tree, and
+for a given shapes :S, the tree has(P s)-many positions. The key property ofW is that it
+is the universal type for strictly positive inductive types, i.e. any strictly positive inductive
+type can be expressed usingW.
+data W (S : Type) (P : S→Type) : Type where
+sup-W : (s : S)→(P s →W S P )→W S P
+▶ Example 1. We encode the type of natural numbersN by definingS and P as below
+(where A⊎B is the sum type ofA and B with constructorsinl and inr).
+S =⊤⊎⊤
+P (inl _) =⊥
+P (inr _) =⊤
+S encodes the possible constructors we can choose (inl is for zero, inr is for succ), and P
+encodes the number of subtrees (or recursive arguments) each choice ofS has. Thus W S P
+encodes N. For example,zero is represented by the tree on the left below,succ zeroby the
+tree on the right, and so on.
+inl tt
+inr tt
+inl tt
+=============================
+S. Damato, T. Altenkirch, and A. Ljungström 5
+The typeM, first studied by Abbott et al. [3] and van den Berg and De Marchi [25], is the
+type of non-well-founded, labelled trees. A tree of typeM can have both finite and infinite
+paths. M takes two parametersS : Type and P : S→Type, and we think of them similarly
+as forW. Dually toW, M is the universal type for strictly positivecoinductive types.
+record M (S : Type) (P : S→Type) : Type where
+coinductive
+field
+shape : S
+pos : P shape→M S P
+▶ Example 2. If we defineS and P as in Example 1, thenM S Pis an encoding of the
+conatural numbers N∞.
+record N∞: Type where
+coinductive
+field
+pred∞: Maybe N∞
+Apart from having all the natural numbers as its elements,N∞also has an ‘infinite number’
+whose predecessor is itself. This is represented by the infinite tree shown below. ThisM-tree
+clearly has an infinite path.
+inr tt
+We will see in Section 4 that it is useful to have an explicit account of the coinduction
+principle ofM, which states that any twom0,m 1 : MSQ that can be related by a bisimulation
+are equal. In Cubical Agda , we can define the type of bisimulations onM as M-R below.
+For a relationR to be a bisimulation onM, it has to relate 2 elements ofM whenever their
+shapes are equal and theirpositions are related byR.
+record M-R (R : M S Q →M S Q →Type) (m0 m1 : M S Q ) : Type where
+field
+s-eq : shape m0≡shape m1
+p-eq : (q0 : Q (shape m0)) (q1 : Q (shape m1))
+(q-eq : q0 ≊ q1)→R (pos m0 q0) (pos m1 q1)
+Above,q-eq is a dependent path over the path of types (λi→Q (s-eqi))
+We can then prove the coinduction principle using interval abstraction and copattern matching.
+MCoind : (R : M S Q →M S Q →Type)
+(is-bisim : {m0 m1 : M S Q }→R m 0 m1→M-R R m 0 m1)
+{m0 m1 : M S Q }→R m 0 m1→m0≡m1
+shape (MCoind R is-bisim r i ) = s-eq (is-bisim r ) i
+pos (MCoind R is-bisim {m0 = m0}{m1 = m1} r i ) q =
+MCoind R is-bisim {m0 = pos m0 q0} {m1 = pos m1 q1} (p-eq (is-bisim r ) q0 q1 q2) i
+Above,q0, q1, andq2 are all of the formtransport... q. The constructions of these transports
+use some rather technical cube algebra; we omit the details and refer the interested reader to
+the formalisation.
+=============================
+6 Formalising Inductive and Coinductive Containers
+2.3 Containers
+The container and container functor definitions in this section are adapted from [3] to the
+wild category of typesType.2 A wild category (or precoherent category in the sense of [10]) is
+a precategory as in [24], except the type of morphisms need not be an h-set (i.e. satisfies UIP).
+We observe thatType is in fact a 2-coherent category in the sense of [10], and moreover its
+triangle and pentagon coherators are trivial [10, Example 2.2.5]. The definitions of container
+functor algebras are standard category theory definitions also adapted to this setting, with
+the initial algebra definition being motivated by [16, Definition 5].
+▶ Definition 3(/cog). A (unary) containeris given by a pair of typesS : Type and P :S→
+Type, which we write asS◁P.
+▶ Example 4. For a fixed typeA, the container representation ofListA : Type is given by
+N◁Fin. The shape of a list is a natural numbern representing its length, and there are
+n-many positions for data to be stored in a list, represented byFinn, the type of finite sets
+of sizen.
+In practice, many data types are parameterised by one or more types. For example,
+List (A : Type) : Type (this time,A is not fixed) andVec (A : Type): N→Type are both
+parameterised by the typeA of data to be stored in them. In order to be able to reason
+about such parameterised data types, as well as to construct fixed points of containers, we
+will need containers parameterised by some (potentially infinite) indexing typeI. We call
+these I-ary containers.
+▶ Definition 5(/cog). AnI-ary containeris given by a pairS : Type and P :I→S→Type,
+which we write asS◁P.
+Above, P can be thought of asI families of families overS. We will sometimes write
+P0,P 1,... instead of Pi0, Pi1,... to enumerate the families overS.
+▶ Example 6. We representList (A : Type) : Type, whereA is parameterised and not fixed,
+as the binary containerS◁(P0,P1) via the below definitions.
+S : Type
+S :=⊤⊎⊤
+P0 : S→Type
+P0 (inl tt) :=⊥
+P0 (inr tt) :=⊤
+P1 : S→Type
+P1 (inl tt) :=⊥
+P1 (inr tt) :=⊤
+The type of shapesS reflects the fact that there are two ways to construct a list, i.e. as
+either nil or cons. P0 defines positions for the parameterA and P1 defines positions for the
+recursive argument in either case ofS.
+Unary containers are triviallyI-ary containers whenI is the unit type, so henceforth in this
+section we will only considerI-ary containers.
+To every containerS ◁P, we associate a wild functor which maps a family of types
+X :I→Type to a choice of shapes :S, and for everyi :I and position Pis associated to
+s, a value of typeXi to be stored at that position.
+2 We note that we useType to refer to both the wild category of types as well asCubical Agda ’s universe
+of types.
+=============================
+S. Damato, T. Altenkirch, and A. Ljungström 7
+▶ Definition 7(/cog). The container functorassociated to anI-ary containerS◁P is the wild
+functor JS◁PK: (I→Type)→Type with the following actions on objects and morphisms.3
+Given X :I→Type, we defineJS◁PK X :=
+∑
+s:S
+((i :I)→Pis→Xi).
+Given X, Y :I→Type, and a morphismf : (i :I)→Xi→Yi, we define
+JS◁PKf (s,g ) := (s,f◦g)
+for s :S and g : (i :I)→Pis→Xi.
+As a special case of the above definition, given an(I + 1)-ary containerF =S◁R, we
+will later need to write it in a way where we single out one component from it. We splitR
+into P and Q and writeF as having componentsS : Type, P: I→S→Type,Q : S→Type,
+and use the notationF = (S◁P,Q ). Given X: I→Type and Y : Type, thenS, P, and Q
+satisfy the below.
+JS◁P,Q K(X,Y ) =
+∑
+s:S
+(
+(i :I)→Pis→Xi
+)
+×(Qs→Y )
+▶ Example 8. Container functors allow us to view strictly positive types simply as memory
+locations in which data can be stored. The container functor associated toN◁Fin allows us to
+represent concrete lists. The list ofChars [‘r’, ‘e’, ‘d’] is represented as(3, (0 ↦→‘r’; 1↦→‘e’;
+2 ↦→‘d’)) :
+∑
+n:N
+(Finn→Char).
+The two main results formalised in this paper concern the initial algebra and terminal
+coalgebra of a container functor. We define explicitly what we mean by these in the setting of
+wild categories and wild functors. We note that for (at least a naïve definition of) a functor of
+wild categoriesF : C→C, it is not in general the case thatF-algebras form a wild category.
+However, this is the case for container functors. This follows relatively directly from the
+properties ofType we mentioned at the start of the section.
+▶ Definition 9(/cog). For a (unary) container functorJF K: Type→Type, thewild category of
+JF K-algebras, denoted AlgJF K, is defined as follows.
+Objects are algebras: pairs (X : Type,α: JF KX→X).4
+A morphism of algebras(X,α)→(Y,β) is a functionf : X→Y such that the following
+square commutes.
+JF KX JF KY
+X Y
+JF Kf
+α β
+f
+▶ Definition 10(/cog). The initial algebraof a (unary) container functorJF K: Type→Typeis
+an algebra (I,ι) such that for every other algebra(X,α), AlgJF K((I,ι), (X,α)) is contractible.
+The wild category ofJF K-coalgebras CoalgJFK is dual to Definition 9, where the objects,
+coalgebras, are defined as pairs (X : Type,α: X →JF KX). The terminal coalgebra is
+then an object(T,τ) such that for every other coalgebra(X,α), CoalgJF K((X,α), (T,τ)) is
+contractible.
+3 Here, I→Type refers to the wild category ofI-indexed families of types.
+4 X is sometimes called the carrier.
+=============================
+8 Formalising Inductive and Coinductive Containers
+3 Setting up
+In this section, we state precisely what it is that we want to prove and start attacking the
+problem. We construct a candidate initial algebra and terminal coalgebra for a general
+container functor, which in the following section we prove to be correct. We also discuss a
+generalised induction principle for the inductive familyPos of finite paths in a tree.
+3.1 Calculation of the initial algebra and terminal coalgebra
+Given a container functorJF K: (I + 1→Type)→Type, which we write asF = (S◁P,Q ),
+we need to specify container functors
+JAµ◁BµK: (I→Type)→Type
+JAν◁BνK: (I→Type)→Type
+such that
+JAµ◁BµK X∼=µY.JF K(X,Y ),
+JAν◁BνK X∼=νY.JF K(X,Y ).
+Above, and for the remainder of the paper,∼= is used to denote an equivalence of types.5
+The symbolsµand νdenote partial operators taking a wild functor to the carrier of its
+initial algebra or terminal coalgebra respectively, if they exist. The notationµY.JF K(X,Y )
+is shorthand for the initial algebra of the wild functorG defined byGY := JF K(X,Y ), and
+similarly forν.
+We now illustrate how we calculate containers(Aµ◁Bµ) and (Aν◁Bν) in I parameters
+to make the above isomorphisms hold. CalculatingAµand Aνis straightforward. If we set
+X =⊤in the above, we get
+Aµ∼= JAµ◁BµK⊤∼=µY.JF K(⊤,Y )∼=µY.
+∑
+s:S
+(Qs →Y )∼=µY.JS◁QKY∼= WSQ
+Aν∼= JAν◁BνK⊤∼=νY.JF K(⊤,Y )∼=νY.
+∑
+s:S
+(Qs →Y )∼=νY.JS◁QKY ∼= MSQ.
+The last step follows from the fact that the least (resp. greatest) fixed point of the container
+functor in one variableJS◁QK is WSQ (MSQ), theW-type (M-type) with shapesS and
+positions Q.
+Calculating Bµ: I→WSQ →Type and Bν: I→MSQ →Type is a bit more involved.
+Our reasoning below applies to bothWSQ and MSQ, so we consider any fixed pointϕof
+the container functorJS◁QK and construct B: I→ϕ→Type. Being a fixed point ofJS◁QK
+means thatϕconsists of a carrierC : Type together with an isomorphism,χ: JS◁QKC∼= C.
+record FixedPoint : Type1 where
+field
+C : Type
+χ: (Σ[ s∈S ] (Q s →C))∼= C
+5 In HoTT, there are several different notions of type equivalence. In our formalisation, we primarily
+use a definition in terms ofquasi-inverses [24, Definition 2.4.6], i.e. a function with an explicit inverse.
+All statements in this paper are independent of this particular choice and can be read with any other
+reasonable notion of equivalence in mind.
+=============================
+S. Damato, T. Altenkirch, and A. Ljungström 9
+In particular, we haveWAlg : FixedPointwhose carrier isWSQ and MAlg : FixedPointwhose
+carrier isMSQ (for theχcomponents, we refer the reader to the formalisation).
+If JC◁BKX is to be a fixed point ofJF K(X,−), by Lambek’s theorem [17], the following
+isomorphism is induced.
+JF K(X, JC◁BK X)∼= JC◁BK X (1)
+By massaging the left hand side of this isomorphism, we can write it as a container functor
+in terms of onlyX.
+∑
+s:S
+((∏
+i
+(Pis →Xi)
+)
+×(Qs →JC◁BK X)
+)
+=
+∑
+s:S
+((∏
+i
+(Pis →Xi)
+)
+×
+(
+Qs →
+∑
+c:C
+(∏
+i
+(Bic →Xi)
+)))
+definition of J_K
+∼=
+∑
+s:S
+((∏
+i
+(Pis →Xi)
+)
+×
+∑
+f : Qs→C
+(∏
+q:Qs
+∏
+i
+(Bi (f q)→Xi)
+))
+distributivity of Π
+over Σ
+∼=
+∑
+(s,f ) :
+∑
+s:S (Qs→C)
+(∏
+i
+(
+Pis +
+∑
+q:Qs
+(Bi (f q))
+)
+→Xi
+) commutativity of
+×and (A →
+C)×(B→C)∼=
+(A +B)→C
+=
+r∑
+s:S
+(f : Qs →C)◁
+(
+λi.Pis +
+∑
+q:Qs
+(Bi (f q))
+)z
+X definition of J_K
+The induced isomorphism (1) can then be written as
+r∑
+s:S
+(f : Qs →C)◁
+(
+λi.Pis +
+∑
+q:Qs
+Bi (f q)
+)z
+X∼= JC◁BK X.
+We already have the isomorphismχ: ∑
+s:S(f : Q s→C)∼= C on shapes. We will also
+need the below isomorphism on positions fori :I and c : C. We start using the notation
+(ϕχ−1
+0)c and (ϕχ−1
+1)c for the first and second projections of(χ−1 c).
+(
+Pi ((ϕχ−1
+0)c) +
+∑
+q:Q ((ϕχ−1
+0)c)
+Bi ((ϕχ−1
+1)cq )
+)
+∼= Bic
+We use this as our definition ofB, which we hereafter callPos, as an inductive family overC.
+In our code,Pos is also parameterised by a fixed pointϕ.
+data Pos (ϕ: FixedPoint) (i : I) :ϕ.C→Type where
+here : {c : ϕ.C}→P i ((ϕ χ−1
+0) c)→Posϕi c
+below : {c : ϕ.C} (q : Q ((ϕ χ−1
+0) c))→Posϕi ((ϕ χ−1
+1) c q)→Posϕi c
+It turns out thatPos works for both cases: we setBµ= Pos WAlgand Bν= Pos MAlg. It is
+not immediately clear that choosingBνto be an inductive (and not coinductive) family over
+MSQ would be the right choice in the coinductive case, so we explain why this works in a
+bit more detail. Intuitively, we can think ofPos as the type of finite paths through aW or M
+tree. To see this more clearly, we look atPos specified toϕ= MAlg and elide the indexing
+type, which would be equivalent toPosM below.
+data PosM : MS Q →Type where
+here : {m : M S Q }→Q (shape m)→PosM m
+below : {m : M S Q } (p : Q (shape m))→PosM ((pos m) p)→PosM m
+=============================
+10 Formalising Inductive and Coinductive Containers
+Now, as an example, recall from Section 2.2 theM trees encoding 0, 1, and∞respectively of
+type N∞.
+inl tt
+inr tt
+inl tt
+inr tt
+For the first tree,PosM would be empty, as neitherhere nor below can be used to construct
+an element, sinceQ (inl tt) is empty. For the second tree,PosM would consist solely of the
+element here tt, sinceQ (inr tt) is⊤, but we cannot construct anything viabelow, sincePosM
+for 0 is empty. For the third tree,PosM consists ofhere tt, below (here tt), below (below (here
+tt)), and so on, ad infinitum. AlthoughM trees can have infinite paths, like in the third case,
+any position (i.e. where data is stored in the tree, even though this example does not involve
+payloads) is obtained via a finite path, and sincePosM encodes exactly the finite paths, it is
+precisely what is required. We verify this is actually the case in Section 4.
+3.2 Generalised induction principle for Pos
+We take the opportunity to mention the induction principle forPos, which will come in
+useful later. In general, given a fixed point ϕ, an index i : I, and a family of types
+A : (c :ϕ.C)→Posϕic→Type equipped with
+h :{c :ϕ.C}(p :P i((ϕχ−1
+0)c))→Ac (herep)
+b :{c :ϕ.C}(q :Q ((ϕχ−1
+0)c)) (p : Posϕi((ϕχ−1
+1)cq ))→A ((ϕχ−1
+1)cq )p →
+Ac (belowq p)
+induces, in the obvious way, a dependent function(c : ϕ .C) (p : Pos ϕ i c)→A c p. In
+Cubical Agda , this is precisely the induction principle we get from performing a standard
+pattern matching. In practice, however, this induction principle is quite limited. The primary
+difficulty we run into is in the case whereA is only defined over(d :D) and Posϕi(f d)
+for some fixed functionf :D→ϕ.C. In this case, the induction principle above does not
+apply sinceA is not defined over all ofϕ.C (this is entirely analogous to how path induction
+does not apply to paths with fixed endpoints). There are, of course, special cases when the
+induction principle is still applicable: for instance, whenf is a retraction. In fact, we only
+need f to satisfy a weaker property, namely the following.
+▶ Definition 11.Given a fixed pointϕ, a function f : D→ϕ .C is called aϕ-retraction if
+for anyd :D, the liftˆfd in the diagram to the
+right exists.
+D
+Q ((ϕχ−1
+0) (f d)) C
+fˆfd
+(ϕχ−1
+1) (f d)
+▶ Lemma 12 (Generalised Posinduction, /cog). Let ϕbe a fixed point,i : I an index, and
+f :D→ϕ .C a ϕ-retraction. LetA : (d :D)→Posϕ i(f d)→Type be a dependent type
+equipped with
+h :{d :D}(p :P i((ϕχ−1
+0) (f d)))→Ad (herep)
+b :{d :D}(q :Q ((ϕχ−1
+0) (f d))) (p : Posϕi((ϕχ−1
+1) (f d)q))→A (ˆfd q)ˆp →
+Ad (belowq p)
+whereˆp is p transported along the witness of the fact the diagram in Definition 11 commutes.
+This data induces a dependent function(d :D) (p : Posϕi(f d))→Adp .
+Proof sketch. The induction principle follows immediately from the usual induction principle
+for Pos but with the familyˆA : (c :ϕ.C)→Posϕic→Type defined by
+ˆAcp := (d :D)(t :c≡f d)→Ad ˆp
+=============================
+S. Damato, T. Altenkirch, and A. Ljungström 11
+where ˆp denotes the result of transportingp along t :c≡f d. We obtain the appropriate
+statement by settingc :=f d. ◀
+4 Fixed points
+Let us now show that the constructions from Section 3 are correct:JWSQ◁Pos WAlgK X is
+the initial JF K(X,−)-algebra carrier, andJMSQ◁Pos MAlgK X is the terminalJF K(X,−)coalgebra carrier. The proofs in this section mostly follow those given in [3], but in the more
+general (UIP-free) setting ofType instead of Set.
+We start off by showing thatJWS Q◁Pos WAlgK X is the initialJS◁P,Q K(X,−)-algebra
+carrier. This proof is relatively straightforward.
+▶ Theorem 13 (/cog). Let F = (S ◁P,Q ) be a container in Ind + 1 parameters with
+S : Type, P: Ind →S →Type, Q: S →Type. For any fixed X: Ind →Type, the type
+JWS Q◁Pos WAlgK X is the carrier of the initial algebra ofJF K(X,−): Type→Type, i.e.
+JWS Q◁Pos WAlgK X∼=µY.JF K(X,Y ).
+Proof of Theorem 13.We writeW for W S Qand Posµfor Pos WAlg. We construct an
+JF K(X,−)-algebra with carrierJW◁PosµK X by defining a morphism
+into: JF K(X, JW◁PosµK X)→JW◁PosµK X
+by induction onPosµas follows.
+fst (into ((s , f) , g , h)) = sup-Ws f
+snd (into ((s , f) , g , h)) ind (here p) = g ind p
+snd (into ((s , f) , g , h)) ind (below q b) = h ind q b
+Then (JW◁PosµK X,into) is an JF K(X,−)-algebra. Now for any other algebra(Y,α), we
+need to defineα: JW◁PosµK X→Y uniquely such that the below diagram commutes.
+JF K(X, JW◁PosµK X) JW◁PosµK X
+JF K(X,Y ) Y
+into
+JF K(X,α) α
+α
+(2)
+We defineα: ∑
+w:W
+((i :Ind)→Posµiw→Xi)→Y by induction onW, as shown below.6
+α: Σ[ w∈W S Q ] ((i : Ind)→Posµi w →X i )→Y
+α(sup-W s f , k) =α(s , g ,λq→α(f q , λi→h i q ))
+where
+g : (i : Ind)→P i s →X i
+g i p = k i (here p)
+h : (i : Ind)→(q : Q s)→Posµi (f q )→X i
+h i q b = k i (below q b)
+6 Technically, this definition raises a termination checking error, but this is easily fixed in the actual code
+by defining the uncurried version first then writingαin terms of it.
+=============================
+12 Formalising Inductive and Coinductive Containers
+That (2) commutes then follows definitionally.
+The only thing left to show is thatαis unique. We assume there is another arrow
+˜α: JW◁PosµK X→Y making (2) commute, i.e.
+˜α◦into≡α◦JF K(X, ˜α), (3)
+and prove that forw : W,k : Posµiw→Xi, we have˜α(w,k )≡α(w,k ). By induction onW,
+we just have to show that fors :S,f : Qs →W, we have˜α(sup-Wsf,k )≡α(sup-Wsf,k ).
+This follows easily fromα’s definition, assumption (3), and our inductive hypothesis.◀
+Next, we show thatJM S Q◁Pos MAlgK X is the terminalJS◁P,Q K(X,−)-coalgebra
+carrier. This proof is significantly more challenging than the previous one, both theoretically
+in that we use a modified version of the induction principle forPos, and also technically in
+that we have to go through several workarounds forCubical Agda to accept our proof. It
+also requires us to use a considerable amount of path algebra to prove coherences that are
+not needed when assuming UIP, which appears to be implicitly assumed in the original proof.
+▶ Theorem 14 (/cog). Let F = (S ◁P,Q ) be a container in Ind + 1 parameters with
+S : Type, P: Ind→S→Type, andQ: S→Type. For any fixedX: Ind→Type, the type
+JMS Q◁Pos MAlgK X is the carrier of the terminal coalgebra ofJF K(X,−): Type→Type,
+i.e.
+JMS Q◁Pos MAlgK X∼=νY.JF K(X,Y ).
+Before we prove Theorem 14, we spell out what it is we need to show. We writeM for MS Q
+and Posνfor Pos MAlg. First, we construct anJF K(X,−)-coalgebra with carrierJM◁PosνK X
+by defining
+out: JM◁PosνK X→JF K(X, JM◁PosνK X)
+roughly asinto−1, whereinto is the function from Theorem 13.
+out (m , k) = (shapem , pos m) , ((λind p →k ind (here p)) , (λind q b →k ind (below q b)))
+So (JM◁PosνK X,out) is an JF K(X,−)-coalgebra. For any other algebra(Y,β), we need to
+defineβ: Y →JM◁PosνK X uniquely, such that the below diagram commutes.
+Y JF K(X,Y )
+JM◁PosνK X JF K(X, JM◁PosνK X)
+β
+β
+JF K(X,β)
+out
+(4)
+To this end, from now on we fixβ: Y→JF K(X,Y ) with the following components.
+βs: Y→S
+βg: (y :Y ) (i :Ind)→Pi (βsy)→Xi
+βh: (y :Y )→Q (βsy)→Y
+To prove Theorem 14 we (i) constructβ: Y→∑
+m:M
+((i :Ind)→Posν im→Xi) such that
+(4) commutes and (ii) show that thisβis unique. This will be the content of Lemmas 15
+and 16.
+=============================
+S. Damato, T. Altenkirch, and A. Ljungström 13
+▶ Lemma 15(/cog). There is a functionβ: Y →∑
+m:M
+((i :Ind)→Posν im→Xi) making
+(4) commute.
+Proof/construction. We will defineβby
+β: Y→Σ[ m∈M ] ((ind : Ind)→Posνind m →X ind )
+βy = β1 y , β2 y
+whereβ1 : Y →Mis defined by coinduction onMandβ2 : (y :Y ) (i :Ind)→Posν i(β1 y)→
+Xi is defined by induction onPosνas follows.
+β1 : Y→M
+shape (β1 y) =βs y
+pos (β1 y) =β1◦(βh y)
+β2 : (y : Y) (ind : Ind)→Posνind (β1 y)→X ind
+β2 y ind (here p) =βg y ind p
+β2 y ind (below q p) =β2 (βh y q ) ind p
+This construction makes (4) commute by definition. ◀
+To show thatβis unique, we assume there is another arrow˜β: Y→JM◁PosνK X making
+the above diagram commute, i.e.
+out◦˜β≡JF K(X, ˜β)◦β, (5)
+then show that˜β≡β. Naming ˜β’s first and second projections˜β1 and ˜β2, assumption(5)
+can be split up into the paths shown below. We remark that all but the first one of these
+paths are dependent paths. In what follows, we fixy :Y.
+comm1 y : shape ( ˜β1 y)≡βsy
+comm2 y : pos ( ˜β1 y) ≊ (λq→˜β1 (βhy q))
+dependent path over (λi→Q (comm1 y i)→M)
+comm3 y : (λindp→˜β2 y ind(herep)) ≊βg y
+dependent path over (λi→(ind :Ind)→P ind(comm1 y i)→X ind)
+comm4 y : (λindq b→˜β2 y ind(belowq b)) ≊ (λindq b→˜β2 (βhy q)indb )
+dependent path over (λi→(ind :Ind)(q :Q (comm1 y i))→Posν ind(comm2 y iq)→X ind)
+These equations simply express the fact that for˜βto make diagram(4) commute, ˜β1 and ˜β2
+have to be defined in the same way component-wise asβ1 and β2, up to a path.
+▶ Lemma 16(/cog). The functionβ: Y→∑
+m:M
+((i :Ind)→Posν im→Xi) from Lemma 15
+is unique. In other words, under the assumption of the existence ofcomm1–comm4 above,
+we can construct the following paths.
+fstEq : (y : Y)→˜β1 y≡β1 y
+sndEq : (y : Y)→˜β2 y ≊ β2 y
+dependent path over (λi→(ind :Ind)→Posvind (fstEqy i)X ind)
+Proof of Lemma 16, part 1: construction offstEq. Recallthecoinductionprinciple MCoind
+from Section 2. Using this, we can provefstEq in a rather straightforward manner. To apply
+it, we need to construct a binary relationR on M. We construct it as an inductive family
+that relates precisely those terms we need to prove equal, i.e.˜β1 y and β1 y.
+=============================
+14 Formalising Inductive and Coinductive Containers
+data R : M→M→Type where
+R-intro : (y : Y)→R (˜β1 y) (β1 y)
+We then prove that it is a bisimulation using copattern matching.
+isBisimR : {m0 m1 : M}→R m0 m1→M-R R m0 m1
+s-eq (isBisimR (R-introy)) = comm1 y
+p-eq (isBisimR (R-introy)) q0 q1 q-eq = transport...(R-intro (βh y q 1))
+Here, the second goal is of type R (pos ( ˜β1 y q0)) (β1 (βhy q1)) while R-intro (βhy q1) is of type
+R ( ˜β1 (βhy q1)) (β1 (βhy q1)). This mismatch is adjusted using comm2. Explicitly, we transport
+over the path of types (λi→R (comm2 y (∼i) ( q-eq (∼i)))).
+This allows us to finish the construction offstEq.
+fstEq y = MCoind R isBisimR (R-introy) ◀
+Before we continue with the construction ofsndEq, let us briefly discuss some of the
+finer points concerning the construction offstEq. Because we usedMCoind and isBisimR
+to construct fstEq, its definition is somewhat opaque. Fortunately, the construction is
+well-behaved onshape and thus the action ofshape on (fstEqy) computes definitionally to
+comm1 y. This means that the action ofpos on (fstEq y) can be viewed as a dependent
+path pos ( ˜β1 y) ≊ β1◦(βh y) over the path of types (λ i→Q (comm1 y i)→M).
+There is another canonical element of this type obtained by simply composingcomm2 with
+a corecursive call offstEq — let us call itfstEqPos. It is defined as the composition of paths
+pos ( ˜β1 y) (λq→˜β1 (βhy q)) β1 (βhy q)
+comm2 y fstEq◦(βhy)
+(6)
+where the squiggly arrow indicates that(comm2 y) is a dependent path. We can now ask
+whether pos computes to (fstEqPos y) on (fstEq y) (which in essence just says thatfstEq
+satisfies the obvious coinductive computational rule). This would be entirely trivial if we
+had assumed UIP but now becomes something we cannot take for granted. Fortunately, it
+turns out we can still prove it.
+▶ Lemma 17(/cog). For ally :Y, we havefstEqPosy≡(λi→pos (fstEqy i)).
+Proof sketch of Lemma 17.The lemma is proved by abstracting and applying function
+extensionality and path induction oncomm1. In this special case, i.e. whencomm1 y = refl,
+one can simplify the instances ofisBisimR and MCoind used in the construction offstEq. We
+omit the details which are just technical path algebraic manipulations and refer the reader
+to the formalisation. ◀
+One may reasonably ask why this is a lemma and not simply part of thedefinition of fstEq.
+We discuss this in Section 4.1.
+Let us now move on to the construction ofsndEq. We constructsndEq using Lemma 12
+which requires the following fact.
+▶ Lemma 18.β1 is anMAlg-retraction.
+Proof. By unfolding definitions, we see that the statement boils down to constructing, for
+each y : Y, a functionˆfy : Q (βs y)→Y such that the following identity holds for each
+q :Q (βsy).
+β1y (ˆfy q)≡M β1y (βhy q) (7)
+Defining ˆfy =βhymakes (7) hold definitionally. ◀
+=============================
+S. Damato, T. Altenkirch, and A. Ljungström 15
+Finally, we are ready to constructsndEq and thereby finish the proof of Lemma 16.
+Proof of Lemma 16, part 2: construction ofsndEq. For ease of notation, we define, for
+each ind :Ind and y :Y, the functiontr y : Posν ind(β1 y)→Posν ind( ˜β1 y) to be the
+function obtained by transporting via(fstEqy)−1.7 For the construction ofsndEq, we first
+note that, by function extensionality and the interchangeability of dependent paths and
+transports, constructingsndEq is equivalent to showing that
+˜β2 y ind(try t)≡β2 y indt (8)
+for ind : Ind and t : Posν ind(β1 y). In light of Lemma 18, we may apply Lemma 12 in
+order to induct ont. Whent is of the formherep, there is not much to show. Indeed, by
+translating this instance of(8) back into the language of dependent paths, we see that the
+data is given precisely bycomm3.
+When t is of the formbelowq p, we may assume inductively that we have a path
+˜β2 (βhy q)ind (tr (βhy q)p)≡β2 (βhy q)indp (9)
+and the goal is to show that
+˜β2 y ind(try (belowq p))≡β2 y ind(belowq p). (10)
+The RHS of (10) is, by definition, equal to the RHS of(9). By commuting transports withbelow and usingcomm4, we can rewrite the LHS of(9) to a term of the form
+˜β2 y ind(below (transport ... q) (transport ... p)). Commuting transports withbelow in the
+LHS of(10), we get a term of the same form, albeit with transports over slightly different families. Thus, it remains to equate these families. We spare the reader the technical details and
+simply point out that this task, after some path algebra, boils down to precisely Lemma 17.
+This concludes the proof of Lemma 16 and thus also of Theorem 14. ◀
+▶ Example 19. For a concrete example of Theorem 13 and Theorem 14, considerS, P0, and
+P1 as defined in Example 6. Then for a fixedX : Type, JS◁P0,P1K(X,−): Type→Type
+has an initial algebra with carrierJN◁FinKX, and it has a terminal coalgebra with carrier
+JN∞◁CofinKX. N∞is defined as in Example 2 andCofin is the inductive type family
+over N∞of finite and infinite sets. We note thatJS◁P0,P1K(X,−)∼=⊤⊎(−×X), the
+signature functor forList. N◁Fin is the container representation of lists whileN∞◁Cofin is
+the container representation of colists (the type of finite and infinite lists).
+4.1 The absence of UIP and Agda’s termination checker
+One of the key contributions of this paper is the fact we were able to formalise Lemma 16
+without using UIP. Our main difficulty was proving the technical Lemma 17 which essentially
+says thatfstEq is coinductively defined in the obvious manner. In theory,Cubical Agda
+should allow us to definefstEq as
+shape (fstEq y i ) = comm1 y i
+pos (fstEq y i ) = fstEqPosi
+where we recall that fstEqPos is defined by coinductively callingfstEq as in (6). This
+construction would make Lemma 17 hold definitionally, without requiring any form of UIP.
+7 Formally, we definetry = transport (λi→Posν ind((fstEqy)−1 i)).
+=============================
+16 Formalising Inductive and Coinductive Containers
+There are, however, two issues with it. Firstly,Agda does not accept this definition and raises
+a termination checking error. We believe this to be an issue withCubical Agda ’s current
+termination checker. Generally speaking, in order to check whether a corecursive function
+terminates, Agda needs to ensure its output can be produced in a finite amount of steps.
+We call such functionsproductive. In the cases when it is not obvious from the structure of
+the code that it is productive, e.g. if we make a corecursive call and do something else with
+it before returning, rather then returning directly,Agda usually raises a termination error.
+While this is justified in general, composing productive calls usingCubical Agda ’s primitive
+path composition function,hcomp, should be productive, butAgda still raises an error. This
+was raised as a GitHub issue [6].
+If the first issue were to be resolved, our proof of Theorem 14 could be made significantly
+shorter, as we would not need to useM’s coinduction principleMCoind in the definition of
+fstEq. Nevertheless, there is another issue with such a construction offstEq, namely that
+it relies heavily on the intricacies of cubical type theory (specifically when we introduce a
+path variablei and then copattern match). As a result, we could not expect to reproduce
+such a proof in other non-cubical type theories. Therefore, from a mathematical perspective,
+the issue we faced with the termination checker may have been a blessing in disguise. Our
+original motivation behind formalising Lemma 16 was to support the claim by Abbott et
+al. [3] that the theory of containers can be understood intype theory. Here, we aim to
+interpret type theoryas generally as possible, rather than restricting ourselves to cubical type
+theory. Since we had to definefstEq using MCoind rather than theCubical Agda -specific
+construction above, our proofs should hold in the same type theory used by e.g. Seely and
+Hofmann [15,22]. The fact that the authors of [3] never mention any results akin to Lemma 17
+suggests that they worked under a tacit assumption of UIP, which is further evidence that
+our formalisation indeed is a generalisation of previous results.
+5 Conclusion & Related Work
+In this paper, we presented a formalisation of the following results on containers.
+JWS Q◁Pos WAlgK X is the initialJS◁P,Q K(X,−)-algebra, and
+JMS Q◁Pos MAlgK X is the terminalJS◁P,Q K(X,−)-coalgebra.
+While the first proof is relatively straightforward, the second proof needs more careful
+consideration. In particular, it uses a modified version ofPos’s induction principle and also
+exposes an issue inAgda’s current termination checker that meant we had to come up with
+various workarounds. Our formalisation presents results on containers that were previously
+done in the categorical language of LCCCs in intensional type theory, and demonstrates how
+Cubical Agda ’s path type enables proofs on coinductive types.
+The formalisation of the results presented in this paper is part of a bigger ongoing
+formalisation effort covering most of the existing literature on containers; however, the latter
+result presented here was easily the most challenging one yet. Our survey of the results
+on containers was originally motivated by our ongoing work on generalising containers to
+provide a canonical way to represent quotient inductive and quotient inductive-inductive
+specifications that admit an initial algebra, i.e. the strictly positive ones. This parallels the
+way that containers and indexed containers provide canonical representations for strictly
+positive ordinary inductive types and inductive families respectively. As a first step to this
+generalisation, we worked out a number of restrictions to be applied to the semantics given
+in [7], with the main restriction being that functors encoding constructors of a type ought
+=============================
+S. Damato, T. Altenkirch, and A. Ljungström 17
+to be container functors [8]. Due to the type of these functors being more general than
+the literature on containers currently covers, ‘generalised containers’ were defined, which
+differ from ordinary containers in that they are parameterised over a categoryC, and the
+positions P are a family overS of objects of C (as opposed to being a family of h-sets).
+This was another motivation for us not to assume UIP and to work inCubical Agda for
+this formalisation: we are interested in inductive types with equality constructors, for which
+Cubical Agda offers native support, and we hope to eventually adapt our ideas to the general
+class of higher inductive types, which obviously contradict UIP. For our approach in [8] to
+fully make sense, a prerequisite is having a container model of type theory, whose objects
+are ordinary containers and whose types are generalised containers [9,13]. This is another
+avenue that we are currently looking into.
+References
+1 Michael Abbott, Thorsten Altenkirch, and Neil Ghani. Categories of containers. In Andrew D.
+Gordon, editor, Foundations of Software Science and Computation Structures , pages 23–38,
+Berlin, Heidelberg, 2003. Springer Berlin Heidelberg.
+2 Michael Abbott, Thorsten Altenkirch, and Neil Ghani. Representing nested inductive types
+using W-types. In Automata, Languages and Programming, 31st International Colloqium
+(ICALP), pages 59 – 71, 2004.
+3 Michael Abbott, Thorsten Altenkirch, and Neil Ghani. Containers: Constructing strictly
+positive types. Theoretical Computer Science, 342(1):3–27, 2005. Applied Semantics: Selected
+Topics. doi:https://doi.org/10.1016/j.tcs.2005.06.002.
+4 Michael Gordon Abbott. Categories of Containers . PhD thesis, University of Leicester, 2003.
+5 Benedikt Ahrens, Paolo Capriotti, and Régis Spadotti. Non-wellfounded trees in homotopy type
+theory. In Thorsten Altenkirch, editor,13th International Conference on Typed Lambda Calculi
+and Applications (TLCA 2015) , volume 38 ofLeibniz International Proceedings in Informatics
+(LIPIcs), pages 17–30, Dagstuhl, Germany, 2015. Schloss Dagstuhl – Leibniz-Zentrum für
+Informatik. doi:10.4230/LIPIcs.TLCA.2015.17.
+6 Thorsten Altenkirch. Cubical primitives should preserve guardedness.https://github.com
+/agda/agda/issues/4740, 2020. Online.
+7 Thorsten Altenkirch, Paolo Capriotti, Gabe Dijkstra, Nicolai Kraus, and Fredrik Nordvall Forsberg. Quotient Inductive-Inductive Types , page 293–310. Springer International
+Publishing, 2018. URL: http://dx.doi.org/10.1007/978- 3- 319- 89366- 2_16 , doi:
+10.1007/978-3-319-89366-2_16.
+8 Thorsten Altenkirch and Stefania Damato. Specifying QIITs using Containers, 2023. Talk
+abstract at HoTT/UF 2023, available athttps://stefaniatadama.com/talks/abstract_ho
+tt_uf_2023.pdf.
+9 Thorsten Altenkirch and Ambrus Kaposi. A container model of type theory, 2021. Talk
+abstract at TYPES, available athttps://types21.liacs.nl/download/a-container-model
+-of-type-theory/.
+10 Joshua Chen. 2-coherent internal models of homotopical type theory, 2025.arXiv:2503.05790.
+11 Cyril Cohen, Thierry Coquand, Simon Huber, and Anders Mörtberg. Cubical Type Theory:
+A Constructive Interpretation of the Univalence Axiom. In Tarmo Uustalu, editor,21st
+International Conference on Types for Proofs and Programs (TYPES 2015) , volume 69 of
+Leibniz International Proceedings in Informatics (LIPIcs) , pages 5:1–5:34, Dagstuhl, Germany,
+2018. Schloss Dagstuhl–Leibniz-Zentrum fuer Informatik.doi:10.4230/LIPIcs.TYPES.2015.
+5.
+12 Thierry Coquand, Simon Huber, and Anders Mörtberg. On higher inductive types in cubical
+type theory. InProceedings of the 33rd Annual ACM/IEEE Symposium on Logic in Computer
+Science, LICS ’18, page 255–264, New York, NY, USA, 2018. Association for Computing
+Machinery. doi:10.1145/3209108.3209197.
+=============================
+18 Formalising Inductive and Coinductive Containers
+13 Stefania Damato and Thorsten Altenkirch. Coherences for the Container Model of Type
+Theory, 2024. Talk abstract at HoTT/UF 2024, available athttps://stefaniatadama.com/t
+alks/abstract_hott_uf_2024.pdf.
+14 Nicola Gambino and Martin Hyland. Wellfounded trees and dependent polynomial functors. In
+Stefano Berardi, Mario Coppo, and Ferruccio Damiani, editors,Types for Proofs and Programs,
+pages 210–225, Berlin, Heidelberg, 2004. Springer Berlin Heidelberg.
+15 Martin Hofmann. On the interpretation of type theory in locally cartesian closed categories.
+In Selected Papers from the 8th International Workshop on Computer Science Logic , CSL ’94,
+page 427–441, Berlin, Heidelberg, 1994. Springer-Verlag.
+16 Nicolai Kraus and Jakob von Raumer. Path spaces of higher inductive types in homotopy
+type theory. InProceedings of the 34th Annual ACM/IEEE Symposium on Logic in Computer
+Science, LICS ’19. IEEE Press, 2021.
+17 Joachim Lambek. A fixpoint theorem for complete categories.Mathematische Zeitschrift,
+103:151–161, 1968. URL:http://eudml.org/doc/170906.
+18 Peter LeFanu Lumsdaine and Michael Shulman. Semantics of higher inductive types.
+Mathematical Proceedings of the Cambridge Philosophical Society , 169(1):159–208, 2020.
+doi:10.1017/S030500411900015X.
+19 Per Martin-Löf. An intuitionistic theory of types.Twenty-Five Years of Constructive Type
+Theory, 1972.
+20 Per Martin-Löf. Intuitionistic type theory, 1984. Notes by Giovanni Sambin, available at
+https://archive-pml.github.io/martin-lof/pdfs/Bibliopolis-Book-1984.pdf.
+21 Per Martin-Löf. Constructive mathematics and computer programming. In L. Jonathan
+Cohen, Jerzy Łoś, Helmut Pfeiffer, and Klaus-Peter Podewski, editors,Logic, Methodology and
+Philosophy of Science VI , volume 104 ofStudies in Logic and the Foundations of Mathematics ,
+pages 153–175. Elsevier, 1982.doi:https://doi.org/10.1016/S0049-237X(09)70189-2.
+22 R.A.G. Seely. Locally cartesian closed categories and type theory.Mathematical Proceedings
+of the Cambridge Philosophical Society , 95:33–48, 1984.
+23 The Agda Community. Cubical Agda Library, March 2025. URL:https://github.com/agd
+a/cubical.
+24 The Univalent Foundations Program. Homotopy Type Theory: Univalent Foundations of
+Mathematics. https://homotopytypetheory.org/book, Institute for Advanced Study, 2013.
+25 Benno van den Berg and Federico De Marchi. Non-well-founded trees in categories.Annals of
+Pure and Applied Logic , 146(1):40–59, 2007.doi:https://doi.org/10.1016/j.apal.2006.
+12.001.
+26 Andrea Vezzosi, Anders Mörtberg, and Andreas Abel. Cubical Agda: A dependently typed
+programming language with univalence and higher inductive types.Journal of Functional
+Programming, 31:e8, 2021. doi:10.1017/S0956796821000034.
+27 Vladimir Voevodsky. The equivalence axiom and univalent models of type theory. (Talk at
+CMU on February 4, 2010), 2014.arXiv:1402.5556.

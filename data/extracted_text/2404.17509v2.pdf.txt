@@ -1,0 +1,3985 @@
+=============================
+arXiv:2404.17509v2 [cs.DS] 9 Apr 2025
+Understanding the Cluster LP for Correlation Clustering
+Nairen Cao ∗
+Boston College
+caonc@bc.edu
+Vincent Cohen-Addad
+Google Research
+cohenaddad@google.com
+Euiwoong Lee †
+University of Michigan
+euiwoong@umich.edu
+Shi Li ‡
+Nanjing University
+shili@nju.edu.cn
+Alantha Newman
+Universit´ e Grenoble Alpes
+alantha.newman@grenoble-inp.fr
+Lukas Vogl §
+EPFL
+lukas.vogl@epfl.ch
+April 10, 2025
+Abstract
+In the classic Correlation Clustering problem introduced b y Bansal, Blum, and Chawla [ BBC04], the
+input is a complete graph where edges are labeled either + or −, and the goal is to ﬁnd a partition of the
+vertices that minimizes the sum of the +edges across parts pl us the sum of the −edges within parts. In
+recent years, Chawla, Makarychev, Schramm and Yaroslavtse v [ CMSY15] gave a 2.06-approximation by
+providing a near-optimal rounding of the standard LP, and Co hen-Addad, Lee, Li, and Newman [ CLN22,
+CLLN23] ﬁnally bypassed the integrality gap of 2 for this LP giving a 1.73-approximation for the problem.
+While introducing new ideas for Correlation Clustering, th eir algorithm is more complicated than
+typical approximation algorithms in the following two aspects: (1) It is based on two diﬀerent relaxations
+with separate rounding algorithms connected by the round-o r-cut procedure. (2) Each of the rounding algorithms has to separately handle seemingly inevitab le correlated rounding errors , coming from
+correlated rounding of Sherali-Adams and other strong LP relaxations [ GS11, BRS11, RT12].
+In order to create a simple and uniﬁed framework for Correlat ion Clustering similar to those for typical
+approximate optimization tasks, we propose the cluster LP as a strong linear program that might tightly
+capture the approximability of Correlation Clustering. It uniﬁes all the previous relaxations for the
+problem. It is exponential-sized, but we show that it can be ( 1 + ε)-approximately solved in polynomial
+time for any ε > 0, providing the framework for designing rounding algorith ms without worrying about
+correlated rounding errors; these errors are handled unifo rmly in solving the relaxation.
+We demonstrate the power of the cluster LP by presenting a sim ple rounding algorithm, and providing
+two analyses, one analytically proving a 1 .49-approximation and the other solving a factor-revealing
+SDP to show a 1 .437-approximation. Both proofs introduce principled meth ods by which to analyze the
+performance of the algorithm, resulting in a signiﬁcantly i mproved approximation guarantee.
+Finally, we prove an integrality gap of 4 /3 for the cluster LP, showing our 1 .437-upper bound cannot
+be drastically improved. Our gap instance directly inspire s an improved NP-hardness of approximation
+with a ratio 24 /23 ≈ 1.042; no explicit hardness ratio was known before.
+1 Introduction
+Clustering is a classic problem in unsupervised machine learning and dat a mining. Given a set of data
+elements and pairwise similarity information between the elements, th e task is to ﬁnd a partition of the data
+∗Supported by NSF grant CCF-2008422.
+† Supported in part by NSF grant CCF-2236669 and Google.
+‡ Aﬃliated with the Department of Computer Science and Techno logy in Nanjing University, and supported by the State
+Key Laboratory for Novel Software Technology, and the New Co rnerstone Science Laboratory.
+§Supported by the Swiss National Science Foundation project 200021-184656 ”Randomness in Problem Instances and Randomized Algorithms”.
+1
+=============================
+elements into clusters to achieve (often contradictory) goals of p lacing similar elements in the same cluster
+and separating diﬀerent elements in diﬀerent clusters. Introduce d by Bansal, Blum, and Chawla [ BBC04],
+Correlation Clustering elegantly models such tension and has become one of the most widely studied formulations for graph clustering. The input of the problem consists of a complete graph ( V, E +⊎ E− ), where
+E+⊎ E− =
+(V
+2
+)
+, E+ representing the so-called positive edges and E− the so-called negative edges. The
+goal is to ﬁnd a clustering (partition) of V , namely ( V1, . . . , Vk), that minimizes the number of unsatisﬁed
+edges, namely the +edges between diﬀerent clusters and the − edges within the same cluster. Thanks to
+the simplicity and modularity of the formulation, Correlation Clusterin g has found a number of applications, e.g., ﬁnding clustering ensembles [ BGU13], duplicate detection [ ARS09], community mining [ CSX12],
+disambiguation tasks [ KCMNT08], automated labelling [ AHK+09, CKP08] and many more.
+This problem is APX-Hard [ CGW05], and various O(1)-approximation algorithms [ BBC04, CGW05]
+have been proposed in the literature. Ailon, Charikar and Newman int roduced an inﬂuential pivot-based
+algorithm, which leads to a combinatorial 3-approximation and a 2 .5-approximation with respect to the
+standard LP relaxation [ ACN08]. The LP-based rounding was improved by Chawla, Makarychev, Sch ramm
+and Yaroslavtsev to a 2 .06-approximation [CMSY15], nearly matching the LP integrality gap of 2 presented
+in [ CGW05].
+It turns out that (a high enough level of) the Sherali-Adams hierar chy can be used to design a strictly
+better than 2-approximation. Cohen-Addad, Lee, and Newman [ CLN22] showed that O(1/ε 2) rounds of
+the Sherali-Adams hierarchy have an integrality gap of at most (1 .994 + ε). This approximation ratio was
+improved by Cohen-Addad, Lee, Li, and Newman [ CLLN23] to (1 .73 + ε) in npoly(1/ε )-time, which combines
+pivot-based rounding and set-based rounding.
+One undesirable feature of [ CLLN23] is the lack of a single convex relaxation with respect to which the
+approximation ratio is analyzed. For technical reasons, it combines the two rounding algorithms via a generic
+round-or-cut framework. Given x∈ [0, 1]E, each of the two rounding algorithms outputs either an integral
+solution with some guarantee or a hyperplane separating x from the convex hull of integral solutions; if both
+algorithms output integral solutions, one of them is guaranteed to achieve the desired approximation factor.
+Though each of the rounding procedures is based on some LP relaxa tions, they are diﬀerent, so there is no
+single relaxation that can be compared to the value of the ﬁnal solut ion.
+In this work, we propose the cluster LP as a single relaxation that captures all of the existing algorithmic
+results. Based on this new uniﬁed framework, we design a new round ing algorithm as well as principled tools
+for the analysis that signiﬁcantly extend the previous ones, ultimat ely yielding a new approximation ratio
+of 1 .437 + ε. The study of the cluster LP sheds light on the hardness side as well, as we prove a 4 / 3≈ 1.33
+gap for the cluster LP and a 24 / 23≈ 1.042 NP-hardness of approximation.
+1.1 Our Results
+We ﬁrst state the cluster LP here. It is similar to conﬁguration LPs used for scheduling and assignment
+problems [
+BS06, FGMS06]. In the cluster LP, we have a variable zS for every S⊆ V, S ̸=∅, that indicates
+if S is a cluster in the output clustering or not. As usual, xuv for every uv∈
+(V
+2
+)
+indicates if u and v are
+separated in the clustering or not. For any x∈ [0, 1](
+V
+2 ), we deﬁne obj( x) := ∑
+uv∈ E+ xuv + ∑
+uv∈ E− (1− xuv)
+to be the fractional number of edges in disagreement in the solution x.
+min obj( x) s.t. (cluster LP)
+∑
+S∋ u
+zS = 1 ∀u∈ V (1)
+∑
+S⊇{ u,v }
+zS = 1− xuv ∀uv∈
+(V
+2
+)
+(2)
+zS≥ 0 ∀S⊆ V, S ̸=∅ (3)
+The objective of the LP is to minimize obj( x), which is a linear function. ( 1) requires that every vertex u
+appears in exactly one cluster, ( 2) gives the deﬁnition of xuv using z variables.
+2
+=============================
+The idea behind this LP was used in [ CLLN23] to design their set-based rounding algorithm, though the
+LP was not formulated explicitly in that paper. Moreover, the paper did not provide an eﬃcient algorithm to
+solve it approximately. Our ﬁrst result shows that we can approxima tely solve the cluster LP in polynomial
+time, despite it having an exponential number of variables. We remar k that unlike the conﬁguration LPs for
+many problems, we do not know how to solve the cluster LP simply by co nsidering its dual.
+Theorem 1. Let ε > 0 be a small enough constant and opt be the cost of the optimum solution to the given
+Correlation Clustering instance. In time npoly(1/ε ), we can output a solution
+(
+(zS)S⊆ V , (xuv)uv∈ (V
+2 )
+)
+to the
+cluster LP with obj(x)≤ (1 + ε)opt, described using a list of non-zero coordinates. 1
+The cluster LP is the most powerful LP that has been considered fo r the problem. Indeed, previous
+algorithms in [ CLN22] and [ CLLN23] can be signiﬁcantly simpliﬁed if one is given a (1 + ε)-approximate
+solution to the LP. A large portion of the algorithms and analysis in [ CLN22] and [ CLLN23] is devoted
+to handle the additive errors incurred by the correlated rounding p rocedure, which is inherited from the
+Raghavendra-Tan rounding technique [ RT12]. Instead, we move the complication of handling rounding
+errors into the procedure of solving the cluster LP relaxation.
+With this single powerful relaxation, we believe that Theorem 1 provides a useful framework for future
+work that may use more ingenious rounding of the exponential-sized cluster LP without worrying about
+errors. Indeed, the constraints in the cluster LP imply that the ma trix (1− xuv)u,v ∈ V is PSD, 2 and thus the
+LP is at least as strong as the natural SDP for the problem. For the complementary version of maximizing
+the number of correct edges, the standard SDP is known to give a b etter approximation guarantee of
+0.766 [Swa04, CGW05]. For the minimization version, the standard SDP has integrality gap a t least 1.5 (see
+Appendix C), but it is still open whether this program has an integrality gap stric tly below 2 or not.
+We demonstrate the power of the cluster LP by presenting and ana lyzing the following algorithm, significantly improving the previous best 1 .73-approximation.
+Theorem 2. There exists a (1.49 + ε)-approximation algorithm for Correlation Clustering that runs in time
+O(npoly(1/ε )).
+This is achieved by a key modiﬁcation of the pivot-based rounding algo rithm that is used in conjunction
+with the set-based algorithm as in [ CLLN23]. In combination with more careful analysis, which involves
+principled methods to obtain the best budget function , we obtain a signiﬁcantly improved approximation
+ratio.
+In order to obtain an even tighter analysis of the same algorithm, we introduce the new factor revealing
+SDP that searches over possible global distributions of triangles in valid C orrelation Clustering instances.
+By numerically solving such an SDP, we can further improve the appro ximation ratio of the same algorithm.
+Theorem 3. There exists a (1.437 + ε)-approximation algorithm for Correlation Clustering that runs in
+time O(npoly(1/ε )).
+While the proof includes a feasible solution to a large SDP and is not huma n-readable, we prove that our
+SDP gives an upper bound on the approximation ratio, so it is a complete proof modulo the SDP fe asibility of
+the solution. Our program and solution can be found at https://github.com/correlationClusteringSDP/SDP1437code/.
+We also study lower bounds and prove the following lower bound on the integrality gap of the cluster LP.
+Theorem 4. For any ε > 0, the integrality gap of the cluster LP is at least 4/ 3− ε.
+This integrality gap for the cluster LP, after some (well-known) loss , directly translates to NP-hardness.
+Apart from the APX-hardness [ CGW05], it is the ﬁrst hardness with an explicit hardness ratio.
+1W e remark that obj( x) given by the theorem is at most 1 + ε times opt, instead of the value of the cluster LP. This is
+suﬃcient for our purpose. One should also be able to achieve t he stronger guarantee of (1 + ε)-approximation to the optimum
+fractional solution. Instead of dealing with the optimum cl ustering C∗ in the analysis, we deal with the optimum fractional
+clustering to the LP. For simplicity, we choose to prove the t heorem with the weaker guarantee.
+2Consider the matrix Y ∈ [0, 1]V ×V where yuv = 1 − xuv for every u, v ∈ V (Yuu = 1 , ∀u ∈ V ). For every
+w ∈ RV , we have wT Y w = ∑
+u,v∈V yuvwuwv = ∑
+u,v
+∑
+S⊇{u,v} zSwuwv = ∑
+u,v
+∑
+S⊆V zS · (wu · 1u∈S) · (wv · 1v∈S) =∑
+S⊆V zS
+( ∑
+u∈S wu
+) ( ∑
+v∈S wv
+)
+≥ 0.
+3
+=============================
+Theorem 5. Unless P = BPP, for any ε > 0, there is no (24/ 23− ε)-approximation algorithm for
+Correlation Clustering.
+1.2 Further Related Work
+The weighted version of Correlation Clustering, where each pair of v ertices has an associated weight and
+unsatisﬁed edges contribute a cost proportional to their weight t o the objective, is shown to be equivalent
+to the Multicut problem [
+DEFI06], implying that there is an O(log n)-approximation but no constant factor
+approximation is possible under the Unique Games Conjecture [ CKK+06].
+In the unweighted case, a PTAS exists when the number of clusters is a ﬁxed constant [ GG06, KS09].
+Much study has been devoted to the minimization version of Correlat ion Clustering in various computational
+models, for example in the online setting [ MSS10, LMV+21, CLMP22], as well as in other practical settings
+such as distributed, parallel or streaming [ CDK14, ACG+15, CLM+21, PPO+15, CCMU21, Vel22, VGW18,
+A W22, BCMT22, BCMT23, CHS24, CM23, CKL+24]. Other recent work involves settings with fair or local
+guarantees [ AN23, DMN23, HIA23].
+2 Algorithmic Framework and Setup for Analysis
+In this section, we describe our algorithm for obtaining the improved approximation ratio for Correlation
+Clustering. We solve the cluster LP using Theorem
+1 to get a fractional solution z = ( zS)S⊆ V , which
+determines x∈ [0, 1](
+V
+2 ) as in ( 2): xuv := 1− ∑
+S⊇{ u,v } zS for every uv∈
+(V
+2
+)
+. We have obj( x)≤ (1 + ε)opt.
+The theorem will be proved in Section 4. With z, we then run two procedures: the cluster-based rounding
+and the pivot-based rounding with threshold 1 / 3. We select the better result as the ﬁnal clustering. The
+two procedures are deﬁned in Algorithms 1 and 2 respectively. We use N +(u) and N − (u) to denote the sets
+of + and − neighbors of a vertex u∈ V respectively.
+Algorithm 1 Cluster-Based Rounding
+1:C←∅ , V ′← V
+2: while V ′̸=∅ do
+3: randomly choose a cluster S⊆ V , with probabilities zS∑
+S′ zS′
+4: if V ′∩ S̸=∅ thenC←C∪{ V ′∩ S}, V ′← V ′\S
+5: returnC
+Algorithm 2 Pivot-Based Rounding with Threshold 1 / 3
+1:C←∅ , V ′← V
+2: while V ′̸=∅ do
+3: randomly choose a pivot u∈ V ′
+4: C←{ v∈ V ′∩ N +(u) : xuv≤ 1
+3}
+5: for every v∈ V ′∩ N − (u) do independently add v to C with probability 1− xuv
+6: randomly choose a set S∋ u, with probabilities zS ⊲ We have ∑
+S∋ u zS = 1
+7: C← C∪ (S∩ V ′∩ N +(u)),C←C∪{ C}, V ′← V ′\C
+8: returnC
+Analysis of Cluster-Based Rounding Procedure. The cluster-based rounding procedure is easy to
+analyze. The following lemma suﬃces.
+Lemma 6. For every uv∈
+(V
+2
+)
+, the probability that u and v are separated in the clustering C output by the
+cluster-based rounding procedure is 2xuv
+1+xuv
+. So the probability they are in the same cluster is 1− xuv
+1+xuv
+.
+4
+=============================
+Proof. We consider the ﬁrst set S chosen in the cluster-based rounding algorithm such that {u, v}∩ S̸=∅.
+u and v will be separated iﬀ |S∩{ u, v}|= 1. The probability that this happens is precisely
+∑
+|S∩{ u,v}| =1 zS∑
+S∩{ u,v}̸ =∅ zS
+=
+2xuv
+1+xuv
+.
+Therefore, a +edge uv will incur a cost of 2xuv
+1+xuv
+in expectation in the cluster-based rounding procedure,
+and a − edge will incur a cost of 1− xuv
+1+xuv
+. The approximation ratios for a +edge uv and a − edge uv are
+respectively 2
+1+xuv
+and 1
+1+xuv
+. Notice that the latter quantity is at most 1.
+Notations and Analysis for Pivot-Based Rounding Procedure . We now proceed to the pivot-based
+rounding procedure in Algorithm 2. We remark that to recover the correlated rounding algorithm in [ CLN22]
+and [ CLLN23], we can use C←∅ in Step 4. Then we can obtain their approximation ratios without the
+complication of handling rounding errors. The errors are handled in [ CLN22] by distinguishing between the
+short, median and long +edges. In our algorithm, we also distinguish b etween short +edges (those with
+xuv ≤ 1
+3 ) and long +edges (those with xuv > 1
+3 ); however, the purpose of this distinction is to get an
+improved approximation ratio, instead of to bound the rounding err ors.
+Our high-level setup of the analysis follows from [ CLN22, CLLN23], which in turn is based on [ ACN08]
+and [ CMSY15]. We consider a general budget for every edge. We shall deﬁne two budget functions :
+• b+ : [0, 1]→ R≥ 0 and b− : [0, 1]→ R≥ 0.
+They determine the budget buv for the edge uv: if uv∈ E+, then buv := b+(xuv), and if uv∈ E− , then
+buv := b− (xuv).
+We now focus on one iteration of the while loop in Algorithm 2. Suppose u, v, w ∈ V ′ at the beginning
+of the iteration, and let C be the cluster constructed at the end. We use u to denote the event that u is
+chosen as the pivot. We say vw incurs a cost in the iteration, if vw∈ E+ and|C∩{ v, w}|= 1, or vw∈ E−
+and{v, w}⊆ C. Then, we deﬁne
+costu(v, w ) := Pr[ vw incurs a cost |u].
+and
+∆u(v, w ) := Pr[ C∩{ v, w}̸ =∅| u]·bvw.
+costu(v, w ) is the probability that vw incurs a cost conditioned on the event u. When an edge vw disappears,
+we say vw releases its budget. So, ∆ u(v, w ) is the expected budget released by vw in the iteration when u
+is the pivot. Notice that both cost u(v, w ) and ∆ u(v, w ) do not depend on V ′, provided that u, v, w ∈ V ′.
+We call a set of three distinct vertices a triangle. A set of two distinct vertices is called a degenerate
+triangle. For triangle ( u, v, w ), let
+cost(u, v, w ) := cost u(v, w ) + costv(u, w ) + costw(u, v ), and ∆( u, v, w ) := ∆ u(v, w ) + ∆v(u, w ) + ∆w(u, v ).
+For degenerate triangle ( u, v ), let
+cost(u, v ) := cost u(u, v ) + costv(u, v ), and ∆( u, v ) := ∆ u(u, v ) + ∆v(u, v ).
+Lemma 7. Suppose that for every V ′⊆ V , we have
+∑
+(u,v,w )∈ (
+V ′
+3 )
+cost(u, v, w ) +
+∑
+(u,v )∈ (
+V ′
+2 )
+cost(u, v )≤
+∑
+(u,v,w )∈ (
+V ′
+3 )
+∆(u, v, w ) +
+∑
+(u,v )∈ (
+V ′
+2 )
+∆(u, v ). (4)
+Then, the expected cost of the clustering output by Algorith m 2 is at most ∑
+uv∈ (V
+2 ) buv.
+5
+=============================
+Proof. Focus on any iteration of Algorithm 2; V ′ is the V ′ at the beginning of the iteration.
+The expected cost incurred by all edges in the iteration is
+1
+|V ′|
+∑
+u∈ V ′
+∑
+(v,w )∈ (
+V ′
+2 )
+costu(v, w ) 1
+|V ′|
+∑
+(u,v,w )∈ (
+V ′
+3 )
+cost(u, v, w ) + 1
+|V ′|
+∑
+(u,v )∈ (
+V ′
+2 )
+cost(u, v ).
+The expected budget released at this iteration is
+1
+|V ′|
+∑
+u∈ V ′
+∑
+(v,w )∈ (V ′
+2 )
+∆u(v, w ) = 1
+|V ′|
+∑
+(u,v,w )∈ (V ′
+3 )
+∆(u, v, w ) + 1
+|V ′|
+∑
+(u,v )∈ (V ′
+2 )
+∆(u, v ).
+Therefore, if the condition of the lemma holds, then at every iterat ion of Algorithm 2, the expected cost
+incurred is at most the expected budget released. Overall, the exp ected cost of the ﬁnal clustering is at most
+the expected total budget released by all edges during the whole p rocedure, which is ∑
+uv∈ (V
+2 ) buv. This
+ﬁnishes the proof of the lemma.
+To obtain an approximation ratio of α∈ [1, 2), we consider a variant of our algorithm, in which we run the
+cluster-based rounding procedure (Algorithm 1) with probability α
+2 , and the pivot-based rounding procedure
+with threshold 1 / 3 (Algorithm 2) with the remaining probability 1 − α
+2 . Clearly, the actual algorithm that
+picks the better of the two clusterings generated can only be bett er. We set up the budget functions b+ and
+b− such that every edge pays a cost of at most α times its LP cost in expectation. That is, the following
+properties are satisﬁed for every x∈ [0, 1]:
+α
+2· 2x
+1 + x +
+(
+1− α
+2
+)
+b+(x) = αx, α
+2· 1− x
+1 + x +
+(
+1− α
+2
+)
+b− (x) = α (1− x).
+This gives us the following deﬁnitions:
+b+
+α (x) := α
+1− α/ 2· x2
+1 + x , and b−
+α (x) := α
+1− α/ 2· (1 + 2x)(1− x)
+2(1 + x) , ∀x∈ [0, 1]. (5)
+Lemma 8. If the budget functions b+
+α and b−
+α satisfy (
+4) for some α ∈ [1, 2), then our algorithm has an
+approximation ratio of α .
+Proof. Consider the variant of the algorithm where we run the cluster-bas ed rounding procedure with probability α
+2 , and the pivot-based procedure with threshold 1 / 3 with the remaining probability of 1 − α
+2 . By
+Lemma 7, the expected cost of the clustering given by the variant is at most
+∑
+uv∈ E+
+(α
+2· 2xuv
+1 + xuv
++
+(
+1− α
+2
+)
+·b+
+α (xuv)
+)
++
+∑
+uv∈ E−
+(α
+2· 1− xuv
+1 + xuv
++
+(
+1− α
+2
+)
+·b−
+α (xuv)
+)
+= α
+( ∑
+uv∈ E+
+xuv +
+∑
+uv∈ E−
+(1− xuv)
+)
+= α·obj(x).
+The actual algorithm we run can only be better than this variant.
+As a baseline, we provide a per-triangle analysis leading to an approxim ation ratio of 1 .5 in Section 5:
+Lemma 9. For budget functions b+≡ b+
+1. 5 and b− ≡ b−
+1. 5, we have cost(T )≤ ∆(T ) for every triangle T .
+Clearly, the lemma implies that (
+4) holds for b+≡ b+
+1. 5 and b− ≡ b−
+1. 5. By Lemma
+8, our algorithm
+gives an approximation ratio of 1 .5. We remark that 1 .5 is the best possible ratio we can achieve using the
+per-triangle analysis. For a ++ − triangle with length 1
+2 for +edges and length 1 for the − edge, we need to
+pay a factor of 2 for each of the 1
+2 -length +edge. Then the cluster-based rounding algorithm gives fa ctors of
+6
+=============================
+2 and 4
+3 for +edges of lengths 0 and 1
+2 respectively. For the pivot-based rounding algorithm, the factor s are
+at least 0 and 2. A combination of the two algorithms can only lead to a f actor of 1 .5.
+To get a better approximation ratio, we provide two analyses that u se global distributions of triangles.
+The former is purely analytic and the latter relies on solving a factor- revealing SDP. The following two
+lemmas are proved in Sections 6 and 7 respectively.
+Lemma 10. (4) holds for budget functions b+≡ b+
+1. 49 and b− ≡ b−
+1. 49.
+Lemma 11. (
+4) holds for budget functions b+≡ b+
+1. 437 and b− ≡ b−
+1. 437.
+Combined with Lemma
+8, the two lemmas imply Theorems 2 and 3 respectively.
+3 Overview of Techniques
+In this section, we provide overviews of the techniques used in our r esults.
+Simpler and Better Preclustering Procedure. The concept of preclustering was introduced in [
+CLLN23].
+In a preclustered instance, we predetermine the fate of some edg es: for some edges uv, u and v must be in
+the same cluster; for some other edges uv, u and v must be separated. Since the relation of being in the
+same cluster is transitive, we deﬁne a preclustered instance using a pair (K, E adm), where K is a partition
+of V into so called atoms and Eadm⊆
+(V
+2
+)
+is a set of admissible edges. An atom can not be broken. If u
+and v are not in the same atom and uv /∈ Eadm, then u and v must be separated. [ CLLN23] showed how to
+construct a preclustered instance ( K, E adm), losing only a (1 + ε) factor in the optimum cost, while at the
+same time guaranteeing that |Eadm|≤ O(opt/ε 12). This is crucial for their correlated rounding algorithm,
+as it loses an additive error depending on |Eadm|. In this work, we still need the preclustering procedure to
+bound the rounding error, but now it is inside the procedure of solvin g the cluster LP.
+We greatly simplify the preclustering procedure from [ CLLN23], and as a result, we achieve a much
+better bound of O(opt/ε 2) on|Eadm|. [ CLLN23] used the agreement graph to construct the atoms; roughly
+speaking, two vertices are in agreement if their neighborhood sets are similar to each other. The analysis
+uses many technical structural lemmas from [ CLM+21], which solves Correlation Clustering in the online
+setting. In contrast, our construction of atoms is simple: we cons truct an O(1)-approximate clustering C,
+mark vertices whose costs are large, and then K is obtained fromC by removing marked vertices and creating
+singletons for them. The set of admissible edges is roughly deﬁned as follows: we construct a graph ( V, E 1)
+where two vertices are neighbors if their +degrees are similar. Then an edge uv is admissible if u and v have
+many common neighbors in E+∩ E1.
+Solving Cluster LP by Preclustering. As we mentioned, we move the complication of handling rounding errors to the step of solving the cluster LP. As in [ CLLN23], we construct a preclustered instance
+(K, E adm), and formulate an LP relaxation aimed at ﬁnding the (1 + ε)-approximate good clustering for
+(K, E adm), that we call the bounded sub-cluster LP . In contrast to [ CLLN23], which solves many instances of
+this LP embedded in their round-or-cut framework, we only solve th e LP once, therefore avoiding this heavy
+framework. With a solution ( x, y ) to the LP, we run a procedure that constructs a single cluster C randomly.
+The probability that any vertex is in C is precisely 1 /y ∅, where y∅ is the fractional number of clusters in y.
+The probabilities that exactly one of u and v is in C, and both of them are in C, are respectively xuv
+y∅
+and
+1− xuv
+y∅
+up to some error terms arising from the Raghavendra-Tan roundin g procedure. As usual, xuv is the
+extent in which u and v are separated.
+To construct the solution z = (zS)S⊆ V for the cluster LP, we generate y∅ ∆ many clusters C independently,
+for a large enough polynomial ∆. Roughly speaking, the solution z is 1
+∆ times the multi-set of clusters C
+we generated. The error incurred by the Raghavendra-Tan roun ding procedure can be bounded in terms of
+|Eadm|, and the error from sampling can be bounded using concentration b ounds.
+7
+=============================
+1.49-approximation. We start with the algorithm of [ CLLN23], but make several key modiﬁcations both
+in the design and in the analysis. This allows us to signiﬁcantly improve th e approximation ratio, ﬁrst to 1.5
+and, eventually, to 1.49, which shows that, perhaps surprisingly, e ven the rather low approximation factor
+of 1 .5 is not tight for Correlation Clustering. The ﬁrst key ingredient is to use a principled budget function
+for the pivot-based rounding procedure, deﬁned earlier in ( 5), which is designed to optimally balance the
+approximation factor of edges between the two rounding procedu res. This new budget function is better
+than the one used in [ CLLN23], but does not allow us to reach 1.5 without changing the algorithm. In deed,
+the budget for the short +edges in +++ triangles is still too low to rea ch the approximation ratio 1.5. Thus,
+the second key ingredient is to add the threshold step to the pivot- based rounding procedure for the short
++edges (i.e., +edges uv with xuv≤ 1/ 3). By adding this threshold step, the cost of the triangles contain ing
+such edges decreases; for example, a +++ triangle with all short ed ges now has cost zero. This allows us to
+use the new budget function and still reach 1.5. Notice that making t he threshold too large would result in
+too much cost for ++ − triangles.
+Finally, we observe that, analogous to the correlated rounding app roach of [CLN22], only the bad triangles
+are tight, meaning their cost equals their budget. Roughly speaking , a bad triangle is a ++ − triangle whose
+two +edges have value very close to half and whose − edge has value close to one. This allows us to apply a
+charging argument, in which tight triangles have part of their cost p aid for by triangles that are not tight (i.e.,
+that have extra budget). Now there are no tight triangles (i.e., all t riangles have some unused budget), and
+we can decrease the α in the budget function from 1 .5 to 70 / 47. As previously [ ACN08, CMSY15, CLN22,
+CLLN23], the analysis necessary to reach 1.5 and go below requires a case-b y-case analysis of triangle types
+to ensure that the budget allocated to each triangle covers its cos t. Both the new threshold step and the
+new budget functions result in an analysis that is more involved than w hat was required in [ CLLN23], but
+is still feasible.
+1.437-approximation. The above charging argument between diﬀerent types of triangles can be more
+systematically expressed by a factor-revealing SDP. Given a cluster LP solution zS and vertices u, v, w , let
+us deﬁne yuv := ∑
+S⊇{ u,v } zS (resp. yuvw := ∑
+S⊇{ u,v,w } zS) be the probability that u, v (resp. u, v, w ) are
+in the same cluster. Given any quadruple T = ( a, b, c, d )∈ [0, 1]4, let ηT represent the number of triangles
+(u, v, w ) such that of yuv = a, y uw = b, y vw = c, y uvw = d. The above 1.49-approximation analysis can be
+regarded as putting one constraint on the distribution of ηT . To enhance the approximation ratio and reduce
+the budget function, we opt for a more detailed categorization of t riangles, imposing stronger constraints on
+ηT .
+Consider an imaginary rounding procedure, where given a pivot u, the cluster C that contains u is
+simply chosen with probability zC (note that ∑
+C∋ u zC = 1). Let Xv denote the event that node v is
+included in the cluster of node u in this rounding. We can show E[Xv·Xw] = yuvw and E[Xv]·E[Xw] =
+yuvyuw. The covariance matrix COV u, where COV u(v, w ) = E[Xv·Xw]− E[Xv]·E[Xw] = yuvw− yuvyuw,
+must be positive semideﬁnite (PSD). This PSD constraint on the cova riance matrix enforces a stronger
+constraint on ηT . For instance, if all non-degenerate triangles centered at u are ++− triangles with y value
+(yuv = 0 .5, y uw = 0 .5, y wv = 0 , y uvw = 0), then the covariance matrix of COV u cannot be PSD because
+COV u(v, w ) = yuvw− yuvyuw =− 0.25 for almost all non-diagonal entries.
+For a triangle T = (yuv, y uw, y vw, y uvw), we discretize yuv, y uw, y vw to incorporate the PSD constraint. We
+partition the interval [0, 1] into numerous subintervals I1, I 2, ..., It. Each triangle with y value (yuv∈ Ii, y uw∈
+Ij, y vw∈ Ik, y uvw) is placed in one of these interval combinations. We can rearrange COV u as Qu∈ Rt× t,
+where Qu(Ii, I j) = ∑
+yuv∈ Ii,y uw∈ Ij (yuvw− yuvyuw). Considering Q = ∑
+u∈ V Qu, we can represent Q using T
+and ηT . The PSD property of Qu implies Q is PSD, thus enforcing a constraint on ηT .
+Despite there being inﬁnitely many types of triangles in each range Ii, I j , I k, our key observation is that
+yuvw− yuvyuw is multi-linear. Therefore, we only need a few triangles in each range t o represent all possible
+triangles. We want to mention the triangles we need are ﬁxed so can b e precomputed and the only unsure
+variable is ηT . To compute a lower bound ∑ηT (∆(T )− cost(T )), we set up a semi-deﬁnite program (SDP)
+under the constraint that Q is PSD. This SDP is independent of
+cluster LP and relies on the chosen interval
+and budget function. By employing a practical SDP solver, we demon strate that ∑ηT (∆(T )− cost(T ))≥ 0.
+8
+=============================
+Gaps and Hardness. A high-level intuition for the cluster LP is the following: (any) LPs can not distinguish between a random graph and a nearly bipartite graph. For the cluster LP, given a complete graph
+H = ( VH , E H ) with n =|VH|, our Correlation Clustering instance is G = ( VG, E G) where VG = EH and
+e, f ∈ VG have a plus edge in G if they share a vertex in V . Consider vertices of H as ideal clusters in G
+containing their incident edges. The LP fractionally will think that it is n early bipartite, implying that the
+entire EH can be partitioned into n/ 2 ideal clusters of the same size. Of course, integrally, such a part ition
+is not possible in complete graphs.
+For the cluster LP, it suﬃces to consider a complete graph instead o f a random graph. We believe (but
+do not prove) that such a gap instance can be extended to strong er LPs (e.g., Sherali-Adams strengthening
+of the cluster LP), because it is known that Sherali-Adams cannot d istinguish a random graph and a nearly
+bipartite graph [ CMM09].
+The idea for the NP-hardness of approximation is the same. The main diﬀerence, which results in a
+worse factor here, is that other polynomial-time algorithms (e.g., SD Ps) can distinguish between random
+and nearly bipartite graphs! So, we are forced to work with slightly m ore involved structures.
+Still, we use a similar construction for 3-uniform hypergraphs; let H = ( VH , E H ) be the underlying
+3-uniform hypergraph and G = ( VG, E G) be the plus graph of the ﬁnal Correlation Clustering instance
+where VG = EH and e, f ∈ EH has an edge in G if they share a vertex in H. We use the hardness result
+of Cohen-Addad, Karthik, and Lee [ CAL22] that shows that it is hard to distinguish whether H is nearly
+bipartite, which implies that half of the vertices intersect every hyperedge, or close to a random hypergraph.
+Organization. We show how to solve the cluster LP in Section 4, proving Theorem 1. It uses our improved
+preclustering procedure, which will be described in Section A. We prove Lemmas 9, 10 and 11 in Sections 5,
+6 and 7 respectively; they will prove Theorems 2 and 3. We give the ( 4
+3− ε)-integrality gap of the cluster
+LP (Theorem 4) in Section 8, and the improved hardness of 24 / 23− ε (Theorem 5) in Section 9.
+Global Notations. For two sets A and B, we use A△ B = ( A\B)∪ (B\A) to denote the symmetric
+diﬀerence between A and B. We used N +
+u and N −
+u to denote the sets of + and − neighbors of a vertex
+u respectively in the Correlation Clustering instance. For a clustering C of V , we deﬁne obj( C) to be the
+objective value of C. For any x∈ [0, 1](
+V
+2 ), we already deﬁned obj( x) = ∑
+uv∈ E+ xuv + ∑
+uv∈ E− (1− xuv).
+Recall that we deﬁned cost u(v, w ), ∆u(v, w ), cost(T ) and ∆( T ) for a triangle T = ( u, v, w ) or a degenerate
+triangle T = (u, v ) in Section 2; they depend on the budget functions b+ and b− .
+4 Solving Cluster LP Relaxation Approximately
+In this section, we show how to solve the cluster LP in polynomial time, by proving Theorem
+1, which is
+repeated below.
+Theorem 1. Let ε > 0 be a small enough constant and opt be the cost of the optimum solution to the given
+Correlation Clustering instance. In time npoly(1/ε ), we can output a solution
+(
+(zS)S⊆ V , (xuv)uv∈ (V
+2 )
+)
+to the
+cluster LP with obj(x)≤ (1 + ε)opt, described using a list of non-zero coordinates.
+We deﬁne some global parameters used across this section. Let ε1 = ε3, ε rt = ε2
+1 = ε6, and r =
+Θ(1/ε 2
+rt) = Θ(1 /ε 12) be an integer, with some large enough hidden constant. The subsc ript “rt” stands for
+Raghavendra-Tan.
+4.1 Preclustering
+We use the deﬁnition of a preclustered instance from [
+CLLN23], with some minor modiﬁcations.
+Deﬁnition 12. Given a Correlation Clustering instance (V, E +⊎ E− ), a preclustered instance is deﬁned by
+a pair (K, E adm), whereK is a partition of V (which can also be viewed as a clustering), and Eadm⊆
+(V
+2
+)
+is
+a set of pairs such that for every uv∈ Eadm, u and v are not in a same set in K.
+9
+=============================
+Each set K ∈K is called an atom. An (unordered) pair uv between two vertices u and v in a same
+K∈K is called an atomic edge ; in particular, a self-loop uu is an atomic edge. A pair that is neither an
+atomic nor an admissible edge is called a non-admissible edge.
+There are two minor diﬀerences between our deﬁnition and the one in [CLLN23]. First, we require that
+K forms a partition; this can be guaranteed by adding singletons. Sec ond, we do not require an edge between
+two diﬀerent non-singleton atoms to be non-admissible. Our constr uction can guarantee this condition, but
+it is not essential.
+Deﬁnition 13. Given a preclustered instance (K, E adm) for some Correlation Clustering instance (V, E +⊎
+E− ), a clustering C of V is called good with respect to (K, E adm) if
+• u and v are in the same cluster in C for an atomic edge uv, and
+• u and v are not in the same cluster in C for a non-admissible edge uv.
+The following theorem with a worse bound on |Eadm| was proved in [
+CLLN23]. We give a cleaner proof
+of the theorem in Section A; as a byproduct, it achieves a better bound on |Eadm|.
+Theorem 14. For any suﬃciently small ε > 0, there exists a poly (n, 1
+ε )-time algorithm that, given a Correlation Clustering instance (V, E +⊎ E− ) with optimal value opt (which is not given to us), produces a
+preclustered instance (K, E adm) such that
+• there exists a good clustering w.r.t (K, E adm), whose cost is at most (1 + ε)opt, and
+• |Eadm|≤ O
+(1
+ε2
+)
+·opt.
+We can assume in the preclustered instance ( K, E adm), the edges between two diﬀerent atoms K and K ′
+are all admissible, or all non-admissible. If one edge between them is n on-admissible, we can change all other
+edges to non-admissible edges. This will not change the set of good c lusterings, and it will decrease |Eadm|.
+We apply Theorem 14 to obtain a preclustered instance ( K, E adm), with the unknown good clustering
+C∗
+1 . We deﬁne Ku to be the atom that contains u, and ku =|Ku|. We shall use Nadm(u) to be the set of
+vertices v such that uv∈ Eadm; so Nadm(u) = Nadm(v) if v∈ Ku. We further process the good clustering
+C∗
+1 using the following procedure in [ CLLN23]. This procedure is not a part of our algorithm; it is only for
+analysis purpose.
+1: while there exists some Ku in a cluster C∈C ∗
+1 with ku <|C|≤ ku + ε1·|Nadm(u)| do
+2: C∗
+1←C ∗
+1\{C}∪{ Ku, C \Ku}
+Claim 15. The procedure increases obj(C∗
+1 ) by at most 2ε1·|Eadm|.
+Proof. Whenever we break C into Ku and C\Ku in the procedure, the cost increase is at most ku·(|C|− ku)≤
+ku·ε1·|Nadm(u)|= ε1
+∑
+v∈ Ku|Nadm(v)|. We separate each atom Ku at most once. Therefore, the total cost
+increase is at most ε1
+∑
+v∈ V|Nadm(v)|= 2ε1·|Eadm|.
+So, the cost of C∗
+1 after the procedure will be at most (1 + ε)opt + O(ε1)|Eadm|. Crucially, the following
+property is satisﬁed:
+(A1) For every u∈ V , Ku is either a cluster in C∗
+1 , or in a cluster of size more than ku + ε1·|Nadm(u)|.
+4.2 Bounded Sub-Cluster LP Relaxation for Preclustered Ins tances
+Following [CLLN23], we form an LP relaxation aiming at ﬁnding the good clustering C∗
+1 . In the LP, we have
+a variable ys
+S, for every s∈ [n], and S⊆ V of size at most r (recall that r = Θ(1 /ε 12)), that denotes the
+number of clusters in C∗
+1 of size s containing S as a subset. When S̸=∅, there is at most one such cluster
+and thus ys
+S∈{ 0, 1} indicates if S is a subset of a cluster of size s inC∗
+1 . For every S⊆ V of size at most r,
+10
+=============================
+let yS := ∑
+s ys
+S denote the number of clusters (of any size) in C∗
+1 containing S as a subset. Again, if S̸=∅,
+then yS∈{ 0, 1} indicates if S is a subset of a cluster in C∗
+1 . For every uv∈
+(V
+2
+)
+, we have a variable xuv
+indicating if u and v are separated or not in C∗
+1 . We call the LP the bounded sub-cluster LP relaxation , as
+we have variables indicating if a small set S is a subset of a cluster or not.
+We use the following type of shorthand: ys
+u for ys
+{u} , ys
+uv for ys
+{u,v } , and ys
+Su for ys
+S∪{ u} . The bounded
+sub-cluster LP is deﬁned as follows. In the description, we always ha ve s∈ [n], u ∈ V and uv∈
+(V
+2
+)
+. For
+convenience, we omit the restrictions. By default, any variable of t he form yS or ys
+S has|S|≤ r; if not, we
+do not have the variable and the constraint involving it.
+min obj( x) (bounded sub-cluster LP)
+n∑
+s=1
+ys
+S = yS ∀S (6)
+yu = 1 ∀u (7)
+yuv + xuv = 1 ∀uv (8)
+1
+s
+∑
+u
+ys
+Su = ys
+S ∀s, S (9)
+ys
+S≥ 0 ∀s, S (10)
+xuv = 0 ∀u, v in a same K∈K (11)
+xuv = 1 ∀non-admissible edge uv (12)
+ys
+u = 0 ∀u, s ∈ [ku− 1]∪
+[
+ku + 1, k u + ε1|Nadm(u)|
+]
+(13)
+∑
+T ′⊆ T
+(− 1)|T ′|ys
+S∪ T ′∈ [0, y s
+S] ∀s, S ∩ T =∅ (14)
+(6) gives the deﬁnition of yS, ( 7) requires u to be contained in some cluster, and ( 8) gives the deﬁnition
+of xuv. ( 9) says if ys
+S = 1, then there are exactly s elements u∈ V with ys
+Su = 1. (An exception is when
+S =∅; but the equality also holds.) ( 10) is the non-negativity constraint. ( 11) and ( 12) follows from that
+C∗
+1 is a good clustering, and ( 13) follows from (A1). The left side of ( 14) is the number of clusters of size s
+containing S but does not contain any vertex in T . So the inequality holds. This corresponds to a SheraliAdams relaxation needed for the correlated rounding [ RT12], see Lemma 16. The running time for solving
+the LP is nO(r) = nO(1/ε 12).
+4.3 Sampling One Cluster Using LP Solution to the Bounded Sub -Cluster LP
+We solve the bounded sub-cluster LP to obtain the y and x vectors. Given y, we can use the procedure
+construct-cluster described in Algorithm 3, which is from [ CLLN23], to produce a random cluster C.
+Algorithm 3 construct-cluster(y)
+1: randomly choose a cardinality s, so that s is chosen with probability ys
+∅
+y∅
+2: randomly choose a vertex u∈ V , so that u is chosen with probability ys
+u
+sys
+∅
+3: deﬁne a vector y′ such that y′
+S = ys
+Su
+ysu
+for every S⊆ V of size at most r− 1
+4: apply the Raghavendra-Tan correlated rounding technique over t he fractional set y′ to construct a cluster
+C⊆ V that does not break any atom, and return C
+With ( 14), the Raghavendra-Tan technique can be applied:
+Lemma 16 ([RT12]). In Step 4 of Algorithm 3, one can sample a set C⊆ V that does not break atoms in
+time nO(r) such that
+• For each v∈ V , Pr[v∈ C] = y′
+v.
+• 1
+|Nadm(u)|2
+∑
+v,w ∈ Nadm(u)
+⏐
+⏐ Pr[v, w ∈ C]− y′
+vw
+⏐
+⏐≤ εrt.
+Recall that εrt = Θ(1/ √
+r) and the hidden constant inside Θ( ·) is large enough.
+11
+=============================
+As in [ CLLN23], we deﬁne err s
+vw|u to be the error generated by the procedure when we choose s as the
+cardinality and u as the pivot:
+errs
+vw|u :=
+⏐
+⏐
+⏐
+⏐Pr
+[
+v, w ∈ C|s, u
+]
+− ys
+uvw
+ysu
+⏐
+⏐
+⏐
+⏐ ,∀vw∈
+(V
+2
+)
+,
+and
+errs
+vw := 1
+sys
+∅
+∑
+u∈ V
+ys
+u·errs
+vw|u and err vw :=
+∑
+s
+ys
+∅
+y∅
+·errs
+vw
+as the error for vw conditioned on s, and the unconditioned error. Notice that all these quantities are
+expectations of random variables, and thus deterministic.
+The following two lemmas can be proved using the same arguments as in [
+CLLN23].
+Lemma 17 ([CLLN23]). For any v∈ V , we have Pr[v∈ C] = 1
+y∅
+.
+Lemma 18 ([CLLN23]). Focus on an edge vw∈
+(V
+2
+)
+.
+1. Pr [v∈ C, w /∈ C]≤ 1
+y∅
+·xvw + errvw.
+2. Pr [|{v, w}⊆ C]≤ 1
+y∅
+·yvw + errvw .
+A similar lemma to the following is proved in [ CLLN23]. The parameters we use here are slightly diﬀerent
+and we provide a proof for completeness.
+Lemma 19.
+∑
+vw∈ (V
+2 )
+errvw≤ O(ε1)· 1
+y∅
+|Eadm|.
+Proof. Throughout the proof, we assume u, v, w are all in V , vw and uw are in
+(V
+2
+)
+.
+Fix some s∈ [n], u ∈ V with ys
+u > 0, and we now bound ∑
+vw errs
+vw|u. If s = ku, then C = Ku; no errors
+will be created and the quantity is 0. Assume s > k u. By (
+13), we have that s > k u + ε1·|Nadm(u)|, since
+otherwise we shall ys
+u = 0. By the second property of Lemma 16, we have ∑
+vw errs
+vw|u≤ εrt
+2|Nadm(u)|2.
+(Notice that if one of v and w is not in Nadm(u), then err s
+vw|u = 0.) Recall that εrt = ε2
+1. Therefore,
+∑
+vw∈ (
+V
+2 )
+errs
+vw|u≤ εrt
+2 ·|Nadm(u)|2≤ εrt
+2ε1
+·|Nadm(u)|·(s− ku)
+= ε1
+2 ·|Nadm(u)|·
+∑
+v∈ Nadm(u)
+ys
+uv
+ysu
+= ε1
+2 ·
+∑
+v,w ∈ Nadm(u)
+ys
+uv
+ysu
+.
+The ﬁrst equality is by ( 9) and ys
+uv = ys
+u for every v∈ Ku. (To see this, notice that ys
+uv≤ ys
+u is implied
+by ( 14). We have yuv = ∑
+s ys
+uv, yu = ∑
+s ys
+u, and yuv = yu = 1 if v∈ Ku.)
+Considering the inequalities over all u∈ V , we have
+∑
+vw
+errs
+vw = 1
+sys
+∅
+∑
+u
+ys
+u·
+∑
+vw
+errs
+vw|u≤ 1
+sys
+∅
+∑
+u
+ys
+u·
+∑
+v,w ∈ Nadm(u)
+ε1
+2 · ys
+uv
+ysu
+= ε1
+2 · 1
+sys
+∅
+·
+∑
+u∈ V,v,w ∈ Nadm(u)
+ys
+uv
+= ε1
+2 ·
+∑
+v∈ V
+ys
+v
+sys
+∅
+∑
+u∈ Nadm(v),w ∈ Nadm(u)
+ys
+uv
+ysv
+≤ ε1
+2 ·
+∑
+v∈ V
+ys
+v
+sys
+∅
+∑
+uw∈ Eadm
+(ys
+uv + ys
+vw
+ysv
+)
+≤ ε1·
+∑
+v∈ V
+ys
+v
+sys
+∅
+∑
+uw∈ Eadm
+Pr[C∩{ u, w}̸ =∅| s, v is pivot]
+= ε1
+∑
+uw∈ Eadm
+Pr[C∩{ u, w}̸ =∅| s].
+12
+=============================
+To see the last inequality, notice that ys
+uv
+ys
+v
+= Pr[ u∈ C|s, v is pivot]≤ Pr[C∩{ u, w}̸ =∅|s, v is pivot]. The
+same inequality holds for ys
+vw
+ysv
+.
+Finally, we take all s into consideration:
+∑
+vw
+errvw =
+∑
+s
+ys
+∅
+y∅
+·
+∑
+vw
+errs
+vw≤ ε1·
+∑
+s
+ys
+∅
+y∅
+∑
+uw∈ Eadm
+Pr[C∩{ u, w}̸ =∅|s]
+= ε1·
+∑
+uw∈ Eadm
+Pr[C∩{ u, w}̸ =∅]≤ 2ε1
+y∅
+|Eadm|+ 3ε1
+∑
+uw∈ (V
+2 )
+erruw.
+To see the last inequality, we notice that C∩{ u, w}̸ =∅ is the union of the 3 disjoint events: u∈ C and
+w /∈ C, u /∈ C and w∈ C, and{u, w} /∈ C. By Lemma 18, we have Pr[C∩{ u, w}̸ =∅]≤ 2xvw +yvw
+y∅
++3·erruw≤
+2
+y∅
++ 3·erruw. So, we have ∑
+vw errvw≤ 1
+1− 3ε1
+· 2ε1
+y∅
+|Eadm|. This proves the lemma.
+4.4 Construction of Solution to the Cluster LP Using Indepen dently Sampled
+Clusters
+With all the ingredients, we can now describe our algorithm for solving the cluster LP approximately,
+ﬁnishing the proof of Theorem 1. Let ∆ = Θ
+(
+n2 log n
+ε2
+1|Eadm|
+)
+with a large enough hidden constant, and ∆ y∅ being
+an integer. (We assume |Eadm|≥ 1 since otherwise the preclustered instance is trivial.) We run Algorith m
+3
+∆y∅ times independently to obtain clusters C1, C 2,···, C ∆y∅ .
+We use the following variant of Chernoﬀ bound.
+Theorem 20. Let X1, X 2, X 3,···, X n be independent (not necessarily iid) random varibles which take values
+in [0, 1]. Let X = ∑n
+i=1 Xi, µ = E[X], and µ ′≥ µ be a real. Then for any δ∈ (0, 1), we have
+Pr[X < (1− δ)µ ] < e − δ2µ/ 2 and Pr[X > µ + δµ ′] < e − δ2µ ′/ 3.
+For every u∈ V , let Ru ={t : u∈ Ct}. Notice that ∆ y∅· |Eadm|
+y∅ n2 = Θ
+(log n
+ε2
+1
+)
+, with a large enough hidden
+constant. Using Chernoﬀ bound and union bound, we can prove tha t with probability at least 1 − 1/n , the
+following conditions hold.
+• For every u∈ V , we have |Ru|≥ (1− ε1)∆y∅· 1
+y∅
+= (1− ε1)∆.
+• For every u, v ∈ V such that uv∈ E+, we have
+|Ru\Rv|≤ ∆y∅
+(xuv
+y∅
++ erruv + ε1·max
+{xuv
+y∅
++ erruv, |Eadm|
+y∅ n2
+})
+≤ (1 + ε1)∆(xuv + y∅ erruv) + ε1∆|Eadm|
+n2 . (15)
+• For every uv∈ E− , we have
+|Ru∩ Rv|≤ ∆y∅
+(yuv
+y∅
++ erruv + ε1·max
+{yuv
+y∅
++ erruv, |Eadm|
+y∅ n2
+})
+≤ (1 + ε1)∆(yuv + y∅ erruv) + ε1∆|Eadm|
+n2 .
+From now on we assume the conditions hold. For every u∈ V , we let R′
+u be the set of the ⌈(1− ε)∆⌉
+smallest indices in Ru. Clearly, |R′
+u∩ R′
+v|≤| Ru∩ Rv|. We show |R′
+u\R′
+v| is still upper bounded by ( 15).
+Claim 21. For every uv∈ E+ we have max{|R′
+u\R′
+v|,|R′
+v\R′
+u|}≤ (1 + ε1)∆(xuv + y∅ erruv) + ε1∆|Eadm|
+n2 .
+13
+=============================
+Proof. For convenience, we use B to denote the upper bound (1 + ε1)∆(xuv + y∅erruv) + ε1∆|Eadm|
+n2 . We think
+of R′
+u (R′
+v resp.) as obtained from the set Ru (Rv resp.) by removing the largest indices one by one. Wlog
+we assume|Ru|≥| Rv|; and thus initially |Rv\Ru|≤| Ru\Rv|≤ B. We remove the elements from Ru and
+Rv in two stages.
+In the ﬁrst stage we do the following. While |Ru|>|Rv|, we remove the largest index from Ru. This can
+not increase|Ru\Rv|. After the ﬁrst stage, we have |Ru\Rv|=|Rv\Ru|≤ B.
+In the second stage we do the following. While |Ru| =|Rv| >⌈(1− ε)∆⌉, we remove the largest index
+in Ru from Ru, and do the same for Rv. Consider one iteration of the while loop. If the two indices are
+the same, then |Ru\Rv| =|Rv\Ru| does not change. Otherwise, wlog we assume the index we removed
+from Ru is larger. Then removing the index in Ru will decrease|Ru\Rv|. So the iteration can not increase
+|Ru\Rv|=|Rv\Ru|.
+Then, for every t∈ [1, ∆y∅], we deﬁne C′
+t ={u : t∈ R′
+u}⊆ Ct; then every v is contained in C′
+t for
+exactly⌈(1− ε)∆⌉ values of t. We deﬁne zS = 1
+⌈(1− ε)∆⌉·|{t : C′
+t = S}| for every S⊆ V with S̸=∅. Deﬁne
+˜xuv = 1− ∑
+{u,v }⊆ S zS for every uv∈
+(V
+2
+)
+. Then (˜x, z ) is a valid solution to the cluster LP.
+For a uv∈ E+, we have
+˜xuv = 1
+⌈(1− ε)∆⌉·|R′
+u\R′
+v|≤ 1 + ε1
+1− ε (xuv + y∅ erruv) + ε1|Eadm|
+(1− ε)n2 .
+For a uv∈ E− , we have
+(1− ˜xuv) = 1
+⌈(1− ε)∆⌉·|R′
+u∩ R′
+v|≤ 1 + ε1
+1− ε (1− xuv + y∅ erruv) + ε1|Eadm|
+(1− ε)n2 .
+Therefore,
+obj(˜x)≤ (1 + O(ε))
+
+
+ obj(x) + y∅
+∑
+uv∈ (
+V
+2 )
+erruv
+
+
+ + O(ε1)|Eadm|≤ (1 + O(ε))obj(x) + O(ε1)|Eadm|
+≤ (1 + O(ε))·opt + O(ε3)·O
+(1
+ε2
+)
+·opt = (1 + O(ε))opt.
+The second inequality is due to Lemma 19, and the third one used that |Eadm|≤ O
+(1
+ε2
+)
+·opt. By scaling ε,
+the upper bound can be made to (1 + ε)opt. This ﬁnishes the proof of Theorem 1.
+5 Triangle Analysis used in 1.5-Approximation: Proof of Lem ma 9
+The goal of this section is to prove Lemma 9, which is restated here.
+Lemma 9. For budget functions b+≡ b+
+1. 5 and b− ≡ b−
+1. 5, we have cost(T )≤ ∆(T ) for every triangle T .
+The proof of Lemma
+9 follows from Lemma 25, 26, 27, 28, 29 which we prove in this section. First, we
+recall some notation.
+Notations and Useful Observations We deﬁne some notation and make some observations that will
+be useful in this section and in Sections
+6 and 7. Recall that we are given a polynomial-sized LP solution
+(z = ( zS)S⊆ V , x ∈ [0, 1](V
+2 )) to ( cluster LP ). For a +edge uv, we say uv is short if xuv ≤ 1
+3 and long
+if xuv > 1
+3 . Notice that the pivot-based rounding procedure (Algorithm 1) treat short and long +edges
+diﬀerently. For vertices u, v, w ∈ V , we deﬁne
+yuv :=
+∑
+S⊇{ u,v }
+zS∈ [0, 1], y uvw :=
+∑
+S⊇{ u,v,w }
+zS∈ [0, 1], y uv|w := yuv− yuvw∈ [0, 1],
+14
+=============================
+yu|v|w := 1− yuv|w− yuw|v− yvw|u− yuvw = 1− yuv− yuw− yvw + 2yuvw∈ [0, 1].
+To see that yu|v|w∈ [0, 1], notice that yuv + yuw + yvw− 2yuvw = ∑
+S zS·(1{u,v }⊆ S + 1{u,w }⊆ S + 1{v,w }⊆ S−
+2·1{u,v,w }⊆ S). The quantity after zS is either 0 or 1, depending on the size of S∩{ u, v, w }. In an integral
+solution z, yuv, y uvw, y uv|w and yu|v|w, respectively, indicate if u and v are in the same cluster, if u, v and w
+are all in the same cluster, if u and v are in the same cluster not containing w, and if u, v, w are in three
+diﬀerent clusters. These deﬁnitions also hold when u, v and w are not distinct vertices.
+In the following two claims, we focus on one iteration of the while loop in A lgorithm 2. V ′ is the vertex
+set at the beginning of the iteration, and C is the cluster obtained at the end. We use u to denote the event
+that u is the chosen pivot.
+Claim 22. Let u, v ∈ V ′ (it is possible that u = v). Then
+Pr[v∈ C|u] =
+{
+1 if uv is a short +edge
+1− xuv = yuv otherwise .
+Claim 23. Let u, v, w ∈ V ′ with v̸= w. Then
+Pr[{v, w}⊆ C|u] =
+{
+yuvw if both uv and uw are long +edges
+Pr[v∈ C|u]·Pr[w∈ C|u] otherwise ,
+Pr[v∈ C∧ w /∈ C|u] =
+{
+yuv|w if both uv and uw are long +edges
+Pr[v∈ C|u]·
+(
+1− Pr[w∈ C|u]
+)
+otherwise .
+We now prove some useful facts about the budget functions deﬁn ed in Section 2,
+b+
+α (x) = α
+1− α/ 2· x2
+1 + x , and b−
+α (x) = α
+1− α/ 2· (1 + 2x)(1− x)
+2(1 + x) , ∀x∈ [0, 1].
+Lemma 24. For any α∈ [1, 2), b+
+α (x) is convex and decreasing. Moreover, b−
+α (x) is increasing.
+Proof. Consider the ﬁrst and second derivative of b+
+α (x),
+d
+dx b+
+α (x) = α
+1− α/ 2· x(2 + x)
+(1 + x)2 ≥ 0,
+d2
+d2x b+
+α (x) = α
+1− α/ 2· 2
+(x + 1)3≥ 0.
+Here, we used that α
+1− α/ 2≥ 0 and x≥ 0. Similar, for b−
+α (x),
+d
+dx b−
+α (x) = α
+1− α/ 2·− x(x + 2)
+(1 + x)2 ≤ 0.
+Now we start the proof of Lemma 9. Note that for α = 1.5, the budget functions simplify to
+b+(x) := 6x2
+1 + x , and b− (x) := 3(1 + 2x)(1− x)
+(1 + x) , ∀x∈ [0, 1].
+We will prove the lemma by considering each possible triangle type sepa rately. That is, degenerate triangles,
+triangles with no +edge ( −−− triangles), triangles with one +edge (+ −− triangles), triangles with two
++edges (+ +− triangles) and lastly, triangles with three +edges (+ + + triangles). M oreover, recall that
+the pivot rounding algorithm treats short +edges diﬀerently than lo ng +edges. Therefore, for each type of
+triangle, we consider diﬀerent cases that specify how many short a nd long +edges the triangle contains.
+15
+=============================
+Degenerate triangles For the case when two of the vertices u, v, w are identical, we want to make sure
+that cost( u, v )≤ ∆(u, v ).
+Lemma 25. Fix budget functions b+≡ b+
+α and b− ≡ b−
+α , where α≥ 4/ 3. For any degenerate triangle T , we
+have cost(T )≤ ∆(T ).
+Proof. For a− edge with value x this is equivalent to
+(1− x)≤ α (1 + 2x)(1− x)
+(2− α )(1 + x) .
+This holds true since α (1+2x)
+(2− α )(1+x)≥ α
+(2− α )≥ 1, for any α≥ 1. For short +edges the cost is 0 and the inequality
+holds trivially. For long +edges with value x > 1
+3 we need,
+x≤ 2αx 2
+(2− α )(1 + x) .
+This holds true since 2αx 2
+(2− α )(1+x)≥ 2α/ 3
+(2− α )(1+1/ 3)≥ 1 for any α≥ 4/ 3.
+5.1 +++ Triangles
+Lemma 26. Fix the budget function b+≡ b+
+α , where α = 1.5. For any +++ triangle T , we have cost(T )≤
+∆(T ).
+Proof. We distinguish between the following cases: the triangle has three sh ort edges, two short edges, one
+short edge or no short edge.
+(s,s,s) cost(T ) = 0 and ∆( T )≥ 0.
+(s,s,l) For a +++ triangle T = (u, v, w ), assume that uv is long and uw, vw are short:
+cost(T ) = 2·xuv,
+∆(T ) = b+(xuv) + b+(xuw) + b+(xvw )≥ b+(xuv) + 2·b+
+(xuw + xvw
+2
+)
+≥ b+(xuv) + 2·b+
+(xuv
+2
+)
+.
+Here, we used that the function b+ is convex (Lemma 24) together with the triangle inequality, xuv ≤
+xuw + xvw. For xuv > 1/ 3, we have that
+∆(T )≥ b+(xuv) + 2·b+
+(xuv
+2
+)
+≥ 3
+2 xuv + 7
+6 xuv≥ 2·xuv = cost(T ).
+(s,l,l) For a +++ triangle T = (u, v, w ), assume that uv is short and uw and vw are long:
+cost(T ) = xuw + xvw + yvw + yuw− 2·yuvw
+∆(T ) = b+(xuw) + b+(xvw ) + b+(xuv)·(yvw + yuw− yuvw)
+≥ b+(xuw) + b+(xvw ).
+Because xuw > 1/ 3,
+b+(xuw)≥ 3
+2 xuw = 3
+2 (1− yuw).
+Hence,
+∆(T )− cost(T )≥ 1
+2 (xuw + xvw)− yvw− yuw + 2·yuvw
+16
+=============================
+= 1− 3
+2 (yvw + yuw) + 2·yuvw
+≥ yuv + yvw + yuw− 2·yuvw− 3
+2 (yvw + yuw) + 2·yuvw
+= yuv− 1
+2 (yvw + yuw)
+≥ 0.
+For the ﬁrst inequality we used 1 − (yuv + yvw + yuw− 2·yuvw)≥ 0 and for the second that yvw, y uw≤ 2
+3
+and yuv≥ 2
+3 .
+(l,l,l) For a +++ triangle T where we use correlated rounding, [ CLN22] show that cost(T )
+∆(T ) ≤ 1, when we
+use budget 3
+2 x for each +edge. We have b+(x)≥ 3
+2 x for x≥ 1/ 3.
+5.2 −−− Triangles
+Lemma 27. Fix the budget function b− ≡ b−
+α , where α≥ 1. For any −−− triangle T , we have cost(T )≤
+∆(T ).
+Proof. We have that b−
+α (x) = α
+1− α/ 2· (1+2x)(1− x)
+2(1+x) ≥ (1− x). As before, α (1+2x)
+(2− α )(1+x) ≥ α
+(2− α ) ≥ 1, for any
+α≥ 1. [ CLLN23] shows that the inequality holds true if the coeﬃcient is 1.
+cost(T ) = yuvyuw + yuvyvw + yuwyvw.
+∆(T )≥ (yuv + yuw− yuvyuw)yvw + (yuv + yvw− yuvyvw)yuw + (yuw + yvw− yuwyvw)yuv
+= 2(yuvyuw + yuvyvw + yuwyvw)− 3yuvyuwyvw≥ yuvyuw + yuvyvw + yuwyvw.
+5.3 +−− Triangles
+Lemma 28. Fix budget functions b+≡ b+
+α and b− ≡ b−
+α , where α≥ 4
+3 . For any +−− triangle T , we have
+cost(T )≤ ∆(T ).
+Proof. We have to prove the following two cases.
+short +edge For a +−− triangle T = ( u, v, w ), assume that uv is a short +edge and uw and vw are
+− edges.
+b−
+α (x) = α
+1− α/ 2· (1 + 2x)(1− x)
+2(1 + x) ≥ 2(1− x)
+Therefore, we have for cost( T ) and ∆( T ),
+cost(T ) = yuw + yvw + yuw + yvw− 2·yuwyvw≤ 2(yuw + yvw),
+∆(T )≥ b− (xuw) + b− (xvw )≥ 2(yuw + yvw).
+long +edge For a +−− triangle T = (u, v, w ), assume that uv is a long +edge and uw and vw are− edges.
+For x≥ 1/ 3, we can lower bound the budget of the +edge,
+b+
+α (x) = α
+1− α/ 2· x2
+1 + x≥ 2α/ 3
+(2− α )(1 + 1/ 3) x≥ x.
+17
+=============================
+As above, b− (x)≥ 2(1− x). The inequality is true if the coeﬃcient for the +edge is 1 and for the − edge is
+2, [ CLLN23].
+cost(T ) = yuwyuv + yvwyuv + yuw + yvw− 2yuwyvw = (2− xuv)(yuw + yvw)− 2yuwyvw.
+∆(T )≥ (yuw + yvw− yuwyvw)xuv + 2(yuw + yuv− yuwyuv)yvw + 2(yvw + yuv− yvwyuv)yuw
+= (yuw + yvw− yuwyvw)xuv + 2(1− xuv + yuwxuv)yvw + 2(1− xuv + yvwxuv)yuw
+= (2− xuv)(yuw + yvw) + 3yuwyvwxuv.
+5.4 ++− Triangles
+Lemma 29. Fix budget functions b+≡ b+
+α and b− ≡ b−
+α , where α = 3
+2 . For any +−− triangle T , we have
+cost(T )≤ ∆(T ).
+Proof. Again, we distinguish cases depending on the number of short +edge s.
+(s,s) For a ++− triangle T = (u, v, w ), assume that uv is a− edge and uw, vw are short +edges.
+cost(T ) = 2·xuv + 1, (16)
+∆(T ) = b− (xuv) + b+(xuw) + b+(xvw )≥ b− (xuv) + 2·b+
+(xuw + xvw
+2
+)
+≥ b− (xuv) + 2·b+
+(xuv
+2
+)
+. (17)
+As before, we used the convexity of b+ (Lemma 24) together with the triangle inequality, xuv≤ xuw + xvw .
+The derivative of ( 17) w.r.t. xuv is less than 0 for xuv≥ 0,
+− 6xuv(4 + 3xuv)
+(1 + xuv)2(2 + xuv)2≤ 0.
+Hence, ( 17) is decreasing with xuv. Observe that xuv≤ xuw + xvw≤ 2
+3 . Since the cost is increasing with
+xuv we only need to check the case xuv = 2
+3 ,
+∆(T )− cost(T )≥ b−
+(2
+3
+)
++ 2·b+
+(1
+3
+)
+− 7
+3 = 1
+15 .
+(s,l) For a ++− triangle T = (u, v, w ), assume that uv is a− edge, uw is a short +edge and vw is a long
++edge.
+cost(T ) = xuv + yvw + yvw + yuv− 2yvwyuv = 1 + 2 ywv(1− yuv) = 1 + 2(1− xwv )xuv,
+∆(T ) = b+(xvw ) + b− (xuv) + b+(xuw)(yvw + yuv− yvwyuv)
+= b+(xvw ) + b− (xuv) + b+(xuw)(2− xvw− xuv− (1− xvw )(1− xuv)).
+Case 1 xvw≥ xuv.
+∆(T )≥ b+(xuv) + b− (xuv) = 3 .
+cost(T ) is always less than 3.
+18
+=============================
+Case 2 xvw≤ xuv. We have xuw≥ xuv− xvw by triangle inequality. Since b+(x) is increasing by Lemma
+24,
+∆(T )≥ b+(xvw ) + b− (xuv) + b+(xuv− xvw)(2− xvw− xuv− (1− xvw)(1− xuv)).
+For a ﬁxed z := xuv, deﬁne x := xvw≥ 1
+3 . We need to argue that the diﬀerence
+∆(T )− cost(T ) = b+(x) + b− (z) + b+(z− x)(2− x− z− (1− x)(1− z))− 1− 2(1− x)z (18)
+is non-negative.
+Claim 30. (
+18) is increasing with x.
+Proof. The derivative of ( 18) w.r.t. x is
+2(6x5z + x4(4− 15z)z + 4x3z(− 3− 5z + 3z2) + x2z(− 11 + 7z + 22z2− 3z3))
+(1 + x)2(1− x + z)2
++ 2(− z(5 + z + 2z2 + 3z3) + x(12 + 6z + 14z2 + 8z3− 6z4))
+(1 + x)2(1− x + z)2 , (19)
+which is non-negative as long as the numerator is non-negative. The numerator is a concave function in x.
+Indeed, the second derivative of the numerator in ( 19) w.r.t. x is
+4z(− 11 + 60x3 + x2(24− 90z) + 7z + 22z2− 3z3 + 12x(− 3− 5z + 3z2)). (20)
+We want to show that ( 20) is non-positive. This is equivalent to
+− 11 + 60x3 + x2(24− 90z) + 7z + 22z2− 3z3 + 12x(− 3− 5z + 3z2)≤ 0. (21)
+Note that ( 21) is a convex function in x. Indeed, the second derivative w.r.t. x of ( 21) is equal to
+12(4 + 30x− 15z)≥ 0.
+The inequality holds true since either z≥ 2/ 3 and x≥ z− 1
+3 or z≤ 2/ 3. Hence, ( 21) is maximized for either
+x = z, x = 1/ 3 or x = z− 1/ 3.
+x = z, (21) =− 11− 29z− 14z2 + 3z3≤ 0,
+x = 1
+3 , (21) =− 163
+9 − 23z + 34z2− 3z3≤ 0,
+x = z− 1
+3 , (21) = 13
+9 − 15z− 26z2 + 3z3≤ 0.
+All inequalities above hold for 1
+3≤ z≤ 1. Thus, the numerator of ( 19) is concave and minimized for either
+x = 1, x = 1/ 3 or x = z− 1/ 3.
+x = z, 2z(7 + 5z + z2)≥ 0,
+x = 1
+3 , 2
+27 (108− 124z + 95z2 + 96z3− 144z4)≥ 0,
+x = z− 1
+3 , − 8 + 688
+81 z + 86
+9 z2 + 22
+3 z3 + 14
+3 z4≥ 0.
+The ﬁrst two inequalities hold for 1
+3≤ z≤ 1. The last inequality holds for 2
+3≤ z≤ 1. We can conclude that
+(18) is indeed increasing with x. ♦
+Therefore, we can assume that x = 1/ 3 if z≤ 2/ 3 or x = z− 1/ 3.
+19
+=============================
+Case 2.1 x = 1/ 3.
+(18) = 1
+2 + b− (z) + b+
+(
+z− 1
+3
+) (
+1− 1
+3 z
+)
+− 1− 4
+3 z. (22)
+The derivative of ( 22) is equal to
+− 2(− 22 + 124z + 494z2 + 510z3 + 153z4)
+3(1 + z)2(2 + 3z)2 .
+For z≥ x = 1/ 3, we have that,
+− 22 + 124z + 494z2 + 510z3 + 153z4≥ 95.
+Hence, ( 22) is decreasing with z. For z = 2/ 3, ( 22) = 2 / 5.
+Case 2.2 x = z− 1/ 3.
+(18) = b+
+(
+z− 1
+3
+)
++ b− (z) + 1
+2
+(7
+3− 2z−
+(4
+3− z
+)
+(1− z)
+)
+− 1− 2
+(4
+3− z
+)
+z (23)
+The derivative of ( 23) is equal to
+− 80− 148z− 65z2 + 72z3 + 135z4 + 54z5
+2(1 + z)2(2 + 3z)2 .
+For 0≤ z≤ 1, we have that,
+− 80− 148z− 65z2 + 72z3 + 135z4 + 54z5≤ 0.
+Hence, ( 23) is decreasing with z. For z = 1, ( 23) = 1
+10 .
+(l,l) For a ++− triangle T = ( u, v, w ), assume that uv is a − edge and uw, vw are long +edges. We will
+proceed similar to [ CLLN23]. For− edges we use a coeﬃcient of 3, b− (x)≥ 3(1− x). For +edges deﬁne the
+coeﬃcient f (x) = 6x
+1+x , b+(x) = f (x)·x.
+∆(T )≥ 3(yuw + yvw− yuvw)yuv + f (xvw)(yuw + yuv− yuwyuv)(1− yvw)
++ f (xuw)(yvw + yuv− yvwyuv)(1− yuw)
+= f (xvw)yuw + f (xuw)yvw + (f (xuw) + f (xa,c ))yuv + (3− f (xuw)− f (xvw ))(yuw + yvw)yuv
+− (f (xuw) + f (xvw))yuwyvw(1− yuv)− 3yuvwyuv.
+cost(T ) = yuvw + yuw + yuv− 2yuwyuv + yvw + yuv− 2yvwyuv = yuvw + yuw + yvw + 2yuv− 2(yuw + yvw)yuv.
+The diﬀerence between the cost and the budget is at least,
+∆(T )− cost(T )≥ (f (xvw )− 1)yuw + (f (xuw)− 1)yvw + (f (xuw) + f (xa,c )− 2)yuv
++(5− f (xuw)− f (xvw ))(yuw + yvw)yuv− (f (xuw) + f (xvw))yuwyvw(1− yuv)− 3yuvwyuv− yuvw. (24)
+We can decrease yuv until yuv = yuvw.
+Claim 31. (24) is increasing with yuv.
+20
+=============================
+Proof. We will show that the derivative of ( 24) w.r.t. yuv is non-negative. The derivative of ( 24) w.r.t. yuv
+is equal to
+(5− f (xuw)− f (xvw)))(yuw + yvw) + (f (xuw) + f (xvw )− 2) + (f (xuw) + f (xvw))(yuwyvw)− 3yuvw. (25)
+Observe that f (x)≤ 3 and f (x)≥ 2 if x≥ 1
+2 . Hence, if xuw, x vw≥ 1
+2 ,
+(25)≥− (yuw + yvw) + 2 + 4(yuwyvw)− 3yuvw≥ 1 + 4y2
+uvw− 3yuvw≥ 0.
+Note that f (x)≤ 2 if x≤ 1
+2 and f (x)≥ 3
+2 if x≥ 1
+3 . Hence, If 1
+3≤ xuw≤ 1
+2 and xvw≥ 1
+3 , then,
+(25)≥ 1 + 3(yuwyvw)− 3yuvw≥ 1 + 3y2
+uvw− 3yuvw + 1 + 3yuvw(1− yuvw)≥ 0.
+♦
+Substituting yuvw = yuv into ( 24) yields,
+(f (xvw )− 1)yuw + (f (xuw)− 1)yvw + (5− f (xuw)− f (xvw))(yuw + yvw)yuv
++(f (xuw) + f (xvw)− 3)yuv− (f (xuw) + f (xvw ))yuwyvw(1− yuv)− 3y2
+uv. (26)
+We have to show that ( 26) is non-negative. For yuv we have the constraints yuv = yuvw≤ min{yuw, y vw}
+and yuv≥ (yuw + yvw− 1)+. ( 26) is a quadratic in yuv with leading coeﬃcient − 3. Hence, ( 26) is minimized
+either by yuv = (yuw + yvw− 1)+ or by yuv = min{yuw, y vw}.
+Case 1: yuv = 0. In this case,
+(26) = ( f (xvw )− 1)yuw + (f (xuw)− 1)yvw− (f (xuw) + f (xvw))yuwyvw. (27)
+If xuw, x vw≥ 1
+2 , then,
+(27) = f (xvw)(yuw− yuwyvw) + f (xuw)(yvw− yuwyvw)− (yuw + yvw)
+≥ 2(yuw− yuwyvw) + 2(yvw− yuwyvw)− (yuw + yvw)
+= yuw + yvw− 4yuwyvw
+≥ 0.
+For the last inequality we used that yuw, y vw≤ 1
+2 and hence, yuw≥ 2yuwyvw. Otherwise, we can assume
+w.l.o.g. that x := xvw≤ 1
+2≤ 1− x≤ xuw =: y, since 1 ≥ yuv + yuw + yvw− 2yuvw = yuv + yuw.
+Claim 32. (27) is increasing with y = xuw.
+Proof. The derivative of ( 27) w.r.t. y is
+(2y + y2)(7 + x− 12x2) + 6x2− x− 1
+(y + 1)2(x + 1) ≥ 0.
+The inequality holds since for y≥ 1
+2 and x≤ 1
+2 , the numerator is bounded by
+(2y + y2)(7 + x− 12z2) + 6x2− x− 1≥ 31
+4 + 1
+4 x− 9x2≥ 0.
+♦
+Hence, ( 27) is minimized for y = (1− x),
+(27)≥ (f (1− y)− 1)(1− y) + (f (y)− 1)y− (f (y) + f (1− y))y(1− y). (28)
+21
+=============================
+Claim 33. (28) is decreasing with y.
+Proof. The derivative of ( 28) w.r.t y is
+6(2y− 1)(2y4− 4y3− 6y2 + 8y + 5)
+(y− 2)2(y + 1)2 ≥ 0,
+since (2 y− 1)≥ 0 for y≥ 1
+2 and (2 y4− 4y3− 6y2 + 8y + 5)≥ 0. ♦
+Thus, ( 28) is minimized for y = 1
+2 . We have that y = xuw, x = xvw = 1
+2 . As before,
+(28) =
+(
+f
+(1
+2
+)
+− 1
+) 1
+2 +
+(
+f
+(1
+2
+)
+− 1
+) 1
+2−
+(
+f
+(1
+2
+)
++
+(1
+2
+)) 1
+4 = 0.
+Case 2: yuw + yvw≥ 1 and yuv = yuw + yvw− 1. In this case,
+(26) = ( f (xvw )− 1)yuw + (f (xuw)− 1)yvw + (5− f (xuw)− f (xvw))(yuw + yvw)(yuw + yvw− 1)
++(f (xuw) + f (xvw )− 3)(yuw + yvw− 1)
+− (f (xuw) + f (xvw))yuwyvw(2− (yuw + yvw))− 3(yuw + yvw− 1)2. (29)
+Setting y := xuw and x := xvw , we get
+(29) =
+( 6x
+1 + x− 1
+)
+(1− y) +
+( 6y
+1 + y− 1
+)
+(1− y) +
+(
+5− 6y
+1 + y− 6x
+1 + x
+)
+(2− y− x)(1− y− x)
++
+( 6y
+1 + y + 6x
+1 + x− 3
+)
+(1− y− x)−
+( 6y
+1 + y + 6x
+1 + x
+)
+(1− y)(1− x)(y + x)− 3(1− y− x)2
+= 2− 3x + 3x2 + 2x3− 2y3(− 1 + 2x + 6x2) + y2(3 + 7x− 8x2− 12x3)− y(3 + 4x− 7x2 + 4x3)
+(1 + y)(1 + x) . (30)
+Since x + y≤ 1, we can assume w.l.o.g. that y≤ 1
+2 .
+Claim 34. (30) is decreasing with y.
+Proof. The derivative of ( 30) w.r.t. y is equal to
+4y3(− 1 + 2x + 6x2) + y2(− 9 + 5x + 44x2 + 12x3) + 2y(− 3− 7x + 8x2 + 12x3) + 5 + x− 4x2 + 6x3
+− (1 + y)2(1 + x) . (31)
+(31) is less than or equal to 0 if and only if the numerator is non-negative . Since x≥ 1
+3 ,
+(− 1 + 2x + 6x2)≥ 1
+3 ,
+(− 9 + 5x + 44x2 + 12x3)≥− 2,
+(− 3− 7x + 8x2 + 12x3)≥− 4,
+(5 + x− 4x2 + 6x3)≥ 46
+9 .
+Thus, the numerator of ( 31) is lower bounded by
+4
+3 y3− 2y2− 8y + 46
+9 ≥ 0.
+The inequality holds for y≤ 1
+2 . ♦
+(30) is minimized for y = 1− x. This implies that yuv = 1− xuw− xvw = 1− x− y = 0 as in Case 1.
+22
+=============================
+Case 3: yuv = min{yuw, y vw}. Assume that yuv = yuw≤ yvw. We will use the lower bound f (x)≥ 3
+2 x for
+x≥ 1
+3 ,
+(26)≥ 1
+2 yuw + 1
+2 yvw + 2(yuw + yvw)yuw− 3yuwyvw(1− yuw)− 3y2
+uw (32)
+The coeﬃcient of yvw in ( 32) is 1
+2− yuw + 3y2
+uw≥ 0. Hence, ( 32) is minimized for yvw = yuw,
+(32)≥ yuw− 2y2
+uw + 3y3
+uw≥ 0,
+for yuw≥ 0.
+6 Triangle Analysis used in 1.49-Approximation: Proof of Le mma 10
+In this section we will prove Lemma 10. The only type of triangles for which the budget functions b+
+1. 5 and
+b−
+1. 5 are tight (i.e., for which ∆( T ) = cost( T )), are ++− triangles with value 0 .5 for the +edges and value 1
+for the − edge. If we start to decrease α to be less than 1 .5, the inequality ∆( T )≥ cost(T ) for budgets b+
+α
+and b−
+α will be violated on tight triangles T . However, similar to [
+CLN22], we will charge these bad triangles
+(i.e., triangles that are close to the tight case) to other triangles th at have some slack (i.e., triangles for
+which ∆(T )− cost(T ) > 0). Therefore, using a charging argument, we can decrease the a pproximation ratio
+from 1 .5 to α = 70
+47≈ 1.49. This motivates the following deﬁnitions used in [ CLN22].
+Deﬁnition 35 (Bad and chargeable triangles) . Let η = 1/ 12,
+• A + +− triangle T = ( u, v, w ) is a bad triangle centered at u if xuv, x uw ∈ [0.5− η, 0.5 + η] and
+xvw≥ 1− η.
+• A triangle T = (u, v, w ) is a chargeable triangle centered at u if it has two +edges with value xuv, x uw∈
+[0.5− η, 0.5 +η] and a third edge with value xvw≤ 1− η. A chargeable triangle is either a ++− triangle
+or a +++ triangle.
+• Note that chargeable ++− triangles and bad triangles are only centered at one vertex, while a chargeable
++++ triangle can be centered at either one or all three vertices.
+• A +edge uv is a chargeable degenerate triangle if xuv∈ [0.5− η, 0.5 + η]. We say that the degenerate
+triangle uv is centered at both u and v.
+The following lemma says that the number of chargeable triangles is clo se to the number of bad triangles.
+This enables us to charge the loss we incur on bad triangles (i.e., the va lue ∆(T )− cost(T ) < 0) to chargeable
+triangles with value ∆( T )− cost(T ) > 0.
+Lemma 36 ([CLN22]). For any vertex v, the number of bad triangles centered at v is at most the number
+of chargeable triangles (degenerate and non-degenerate) c entered at v.
+Starting with triangles that are neither bad nor chargeable, we can show that for these triangles, ∆( T )
+remains larger than or equal to cost( T ) when lowering α .
+Lemma 37. Fix budget functions b+≡ b+
+α and b− ≡ b−
+α , where α = 70
+47 . For any triangle T that is neither
+chargeable nor bad, we have cost(T )≥ ∆(T ).
+For bad triangles this is not the case, however, we can give a lower bo und which is negative.
+Lemma 38. Fix budget functions b+≡ b+
+α and b− ≡ b−
+α , where α = 70
+47 . For any bad triangle T , we have
+∆(T )− cost(T )≥− 1
+36 .
+Next, we have to deal with chargeable triangles.
+Lemma 39. Fix budget functions b+≡ b+
+α and b− ≡ b−
+α , where α = 70
+47 .
+23
+=============================
+• For any chargeable +++ triangle T , we have ∆(T )− cost(T )≥ 1
+12 .
+• For any chargeable ++− triangle T , we have ∆(T )− cost(T )≥ 1
+36 .
+• For any chargeable degenerate triangle T , we have ∆(T )− cost(T )≥ 1
+18 .
+Before proving the statements above, we show how to combine the m to prove Lemma 10.
+Proof of Lemma 10. We have to show the following inequality.
+(4) =
+∑
+uvw∈ (V ′
+3 )
+cost(u, v, w ) +
+∑
+uv∈ (V ′
+2 )
+cost(u, v )≤
+∑
+uvw∈ (V ′
+3 )
+∆(u, v, w ) +
+∑
+uv∈ (V ′
+2 )
+∆(u, v ).
+Let C+++⊆
+(V ′
+3
+)
+, C++− ⊆
+(V ′
+3
+)
+and C+⊆
+(V ′
+2
+)
+be the set of chargeable + + +, chargeable + + − and
+chargeable degenerate triangles, respectively. Deﬁne C := C+++∪ C++− ∪ C+ to be the set of chargeable
+triangles and deﬁne B⊆
+(V ′
+3
+)
+to be the set of bad triangles. For all triangles T that are neither bad nor
+chargeable, we have by Lemma 37 that ∆( T )≥ cost(T ). Thus,
+∑
+T ∈ (V ′
+3 )
+(
+∆(T )− cost(T )
+)
++
+∑
+uv∈ (V ′
+2 )
+(
+∆(u, v )− cost(u, v )
+)
+≥
+∑
+T ∈ B
+(
+∆(T )− cost(T )
+)
++
+∑
+T ∈ C
+(
+∆(T )− cost(T )
+)
+.
+By Lemma 38 and Lemma 39,
+∑
+T ∈ B
+(
+∆(T )− cost(T )
+)
++
+∑
+T ∈ C
+(
+∆(T )− cost(T )
+)
+≥
+∑
+T ∈ B
+− 1
+36 +
+∑
+T ∈ C +++
+1
+12 +
+∑
+T ∈ C ++−
+1
+36 +
+∑
+T ∈ C +
+1
+18 .
+For a ﬁxed vertex v, let Bv, C+++
+v , C++−
+v , C+
+v be the bad triangles, chargeable +++ triangles, chargeable
+++− triangles and chargeable degenerate triangles centered at v, respectively. Remember that bad triangles
+and chargeable ++ − triangles are centered at one vertex. Moreover, degenerate tr iangles are centered at
+their endpoints and +++ triangles can be centered at each of their t hree vertices.
+∑
+T ∈ B
+− 1
+36 +
+∑
+T ∈ C +++
+1
+12 +
+∑
+T ∈ C ++−
+1
+36 +
+∑
+T ∈ C +
+1
+18 .
+≥
+∑
+v∈ V ′
+∑
+T ∈ B(v)
+− 1
+36 + 1
+3
+∑
+T ∈ C +++
+v
+1
+12 +
+∑
+T ∈ C ++−
+v
+1
+36 + 1
+2
+∑
+T ∈ C +
+v
+1
+18≥ 0.
+The last inequality holds by Lemma 36.
+In order to prove Lemmas 37, 38 and 39 we will again consider each type of triangle individually. The
+case of −−− triangles, +−− triangles and (non-chargeable) degenerate triangles are already handled in
+Section 5. In particular, Lemma 27, Lemma 28 and Lemma 25 show that in these cases ∆( T )≥ cost(T )
+as long as α ≥ 4
+3 . Hence, we only need to improve the analysis for +++, ++ − triangles and chargeable
+degenerate triangles. For α = 70
+47 , the budget functions are equal to,
+b+(x) := 70
+12
+x2
+1 + x , and b− (x) := 35
+12
+(1 + 2x)(1− x)
+(1 + x) , ∀x∈ [0, 1].
+Degenerate triangles
+Lemma 40. Fix the budget function b+≡ b+
+α , where α = 70
+47 . For any chargeable degenerate triangle T , we
+have that ∆(T )− cost(T )≥ 1
+18 .
+24
+=============================
+Proof. Let T = ( u, v ) be a chargeable degenerate triangle. By deﬁnition, uv is a +edge and we have that
+xuv≥ 0.5− η. Thus,
+∆(T )− cost(T )≥ 175
+102 x− x≥ 365
+1224≥ 1
+18 .
+6.1 +++ triangles
+(s,s,s) cost(T ) = 0 and ∆( T )≥ 0.
+(s,s,l)
+Lemma 41. Fix the budget function b+≡ b+
+α , where α = 70
+47 . For any +++ triangle T with one long +edge,
+we have cost(T )≤ ∆(T ).
+Proof. For a +++ triangle T = (u, v, w ), assume that uv is long and uw, vw are short:
+cost(T ) = 2·xuv,
+∆(T ) = b+(xuv) + b+(xuw) + b+(xvw )≥ b+(xuv) + 2·b+
+(xuw + xvw
+2
+)
+≥ b+(xuv) + 2·b+
+(xuv
+2
+)
+.
+Here, we used Lemma 24 together with the triangle inequality, xuv≤ xuw + xvw. For xuv≥ 1/ 3, we have
+that,
+b+(xuv) + 2·b+
+(xuv
+2
+)
+≥
+(70
+12· xuv
+1 + xuv
++ 70
+12·
+xuv
+2
+1 + xuv
+2
+)
+xuv≥ 55
+24 xuv≥ 2xuv.
+(s,l,l)
+Lemma 42. Fix the budget function b+≡ b+
+α , where α = 70
+47 . For any +++ triangle T with two long +edges,
+we have ∆(T )− cost(T )≥ 1
+12 .
+Proof. For a +++ triangle T = (u, v, w ), assume that uv is short and uw and vw are long:
+cost(T ) = xuw + xvw + yvw + yuw− 2·yuvw = 2− 2·yuvw
+∆(T ) = b+(xuw) + b+(xvw ) + b+(xuv)·(yvw + yuw− yuvw).
+∆(T )− cost(T ) = b+(xuw) + b+(xvw ) + b+(xuv)·(yvw + yuw− yuvw)− 2 + 2·yuvw. (33)
+The derivative of ( 33) w.r.t. yuvw is
+2− b+(xuv)≥ 2− 35
+12· 1
+6≥ 0.
+For the ﬁrst inequality we used that xuv ≤ 1
+3 . Hence, ( 33) is increasing with yuvw. Since yuvw ≥
+yuv+yuw+yvw − 1
+2 , ( 33) is minimized for yuvw = max{ yuv+yuw+yvw − 1
+2 , 0}.
+25
+=============================
+Case 1: yuv + yuw + yvw− 1≥ 0 and yuvw = yuv+yuw+yvw − 1
+2 .
+(33)≥ b+(xuw) + b+(xvw ) + b+(xuv)·
+(
+yvw + yuw− yuv + yuw + yvw− 1
+2
+)
+− 2 + yuv + yuw + yvw− 1
+(34)
+≥ 35
+24·xuw + 35
+24·xvw + b+(xuv)·
+(
+1− xvw + xuw− xuv
+2
+)
+− (xuv + xuw + xvw ) (35)
+For the last inequality we used that for x≥ 1/ 3,
+b+(x)≥ 35
+24·xuw.
+The derivative of ( 35) w.r.t. xuw is
+35
+24− 1
+2·b+(xuv)− 1≥ 35
+24− 1
+2· 35
+72− 1≥ 0.
+For the ﬁrst inequality we used that xuv≤ 1
+3 and that b+(x) is increasing with x. Thus, ( 35) is increasing
+with xuw. By symmetry, the same is true for xvw . Therefore, ( 35) is minimized for xuw = xvw = 1
+3 .
+(35)≥ 35
+36 + b+(xuv)·
+(
+1− 1
+2 + xuv
+2
+)
+−
+(2
+3 + xuv
+)
+= 1
+16 (105x2
+uv− 36xuv + 11)≥ 277
+560≥ 1
+12 .
+Case 2: yuvw = 0.
+(33) = b+(xuw) + b+(xvw ) + b+(xuv)·(yvw + yuw)− 2. (36)
+(36) is increasing with xuv. Moreover, xuv is lower bounded by 2 − (xuw + xvw) since 1 ≥ yuv + yuw + yvw−
+2yuvw = yuv + yuw + yvw. Hence,
+(36)≥ b+(xuw) + b+(xvw) + b+(2− (xuw + xvw ))·(yvw + yuw)− 2
+≥ 2b+
+(xuw + xvw
+2
+)
++ b+(2− (xuw + xvw ))·(2− (xvw + xuw))− 2
+For the last inequality we used Lemma 24. Substituting z = xuw + xvw,
+(36)≥ 2b+
+(z
+2
+)
++ b+(2− z)·(2− z)− 2
+= 35z4− 105z3− 117z2 + 572z− 488
+6(z− 3)(z + 2) ≥ 1
+12 (37)
+The inequality holds for 2 ≥ z = xuw + xvw≥ 2− xuv≥ 2− 1
+3 = 5
+3 .
+(l,l,l)
+Lemma 43. Fix the budget function b+≡ b+
+α , where α≥ 24
+17≈ 1.41. For any +++ triangles T with three
+long +edges, we have cost(T )≤ ∆(T ).
+Proof. For α = 24
+17 the budget function b+(x) is equal to 4 .8· x2
+1+x . Let x = xuv, y = xuw and z = xvw .
+We use the following notation: a = yuv|w, b = yuw|v, c = yvw|u, p = yuvw and q = yu|v|w. Notice that
+a + b + c + p + q = 1. We assume that x≤ y≤ z. Our goal is to show that cost( T )≤ ∆(T ). For a +++
+triangle T = (u, v, w ), assume that x = uv, y = uw and z = vw and 1 / 3 < x≤ y≤ z.
+cost(T ) = yuv + yuw− 2·yuvw + yuv + yvw− 2·yuvw + yuw + yvw− 2·yuvw = 2·(yuv + yuw + yvw)− 6yuvw
+26
+=============================
+∆(T ) = b+(xvw)·(yuv + yuw− yuvw) + b+(xuw)·(yuv + yvw− yuvw) + b+(xuv)·(yuv + yuw− yuvw)
+Since 1 / 3 < x = 1− a− p, we have the constraint that a + p < 2/ 3. Our goal is to show
+4.8·cost(T )
+∆(T ) = 2(1− p− q)
+(1− a− p)2(1− a− q)
+(2− a− p) + (1− b− p)2(1− b− q)
+(2− b− p) + (1− c− p)2(1− c− q)
+(2− c− p)
+≤ 4.8, (38)
+We can ﬁx p + q, which means that a + b + c = 1− p− q. We want to argue that the denominator of the
+LHS of ( 38) is minimized when r := a = b = c = (1− p− q)/ 3.
+Claim 44. For ﬁxed p≥ 0 and ﬁxed q, the function f (a) := (1− a− p)2(1− a− q)
+(2− a− p) is convex when a + p < 2/ 3,
+a, p, q ≥ 0 and a + p + q≤ 1.
+Proof. We want to show that the second derivative is positive on the speciﬁe d ranges for a, p and q.
+f ′′(a) = 2(a3 + 3a2(p− 2) + 3a(p− 2)2 + p3− 6p2 + 11p + q− 7)
+(a + p− 2)3 .
+Since a + p < 2/ 3, the denominator is always negative. So we need to show that the n umerator is also
+negative.
+2(a3 + 3a2(p− 2) + 3a(p− 2)2 + p3− 6p2 + 11p + q− 7) < 0
+⇐⇒ a3 + 3a2(p− 2) + 3a(p− 2)2 + p3− 6p2 + 11p + q < 7.
+We can replace q = 1− a− p since this is the maximum value for q, so we have
+a3 + 3a2(p− 2) + 3a(p− 2)2 + p3− 6p2 + 10p− a < 6. (39)
+We want to prove ( 39) when a + p < 2/ 3 and a, p ≥ 0. Deﬁne
+h(a) := a3 + 3a2(p− 2) + 3a(p− 2)2 + p3− 6p2 + 10p− a.
+We have
+h′(a) = 3 a2 + 6ap + 3p2 + 11− 12a− 12p.
+We want to show that h′(a) > 0 when a + p < 2/ 3 and a, p ≥ 0. We have
+3a2 + 6ap + 3p2 + 11 > 8 > 12(a + p),
+so we conclude that h′(a) > 0 on the desired domain. Therefore, we can maximize the value of a in order to
+maximize h(a). We set a = 2/ 3− p. This gives
+(2/ 3− p)3 + 3(2/ 3− p)2(p− 2) + 3(2/ 3− p)(p− 2)2 + p3− 6p2 + 10p− (2/ 3− p)
+= 29p
+3 + 3(2/ 3− p)2(p− 2) + (2− 3p)(p− 2)2− 4p2− 10
+27
+= 134
+27 − p < 6,
+as desired. We conclude that the function f is convex on the relevant range of a and p. ♦
+By Claim 44, we know that f (a) + f (b) + f (c)≥ 3·f ( a+b+c
+3 ), so the denominator of the LHS of ( 38) is
+minimized when a = b = c, so set r = a = b = c. Then we have
+cost(T )
+∆(T ) = 2(1− p− q)
+f (a) + f (b) + f (c)≤ 2(1− p− q)
+3·f ( a+b+c
+3 )≤ 2(1− p− q)
+3 (1− r− p)2(1− r− q)
+(2− r− p)
+.
+27
+=============================
+Setting r := (1− p− q)/ 3, we obtain
+cost(T )
+∆(T ) ≤ 6(1− p− q)(5− 2p + q)
+(2− 2p + q)2(2− 2q + p) .
+Notice that a + p = r + p = (1− p− q)/ 3 + p < 2/ 3 implies q < 1, since p≥ 0.
+Claim 45. For ﬁxed 0≤ p < 2/ 3 and for 0≤ q < 1− p, the function ℓ(q) := 6(1− p− q)(5− 2p+q)
+(2− 2p+q)2(2− 2q+p) is maximized
+when q = 0.
+Proof. We show that the derivative of ℓ is negative for the appropriate range of q.
+ℓ′(q) =− 6(14p3− 3p2(5q + 16) + 18p(2q + 1) + 2(q− 1)2(q + 8))
+(p− 2q + 2)2(− 2p + q + 2)3 .
+Notice that the denominator is always positive for the appropriate r ange of p and q. So we need to show the
+following holds for 0 ≤ p≤ 2/ 3 and 0 ≤ q < 1.
+ℓ2(q) := 14 p3− 3p2(5q + 16) + 18p(2q + 1) + 2(q− 1)2(q + 8) > 0. (40)
+If the following inequality holds, then we can conclude that ℓ2 is minimized when q is minimized. Taking
+the derivative with respect to q, we want to show
+ℓ′
+2(q) =− 15p2 + 36p + 6(q2 + 4q− 5) < 0. (41)
+Since ℓ′′
+2 (q) = 12 q + 24 > 0, we can replace q with its maximum value 1 − p. Then we have
+ℓ′
+2(q)≤− 15p2 + 36p + 6((1− p)2 + 4(1− p)− 5) =− 9p2≤ 0.
+So when q < 1, Inequality (
+41) holds. Thus, we have that ℓ2 is minimizes when q is minimizes, which is
+when q = 0. So we have
+ℓ2(q)≥ ℓ2(0) = 14 p3− 48p2 + 18p + 16.
+Taking the ﬁrst and second derivatives of this function with respec t to p, we have 42 p2− 96p + 18 and
+84p− 96 < 0 for p∈ [0, 1], so we conclude that the function is concave on this domain. Thus, the minimum
+values occur at the extreme values, which are p = 0 and p = 2 / 3. So we have ℓ2(q) > min{16, 10.8}. Thus,
+we conclude that the Inequality ( 40) holds. ♦
+Now we can set q = 0 and deﬁne
+h(p) := 6(1− p)(5− 2p)
+(2− 2p)2(2 + p) = 3(5− 2p)
+(2− 2p)(2 + p) .
+We are looking for the maximum value of h(p) for 0 ≤ p < 2/ 3. We have
+h′(p) =− 6p2 + 30p + 3
+2(p2 + p− 2)2 and h′′(p) = 6p3− 45p2− 9p− 33
+(p2 + p− 2)3 .
+and h′(p) > 0, when p∈ [0, 1]. Thus, h is an increasing function of p. Notice that if q = 0, then p < 1/ 2
+(and r = 1/ 6), because we have p + r = p + (1− p)/ 3 < 2/ 3. Thus, we can conclude that the maximum value
+h have and not violate any of the constraints is h(1/ 2) = 4 .8. This concludes the proof of Lemma 43.
+Lemma 46. Given budget functions b+≡ b+
+α where α = 70
+47 . For a +++ triangles T with three long +edges
+where furthermore, two of the +edges have distance x∈ [0.5− η, 0.5 + η], we have ∆(T )− cost(T )≥ 1
+12 .
+28
+=============================
+Proof. By Lemma 43, we know that cost( T )≤ 4.8· 12
+70·∆(T ). Here, we use that Lemma 43 only requires
+a coeﬃcient of 4 .8 but we have a coeﬃcient of 70
+12 since the lemma provides a strictly bigger α = 70
+47 > 24
+17 .
+Thus,
+∆(T )− cost(T )≥
+(
+1− 4.8· 12
+70
+)
+∆(T ) = 31
+175 ∆(T ).
+We will conclude the prove by lower bounding ∆( T ). For T = (u, v, w ), let xuv, x uw∈ [0.5− η, 0.5 + η].
+∆(T )≥ b+(xuv)·(yuv + yvw− yuvw) + b+(xuw)·(yuw + yvw− yuvw)
+≥ b+(xuv)·(yuw + yvw− yuvw) + b+(xuw)·(yuv + yvw− yuvw)
+≥ b+(xuv)·yuw + b+(xuw)·yuv
+≥ 2·b+(0.5− η)·(0.5− η) = 4375
+7344
+We have that ∆( T )− cost(T )≥ 31
+175· 4375
+7344 = 775
+7344≥ 1
+12 .
+6.2 ++− triangles
+Observe that + +− triangles have to contain two long +edges to be bad or chargeable. H ence, for + +−
+triangles that contain at most one long +edge, it is enough to prove t hat ∆( T )≥ cost(T ).
+Lemma 47. Fix budget functions b+≡ b+
+α and b− ≡ b−
+α , where α = 70
+47 . For any ++− triangles T with at
+most one long +edge, we have cost(T )≤ ∆(T ).
+Proof. We distinguish two cases, the triangle contains two short +edges or one short +edge.
+(s,s) For a ++− triangle T = (u, v, w ), assume that uv is a− edge and uw, vw are short +edges:
+cost(T ) = 2 xuv + 1, (42)
+∆(T ) = b− (xuv) + b+(xuw) + b+(xvw )≥ b− (xuv) + 2·b+
+(xuw + xvw
+2
+)
+≥ b− (xuv) + 2·b+
+(xuv
+2
+)
+. (43)
+As above, we used that b+(x) is convex and increasing together with the triangle inequality, xuv≤ xuw +xvw.
+The derivative of ( 43) w.r.t. xuv is less than 0 for xuv≥ 0,
+70
+12· xuv(4 + 3xuv)
+(1 + xuv)2(2 + xuv)2≤ 0.
+Hence, ( 43) is decreasing with xuv. Observe that xuv≤ xuw + xvw≤ 2
+3 . Since the cost is increasing with
+xuv we only need to check the case xuv = 2
+3 .
+∆(T )− cost(T )≥ b−
+(2
+3
+)
++ 2·b+
+(1
+3
+)
+− 7
+3 = 0.
+(s,l) For a ++− triangle T = ( u, v, w ), assume that uv is a − edge and uw is a short +edge and vw is a
+long +edge:
+cost(T ) = xuv + yvw + yvw + yuv− 2yvwyuv = 1 + 2 ywv(1− yuv) = 1 + 2(1− xwv)xuv
+∆(T ) = b+(xvw) + b− (xuv) + b+(xuw)(yvw + yuv− yvwyuv)
+= b+(xvw) + b− (xuv) + b+(xuw)(2− xvw− xuv− (1− xvw)(1− xuv))
+29
+=============================
+Case 1 xvw≥ xuv.
+∆(T )≥ b+(xuv) + b− (xuv) = 35
+12 ,
+cost(T ) = 1 + 2(1− xvw)xuv≤ 1 + 4
+3 = 7
+3≤ 35
+12 .
+For the second inequality, we used that xvw≥ 1
+3 .
+Case 2 xvw≤ xuv. By triangle inequality we have xuw≥ xuv− xvw. Remember that by Lemma 24 b+(x)
+is increasing with x,
+∆(T )≥ b+(xvw ) + b− (xuv) + b+(xuv− xvw )(2− xvw− xuv− (1− xvw )(1− xuv))
+For a ﬁxed z := xuv, deﬁne x := xvw≥ 1
+3 . We need to argue that the diﬀerence
+∆(T )− cost(T ) = b+(x) + b− (z) + b+(z− x)(2− x− z− (1− x)(1− z))− 1− 2(1− x)z (44)
+− 1− 2(1− x)z (45)
+is non-negative. To this end, we want to prove that ( 45) is increasing with x. The derivative of ( 45) w.r.t.
+x is
+70x5z− x4z(175z− 47) + 2x3z(70z2− 117z− 70)− x2z(35z3− 257z2− 81z + 129)
+6(x + 1)2(x− z− 1)2
++− 2x(35z4− 47z3− 82z2− 35z− 70)− z(35z3 + 23z2 + 11z + 58)
+6(x + 1)2(x− z− 1)2 (46)
+We will show that the numerator of ( 46) is non-negative,
+70x5z− x4z(175z− 47) + 2x3z(70z2− 117z− 70)− x2z(35z3− 257z2− 81z + 129)
+− 2x(35z4− 47z3− 82z2− 35z− 70)− z(35z3 + 23z2 + 11z + 58)≥ 0. (47)
+(47) is concave in x. Indeed, consider the second derivative,
+2z(− 129 + 700x3 + 81z + 257z2− 35z3− 6x2(− 47 + 175z) + 6x(− 70− 117z + 70z2)) (48)
+(48) is convex in x. The second derivative of ( 48) is equal to
+24z(47 + 350x− 175z). (49)
+(49) is positive since either x≥ 2/ 3 or z≤ x + 1
+3 . Hence, to show that ( 48) is non-positive we need to check
+x = z, x = 1
+3 and x = z− 1
+3 .
+x = z, (48) = 2 z(− 129− 339z− 163z2 + 35z3)≤ 0,
+x = 1
+3 , (48) =− 2
+27 z(5717 + 7281z− 10719z2 + 945z3)≤ 0,
+x = z− 1
+3 , (48) = 2
+27 z(443− 4761z− 8181z2 + 945z3)≤ 0.
+For all cases we assumed that 1
+3≤ z≤ 1. Since we now know that ( 47) is concave in x, we only need to
+check x = z, x = 1
+3 and x = z− 1
+3 .
+x = z, (47) = z(82 + 59z + 12z2)≥ 0,
+x = 1
+3 , (47) = 1
+243 (11340− 12956z + 10167z2 + 10224z3− 15120z4)≥ 0,
+x = z− 1
+3 , (47) = 1
+243 (− 11340 + 12104z + 13737z2 + 10539z3 + 6615z4)≥ 0.
+For the ﬁrst two cases, we assumed 0 ≤ z≤ 1. For the third case 2 / 3≤ z≤ 1. We can conclude that ( 45)
+is increasing with x. Hence, we can assume that either x = 1
+3 or x = z− 1
+3 .
+30
+=============================
+Case 2.1 x = 1
+3 .
+(45) = 35
+72 + b− (z) + b+
+(
+z− 1
+3
+) (
+1− 5
+3 z
+)
+− 1− 4
+3 z
+= 1458− 221z− 443z2− 1284z3− 1260z4
+216(1 + z)(2 + 3z) ≥ 0.
+The inequality is true since the numerator is non-negative for z≤ x + 1
+3 = 2
+3 .
+Case 2.2 x = z− 1/ 3.
+(45) = b+
+(
+z− 1
+3
+)
++ b− (z) + 35
+72
+(7
+3− 2z−
+(4
+3− z
+)
+(1− z)
+)
+− 1− 2
+(4
+3− z
+)
+z
+= 1458− 587z− 1754z2 + 12z3 + 981z4
+216(1 + z)(2 + 3z) ≥ 0.
+The inequality holds true since the numerator is non-negative for 0 ≤ z≤ 1.
+(l,l) The only case that is left are ++− triangles with two long +edges. This case includes the bad triangles
+as well as chargeable triangles. For a ++ − triangle T = ( a, b, c ), assume that bc is a − edge and ab, ac are
+long +edges. Before we start to distinguish between bad triangles, chargeable triangles and triangles that are
+neither, we will prove three claims that will be used in each of the thre e cases. For− edges we use a coeﬃcient
+of 35
+12 , b− (x) := 35
+12 (1− x)≤ b−
+α (x). For +edges deﬁne the coeﬃcient f (x) := 70
+12· x
+1+x , b+(x) = f (x)·x.
+Claim 48. For a ++− triangle T = (a, b, c ), ∆(T )− cost(T ) is minimized for ybc = yabc.
+Proof.
+∆(T ) = 35
+12 (yab + yac− yabc)ybc + f (xac)(yab + ybc− yabybc)(1− yac) + f (xab)(yac + ybc− yacybc)(1− yab)
+= f (xac)yab + f (xab)yac + (f (xab) + f (xa,c ))ybc + ( 35
+12− f (xab)− f (xac))(yab + yac)ybc
+− (f (xab) + f (xac))yabyac(1− ybc)− 35
+12 yabcybc.
+cost(T ) = yabc + yab + ybc− 2yabybc + yac + ybc− 2yacybc = yabc + yab + yac + 2ybc− 2(yab + yac)ybc.
+The diﬀerence between the cost and the budget is at least,
+∆(T )− cost(T )≥ (f (xac)− 1)yab + (f (xab)− 1)yac + (f (xab) + f (xa,c )− 2)ybc− 35
+12 yabcybc− yabc
++
+(35
+12 + 2− f (xab)− f (xac)
+)
+(yab + yac)ybc− (f (xab) + f (xac))yabyac(1− ybc). (50)
+We can decrease ybc until ybc = yabc. ( 50) is increasing with ybc. Indeed, we will show that the derivative of
+(50) w.r.t. ybc is non-negative. The derivative of ( 50) w.r.t. ybc is equal to
+(35
+12 + 2− f (xab)− f (xac)
+)
+(yab + yac) + (f (xab) + f (xac)− 2) + (f (xab) + f (xac))(yabyac)− 35
+12 yabc (51)
+Observe that f (x)≤ 35
+12 and f (x)≥ 35
+18 if x≥ 1/ 2. Hence, if xab, x ac≥ 1
+2 ,
+(51)≥
+(
+2− 35
+12
+)
+(yab + yac) +
+(35
+9 − 2
+)
++
+(35
+9
+)
+(yabyac)− 35
+12 yabc
+31
+=============================
+≥ 35
+36 +
+(35
+9
+)
+y2
+abc− 35
+12 yabc≥ 0
+For the second inequality we used that yab + yac≤ 1 and yabc≤ yab, yac . Note that f (x)≤ 35
+18 if x≤ 1
+2 and
+f (x)≥ 35
+24 if x≥ 1
+3 . Hence, If 1
+3≤ xab≤ 1
+2 and xac≥ 1
+3 , then,
+(35
+12 + 2− 15
+9
+)
+(yab + yac) + ( 35
+12− 2) + ( 35
+12 )(yabyac)− 35
+12 yabc
+=
+(13
+4
+)
+(yab + yac) + 11
+12 + ( 35
+12 )(yabyac)− 35
+12 yabc
+≥ 11
+12 + 35
+12 y2
+abc + 43
+12 yabc≥ 0.
+For the second inequality we used that yabc≤ yab, y ac. ♦
+Substituting yabc = ybc into ( 50) yields,
+∆(T )− cost(T )≥ (f (xac)− 1)yab + (f (xab)− 1)yac + (2 + 35
+12− f (xab)− f (xac))(yab + yac)ybc
++(f (xab) + f (xac)− 3)ybc− (f (xab) + f (xac))yabyac(1− ybc)− 35
+12 y2
+bc (52)
+We want to determine a lower bound for ( 52). For ybc we have the constraints ybc = yabc≤ min{yab, y ac}
+and ybc≥ (yab + yac− 1)+. ( 52) is a quadratic in ybc with leading coeﬃcient − 35
+12 . Hence, ( 52) is minimized
+at the boundaries.
+Claim 49. For a ++− triangle T = (a, b, c ) with ybc = min{yab, y ac},
+∆(T )− cost(T )≥ 5
+6 ybc− 11
+6 y2
+bc + 35
+12 y3
+bc≥ 0
+.
+Proof. Assume that ybc = yab≤ yac. We will use the lower bound f (x)≥ 35
+24 for x≥ 1
+3 ,
+(52)≥ ( 35
+24− 1)yab + ( 35
+24− 1)yac + 2(yab + yac)yab + ( 35
+12− 3)yab− 35
+12 yabyac(1− yab)− 35
+12 y2
+ab (53)
+The coeﬃcient of yac in ( 53) is
+11
+24− 11
+12 yab + 35
+12 y2
+ab≥ 0
+Hence, ( 53) is minimized for yac = yab,
+(53)≥ 5
+6 yab− 11
+6 y2
+ab + 35
+12 y3
+ab≥ 0.
+♦
+Claim 50. Let L∈ [0, 1]. For a ++− triangle T = (a, b, c ) with ybc = (yab + yac− 1)≥ L, ∆(T )− cost(T )
+is minimized for ybc = L.
+Proof. Set x := xab and z := xac. In this case,
+(52) = ( f (z)− 1)(1− x) + (f (x)− 1)(1− z) + (2 + 35
+12− f (x)− f (z))(2− x− z)(1− x− z)
++(f (x) + f (z)− 3)(1− x− z)− (f (x) + f (z))(1− x)(1− z)(x + z)− 35
+12 (1− x− z)2.
+32
+=============================
+This simpliﬁes to
+(52) =−− 23 + 36z− 35z2− 24z3 + x(36 + 47z− 83z2 + 46z3)
+(12(1 + x)(1 + z))
+− x2(− 35− 83z + 92z2 + 140z3) + 2x3(− 12 + 23z + 70z2)
+(12(1 + x)(1 + z)) (54)
+Since x + z≤ 1− L≤ 1, we can assume that x≤ 1
+2 . We will show that ( 54) is decreasing with x. The
+derivative of ( 54) w.r.t. x is equal to
+− 59 + 11z− 48z2 + 70z3 + 4x3(− 12 + 23z + 70z2)
+12(1 + x)2(1 + z)
+− 2x(− 35− 83z + 92z2 + 140z3) + x2(− 107 + 55z + 512z2 + 140z3)
+12(1 + x)2(1 + z) (55)
+We will show that the numerator of ( 55) is non-negative.
+59 + 11z− 48z2 + 70z3≥ 1618
+27 ,
+− 12 + 23z + 70z2≥ 31
+9 ,
+− 35− 83z + 92z2 + 140z3≥− 1276
+27 ,
+− 107 + 55z + 512z2 + 140z3≥− 718
+27 .
+For all inequalities we used that 1
+3 . The numerator of ( 55) is lower bounded by
+2
+27 (809− 1276x− 359x2 + 186x3)≥ 0.
+The inequality holds for 0 ≤ x≤ 1
+2 . We can conclude that ( 54) is decreasing with x and hence, minimized
+for x = 1− L− z. This implies that ybc = 1− xab− xac = L. ♦
+Now, we are ready to prove the lower bounds for bad + + − triangles, chargeable + +− triangles and
+++− triangles that are neither. We will start with bad ++ − triangles and since they are the worst case we
+will give a lower bound for all ++ − triangles.
+Lemma 51. Given budget functions b+≡ b+
+α and b− (x)≡ 35
+12 (1− x)≤ b−
+α (x), where α = 70
+47 . For any ++−
+triangles T with two long +edges, we have ∆(T )− cost(T )≥− 1
+36 .
+Proof. By Claim 48, we know that
+∆(T )− cost(T )≥ (f (xac)− 1)yab + (f (xab)− 1)yac + (2 + 35
+12− f (xab)− f (xac))(yab + yac)ybc
++(f (xab) + f (xac)− 3)ybc− (f (xab) + f (xac))yabyac(1− ybc)− 35
+12 y2
+bc (56)
+Again, this is a quadratic function with leading coeﬃcient − 35
+12 and thus minimized for either ybc = yabc =
+min{yab, y ac} or ybc = (yab + yac− 1)+. If ybc = yabc = min{yab, y ac}, then by Claim 49, ∆(T )− cost(T )≥ 0.
+By Claim 50, we know that the case ybc = (yab + yac− 1)≥ 0 reduces to the case ybc = 0,
+(56)≥ (f (xac)− 1)yab + (f (xab)− 1)yac− (f (xab) + f (xac))yabyac. (57)
+If x≥ 1
+2 , then f (x)≥ 35
+18 . Thus, for xab, x ac≥ 1
+2 ,
+(57) = f (xac)(yab− yabyac) + f (xab)(yac− yabyac)− (yab + yac)
+33
+=============================
+≥ 35
+18 (yab− yabyac) + 35
+18 (yac− yabyac)− (yab + yac)
+= 17
+18 yab + 35
+18 yac− 35
+9 yabyac
+≥ 34
+9 yabyac− 35
+9 yabyac
+=− 1
+9 yabyac
+≥− 1
+36
+For the second inequality we used that yab, y ac≤ 1
+2 and hence, yab≥ 2yabyac. For the last inequality, we
+used that yab, y ac≤ 1
+2 . Otherwise, assume w.l.o.g. that z := xac≤ 1
+2≤ 1− z≤ xab = x.
+Claim 52. (57) is increasing with x if z≤ 1
+2 + η.
+Proof.
+(57) =− 12− 6z + 41z2 + x2(41 + 6z− 70z2) + 6x(− 1 + z2)
+(1 + x)(1 + z) . (58)
+The derivative of ( 58) w.r.t x is equal to
+6 + 6z− 35z2 + x(82 + 12z− 140z2) + x2(41 + 6z− 70z2)
+6(1 + x)2(1 + z) . (59)
+We will show that the numerator of ( 59) is non-negative.
+6 + 6z− 35z2≥− 347
+144
+82 + 12z− 140z2≥ 1489
+36
+41 + 6z− 70z2≥ 1
+2· 1489
+36
+For all inequalities we used that 1
+3≤ z≤ 0.5 + η. The numerator of ( 59) is lower bounded by
+− 347 + 5956x + 2978x2
+144 ≥ 0.
+The inequality holds for x≥ 1
+3 . ♦
+Hence, ( 58) is minimized for x = (1− z),
+(58)≥ (f (1− x)− 1)(1− x) + (f (x)− 1)x− (f (x) + f (1− x))x(1− x). (60)
+The derivative of ( 60) is
+70
+12· (− 5 + 2x + 22x2− 8x3− 10x4 + 4x5)
+(2− z)2(1 + x)2 ≥ 0,
+The inequality holds since
+− 5 + 2x + 22x2− 8x3− 10x4 + 4x5≥ 0
+for x≥ 1
+2 . Thus, ( 58) is minimized for x = 1
+2 . We have that x = xab, z = xac = 1
+2 .
+(58) = ( f (1/ 2)− 1) 1
+2 + (f (1/ 2)− 1) 1
+2− (f (1/ 2) + f (1/ 2)) 1
+4 =− 1
+36 .
+34
+=============================
+Next, we will deal with + + − triangles that are chargeable. As soon as the distance of the − edge is
+bounded away from 1, we can improve the lower bound.
+Lemma 53. Given budget functions b+≡ b+
+α and b− (x)≡ 35
+12 (1− x)≤ b−
+α (x), where α = 70
+47 . For a ++−
+triangles T with two long +edges and distance at most 1− η for the − edge, we have ∆(T )− cost(T )≥ 1
+36 .
+Proof. By Claim 48, we know that
+∆(T )− cost(T )≥ (f (xac)− 1)yab + (f (xab)− 1)yac + (2 + 35
+12− f (xab)− f (xac))(yab + yac)ybc
++(f (xab) + f (xac)− 3)ybc− (f (xab) + f (xac))yabyac(1− ybc)− 35
+12 y2
+bc (61)
+As before, ( 61) is minimized at the boundaries, i.e. for either ybc = yabc = min{yab, y ac} or ybc = max{yab +
+yac− 1, η}. If ybc = yabc = min{yab, y ac}, then by Claim 49,
+∆(T )− cost(T )≥ 5
+6 ybc− 11
+6 y2
+bc + 35
+12 y3
+bc≥ 1211
+20736≥ 1
+36
+The inequality holds since ybc≥ η. By Claim 50 we know that the case ybc = (yab + yac− 1)≥ η reduces to
+the case ybc = η,
+(61)≥ (f (xac)− 1)yab + (f (xab)− 1)yac + (2 + 35
+12− f (xab)− f (xac))(yab + yac)η
++(f (xab) + f (xac)− 3)η− (f (xab) + f (xac))yabyac(1− η)− 35
+12 η2
+= (f (z)− 1)(1− x) + (f (x)− 1)(1− z) + (2 + 35
+12− f (x)− f (z))(2− x− z)η
++(f (x) + f (z)− 3)η− (f (x) + f (z))(1− x)(1− z)(1− η)− 35
+12 η2. (62)
+Case 1: x, z ≥ 1/ 2 + η. We have that f (x), f (z)≥ 2,
+(62)≥ (1− x) + (1− z) + ( 35
+12− 2)(2− x− z)η + η− 4(1− x)(1− z)(1− η)− 35
+12 η2
+≥ η− 35
+12 η2 = 109
+1728≥ 1
+36 .
+Case 2: z≤ 1/ 2 + η.
+Claim 54. (62) is increasing for x if z≤ 0.5 + η.
+Proof.
+(62) =− (2507 + 1487z− 11100z2 + x(1487 + 467z− 1860z2) + 60x2(− 185− 31z + 308z2))
+(1728(1 + x)(1 + z)) . (63)
+The derivative of ( 63) w.r.t x is equal to
+5 17 + 17z− 154z2 + x(370 + 62z− 616z2) + x2(185 + 31z− 308z2)
+144(1 + x)2(1 + z) (64)
+We will lower bound the numerator of ( 64). Observe that
+17 + 17z− 154z2≥− 1835
+72 (65)
+35
+=============================
+370 + 62z− 616z2≥ 1769
+9 (66)
+185 + 31z− 308z2≥ 1769
+18 (67)
+We used that 1
+3≤ z≤ 1/ 2 + η for all of the above inequalities. Hence, we have that the numerato r of ( 64)
+is lower bounded by
+1/ 72(− 1835 + 14152x + 7076x2)≥ 0.
+The inequality is true for x≥ 1/ 3. ♦
+Thus, we can assume that x = 1− η− z since x + z≥ 1− η.
+(62)≥ (f (1− η− z)− 1)(η + z) + (f (1− η− z)− 1)(1− z) + (2 + 35
+12− f (1− η− z)− f (z))(1 + η)η
++ (f (1− η− z) + f (z)− 3)η− (f (1− η− z) + f (z))(η + z)(1− z)(1− η)− 35
+12 η2
+=− 32742 + 115291z− 32602z2− 203280z3 + 110880z4
+864(1 + z)(− 23 + 12z) ≥ 1343
+20736≥ 1
+36 . (68)
+(68) is minimized for z = 0 .5− η/ 2. ( 68) is convex and ﬁrst derivative is 0 for z = z = 0 .5− η/ 2. Indeed,
+the derivative of ( 68) is
+35(− 11 + 24z)(7823 + 11132z− 9482z2− 5808z3 + 3168z4)
+864(1 + z)2(− 23 + 12z)2 .
+The second derivative of ( 68) is equal to
+385
+18 − 3815
+432(1 + z)3 + 15260
+(− 23 + 12z)3≥ 0.
+The inequality holds for 0 ≤ z≤ 1.
+If a ++− triangle is neither chargeable nor bad, it is again enough to show that ∆(T )≥ cost(T ). Thus,
+we complete the previous lemma with the following.
+Lemma 55. Given budget functions b+ ≡ b+
+α and b− (x) ≡ 35
+12 (1− x) ≤ b−
+α (x), where α = 70
+47 . For a
+++− triangles T with two long +edges where one of the +edges has distance x /∈ [0.5− η, 0.5 + η], we have
+∆(T )− cost(T )≥ 0.
+Proof. By Claim 48, we know that
+∆(T )− cost(T )≥ (f (xac)− 1)yab + (f (xab)− 1)yac +
+(
+2 + 35
+12− f (xab)− f (xac))(yab + yac
+)
+ybc
++(f (xab) + f (xac)− 3)ybc− (f (xab) + f (xac))yabyac(1− ybc)− 35
+12 y2
+bc (69)
+Again, this is a quadratic function with leading coeﬃcient − 35
+12 and thus minimized for either ybc = yabc =
+min{yab, y ac} or ybc = (yab + yac− 1)+. If ybc = yabc = min{yab, y ac}, then by Claim 49, ∆(T )− cost(T )≥ 0.
+By Claim 50 we know that the case ybc = (yab + yac− 1)≥ 0 reduces to the case ybc = 0. Set x = xab and
+z = xac.
+(69) = ( f (z)− 1)(1− x) + (f (x)− 1)(1− z)− (f (x) + f (z))(1− x)(1− z). (70)
+Since x + z≥ 1 we have either, x≥ 0.5 + η or z≥ 0.5 + η. Assume that x≥ 0.5 + η. We distinguish the
+following two cases.
+36
+=============================
+Case 1: x, z ≥ 1
+2 + η. For x≥ 1
+2 + η, f (x)≥ 2. Thus,
+(f (z)− 1)(1− x) + (f (x)− 1)(1− z)− (f (x) + f (z))(1− x)(1− z)≥ (1− x) + (1− z)− 4(1− x)(1− z)≥ 0.
+For the last inequality we used that (1 − z), (1− x)≤ 1
+2 .
+Case 2: x≥ 0.5 + η and z≤ 0.5 + η. By Claim 52 we know that ( 70) is increasing with x. Hence, we
+have either x = 0.5 + η and z≥ 0.5− η or x = 1− z and z≤ 0.5− η. For x = 1− z,
+(70)≥ (f (z)− 1)z + (f (1− z)− 1)(1− z)− (f (1− z) + f (z))z(1− z)
+= 23− 76z + 6z2 + 140z3− 70z4
+12 + 6z− 6z2 ≥ 0
+The inequality holds since both the numerator and the denominator a re non-negative for z≤ 1
+2− η. For
+x = 0.5 + η,
+(70)≥ − 223− 570z + 2978z2
+1368(1 + z) ≥ 0
+The numerator is non-negative for z≥ 1
+2− η.
+6.3 Wrapping up: Deferred proofs of Lemma 37, 38, 39
+Proof of Lemma 37. We have to show that ∆( T )≥ cost(T ) for all triangles T that are neither chargeable
+nor bad. This is true for −−− triangles, +−− triangles and degenerate triangles by Lemma 27, Lemma 28
+and Lemma 25. Let T be a +−− triangles where uv, uw are +edges and vw is a− edge. If T contains at most
+one long +edge, then the inequality holds by Lemma 47. Otherwise, assume that both +edges are long. T
+is neither bad nor chargeable if and only if xvw≤ 1− η or at least one of xuv, xuw is not in [0 .5− η, 0.5 + η].
+In the ﬁrst case ∆( T )≥ cost(T ) by Lemma 53 and in the second case by Lemma 55. For +++ triangles
+the statement holds true by Lemma 41 for triangles with one long +edge, by Lemma 42 for triangles with
+two long +edges and by Lemma 43 for triangles with three long +edges. The cost is 0 in the case where a ll
++edges are short.
+Proof of Lemma 38. A bad triangle T is always a + + − triangle with two long +edges. Thus, the bound
+follows from Lemma 51.
+Proof of Lemma 39. Consider a chargeable + + − triangle T . Both +edges of T are long. Moreover, the
+− edge has value x≤ 1− η. Thus, ∆( T )− cost(T )≥ 1
+36 by Lemma 53. A chargeable +++ triangle T has
+either two long + edges or three long +edges. In the ﬁrst case we ha ve ∆( T )− cost(T )≥ 1
+12 by Lemma
+42 and in the second case by Lemma 46. For chargeable degenerate triangles T , ∆( T )− cost(T )≥ 1
+18 by
+Lemma 40.
+7 1.437-Approximation: Computer-assisted proof
+In this section, by introducing and solving the factor-revealing SDP , we prove Lemma
+11, which implies
+that our algorithm archives a 1 .437-approximation. Let T be deﬁned as the set of all possible triangles,
+represented by tuples of values ( yuv, y uw, y vw, y uvw) satisfying the condition yuv≤ yuw≤ yvw. We consider
+positive degenerate triangle uv as a +++ triangle and negative degenerate triangle uv as a−− + triangle,
+both having the same y value ( yuv, y uv, 1, y uv). This substitution simpliﬁes our computations, and we will
+later show that it doesn’t increase the value of ∆( T )− cost(T ) for degenerate triangles. Consequently, T
+includes both degenerate and non-degenerate triangles and it can be used to lower bound ∆( T )− cost(T ).
+Given graph G and the cluster LP solution zS, along with their corresponding y values, we deﬁne ηT (y) for
+any triangle T∈T as the number of such triangles present in graph G.
+37
+=============================
+In section 5, we demonstrate that, for any triangle T∈T , the inequality ∆( T )− cost(T )≥ 0 holds. In
+section 6, we establish that, for any solution y, it is possible to determine a reduced budget such that the
+summation ∑
+T ηT (y)·(∆(T )− cost(T ))≥ 0. The key insight is that ηT (y) for a given solution y cannot take
+arbitrary values. In this section, we elucidate how stronger const raints can be imposed on ηT (y), enabling
+the use of a smaller budget for ∑
+T ηT (y)·(∆(T )− cost(T )).
+In this section, we will ﬁrst outline the constraint we intend to impose on ηT . Subsequently, we will
+employ discretization techniques to encompass all possible triangles T . We will then formulate a semideﬁnite program to demonstrate that it is possible to achieve ∑
+T ηT (y)·(∆(T )− cost(T ))≥ 0 within a
+reduced budget.
+Covariance Constraint. Given
+cluster LP solution zS and y, for each node u, the covariance matrix
+COV u∈ RV × V where
+COV u(v, w ) = yuvw− yuvyuw
+is positive semi-deﬁnite(PSD). Actually, we can even show a stronge r version of the covariance constraint.
+Lemma 56. We deﬁne yS = ∑
+S′⊇ S zS′ for every S⊆ V . For any T⊆ V, T ̸=∅, the matrix M∈ RV × V
+where Muv = yT ∪{ u,v }− yT ∪{ u} yT ∪{ v} is PSD.
+Proof. Fix any vector a∈ RV . For every S⊆ V , we deﬁne a(S) := ∑
+v∈ S av. Then
+a⊺ M a =
+∑
+u,v ∈ V
+(yT ∪{ u,v }− yT ∪{ u} yT ∪{ v} )auav
+=
+∑
+u,v ∈ V
+auav
+
+ ∑
+S⊇ T ∪{ u,v }
+zS−
+( ∑
+S⊇ T ∪{ u}
+zS
+)( ∑
+S′⊇ T ∪{ v}
+zS′
+)
+
+
+=
+∑
+S⊇ T
+zS·a(S)·a(S)−
+∑
+S⊇ T
+∑
+S′⊇ T
+zS·zS′·a(S)·a(S′)
+≥
+∑
+S⊇ T,S ′⊇ T
+zSzS′a2(S)−
+∑
+S⊇ T
+∑
+S′⊇ T
+zS·zS′·a(S)·a(S′)
+=
+∑
+S⊇ T,S ′⊇ T
+zSzS′
+(1
+2 a2(S) + 1
+2 a2(S′)− a(S)a(S′)
+)
+≥ 0.
+The ﬁrst inequlaity used that ∑
+S′⊇ T zS′≤ 1 as T̸=∅. Therefore, M is PSD.
+Lemma 56 places a signiﬁcant constraint on the distribution of triangles. We wa nt to mention that
+the covariance matrix is implied by cluster LP , so we do not need to add extra constraints to the linear
+programming.
+To leverage the property of the covariance matrix being positive se mi-deﬁnite (PSD), we begin by partitioning the interval [0 , 1] into numerous sub-intervals denoted as I1, I 2, ..., It and each sub-interval Ij∈ [0, 1]
+is continuous. Given any yuv∈ [0, 1], we use I(yuv) to represent the interval containing yuv. Let l(Ij) and
+r(Ij ) be the left and right boundary of interval Ij. Given a node u, consider the matrix Qu∈ Rt× t, where
+Qu(Ij , I k) is deﬁned as
+Qu(Ij , I k) =
+∑
+yuv ∈ Ij ,y uw∈ Ik
+v∈ V,w ∈ V
+yuvw− yuvyuw
+When v = u or w = u, we have yuvw− yuvyuw = 0 and Qu remains well-deﬁned. We ﬁrst show that Qu is
+also PSD.
+Lemma 57. Let Qu be the matrix deﬁned above, then Qu⪰ 0.
+38
+=============================
+Proof. For any given vector a∈ Rt, let a(Ij ) be the value for index Ij .
+a⊺·Qu·a =
+∑
+Ij ,I k
+a(Ij)Qu(Ij , I k)a(Ik)
+=
+∑
+Ij ,I k
+∑
+yuv∈ Ij ,y uw∈ Ik
+a(Ij )a(Ik)(yuvw− yuvyuw)
+=
+∑
+v,w
+∑
+Ij ∋ yuv,I k∋ yuw
+a(Ij )a(Ik)(yuvw− yuvyuw)
+=
+∑
+v,w
+∑
+yuv,y uw
+a(I(yuv))a(I(yuw))(yuvw− yuvyuw)
+= bT·COV u·b≥ 0
+where b∈ Rn and each entry of b is deﬁned as b(v) = a(I(yuv)). The last inequality is using the fact that
+the covariance matrix is PSD.
+Given a cluster LP solution y, let Q(y) = ∑
+u Qu be the sum of Qu for all vertices u in the set V .
+According to Lemma 57, we can assert that Q(y)⪰ 0.
+We can now express the matrix Q(y) using triangles T ∈T and the corresponding counts ηT (y). To
+achieve this, we need to consider the increase caused by T in the matrices Qu, Qv, and Qw.
+Speciﬁcally, a non-degenerate triangle T increases the entries Qu(I(yuv), I (yuw)) and Qu(I(yuw), I (yuv))
+by yuvw− yuvyuw for the matrix Qu,. Similar computations are performed for Qv and Qw. For degenerate
+triangle T = (yuv, y uv, 1, y uv), it increases Qu(I(yuv), I (yuv)) by ( yuv− y2
+uv), increases Qv(I(yuv), I (yuv)) by
+(yuv− y2
+uv) and doesn’t aﬀect and Qw. In either case, we increase Q(I(yuv), I (yuw)) and Qu(I(yuw), I (yuv)) by
+yuvw− yuvyuw, Q(I(yvu), I (yvw)) and Q(I(yvw), I (yvu)) by yuvw− yvuyvw, Q(I(ywu), I (ywv)) and Q(I(ywv), I (ywu))
+by yuvw− ywuywv.
+More formally, to compute Q(y). Let C(T )∈ R6× 6 be matrix that
+C(T ) = diag(C(1)(T ), C (2)(T ), ..., C(6)(T ))
+where
+C(1)(T ) = C(2)(T ) = COV u(v, w ) = yuvw− yuvyuw
+C(3)(T ) = C(4)(T ) = COV v(u, w ) = yuvw− yvuyvw
+C(5)(T ) = C(6)(T ) = COV w(v, u ) = yuvw− ywvywu
+Let Head(T )∈ R6× t be a binary matrix, deﬁned as Head(T )(i, I (a)) = 1 when:
+(i, a )∈{ (1, y uv), (2, y uw), (3, y vu), (4, y vw), (5, y wu), (6, y wv)}
+and 0 otherwise. Similarly, we deﬁne T ail(T )∈ R6× t as a binary matrix, deﬁned as T ail(T )(i, I (a)) = 1
+when:
+(i, a )∈{ (1, y uw), (2, y uv), (3, y vw), (4, y vu), (5, y wv), (6, y wu)}
+We can then express Q(y) as:
+Q(y) =
+∑
+T ∈T
+ηT (y)·(Head ⊺ (T )·C(T )·T ail(T ))
+39
+=============================
+LetT (Ii, I j, I k) = {(yuv, y uw, y vw, y uvw)∈T | yuv≤ yuw≤ yvw, y uv∈ Ii, y vw∈ Ij , y uv∈ Ik} be the set
+of triangles within the intervals Ii, I j , I k. For any two triangles T with ( yuv = a, y uw = b, y vw = c) and T ′
+with ( yuv = a′, y uw = b′, y vw = c′), if T and T ′ are located within the same interval, meaning I(a) = I(a′),
+I(b) = I(b′), and I(c) = I(c′), then we have Head(T ) = Head(T ′) and T ail(T ) = T ail(T ′). Given Ii, I j , I k,
+deﬁne Head(Ii, I j, I k) = Head(T ) (or T ail(Ii, I j, I k) = T ail(T )), where T is an arbitrary triangle such that
+T∈T (Ii, I j , I k). We can then express Q(y) as:
+Q(y) =
+∑
+Ii,I j ,I k
+Head ⊺ (Ii, I j , I k)·
+
+ ∑
+T ∈T (Ii,I j ,I k)
+ηT (y)·C(T )
+
+ ·T ail(Ii, I j , I k)
+Since Q(y)⪰ 0, it provides a constraint for ηT (y). Our target is to show that ∑
+T ηT (y)·(∆(T )− cost(T ))≥
+0 under the constraint that Q(y)⪰ 0. We will consider all possible triangles in each range T (Ii, I j, I k) and
+there will be at most O(t3) diﬀerent range. For any solution y, the triangle T ={(yuv, y uw, y vw, y uvw)|
+yuv≤ yuw≤ yvw} satisﬁes the triangle inequality, that is 1 − yuw + 1− yvw≥ 1− yuv. Therefore, given
+range Ii, I j , I k, we assume that l(Ii)≥ l(Ij) + l(Ik)− 1, r(Ij )≤ 1 + l(Ii)− l(Ik) and r(Ik)≤ 1 + l(Ii)− l(Ij ),
+since there won’t be any triangles in the range when the above inequa lity doesn’t hold. If necessary, we can
+truncate intervals to ensure that these inequalities hold true.
+In each range Ii, I j, I k, we will use ˜d(Ii, I j, I k) = minT ∈T (Ii,I j ,I k)(∆(T )− cost(T )) to establish a lower
+bound on ∆( T )− cost(T ). ˜d(Ii, I j, I k) can be precomputed and there will be at most O(t3) diﬀerent ˜d value.
+We ﬁrst show that ˜d(Ii, I j, I k) is a lower bound even for degenerate triangle. Recall that we trea t degenerate
+triangle as triangle with y value (yuv, y uv, 1, y uv).
+Lemma 58. Let T = ( u, v ) be a degenerate triangle, for any budget function b+, b − such that b+(0) = 0 ,
+then
+cost(u, v )− ∆(u, v )≥ ˜d(I(yuv), I (yuv), I (1))
+Proof. Let T1 represent the +++ triangle with ( yuv, y uv, 1, y uv).If ( u, v ) is a positive edge and yuv≥ 2/ 3,
+then cost(u, v ) = 0 and ∆( u, v ) = 2 b+(xuv). In this case, cost(T1) = 0 and ∆( T1) = 2 b+(xuv) + b+(0). If
+(u, v ) is a positive edge and yuv < 2/ 3, we have cost(u, v ) = 2(1 − yuv) and ∆( u, v ) = 2 b+(xuv). For T1
+in this scenario, cost(T1) = 2(1 − yuv) and ∆( T1) = 2 b+(xuv) + b+(0)yuv. In either case, we observe that
+∆(u, v )− cost(u, v ) = ∆( T1)− cost(T1)≥ ˜d(I(yuv), I (yuv), I (1)).
+Let T2 be the−− + triangle with ( yuv, y uv, 1, y uv). If ( u, v ) is a negative edge, then cost(u, v ) = 2 yuv and
+∆(u, v ) = 2 b− (xuv). For T2, we have cost(T2) = 2 yuv +2yuv− 2y2
+uv and ∆(T2) = 2 b− (xuv)+b+(0)(2yuv− y2
+uv).
+Therefore, we conclude that ∆( u, v )− cost(u, v )≥ ∆(T2)− cost(T2)≥ ˜d(I(yuv), I (yuv), I (1)).
+We still need to represent Q using ηT . The problem is there might be inﬁnite types of triangles in
+each range T (Ii, I j, I k), and we are not able to list every possible triangle. To solve this prob lem, our last
+observation is that, for i∈ [1, 6], C(i)(T ) is a multi-linear function in terms of yuv, y uw, y vw and yuvw.
+Since C(i)(T ) is multi-linear, we only need to consider 16 diﬀerent triangles in each r ange to cover all
+possible triangles, where those triangles’ y value are
+yuv∈{ l(Ii), r (Ii)}, y uw∈{ l(Ij), r (Ij )}, y vw∈{ l(Ik), r (Ik)}
+yuvw∈{ max(0, (l(Ii) + l(Ij) + l(Ik)− 1)/ 2), r (Ik)}.
+The yuvw constraints comes from the fact that yuvw ≤ yvw and yuw + yuv + yvw− 2yuvw ≤ 1. Each
+triangle might be considered in diﬀerent ranges multiple times and we sh all treat them as diﬀerent types
+of triangles. Let TD(Ii, I j, I k) be the set of triangles containing this 16 triangles in T (Ii, I j, I k) and TD =
+∪ Ii,I j ,I kTD(Ii, I j, I k), we can set up a semi-deﬁnite programming to lower bound ∑
+T ηT (y)·(∆(T )− cost(T )).
+In factor-revealing SDP , the variables are ηT that represent the ratio of triangles T∈T D and N·ηT is the
+40
+=============================
+number of triangle of T , where N = n(n− 1)(n− 2)
+6 + n(n− 1)
+2 = n(n− 1)(n+1)
+6 . ˜d(Ii, I j, I k), Head ⊺ (Ii, I j , I k), C(T )
+and T ail(Ii, I j, I k) are constant and can be pre-computed.
+min
+∑
+Ii,I j ,I k
+∑
+T ∈T D (Ii,I j ,I k)
+ηT· ˜d(Ii, I j, I k) s.t. (factor-revealing SDP)
+Q =
+∑
+Ii,I j ,I k
+Head ⊺ (Ii, I j, I k)
+
+ ∑
+T ∈T D(Ii,I j ,I k)
+ηT·C(T )
+
+ ·T ail(Ii, I j , I k)⪰ 0
+ηT≥ 0 ∀T∈T D
+∑
+T ∈T D
+ηT = 1,
+Our main theorem regarding the SDP program is that
+Theorem 59. For any
+cluster LP solution zS and y , let OPTSDP be the optimal solution for factor-revealing SDP,
+then
+∑
+T
+ηT (y)·(∆(T )− cost(T ))≥ N·OPTSDP
+where N = n(n− 1)(n+1)
+6 is the number of degenerate and non-degenerate triangles.
+Proof. Note that ˜d(Ii, I j , I k) is the lower bound of ∆( T )− cost(T ) for any T∈T (Ii, I j , I k). Hence, we have:
+∑
+T
+ηT (y)·(∆(T )− cost(T ))≥
+∑
+Ii,I j ,I k
+∑
+T ∈T (Ii,I j ,I k)
+ηT (y)· ˜d(Ii, I j , I k)
+The diﬃculty of the proof arises from the fact that we only consider triangles from TD(Ii, I j, I k), which
+contains only 16 triangles. We will show that we can use triangles from TD to represent Q and the objective
+value is at most ∑
+Ii,I j ,I k
+∑
+T ∈T (Ii,I j ,I k) ηT (y)·˜d(Ii, I j, I k). For any triangle T with (yuv∈ Ii, y uw∈ Ij , y vw∈
+Ik) and l(Ii)≤ l(Ij)≤ l(Ik), let T1, T 2, ..., T16 be the 16 triangles from TD(Ii, I j, I k). We will later show
+that there exist λ i≥ 0 such that C(T ) = ∑
+i∈ [1, 16] λ i·C(Ti) and ∑
+i∈ [1, 16] λ i = 1. Therefore, we can use
+T1, T 2, ..., T16 to replace T without aﬀecting the Q value. As we use ˜d(Ii, I j , I k) in the objective function and∑
+i∈ [1, 16] λ i = 1, this substitution doesn’t impact the objective value either.
+Combining these ﬁndings, for any solution y in cluster LP , we can deduce the existence of a feasible
+solution ηT from factor-revealing SDP such that ∑ηt = 1 and N·Q(ηT ) = Q(y). Therefore, we have
+∑
+T
+ηT (y)·(∆(T )− cost(T ))≥
+∑
+Ii,I j ,I k
+∑
+T ∈T (Ii,I j ,I k)
+ηT (y)· ˜d(Ii, I j , I k)
+≥
+∑
+Ii,I j ,I k
+∑
+T ∈T D(Ii,I j ,I k)
+N·ηT· ˜d(Ii, I j , I k)≥ N·OPTSDP
+We still need to demonstrate the existence of λ i≥ 0 such that C(T ) = ∑
+i∈ [1, 16] λ i·C(Ti) and ∑
+i∈ [1, 16] λ i =
+1. For any triangle T = ( yuv, y uw, y vw, y uvw), consider triangle T1 = ( l(Ii), y uw, y vw, y uvw) and T2 =
+(r(Ii), y uw, y vw, y uvw) with λ = yuv − l(Ii)
+r(Ii)− l(Ii) . We then have C(i)(T ) = (1− λ)C(i)(T1) + λC (i)(T2) for i∈ [1, 6].
+We can apply the same transformation to yuw, y vw, y uvw since C(i)(T ) is multilinear. This completes the
+proof.
+41
+=============================
+Theorem 59 provides a valuable method for establishing a lower bound on ∑
+T ηT (y)·(∆(T )− cost(T ))
+for any given solution and budget function. To proceed with the com putation of this lower bound, we need
+to solve factor-revealing SDP . It’s important to emphasize that solving factor-revealing SDP is completely
+independent of cluster LP . The value of OPT SDP is determined solely by the chosen budget function and
+the selected intervals I1, I 2, ..., It.
+The estimation errors, which is the diﬀerence between ∑
+T ηT (y)·(∆(T )− cost(T )) and OPT SDP, mainly
+arise from two sources. First, we use ˜d(Ii, I j, I k) as an estimated value for all triangles within TD(Ii, I j, I k).
+Second, some of the triangles we consider may violate the triangle ine quality, and there’s the possibility that
+yuvw could violate its constraint as deﬁned in cluster LP .
+Given the budget function, the accuracy of our estimation improve s with a greater number of chosen
+intervals, but this also leads to longer computation times for solving O PTSDP. Additionally, to enhance the
+accuracy of computing OPT SDP, we employ two key techniques. Firstly, we introduce an additional S DP
+constraint, and secondly, we discretize the values of yuvw.
+F requency Constraint. We can set up another constraint for ηT . Similarly, given a node u, consider the
+frequency matrix
+Fu(Ij, I k) =|{v∈ V, w ∈ V |yuv∈ Ij, y uw∈ Ik}|=
+∑
+yuv∈ Ij ,y uw∈ Ik
+1
+Fu(Ij , I k) is the number of pairs such that yuv∈ Ij and yuw∈ Ik. We want to mention v and w might be
+u. Let f req∈ Rt such that f req(Ij ) =|{v∈ V |yuv∈ Ij}|, then we can represent Fu as
+Fu = f req⊺·f req
+which implies Fu is PSD, too. We will follow the discretization strategy of Q matrix. Let F = ∑
+u Fu and
+A∈ R6× 6 is deﬁned as
+A = diag(1, 1, 1, 1, 1, 1)
+Then the increase of F causing by T is
+Head ⊺ (T )·A·T ail(T )
+It’s worth noting this increase holds even for degenerate triangles . For any degenerate triangle ( u, v ), it
+raises F (I(yuv), I (yuv)), F (I(yuv), I (1)), and F (I(1), I (yuv)) by 2, echoing the increase seen in the triangle
+with the y value (yuv, y uv, 1, y uv). However, unlike the Qu vector, Fu also considers cases where v = u and
+w = u. In the Qu vector, this case doesn’t impact Qu due to yuuu− yuuyuu = 0. We need to increment
+F (I(1), I (1)) by n since η(y) does not account for v = u and w = u. Fortunately, we already include the
++++ triangle T3 = (1, 1, 1, 1); given that T3 doesn’t inﬂuence the matrix Q value and ∆( T3)− cost(T3) = 0,
+each occurrence of T3 raises F (I(1), I (1)) by 6. By increasing ηT3 (y) by n/ 6, we can eﬀectively represent F
+as:
+F (y) =
+∑
+Ii,I j ,I k
+Head ⊺ (Ii, I j, I k)
+
+ ∑
+T ∈T (Ii,I j ,I k)
+ηT (y)·A
+
+ ·T ail(Ii, I j, I k)
+Given that A is a constant matrix, any T can be utilized to encompass all triangles from T (Ii, I j , I k) for F .
+Discretization for yuvw. Another technique that enhances estimation accuracy involves dis cretizing the
+yuvw values. We achieve this by subdividing the interval [ max(0, (l(Ii) + l(Ij) + l(Ik)− 1)/ 2), r (Ik)] into
+numerous sub-intervals. The speciﬁc manner in which we partition th is interval depends on both the interval’s
+length and its signiﬁcance in the overall estimation.
+42
+=============================
+However, it’s crucial to note that discretizing yuvw results in a substantial increase in the number of
+triangles to be considered. This surge may render the ﬁnal SDP impr actical to solve. The formulation of
+our ultimate factor-revealing SDP is provided below:
+min
+∑
+Ii,I j ,I k,I l
+∑
+T ∈T D(Ii,I j ,I k,I l)
+ηT· ˜d(Ii, I j, I k, I l) s.t. (factor-revealing SDP)
+Q =
+∑
+Ii,I j ,I k
+Head ⊺ (Ii, I j , I k)
+
+ ∑
+Il,T ∈T D(Ii,I j ,I k,I l)
+ηT·C(T )
+
+ ·T ail(Ii, I j, I k)⪰ 0
+F =
+∑
+Ii,I j ,I k
+Head ⊺ (Ii, I j, I k)
+
+ ∑
+Il,T ∈T D(Ii,I j ,I k,I l)
+ηT·A
+
+ ·T ail(Ii, I j, I k)⪰ 0
+ηT≥ 0 ∀T∈T D
+∑
+T ∈T D
+ηT = 1,
+where ˜d(Ii, I j, I k, I l) = minT ∈T (Ii,I j ,I k,I l)(∆(T )− cost(T )), and TD(Ii, I j, I k, I l) is the set of triangles such
+that
+yuv∈{ l(Ii), r (Ii)}, y uw∈{ l(Ij), r (Ij )}, y vw∈{ l(Ik), r (Ik)}, y uvw∈{ l(Il), r (Il)}.
+By appropriately setting intervals, we can demonstrate that OPT SDP remains non-negative, as aﬃrmed in
+Lemma
+60, even for a reduced budget function. The primary challenge lies in ac hieving a balance between
+estimation error and the running time of solving factor-revealing SDP in practice. For a more in-depth
+explanation of the speciﬁc settings of Lemma 60, please refer to the details provided in Appendix B.
+Lemma 60. For budget functions b+ ≡ b+
+1. 437 and b− ≡ b−
+1. 437 Let OPTSDP be the optiamal value for
+factor-revealing SDP, there exist intervals I1, I 2, ..., It and intervals for yuvw such that OPTSDP = 0.
+Proof of Lemma 11. For budget functions b+≡ b+
+1. 437 and b− ≡ b−
+1. 437, For degenerate and non-degenerate
+triangles, based on Theorem
+59 and Lemma 60, we know that
+∑
+T
+ηT (y)·(∆(T )− cost(T ))≥ N·OPTSDP = 0.
+8 1.33-gap for Cluster LP
+In this section, we show that the
+cluster LP has a gap of 4 / 3, proving Theorem 4 restated below.
+Theorem 4. For any ε > 0, the integrality gap of the cluster LP is at least 4/ 3− ε.
+The graph of the plus edges of our gap instance is based on the line gr aph of a base graph; given a based
+graph H = ( VH , E H ), our correlation clustering instance is G = ( VG, E G) where VG = EH and e, f ∈ VG
+have a plus edge in G if they share a vertex in VH .
+A high-level intuition is the following: LPs cannot distinguish between a random graph and a nearly
+bipartite graph. Consider vertices of H as ideal clusters in G containing their incident edges. Given a
+random graph H, the LP fractionally will think that it is nearly bipartite, implying that th e almost entire
+EH can be partitioned into n/ 2 ideal clusters. Of course, integrally, such a partition is not possib le in
+random graphs. For the cluster LP, it suﬃces to consider a complet e graph instead of a random graph. We
+believe (but do not prove) that such a gap instance can be extende d to stronger LPs (e.g., Sherali-Adams
+strengthening of the cluster LP), because it is known that Sherali- Adams cannot distinguish a random graph
+and a nearly bipartite graph [ CMM09].
+43
+=============================
+Proof of Theorem 4. Let H = ( VH , E H ) be a complete graph on n vertices. Let d = n− 1 be the degree of
+H. Our correlation clustering instance G = (VG, E G) is the line graph of H; VG = EH and e, f ∈ EH has +
+edge in G if and only if they share a vertex in H. The + degree of each e∈ EH in G is 2 d− 2.
+Consider the following solution for the cluster LP: for every v ∈ VH , let Ev ⊆ EH be the d edges
+containing v. The cluster LP has zEv = 1 / 2 for every v∈ vH . Each e∈ EH belongs to two fractional
+clusters, each of which has its d− 1 plus neighbors, so fractionally d− 1 plus edges incident on it are violated.
+Since each violated edge is counted twice, the LP value is
+(n
+2
+)
+(d− 1)/ 2.
+Let us consider the integral optimal correlation clustering of G. Consider a cluster C in the clustering.
+Note that every vertex in C has at least |C|/ 2 plus neighbors in C, which implies |C|≤ 4d. We apply the
+following procedure to C to partition it further.
+Claim 61. There is a partition of C into C1, . . . , Cr such that (1) each Ci is a subset of Ev for some v∈ VH ,
+and (2) replacing C by C1, . . . , Cr in the correlation clustering solution increases the objec tive function by
+at most 35|C|.
+Proof. For v ∈ VH , let nv :=|C∩ Ev|. Note that ∑
+v nv = 2|C|. Without loss of generality, assume
+VH ={v1, . . . , vn} with nv1 ≥···≥ nvn . If e = ( vi, v j)∈ C has i, j > 8, then the number of its plus
+neighbors in C is nvi + nvj < 2· 1
+8·2|C|=|C|/ 2, so it should not exist in C. So, every edge is incident on
+vi for some i≤ 8.
+Let us make at most
+(8
+2
+)
+= 28 edges in C between v1, . . . , v8 as singleton clusters; the objective function
+increases by at most 28 |C|. Then partition the remaining C into E1, . . . , E8 where Ei := C∩ Evi . Each
+e∈ Ei has at most seven plus neighbors in ∪ j̸=iEj , so the objective function increases by at most 7 |C|.
+So, we partitioned C into C1, . . . , Cr where all the edges in Ci share a common endpoint. We increased the
+objective function by at most 35 |C|.
+After we apply the above procedure to every cluster C, we increased the cost by at most 35 |VH|≤ 35n2
+and all the edges in a cluster C share a common endpoint. For v∈ VH , let Cv be the cluster in the solution
+whose common endpoint is v. (If there are many of them, merging them will strictly improve the o bjective
+function value.) Without loss of generality, there are t such clusters Cv1 , . . . , Cvt and let ni :=|Cvi| such
+that n1≥···≥ nt.
+Claim 62. ∑t
+i=1 n2
+i≤ n3/ 3.
+Proof. The LHS is monotone in ( n1, . . . , nt), and if there is an edge ( vi, v j )∈ Cj with j > i (which implies
+ni≥ nj), the LHS strictly improves by moving ( vi, v j) to Ci. Therefore, the conﬁguration that maximizes
+the LHS is when t = n and Cvi contains all the edges of H not incident on v1, . . . , vi− 1. In that case, the
+LHS is
+n− 1∑
+i=1
+(n− i)2 = n3
+n− 1∑
+i=1
+( n− i
+n )2· 1
+n≤ n3
+∫ 1
+0
+(1− x)2dx = n3[x− x2 + x3/ 3]1
+0 = n3/ 3,
+as desired.
+Using this, we can prove a lower bound on the cost of our near-optim al clustering. Note that every
+cluster is a clique of +edges. Thus, the only edges violated are +edge s. Moreover, there are at most∑
+i∈ [t] n2
+i / 2≤ n3/ 6 correctly clustered +edges. The cost of our near-optimal clust ering is the total number of
++edges of G minus the number of correctly clustered +edges, namely at most
+(n
+2
+)
+(d− 1)− n3/ 6 = n3/ 3− o(n3).
+Since the cost of the optimal clustering is at most 35 n2 lower than ours, it is still n3/ 3− o(n3). The fractional
+solution has the value at most n3/ 4, so the gap is at least 4 / 3− o(1).
+44
+=============================
+9 1.04-NP Hardness
+In this section, we show that it is NP-hard (under randomized reduc tions) to obtain an algorithm with an
+approximation ratio of 24/23 ≥ 1.043, proving Theorem
+5 restated below.
+The idea is similar to the gap for the cluster LP in Section 8, which is based on the fact that the LPs
+generally cannot distinguish nearly bipartite graphs and random gra phs. The main diﬀerence, which results
+in a worse factor here, is that other polynomial-time algorithms (e.g., SDPs) can distinguish between them!
+So, we are forced to work with slightly more involved structures.
+Still, we use a similar construction for 3-uniform hypergraphs; let H = ( VH , E H ) be the underlying 3uniform hypergraph and G = (VG, E G) be the plus graph of the ﬁnal Correlation Clustering instance wher e
+VG = EH and e, f ∈ EH has an edge in G if they share a vertex in H. We use the following hardness result
+of Cohen-Addad, Karthik, and Lee [ CAL22] that shows that it is hard to distinguish whether H is nearly
+bipartite or close to a random hypergraph.
+Theorem 63. For any ε > 0, there exists a randomized polynomial-time algorithm that receives a 3-CNF
+formula φ as input and outputs a simple 3-uniform hypergraph H = (VH , E H ) where the degree of each vertex
+is (1± o(1))d for some d = ω (|VH|) such that the following properties are satisﬁed with high pr obability.
+• (YES) If φ is satisﬁable, there exists U⊆ VH with|U|=|VH|/ 2 that intersects every hyperedge in EH .
+Moreover, for every u∈ U ,|{e∈ EH : e∩ U ={u}}|≥ (1/ 2− ε)d.
+• (NO) If φ is unsatisﬁable, any set of γ|VH| vertices ( γ∈ [0, 1]) do not intersect at least a (1− γ)3− ε
+fraction of hyperedges in EH .
+Proof. The same reduction in Theorem 4.1 of (the arXiv version of) [ CAL22] yields the desired hardness.
+In the following, we highlight the diﬀerence between the statement o f Theorem 4.1 of [ CAL22] and our
+Theorem 63 and brieﬂy explain how our additional properties are satisﬁed by the ir reduction.
+1. Regularity of H: Section 4.5 of [ CAL22], based on an earlier weighted hard instance, constructs the
+ﬁnal hard instance H = ( VH , E H ) as a certain random hypergraph where the degree of each verte x
+v is the sum of independent {0, 1} variables with the same expected value. This expected value is
+Θ(|VH|1. 5), so the standard Chernoﬀ and union bound argument will show tha t the degree of each
+vertex is almost the same with high probability.
+2. In the (YES) case, for every u∈ U ,|{e∈ EH : e∩ U ={u}}|≥ (1/ 2− ε)d: It follows from their
+construction in Section 4.1. The construction is analogous to H ˚ ast ad’s celebrated result on Max3SAT [H ˚ as01] where in the (YES) case, almost three quarters of the clauses ha ve one true literal and
+almost one quarter have three true literals, so that for each true literal ℓ, roughly half of the clauses
+containing ℓ has it as the only true literal.
+3. In the (NO) case: the guarantee holds for any value of γ∈ [0, 1] instead of just 0 .5: One can simply
+change 1 / 2 to 1 − γ in the proof of Lemma 4.4 in Section 4.3. It is analogous to the fact tha t all
+nontrivial Fourier coeﬃcients vanish in H ˚ astad’s result on Max-3SAT and Max-3LIN [ H ˚ as01].
+Given such H = ( VH , E H ), let n :=|VH|. Our correlation clustering instance G = ( VG, E G) is the line
+graph of H; VG = EH and e, f ∈ EH have a plus edge in G if they share a vertex in H. This means that
+every e∈ VG has (3± o(1))d plus edges incident on it; we used the fact that d = ω (n) and e has at most
+O(n) other hyperedges that intersect with e with at least two points (which causes double counting).
+YES case. Consider U⊆ VH guaranteed in Theorem 63. Our (randomized) clustering is the following: randomly permute vertices to obtain U ={v1, . . . , vn/ 2}, and let Ei :={e∈ EH : vi∈ e and e∩{ v1, . . . , vi− 1} =
+∅}. Since U intersects every e∈ EH , ( E1, . . . , En/ 2) forms a partition of EH .
+We analyze the expected cost of this clustering. For each e∈ EH , let save(e) be (the number of plus
+neighbors in the same cluster) minus (the number of minus neighbors in the same cluster). Intuitively, it is
+45
+=============================
+the amount of saved cost between e and its neighbors, compared to the situation where e is a singleton cluster.
+Then, the cost of our clustering is the total number of plus edges o f G, namely|EH|·3(1± o(1))d
+2 = nd2·(1± o(1))
+2 ,
+minus ∑
+e∈ EH save(e)/ 2.
+Fix v∈ U and let Ev :={e∈ EH : v∈ e}, E′
+v :={e∈ EH : e∩ U ={v}}, E′′
+v := Ev\ E′
+v. Then
+|Ev|= (1± o(1))d and|E′
+v|≥ (1/ 2− ε)d. We would like to compute E[|Ei|2] over random permutations where
+i is deﬁned such that vi = v. It is clear that E′
+v⊆ Ei. For each e∈ E′′
+v , the probability that e∈ Ei is at
+least 1 / 3 (when v comes before the other two vertices of e in the random permutation). And two hyperedges
+e, f ∈ E′′
+v , the probability that both are in Ei is at least 1 / 5 (when v comes ﬁrst among |e∪ f|≤ 5 vertices).
+Therefore,
+E[|Ei|2]≥| E′
+i|2 + 2|E′
+i||E′′
+i|/ 3 +|E′′
+i|2/ 5≥ d2(1/ 4 + 1/ 6 + 1/ 20− O(ε)) = d2(7/ 15− O(ε)).
+Therefore, the total saving is at least nd2(7/ 30− O(ε)) and the ﬁnal cost is at most nd2(1/ 2− 7/ 60 +O(ε)) =
+nd2(23/ 60 + O(ε)).
+NO case. Our analysis will be similar to that of the gap instance, slightly more com plicated by the fact that
+we are working with a non-complete hypergraph. Consider the optim al correlation clustering and consider
+one cluster C. For e∈ C, it has at most (3 ± o(1))d plus edges in G, so |C|≤ (6 + o(1))d; otherwise, it
+is better to make e a singleton cluster. We prove that if C is large, then we can partition C into smaller
+clusters where each cluster consists of hyperedges sharing the s ame vertex in H. For v∈ EH , let Ev⊆ EH
+be the set of hyperedges containing v.
+Claim 64. There is a partition of C into C1, . . . , Cr such that (1) each Ci is a subset of Ev for some v∈ VH ,
+and (2) replacing C by C1, . . . , Cr in the correlation clustering solution increases the objec tive function by
+at most O(n|C|).
+Proof. Without loss of generality, assume VH ={v1, . . . , vn} and deﬁne ni :=|C∩ Evi|such that n1≥···≥
+nn. Note that ∑
+i ni = 3|C|.
+If e = ( vi, v j, v k) with i, j, k > 20, then ni + nj + nk < 3·(3|C|/ 20) <|C|/ 2, which implies that e has
+more minus neighbors than plus neighbors in C, leading to contradiction. So, every hyperedge is incident
+on vi for some i≤ 20.
+Since two vertices of H have at most n hyperedges containing both of them, let us make at most n·
+(10
+2
+)
+hyperedges in C that contain at least two of v1, . . . , v20 as singleton clusters; the objective function increases
+by at most n·
+(10
+2
+)
+·|C|. Then partition the remaining C into E1, . . . , E20 where Ei := C∩ Evi . Each
+e∈ Ei has at most 2 ·20·n plus edges in ∪ j̸=iEj (20 choices for vj, 2 choices for a vertex in e∋{ vi}, and
+n choices for hyperedges containing both vertices), so the object ive function increases by at most O(n|C|).
+So, we partitioned C into C1, . . . , Cr where all the hyperedges in Ci share a common endpoint. In total, we
+increased the objective function by at most O(n|C|).
+Applying the above procedure for every cluster C increases the objective function by at most O(n·|EH|) =
+O(n2d). Then, we have a clustering where all the edges in a cluster C share a common endpoint. C forms
+a clique in H. For v∈ VH , let Cv be the cluster in the solution whose common endpoint is v. (If there are
+many of them, merging them will strictly improve the objective funct ion value.) Without loss of generality,
+there are t such clusters Cv1 , . . . , Cvt and let ci :=|Cvi| such that c1≥···≥ ct.
+Claim 65. ∑t
+i=1 c2
+i≤ d2n(0.2 + O(√
+ε)), where ε is the parameter from Theorem 63.
+Proof. Here, we use the NO case guarantee from Theorem 63: for any γ∈ [0, 1] and choice of γn vertices, it
+covers at most 1 − (1− γ)3 + ε = 3 γ− 3γ 2 + γ 3 + ε fraction of the edges, which is equivalent to: for every
+i∈ [n],
+i∑
+j=1
+ci≤ (3(i/n )− 3(i/n )2 + (i/n )2 + ε)|EH|. (71)
+46
+=============================
+Let δ = o(1) be such that every vertex of H has degree at most (1 + δ)d, which means that (1 + δ)d≥ c1≥
+···≥ ct. And let fi/n := ci/ ((1 + δ)d). Then ( 71) becomes
+1
+n
+i∑
+j=1
+fj/n ≤ (3(i/n )− 3(i/n )2 + (i/n )2 + ε) |EH|
+(1 + δ)dn≤ (3(i/n )− 3(i/n )2 + (i/n )2 + ε)/ 3. (72)
+(Note that |EH|≤ (1 + δ)dn/ 3.) Interpreting 1
+n
+∑i
+j=1 fj/n as
+∫ 1
+0 f (x)dx where f (x) = c⌈xn⌉, we have that∑t
+i=1|ci|2≤ (1 +δ)2d2n maxf
+∫ 1
+0 f (x)2dx, where the maximum is taken over functions f : [0, 1]→ [0, 1] with
+the constraints that
+1. For all y∈ [0, 1], ∫ y
+x=0
+f (x)dx≤ y− y2 + y3/ 3 + ε/ 3. (73)
+(Compared to (
+72), we add more constraints for every y∈ [0, 1], but it is valid to do so since the
+step function f (·) deﬁned above satisﬁes all these constraints; if ( 73) is violated for some value y∈
+(i/n, (i + 1)/n ) for some integer i, ( 72) is violated at ( i + 1)/n because f (y) stays the same in the
+interval while the upper bound increases strictly less than linearly.)
+2. f decreasing with f (0)≤ 1.
+Then one see that the optimal f satisﬁes either f (y) = 1 or
+∫ y
+x=0 f (x) = y− y2 + y3 + ε/ 3 for every y∈ [0, 1).
+If it is not satisﬁed at some y, we can increase f (y) while decreasing f (z) for some z > y , which will still
+satisfy the constraints and increase
+∫ 1
+0 f (x)2dx. Therefore, we can conclude that f (y) = 1 for y≤ τ and
+∫ y
+x=0
+f (x)dx = y− y2 + y3/ 3 + ε/ 3⇒ f (y) = ( y− y2 + y3/ 3 + ε/ 3)′ = 1− 2y + y2
+for y > τ , where τ = Θ(√ ε) is the solution of τ = τ− τ2 + τ3 + ε/ 3. Then, we can bound
+∫ 1
+x=0
+f (x)2dx≤ O(√ ε) +
+∫ 1
+x=0
+(1− 2x + x2)2dx≤ 0.2 + O(√ ε),
+which implies that ∑
+i c2
+i≤ d2n(0.2 + O(√
+ε)).
+Using this, we can prove a lower bound on the cost of our near-optim al clustering. Note that every
+cluster is a clique of +edges. Thus, the only edges violated are +edge s. Moreover, there are at most∑
+i∈ [t] c2
+i / 2≤ d2n(0.1 + O(√
+ε) correctly clustered +edges. The cost of our near-optimal clust ering is the
+total number of +edges of G minus the number of correctly clustered +edges, namely at least nd2(1/ 2−
+0.1− O(√ ε)) = nd2(0.4− O(√ ε)). Since the cost of the optimal clustering is at most O(n2d) lower than
+ours, it is still nd2(0.4− O(√ ε)) using d = ω (n).
+Since the value in the YES case is at most (23 / 60 + O(ε))nd2, so the gap is almost 24
+23≥ 1.043.
+10 Open Problems
+We highlight several problems left open by this work.
+• Our algorithm computes a (1 + ǫ)-approximate solution for Cluster LP in npoly(1/ǫ ) time. An intriguing
+question is whether Cluster LP can be solved in time f (ǫ)· poly(n), for some function f . (e.g.,
+O(2poly(1/ǫ )n100)).
+• Our analysis of the rounding procedure, which achieves a 1 .437-approximate ratio, currently requires
+computer assistance. One challenge is to determine whether a similar approximate ratio can be achieved
+without computer assistance. Additionally, although computer ass istance enables us to impose more
+constraints on ηT —thereby slightly reducing the approximate ratio—it remains substa ntially above
+the theoretical lower bound. Exploring the possibility of achieving an approximate ratio of 4 / 3 + ǫ, or
+even surpassing the 4 / 3 approximate ratio, represents a critical area for future resea rch.
+47
+=============================
+• Recent ﬁndings by Cohen-Addad, Lolck, Pilipczuk, Thorup, Yan, an d Zhang [ CALP+24] demonstrate
+that a 1.847-approximate ratio is achievable in ˜O(m) time, where m is the number of +edges. Can we
+show some kind of tradeoﬀ between the running time and the approx imate ratio?
+References
+[ACG+15] Kook Jin Ahn, Graham Cormode, Sudipto Guha, Andrew McGrego r, and Anthony Wirth.
+Correlation clustering in data streams. In Proceedings of the 32nd International Conference on
+Machine Learning (ICML) , pages 2237–2246, 2015.
+4
+[ACN08] Nir Ailon, Moses Charikar, and Alantha Newman. Aggregating inconsistent information: Ranking and clustering. Journal of the ACM , 55(5):1–27, 2008. 2, 5, 8, 51
+[AHK+09] Rakesh Agrawal, Alan Halverson, Krishnaram Kenthapadi, Nina M ishra, and Panayiotis
+Tsaparas. Generating labels from clicks. In Proceedings of the Second ACM International
+Conference on Web Search and Data Mining , pages 172–181, 2009. 2
+[AN23] Sara Ahmadian and Maryam Negahbani. Improved approximat ion for fair correlation clustering. In International Conference on Artiﬁcial Intelligence and St atistics, pages 9499–9516.
+PMLR, 2023. 4
+[ARS09] Arvind Arasu, Christopher R´ e, and Dan Suciu. Large-sca le deduplication with constraints using
+dedupalog. In Proceedings of the 25th IEEE International Conference on Da ta Engineering
+(ICDE), pages 952–963, 2009. 2
+[A W22] Sepehr Assadi and Chen Wang. Sublinear time and space algor ithms for correlation clustering
+via sparse-dense decompositions. In Proceedings of the 13th Conference on Innovations in
+Theoretical Computer Science (ITCS) , volume 215 of LIPIcs, pages 10:1–10:20, 2022. 4
+[BBC04] Nikhil Bansal, Avrim Blum, and Shuchi Chawla. Correlation clus tering. Machine learning ,
+56(1):89–113, 2004. 1, 2
+[BCMT22] Soheil Behnezhad, Moses Charikar, Weiyun Ma, and Li-Yan g Tan. Almost 3-approximate
+correlation clustering in constant rounds. In Proceedings of 63rd Annual IEEE Symposium on
+Foundations of Computer Science, (FOCS) , pages 720–731, 2022. 4
+[BCMT23] Soheil Behnezhad, Moses Charikar, Weiyun Ma, and Li-Yan g Tan. Single-pass streaming
+algorithms for correlation clustering. In Proceedings of the 2023 ACM-SIAM Symposium on
+Discrete Algorithms (SODA) , pages 819–849, 2023. 4
+[BGU13] Francesco Bonchi, Aristides Gionis, and Antti Ukkonen. Ov erlapping correlation clustering.
+Knowledge and Information Systems , 35(1):1–32, 2013. 2
+[BRS11] Boaz Barak, Prasad Raghavendra, and David Steurer. Ro unding semideﬁnite programming
+hierarchies via global correlation. In Proceedings of 52nd Annual IEEE Symposium on Foundations of Computer Science (FOCS) , pages 472–481, 2011. 1
+[BS06] Nikhil Bansal and Maxim Sviridenko. The Santa Claus problem. I n Proceedings of the 38th
+Annual ACM Symposium on Theory of Computing (STOC) , pages 31–40, 2006. 2
+[CAL22] Vincent Cohen-Addad and Euiwoong Lee. Johnson coverag e hypothesis: Inapproximability of
+k-means and k-median in lp-metrics. In Proceedings of the 2022 Annual ACM-SIAM Symposium
+on Discrete Algorithms (SODA) , pages 1493–1530. SIAM, 2022. 9, 45
+[CALP+24] Vincent Cohen-Addad, David Rasmussen Lolck, Marcin Pilipczuk, Mikkel Thorup, Shuyi Yan,
+and Hanwen Zhang. Combinatorial correlation clustering, 2024. 48
+48
+=============================
+[CCMU21] M´ elanie Cambus, Davin Choo, Havu Miikonen, and Jara Uitto . Massively parallel correlation clustering in bounded arboricity graphs. In 35th International Symposium on Distributed
+Computing (DISC) , volume 209 of LIPIcs, pages 15:1–15:18, 2021. 4
+[CDK14] Flavio Chierichetti, Nilesh Dalvi, and Ravi Kumar. Correlation c lustering in MapReduce.
+In Proceedings of the 20th ACM International Conference on Kno wledge Discovery and Data
+Mining (SIGKDD) , pages 641–650, 2014. 4
+[CGW05] Moses Charikar, Venkatesan Guruswami, and Anthony Wirt h. Clustering with qualitative
+information. Journal of Computer and System Sciences , 71(3):360–383, 2005. 2, 3, 55
+[CHS24] Nairen Cao, Shang-En Huang, and Hsin-Hao Su. Breaking 3- factor approximation for correlation clustering in polylogarithmic rounds. In Proceedings of the 2024 ACM-SIAM Symposium
+on Discrete Algorithms (SODA) , 2024. 4
+[CKK+06] Shuchi Chawla, Robert Krauthgamer, Ravi Kumar, Yuval Rab ani, and D. Sivakumar. On the
+hardness of approximating multicut and sparsest-cut. Computational Complexity, 15(2):94–114,
+2006. 4
+[CKL+24] M´ elanie Cambus, Fabian Kuhn, Etna Lindy, Shreyas Pai, and Jar a Uitto. A (3+ ε)-Approximate
+Correlation Clustering Algorithm in Dynamic Streams. In Proceedings of the 2024 ACM-SIAM
+Symposium on Discrete Algorithms (SODA) , 2024. 4
+[CKP08] Deepayan Chakrabarti, Ravi Kumar, and Kunal Punera. A graph-theoretic approach to webpage segmentation. In Proceedings of the 17th International conference on World W ide Web
+(WWW), pages 377–386, 2008. 2
+[CLLN23] Vincent Cohen-Addad, Euiwoong Lee, Shi Li, and Alantha N ewman. Handling correlated
+rounding error via preclustering: A 1.73-approximation for correla tion clustering. In Proceedings of the 64rd Annual IEEE Symposium on Foundations of Comp uter Science (FOCS) , 2023.
+1, 2, 3, 5, 7, 8, 9, 10, 11, 12, 17, 18, 20, 52
+[CLM+21] Vincent Cohen-Addad, Silvio Lattanzi, Slobodan Mitrovic, Ashka n Norouzi-Fard, Nikos Parotsidis, and Jakub Tarnawski. Correlation clustering in constant many parallel rounds. In Proceedings of the 38th International Conference on Machine Le arning (ICML) , pages 2069–2078,
+2021. 4, 7
+[CLMP22] Vincent Cohen-Addad, Silvio Lattanzi, Andreas Maggiori, a nd Nikos Parotsidis. Online and
+consistent correlation clustering. In Proceedings of International Conference on Machine Learning (ICML) , pages 4157–4179, 2022. 4
+[CLN22] Vincent Cohen-Addad, Euiwoong Lee, and Alantha Newman. Correlation clustering with
+Sherali-Adams. In Proceedings of 63rd Annual IEEE Symposium on Foundations of Computer
+Science (FOCS), pages 651–661, 2022. 1, 2, 3, 5, 8, 17, 23
+[CM23] Sayak Chakrabarty and Konstantin Makarychev. Single-pa ss pivot algorithm for correlation
+clustering. Keep it simple! In Thirty-seventh Conference on Neural Information Processi ng
+Systems, 2023. 4
+[CMM09] Moses Charikar, Konstantin Makarychev, and Yury Makar ychev. Integrality gaps for SheraliAdams relaxations. In Proceedings of the 41st Annual ACM Symposium on Theory of Com puting (STOC) , pages 283–292, 2009. 9, 43
+[CMSY15] Shuchi Chawla, Konstantin Makarychev, Tselil Schramm, and Grigory Yaroslavtsev. Near
+optimal LP rounding algorithm for correlation clustering on complete and complete k-partite
+graphs. In Proceedings of the 47th Annual ACM Symposium on Theory of Com puting (STOC) ,
+pages 219–228, 2015. 1, 2, 5, 8
+49
+=============================
+[CSX12] Yudong Chen, Sujay Sanghavi, and Huan Xu. Clustering spa rse graphs. In Advances in Neural
+Information Processing Systems (Neurips) , pages 2204–2212, 2012. 2
+[DEFI06] Erik D. Demaine, Dotan Emanuel, Amos Fiat, and Nicole Immor lica. Correlation clustering
+in general weighted graphs. Theoretical Computer Science , 361(2-3):172–187, 2006. 4
+[DMN23] Sami Davies, Benjamin Moseley, and Heather Newman. Fast combinatorial algorithms for min
+max correlation clustering. arXiv preprint arXiv:2301.13079 , 2023. 4
+[FGMS06] Lisa Fleischer, Michel X. Goemans, Vahab S. Mirrokni, and M axim Sviridenko. Tight approximation algorithms for maximum general assignment problems. I n Proceedings of the 17th
+Annual ACM-SIAM Symposium on Discrete Algorithms (SODA) , pages 611–620, 2006. 2
+[GG06] Ioannis Giotis and Venkatesan Guruswami. Correlation cluste ring with a ﬁxed number of
+clusters. Theory of Computing , 2:249–266, 2006. 4
+[GS11] Venkatesan Guruswami and Ali Kemal Sinop. Lasserre hiera rchy, higher eigenvalues, and
+approximation schemes for graph partitioning and quadratic intege r programming with PSD
+objectives. In Proceedings of the 52nd Annual IEEE Symposium on Foundation s of Computer
+Science (FOCS), pages 482–491, 2011. 1
+[H ˚ as01] Johan H ˚ astad. Some optimal inapproximability results. Journal of the ACM , 48(4):798–859,
+2001. 45
+[HIA23] Holger Heidrich, Jannik Irmai, and Bjoern Andres. A 4-appr oximation algorithm for min max
+correlation clustering. arXiv preprint arXiv:2310.09196 , 2023. 4
+[KCMNT08] Dmitri V. Kalashnikov, Zhaoqi Chen, Sharad Mehrotra, and Rabia Nuray-Turan. Web people search via connection analysis. IEEE Transactions on Knowledge and Data Engineering ,
+20(11):1550–1565, 2008. 2
+[KS09] Marek Karpinski and Warren Schudy. Linear time approximat ion schemes for the GaleBerlekamp game and related minimization problems. In Proceedings of the 41st Annual ACM
+Symposium on Theory of Computing (STOC) , pages 313–322, 2009. 4
+[LMV+21] Silvio Lattanzi, Benjamin Moseley, Sergei Vassilvitskii, Yuyan Wan g, and Rudy Zhou. Robust
+online correlation clustering. In Advances in Neural Information Processing Systems (Neurip s),
+pages 4688–4698, 2021. 4
+[MSS10] Claire Mathieu, Ocan Sankur, and Warren Schudy. Online cor relation clustering. In Proceedings
+of 27th International Symposium on Theoretical Aspects of C omputer Science (STACS) , pages
+573–584, 2010. 4
+[PPO+15] Xinghao Pan, Dimitris S. Papailiopoulos, Samet Oymak, Benjamin Re cht, Kannan Ramchandran, and Michael I. Jordan. Parallel correlation clustering on big g raphs. In Advances in
+Neural Information Processing Systems (Neurips) , pages 82–90, 2015. 4
+[RT12] Prasad Raghavendra and Ning Tan. Approximating CSPs with g lobal cardinality constraints
+using SDP hierarchies. In Proceedings of the 23d Annual ACM-SIAM Symposium on Discret e
+Algorithms (SODA) , pages 373–387, 2012. 1, 3, 11
+[Swa04] Chaitanya Swamy. Correlation clustering: Maximizing agreem ents via semideﬁnite programming. In Proceedings of the 15th Annual ACM-SIAM Symposium on Discre te Algorithms
+(SODA), pages 526–527, 2004. 3, 55
+[Vel22] Nate Veldt. Correlation clustering via strong triadic closure la beling: Fast approximation
+algorithms and practical lower bounds. In International Conference on Machine Learning
+(ICML), pages 22060–22083, 2022. 4
+50
+=============================
+[VGW18] Nate Veldt, David F. Gleich, and Anthony Wirth. A correlation clustering framework for
+community detection. In Proceedings of the 2018 ACM World Wide Web Conference (WWW) ,
+pages 439–448, 2018. 4
+A Preclustering
+The goal of this section is to prove Theorem
+14, which is repeated below:
+Theorem 14. For any suﬃciently small ε > 0, there exists a poly (n, 1
+ε )-time algorithm that, given a Correlation Clustering instance (V, E +⊎ E− ) with optimal value opt (which is not given to us), produces a
+preclustered instance (K, E adm) such that
+• there exists a good clustering w.r.t (K, E adm), whose cost is at most (1 + ε)opt, and
+• |Eadm|≤ O
+(1
+ε2
+)
+·opt.
+For convenience, we assume every u has a self-loop in E+. Let N +
+u be the set of +neighbors of u; so we
+have u∈ N +
+u . Let d+
+u =|N +
+u| be its +degree. Let C∗ be the optimum clustering, and opt = obj( C∗ ) be its
+cost. We assume ε > 0 is at most a small enough constant; we deﬁne β = 0.1 to be an absolute constant.
+A.1 Constructing Atoms
+In the ﬁrst step of the algorithm for the proof of Theorem
+14, we deﬁne the set K of atoms. We use any
+known O(1)-approximation algorithm for the Correlation Clustering problem to obtain a clustering; for
+example, we can use the 3-approximation combinatorial algorithm of [ACN08] to obtain a clustering C with
+obj(C)≤ 3·opt.
+OurK is obtained from C by marking some vertices and creating singletons for them. We view K both
+as a clustering and as the set of atoms. The algorithm is described in A lgorithm 4.
+Algorithm 4 Construction ofK
+1: for every non-singleton C∈C do
+2: for every u∈ C do: mark u if|N +
+u△ C|> β
+2·|C|
+3: if at least β |C|
+3 vertices in C are marked then mark all vertices in C
+4: letK be the clustering obtained from C by removing marked vertices and creating a singleton cluster for
+each of them
+5: returnK
+Lemma 66. obj(K)≤ O (1)·opt, where we view K as a clustering.
+Proof. If a cluster C has less than β |C|
+3 marked vertices before Step 3, then the cost incurred by separating
+the marked vertices in C is at most 2
+β = O(1) times the cost of edges incident to these vertices in C. On the
+other hand, if C has at least β |C|
+3 marked vertices before Step 3, the cost of edges incident to C inC is at
+least β
+2·|C|· β |C|
+3 · 1
+2 = Ω(|C|2). The cost incurred by breaking C into singletons is at most
+(|C|
+2
+)
+. As every
+edge is charged at most twice, the cost incurred by creating singlet ons for all marked vertices is at most
+O(1)·obj(C). So obj(K)≤ O(1)·opt as obj(C)≤ 3·opt.
+Lemma 67. For every non-singleton K∈K , and every u∈ K, we have |N +
+u△ K|< β|K|.
+Proof. Assume K ⊆ C for some C ∈ C. So the vertices in C\ K are marked, the vertices in K are
+unmarked, and|C\K|< β |C|
+3 . For every u∈ K, we have |N +
+u△ C|≤ β
+2·|C| because it is unmarked. Then
+|N +
+u△ K|≤ β
+2·|C|+ β |C|
+3 = 5β
+6 ·|C|≤ 5β
+6 · |K|
+1− β/ 3≤ β|K| for our choice of β .
+Lemma 68. Consider the optimum clustering C∗ . Any atom K∈K is completely inside a cluster in C∗ .
+51
+=============================
+Proof. The lemma holds trivially if K is a singleton. Assume towards the contradiction that K is a nonsingleton and not inside a cluster in C∗ . By Lemma 67, we have that |N +
+u△ K|< β|K| for every u∈ K. In
+particular, this implies that |K\N +
+u|< β|K| and|N +
+u \K|< β|K|. We consider two cases as in [ CLLN23].
+First, suppose no cluster in C∗ contains at least 2|K|
+3 vertices in K. We consider the operation of removing
+all vertices in K from their respective clusters in C∗ , and creating a single cluster K. The saving in cost is
+at least 1
+2·|K|·( |K|
+3 − β|K|)− 1
+2·|K|·β|K| = ( 1
+6− β )|K|2 > 0, as β = 0 .1. This contradicts that C∗ is
+optimum.
+Then, consider the other case where there is some C∈C with|C∩ K|≥ 2|K|
+3 . Let u be any vertex in
+K\C; it must exist as K is not completely inside C. Then, we consider the operation of moving u from its
+cluster to C. The saving in cost is at least ( 2
+3− 2β )|K|− |K|
+3 = ( 1
+3− 2β )|K|> 0 as β = 0 .1, contradicting
+thatC∗ is optimum.
+With Lemma 68, we now restrict ourselves to clusterings that do not break atoms . As a result, we can
+then assume all the edges between two vertices in a same atom K∈K are +edges. The assumption only
+decreases opt and can only make the two properties of Theorem 14 harder to satisfy. We use Ku for every
+u∈ V to denote the atom that contains u. We let ku =|Ku|.
+It is convenient for us to distribute the +edges incident to an atom K∈K equally to the vertices in K.
+For every u, v ∈ V , we deﬁne
+wuv := 1
+kukv
+∑
+u′∈ Ku,v ′∈ Kv
+1u′v′∈ E+ .
+to be the probability that an edge between a random vertex in Ku and a random vertex in Kv is a +edge.
+So wuv∈ [0, 1] for every pair uv; in particular, if v∈ Ku, we have wuv = 1. We shall call wuv the weight
+of the edge uv. For any set u∈ V, V ′⊆ V , we deﬁne w(u, V ′) := ∑
+v∈ V ′ wuv be the total weight of edges
+between u and V ′. Let wu := w(u, V ) be the total weight of all edges incident to u. In this new instance, wuv
+fraction of edge uv has a + sign, and the remaining 1 − wuv fraction has a − sign; wu is the total fractional
+number of +edges incident to u, which can be treated as the +degree of u. This new instance is equivalent
+to the original one. Till the end of this section we focus on this instan ce and call it the averaged instance to
+distinguish it from the original one.
+A.2 Deﬁning Admissible Edges
+In this section, we give a (1 + O(ε))-approximate clusteringC∗
+1 that does not break atoms. Then we deﬁne
+the set Eadm of admissible edges so that all edges between two diﬀerent clusters inC∗
+1 are admissible. We
+shall bound|Eadm|in terms of obj(K), which is at most O(1)·opt. Notice that the construction of C∗
+1 is not
+a part of our algorithm for Theorem
+14, but the deﬁnition of admissible edges is.
+Lemma 69. There is a clustering C∗
+1 of cost at most (1 + O(ε))opt that does not break any atom K∈K ,
+and satisﬁes the following condition: For every u, C with Ku ⊊ C∈C ∗
+1 , we have wu,C > |C|
+2 + ε·wu.
+Proof. Start with C∗
+1 =C∗ ; notice that it does not break any atom. While the condition does not hold for
+some C∈C ∗
+1 and u∈ C, i.e., wu,C ≤ |C|
+2 + ε·wu, we update C∗
+1←C ∗
+1\{C}∪{ C\Ku, K u}. This ﬁnishes
+the construction of C∗
+1 ; clearly it does not break any atom.
+We then consider how much cost increment the procedure incurs. F ocus on any iteration of the while
+loop. At the beginning of the iteration, the cost of edges incident to any vertex in Ku in the clustering C∗
+1
+(w.r.t the averaged instance) is
+|C|− w(u, C ) + w(u, V \C) = w(u, V ) +|C|− 2w(u, C )≥ wu +|C|− 2
+(|C|
+2 + ε·wu
+)
+= (1− 2ε)wu.
+The inequalilty is by the condition of while loop.
+52
+=============================
+The cost increment incurred by separating Ku and C\Ku in the iteration is
+ku·
+(
+w(u, C \Ku)− (|C\Ku|− w(u, C \Ku))
+)
+= ku(2w(u, C \Ku)−| C\Ku|)
+≤ ku·
+(
+2w(u, C )−| C|
+)
+≤ 2εku·wu.
+Again, the second inequality is by the condition of the while loop.
+We can charge the cost increment using the (1 − 2ε)ku·wu cost from edges incident to u: every unit cost
+is used to charge 2ε
+1− 2ε unit cost increment. Notice that every edge is charged at most twic e. So, we have
+obj(C∗
+1 )− obj(C)≤ 4ε
+1− 2ε·obj(C∗
+1 ). This implies that obj( C∗
+1 )≤
+(
+1 + O(ε)
+)
+obj(C∗ ) = (1 + O(ε))opt.
+We let C∗
+1 be the (1 + O(ε))-approximate clustering satisfying the properties of Lemma 69. We now
+proceed to the deﬁnition of Eadm; this should be independent of C∗
+1 .
+Lemma 70. For every cluster C∈C ∗
+1 and two vertices u, v ∈ C, we have wu > εwv.
+Proof. Assume v /∈ Ku since otherwise wu = wv. So C contains both Ku and Kv. Lemma 69 implies
+wu≥ wu,C > |C|
+2 . On the other hand, it implies ε·wv < w (v, C )− |C|
+2 ≤| C|− |C|
+2 = |C|
+2 . Therefore,
+wu > εwv.
+Then, we deﬁne a set E1 of edges so that uv∈ E1 if εwv < w u < wv
+ε ; so ( V, E 1) is undirected and
+contains a self-loop ( u, u ) for every u∈ V . By Lemma 70, we have
+Corollary 71. Every C∈C ∗
+1 forms a clique (with self-loops) in (V, E 1).
+Also, notice that E1 may not be a subset of E+. We use N 1
+u to denote the neighbor sets of u in the
+graph ( V, E 1).
+Lemma 72. For any cluster C∈C ∗
+1 , any two vertices u, v ∈ C with v /∈ Ku have ∑
+p∈ N 1u∩ N 1v
+wupwvp >
+ε·(wu + wv).
+Proof. Notice that Ku, K v⊆ C. By Corollary 71, we have C⊆ N 1
+u and C⊆ N 1
+v . By Lemma 69, we have
+w(u, C ) > |C|
+2 + εwu, and w(v, C ) > |C|
+2 + εwv. Therefore,
+∑
+p∈ N 1
+u∩ N 1
+v
+wupwvp≥
+∑
+p∈ C
+wupwvp≥
+∑
+p∈ C
+(wup + wvp− 1) = w(u, C ) + w(v, C )−| C|
+>|C|
+2 + εwu +|C|
+2 + εwv−| C|= ε(wu + wv).
+The second inequality is by that wvp, w up∈ [0, 1].
+Deﬁne a set E2 of edges so that uv∈ E2 if and only if v∈ Ku, or the following holds: uv∈ E1 and∑
+p∈ N 1
+u∩ N 1
+v
+wupwvp > ε(wu + wv). Notice that E2⊆ E1. Corollary 71 and Lemma 72 implies
+Corollary 73. Every C∈C ∗
+1 forms a clique (with self-loops) in (V, E 2).
+Let d2
+u and N 2
+u denote the degree and neighbor set of u in the graph ( V, E 2) respectively.
+Lemma 74. d2
+u− ku≤ O( 1
+ε2 )(wu− ku).
+Proof. Notice that d2
+u− ku is precisely the number of edges uv∈ E2 with v /∈ Ku. Consider the graph
+(V, E 1) with edge weights w: Every edge vp∈ E1 has weight wvp. We deﬁne the weight of a 2-edge path
+u-p-v in ( V, E 1) to be wupwpv. By the deﬁnition of E2, if v /∈ Ku, then uv∈ E2 only if the total weight of
+2-edge paths of the form u-p-v is at least ε(wu + wv) > εwu.
+First, consider the paths u-p-v with p /∈ Ku. The total weight of all such paths (over all p and v) is at
+most ( wu− ku)·wu
+ε . This holds since the total weight of edges between u and V\Ku in the complete graph
+is wu− ku, and any neighbor p of u in (V, E 1) has wp < wu
+ε by the deﬁnition of E1. Then consider the paths
+53
+=============================
+u-p-v with p∈ Ku and v /∈ Ku. The total weight of all such paths is at most ku(wu− ku) as any p∈ Ku has
+wp = wu and kp = ku.
+Therefore, the total number of verticies v /∈ Ku with uv∈ E2 is at most
+(wu− ku)· wu
+ε + ku(wu− ku)
+εwu
+≤ 1
+ε2 (wu− ku) + 1
+ε (wu− ku) = O
+(1
+ε2
+)
+(wu− ku).
+Therefore, we can deﬁne uv to be admissible, i.e., in Eadm, if uv∈ E2 and v /∈ Ku. This ﬁnishes the
+description of the preclustered instance ( K, E adm). The total number of admissible edges is
+|Eadm|= 1
+2
+∑
+u∈ V
+(d2
+u− ku)≤ O
+(1
+ε2
+) ∑
+u∈ V
+(wu− ku) = O
+(1
+ε2
+)
+·obj(K)≤ O
+(1
+ε2
+)
+·opt.
+The second equality is by that obj( K) = 1
+2
+∑
+u∈ V (wu− ku) and the last inequality is by Lemma 66. We can
+scale ε down by a constant at the beginning, so that the cost of C∗
+1 is at most (1 + ε)opt. This ﬁnishes the
+proof of Theorem 14.
+B Detail of Lemma 60
+We repeat the factor-revealing SDP for convenience.
+min
+∑
+Ii,I j ,I k,I l
+∑
+T ∈T D(Ii,I j ,I k,I l)
+ηT· ˜d(Ii, I j, I k, I l) s.t. (factor-revealing SDP)
+Q =
+∑
+Ii,I j ,I k
+Head ⊺ (Ii, I j , I k)
+
+ ∑
+Il,T ∈T D(Ii,I j ,I k,I l)
+ηT·C(T )
+
+ ·T ail(Ii, I j, I k)⪰ 0
+F =
+∑
+Ii,I j ,I k
+Head ⊺ (Ii, I j, I k)
+
+ ∑
+Il,T ∈T D(Ii,I j ,I k,I l)
+ηT·A
+
+ ·T ail(Ii, I j, I k)⪰ 0
+ηT≥ 0 ∀T∈T D
+∑
+T ∈T D
+ηT = 1,
+We aim to demonstrate that OPT SDP = 0 for the budget functions b+≡ b+
+1. 437 and b− ≡ b−
+1. 437, where
+OPTSDP is the optimal value for
+factor-revealing SDP . We describe the speciﬁc interval choices and small
+tricks employed to expedite the computation of factor-revealing SDP .
+We opt to divide the interval [0 , 1] into 37 sub-intervals with the following splitting points:
+[0.0, 0.1, 0.15, 0.2, 0.3, 0.32, 1/ 3, 0.34, 0.36, 0.38, 0.4, 0.42, 0.43, 0.44, 0.45, 0.46, 0.47, 0.48, 0.49, 0.5, 0.51,
+0.52, 0.53, 0.54, 0.56, 0.58, 0.6, 0.62, 0.65, 0.7, 0.8, 0.9, 0.95, 0.96, 0.97, 0.98, 0.99, 1]
+For intervals Ii, I j , I k where Ii∈ [0.42, 0.60] and Ij∈ [0.42, 0.60], we discretize the yuvw value. For each
+Ii, I j , I k, we split the interval
+Il = [max(0, (l(Ii) + l(Ij) + l(Ik)− 1)/ 2), r (Ik)]
+into 10 sub-intervals, each with the same length. For triangles in diﬀe rent ranges but with the same
+yuv, y uw, y vw value, they are treated as diﬀerent triangles since they aﬀect diﬀe rent locations in the Q
+matrix. However, if two triangles have the same yuv, y uw, y vw, y uvw and are located in the same Ii, I j , I k, but
+are located in diﬀerent Il intervals, they can be treated as the same triangle since they aﬀec t Q in the same
+54
+=============================
+way. We may need to use diﬀerent ˜d values to lower bound T when T is in a diﬀerent range. Assume I (τ )
+l
+and I (τ +1)
+l share yuvw = r(I (τ )
+l ) = l(I (τ +1)
+l ) value. To lower bound ∆( T )− cost(T ) in diﬀerent ranges, we
+set ˜d(T ) = min T1∈T (Ii,I j ,I k,I (τ )
+l )∪T (Ii,I j ,I k,I (τ +1)
+l ) ∆(T1)− cost(T1). This trick reduces the number of triangles
+to consider when discretizing yuvw, considering only 12 triangles instead of 20.
+We choose to create numerous subintervals, especially around 0.5, to obtain precise estimates for ++ −
+triangles with y values of ( yuv = 0 .5, y uw = 0 .5, y vw = 0 , y uvw = 0) and + + + triangles with y values of
+(yuv = 0 .5, y uw = 0 .5, y vw = 0 .5, y uvw = 0 .5). When determining the intervals, our strategy involves setting
+up a budget function and identifying instances where OPT SDP becomes negative, allowing us to reﬁne the
+interval splitting for these problematic cases.
+Approximately 274,000 triangles are considered for the current int erval conﬁguration. The SDP solver
+is executed on Google Cloud with N2 CPUs, taking around 44,000 secon ds to produce the OPT SDP. It’s
+important to note that loading all triangles into memory poses a bott leneck, requiring approximately 200
+GB of memory.
+Lower bound of the
+factor-revealing SDP One might wonder whether using more intervals and denser
+splitting of yuvw’s interval could demonstrate OPTSDP≥ 0 for a smaller budget function. Unfortunately, even
+with more subintervals, a signiﬁcant improvement is not achievable if w e only use Q and F as constraints.
+Lemma 75. For the budget functions b+≡ b+
+1. 421 and b− ≡ b−
+1. 421, there does not exist intervals I1, I 2, ..., It
+and intervals for yuvw such that OPTSDP≥ 0.
+Proof. Consider the + +− triangle T1 with y value ( yuv = 0 .5, y uw = 0 .5, y vw = 0 , y uvw = 0) and + + +
+triangles T2 with y values of ( yuv = 0 .5, y uw = 0 .5, y vw = 0 .5, y uvw = 0 .5). If ηT1 = 0 .75 and ηT2 = 0 .25,
+both Q and F are PSD. Additionally, ∆( T1)− cost(T1)≈− 0.1819 and ∆( T2)− cost(T2)≈ 0.54519, leading
+to OPT SDP≤ ηT1 (∆(T1)− cost(T1)) + ηT2 (∆(T2)− cost(T2)) < 0.
+C Standard SDP Relaxation
+The following is a natural SDP relaxation previously used in approximat ion algorithms for the maximization
+problem [
+CGW05, Swa04] augmented with triangle inequality from the standard LP relaxation .
+min obj( x) =
+∑
+ij∈ E+
+xij +
+∑
+ij∈ E−
+(1− xij) (SDP)
+xij = 1− vi·vj ∀i, j ∈ V
+vi·vj≥ 0 ∀i, j ∈ V
+vi·vi = 1 ∀i∈ V
+xij≤ xik + xjk ∀i, j, k ∈ V
+vi∈ Rn ∀i∈ V.
+Lemma 76. The integrality gap of (SDP) is at least 1.5.
+Proof. Let Sk be a star with k leaves and one center vertex with degree k. Here, the sdp k value is for the
+basic relaxation. Then the value opt k = k− 1. Consider the sdp solution where there are k unit vectors, one
+for each leaf, each with a 1 in the ith position. The vector corresponding to the center vertex has leng th k
+and each entry is 1 /
+√
+k. Then the integrality gap is at least
+optk
+sdpk
+= k− 1
+k−
+√
+k
+.
+Notice that for k = 2, 3, the above vector conﬁguration leads to distances that violate t he triangle inequality.
+Thus the k yielding the largest integrality gap that also does not violate the trian gle inequality is k = 4,
+which gives a gap of 3 / 2.
+55

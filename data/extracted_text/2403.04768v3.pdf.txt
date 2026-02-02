@@ -1,0 +1,384 @@
+=============================
+arXiv:2403.04768v3 [math.GM] 28 Feb 2025
+On the sum of reciprocals of primes
+Young Deuk Kim
+SNU College
+Seoul National University
+Seoul 08826, Korea
+(yk274@snu.ac.kr)
+March 3, 2025
+Abstract
+Suppose that y > 0, 0 ≤ α < 2π and 0 < K < 1. Let P + be the set of
+primes p such that cos( y ln p + α) > K and P − the set of primes p such
+that cos( y ln p + α) < −K . In this paper we prove ∑
+p∈P +
+1
+p = ∞ and∑
+p∈P −
+1
+p = ∞.
+2020 Mathematics Subject Classiﬁcation ; 11N05.
+1 Introduction
+Let P be the set of primes and N be the set of natural numbers. In 1737, Euler[2]
+proved the sum of reciprocals of primes is divergent.
+∑
+p∈P
+1
+p = ∞
+Deﬁnition 1.1. Suppose that y > 0, 0 ≤ α < 2π and 0 < K < 1. Let
+P +(y, α, K ) = {p ∈ P | cos(y ln p + α ) > K }
+and
+P −(y, α, K ) = {p ∈ P | cos(y ln p + α ) < −K}.
+We write P + and P − for the sake of simplicity.
+Throughout this paper we always assume that y > 0. In this paper we prove
+Theorem 1.2. ∑
+p∈P +
+1
+p = ∞ and
+∑
+p∈P −
+1
+p = ∞.
+This theorem is crucial in author’s works([3], [4]) on the Riemann hypo thesis.
+1
+=============================
+2 Proof of Theorem 1.2
+We will use the prime number theorem in the proof of Theorem 1.2.
+Prime Number Theorem ([1, 5]). Let π (x) be the number of primes less than
+or equal to x. Then
+lim
+x→∞
+π (x)
+x/ ln x = 1.
+Lemma 2.1. Recall that y > 0. Let 0 ≤ γ < 2π . There are at most two primes
+p such that
+y ln p = 2nπ + γ
+for some n ∈ N ∪ {0}.
+Proof. Suppose that there exist three distinct primes p1 < p 2 < p 3 and ℓ, m, n ∈
+N ∪ {0} such that
+y ln p1 = 2ℓπ + γ, y ln p2 = 2mπ + γ, y ln p3 = 2nπ + γ. (1)
+We will get a contradiction. From eq. (1), we have
+y(ln p2 − ln p1) = 2( m − ℓ)π, y (ln p3 − ln p1) = 2( n − ℓ)π. (2)
+Notice that ℓ < m < n . Let m − ℓ = h and n − ℓ = k. From eq. (2), we have
+ln p3 − ln p1
+ln p2 − ln p1
+= k
+h .
+Therefore
+h(ln p3 − ln p1) = k(ln p2 − ln p1)
+and hence ( p3
+p1
+) h
+=
+( p2
+p1
+) k
+.
+Thus
+pk
+1ph
+3 = ph
+1 pk
+2.
+This contradicts to the uniqueness of prime factorization.
+Deﬁnition 2.2. Recall that y > 0 and 0 < K < 1. Let β be the number such
+that
+cos β = K, 0 < β < π
+2 .
+For each n ∈ N ∪ {0}, let
+An = {p ∈ P | 2nπ − β < y ln p + α ≤ 2nπ + β } ,
+Bn = {p ∈ P | (2n + 1)π − β < y ln p + α ≤ (2n + 1)π + β }
+and
+A =
+∞⋃
+n=0
+An, B =
+∞⋃
+n=0
+Bn.
+2
+=============================
+Proof of Theorem 1.2
+Notice that P + ⊂ A and P − ⊂ B. From Lemma 2.1, we know that A − P + has
+at most two elements and B − P − also has at most two elements. Therefore it
+is enough to show that
+∑
+p∈A
+1
+p = ∞ and
+∑
+p∈B
+1
+p = ∞.
+Recall that y > 0. By the prime number theorem, there exists M > 0 such
+that if x > M then
+e− β
+2y
+x
+ln x ≤ π (x) ≤ e
+β
+2y
+x
+ln x . (3)
+From Deﬁnition 2.2, we have
+An =
+{
+p ∈ P | e
+2nπ
+y − β+α
+y < p ≤ e
+2nπ
+y + β−α
+y
+}
+and
+Bn =
+{
+p ∈ P | e
+(2n+1)π
+y − β+α
+y < p ≤ e
+(2n+1)π
+y + β−α
+y
+}
+.
+Notice that A1, B 1, A 2, B 2, · · · are mutually disjoint. There exists N ∈ N
+such that if n > N then
+e
+2nπ
+y − β+α
+y > M.
+From now on, we assume that n > N . By eq. (3), we can ﬁnd the lower bounds
+of the number of elements of An and Bn. We have
+|An| ≥ e− β
+2y
+e
+2nπ
+y + β−α
+y
+2nπ
+y + β−α
+y
+− e
+β
+2y
+e
+2nπ
+y − β+α
+y
+2nπ
+y − β+α
+y
+= ye
+2nπ
+y + β−2α
+2y
+2nπ + β − α − ye
+2nπ
+y − β+2α
+2y
+2nπ − β − α (4)
+and
+|Bn| ≥ e− β
+2y
+e
+(2n+1)π
+y + β−α
+y
+(2n+1)π
+y + β−α
+y
+− e
+β
+2y
+e
+(2n+1)π
+y − β+α
+y
+(2n+1)π
+y − β+α
+y
+= ye
+(2n+1)π
+y + β−2α
+2y
+(2n + 1)π + β − α − ye
+(2n+1)π
+y − β+2α
+2y
+(2n + 1)π − β − α . (5)
+Notice that if p ∈ An then
+1
+p ≥ e− 2nπ
+y − β−α
+y (6)
+and if p ∈ Bn then
+1
+p ≥ e− (2n+1)π
+y − β−α
+y . (7)
+3
+=============================
+From eq. (4) and (6), we have
+∑
+p∈An
+1
+p ≥
+(
+ye
+2nπ
+y + β−2α
+2y
+2nπ + β − α − ye
+2nπ
+y − β+2α
+2y
+2nπ − β − α
+)
+e− 2nπ
+y − β−α
+y
+= ye− β
+2y
+2nπ + β − α − ye− 3β
+2y
+2nπ − β − α
+= y (2nπ − β − α )e− β
+2y − (2nπ + β − α )e− 3β
+2y
+(2nπ − α )2 − β 2
+= y
+(2nπ − α )
+(
+e− β
+2y − e− 3β
+2y
+)
+− β
+(
+e− β
+2y + e− 3β
+2y
+)
+(2nπ − α )2 − β 2
+= 2cn − d
+(2nπ − α )2 − β 2 .
+where
+c = yπ
+(
+e− β
+2y − e− 3β
+2y
+)
+> 0 (8)
+and
+d = yα
+(
+e− β
+2y − e− 3β
+2y
+)
++ yβ
+(
+e− β
+2y + e− 3β
+2y
+)
+.
+Similarly from eq. (5) and (7), we have
+∑
+p∈Bn
+1
+p ≥
+(
+ye
+(2n+1)π
+y + β−2α
+2y
+(2n + 1)π + β − α − ye
+(2n+1)π
+y − β+2α
+2y
+(2n + 1)π − β − α
+)
+e− (2n+1)π
+y − β−α
+y
+= ye− β
+2y
+(2n + 1)π + β − α − ye− 3β
+2y
+(2n + 1)π − β − α
+= y ((2n + 1)π − β − α )e− β
+2y − ((2n + 1)π + β − α )e− 3β
+2y
+(2nπ + π − α )2 − β 2
+= y
+((2n + 1)π − α )
+(
+e− β
+2y − e− 3β
+2y
+)
+− β
+(
+e− β
+2y + e− 3β
+2y
+)
+(2nπ + π − α )2 − β 2
+= c(2n + 1) − d
+(2nπ + π − α )2 − β 2 .
+Recall eq. (8). Since c > 0, we have
+∑
+p∈A
+1
+p ≥
+∞∑
+n=N +1
+∑
+p∈An
+1
+p ≥
+∞∑
+n=N +1
+2cn − d
+(2nπ − α )2 − β 2 = ∞
+and ∑
+p∈B
+1
+p ≥
+∞∑
+n=N +1
+∑
+p∈Bn
+1
+p ≥
+∞∑
+n=N +1
+c(2n + 1) − d
+(2nπ + π − α )2 − β 2 = ∞.
+4
+=============================
+Thus ∑
+p∈A
+1
+p = ∞ and
+∑
+p∈B
+1
+p = ∞.
+References
+[1] W. Dittrich, Reassessing Riemann’s Paper: On the Number of Primes Less
+Than a Given Magnitude , Springer, 2021.
+[2] L. Euler, ”Variae observationes circa series inﬁnitas” [Various ob servations
+concerning inﬁnite series]. Commentarii Academiae Scientiarum Petr opolitanae 9(1737), 1744 160–188.
+[3] Y. D. Kim, Ordinality and Riemann Hypothesis I , preprint, arXiv:
+2311.00003.
+[4] Y. D. Kim, Ordinality and Riemann Hypothesis II , preprint, arXiv:
+2401.07214.
+[5] Roland van der Veen and Jan van de Craats, The Riemann Hypothesis
+A Million Dollar Problem , Anneli Lax New Mathematical Library, MAA
+Press, 2015.
+5

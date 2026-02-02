@@ -1,0 +1,1611 @@
+=============================
+arXiv:2409.11339v2 [q-fin.MF] 24 Dec 2024
+DeFi Arbitrage in Hedged Liquidity Tokens
+Maxim Bichuch ∗ Zachary Feinstein †
+Monday 30 th December, 2024
+Abstract
+Empirically, the prevailing market prices for liquidity tokens of the con stant product market
+maker (CPMM) – as oﬀered in practice by companies such as Uniswap – readily permit arbitrage
+opportunities by delta hedging the risk of the position. Herein, we inv estigate this arbitrage
+opportunity by treating the liquidity token as a derivative position in t he prices of the underlying
+assets for the CPMM. In doing so, not dissimilar to the Black-Scholes result, we deduce riskneutral pricing and hedging formulas for these liquidity tokens. Fur thermore, with our novel
+pricing formula, we construct a method to calibrate a volatility to dat a which provides an
+updated (non-market) price which would not permit arbitrage if quo ted by the CPMM. We
+conclude with a discussion of novel AMM designs which would bring the p ricing of liquidity
+tokens into the modern ﬁnancial era.
+Keywords: Decentralized Finance, Constant Product Market Maker, Risk-Ne utral Pricing and
+Hedging, Blockchain
+1 Introduction
+Decentralized ﬁnance (DeFi) is a novel paradigm which seeks to replace ﬁnancial intermediaries
+with smart contracts on the blockchain. These contracts hav e been written to act as, e.g., lending
+platforms, ﬁnancial exchanges, and insurance providers. O ne of the key innovations of the DeFi
+approach is that these contracts permit investors to add the ir own liquidity to the “intermediary” for
+∗Department of Mathematics, SUNY at Buﬀalo Buﬀalo, NY 14260. mbichuch@buffalo.edu. Work is partially
+supported by Stellar Development Foundation Academic Rese arch Grants program.
+†School of Business, Stevens Institute of Technology, Hobok en, NJ 07030, USA, zfeinste@stevens.edu. Work is
+partially supported by Stellar Development Foundation Aca demic Research Grants program.
+1
+=============================
+a fraction of the fees collected. These investors are often r eferred to as liquidity providers (LPs) due
+to the role they take within the ﬁnancial system. Within this work, we entirely focus on automated
+market makers (AMMs) – in particular the constant product ma rket maker (CPMM) [21, 3] of
+Uniswap v1 and v2 [2] (and which can readily be constructed in Uniswap v3 [1]) – which construct
+decentralized exchanges.
+We take the view that the investment of a LP in an AMM (i.e., pur chasing a liquidity token) is a
+path-dependent perpetual derivative which earns a dividen d stream (i.e., fees) based on the executed
+swaps on the AMM. Immediately, with this viewpoint of the liq uidity token, the prevailing pricing
+structure quoted in the CPMM smart contract reveals itself t o be based in the pre-Black-Scholes
+world. For example, when applied to Uniswap data, arbitrage opportunities are readily available
+to a sophisticated investor (see Example 2.3 below). 1 Interestingly, even with the potential for
+arbitrage proﬁts, when compared to the buy-and-hold strate gy of the initial liquidity position,
+nearly 50% of LPs lose money on Uniswap [18]. As LPs form the ba ckbone of these decentralized
+exchanges, these losses emphasize the need to introduce hed ging strategies for liquidity tokens; if
+investors were to withdraw liquidity en masse (due to the high risk of the investment) then the
+entire DeFi paradigm would fail its primary task to act as a ﬁn ancial intermediary. The goal of
+this work is to construct risk-neutral pricing and hedging t heory for liquidity tokens in the CPMM
+to bring this DeFi product into the modern ﬁnancial world.
+Similar studies have been undertaken previously that highl ight diﬀerent aspects which we will
+consider. For example [19, 14] recognize that the liquidity tokens payoﬀ behave like that of a call
+option. However, as far as we are aware, our approach of expre ssing this optionality characteristic
+via the volatility of the price process and deﬁning the impli ed volatility so as to match the price
+is wholly novel in the literature. For instance, [11] presen ts an approximating static hedge for
+impermanent loss in the CPMM using variance and gamma swaps. This approach is extended in
+[17] to consider the concentrated liquidity framework of Un iswap v3. In contrast, [19] introduces
+the loss-versus-rebalancing which considers the cost of dy namic replication of the underlying pool of
+assets for generic AMMs. Similarly, [7] introduces a decomp osition of this dynamic replication of the
+underlying pool of assets which allows the introduction of a so-called “predictable loss”. Finally,
+1In contrast to, e.g., [10] we consider the accounting proﬁts /losses of the liquidity position rather than in relation
+to an opportunity cost (the loss-versus-rebalancing in the cited paper).
+2
+=============================
+[9] considers an empirical pricing of a liquidity token in an AMM using historically calibrated
+parameters. Herein, rather than concentrating on the under lying holdings of the CPMM, we will
+consider the stream of fees as the primary driver of the value of the liquidity token. We note that
+[16] considers a diﬀerent approach to estimate the expected f ees collected by a LP in a CPMM.
+Our primary contributions and innovations for the pricing a nd hedging of the liquidity position
+in a CPMM are threefold. First, in treating this liquidity po sition as a derivative on the underlying
+assets, we ﬁnd the optimal execution of the position. That is , we deduce conditions for when a
+risk-neutral investor would optimally invest in (or withdr aw from) the CPMM as a LP. With this
+optimal execution, second, we are able to produce a risk-neu tral valuation for a liquidity token. As
+a direct consequence, the Greeks and hedging strategies for this position can be readily constructed.
+As far as the authors are aware, a formal discussion of the Gre eks of the liquidity token has never
+been undertaken previously. Notably, as nearly 50% of LPs lo se money on Uniswap [18], the
+introduction of a hedging strategy is of vital importance. T hird, we bring our pricing and hedging
+theory to data in order to understand its performance in prac tice. We ﬁnd that the prevailing
+market price for the CPMM liquidity token readily admits arb itrage opportunities that investors
+can exploit. Bringing the theory to the data, we construct a c alibrated arbitrage-free price for the
+liquidity token.
+The rest of this paper is organized as follows. In Section 2, w e provide a brief introduction to
+the mathematics of AMMs and, applying this construction to U niswap data, we explore the pricing
+of a CPMM liquidity token in practice. Notably, within Examp le 2.3, we ﬁnd that the studied
+data readily admits arbitrage opportunities. With this mot ivation, in Section 3, we provide the
+main mathematical theory for risk-neutral pricing and hedg ing the liquidity token of a CPMM.
+In Section 4, we provide mathematical discussions surround ing the market implied volatility and
+a scheme to calibrate a fair valuation of the liquidity token that does not readily admit arbitrage
+opportunities. In doing so, we revisit Example 2.3 and apply the risk-neutral pricing theory to the
+data so as to calibrate an arbitrage-free pricing of the Unis wap liquidity token. Finally, in Section 5,
+we provide novel AMM designs which would eliminate these arb itrage opportunities. In proposing
+these new constructions, we emphasize potential drawbacks which could occur if implemented in
+practice.
+3
+=============================
+2 Motivating Example
+The primary motivation of this paper is to understand how to h edge an investment into the constant
+product market maker (CPMM). Within Section 2.1, the basic c onstruction of an AMM – and
+speciﬁcally a CPMM – is provided. With these details, in Sect ion 2.2, we consider the value of the
+CPMM and its delta hedging position when being priced at the c urrent market rate. This valuation
+is provided using Uniswap data to demonstrate that arbitrag e opportunities exist in the current
+market setup. The subsequent sections of this work focus on u pdating the formulas for pricing and
+hedging so as to properly eliminate arbitrage opportunitie s.
+2.1 Background on Automated Market Maker
+An AMM is, in brief, a pool of assets against which any individ ual trader can transact. The key
+innovation of these types of asset pools within decentraliz ed ﬁnance is that they permit investors to
+add their own assets to the AMM in exchange for a fraction of th e fees collected by the AMM. The
+most common AMM construction is that of the constant function market maker (CFMM) which
+is deﬁned by a multivariate utility function u : Rn
++ → R+ and the size of the asset pool Π ∈ Rn
++
+(such that u(Π) > 0). As summarized in, e.g., [4], the CFMM then permits trades δ ∈ Rn that do
+not decrease the CFMM’s utility nor does it require more asse ts than the AMM holds, i.e., δ is a
+valid trade if:
+u(Π) ≤ u(Π + δ) and Π + δ ∈ Rn
++.
+These AMMs are called constant function market makers becau se, under mild assumptions (see,
+e.g., [6]), the utility before and after a transaction are eq ual ( u(Π) = u(Π + δ)).
+Based on the constant function construction, the marginal p rice of asset i in terms of the
+num´ eraire assetj can be determined via the relation P j
+i (Π) = ∂
+∂ Πi
+u(Π)/ ∂
+∂ Πj
+u(Π). This mapping is
+often called the pricing oracle. As is clear from the constru ction, P j
+i (Π) = P i
+j (Π)− 1 for any Π ∈ Rn
++;
+this makes clear that there do not exist fees within this cons truction. In practice, fees are charged
+on a fraction of the assets being sold to the AMM, i.e., γ ∈ (0, 1) of the incoming assets (asset
+i such that δi > 0) are taken to compensate the market maker for its service as a counterparty.
+Mathematically this modiﬁes the CFMM construction so that u(Π) = u(Π + [I − γ diag(I{δ>0})]δ).
+Finally, investors are able to deposit their assets into the AMM in exchange for a fraction of
+4
+=============================
+the fees collected; these depositors are often referred to a s liquidity providers (LPs). This is done
+following the constant pricing oracle construction so that the prices before and after the liquidity
+provision remain equal, i.e., δ ∈ Rn
++ is deposited if P j
+i (Π) = P j
+i (Π + δ) for any pair of assets
+(i, j ); in practice, and as presented explicitly in the preceding equation, no fees are charged on
+these deposits. Similarly, LPs can later withdraw their ass ets at any time taking from the AMM
+the same fraction of the asset pool that they initially depos ited. The fraction of fees collected by
+any individual LP is equal to the fraction of the assets that t hey hold at the AMM. Throughout
+this work, and as implemented within Uniswap v3 [1], the fees are distributed immediately upon
+collection to the liquidity providers.
+Assumption 2.1. For the remainder of this work, we will consider the constant product market
+maker (CPMM) in the n = 2 asset setting as is utilized by Uniswap and Sushiswap pools ( i.e.,
+u(x, y ) := xy). In addition, throughout, we take the second asset as the num ´ eraire (i.e.,P (x, y ) :=
+P 2
+1 (x, y )).
+In practice, AMMs exist as smart contracts that operate in a d ecentralized manner directly
+on a blockchain. This means that transactions are only proce ssed at the block-writing times. By
+construction of the blockchain, this occurs at discrete tim es. For the Bitcoin blockchain, which
+utilizes a proof-of-work construction, each block is proce ssed in approximately 10 minute intervals.
+However, more modern blockchains – using, e.g., proof-of-s take consensus – have nearly constant
+inter-block times ∆ t > 0. For the Ethereum blockchain, the inter-block time is ∆ t = 12 seconds;
+for the Polygon blockchain, the inter-block time is ∆ t = 2 seconds.
+Assumption 2.2. For the remainder of this work, we will assume that the inter- block time is ﬁxed
+at ∆t > 0. Therefore the realized price process is Pi∆t for i ∈ N.
+2.2 Hedging a CPMM
+Consider the CPMM u(x, y ) = xy. By construction, its pricing oracle P (x, y ) = y/x is given by
+the ratio of the pool’s asset holdings. Due to this construct ion, LPs mint new liquidity tokens (i.e.,
+deposit) by providing assets at the same ratio as the pool cur rently holds. Uniswap v2 [2] deﬁnes
+the number of outstanding liquidity tokens to be L = √
+xy where ( x, y ) is are the shares of assets
+held by the pool. Notably, for the CPMM, there is a one-to-one relation between the asset holdings
+5
+=============================
+of the pool ( x, y ) and, jointly, the price P and the number of liquidity tokens L. Already we have
+provided how P, L are constructed from the asset holdings; conversely, given the price and liquidity
+tokens: x = L/
+√
+P and y = L
+√
+P . In fact, these relations make clear that the value held in th e
+pool is given by P x+ y = 2L
+√
+P ; because of the linear relation between the assets and the li quidity
+tokens, throughout the remainder of this work we consider th e value of a single liquidity token.
+Given this value of the liquidity token, we can eliminate ent irely the riskiness of the position by
+trading the underlying token appropriately (see, e.g., the discussion in and preceding [15, Chapter
+2.4]). Speciﬁcally, we can hedge this position by holding ∆ u nits of the underlying where ∆ is the
+sensitivity of the position to the token price, i.e., ∆ = d
+dP 2
+√
+P = 1/
+√
+P . In theory, by purchasing
+and rebalancing this position, we expect to perfectly hedge the position. In the following numerical
+example, we take data on a Uniswap pool in order to look for any arbitrage opportunities, i.e.,
+for trends in the hedged position. Herein, we consider the he dging and rebalancing strategy under
+negligible fees as is taken in the Black-Scholes framework.
+Example 2.3. Consider a USDC/WETH Uniswap v3 pool on the Polygon blockchain ( ∆t = 2
+seconds) with γ = 5bps fees between June 1 and June 30, 2023 with the investment made over the
+entire price line to mimic the CPMM. 2 This pool was chosen as it is a representative Uniswap v3
+pool with high liquidity. For this example, we will assume th at the risk-free rate r = 5% (annualized)
+throughout the period of study. In Figure 1a, we show the disco unted values of both a single liquidity
+token (i.e., 2
+√
+P plus the collected fees) and of the delta hedged position (wi th rebalancing of the
+delta hedge every block). As expected, the volatility of the hedged position is signiﬁcantly lower than
+that of the unhedged position. However, as made clear in Figu re 1b, the delta hedged position has
+a distinct positive trend line indicating the presence of an arbitrage opportun ity.
+Before continuing, we wish to explore the possibility that t he selected risk-free rate r = 5% is
+the source of this arbitrage. (All parameters besides the ri sk-free rate r are speciﬁed by the Polygon
+blockchain or Uniswap contract.) As evidenced in Figure 2, a ny non-negative choice of risk-free
+rate r ≥ 0 leads to a comparable arbitrage as found under r = 5% . Notably, the arbitrage appears
+to be monotonic with r with the smallest (but still signiﬁcant) arbitrage observe d with r = 0% .3
+2This data is taken from smart contract 0x45dda9cb7c25131df 268515131f647d726f50608.
+3Though not displayed in Figure 2, numerical tests with negat ive interest rates show that the monotonicity w.r.t.
+risk-free rate does not continue holding. As a consequence, negative interest rates are also unable to recover an
+arbitrage-free environment for the liquidity token either .
+6
+=============================
+Jun 01 Jun 04 Jun 07 Jun 10 Jun 13 Jun 16 Jun 19 Jun 22 Jun 25 Jun 28 Jul 01
+2023 
+80
+81
+82
+83
+84
+85
+86
+87
+88
+Value of CPMM
+Hedged Value
+(a) Discounted values over time.
+Jun 01 Jun 04 Jun 07 Jun 10 Jun 13 Jun 16 Jun 19 Jun 22 Jun 25 Jun 28 Jul 01
+2023 
+86.58
+86.59
+86.6
+86.61
+86.62
+86.63
+86.64
+86.65
+86.66
+86.67
+(b) Zoomed in image of the discounted delta
+hedged position.
+Figure 1: Example 2.3: Comparison of the discounted values o f a liquidity token and its delta
+hedged position in June 2023.
+Therefore, the presence of these arbitrage opportunities im plies a mispricing in the liquidity token
+by Uniswap. Within the rest of this work, we will investigate the possible mispricing of the liquidity
+token so as to create a full theory for pricing and hedging a CPM M.
+Jun 01 Jun 07 Jun 13 Jun 19 Jun 25 Jul 01
+2023 
+86.58
+86.59
+86.6
+86.61
+86.62
+86.63
+86.64
+86.65
+86.66
+86.67
+86.68
+0 
+1 
+2 
+3 
+4 
+5 
+6 
+7 
+8 
+9 
+10
+Interest Rate (%)
+(a) Varying r ∈ [0% , 10%].
+Jun 01 Jun 07 Jun 13 Jun 19 Jun 25 Jul 01
+2023 
+86.55
+86.6
+86.65
+86.7
+86.75
+86.8
+0 
+5 
+10
+15
+20
+25
+30
+35
+40
+45
+50
+Interest Rate (%)
+(b) Varying r ∈ [0% , 50%]
+Figure 2: Example 2.3: Comparison of the (discounted) delta hedged liquidity token under varying
+interest rate environments.
+3 Constant Product Market Making
+Within this section, and as discussed in Assumption 2.1, we c onsider the CPMM u : R2
++ → R+
+deﬁned by u(x, y ) = xy. This AMM construction is the most widely reported utility f unction and
+7
+=============================
+has been implemented by, e.g., Uniswap v2 and SushiSwap, and the necessary details are provided
+in Section 2.2. As provided above, we will typically take adv antage of the equivalence between
+the price process ( Pt) and the process of asset holdings ( xt, y t) corresponding to a single liquidity
+token. For ease of notation, when given the price process, we deﬁne the asset holdings of the pool
+accordingly ( xt, y t) = (1 / √ Pt, √ Pt).
+Within this section, ﬁrst we present the market model for the price process ( Pt) in Section 3.1.
+Then, in Section 3.2, we provide a risk-neutral valuation of a single liquidity token for the CPMM.
+This valuation involves solving an optimal stopping proble m to determine when the LP should
+withdraw her funds from the CPMM pool. Finally, within Secti on 3.3, we will provide select
+Greeks for a liquidity token of the CPMM.
+3.1 Market Model
+As discussed above in Section 2.2, the cost of constructing a single liquidity token within a CPMM
+is P0x0 + y0 = 2 √
+P0 at price of P0 > 0. Once constructed, and following Assumption 2.2, the
+liquidity position of the CPMM is, simply, a perpetual Bermu dan option. That is, it is a derivative
+of the price process ( Pt) that can be exercised at any block but can continue indeﬁnit ely until it is
+exercised. Until exercise, the AMM disperses fees to the amo unt of γ
+1− γ [Pi∆t(xi∆t − x(i− 1)∆t)+ +
+(yi∆t − y(i− 1)∆t)+] at block i ∈ N, i.e., at time i∆t, for fee level γ ∈ (0, 1). By construction, exactly
+one of the terms ( xi∆t − x(i− 1)∆t) and ( yi∆t − y(i− 1)∆t) is positive. Throughout the remainder of
+this work, we take ˆγ := γ
+1− γ to be the fraction of the change in the pool reserves collecte d by the
+LPs.
+Assumption 3.1. For the remainder of this work, we will assume that the price p rocess (Pt) follows
+the risk-neutral geometric Brownian motion
+dPt = Pt[rdt + σdW t]
+for risk-free rate r ≥ 0, volatility σ > 0, Brownian motion W on a ﬁltered probability space
+(Ω, F, (F W
+t )t≥ 0, P), with the ﬁltration (F W
+t )t≥ 0 generated by the Brownian motion, and initial value
+P0. We also assume that the price process (Pt) is observed, and can be traded, at a secondary market in continuous time, but can only be traded at ∆t intervals on the blockchain. When trading is
+8
+=============================
+possible in both markets simultaneously, the trading happe ns at the price P and there is no arbitrage
+between the two markets.
+Remark 1. Following Assumption 3.1, the measure P is a risk-neutral measure. In fact, due to
+the completeness of the constructed market, P is the unique risk-neutral measure. 4 Throughout the
+remainder of this work, we will exploit this fact in order to c onsider the pricing and hedging of a
+liquidity token in a CPMM.
+Remark 2. Implicitly, when constructing the fees, we are assuming ther e is only one transaction
+in each block and it perfectly aligns the price of the CPMM to P . When studying the valuation of
+the CPMM liquidity token in Section 3.2 below, this assumptio n guarantees that we ﬁnd a lower
+bound on the risk-neutral value as other (uninformed) trades may a lso occur; such trades increase
+the fees collected by the LPs without altering the fundamenta l price process.
+Remark 3. We assume that any strategy that holds the num´ eraire asset ( the second asset) instantaneously deposits it into the money market account so as to e arn the risk-free rate r. We stress
+that this applies only to strategies as opposed to the liquid ity provided to the CPMM pool over which
+the LP has no control.
+3.2 Risk-Neutral Valuation
+Within this section, our goal is to quantify the risk-neutra l price for a single liquidity token of
+the CPMM. Due to the perpetual Bermudan option construction of the liquidity position, the
+value of the LP position is the maximum of either withdrawing at that price (i.e., 2
+√
+P ) or the
+discounted expectation of continuing for another block. Ma thematically, under Assumption 3.1,
+this is provided by the value function V0 : R++ → R++ deﬁned by
+V0(P ) = max {2
+√
+P , e − r∆tE[V0(P e(r− σ2
+2 )∆t+σB ∆t ) + ˆγF (P, P e (r− σ2
+2 )∆t+σB ∆t )]}, (3.1)
+F (P0, P 1) := P1
+( 1√ P1
+− 1√ P0
+) +
++
+( √
+P1 −
+√
+P0
+) +
+.
+4We refer the interested reader to [13, 8] for the discussion o n the Fundamental Theorems of Asset Pricing and
+to [15, Chapters 1 and 2] that show the existence of a hedge in a complete market driven by a Brownian Motion as
+well as pricing by replication in such a market.
+9
+=============================
+In other words, the value function V0 in (3.1) is comprised of the stopping value (withdrawing
+2
+√
+P ), the ﬁrst term, or the continuation value (the discounted v alue at the next block, which by
+our assumption is the value function at the next block’s pric e, together with the proportion ˆ γ of
+the fees F collected), the second term.
+Remark 4. Because of the proportionality rule for the disbursement of fees, the value of an arbitrary
+number L of liquidity tokens is equal to LV0(P ) at the current market price of P > 0.
+Immediately, we are able to construct the risk-neutral pric e for a liquidity token in a CPMM.
+Theorem 3.2. Fix the risk-free rate r ≥ 0 and let the price process follow the geometric Brownian
+motion as in Assumption 3.1. Assume the current time ( t = 0 ) is a block time. A risk-neutral
+investor will deposit liquidity in the constant product mar ket maker if, and only if,
+ˆγ ≥ ˆγ∗ := 2
+
+
+
+ − 1 +
+Φ
+(
+(r+ σ2
+2 )
+√
+∆t
+σ
+)
+− e− r∆tΦ
+(
+(r− σ2
+2 )
+√
+∆t
+σ
+)
+1 − e− 1
+2 (r+ σ2
+4 )∆t
+
+
+
+
+− 1
+,
+where Φ is the CDF of the standard normal distribution. Provided ˆγ ≥ ˆγ∗, the value of the liquidity
+token at the current price P0 > 0 is given by
+V0(P0) = 2ˆγ√
+P0
+ˆγ∗ .
+Proof. Throughout this proof, let Z ∼ N (0, 1) follow the standard normal distribution. First,
+consider the expectation of the discounted fees. That is, gi ven initial block price P0 > 0, we want
+to ﬁnd:
+¯F0 = e− r∆tE[F (P0, P ∆t)] = e− r∆tE[F (P0, P 0e(r− σ2
+2 )∆t+σZ
+√
+∆t)]
+=
+√
+P0E
+[
+e− σ2
+2 ∆t+σZ
+√
+∆t
+(
+e− 1
+2 (r− σ2
+2 )∆t− σ
+2 Z
+√
+∆t − 1
+) +
++ e− r∆t
+(
+e
+1
+2 (r− σ2
+2 )∆t+ σ
+2 Z
+√
+∆t − 1
+) +]
+=
+√
+P0E
+
+
+
+
+(
+e− 1
+2 (r+ σ2
+2 )∆t+ σ
+2 Z
+√
+∆t − e− σ2
+2 ∆t+σZ
+√
+∆t
+)
+I{(r− σ2
+2 )∆t+σZ
+√
+∆t<0}
++
+(
+e− 1
+2 (r+ σ2
+2 )∆t+ σ
+2 Z
+√
+∆t − e− r∆t
+)
+I{(r+ σ2
+2 )∆t+σZ
+√
+∆t>0}
+
+
+
+
+=
+√
+P0E[e− 1
+2 (r+ σ2
+2 )∆t+ σ
+2 Z
+√
+∆t] −
+√
+P E
+[
+e− σ2
+2 ∆t+σZ
+√
+∆tI
+{Z<−
+(r− σ2
+2 )
+√
+∆t
+σ }
+]
+10
+=============================
+−
+√
+P e− r∆tE
+[
+I
+{Z>−
+(r− σ2
+2 )
+√
+∆t
+σ }
+]
+=
+√
+P0e− 1
+2 (r+ σ2
+4 )∆t −
+√
+P E
+[
+I
+{Z+σ
+√
+∆t<−
+(r− σ2
+2 )
+√
+∆t
+σ }
+]
+−
+√
+P e− r∆t
+[
+1 − Φ
+(
+− (r − σ 2
+2 )
+√
+∆t
+σ
+)]
+=
+√
+P0
+[
+e− 1
+2 (r+ σ2
+4 )∆t − 1 + Φ
+(
+(r + σ 2
+2 )
+√
+∆t
+σ
+)
+− e− r∆tΦ
+(
+(r − σ 2
+2 )
+√
+∆t
+σ
+)]
+= 2(1 − e− 1
+2 (r+ σ2
+4 )∆t)√ P0
+ˆγ∗ .
+It similarly follows that E[F (Pi∆t, P (i+1)∆t) | Fi∆t] = 2(1− e− 1
+2 (r+ σ2
+4 )∆t)√ Pi∆t
+ˆγ ∗ = ¯F0
+√
+Pi∆t/P 0 for any
+block i.
+Consider the ansatz that an investor would choose to either n ever invest in the CPMM or, once
+invested, never withdraw her liquidity from the CPMM. Let ˜V (P ) denote the value of the perpetual
+fees collection, i.e.,
+˜V0(P0) = ˆγ
+∞∑
+i=0
+e− ri∆tE[F (Pi∆t, P (i+1)∆t)]
+= ˆγ
+∞∑
+i=0
+e− ri∆tE[E[F (Pi∆t, P (i+1)∆t) | Fi∆t]]
+= ˆγ ¯F0
+∞∑
+i=0
+e− ri∆tE[
+√
+Pi∆t/P 0]
+= ˆγ ¯F0
+∞∑
+i=0
+E[e− 1
+2 (r+ σ2
+2 )i∆t+ σ
+2 Wi∆t]
+= 2ˆγ(1 − e− 1
+2 (r+ σ2
+4 )∆t)√ P0
+ˆγ∗
+∞∑
+i=0
+e− 1
+2 (r+ σ2
+4 )i∆t
+= 2ˆγ√ P0
+ˆγ∗ .
+Therefore, by inspection, this strategy implies that the in vestor should deposit liquidity into the
+CPMM if, and only if, ˜V0(P0) ≥ 2√ P0, i.e., ˆγ ≥ ˆγ∗. Thus, we construct the ansatz value function
+V0(P0) = ˜V0(P0)I{ˆγ ≥ ˆγ ∗ } + 2√ P0I{ˆγ< ˆγ ∗ } (noting that ˜V0(P0) = 2 √ P0 at ˆγ = ˆγ∗).
+It remains to verify that this ansatz strategy is optimal. Fi rst, assume ˆγ ≥ ˆγ∗ so that V0(P0) =
+11
+=============================
+˜V0(P0). By construction, we note that ˜V0(P0) coincides with its continuation value, that is, ˜V0(P0)
+= e− r∆tE[ ˜V0(P0e(r− σ2
+2 )∆t+σZ
+√
+∆t) + ˆγF (P0, P 0e(r− σ2
+2 )∆t+σZ
+√
+∆t)] for every P0 > 0. Indeed,
+e− r∆tE[ ˜V0(P0e(r− σ2
+2 )∆t+σZ
+√
+∆t) + ˆγF (P0, P 0e(r− σ2
+2 )∆t+σZ
+√
+∆t)]
+= e− r∆tE
+[
+2ˆγ
+√
+P0e(r− σ2
+2 )∆t+σZ
+√
+∆t
+ˆγ∗
+]
++ ˆγ 2(1 − e− 1
+2 (r+ σ2
+4 )∆t)√ P0
+ˆγ∗
+= 2ˆγ√ P0
+ˆγ∗ = ˜V (P ).
+Furthermore, by ˆγ ≥ ˆγ∗, this continuation value is always at least as large as the st opping (i.e.
+withdrawing) value 2 √ P0 validating the construction of V0(P0). Second, assume ˆ γ < ˆγ∗ so that
+V0(P0) = 2 √ P0. The continuation value under this value function is 2 √ P0[e− 1
+2 (r+ σ2
+4 )∆t + (1 −
+e− 1
+2 (r+ σ2
+4 )∆t)ˆγ/ ˆγ∗] < 2√ P0 by assumption. Therefore, this construction satisﬁes the d ynamic
+programming principle and the proof is complete.
+We wish to conclude our discussion of the risk-neutral value of a liquidity token by considering
+its value when not at a block time. Recall from Assumption 3.1 that the price process is observable
+continuously in time even though the blockchain only allows transactions at the block times.
+Corollary 3.3. Consider the risk-free rate r ≥ 0 and let the price process follow the geometric
+Brownian motion as in Assumption 3.1. Assume t ∈ (0, ∆t) is an inter-block time and let τ := ∆t− t
+be the time until the next block. Set the prior block time pric e to be P0 > 0. Provided ˆγ ≥ ˆγ∗, the
+value of the liquidity token at the current time t and price Pt > 0 is given by
+Vt(Pt) =
+( 2
+ˆγ∗ + 1
+)
+ˆγe− 1
+2 (r+ σ2
+4 )τ √
+Pt − ˆγ Pt√ P0
+[
+1 − Φ
+(
+log(Pt/P 0) + (r + σ 2
+2 )τ
+σ √ τ
+)]
+− ˆγe− rτ √
+P0Φ
+(
+log(Pt/P 0) + (r − σ 2
+2 )τ
+σ √ τ
+)
+.
+Proof. As the blockchain only permits transactions at block times, by construction the value of
+the liquidity token between block times is given by the expec ted value at the next block, i.e.,
+Vt(Pt) = e− rτ E[V0(P∆t) + ˆγF (P0, P ∆t) | Ft]. As in the proof of Theorem 3.2, let Z ∼ N (0, 1) follow
+the standard normal distribution. Consider, ﬁrst, the disc ounted value of the liquidity token at the
+12
+=============================
+next block:
+e− rτ E[V0(P∆t) | Ft] = 2ˆγ
+ˆγ∗
+√
+Pte− rτ E[e
+1
+2 (r− σ2
+2 )τ+ σ
+2 Z√ τ ]
+= 2ˆγ
+ˆγ∗ e− 1
+2 (r+ σ2
+4 )τ √
+Pt.
+Consider, now, the discounted value of the fees that would be earned in this current block:
+e− rτ ˆγE[F (P0, P ∆t) | Ft]
+= e− rτ ˆγE
+[
+Pte(r− σ2
+2 )τ+σZ √ τ
+(
+P − 1/ 2
+t e− 1
+2 (r− σ2
+2 )τ− σ
+2 Z√ τ − P − 1/ 2
+0
+) +
+| Ft
+]
++ e− rτ ˆγE
+[ (
+P 1/ 2
+t e
+1
+2 (r− σ2
+2 )τ+ σ
+2 Z√ τ − P 1/ 2
+0
+) +
+| Ft
+]
+= e− rτ ˆγE
+
+ √
+P∆t − Pte(r+ σ2
+2 )τ+σZ √ τ
+√ P0
+I{(r+ σ2
+2 )τ+σZ √ τ <− log(Pt/P 0)} | Ft
+
+
+− e− rτ ˆγE
+[ √
+P0I{(r+ σ2
+2 )τ+σZ √ τ >− log(Pt/P 0)} | Ft
+]
+= ˆγe− 1
+2 (r+ σ2
+4 )τ √
+Pt − ˆγ Pt√ P0
+E
+[
+e− σ2
+2 τ+σZ √ τ I
+{Z<−
+log(Pt/P0)+(r− σ2
+2 )τ
+σ√ τ }
+]
+− ˆγe− rτ √
+P0P
+(
+Z > − log(Pt/P 0) + (r − σ 2
+2 )τ
+σ √ τ
+)
+= ˆγe− 1
+2 (r+ σ2
+4 )τ √
+Pt − ˆγ Pt√ P0
+P
+(
+Z + σ √ τ < − log(Pt/P 0) + (r − σ 2
+2 )τ
+σ √ τ
+)
+− ˆγe− rτ √
+P0Φ
+(
+log(Pt/P 0) + (r − σ 2
+2 )τ
+σ √ τ
+)
+= ˆγe− 1
+2 (r+ σ2
+4 )τ √
+Pt − ˆγ Pt√ P0
+Φ
+(
+− log(Pt/P 0) + (r + σ 2
+2 )τ
+σ √ τ
+)
+− ˆγe− rτ √
+P0Φ
+(
+log(Pt/P 0) + (r − σ 2
+2 )τ
+σ √ τ
+)
+.
+Combining these terms together immediately provides the de sired result.
+3.3 Greeks
+As we can describe the value of the liquidity position in the c onstant function market maker via
+Theorem 3.2 and Corollary 3.3, it is valuable also to underst and how to hedge the risks of this
+13
+=============================
+position. For this purpose we will consider various Greeks f or the liquidity token. Herein we will
+focus speciﬁcally on the Greeks at block times though, utili zing the forms of Corollary 3.3, the
+Greeks can also be computed between blocks.
+Assumption 3.4. Following Theorem 3.2, throughout this section, we will assu me that ˆγ∗ ≤ ˆγ.
+Delta: First, consider the sensitivity of the value of the liquidit y token to the underlying price,
+i.e., the delta of the liquidity token. By construction in Th eorem 3.2, this sensitivity is driven
+entirely by the square root of the current price, i.e.,
+∂
+∂P V0(P ) = ˆγ
+ˆγ∗√
+P
+= V0(P )
+2P
+for any price P > 0. Notably, by this construction, it immediately follows th at the delta ∂
+∂P V0(P ) >
+0 is strictly positive.
+Gamma: Second, consider the sensitivity of the delta of the liquidi ty token to the underlying
+price, i.e., the gamma of the liquidity token. Much like the d elta above, this sensitivity follows
+simply from Theorem 3.2:
+∂ 2
+∂P 2 V0(P ) = − ˆγ
+2ˆγ∗P 3/ 2 = − V0(P )
+4P 2
+for any price P > 0. Notably, by this construction, it immediately follows th at the gamma
+∂ 2
+∂P 2 V0(P ) < 0 is strictly negative.
+V ega: Finally, consider the sensitivity of the value of the liquid ity token to the realized volatility,
+i.e., the vega of the liquidity token. Due to the dependence o f ˆγ∗ on the volatility σ , the vega has
+a more complex dependency:
+∂
+∂σ V0(P ) = ˆγ
+√
+P e− 1
+2 (r+ σ2
+4 )∆t
+1 − e− 1
+2 (r+ σ2
+4 )∆t
+
+
+√
+∆t
+2π e− r2∆t
+2σ2 − σ ∆t
+4
+Φ(
+(r+ σ2
+2 )
+√
+∆t
+σ ) − e− r∆tΦ(
+(r− σ2
+2 )
+√
+∆t
+σ )
+1 − e− 1
+2 (r+ σ2
+4 )∆t
+
+
+for any price P > 0. In contrast to the delta and gamma of this position, the veg a does not have
+a constant sign. In particular, ∂
+∂σ V0(P ) > 0 for σ > 0 suﬃciently small and ∂
+∂σ V0(P ) < 0 for
+σ > 0 suﬃciently large. Therefore, in contrast to the typical de rivatives contracts, e.g., a European
+14
+=============================
+call option, the liquidity token has a complex dependency on volatility rather than simply being
+a long position in volatility. We demonstrate an example of t his complex dependency of vega on
+the volatility in Figure 3b. Intuitively, when σ > 0 is small, a tiny increase in volatility will lead
+to more trading and, therefore, fees collected by the LPs, i. e., a positive vega. On the other hand,
+when σ > 0 is already very large, a further increase in volatility wil l, also, increase the probability
+of the price collapsing; this leads to a drop in the price of th e token P which results in a negative
+vega.
+0% 100% 200% 300% 400% 500%
+Volatility (Annualized)
+0
+1
+2
+3
+4
+5
+6
+7
+8Value of the Liquidity Token
+(a) Valuation V0(P0) of a single liquidity token
+as a function of (annualized) volatility.
+0% 100% 200% 300% 400% 500%
+Volatility (Annualized)
+-5
+0
+5
+10
+15
+20Vega
+104
+(b) Vega ∂
+∂σ V0(P0) of a single liquidity token as
+a function of (annualized) volatility.
+Figure 3: Valuation and vega with P0 = 1, γ = 5bps (i.e., ˆγ = 5. 0025bps), r = 0. 05% (annualized)
+and ∆ t = 2 seconds.
+4 The Implied Volatility and Estimating the Arbitrage-Free Price
+of a Liquidity Token
+Recall from Section 2.2, the current prevailing market pric e for a liquidity token within a CPMM
+is 2
+√
+P . In Section 3.2, we found the risk-neutral valuation of thes e tokens. Within Section 4.1, we
+investigate the market implied volatility so that the risk- neutral price coincides with 2
+√
+P . However,
+following Example 2.3, Uniswap data readily provides for ar bitrage opportunities. Therefore, the
+fair price of the liquidity token is not the market price provided by the CPMM (i.e., is not 2
+√
+P ).
+Within Section 4.2 we wish to use the above theory on pricing t he CPMM in order to calibrate
+the arbitrage-free pricing of the liquidity token during th e period of study. In doing so, we provide
+a procedure to estimate a new volatility which is “implied” b y observed data and which can then
+15
+=============================
+be used to re-price the liquidity token. We conclude by revis iting Example 2.3 to demonstrate the
+eﬃcacy of our calibrated volatility for the CPMM liquidity t oken by investigating the degree to
+which arbitrage opportunities can be eliminated during the period of study.
+4.1 Implied Volatility
+Assume that the current time ( t = 0) is a block time. Recall from Theorem 3.2 that the value
+of a liquidity token is given by V0(P0). Further, as discussed in Section 2.2, the current market
+price of a liquidity token is 2 √
+P0. Therefore, in order to determine the implied volatility, w e seek
+to ﬁnd σ > 0 so that V0(P0) = 2 √ P0. In particular, we are seeking the volatility so that the
+risk-neutral investor is indiﬀerent between investing in th e liquidity token or holding the original
+cash position. Notably, as expressed in the proof of Theorem 3.2, this diﬀers from the condition
+that the risk-neutral investor would choose to withdraw the liquidity from the CPMM immediately
+after depositing.
+Deﬁnition 4.1. A volatility σ > 0 is called an implied volatility if V0(P0) = 2 √
+P0 and, with a
+slight abuse of notation to make the dependence on volatilit y explicit, ˆγ∗(σ ) ≤ ˆγ.
+In the following lemma, we study the implied volatility unde r any market scenario. Notably,
+we ﬁnd three possible situations: (i) no implied volatility exists; (ii) a unique implied volatility
+exists; or (iii) exactly two implied volatilities exist. No te that this result is consistent with our
+prior discussion of vega (see, e.g., Figure 3b) in which vega is positive for small volatilities and
+negative for large volatilities.
+Lemma 4.2. The implied volatility σ I > 0 is any volatility such that ˆγ∗(σ I ) = ˆγ.
+• If r = 0 then there exists a unique implied volatility σ I > 0.
+• If r > 0 then:
+– If ∆t >
+∆t :=
+√
+8
+π
+ˆγ
+(2+ˆγ )r e− 1/ 2 then no implied volatility exists.
+– If ∆t ≤ ∆t then deﬁne ¯σ := r
+√
+∆t
+− W
+(
+− π
+2
+[
+(2+ˆγ)r∆t
+2ˆγ
+]2) and:
+∗ there does not exist an implied volatility if ˆγ < ˆγ∗(¯σ );
+∗ there exists a unique implied volatility σ I = ¯σ if ˆγ = ˆγ∗(¯σ ); and
+16
+=============================
+∗ there exists exactly two distinct implied volatilities σ I
+1 < ¯σ < σ I
+2 if ˆγ > ˆγ∗(¯σ ).
+Proof. First, following Deﬁnition 4.1 and Theorem 3.2, assume ˆ γ ≥ ˆγ∗(σ ), then V0(P0) = 2ˆγ √ P0
+ˆγ ∗ (σ ) .
+Immediately, since the initial cost of this investment is 2 √ P0, the implied volatility must be such
+that ˆγ∗(σ ) = ˆγ.
+Deﬁne G : R++ → R such that
+G(σ ) := (2 + ˆγ)
+[
+1 − e− 1
+2 (r+ σ2
+4 )∆t
+]
+− ˆγ
+[
+Φ
+(
+(r + σ 2
+2 )
+√
+∆t
+σ
+)
+− e− r∆tΦ
+(
+(r − σ 2
+2 )
+√
+∆t
+σ
+)]
+for any σ > 0. By construction, ˆ γ∗(σ ) ≥ ˆγ (≤ ) if, and only if, G(σ ) ≤ 0 (resp. ≥ ). Therefore, we
+can determine the existence properties of the implied volat ility by studying the roots of G. As it
+will be needed later, we note that G is diﬀerentiable with derivative
+G′(σ ) = e− 1
+2 (r+ σ2
+4 )∆t
+[
+(2 + ˆγ) σ ∆t
+4 − ˆγ
+√
+∆t
+2π e− r2∆t
+2σ2
+]
+.
+First, consider the case with zero risk-free rate r = 0. We note that lim σ ց 0 G(σ ) = 0 (with
+limσ ց 0 G′(σ ) = − ˆγ
+√
+∆t
+2π ) and lim σ ր∞ G(σ ) = 2. Therefore, there exists at least one implied
+volatility σ I > 0. Additionally, ¯σ := ˆγ
+2+ˆγ
+√
+8
+π ∆t is the unique positive root of G′. Therefore, there
+must exist a unique implied volatility σ I > ¯σ .
+Assume, now, a strictly positive risk-free rate r > 0. First, we note that lim σ ց 0 G(σ ) =
+2(1 − e− 1
+2 r∆t) − ˆγ(e− 1
+2 r∆t − e− r∆t) > 0 and lim σ ր∞ G(σ ) = 2. Therefore, there exists an implied
+volatility σ I > 0 if, and only if, inf σ> 0 G(σ ) ≤ 0. There exists a unique root G′(¯σ ) = 0 if, and only if,
+∆t ≤ ∆t (otherwise G′(σ ) > 0 for every σ > 0) with ¯σ given in the statement of this lemma. Assume
+∆t ≤ ∆t, then since this root ¯ σ is unique, it must follow that inf σ> 0 G(σ ) ∈ { G(¯σ ), limσ ց 0 G(σ )}.
+From this, and recalling the relation between the sign of G and the risk-neutral valuation, the result
+trivially follows.
+Due to the construction of ˆ γ∗(σ ), the (set of) implied volatility is independent of the curr ent
+price P0 and, as noted throughout this work, the total level of liquid ity in the CPMM. Because
+all other parameters are ﬁxed by the blockchain (∆ t), AMM smart contract ( γ), or central bank
+(r), this constancy allows us to consider market structures th at admit arbitrage opportunities (i.e.,
+V0(P ) > 2
+√
+P for every price P > 0) based solely on the realized volatility.
+17
+=============================
+Corollary 4.3. There exist arbitrage opportunities, i.e., V0(P ) > 2
+√
+P for every price P > 0, if
+and only if either
+• r = 0 and σ < σ I ; or
+• r > 0, ∆t ≤ ∆t, ˆγ > ˆγ∗(¯σ ), and σ ∈ (σ I
+1, σ I
+2).
+Proof. This result follows directly from the proof of Lemma 4.2.
+We wish to remind the reader that these arbitrage opportunit ies are clearly seen in Figure 3a.
+As Corollary 4.3 speciﬁes, the shape of Figure 3a is general a nd not speciﬁc to the parameters
+chosen therein.
+Before continuing, we want to provide a numerical example to demonstrate all three possible
+outcomes for the set of implied volatilities. We will do this by considering the Polygon blockchain
+with diﬀerent fee levels γ to demonstrate the diﬀerent possible settings for the implie d volatility.
+In each of these cases, ∆ t < ∆t by orders of magnitude.
+Example 4.4. Consider a constant product market maker on the Polygon block chain ( ∆t = 2
+seconds). Take the risk-free rate to be r = 5% (annualized). For these examples, recall that the
+risk-neutral valuation and other formulas employed throug hout this work utilize the realized fee level
+ˆγ = γ/ (1 − γ). For any choice of γ, there are two possible outcomes. The less interesting possi bility
+is that V0(P ) < 2
+√
+P so that depositing liquidity for the price of 2
+√
+P is expected to lose value,
+i.e., the expected discounted value of the fees would not cov er this initial deposit value. 5 The more
+interesting scenario is where V0(P ) ≥ 2
+√
+P which (with a strict inequality) results in an arbitrage
+opportunity since the purchase price of the liquidity token s 2
+√
+P is below the risk-neutral valuation
+of the fees. Therefore, in this latter scenario, a rational in vestor can deposit the liquidity for 2
+√
+P
+and, with appropriate hedging, obtain the value V0(P ).6
+• If γ = 1 bps then ∆t ≈ 8. 48 hours and ¯σ ≈ 0. 3168 with ˆγ∗(¯σ ) ≈ 1. 4962bps > ˆγ. Therefore,
+there does not exist an implied volatility at this fee level, i.e., a risk-neutral investor would
+never deposit liquidity at the AMM. This is shown in Figure 4 by the dotted line.
+5Within this work, we have assumed that it is not possible to se ll liquidity tokens short and, therefore, no arbitrage
+opportunity exists if V0(P ) < 2
+√
+P .
+6We refer the interested reader to [15, Chapter 1.4] for an ini tial discussion on arbitrage.
+18
+=============================
+Figure 4: Example 4.4: The shaded region indicates fee-vola tility (γ, σ ) pairs that provide arbitrage
+opportunities. The marked points indicate the implied vola tilities σ I at γ ∈ { 1bps, 1. 14114bps, 5bps}
+as taken within the example.
+• If γ ≈ 1. 4114bps (so that ˆγ ≈ 1. 4116bps) then ∆t ≈ 11. 97 hours and ¯σ ≈ 0. 4472 with
+ˆγ∗(¯σ ) = ˆγ. Therefore, the unique implied volatility is given by σ I = ¯σ ≈ 0. 4472. Notably, if
+σ ̸= σ I then a risk-neutral investor would not pool liquidity at the AMM.
+• If γ = 5 bps then ∆t ≈ 42. 40 hours and ¯σ ≈ 1. 5846 with ˆγ∗(¯σ ) ≈ 2. 7002bps < ˆγ. Therefore,
+there exists two implied volatilities: σ I
+1 ≈ 0. 0644 < ¯σ < σ I
+2 ≈ 3. 1047. Notably, as proven
+in Corollary 4.3 and shown Figure 4, if σ ∈ (σ I
+1, σ I
+2) then V (P0) > 2√ P0 and a risk-neutral
+investor would deposit liquidity at the AMM. In contrast, if σ ∈ (0, σ I
+1)∪ (σ I
+2, ∞ ) then V (P0) <
+2√ P0 and a risk-neutral investor would not pool liquidity at the A MM.
+Remark 5. As evidenced in Example 4.4 above (and comparing to the param eters of, e.g., Example 2.3), non-uniqueness of the implied volatility can easi ly occur in practice. It becomes important
+to understand which of {σ I
+1, σ I
+2} should be quoted. Herein, as σ I
+2 converges to the unique solution
+σ I when the risk-free rate approaches 0, i.e., limrց 0 σ I
+2(r) = σ I (0) with dependence on the riskfree rate made explicit, we take this upper implied volatili ty to be the more meaningful setting. In
+comparison, the lower implied volatility σ I
+1 converges to 0 as the risk-free rate approaches 0, i.e.,
+limrց 0 σ I
+1(r) = 0 .
+19
+=============================
+4.2 Estimating the Arbitrage-Free Price of a Liquidity Toke n
+In contrast to the market price 2
+√
+P utilized for the implied volatility in Section 4.1 above, he rein
+we want to calibrate the pricing of the liquidity token to the observed data. To do this, we will
+ﬁrst ﬁnd the volatility σ M > 0 so that we observe martingale pricing in the data. Recall fr om
+Theorem 3.2 that for any volatility σ > 0, and with abuse of notation so that ˆ γ∗(σ ) explicitly
+depends on the volatility, we have
+2ˆγ√ P0
+ˆγ∗(σ ) = e− r∆tE
+[ 2ˆγ√ P∆t
+ˆγ∗(σ ) + ˆγF (P0, P ∆t)
+]
+.
+Further, following Assumption 3.1, this is equivalent to
+2ˆγ = 2ˆγ exp
+(
+− 1
+2
+(
+r + σ 2
+4
+)
+∆t
+)
++ e− r∆tˆγ∗(σ )E
+[ ˆγF (P0, P ∆t)√ P0
+]
+.
+Herein we now wish to calibrate the volatility σ M to the observed data in the CPMM pool, i.e.,
+with the observed collected fees ¯ft := ˆγF (Pt− ∆t, P t) along the observed price process ( Pt). Using
+N observations,7 we solve the following for σ M
+2ˆγ = 2ˆγ exp
+(
+− 1
+2
+(
+r + (σ M )2
+4
+)
+∆t
+)
++ e− r∆tˆγ∗(σ M )
+N
+N∑
+n=1
+¯fn∆t√P(n− 1)∆t
+. (4.1)
+For notational simplicity, throughout this section we take C := e− r∆t
+N ˆγ
+∑N
+n=1
+¯fn∆t
+√
+P(n− 1)∆t
+> 0. Within
+the following proposition, we provide conditions for the ex istence and uniqueness of a calibrated
+volatility σ M satisfying (4.1) which provides arbitrage proﬁts from bein g long in the liquidity tokens
+at the market price 2
+√
+P . Following these mathematical results, we provide the spec iﬁc details on
+the calibration and repricing procedure for the data from Ex ample 2.3.
+Corollary 4.5. Recall the notation of the implied volatility from Lemma 4.2 . Let GC : R++ → R
+7We note that a large number of blocks may not have any realized trades in any given CPMM. As such no price
+changes are recorded for those blocks. While this apparentl y violates the geometric Brownian Motion assumption
+in Assumption 3.1, we wish to note that this is very similar si tuation to the one occurring in traditional ﬁnancial
+markets where trading is not time homogeneous and occurs mos tly at the opening and closing times, see e.g., [20, 12].
+20
+=============================
+be deﬁned by:
+GC (σ ) := C +
+[
+1 − e− 1
+2
+(
+r+ σ2
+4
+)
+∆t
+]
+−
+
+ Φ
+
+
+(
+r + σ 2
+2
+) √
+∆t
+σ
+
+ − e− r∆tΦ
+
+
+(
+r − σ 2
+2
+) √
+∆t
+σ
+
+
+
+ .
+The following conditions partition all possible cases for the calibrated volatility σ M > 0, i.e., such
+that GC(σ M ) = 0 with ˆγ ≥ ˆγ∗(σ M ).
+• If r = 0 then:
+– If γ ≤ ¯γ0
+∗ := 2(1− exp(− 1/π ))
+2Φ(
+√
+2/π )− exp(− 1/π ) ≈ 64. 32% then:
+∗ there does not exist a calibrated volatility if GC (σ I ) > 0; and
+∗ there exists a unique calibrated volatility σ M ∈ (0, σ I ] if GC (σ I ) ≤ 0.
+– If γ > ¯γ0
+∗ then deﬁne ¯σ 0
+∗ :=
+√
+8
+π ∆t and:
+∗ there does not exist a calibrated volatility if GC (¯σ 0
+∗ ) > 0;
+∗ there exists a unique calibrated volatility σ M = ¯σ 0
+∗ if GC (¯σ 0
+∗ ) = 0 ;
+∗ there exists a unique calibrated volatility σ M ∈ (0, ¯σ 0
+∗ ) if GC(¯σ 0
+∗ ) < 0 and GC(σ I ) <
+0; and
+∗ there exists exactly two distinct calibrated volatilities σ M
+1 < ¯σ 0
+∗ < σ M
+2 ≤ σ I if
+GC (¯σ 0
+∗ ) < 0 and GC (σ I ) ≥ 0.
+• If r > 0 then:
+– If ∆t > ∆t then no calibrated volatility exists.
+– If ∆t ≤ ∆t then deﬁne
+¯σ∗ := r
+√
+∆t
+− W
+(
+− π
+8 (r∆t)2)
+¯γ∗ :=
+2
+(
+1 − exp
+(
+− 1
+2 (r + ¯σ 2
+∗
+4 )∆t
+))
+1 − exp
+(
+− 1
+2 (r + ¯σ 2∗
+4 )∆t
+)
++ Φ
+(
+(r+ ¯σ2∗
+2 )
+√
+∆t
+¯σ ∗
+)
+− e− r∆tΦ
+(
+(r− ¯σ2∗
+2 )
+√
+∆t
+¯σ ∗
+) .
+∗ If ˆγ < ˆγ∗(¯σ ) then there does not exist a calibrated volatility.
+∗ If ˆγ = ˆγ∗(¯σ ) then:
+21
+=============================
+· there does not exist a calibrated volatility if GC(¯σ ) ̸= 0; and
+· there exists a unique calibrated volatility σ M = ¯σ if GC (¯σ ) = 0 .
+∗ If ˆγ > ˆγ∗(¯σ ) and γ ≤ ¯γ∗ then:
+· there does not exist a calibrated volatility if GC(σ I
+1)GC (σ I
+2) > 0; and
+· there exists a unique calibrated volatility σ M ∈ [σ I
+1, σ I
+2] if GC (σ I
+1)GC (σ I
+2) ≤ 0.
+∗ If ˆγ > ˆγ∗(¯σ ) and γ > ¯γ∗ then:
+· there does not exist a calibrated volatility if GC(¯σ∗) > 0;
+· there exists a unique calibrated volatility σ M ∈ [σ I
+1, ¯σ∗] if GC (σ I
+1)GC (¯σ∗) ≤ 0;
+and
+· there exists a unique calibrated volatility σ M ∈ [¯σ∗, σ I
+2] if GC(σ I
+2)GC (¯σ∗) ≤ 0.
+We wish to note that these ﬁnal two cases can both simultaneou sly be satisﬁed leading
+to the possibility of two distinct calibrated volatiles (similarly, it is possible that
+neither is satisﬁed with GC(¯σ∗) < 0 so that no calibrated volatility exists).
+Proof. We wish to note that (4.1) is satisﬁed at σ M > 0 if and only if GC (σ M ) = 0. As it will be used
+throughout this proof, we provide here the derivative G′
+C (σ ) = e − 1
+2
+(
+r+ σ2
+4
+)
+∆t
+[
+σ ∆t
+4 −
+√
+∆t
+2π e− r2∆t
+2σ2
+]
+for any σ > 0. Finally, for any implied volatility σ I > 0, GC(σ I ) = C − 2
+ˆγ
+(
+1 − e− 1
+2 (r+ (σI )2
+2 )∆t
+)
+.
+• Let r = 0. Trivially G′
+C (¯σ 0
+∗ ) = 0 with G′
+C(σ ) < 0 for any σ < ¯σ 0
+∗ and G′
+C(σ ) > 0 for any
+σ > ¯σ 0
+∗.
+– Assuming γ ≤ ¯γ0
+∗ , the unique implied volatility satisﬁes σ I ≤ ¯σ∗. Therefore, noting that
+limσ ց 0 GC (σ ) = C > 0, there exists at most one calibrated volatility in (0 , σ I ] with
+existence if and only if GC (σ I ) ≤ 0.
+– Assuming γ > ¯γ0
+∗ , the unique implied volatility satisﬁes σ I > ¯σ∗. Therefore, there are
+between 0 and 2 possible calibrated volatiles. Using lim σ ց 0 GC (σ ) = C > 0 and the
+construction of ¯σ 0
+∗, the stated cases follow.
+• Let r > 0. Trivially G′
+C (¯σ∗) = 0 with G′
+C (σ ) < 0 for any σ < ¯σ∗ and G′
+C(σ ) > 0 for any
+σ > ¯σ∗. We will consider only the cases with ˆ γ > ˆγ∗(¯σ ) as all others trivially hold.
+22
+=============================
+– Assuming γ ≤ ¯γ∗, then it can be veriﬁed that ¯ σ∗ ̸∈ (σ I
+1, σ I
+2). Therefore, GC (σ ) is
+monotonic on σ ∈ [σ I
+1, σ I
+2]. As a direct consequence, the stated cases follow as provid ed.
+– Assuming γ > ¯γ∗, then it can be veriﬁed that ¯ σ∗ ∈ (σ I
+1, σ I
+2). As, by construction, GC (σ )
+reaches its minimum at ¯σ∗, there exists a root to GC if and only if GC (¯σ∗) ≤ 0. Using
+monotonicity of GC on [ σ I
+1, ¯σ∗] and [¯σ∗, σ I
+2], the conditions follow.
+We conclude this section by revisiting Example 2.3 to calibr ate the volatility to empirical data.
+Within this example we ﬁnd that the proposed procedure can ac curately re-price the liquidity
+token so as to eﬀectively eliminate the arbitrage opportunit ies encountered in practice based on
+the prevailing market price of 2
+√
+P .
+Example 4.6. Consider the USDC/WETH Uniswap v3 pool on the Polygon blockchai n considered
+in Example 2.3 (i.e., ∆t = 2 seconds and γ = 5 bps, i.e., ˆγ ≈ 5. 0025bps). As in Example 2.3,
+throughout this discussion we will set r = 5% . Recall, also, from the third case in Example 4.4
+there exist two distinct implied volatilities for the marke t price of 2
+√
+P given by σ I
+1 ≈ 6. 44% and
+σ I
+2 ≈ 310. 47% (annualized) since ∆t < ∆t ≈ 42. 40 hours. Using the USDC/WETH data of
+Example 2.3, we can calibrate C ≈ 2. 5937× 10− 5.8 To determine which case of Corollary 4.5 we fall
+into, we note that γ < ¯γ∗ ≈ 64. 32% and ¯σ∗ ≈ 6, 336. 63% > σ I
+2. Noting that GC (σ I
+1) ≈ 1. 95× 10− 5 >
+0 > G C (σ I
+2) ≈ − 2. 86 × 10− 4, there exists a unique volatility σ M ≈ 25. 82% (annualized) which ﬁts
+the observed Uniswap data which admits an arbitrage at the ma rket price of 2
+√
+P (as observed in
+Example 2.3). Finally, with this approximation of the calib rated volatility, we are able to re-price
+the liquidity token by noting that ˆγ/ ˆγ∗(σ M ) ≈ 3. 069 > 1, i.e., Uniswap is underpricing the liquidity
+token by a factor of 3. 069.
+In Figure 5, we compare the delta hedged position under this re -pricing (solid blue line) compared
+to that of the original market price (dashed black line); for direct comparisons, we assume 1 USDC
+was invested in the pool for both cases (yielding diﬀerent nu mber of liquidity tokens). Notably, the
+hedging error under repricing is an order of magnitude lower and ﬂuctuates around the initial price
+of 1 compared to the market pricing (as observed already in Ex ample 2.3). This minimal hedging
+8So as to more accurately approximate the geometric Brownian motion, the calibrated C only considers blocks in
+which a swap occurred, i.e., so that N is the number of blocks with swaps rather than the total numbe r of blocks
+within June 2023.
+23
+=============================
+error demonstrates that this updated pricing can be viewed a s an arbitrage-free price of the liquidity
+token.9
+Jun 01 Jun 07 Jun 13 Jun 19 Jun 25 Jul 01
+2023 
+0.9998
+1
+1.0002
+1.0004
+1.0006
+1.0008
+1.001
+Hedging of Market Valued CPMM
+Hedging of Repriced CPMM
+Figure 5: Example 4.6: Comparison of the delta hedged positi on of 1 USDC investment in a
+liquidity token under market pricing (black dashed line) an d with the calibrated arbitrage-free
+price (blue solid line).
+Remark 6. Herein we have focused on hedging the liquidity token itself rather than the impermanent loss as in, e.g., [11, 17]. As the impermanent loss is j ust the diﬀerence between the
+value of the liquidity token (including any collected fees) and the value of the initial position
+Ptx0 + erty0 = Pt/ √
+P0 + ert√ P0 which was used to mint the liquidity token. 10 As the initial
+position is static, hedging the impermanent loss reduces to appropriately hedging the liquidity token
+itself and, therefore, our results easily generalize to thi s more widely studied problem.
+5 Discussion
+Given that we found that the prevailing market prices for CPM Ms exhibit arbitrage opportunities, it
+is important to construct new AMM designs that permit freely ﬂoating pricing for liquidity tokens.
+9Despite the nearly perfect hedge constructed for the re-pri ced CPMM, we note that there exist a select few times
+when its value jumps. These jumps correspond to times at whic h the WETH price experiences large movements, see
+Figure 1a. Also, recall that we are using a constant calibrat ed volatility σ M throughout the period of study rather
+than allowing it to ﬂuctuate; alternative AMM construction s which permit variable implied volatilities are discussed
+in Section 5.
+10We wish to note that this construction may need adjustments i f the price of the liquidity token grows beyond
+2√P0 at time 0 as we propose in Example 4.6 above.
+24
+=============================
+That is, where the price of a liquidity token depends explici tly on the number of outstanding tokens
+which does not exist at present. This would also permit, e.g. , varying implied volatilities instead
+of the ﬂat implied volatility based on the current pricing sc heme (as given in Section 4.1).
+Notably, if a secondary market were created for liquidity to kens, so long as the CPMM quotes
+a price of 2
+√
+P then, through a no-arbitrage argument, the prices would nev er vary from that level.
+To accomplish a meaningful, freely ﬂoating price, the CPMM w ould either need to vary the price
+of liquidity tokens internally or vary the fee rate being cha rged to swappers. In either case, so
+that no external oracles are required by the CPMM smart contr act, these constructions need to be
+dependent on the number of outstanding liquidity tokens L > 0. Below we explore these two novel
+pricing frameworks.
+V ariable minting/burning costs V (P, L ): Following the mispricing identiﬁed in Example 4.6,
+introducing variable minting or burning values of the next ( marginal) liquidity token V (P, L ) =
+2v(L)
+√
+P for some strictly increasing function v : R++ → R++ of the outstanding liquidity tokens
+L > 0. To recreate such a structure, the CPMM structure needs to b e updated. Speciﬁcally,
+taking xy = ℓ(L) – generalizing xy = L2 as taken for CPMMs at present – for ℓ : R++ → R++
+twice continuously diﬀerentiable with ℓ′(L) > 0 and 2 ℓ(L)ℓ′′(L) > ℓ′(L)2 for every L > 0 results in
+the updated pricing v(L) = ℓ′(L)
+2
+√
+ℓ(L) . Note that this updated pricing, generally, depends explic itly
+on the outstanding liquidity tokens L. For example, inspired by the classical quadratic approach
+to liquidity tokens, taking ℓ(L) = L2α for α > 1 results in the updated pricing scheme with
+v(L) = αL α − 1.11 With this updated pricing, the price of liquidity tokens wil l ﬂuctuate as the
+total amount of market liquidity changes. Akin to tradition al derivatives markets, LPs can use the
+implied volatility (so that V0(P ; σ ) = 2 v(L)
+√
+P to generalize the discussion of Section 4.1) in order
+to evaluate the performance of their investment. However, s ince other CPMMs exist in the market,
+a savvy investor would never pay more than 2
+√
+P for this contract. Therefore, though in theory
+having fully variable pricing is possible, it would never su cceed unless, and until, all CPMMs allow
+for variable pricing.
+11A mathematical treatment of varying the price of liquidity t okens following ℓ(L) = L2α is presented in [5].
+25
+=============================
+V ariable fee rate γ(L): To overcome the aforementioned issue in which the 2
+√
+P pricing at
+other CPMMs (such as at Uniswap pools) limits the liquidity a vailable under variable minting
+costs, instead we can consider variable fee rates instead. T hat is, consider a CPMM in which the
+fees charged are provided by the strictly decreasing mappin g γ : R++ → R++ of the outstanding
+liquidity tokens L > 0. Now, instead of updating the market price 2
+√
+P , the CPMM has an
+updated risk-neutral valuation V0(P, L ) = 2ˆγ(L)
+√
+P / ˆγ∗ per liquidity token. We recommend that
+γ0 := lim Lց 0 γ(L) is set suﬃciently small (e.g., 30 bps as was used in all Uniswap v2 pools) so that
+arbitrageurs would act in approximation to the schema intro duced herein and lim Lր∞ γ(L) = 0
+so that any reasonable price level can be supported. For exam ple, γ(L) = γ0 exp(− αL ) or γ(L) =
+γ0(1+ αL )− 1 for parameter α > 0 provides a control over the fee dependence on liquidity. Fo llowing
+the logic of Section 4.1, an implied volatility can be given t hat now has explicit dependence on the
+level of liquidity L in the CPMM pool. The primary drawback to this construction i s that the LP
+cannot know the realized fee rate for their investment when m aking the purchase; instead she will
+need to continuously review this investment to determine if it remains advantageous.
+6 Conclusion
+Evaluating data from a CPMM indicates that arbitrage opport unities readily exist based on the
+prevailing market pricing for a liquidity token from, e.g., Uniswap. The constant pricing scheme
+considered in practice can be viewed akin to the pre-Black-S choles world for derivatives. Within
+this work we have determined a risk-neutral pricing theory f or CPMMs. With this theory we have
+revisited the data to determine an approximating arbitrage -free price. Furthermore, we propose
+two novel AMM designs so that the pricing of the liquidity tok ens are variable in time based on
+the demand for such tokens.
+Though we focused solely on the CPMM within this work, we conj ecture similar arbitrage
+opportunities can be found in other AMM designs. In particul ar, we wish to highlight the concentrated liquidity designs of Uniswap v3; we conjecture that t he optimal investment strategy for the
+concentrated liquidity would include ﬁnite stopping times which may complicate the risk-neutral
+pricing. In comparison to the ﬂat implied volatility curve f or the CPMM (see Section 4.1), the concentrated liquidity structure would permit a DeFi implied v olatility curve; such a structure could
+26
+=============================
+be of great interest for practitioners to more accurately pr ice and hedge DeFi risks. We believe a
+study of such constructions would be of great interest.
+Finally, in Section 5, we proposed two frameworks for variab le pricing of liquidity tokens in a
+CPMM. As far as the authors are aware, no AMMs have implemente d liquidity-adjusted pricing or
+fees. As such, there is no data in which to validate the perfor mance of either proposed approach in
+practice. These constructions require further study and, p otential, implementation. If implemented,
+an instantaneous volatility index can be plotted over time w hich could provide interesting insights
+for sophisticated investors; this is in contrast to the hist orical volatility or calibrated volatility (as
+presented in Section 4.2) which are, inherently, backwards looking measures.
+References
+[1] Hayden Adams, Noah Zinmeister, Moody Salem, River Keefer, and Dan Robinson. Uniswap v3 core.
+2021.
+[2] Hayden Adams, Noah Zinsmeister, and Dan Robinson. Uniswap v2 c ore. 2020.
+[3] ´Alvaro Cartea, Fay¸ cal Drissi, and Marcello Monga. Decentralised ﬁnance and automated market making:
+Execution and speculation. Available at SSRN 4144743 , 2022.
+[4] Guillermo Angeris and Tarun Chitra. Improved price oracles: Cons tant function market makers. In
+Proceedings of the 2nd ACM Conference on Advances in Financi al Technologies, pages 80–91, 2020.
+[5] Ivan Bakrac, Zachary Feinstein, Ionut Florescu, and Zhiyuan Y ao. Generalized liquidity tokens for
+automated market makers. Unpublished working paper , 2024.
+[6] Maxim Bichuch and Zachary Feinstein. Axioms for automated mark et makers: A mathematical framework in ﬁntech and decentralized ﬁnance. arXiv preprint arXiv:2210.01227 , 2022.
+[7] ´Alvaro Cartea, Fay¸ cal Drissi, and Marcello Monga. Predictable loss es of liquidity provision in constant
+function markets and concentrated liquidity markets. Applied Mathematical Finance, 30(2):69–93, 2023.
+[8] Freddy Delbaen and Walter Schachermayer. A general version o f the fundamental theorem of asset
+pricing. Mathematische annalen , 300(1):463–520, 1994.
+[9] Richard Dewey and Craig Newbold. The pricing and hedging of const ant function market makers. arXiv
+preprint arXiv:2306.11580, 2023.
+[10] Robin Fritsch and Andrea Canidio. Measuring arbitrage losses an d proﬁtability of amm liquidity. In
+Companion Proceedings of the ACM on Web Conference 2024 , pages 1761–1767, 2024.
+27
+=============================
+[11] Masaaki Fukasawa, Basile Maire, and Marcus Wunsch. Weighted variance swaps hedge against impermanent loss. Quantitative Finance , 23(6):901–911, 2023.
+[12] Lawrence Harris. A transaction data study of weekly and intra daily patterns in stock returns. Journal
+of ﬁnancial economics , 16(1):99–117, 1986.
+[13] J Michael Harrison and Stanley R Pliska. Martingales and stochas tic integrals in the theory of continuous
+trading. Stochastic processes and their applications , 11(3):215–260, 1981.
+[14] Joel Hasbrouck, Thomas J Rivera, and Fahad Saleh. An econom ic model of a decentralized exchange
+with concentrated liquidity. Available at SSRN 4529513 , 2023.
+[15] Ioannis Karatzas and Steven E Shreve. Methods of mathematical ﬁnance , volume 39. Springer, 1998.
+[16] Jin Hong Kuan. Liquidity provision payoﬀ on automated market ma kers. arXiv preprint
+arXiv:2209.01653, 2022.
+[17] Alexander Lipton, Vladimir Lucic, and Artur Sepp. Uniﬁed approa ch for hedging impermanent loss of
+liquidity provision. arXiv preprint arXiv:2407.05146 , 2024.
+[18] Stefan Loesch, Nate Hindman, Mark B Richardson, and Nicholas Welch. Impermanent loss in Uniswap
+v3. arXiv preprint arXiv:2111.09192 , 2021.
+[19] Jason Milionis, Ciamac C Moallemi, Tim Roughgarden, and Anthony Le e Zhang. Automated market
+making and loss-versus-rebalancing. arXiv preprint arXiv:2208.06046 , 2022.
+[20] Robert A Wood, Thomas H McInish, and J Keith Ord. An investigat ion of transactions data for nyse
+stocks. The Journal of Finance , 40(3):723–739, 1985.
+[21] Jiahua Xu, Krzysztof Paruch, Simon Cousaert, and Yebo Feng . Sok: Decentralized exchanges (DEX)
+with automated market maker (AMM) protocols. arXiv preprint arXiv:2103.12732 , 2021.
+28

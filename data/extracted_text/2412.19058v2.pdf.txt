@@ -1,0 +1,3448 @@
+=============================
+arXiv:2412.19058v2 [q-fin.MF] 20 Jan 2025
+A System of BSDEs with Singular Terminal Values Arising in
+Optimal Liquidation with Regime Switching
+Guanxing Fu∗ Xiaomin Shi † Zuo Quan Xu ‡
+January 22, 2025
+Abstract
+We investigate a stochastic control problem with regime swi tching, which arises in the context
+of an optimal liquidation problem involving dark pools and m ultiple regimes. A novel aspect of this
+model is the introduction of a system of backward stochastic diﬀerential equations with jumps and
+singular terminal values, appearing for the ﬁrst time in the literature. We establish the existence
+result for this system, thereby solving the stochastic cont rol problem with regime switching. More
+importantly, we also achieve a uniqueness result for this sy stem, which contrasts with the minimal
+solutions typically found in most related literature.
+AMS Subject Classiﬁcation: 93E20, 91B70, 60H30
+Keywords: Optimal liquidation, system of BSDEs with singular terminal values, re gime switching
+1 Introduction and overview
+Consider the following stochastic control problem with regime switch ing:
+J(ξ,β ;x0,i 0) = E
+[ ∫ T
+0
+(
+ηα t−
+t ξ2
+t +λα t−
+t X 2
+t +
+∫
+E
+γα t−
+t (e)|βt(e)|2ν(de)
+)
+dt
+]
+→ min
+ξ,β
+, (1.1)
+where the dynamics X, controlled by ( ξ,β ), satisﬁes
+Xt =x0 −
+∫ t
+0
+ξs ds −
+∫ t
+0
+∫
+E
+βs(e)N (ds, de), X T = 0. (1.2)
+Here, N is a Poisson random measure with intensity measure ν, α is a Markov chain with ℓ states and
+i0 is the regime before the ﬁrst switching of α . Without loss of generality (w.l.o.g.), let x0 be a positive
+constant.
+The special case of (
+1.1)-(1.2), where N =ν = 0, ℓ = 1 and η and λ are positive constants, corresponds
+to the classical optimal liquidation model of Almgren and Chriss [ 1]. Speciﬁcally, let Xt denote the
+∗Department of Applied Mathematics, The Hong Kong Polytechn ic University, Kowloon, Hong Kong, China;
+guanxing.fu@polyu.edu.hk
+†School of Statistics and Mathematics, Shandong University of Finance and Economics, Jinan 250100, China;
+shixm@mail.sdu.edu.cn
+‡Department of Applied Mathematics, The Hong Kong Polytechn ic University, Kowloon, Hong Kong, China;
+maxu@polyu.edu.hk
+1
+=============================
+position of the investor at time t ∈ [0,T ], who would like to close her initial position X0 = x0 with
+x0 > 0 for selling, subject to the liquidation constraint XT = 0, by submitting market order ξ to the
+traditional exchange. Due to the limited liquidity, the market orders , which are visible to the public,
+will typically add a temporary impact ηξ to the benchmark price and result in a quadratic trading cost
+ηξ2. The second term in ( 1.1) is considered as a risk aversion, penalizing slow liquidation.
+In contrast to the market orders, the passive orders submitted to dark pools are hidden from the public
+view and thus results in no price impact, however, its execution is unc ertain. We use a Poisson process to
+model the execution time and β denotes the passive order. Instead of moving the price in an unfav orable
+direction, passive orders will lead to an adverse selection cost deno ted by γβ 2; see e.g. [ 8, 13, 14].
+The main characteristic of optimal liquidation problem is a singular term inal condition of the value
+function, characterized by ODE, PDE or BS(P)DE depending on the model assumptions. Two main
+techniques have been developed to address the singularity. The ﬁr st approach is to penalize the ﬁnal open
+position and transform the backward equations with singular termin al values into ones with bounded
+terminal values, and then send the degree of penalization to inﬁnity ; refer to [ 2, 5, 15, 21]. Among them,
+motivated by portfolio liquidation problems, Ankirchner et al [ 2] solve a BSDE with singular terminal
+values and integrable coeﬃcients, Graewe et al [ 5] consider a non-Markovian liquidation problem by
+studying a BSPDE with singular terminal values, Kruse and Popier [ 15] study a BSDE with jumps
+and singular terminal values in a general ﬁltered probability space, a rising in a liquidation problem
+with dark pools, and Popier and Zhou [ 21] study an optimal liquidation problem with uncertainty by
+studying a second-order BSDEs with singular terminal values. The s econd approach investigates the
+asymptotic behavior of the solution around the maturity and trans form the backward equations with
+singular terminal vlaues into ones with bounded terminal values but s ingular generators; refer to [ 4, 6, 7],
+where Graewe and Horst [ 4] study a three-dimensional fully coupled BSDE with one component h aving
+singular terminal values arising in a liquidation problem with transient imp act, Graewe et al [ 6] solve
+a PDE with singular terminal value in a Markovian and price-sensitive liqu idation model, and Graewe
+and Popier [ 7] establish the wellposedness result for a very general class of BSD Es with singular terminal
+values.
+We will study the stochastic control problem (
+1.1)-(1.2) in a non-Markovian framework and characterize
+the value function and optimal control by a system of BSDEs with ju mps and singular terminal values.
+In constrast to all aforementioned works, we assume that all par ameters depend on the Markov chain
+α . Our explanation in mind is to capture the regime shift of the market. For example, ηα captures the
+illiquidity level and λα is proportional to the price volatility; we use α to model the regimes of liquidity
+and volatility levels: low, medium and high if e.g. ℓ = 3. The introduction of regime switching increases
+the dimensionality and leads to a system of coupled BSDEs with singular terminal values, which appears
+in the literature for the very ﬁrst time; the multi-dimensional aspec t in [ 9] arises from the model’s use
+of multiple assets, resulting in a matrix-valued BSDE with singular term inal values that diﬀers from our
+system of coupled BSDEs. The contribution of our paper is two-fold : existence and uniqueness results
+of the BSDE system. To obtain the existence result, we use the pen alization method by truncating the
+singular terminal value with a ﬁnite one. To achieve a limit as the penaliza tion approaches inﬁnity,
+the challenge lies in establishing appropriate upper and lower bounds f or the solution to the truncated
+the BSDE system. To address this, we develop a tailored comparison theorem for multidimensional
+BSDEs with monotone drivers. The key insight is that we can compare the solution to our the BSDE
+system with the solutions to two single ODEs, which serve as the uppe r and lower bounds according
+to our comparison theorem. Our existence result can be viewed as a multidimensional extension of
+[15], where Kruse and Popier only considered one-dimensional problem b ut in a very general setting.
+However, the solution established in [ 15] is only shown to be minimal. Thus, compared to the existence
+result, our uniqueness result is more signiﬁcant in the literature on B SDEs with singular terminal values.
+Currently, most existing results concentrate on the minimal solutio n; see, for example, [ 2, 15, 19, 20, 23]
+for BSDEs with singular terminal values, both with and without jumps . To the best of our knowledge,
+2
+=============================
+the uniqueness result for BSDEs with singular terminal values has on ly been addressed in [ 4, 6, 7, 10],
+all of which do not include jumps. Thus, even without regime switching , our uniqueness result is new
+in literature. To establish the uniqueness result, our approach is diﬀ erent from that in [ 7], which uses
+the equivalence between BSDEs with singular values and those with sin gular generators. Instead, our
+method is inspired by [ 6, 10]. We ﬁrst verify that the solution obtained in the existence result is m inimal
+within a certain class of solutions. Then, we demonstrate that any s olution to the system coincides with
+this minimal solution by showing that the value function of the optimal control problem ( 1.1)-(1.2) can
+be characterized by the minimal solution. A key aspect of our proof is to establish an appropriate a
+priori estimate for any solution to the system of BSDEs with singular terminal values . Our approach
+heavily relies on our multidimensional comparison theorem and the liquid ation constraint XT = 0.
+Before delving into the main text of the paper, we summarize results on stochastic control with regime
+switching in optimal liquidation problems, which or at least the concept ion are already explored in the
+literature; see [ 3, 17, 18, 25]. Among these, Pemy and Zhang [ 17] formulate the liquidation problem as
+an optimal stopping problem with regime switching, while Pemy et al. [ 18] study a liquidation problem
+with a non-oversell constraint, which diﬀers from our terminal sta te constraint. The constraint in Bian
+et al [ 3] is an absorption constraint, which does not lead to a backward equ ation with a singular terminal
+value. Similarly, the model in Siu et al [ 25] operates in discrete time and does not yield a backward
+equation with a singular terminal value either.
+The rest of the paper is organized as follows. This section concludes with an introduction to the notation
+and standing assumptions. In Section
+2, we consider the unconstrained stochastic control problem wher e
+the open terminal position will be penalized. Section 3 establishes the existence result for the BSDE
+system with singular terminal values. Speciﬁcally, we ﬁrst truncate the terminal value to a ﬁnite one and
+then consider the limit as the truncation approaches inﬁnity. In add ition to conﬁrming that this limit is
+a solution to the BSDE system, we also demonstrate that it is the minim al solution. In Section 4, we
+address the stochastic control problem ( 1.1)-(1.2). More importantly, we establish the uniqueness result
+for the BSDE system with singular terminal values.
+Notation
+Driving Stochastic Processes. Let (Ω, F, P) be a complete probability space, and let W denote a
+standard n-dimensional Brownian motion. We denote N as a Poisson random measure N (dt, de) on
+R+ × E , where E ⊆ Rl \ { 0} is a Borel set. The Poisson random measure is assumed to be induced by a
+stationary Poisson point process with a stationary intensity measu reν(de) dt, satisfying ν(E)< ∞ . The
+compensated Poisson random measure is denoted by ˜N (dt, de).
+Let α be a continuous-time stationary Markov chain taking values in M = {1, 2,...,ℓ } withℓ ≥ 1. The
+Markov chain has a generator Q = (qij)ℓ× ℓ, where qij ≥ 0 for i ̸= j and ∑ℓ
+j=1qij = 0 for all i ∈ M .
+Thus, we have qii ≤ 0 for all i ∈ M .
+We assume that W ,N , and α are independent of each other.
+Filtrations. Denote by F := (Ft)t≥ 0 the augmented natural ﬁltration of ( W,N,α ), and by G := (G)t≥ 0
+the augmented natural ﬁltration of ( W,N ). Denote by P F (resp. P G) the σ -algebra of F- (resp. G-)
+predictable subsets of Ω × [0,T ], and by B(E) the Borel σ -algebra of E.
+Spaces. For each ˆt ∈ [0,T ], each space S, each ﬁltration H = F or G, and each σ -algebra Q = P F or
+P G, we deﬁne the following spaces of stochastic processes
+L2
+H(0, ˆt; S) =
+{
+φ : [0, ˆt] × Ω → S
+⏐
+⏐
+⏐φ is H-predictable and E
+[ ∫ ˆt
+0
+|φt|2 dt
+]
+< ∞
+}
+,
+3
+=============================
+L∞
+H (0, ˆt; S) =
+{
+φ : [0, ˆt] × Ω → S
+⏐
+⏐
+⏐φ is H-predictable and ess sup
+ω,t
+|φt(ω )|< ∞
+}
+,
+S2
+H(0, ˆt; S) =
+{
+φ : [0, ˆt] × Ω → S
+⏐
+⏐
+⏐φ is c` adl` ag,H-adapted and E
+[
+sup
+0≤ t≤ ˆt
+|φt|2
+]
+< ∞
+}
+,
+S∞
+H (0, ˆt; S) =
+{
+φ : [0, ˆt] × Ω → S
+⏐
+⏐
+⏐φ is c` adl` ag,H-adapted and ess sup
+ω,t
+|φt(ω )|< ∞
+}
+,
+L2
+Q(0, ˆt; S) =
+{
+φ : [0, ˆt] × Ω × E → S
+⏐
+⏐
+⏐φ is Q ⊗ B (E)-measurable and E
+[ ∫ ˆt
+0
+∫
+E
+|φt(e)|2ν(de) dt
+]
+< ∞
+}
+,
+L∞
+Q (0, ˆt; S) =
+{
+φ : [0, ˆt] × Ω × E → S
+⏐
+⏐
+⏐φ is Q ⊗ B (E)-measurable and ess sup
+ω,t
+|φt(ω )|< ∞
+}
+.
+Moreover, we will also use the following space of essentially bounded r andom variables
+L∞
+GT =
+{
+ζ : Ω → R
+⏐
+⏐
+⏐ζ is GT -measurable and ess sup
+ω
+|ζ(ω )|< ∞
+}
+.
+The space of admissible strategies is deﬁned as
+A0 :=
+{
+(ξ,β ) ∈ L2
+F(0,T ; R) × L2
+P F(0,T ; R)
+⏐
+⏐
+⏐Xξ,β
+T = 0
+}
+,
+where Xξ,β is the position process corresponding to the trading rate ( ξ,β ).
+Convention. In the above notation of spaces, (0 , ˆt) will be omitted if ˆt =T .
+The following assumption is in force throughout.
+Assumption 1.1. The impact processes satisfy ηi,λ i ∈ L∞
+G (R+) and γi ∈ L∞
+P G(R+) for each i ∈ M .
+There exist positive constants η⋆ , η⋆ , γ⋆ and λ⋆ such that η⋆ ≤ ηi
+t ≤ η⋆ , λi
+t ≤ λ⋆ , γi
+t(e) ≤ γ⋆ for all
+(t,e,i ) ∈ [0,T ] × E × M .
+2 The unconstrained stochastic control problem
+In this section, we consider a stochastic control problem without liq uidation constraint, however, the
+terminal open position is penalized.
+For each constant L> 0, we consider the following unconstrained control problem
+JL
+t (ξ,β ;x,i ) := E
+[ ∫ T
+t
+(
+ηα r−
+r |ξr|2 +λα r−
+r |Xr|2 +
+∫
+E
+γα r−
+r (e)|βr(e)|2ν(de)
+)
+dr +L|XT |2
+⏐
+⏐
+⏐
+⏐
+⏐ Ft
+]
+→ min,
+(2.1)
+subject to
+Xs =x −
+∫ s
+t
+ξr dr −
+∫ s
+t
+∫
+E
+βr(e)N (dr, de), s ≥ t. (2.2)
+Here, (x,i ) in (
+2.1) is the pair of initial state and initial regime starting at time t.
+Deﬁne the value function as
+VL
+t (x,i ) := inf
+(ξ,β )∈L2
+F(R)× L2
+PF (R)
+JL
+t (ξ,β ;x,i ).
+When t = 0, we drop the dependence of VL and JL on t = 0.
+4
+=============================
+By necessary and suﬃcient stochastic maximum principle, there is a o ne-to-one correspondence between
+the optimal control and the value function of control problem ( 2.1)-(2.2) via
+ˆξL
+s = YL,α s−
+s
+ηα s−
+s
+Xs, ˆβL
+s = YL,α s−
+s− + ΨL,α s−
+s
+γα s−
+s +YL,α s−
+s− + ΨL,α s−
+s
+Xs−, s ≥ t (2.3)
+and
+VL
+t (x,i ) = YL,i
+t x2, (2.4)
+where (YL,i,Z L,i, ΨL,i ) satisﬁes the following the BSDE system
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+− dYi
+t =
+
+ λi
+t − (Yi
+t )2
+ηi
+t
+−
+∫
+E
+(Yi
+t + Ψi
+t(e))2
+γi
+t(e) +Yi
+t + Ψi
+t(e) 1{Y i
+t +Ψi
+t(e)>0}ν(de) +
+ℓ∑
+j=1
+qijYj
+t
+
+ dt
+− (Zi
+t)⊤ dWt −
+∫
+E
+Ψi
+t(e) ˜N (dt, de),
+Yi
+T = L, i ∈ M.
+(2.5)
+Thus, to prove there exists a solution to the BSDE system (
+2.5), it is suﬃcient to prove that the control
+problem ( 2.1)-(2.2) has a solution.
+Lemma 2.1. The control problem (2.1)-(2.2) has an optimal control (ξ∗,β ∗ ) ∈ L2
+F(R) × L2
+P F(R).
+Proof. By [
+6, Lemma 5.2] (see also [ 15, Lemma 3]), the optimal state process (if exists) has non increasin g
+sample path. Thus, 0 ≤ Xs ≤ x and YL,i
+s ≥ 0, which implies that YL,i
+s− + ΨL,i
+s (e) ≥ 0 by [
+12, The proof
+of Theorem 3.1]. By ( 2.3), any β with Leb ⊗ ν {(s,e ) : |βs(e)|>x }> 0 cannot be optimal.
+Moreover, the value function VL
+t (x,i ) is bounded from both below and above; indeed, 0 is a lower
+bound and (0 , 0) is an admissible strategy leading to a ﬁnite cost as an upper bound. Let (ξn,β n)n
+be a minimizing sequence in L2
+F(R) × L2
+P F(R), i.e. lim n→∞ JL
+t (ξn,β n;x,i ) = VL
+t (x,i ). W.l.o.g., we can
+assume |βn
+s (e)| ≤ x for each n. Then it holds that
+sup
+n
+E
+[ ∫ T
+0
+η⋆ (ξn
+t )2 dt +
+∫ T
+0
+∫
+E
+(βn
+t (e))2ν(de) dt
+]
+< ∞ ,
+which yields a weakly convergent subsequence in L2
+F(R) × L2
+P F(R), that is, ( ξnk,β nk ) ⇀ (ξ∗,β ∗ ) in
+L2
+F(R) × L2
+P F(R).
+It can be veriﬁed that the mapping ( ξ,β ) ↦→ JL
+t (ξ,β ;x,i ) is convex and strongly continuous in L2
+F(R) ×
+L2
+P F(R). Thus, it is weakly lower semicontinuous. It implies that
+VL
+t (x,i ) ≤ JL
+t (ξ∗,β ∗ ;x,i ) ≤ lim inf
+k→∞
+JL
+t (ξnk,β nk ;x,i ) = VL
+t (x,i ),
+and thus, (ξ∗,β ∗ ) is an optimal control.
+Corollary 2.2. The system of BSDEs (2.5) has a solution (YL,i,Z L,i, ΨL,i )i∈M ∈ S2
+G(Rℓ) × L2
+G(Rnℓ) ×
+L2
+P G(Rℓ). Moreover, the Y -component is nonnegative.
+Remark 2.3. Note that the recent work [
+24] studies the system ( 2.5) in detail as a special case (see [ 24,
+Theorem 3.1 and Theorem 3.2]), while ours is a pure existence result th at is suﬃcient for our purpose.
+5
+=============================
+3 The existence result of the BSDE system
+From Section
+2, the system of BSDEs we are interested in is
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+− dYi
+t =
+
+ λi
+t − (Yi
+t )2
+ηi
+t
+−
+∫
+E
+(Yi
+t + Ψi
+t(e))2
+γi
+t(e) +Yi
+t + Ψi
+t(e) 1{Y i
+t +Ψi
+t(e)>0}ν(de) +
+ℓ∑
+j=1
+qijYj
+t
+
+ dt
+− (Zi
+t )⊤ dWt −
+∫
+E
+Ψi
+t(e) ˜N (dt, de),
+lim
+tր T
+Yi
+t = + ∞ , i ∈ M,
+(3.1)
+where the singular terminal condition is because of the liquidation con straint XT = 0. Due to the
+singularity, the solution is understood in the following sense.
+Deﬁnition 3.1. A system of vector processes
+(
+Yi,Z i, Ψi)
+i∈M is called a solution to the system of
+BSDEs (
+3.1), if it satisﬁes
+• for all 0 ≤ s ≤ t<T and i ∈ M :
+Yi
+s = Yi
+t +
+∫ t
+s
+fi(r,Y i
+r,Y − i
+r , Ψi
+r) dr −
+∫ t
+s
+(Zi
+r)⊤ dWr −
+∫ t
+s
+∫
+E
+Ψi
+r(e) ˜N (dr, de), (3.2)
+where the driver is deﬁned as
+fi(t,y i,y − i,ψ ) = λi
+t − (yi)2
+ηi
+t
+−
+∫
+E
+(yi +ψ (e))2
+γi
+t(e) +yi +ψ (e) 1{yi+ψ (e)>0}ν(de) +
+ℓ∑
+j=1
+qijyj, (3.3)
+for any vector y ∈ Rℓ,yi stands for the i-th component of y, and y− i = (y1,...,y i− 1,y i+1,...,y ℓ).
+• for each 0 ≤ t<T and i ∈ M , the triplet ( Yi,Z i, Ψi) ∈ S2
+G(0,t ; R) × L2
+G(0,t ; Rn) × L2
+P G(0,t ; R);
+• for each i ∈ M, limtր TYi
+t = +∞ a.s..
+Theorem 3.2. Under Assumption
+1.1, the system of BSDEs (3.1) admits one solution (Yi,Z i, Ψi)i∈M
+in the sense of Deﬁnition 3.1. Moreover, the Y -component of this solution is strictly positive and Ψi ∈
+L∞
+P G(0,t ; R) for each t<T and i ∈ M .
+To prove Theorem
+3.2, we truncate the singular terminal condition by L> 0 and the resulting system of
+BSDEs with standard terminal conditions has a solution by Corollary 2.2. We then consider the limit as
+the penalization degree L approaches inﬁnity. To ensure the convergence is rigorous, we re quire careful
+estimates to establish both an upper and a lower bound for the trun cated system of BSDEs ( 2.5). To
+achieve this, we consider the following comparison principle for multi-d imensional BSDEs with monotone
+drivers. The proof is inspired by [ 12, Theorem 2.1] and is provided in the appendix for completeness.
+We emphasize that the following comparison theorem is essential not only for the existence result but
+also for the subsequent uniqueness result.
+Proposition 3.3. For each i ∈ M , assume (Yi,Z i, Ψi) and (
+Y
+i
+, Z
+i
+, Ψ
+i
+) ∈ S2
+G(R) × L2
+G(Rn) × L2
+P G(R),
+and assume (Yi,Z i, Ψi)i∈M and (
+Y
+i
+, Z
+i
+, Ψ
+i
+)i∈M satisfy the following two systems of BSDEs
+Yi
+t =ζi +
+∫ T
+t
+fi(s,Y i
+s,Y − i
+s , Ψi
+s) ds −
+∫ T
+t
+(Zi
+s)⊤ dWs −
+∫ T
+t
+Ψi
+s(e) ˜N (ds, de), i ∈ M,
+respectively,
+Y
+i
+t =
+ζ
+i
++
+∫ T
+t
+f
+i
+(s, Y
+i
+s,
+Y
+− i
+s , Ψ
+i
+) ds −
+∫ T
+t
+(Z
+i
+s)⊤ dWs −
+∫ T
+t
+Ψ
+i
+s(e) ˜N (ds, de), i ∈ M .
+Moreover, assume that there exists a constant c> 0 such that, for all i ∈ M ,
+6
+=============================
+1. ζi, ζ
+i
+∈ L∞
+GT , and ζi ≤
+ζ
+i
+;
+2. fi(s,y i,y − i,ψ ) − fi(s,y i, y− i,ψ ) ≤ c ∑
+j̸=i(yj − yj)+, for any 0 ≤ s<T , yi ∈ R, y− i, y− i ∈ Rℓ− 1
+and ψ that is ν square integrable;
+3. For any 0 ≤ s<T , (Yi
+s − Y
+i
+s)+
+(
+fi(s,Y i
+s,Y − i
+s ,
+Ψ
+i
+s) − fi(s,
+Y
+i
+s,Y − i
+s ,
+Ψ
+i
+s)
+)
+≤ c
+[
+(Yi
+s −
+Y
+i
+s)+
+]2
+;
+4. For any 0 ≤ s < T, y ∈ Rℓ and ψ,ψ ′ that are ν square integrable, fi (s,y,ψ ) − fi (s,y,ψ ′) ≤∫
+E |ψ (e) − ψ ′(e)|ν(de);
+5. For any 0 ≤ s<T , fi
+(
+s,
+Y
+i
+s,
+Y
+− i
+s , Ψ
+i
+s
+)
+≤
+f
+i (
+s, Y
+i
+s,
+Y
+− i
+s , Ψ
+i
+s
+)
+.
+Then Yi
+t ≤
+Y
+i
+t, for a.e. t ∈ [0,T ] and all i ∈ M .
+Remark 3.4. (1) Note that Conditions 2 and 4 are applied to any argument while Con ditions 3 and 5
+are only applied to solutions of the BSDE systems.
+(2) In Lemma
+3.5, the above comparison principle will be applied to the truncated syst em of BSDEs
+(2.5) with L> 0 to get upper and lower bounds for the convergence purpose. Mo reover, it holds, for any
+t ∈ [0,T ], any y ∈ R and any ψ,ψ ′ that are ν square integrable, that
+−
+∫
+E
+(y +ψ (e))2
+γt(e) +y +ψ (e) 1{y+ψ (e)>0}ν(de) +
+∫
+E
+(y +ψ ′(e))2
+γt(e) +y +ψ ′(e) 1{y+ψ ′(e)>0}ν(de)
+≤
+∫
+E
+|ψ (e) − ψ ′(e)|ν(de). (3.4)
+Thus, Condition 4 in Proposition 3.3 always holds.
+Recall that ( YL,i,Z L,i, ΨL,i )i∈M is a solution to the BSDE system ( 2.5). The next lemma establishes
+the upper and lower bounds for YL,i .
+Lemma 3.5. Under Assumption 1.1, for each t ∈ [0,T ) and i ∈ M , we have the following estimate for
+YL,i
+t :
+1
+(1 +L− 1)eˇc(T − t) − 1 ≤ YL,i
+t ≤ η⋆
+T − t + λ⋆
+3 (T − t), (3.5)
+where ˇc is any positive constant satisfying max{η− 1
+⋆ ,ν (E)} ≤ ˇc and the positive contants η⋆ , η⋆ and λ⋆
+are given in Assumption 1.1.
+Moreover, it holds that for each i ∈ M
+YL,i
+t− + ΨL,i
+t (e) ≥ 1
+(1 +L− 1)eˇc(T − t) − 1, dP ⊗ dt ⊗ dν − a.e. (3.6)
+Proof. The upper bound for YL,i . From Young’s inequality and Assumption 1.1, for any t ∈ [0,T )
+and i ∈ M we have
+λi
+t − y2
+ηi
+t
+≤ λ⋆ − 2 y
+T − t + ηi
+t
+(T − t)2 ≤ λ⋆ − 2 y
+T − t + η⋆
+(T − t)2. (3.7)
+Let ǫ ∈ (0,T ), and ˜c> 0 be such that max i∈M ess supt,ω YL,i
+t ≤ ˜c, and consider the following system of
+linear ODEs on [0 ,T − ǫ]:
+
+
+
+
+
+
+
+
+
+d
+Y
+L,i
+t = −
+
+ λ⋆ − 2
+Y
+L,i
+t
+T − t + η⋆
+(T − t)2 +
+ℓ∑
+j=1
+qijY
+L,j
+t
+
+ dt,
+Y
+L,i
+T − ǫ = ˜c, i ∈ M,
+(3.8)
+7
+=============================
+which admits a unique solution ( Y
+L,i
+)i∈M :
+Y
+L,i
+t = 1
+Γt
+(
+ΓT − ǫ˜c +
+∫ T − ǫ
+t
+Γs
+(
+λ⋆ + η⋆
+(T − s)2
+)
+ds
+)
+, i ∈ M,
+where Γt =
+(
+T − t
+T
+) 2
+. Note that Y
+L,i
+is independent of i.
+We will verify that the BSDE systems ( 2.5) and ( 3.8) satisfy the conditions of Proposition 3.3.
+Condition 1 is clear. Condition 2 holds because qij ≥ 0 for j ̸=i, and Condition 5 is given by ( 3.7). For
+Condition 3, we only need to consider the case Yi
+t >Y
+i
+t, under which we have
+(Yi
+t −
+Y
+i
+t)
+(
+− (Yi
+t )2
+ηi
+t
++ (Y
+i
+t)2
+ηi
+t
+−
+∫
+E
+(Yi
+t )2
+γi
+t(e) +Yi
+t
+ν(de) +
+∫
+E
+(Y
+i
+t)2
+γi
+t(e) +Y
+i
+t
+ν(de) +qii(Yi
+t −
+Y
+i
+t)
+)
+≤ −
+(
+Yi
+t +
+Y
+i
+t
+ηi
+t
+− qii
+)
+(Yi
+t − Y
+i
+t)2 −
+∫
+E
+(Yi
+t −
+Y
+i
+t)
+(
+(Yi
+t )2
+γi
+t(e) +Yi
+t
+− (Y
+i
+t)2
+γi
+t(e) +Y
+i
+t
+)
+ν(de)
+≤ 0,
+where the last inequality is obtained by noticing that Y i
+t +
+Y
+i
+t
+η i
+t
+− qii ≥ 0 and that the mapping y ↦→ y2
+γ i
+t (e)+y
+is increasing. Moreover, Condition 4 holds due to ( 3.4).
+Thus, by applying Proposition 3.3 to the BSDE systems ( 2.5) and ( 3.8), we get, for each t ∈ [0,T − ǫ],
+YL,i
+t ≤ Y
+L,i
+t = 1
+(T − t)2
+[
+ǫ2˜c +
+∫ T − ǫ
+t
+(
+η⋆ +λ⋆ (T − s)2)
+ds
+]
+.
+Sending ǫ ↓ 0, we get, for each t ∈ [0,T ),
+YL,i
+t ≤ 1
+(T − t)2
+∫ T
+t
+(
+η⋆ +λ⋆ (T − s)2)
+ds = η⋆
+T − t + λ⋆
+3 (T − t).
+The lower bound for YL,i . Let ˇc be a positive constant such that max {η− 1
+⋆ ,ν (E)} ≤ ˇc.
+Noting that λi ≥ 0, and that
+YL,i
+t = 1
+(1 +L− 1)eˇc(T − t) − 1 > 0 (3.9)
+is the unique solution to the following system of linear ODEs
+
+
+
+
+
+
+
+dY
+L,i
+t = −
+(
+− ˇc(Y
+L,i
+t )2 − ˇcY
+L,i
+t +
+ℓ∑
+j=1
+qijY
+L,j
+t
+)
+dt,
+Y
+L,i
+T = L, i ∈ M.
+(3.10)
+To apply Proposition
+3.3, we will compare ˜Yi := −YL,i and ˜Y
+i
+:= −YL,i , which satisfy the BSDE
+and ODE with drivers hi(t,y,z,ψ ) = −λi
+t + (yi)2
+η i
+t
++
+∫
+E
+(yi+ψ (e))2
+γ i
+t (e)− yi− ψ (e) 1{yi+ψ (e)<0}ν(de) + ∑ℓ
+j=1qijyj,
+respectively,
+h
+i
+(t,y,z,ψ ) = ˇc(yi)2 − ˇcyi + ∑ℓ
+j=1qijyj. It can be veriﬁed directly that Conditions 1-2 in
+Proposition
+3.3 are satisﬁed. To verify Condition 3, it is suﬃcient to consider the cas e ˜Yi > ˜Y
+i
+:
+( ˜Yi
+t − ˜Y
+i
+t)
+(
+( ˜Yi
+t )2 − ( ˜Y
+i
+t)2
+ηi
+t
++
+∫
+E
+( ˜Yi
+t )2
+γi
+t(e) − ˜Yi
+t
+ν(de) −
+∫
+E
+( ˜Y
+i
+t)2
+γi
+t(e) − ˜Y
+i
+t
+ν(de) +qii( ˜Yi
+t − ˜Y
+i
+t)
+)
+≤
+˜Yi
+t + ˜Y
+i
+t
+ηi
+t
+( ˜Yi
+t − ˜Y
+i
+t)2 +qii( ˜Yi
+t − ˜Y
+i
+t)2 + ( ˜Yi
+t − ˜Y
+i
+t)
+∫
+E
+(
+( ˜Yi
+t )2
+γi
+t(e) − ˜Yi
+t
+− ( ˜Y
+i
+t)2
+γi
+t(e) − ˜Y
+i
+t
+)
+ν(de)
+≤ − 1
+η⋆
+(
+δ + 1
+(1 +L− 1)eˇcT − 1
+)
+( ˜Yi
+t − ˜Y
+i
+t)2,
+8
+=============================
+where the last inequality is due to qii ≤ 0, the fact that the mapping x ↦→ x2
+γ i
+t (e)− x is decreasing on
+(−∞ , 0) for each given ( t,e ), and the fact 0 > ˜Yi
+t > ˜Y
+i
+t. Condition 4 holds by (
+3.4) and Condition 5
+holds by using the assumption for ˇc.
+Thus, Proposition 3.3 implies that
+YL,i
+t ≥ YL,i
+t = 1
+(1 +L− 1)eˇc(T − t) − 1.
+The estimate ( 3.6) can be obtained by a similar argument as in the proof of [ 12, Theorem 3.1].
+Now we are ready to prove Theorem 3.2.
+Proof of Theorem 3.2. The convergence of YL,i . By Proposition 3.3 we know that YL,i ≤ YN,i for
+L ≤ N . By ( 3.5), for ﬁxed t<T , the family of random variables {YL,i
+t }L≥ 0,i ∈M is bounded from above.
+Hence, for any t<T and i ∈ M , we can deﬁne Yi
+t as the increasing limit of YL,i
+t as L → ∞ . The limit
+Yi
+t inherits the upper bound of YL,i
+t in ( 3.5), i.e., Yi
+t ≤ η ⋆
+T − t + λ ⋆
+3 (T − t). By dominated convergence, we
+have
+lim
+L→∞
+(
+E
+[
+|YL,i
+t − Yi
+t |p
+]
++ E
+[∫ t
+0
+|YL,i
+r − Yi
+r |p dr
+])
+= 0, (3.11)
+for each i ∈ M ,t<T and p ≥ 1.
+Sending L to inﬁnity in the lower bound in ( 3.5) yields Yi
+t ≥ 1
+eˇc(T − t)− 1, which implies that Yi satisﬁes
+the singular terminal condition in ( 3.1).
+The convergence of (ZL,i, ΨL,i ). Let 0 ≤ s ≤ t<T . For N,L ≥ 0, we put
+∆Yi =YN,i − YL,i, ∆Zi =ZN,i − ZL,i, ∆Ψi = ΨN,i − ΨL,i.
+Applying Itˆ o’s formula to|∆Yi|2 yields,
+|∆Yi
+s |2 +
+∫ t
+s
+|∆Zi
+r|2 dr +
+∫ t
+s
+∫
+E
+|∆Ψi
+r(e)|2N (dr, de)
+= |∆Yi
+t |2 + 2
+∫ t
+s
+∆Yi
+r
+(
+fi(r,Y N,i
+r ,Y N, − i
+r , ΨN,i
+r ) − fi(r,Y L,i
+r ,Y L, − i
+r , ΨL,i
+r )
+)
+dr
+− 2
+∫ t
+s
+∆Yi
+r (∆Zi
+r)⊤ dWr − 2
+∫ t
+s
+∫
+E
+∆Yi
+r ∆Ψi
+r(e) ˜N (dr, de),
+(3.12)
+where we recall the driver fi is deﬁned in (
+3.3). By noting that if u> 0 oru< − 2< − 2 Y L,i
+r +ΨL,i
+r (e)
+γ ir (e)+Y L,i
+r +ΨL,i
+r (e) ,
+we have (
+γi
+r(e) +YL,i
+r + ΨL,i
+r (e)
+)
+u2 + 2
+(
+YL,i
+r + ΨL,i
+r (e)
+)
+u> 0,
+so
+−
+(
+YL,i
+r + ΨL,i
+r (e)
+) 2
+γir(e) +YL,i
+r + ΨL,i
+r (e)
+= inf
+u∈ R
+[ (
+γi
+r(e) +YL,i
+r + ΨL,i
+r (e)
+)
+u2 + 2
+(
+YL,i
+r + ΨL,i
+r (e)
+)
+u
+]
+= inf
+− 2≤ u≤ 0
+[ (
+γi
+r(e) +YL,i
+r + ΨL,i
+r (e)
+)
+u2 + 2
+(
+YL,i
+r + ΨL,i
+r (e)
+)
+u
+]
+.
+9
+=============================
+The same equalities hold if ( YL,i, ΨL,i ) is replaced by ( YN,i, ΨN,i ). Thus, we have
+⏐
+⏐
+⏐
+⏐
+⏐−
+(
+YN,i
+r + ΨN,i
+r (e)
+) 2
+γir(e) +YN,i
+r + ΨN,i
+r (e)
++
+(
+YL,i
+r + ΨL,i
+r (e)
+) 2
+γir(e) +YL,i
+r + ΨL,i
+r (e)
+⏐
+⏐
+⏐
+⏐
+⏐
+=
+⏐
+⏐
+⏐
+⏐ inf
+− 2≤ u≤ 0
+[ (
+γi
+r(e) +YN,i
+r + ΨN,i
+r (e)
+)
+u2 + 2
+(
+YN,i
+r + ΨN,i
+r (e)
+)
+u
+]
+− inf
+− 2≤ u≤ 0
+[ (
+γi
+r(e) +YL,i
+r + ΨL,i
+r (e)
+)
+u2 + 2
+(
+YL,i
+r + ΨL,i
+r (e)
+)
+u
+]⏐
+⏐
+⏐
+⏐
+≤
+(
+|∆Yi
+r |+ |∆Ψi
+r(e)|
+)
+sup
+− 2≤ u≤ 0
+(u2 + 2|u|)
+= 8
+(
+|∆Yi
+r |+ |∆Ψi
+r(e)|
+)
+.
+(3.13)
+Taking (
+3.13) into ( 3.12), and taking expectations on both sides of ( 3.12), for a constant ˆc> 8 + 8ν(E) +
+maxi̸=jqij, we have for any 0 ≤ s<t<T
+E
+[∫ t
+s
+|∆Zi
+r|2 dr +
+∫ t
+s
+∫
+E
+|∆Ψi
+r(e)|2ν(de) dr
+]
+≤ E
+[
+|∆Yi
+t |2]
++ 2ˆc
+ℓ∑
+j=1
+E
+[∫ t
+s
+|∆Yi
+r ||∆Yj
+r |dr
+]
++ 2ˆcE
+[∫ t
+s
+∫
+E
+|∆Yi
+r ||∆Ψi
+r(e)|ν(de) dr
+]
+≤ E
+⏐
+⏐∆Yi
+t |2]
++ ˆc
+ℓ∑
+j=1
+E
+[∫ t
+s
+|∆Yj
+r |2 dr
+]
++
+(
+ˆcℓ + 2ˆc2ν(E)
+)
+E
+[∫ t
+s
+|∆Yi
+r |2 dr
+]
++ 1
+2ν(E) E
+[∫ t
+s
+( ∫
+E
+|∆Ψi
+r(e)|ν(de)
+) 2
+dr
+]
+≤ E
+⏐
+⏐[∆Yi
+t |2]
++
+(
+ˆc + ˆcℓ + 2ˆc2ν(E)
+) ℓ∑
+j=1
+E
+[∫ t
+s
+|∆Yj
+r |2 dr
+]
++ 1
+2 E
+[∫ t
+s
+∫
+E
+|∆Ψi
+r(e)|2ν(de) dr
+]
+,
+where we used the Cauchy-Schwarz inequality to get last term. It im plies that
+E
+[∫ t
+s
+|∆Zi
+r|2 dr + 1
+2
+∫ t
+s
+∫
+E
+|∆Ψi
+r(e)|2ν(de) dr
+]
+≤ E
+[
+|∆Yi
+t |2]
++
+(
+ˆc + ˆcℓ + 2ˆc2ν(E)
+) ℓ∑
+j=1
+E
+[∫ t
+s
+|∆Yj
+r |2 dr
+]
+.
+(3.14)
+By (
+3.11), the right hand side of ( 3.14) converges to zero as N,L → ∞ . It implies that ( ZL,i, ΨL,i )L is
+a Cauchy sequence in L2
+G(0,t ; Rn) × L2
+P G(0,t ; R) and converges to some ( Zi, (t), Ψi, (t)) ∈ L2
+G(0,t ; Rn) ×
+L2
+P G(0,t ; R) for any t<T . By uniqueness of the limit, we have ( Zi, (t1), Ψi, (t1)) = (Zi, (t2), Ψi, (t2)) for any
+0 ≤ t1<t 2<T . Thus, we get a compatible limit denoted by ( Zi, Ψi).
+Completing the proof. By the strong convergence of ( ZL,i, ΨL,i )L, standard estimate implies that for
+any 0 ≤ t<T ,
+lim
+L→∞
+E
+[
+sup
+s∈ [0,t ]
+⏐
+⏐YL,i
+s − Yi
+s
+⏐
+⏐
+]
+= 0, i ∈ M. (3.15)
+Finally, letting L → ∞ in (
+2.5) implies that ( Yi,Z i, Ψi) satisﬁes ( 3.2) for any 0 ≤ s ≤ t<T . Since Yi
+is bounded on [0 ,t ] for any t<T , we know that Ψ i ∈ L∞
+P G(0,t ; R); see e.g. [
+16, Corollary 1].
+The next proposition shows that the solution obtained in Theorem 3.2 is minimal. In Section 4, we will
+prove that this minimal solution is indeed the unique one; refer to The orem 4.2, where we will use the
+following minimality result.
+10
+=============================
+Proposition 3.6. The solution (Yi,Z i, Ψi)i∈M obtained in Theorem 3.2 is minimal in the following
+sense: if (Y
+i
+, Z
+i
+, Ψ
+i
+)i∈M is another solution of (3.1) such that Y
+i
+is bounded from below by a stochastic
+processS ∈ S2
+G(R), then Yi
+t ≤ Y
+i
+t a.s. for any t ∈ [0,T ) and i ∈ M .
+Proof. Fix L> 0 and let ( YL,i,Z L,i, ΨL,i )i∈M denote the solution of (
+2.5). Let ( Y
+i
+, Z
+i
+, Ψ
+i
+)i∈M be any
+solution of ( 3.1) with a lower bound S ∈ S2
+G(R). Set
+∆Yi =YL,i − Y
+i
+, ∆Zi =ZL,i − Z
+i
+, ∆Ψi = ΨL,i − Ψ
+i
+.
+Let a >0 be a constant to be determined later. Applying the Meyer-Itˆ o fo rmula [ 22, Theorem 70] to
+ea·|(∆Yi
+· )+|2, we have for any 0 ≤ s ≤ t<T ,
+eas|(∆Yi
+s )+|2 +a
+∫ t
+s
+ear|(∆Yi
+r )+|2 dr +
+∫ t
+s
+1{∆Y i
+r− >0}ear|∆Zi
+r|2 dr
++
+∫ t
+s
+∫
+E
+ear
+[(
+(∆Yi
+r− + ∆Ψi
+r(e))+) 2
+−
+(
+(∆Yi
+r− )+) 2]
+N (dr, de)
+= eat|(∆Yi
+t )+|2 + 2
+∫ t
+s
+ear(∆Yi
+r )+
+(
+fi(r,Y L,i
+r ,Y L, − i
+r , ΨL,i
+r ) − fi(r,
+Y
+i
+r,
+Y
+− i
+r , Ψ
+i
+r)
+)
+dr
+− 2
+∫ t
+s
+ear∆Yi
+r (∆Zi
+r)⊤ dWr + 2
+∫ t
+s
+∫
+E
+ear(∆Yi
+r )+∆Ψi
+r(e)ν(de) dr.
+Taking conditional expectations, we have
+eas ⏐
+⏐(∆Yi
+s )+⏐
+⏐2
++aE
+[ ∫ t
+s
+ear ⏐
+⏐(∆Yi
+r )+⏐
+⏐2
+dr
+⏐
+⏐
+⏐
+⏐ Gs
+]
+≤ E
+[
+eat|(∆Yi
+t )+|2 + 2
+∫ t
+s
+ear(∆Yi
+r )+
+(
+fi(r,Y L,i
+r ,Y L, − i
+r , ΨL,i
+r ) − fi(r,
+Y
+i
+r,
+Y
+− i
+r , Ψ
+i
+r)
+)
+dr
+⏐
+⏐
+⏐
+⏐ Gs
+]
+− E
+[ ∫ t
+s
+∫
+E
+ear
+( (
+(∆Yi
+r + ∆Ψi
+r(e))+) 2
+−
+(
+(∆Yi
+r )+) 2
+− 2
+(
+∆Yi
+r
+) +
+∆Ψi
+r(e)
+)
+ν(de) dr
+⏐
+⏐
+⏐
+⏐ Gs
+]
+.
+(3.16)
+Next we will estimate the second term on the right hand side of (
+3.16). First, similarly to ( 3.13), we
+have
+− (YL,i
+r + ΨL,i
+r (e))2
+γir(e) +YL,i
+r + ΨL,i
+r (e)
++ (
+Y
+i
+r +
+Ψ
+i
+r(e))2
+γir(e) +Y
+i
+r +
+Ψ
+i
+r(e)
+= inf
+− 2≤ u≤ 0
+(
+(γi
+r(e) +YL,i
+r + ΨL,i
+r (e))u2 + 2(YL,i
+r + ΨL,i
+r (e))u
+)
+− inf
+− 2≤ u≤ 0
+(
+(γi
+r(e) +
+Y
+i
+r +
+Ψ
+i
+r(e))u2 + 2(
+Y
+i
+r +
+Ψ
+i
+r(e))u
+)
+≤ sup
+− 2≤ u≤ 0
+(
+(∆Yi
+r + ∆Ψi
+r(e))(u2 + 2u)
+)
+= −
+(
+∆Yi
+r + ∆Ψi
+r(e)
+)
+1{∆Y ir +∆Ψi
+r(e)≤ 0}.
+Second, it holds that
+(∆Yi
+r )+
+
+ − (YL,i
+r )2
+ηir
++ (Y
+i
+r)2
+ηir
++
+ℓ∑
+j=1
+qij∆Yi
+r
+
+ ≤
+(
+∆Yi
+r
+) + ∑
+j̸=i
+qij (
+∆Yj
+r
+) +
+.
+Thus, we have
+(∆Yi
+r )+
+(
+fi(r,Y L,i
+r ,Y L, − i
+r , ΨL,i
+r ) − fi(r,
+Y
+i
+r,
+Y
+− i
+r , Ψ
+i
+r)
+)
+≤ −
+∫
+E
+(∆Yi
+r )+∆Ψi
+r(e)1{∆Y ir +∆Ψi
+r(e)≤ 0}ν(de) + (∆Yi
+r )+ ∑
+j̸=i
+qij(∆Yj
+r )+.
+11
+=============================
+Taking the above inequality into ( 3.16), we get
+eas ⏐
+⏐(∆Yi
+s )+⏐
+⏐2
++aE
+[ ∫ t
+s
+ear ⏐
+⏐(∆Yi
+r )+⏐
+⏐2
+dr
+⏐
+⏐
+⏐
+⏐ Gs
+]
+≤ E
+
+eat|(∆Yi
+t )+|2 + 2
+∫ t
+s
+ear(∆Yi
+r )+ ∑
+j̸=i
+qij(∆Yj
+r )+ dr
+⏐
+⏐
+⏐
+⏐
+⏐
+⏐
+Gs
+
+
+− E
+[ ∫ t
+s
+∫
+E
+ear
+( (
+(∆Yi
+r + ∆Ψi
+r(e))+) 2
+− ((∆Yi
+r )+)2
+− 2
+(
+1 − 1{∆Y ir +∆Ψi
+r(e)≤ 0}
+)
+(∆Yi
+r )+∆Ψi
+r(e)
+)
+ν(de) dr
+⏐
+⏐
+⏐
+⏐ Gs
+]
+.
+Using the elementary inequality
+(
+(x +y)+) 2
+− 2cx+y ≥ 0 for any ( x,y ) ∈ R × R and any c ∈ [0, 1], we
+have
+eas ⏐
+⏐(∆Yi
+s )+⏐
+⏐2
++aE
+[ ∫ t
+s
+ear ⏐
+⏐(∆Yi
+r )+⏐
+⏐2
+dr
+⏐
+⏐
+⏐
+⏐ Gs
+]
+≤ E
+
+eat ⏐
+⏐(∆Yi
+t )+⏐
+⏐2
++ 2
+∫ t
+s
+ear(∆Yi
+r )+ ∑
+j̸=i
+qij(∆Yj
+r )+ dr
+⏐
+⏐
+⏐
+⏐
+⏐
+⏐
+Gs
+
+ +ν(E)E
+[ ∫ t
+s
+ear|(∆Yi
+r )+|2 dr
+⏐
+⏐
+⏐
+⏐ Gs
+]
+≤ E
+
+eat ⏐
+⏐(∆Yi
+t )+⏐
+⏐2
++ ˘c
+ℓ∑
+j=1
+∫ t
+s
+ear ⏐
+⏐(∆Yj
+r )+⏐
+⏐2
+dr
+⏐
+⏐
+⏐
+⏐
+⏐
+⏐
+Gs
+
+ ,
+where ˘c ≥ ℓmaxi̸=jqij +ν(E). Taking sums in terms of i from 1 to ℓ, we get
+ℓ∑
+j=1
+eas ⏐
+⏐(∆Yj
+s )+⏐
+⏐2
++aE
+
+
+ℓ∑
+j=1
+∫ t
+s
+ear ⏐
+⏐(∆Yj
+r )+⏐
+⏐2
+dr
+⏐
+⏐
+⏐
+⏐
+⏐
+⏐
+Gs
+
+
+≤
+ℓ∑
+j=1
+E
+[
+eat
+⏐
+⏐
+⏐(∆Yj
+t )+
+⏐
+⏐
+⏐
+2 ⏐
+⏐
+⏐
+⏐ Gs
+]
++ ˘cℓE
+
+
+ℓ∑
+j=1
+∫ t
+s
+ear ⏐
+⏐(∆Yj
+r )+⏐
+⏐2
+dr
+⏐
+⏐
+⏐
+⏐
+⏐
+⏐
+Gs
+
+ .
+By choosing a = ˘cℓ, we deduce from the above inequality that
+ℓ∑
+j=1
+eas
+⏐
+⏐
+⏐(YL,j
+s −
+Y
+j
+s)+
+⏐
+⏐
+⏐
+2
+=
+ℓ∑
+j=1
+eas ⏐
+⏐(∆Yj
+s )+⏐
+⏐2
+≤
+ℓ∑
+j=1
+E
+[
+eat
+⏐
+⏐
+⏐(∆Yj
+t )+
+⏐
+⏐
+⏐
+2 ⏐
+⏐
+⏐
+⏐ Gs
+]
+=
+ℓ∑
+j=1
+E
+[
+eat
+⏐
+⏐
+⏐(YL,j
+t −
+Y
+j
+t )+
+⏐
+⏐
+⏐
+2 ⏐
+⏐
+⏐
+⏐ Gs
+]
+.
+Noting that
+Y
+j
+is bounded from below by S, we have
+⏐
+⏐
+⏐(YL,j
+t −
+Y
+j
+t )+
+⏐
+⏐
+⏐
+2
+≤ sup
+0≤ t≤ T
+⏐
+⏐
+⏐(YL,j
+t − St ∧ n)+
+⏐
+⏐
+⏐
+2
+,
+which is conditionally integrable for each n. By the dominated convergence theorem, recalling that
+YL,j ∈ S∞
+G (R) by Lemma
+3.5 and that lim tր TY
+j
+t = ∞ , we get
+ℓ∑
+j=1
+eas
+⏐
+⏐
+⏐(YL,j
+s −
+Y
+j
+s)+
+⏐
+⏐
+⏐
+2
+≤ lim
+tր T
+ℓ∑
+j=1
+E
+[
+eat
+⏐
+⏐
+⏐(YL,j
+t −
+Y
+j
+t ∧ n)+
+⏐
+⏐
+⏐
+2 ⏐
+⏐
+⏐
+⏐ Gs
+]
+=
+ℓ∑
+j=1
+eaT ⏐
+⏐(L − n)+⏐
+⏐2
+.
+Lettingn → ∞ , this implies YL,j
+s ≤
+Y
+j
+s a.s. for all s ∈ [0,T ) and j ∈ M . Finally, sending L → ∞ yields
+the claim.
+12
+=============================
+4 Solvability of the control problem (1.1)-(1.2)
+and uniqueness of the BSDE system (3.1)
+In this section, we will solve the state constrained stochastic cont rol problem ( 1.1)-(1.2) by considering
+the limit in Section 2. As a byproduct, we will verify that the minimal solution of the BSDE s ystem
+(3.1) established in Theorem 3.2 is the unique one.
+4.1 Solve the control problem (1.1)-(1.2)
+Deﬁne the value function as
+Vt(x,i ) := inf
+(ξ,β )∈A 0
+Jt(ξ,β ;x,i )
+:= inf
+(ξ,β )∈A 0
+E
+[ ∫ T
+t
+(
+ηα s−
+s ξ2
+s +λα s−
+s X 2
+s +
+∫
+E
+γα s−
+s (e)β 2
+s (e)ν(de)
+)
+ds
+⏐
+⏐
+⏐
+⏐
+⏐ Ft
+]
+,
+where (Xt,α t) = (x,i ) is the initial state and initial regime.
+Theorem 4.1. Let Assumption
+1.1 hold. Let (Yi,Z i, Ψi)i∈M be the minimal solution of (3.1) established
+in Theorem 3.2. Then the optimal liquidation rates in the traditional venu e and in the dark pool venue
+in feedback form are
+ˆξs = Yα s−
+s
+ηα s−
+s
+Xs, ˆβs(e) = Yα s−
+s− + Ψα s−
+s (e)
+γα s−
+s (e) +Yα s−
+s− + Ψα s−
+s (e)Xs− . (4.1)
+The optimal position admits the following expression
+ˆXs =x exp
+(
+−
+∫ s
+t
+Yα r−
+r
+ηα r−
+r
+dr
+) ∏
+t<r≤ s
+(
+1 −
+∫
+E
+Yα r−
+r− + Ψα r−
+r (e)
+γα r−
+r (e) +Yα r−
+r− + Ψα r−
+r (e)N ({r}, de)
+)
+. (4.2)
+In particular, ˆX is nonincreasing and 0 ≤ ˆXs ≤ x. Moreover, the value function starting at (t,X t,α t) =
+(t,x,i ) satisﬁes
+Vt(x,i ) = Yi
+tx2. (4.3)
+Proof. Substituting ( 4.1) into the state process ( 1.2), we have
+
+
+
+
+
+dXs = − Xs−
+( Yα s−
+s
+ηα s−
+s
+ds +
+∫
+E
+Yα s−
+s− + Ψα s−
+s (e)
+γα s−
+s (e) +Yα s−
+s− + Ψα s−
+s (e)N (ds, de)
+)
+,
+Xt = x, α t =i,
+whose unique solution is given by ( 4.2). To verify ˆX is the optimal position, it remains to verify that
+the trading rates in ( 4.1) are admissible and optimal.
+Step 1: ( ˆξ, ˆβ ) is admissible. We use Itˆ o’s formula (refer to e.g. [ 11, Lemma 4.3] for the diﬀerential
+13
+=============================
+w.r.t. a Markov chain) to Yα s
+s ˆX 2
+s from s =t to s = ˆt ∈ (t,T ), and obtain
+Yα ˆt
+ˆt
+ˆX 2
+ˆt +
+∫ ˆt
+t
+(
+ηα s−
+s ˆξ2
+s +λα s−
+s ˆX 2
+s +
+∫
+E
+γα s−
+s (e) ˆβ 2
+s (e)ν(de)
+)
+ds
+= Yα ˆt
+ˆt
+ˆX 2
+ˆt +
+∫ ˆt
+t
+ˆX 2
+s−
+(
+ηα s−
+s
+⏐
+⏐
+⏐
+⏐
+Yα s−
+s−
+ηα s−
+s
+⏐
+⏐
+⏐
+⏐
+2
++λα s−
+s +
+∫
+E
+γα s−
+s (e)
+⏐
+⏐
+⏐
+⏐
+Yα s−
+s− + Ψα s−
+s (e)
+γα s−
+s (e) +Yα s−
+s− + Ψα s−
+s (e)
+⏐
+⏐
+⏐
+⏐
+2
+ν(de)
+)
+ds
+= Yα t
+t ˆX 2
+t +
+∫ ˆt
+t
+ˆX 2
+s (Zα s−
+s )⊤ dWs +
+∫ ˆt
+t
+ˆX 2
+s−
+∑
+j,j ′∈M
+(Yj
+s − Yj′
+s )1{α s− =j′} d ˜Nj′j
+s
++
+∫ ˆt
+t
+ˆX 2
+s−
+∫
+E
+(
+(Yα s−
+s− + Ψα s−
+s (e))
+( (
+1 − Yα s−
+s− + Ψα s−
+s (e)
+γα s−
+s (e) +Yα s−
+s− + Ψα s−
+s (e)
+) 2
+− 1
+)
++ Ψα s−
+s (e)
+)
+˜N (ds, de),
+(4.4)
+where {Nj′j}j,j ′∈M are independent Poisson processes with intensities qj′j, and ˜Nj′j
+t =Nj′j
+t − qj′jt are
+the corresponding compensated Poisson processes. It follows th at the process
+ζt
+ˆt :=Yα ˆt
+ˆt
+ˆX 2
+ˆt − Yα t
+t ˆX 2
+t +
+∫ ˆt
+t
+(
+ηα s−
+s ˆξ2
+s +λα s−
+s ˆX 2
+s +
+∫
+E
+γα s−
+s (e)|ˆβα s−
+s (e)|2ν(de)
+)
+ds
+is a nonnegative martingale on [ t,T ). Thus, it converges almost surely as ˆt ր T . Since {Yi}i∈M is
+uniformly positive and satisﬁes the terminal condition lim ˆtր TYi
+ˆt = +∞ , i ∈ M , we obtain that
+0 ≤ ˆXˆt ≤
+
+
+
+√
+ζt
+ˆt +Yα t
+t ˆX 2
+t
+Yα ˆt
+ˆt
+→ 0, a.s. as ˆt ր T.
+As a result, ˆXT − = 0 and thus ˆXT = 0.
+Letting t = 0 and taking expectations on both sides of ( 4.4), we have
+∞ >Y i0
+0 x2
+0 = E
+[
+Yα ˆt
+ˆt
+ˆX 2
+ˆt
+]
++ E
+[ ∫ ˆt
+0
+(
+ηα s−
+s ˆξ2
+s +λα s−
+s ˆX 2
+s +
+∫
+E
+γα s−
+s (e)|ˆβs(e)|2ν(de)
+)
+ds
+]
+≥ E
+[ ∫ ˆt
+0
+(
+ηα s−
+s ˆξ2
+s +λα s−
+s ˆX 2
+s +
+∫
+E
+γα s−
+s (e)|ˆβs(e)|2ν(de)
+)
+ds
+]
+.
+(4.5)
+Thus, ( ˆξ, ˆβ ) ∈ A 0.
+Step 2: ( ˆξ, ˆβ ) is optimal. On the one hand, taking conditional expectations on both sides of (
+4.4), we
+have for t<T
+Yi
+tx2 = E
+[
+Yα ˆt
+ˆt
+ˆX 2
+ˆt
+⏐
+⏐
+⏐ Ft
+]
++ E
+[ ∫ ˆt
+t
+(
+ηα s−
+s ˆξ2
+s +λα s−
+s ˆX 2
+s +
+∫
+E
+γα s−
+s (e)|ˆβs(e)|2ν(de)
+)
+ds
+⏐
+⏐
+⏐
+⏐
+⏐ Ft
+]
+≥ E
+[ ∫ ˆt
+t
+(
+ηα s−
+s ˆξ2
+s +λα s−
+s ˆX 2
+s +
+∫
+E
+γα s−
+s (e)|ˆβs(e)|2ν(de)
+)
+ds
+⏐
+⏐
+⏐
+⏐
+⏐ Ft
+]
+.
+Taking the limit ˆt ր T and using the monotone convergence theorem, we have
+Yi
+tx2 ≥ E
+[ ∫ T
+t
+(
+ηα s−
+s ˆξ2
+s +λα s−
+s ˆX 2
+s +
+∫
+E
+γα s−
+s (e)|ˆβs(e)|2ν(de)
+)
+ds
+⏐
+⏐
+⏐
+⏐
+⏐ Ft
+]
+= Jt( ˆξ, ˆβ ;x,i ) ≥ Vt(x,i ).
+(4.6)
+14
+=============================
+On the other hand, for any ( ξ,β ) ∈ A 0, we have Jt(ξ,β ;x,i ) = JL
+t (ξ,β ;x,i ), where JL
+t was deﬁned in
+(2.1). It implies that for each L ≥ 0
+Vt(x,i ) = inf
+(ξ,β )∈A 0
+Jt(ξ,β ;x,i ) = inf
+(ξ,β )∈A 0
+JL
+t (ξ,β ;x,i )
+≥ inf
+(ξ,β )∈L2
+F(R)× L2
+PF (R)
+JL
+t (ξ,β ;x,i ) = VL
+t (x,i ) = YL,i
+t x2. (4.7)
+By (
+3.15) we obtain Yi
+tx2 = limLր∞ YL,i
+t x2 ≤ Vt(x,i ), which together with ( 4.6) implies ( 4.3) as well as
+the optimality of ( ˆξ, ˆβ ).
+4.2 The uniqueness result of the BSDE system (3.1)
+Theorem 4.2. The minimal solution established in Theorem 3.2 is unique in the sense of Deﬁnition 3.1
+such that Yi
+t > 0 for each i ∈ M and t ∈ [0,T ].
+Proof. Let (Yi,Z i, Ψi)i∈M be any solution of the BSDE system ( 3.1). Our goal is to prove that Yi
+coincides with the value function Vt(1,i ). By ( 4.3), uniqueness follows.
+Step 1. Estimate for Yi. Let δ >0 and deﬁne
+Yδ
+t = η⋆
+T − δ − t + λ⋆ (T − δ − t)
+3 , 0 ≤ t<T − δ,
+where we recall η⋆ and λ⋆ are the constants in Assumption 1.1. It follows that
+− dYδ
+t =
+(
+λ⋆ − 2Yδ
+t
+T − δ − t + η⋆
+(T − δ − t)2
+)
+dt − Zδ
+t dWt, lim
+tր T − δ
+Yδ
+t = +∞ ,
+where Zδ
+t ≡ 0. By Proposition 3.3, we have Yi
+t ≤ Yδ
+t for each t ∈ [0,T − δ). Letting δ ↓ 0, we have
+Yi
+t ≤ limδ↓0Yδ
+t = η ⋆
+T − t + λ ⋆ (T − t)
+3 , for 0 ≤ t<T .
+In the subsequent Step 2 and Step 3 , w.l.o.g., we restrict our attention to the admissible space
+A0,b :=
+{
+(ξ,β ) ∈ L2
+F(R) × L2
+P F(R) : Xξ,β
+T = 0, β is bounded and lim
+sր T
+βs = 0
+}
+,
+noting ( ˆξ, ˆβ ) ∈ A 0,b from (
+4.1) and ( 4.5).
+Step 2. In this step, we prove that lim ˆtր T E
+[
+Yα ˆt
+ˆt
+(
+Xξ,β
+ˆt
+) 2 ⏐
+⏐
+⏐
+⏐ Ft
+]
+= 0, for any ( ξ,β ) ∈ A 0,b . By the
+liquidation constraint, Xξ,β can be rewritten as a backward equation
+Xξ,β
+ˆt =
+∫ T
+ˆt
+ξs ds +
+∫ T
+ˆt
+∫
+E
+βs(e)N (ds, de) :=
+∫ T
+ˆt
+ξs ds + ˜Xβ
+ˆt.
+By Itˆ o’s formula, we have ( ˜Xβ
+t )2 =
+∫T
+t
+∫
+E (2 ˜Xβ
+s−βs(e) − β 2
+s (e))N (ds, de). By Step 1 , we have
+0 ≤ E
+[
+Yα ˆt
+ˆt
+(
+Xξ,β
+ˆt
+) 2 ⏐
+⏐
+⏐
+⏐ Ft
+]
+≤ C
+T − ˆt E
+
+
+( ∫ T
+ˆt
+ξs ds
+) 2 ⏐
+⏐
+⏐
+⏐
+⏐
+⏐
+Ft
+
+ + C
+T − ˆt E
+[ ∫ T
+ˆt
+∫
+E
+(2 ˜Xβ
+s−βs(e) − β 2
+s (e))N (ds, de)
+⏐
+⏐
+⏐
+⏐
+⏐ Ft
+]
++O(T − ˆt)
+≤ CE
+[ ∫ T
+ˆt
+ξ2
+s ds
+⏐
+⏐
+⏐
+⏐
+⏐ Ft
+]
++ C
+T − ˆt E
+[ ∫ T
+ˆt
+∫
+E
+(2 ˜Xβ
+s−βs(e) − β 2
+s (e))ν(de) ds
+⏐
+⏐
+⏐
+⏐
+⏐ Ft
+]
++O(T − ˆt)
+ˆtր T
+− → CE
+[ ∫
+E
+lim
+sր T
+(2 ˜Xβ
+s−βs(e) − β 2
+s (e))ν(de)
+⏐
+⏐
+⏐
+⏐ Ft
+]
+= 0.
+15
+=============================
+Step 3. For eachi ∈ M and let αt =i. For any (ξ,β ) ∈ A 0,b , applying Itˆ o’s formula toYα (Xξ,β )2 from
+t to ˆt>t , we have
+Yα ˆt
+ˆt
+(
+Xξ,β
+ˆt
+) 2
+= Yα t
+t X 2
+t +
+∫ ˆt
+t
+Yα s−
+s
+{
+2Xξ,β
+s
+(
+−ξs −
+∫
+E
+βs(e)ν(de)
+)
++
+∫
+E
+β 2
+s (e)ν(de)
+}
+ds
+−
+∫ ˆt
+t
+(
+Xξ,β
+s
+) 2
+fα s− (s,Y α s
+s , Ψα s
+s ) ds +
+∫ ˆt
+t
+∫
+E
+Ψα s−
+s (e)
+(
+β 2
+s (e) − 2Xξ,β
+s− βs(e)
+)
+ν(de) ds
++
+∫ ˆt
+t
+(
+Xξ,β
+s
+) 2 ∑
+k∈M
+qα s− kYk
+s ds +
+∫ ˆt
+t
+(Yα s−
+s− + Ψα s−
+s (e))
+∫
+E
+(
+β 2
+s (e) − 2Xξ,β
+s− βs(e)
+)
+˜N (ds, de)
++
+∫ ˆt
+t
+(
+Xξ,β
+s−
+) 2 ∫
+E
+Ψα s−
+s (e) ˜N (ds, de)
++
+∫ ˆt
+t
+(
+Xξ,β
+s
+) 2
+Zα s−
+s dWs +
+∫ ˆt
+t
+(
+Xξ,β
+s−
+) 2 ∑
+k,k ′∈M
+(Yk
+s − Yk′
+s )1{α s− =k′} d ˜Nk′k
+s ,
+which implies that by taking the expression of fα (3.3) into account
+Yα ˆt
+ˆt
+(
+Xξ,β
+ˆt
+) 2
++
+∫ ˆt
+t
+(
+ηα s−
+s ξ2
+s +λα s−
+s
+(
+Xξ,β
+s
+) 2
++
+∫
+E
+γα s−
+s (e)β 2
+s (e)ν(de)
+)
+ds
+= Yi
+tX 2
+t +
+∫ ˆt
+t
+(
+− 2Xξ,β
+s Yα s−
+s ξs +ηα s−
+s ξ2
+s +
+(
+Xξ,β
+s
+) 2
+(Yα s−
+s )2
+ηα s−
+s
+)
+ds
++
+∫ ˆt
+t
+∫
+E
+{ (
+Xξ,β
+s
+) 2
+(Yα s−
+s + Ψα s−
+s (e))2
+γα s−
+s (e) +Yα s−
+s + Ψα s−
+s (e) − 2Xξ,β
+s (Yα s−
+s + Ψα s−
+s )βs(e)
++ (γα s−
+s (e) +Yα s−
+s + Ψα s−
+s (e))β 2
+s (e)
+}
+ν(de) ds
++
+∫ ˆt
+t
+(Yα s−
+s− + Ψα s−
+s (e))
+∫
+E
+(
+β 2
+s (e) − 2Xξ,β
+s− βs(e)
+)
+˜N (ds, de) +
+∫ ˆt
+t
+(
+Xξ,β
+s−
+) 2 ∫
+E
+Ψα s−
+s (e) ˜N (ds, de)
++
+∫ ˆt
+t
+(
+Xξ,β
+s
+) 2
+Zα s−
+s dWs +
+∫ ˆt
+t
+(
+Xξ,β
+s−
+) 2 ∑
+k,k ′∈M
+(Yk
+s − Yk′
+s )1{α s− =k′} d ˜Nk′k
+s
+= Yi
+tX 2
+t +
+∫ ˆt
+t
+ηα s−
+s
+(
+ξs − Yα s−
+s Xξ,β
+s
+ηs
+) 2
+ds
++
+∫ ˆt
+t
+∫
+E
+(
+γα s−
+s (e) +Yα s−
+s− + Ψα s−
+s (e)
+)
+(
+βs(e) − (Yα s−
+s− + Ψα s−
+s (e))Xξ,β
+s−
+γα s−
+s (e) +Yα s−
+s− + Ψα s−
+s (e)
+) 2
+ν(de) ds
++
+∫ ˆt
+t
+(
+Yα s−
+s− + Ψα s−
+s (e)
+) ∫
+E
+(
+β 2
+s (e) − 2Xξ,β
+s− βs(e)
+)
+˜N (ds, de) +
+∫ ˆt
+t
+X 2
+s−
+∫
+E
+Ψα s−
+s (e) ˜N (ds, de)
++
+∫ ˆt
+t
+X 2
+sZα s−
+s dWs +
+∫ ˆt
+t
+(
+Xξ,β
+s−
+) 2 ∑
+k,k ′∈M
+(Yk
+s − Yk′
+s )1{α s− =k′} d ˜Nk′k
+s .
+Taking conditional expectations, we get
+Yi
+tX 2
+t ≤ E
+[
+Yα ˆt
+ˆt
+(
+Xξ,β
+ˆt
+) 2
++
+∫ ˆt
+t
+(
+ηα s−
+s ξ2
+s +λα s−
+s
+(
+Xξ,β
+s
+) 2
++
+∫
+E
+γα s−
+s (e)β 2
+s (e)ν(de)
+)
+ds
+⏐
+⏐
+⏐
+⏐
+⏐ Ft
+]
+.
+Letting ˆt ր T , by Step 2 , it holds
+Yi
+tX 2
+t ≤ E
+[ ∫ T
+t
+(
+ηα s−
+s ξ2
+s +λα s−
+s
+(
+Xξ,β
+s
+) 2
++
+∫
+E
+γα s−
+s (e)β 2
+s (e)ν(de)
+)
+ds
+⏐
+⏐
+⏐
+⏐
+⏐ Ft
+]
+.
+16
+=============================
+By the arbitrariness of ( ξ,β ), we have Yi
+tX 2
+t ≤ Vt(Xt,i ). In particular, Yi
+t ≤ Vt(1,i ). Thus, Yi is the
+minimal solution of ( 3.1) by ( 4.3) and the uniqueness result follows.
+5 Conclusion
+In this paper, we examined a stochastic control problem with regime switching, which arises in the
+context of an optimal liquidation problem. To address this, we solved a system of BSDEs with singular
+terminal values, marking the ﬁrst instance of such a solution in the lit erature. For the existence result,
+we initially considered a truncated version of the BSDE system and th en allowed the truncation to
+approach inﬁnity. To establish a limit, we employed a multidimensional co mparison theorem. Compared
+to the existence result, our uniqueness result-which is novel even in the absence of regime switching-holds
+greater signiﬁcance for the literature. To demonstrate uniquene ss, we proved that the solution obtained
+by taking the limit is a minimal solution, and through a veriﬁcation argum ent, we showed that all other
+solutions are no larger than this minimal solution.
+A Proof of Proposition
+3.3
+In the proof, C is a positive constant that may vary from line to line.
+Let ∆Yi =Yi − Y
+i
+, ∆Zi =Zi − Z
+i
+and ∆Ψi = Ψi − Ψ
+i
+. By Itˆ o’s formula, we have by Condition 1
+[(∆Yi
+t )+]2
+=
+∫ T
+t
+2(∆Yi
+s )+
+(
+fi(s,Y s, Ψi
+s) −
+f
+i
+(s, Ys, Ψ
+i
+s)
+)
+ds −
+∫ T
+t
+1{∆Y i
+s>0} |∆Zi
+s|2 ds
+−
+∫ T
+t
+∫
+E
+(
+[(∆Yi
+s + ∆Ψi
+s(e))+]2 − [(∆Yi
+s )+]2 − 2(∆Yi
+s )+∆Ψi
+s(e)
+)
+ν(de) ds
+−
+∫ T
+t
+2(∆Yi
+s− )+(∆Zi
+s)⊤ dWs +
+∫ T
+t
+∫
+E
+(
+[(∆Yi
+s− + ∆Ψi
+s(e))+]2 − [(∆Yi
+s− )+]2
+)
+˜N (ds, de).
+(A.1)
+First, we consider the estimate of the ﬁrst term on the right hand s ide. By the assumptions on the
+drivers, it holds that
+fi(s,Y s, Ψi
+s) −
+f
+i
+(s, Ys, Ψ
+i
+s) ≤ fi(s,Y s, Ψi
+s) − fi(s,
+Ys, Ψ
+i
+s) (by Condition 5)
+=
+(
+fi(s,Y s, Ψi
+s) − fi(s,Y s,
+Ψ
+i
+s)
+)
++
+(
+fi(s,Y s,
+Ψ
+i
+s) − fi(s,
+Y
+i
+s,Y − i
+s ,
+Ψ
+i
+s)
+)
++
+(
+fi(s,
+Y
+i
+s,Y − i
+s ,
+Ψ
+i
+s) − fi(s,
+Ys, Ψ
+i
+s)
+)
+≤
+∫
+E
+|∆Ψi
+s(e)|ν(de) (by Condition 4)
++
+(
+fi(s,Y s,
+Ψ
+i
+s) − fi(s,
+Y
+i
+s,Y − i
+s ,
+Ψ
+i
+s)
+)
++C
+∑
+j̸=i
+(∆Yj
+s )+ (by Condition 2).
+Thus, the ﬁrst term on the right hand side of (
+A.1) can be estimated as follows
+∫ T
+t
+2(∆Yi
+s )+
+(
+fi(s,Y s, Ψi
+s) −
+f
+i
+(s, Ys, Ψ
+i
+s)
+)
+ds
+≤ 2
+∫ T
+t
+(∆Yi
+s )+
+∫
+E
+|∆Ψi
+s(e)|ν(de) ds +C
+∫ T
+t
+((∆Yi
+s )+)2 ds +C
+∫ T
+t
+(∆Yi
+s )+ ∑
+j̸=i
+(∆Yj
+s )+ ds (by Condition 3).
+17
+=============================
+Taking the above estimate into ( A.1) and taking conditional expectations, we have
+[(∆Yi
+t )+]2 ≤ CE
+
+
+∫ T
+t
+((∆Yi
+s )+)2 ds +
+∫ T
+t
+(∆Yi
+s )+ ∑
+j̸=i
+(∆Yj
+s )+ ds
+⏐
+⏐
+⏐
+⏐
+⏐
+⏐
+Gt
+
+
+− E
+[ ∫ T
+t
+∫
+E
+(
+[(∆Yi
+s + ∆Ψi
+s(e))+]2 − [(∆Yi
+s )+]2 − 2(∆Yi
+s )+∆Ψi
+s(e) − 2(∆Yi
+s )+|Ψi
+s(e)|
+)
+ν(de) ds
+⏐
+⏐
+⏐
+⏐
+⏐ Gt
+]
+≤ C
+ℓ∑
+i=1
+E
+[ ∫ T
+t
+((∆Yi
+s )+)2 ds
+⏐
+⏐
+⏐
+⏐
+⏐ Gt
+]
++CE
+[ ∫ T
+t
+((∆Yi
+s )+)2 ds
+⏐
+⏐
+⏐
+⏐
+⏐ Gt
+]
+≤ C
+ℓ∑
+i=1
+E
+[ ∫ T
+t
+((∆Yi
+s )+)2 ds
+⏐
+⏐
+⏐
+⏐
+⏐ Gt
+]
+.
+Let ǫ = 1
+2Cℓ and deﬁne Y(ǫ) = ess sup ω ∈ Ω,s ∈ [T − ǫ,T ],i ∈M |(∆Yi
+s )+|2. The above implies that Y(ǫ) ≤
+CℓǫY(ǫ) = 1
+2 Y(ǫ). Thus, (∆ Yi)+ ≡ 0 on [T − ǫ,T ] for all i ∈ M . In particular, (∆ Yi
+T − ǫ)+ = 0. Starting
+from T − ǫ and repeating the above analysis for ﬁnitely many times, we get (∆ Yi)+ ≡ 0 on [0 ,T ],
+completing the proof.
+References
+[1] R. Almgren and N. Chriss. Optimal execution of portfolio transac tions. Journal of Risk , 3(2):5–39,
+2001.
+[2] S. Ankirchner, M. Jeanblanc, and T. Kruse. BSDEs with singular t erminal condition and a control
+problem with constraints. SIAM Journal on Control and Optimization , 52(2):893–913, 2014.
+[3] B. Bian, N. Wu, and H. Zheng. Optimal liquidation in a ﬁnite time regime switching model with permanent and temporary pricing impact. Discrete and Continuous Dynamical Systems-B , 21(5):1401–
+1420, 2016.
+[4] P. Graewe and U. Horst. Optimal trade execution with instantan eous price impact and stochastic
+resilience. SIAM Journal on Control and Optimization , 55(5):3707–3725, 2017.
+[5] P. Graewe, U. Horst, and J. Qiu. A non-Markovian liquidation prob lem and backward SPDEs with
+singular terminal conditions. SIAM Journal on Control and Optimization , 53(2):690–711, 2015.
+[6] P. Graewe, U. Horst, and E. S´ er´ e. Smooth solutions to portf olio liquidation problems under pricesensitive market impact. Stochastic Processes and Their Applications , 128(3):979–1006, 2018.
+[7] P. Graewe and A. Popier. Asymptotic approach for backward st ochastic diﬀerential equation with
+singular terminal condition. Stochastic Processes and Their Applications , 133:247–277, 2021.
+[8] U. Horst and F. Naujokat. When to cross the spread? Trading in two-sided limit order books.
+SIAM Journal on Financial Mathematics , 5:278–315, 2014.
+[9] U. Horst and X. Xia. Multi-dimensional optimal trade execution un der stochastic resilience. Finance
+and Stochastics, 23(4):889–923, 2019.
+[10] U. Horst and X. Xia. Continuous viscosity solutions to linear-qua dratic stochastic control problems
+with singular terminal state constraint. Applied Mathematics and Optimization , 84(1):1159–1184,
+2021.
+[11] Y. Hu, G. Liang, and S. Tang. Systems of ergodic BSDEs arising in regime switching forward
+performance processes. SIAM Journal on Control and Optimization , 58(4):2503–2534, 2020.
+18
+=============================
+[12] Y. Hu, X. Shi, and Z. Xu. Comparison theorems for multi-dimensio nal BSDEs with jumps and
+applications to constrained stochastic linear-quadratic control. arXiv:2311.06512, 2023.
+[13] P. Kratz. An explicit solution of a nonlinear-quadratic constrain ed stochastic control problem
+with jumps: Optimal liquidation in dark pools with adverse selection. Mathematics of Operations
+Research, 39(4):1198–1220, 2014.
+[14] P. Kratz and T. Sch¨ oneborn. Optimal liquidation and adverse s election in dark pools. Mathematical
+Finance, 28(1):177–210, 2018.
+[15] T. Kruse and A. Popier. Minimal supersolutions for BSDEs with sin gular terminal condition and
+application to optimal position targeting. Stochastic Processes and Their Applications , 126(9):2554–
+2592, 2016.
+[16] M.-A. Morlais. Utility maximization in a jump market model. Stochastics, 81(1):1–27, 2009.
+[17] M. Pemy and Q. Zhang. Optimal stock liquidation in a regime switchin g model with ﬁnite time
+horizon. Journal of Mathematical Analysis and Applications , 321(2):537–552, 2006.
+[18] M. Pemy, Q. Zhang, and G. Yin. Liquidation of a large block of stoc k with regime switching.
+Mathematical Finance, 18(4):629–648, 2008.
+[19] A. Popier. Backward stochastic diﬀerential equations with sing ular terminal condition. Stochastic
+Processes and Their Applications , 116:2014–2056, 2006.
+[20] A. Popier. Backward stochastic diﬀerential equations with ran dom stopping time and singular ﬁnal
+condition. Annals of Probability , 35(3):1071–1117, 2007.
+[21] A. Popier and C. Zhou. Second-order BSDE under monotonicity condition and liquidation problem
+under uncertainty. Annals of Applied Probability , 29(3):1685–1739, 2019.
+[22] P. Protter. Stochastic Integration and Diﬀerential Equations . Springer, 2005.
+[23] A. Sezer, T. Kruse, and A. Popier. Backward stochastic diﬀer ential equations with non-Markovian
+singular terminal values. Stochastics and Dynamics , 19(2):1950006, 2019.
+[24] X. Shi and Z. Xu. Constrained stochastic linear quadratic cont rol under regime switching with
+controlled jump size. arXiv:2412.19100, 2024.
+[25] C.C. Siu, I. Guo, S. Zhu, and R.J. Elliott. Optimal execution with re gime-switching market resilience.
+Journal of Economic Dynamics and Control , 101:17–40, 2019.
+19

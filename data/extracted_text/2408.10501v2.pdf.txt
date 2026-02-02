@@ -1,0 +1,1570 @@
+=============================
+arXiv:2408.10501v2 [cs.IT] 5 Mar 2025
+1
+Generative Diffusion Models for
+High Dimensional Channel Estimation
+Xingyu Zhou, Graduate Student Member , IEEE, Le Liang, Member , IEEE, Jing Zhang, Member , IEEE,
+Peiwen Jiang, Graduate Student Member , IEEE, Y ong Li, Member , IEEE, and Shi Jin, Fellow, IEEE
+Abstract—Along with the prosperity of generative artiﬁcial
+intelligence (AI), its potential for solving conventional challenges in wireless communications has also surfaced. Inspi red
+by this trend, we investigate the application of the advance d
+diffusion models (DMs), a representative class of generati ve
+AI models, to high dimensional wireless channel estimation .
+By capturing the structure of multiple-input multiple-out put
+(MIMO) wireless channels via a deep generative prior encode d
+by DMs, we develop a novel posterior inference method for
+channel reconstruction. We further adapt the proposed meth od
+to recover channel information from low-resolution quanti zed
+measurements. Additionally, to enhance the over-the-air v iability,
+we integrate the DM with the unsupervised Stein’s unbiased
+risk estimator to enable learning from noisy observations a nd
+circumvent the requirements for ground truth channel data t hat
+is hardly available in practice. Results reveal that the pro posed
+estimator achieves high-ﬁdelity channel recovery while re ducing
+estimation latency by a factor of 10 compared to state-of-th eart schemes, facilitating real-time implementation. More over , our
+method outperforms existing estimators while reducing the pilot
+overhead by half, showcasing its scalability to ultra-mass ive
+antenna arrays.
+Index Terms —MIMO channel estimation, deep learning, diffusion models, generative AI.
+I. I NTRODUCTION
+T
+O support the exploding demands of data transmission
+and diverse vertical application scenarios, next-generat ion
+wireless networks are poised to usher in an era characterize d
+by tens of thousands of antennas and the use of terahertz
+frequency bands [1], [2]. In this context, channel estimati on
+for the underlying high-dimensional multiple-input multi pleoutput (MIMO) systems is crucial for harnessing the potenti al
+gains of multiple antennas [3]. For this purpose, the number of
+pilot symbols is conventionally assumed to exceed the numbe r
+of transmit antennas, a requirement that becomes increasin gly
+burdensome as antenna array sizes escalate. Therefore, the
+challenge of acquiring accurate channel information with l imited pilot overhead has garnered substantial research inte rest.
+Traditional linear channel estimators, including the leas t
+squares (LS) and linear minimum mean-squared error
+X. Zhou, L. Liang, J. Zhang, P . Jiang, and S. Jin are with the Na tional
+Mobile Communications Research Laboratory, Southeast Uni versity,
+Nanjing 210096, China (e-mail: xy_zhou@seu.edu.cn; llian g@seu.edu.cn;
+jingzhang@seu.edu.cn; peiwenjiang@seu.edu.cn; jinshi@ seu.edu.cn). L.
+Liang is also with Purple Mountain Laboratories, Nanjing 21 1111, China. S.
+Jin is also with the National Key Laboratory of Advanced Comm unication
+Networks, Hebei Shijiazhuang 050081, China.
+Y . Li is with the Academy of Network & Communications of CETC, Hebei
+Shijiazhuang 050081, China, and also with the National Key L aboratory of
+Advanced Communication Networks, Hebei Shijiazhuang 0500 81, China (email: young_li_54@126.com).
+(LMMSE) methods, are widely adopted but struggle to scale
+effectively to high-dimensional MIMO systems. The LS estimator relies on sufﬁcient pilot measurements no less than
+the transmit antenna counts, leading to signiﬁcant trainin g
+overhead. For jointly Gaussian distributed channels and re ceived signals, the LMMSE method gives the maximum a
+posteriori estimate and generally achieves superior accuracy
+over LS [4]. However, this estimator requires the statistic s of
+channel correlation, typically demanding channel sample s izes
+proportional to the dimension of the covariance matrix.
+A majority of existing works exploit the sparsity of highdimensional wireless channels to simplify channel estimat ion
+using compressed sensing (CS)-based methods [5], assuming
+a sparse or low-rank channel representation in the angular
+domain or beamspace. Consequently, channel coefﬁcients ca n
+be recovered with a reduced number of pilot measurements.
+Standard l1-norm regularization in the angular domain was
+employed in [6] to develop the LASSO method for millimeter wave (mmWave) channel estimation. An alternative
+research direction investigated the application of approx imate
+message passing (AMP) [7] for CS-based channel recovery.
+Speciﬁcally, AMP has been combined with the expectation
+maximization (EM) algorithm to achieve enhanced estimatio n
+performance over traditional CS methods [8], [9]. This stra tegy also found successful applications in systems with lowresolution analog-to-digital converters (ADCs) [10]. Des pite
+the wide variety of CS-based channel estimation methods
+being proposed, a signiﬁcant roadblock before practical us e
+is that the sparsity assumption would not exactly hold in
+realistic propagation scenarios. In other words, sparsity alone
+is insufﬁcient to capture the structure of real-world chann els,
+as this simple hand-crafted prior (or assumed channel model )
+fails to adequately represent the propagation environment s
+across an entire urban cell [11].
+Following the trend of artiﬁcial intelligence (AI)-enhanc ed
+air interface, data-driven deep learning (DL) has been applied to address the dilemma of high-dimensional channel
+estimation [12]–[14]. These studies generally involve neu ral
+networks that are trained in a supervised manner, where
+the network learns to map the received pilot signals to the
+estimated channels. In [12], a learned denoising-based AMP
+(LDAMP) algorithm was proposed, which incorporated a denoising convolutional neural network (CNN) into the iterat ive
+recovery structure of AMP , constructing a high-performanc e
+DL-based estimator. Similarly, a two-stage DL-based estim ation scheme was developed in [13], integrating pilot design
+and data-aided strategies for enhancement. However, these
+=============================
+2
+supervised DL-based methods are measurement-speciﬁc and
+do not generalize effectively when the measurement setups,
+such as pilot and antenna counts, are altered.
+As a representative technology in the new era of AI,
+generative AI has been revolutionizing the forefronts of bo th
+academia and industry. Deep generative modeling has shown
+potent abilities in capturing highly complex relationship s,
+facilitating high-dimensional data synthesis and efﬁcien t data
+transmission, and circumventing the curse of dimensionali ty
+[15], [16]. Particularly, generative diffusion models (DM s)
+[17]–[19] have signiﬁcantly advanced generative modeling due
+to their ability to produce diverse high-quality samples th rough
+simple training implementations, laying the groundwork fo r
+numerous popular generative foundation models [20].
+Leveraging deep generative modeling to address conventional challenges in wireless transmission has also emerge d
+as a prominent topic. For channel estimation, generative AI
+models such as generative adversarial networks (GANs) [21] ,
+[22], variational autoencoders [23], and Gaussian mixture
+models [24], have been utilized for performance enhancemen t.
+These deep generative networks capture prior knowledge and
+offer a model-agnostic approach to characterize inherentl y
+structured or sparse channels, circumventing channel mode l
+assumptions that may not be applicable.
+As the most popular generative model, DMs’ proﬁciency
+in modeling intricate distributions and furnishing robust prior
+information underscores its promise in tackling inverse pr oblems such as channel estimation. A MIMO channel estimator utilizing score-based generative models (SGMs), close ly
+associated with DMs, was proposed in [25], achieving stateof-the-art estimation accuracy and robust out-of-distrib ution
+performance. However, the practical value of this scheme is
+hindered by the huge number of inference steps and network
+parameters involved, hardly satisfying the latency requir ement
+of channel estimation while leading to a substantial storag e
+burden. To address the challenge of real-time implementati on,
+the authors of [26] develop a low-complexity DM-based
+channel estimator using a lightweight CNN, which learns the
+channel prior within the angular domain. However, the proposed method necessitates orthogonal pilot sequences and f ull
+pilot measurements to conduct an LS estimate as initializat ion,
+leading to substantial overhead in high-dimensional MIMO
+systems. Moreover, applying these DM-based estimators [25 ],
+[26] to quantized MIMO receivers with low-resolution ADCs
+remains an open issue. Additionally, existing works assume the
+availability of a large dataset containing clean channel sa mples
+for training DMs. However, collecting such a dataset can be
+difﬁcult or even impossible for realistic air interfaces.
+In this paper, we propose a DM-based posterior inference
+method for high-dimensional MIMO channel estimation. Distinct from existing schemes, we design a conditional poster ior
+sampling process as the per-step update rule to recover the
+original channel from noise. The proposed method achieves
+precise estimation in the low-pilot regime with signiﬁcant ly
+lower latency than state-of-the-art schemes, while mainta ining
+favorable scalability to various system setups. Moreover, we
+apply our approach to channel estimation with low-resoluti on
+ADCs and scenarios wherein only noisy training data is
+available. The contributions of this paper are summarized a s
+follows.
+• DM-Based Channel Estimation: We utilize the powerful
+DM as a data-driven generative prior to characterize highdimensional MIMO channels and formulate a posterior
+channel estimator given pilot observations. By combining
+prior information from the pre-trained DM with a closedform approximation of the likelihood term, our method
+iteratively conducts conditional posterior estimation at
+each step. This posterior inference method, combined
+with a lightweight network architecture for the DM,
+enables high-ﬁdelity estimation with reduced latency.
+• Applying to Quantized Channel Estimation: We adapt
+the proposed method to channel estimation with lowresolution ADCs by modifying the likelihood information
+corresponding to the quantized measurements. To the best
+of our knowledge, this is the ﬁrst work to investigate
+the applications of DMs in few-bit quantized receivers.
+The developed scheme achieves notable performance
+enhancements over state-of-the-art quantized channel estimators while maintaining low latency.
+• Learning from Noisy Channel Realizations: We integrate Stein’s unbiased risk estimator (SURE) denoising
+[27] into the training of DMs to enable learning with
+noisy channel data. Results show that the model learned
+via the proposed scheme provides robust prior knowledge
+for channel estimation and enables competitive recovery
+accuracy. This strategy alleviates the requirements for
+substantial clean channel datasets and facilitates over-t heair (OTA) implementation.
+Notations: For any matrix A, AT , AH, and A− 1 represent the transpose, conjugate transpose, and inverse of A,
+respectively. Also, 0 is a zero vector, I is an identity matrix,
+∥·∥ 2 denotes the l2-norm, vec(·) denotes the vectorization
+operation,⊗ denotes the Kronecker product, E[·] denotes the
+expectation operator, and I(·) represents an indicator function
+that returns value one only when the event as the argument
+is true and zero otherwise. Moreover, Re(·) and Im(·) extract
+the real and imaginary parts of a complex value, respectivel y.
+N (z; µ, σ 2) represents a Gaussian random variable z with
+mean µ and variance σ 2. Finally, C and R denote the sets
+of complex and real numbers, respectively, [N ] is the set of
+nonnegative integers up to N , and U([N ]) denotes a discrete
+uniform distribution within [N ].
+II. P ROBLEM FORMULATION AND PRELIMINARIES
+This section commences with the formulation of the MIMO
+channel estimation problem. Subsequently, a brief overvie w of
+DMs is provided as the preliminaries.
+A. MIMO Channel Estimation
+Consider a point-to-point, narrowband MIMO system with
+Nt transmit and Nr receive antennas. A total of Np symbols
+are allocated for pilot transmissions and channel estimati on,
+where the k-th pilot symbol is denoted as pk∈ CNt× 1, k ∈
+[Np]. The received signal at this k-th slot is given by
+yk = Hpk + nk, (1)
+=============================
+3
+where H∈ CNr× Nt represents the MIMO channel matrix to
+be estimated, and nk ∼ CN(0, 2σ 2
+nI) denotes the additive
+white Gaussian noise (AWGN) vector with variance σ 2
+n per
+real/imaginary component. The MIMO channels are assumed
+to be quasi-static, remaining constant within the Np pilot transmissions. Therefore, the received signal during this train ing
+period can be written in the matrix form Y∈ CNr× Np as1
+Y = HP + N, (2)
+where P = [ p1, . . . , pNp] and N = [ n1, . . . , nNp] contain
+the stacked pilot symbols and noise vectors, respectively. For
+simplicity, the pilot symbols are supposed to be equiprobab ly
+drawn from the quadrature phase shift keying (QPSK) lattice ,
+i.e.,{± 1/
+√
+2± j/
+√
+2}, fulﬁlling the unit power constraint.
+Using vectorization, the signal model (2) can be reformulated as
+⃗y = ¯A⃗h + ⃗n, (3)
+where ⃗y = vec( Y), ⃗h = vec( H), ⃗n = vec( N), and
+¯A = PT⊗ INr. The MIMO channels are normalized to ensure
+that E[|⃗hij|2] = 1 . The signal-to-noise power ratio (SNR) is
+deﬁned as Nt/ (2σ 2
+n).
+Consider the angular domain representation of MIMO channels, which is a natural choice for channels at high-frequen cy
+bands characterized by high dimensionality and pronounced
+propagation directionality [5]. Assuming the use of unifor m
+linear arrays (ULAs) with half-wavelength spacing at both t he
+transmitter and receiver, the so-called virtual channel mo del
+[28] allows us to represent ⃗h with respect to the angular
+domain channel ⃗
+had as
+⃗h =
+(
+(AT
+T)H⊗ AR
+) ⃗
+had, (4)
+where AT ∈ CNt× Nt and AR ∈ CNr× Nr denote the discrete Fourier transform matrices corresponding to the arra y
+response matrices at the transmitter and receiver, respect ively.
+Substituting (4) into (3), we derive
+⃗y = Aad⃗had + ⃗n, (5)
+where Aad = ¯A
+(
+(AT
+T)H⊗ AR
+)
+∈ CNrNp× NrNt. For notational convenience, we consider the equivalent real-val ued
+form of (5) throughout this paper, given as
+y = Ah + n, (6)
+where y∈ RM× 1, A∈ RM× N , h∈ RN × 1, and n∈ RM× 1,
+with M = 2NrNp and N = 2NrNt.
+The objective of channel estimation is to estimate h given
+the received pilot measurements y and the knowledge of the
+pilot P. Let α = Np/N t denote the pilot density. When
+α < 1, channel estimation becomes an under-determined linear
+inverse problem, requiring strong priors for regularizati on.2
+1Although we assume a fully digital architecture in the syste m model, the
+proposed method can be readily extended to massive MIMO syst ems with
+hybrid analog-digital architectures.
+2In addition to leveraging strong prior information, such as deep generative
+priors, to reduce pilot overhead, deep learning-based chan nel extrapolation
+has also emerged as an effective alternative strategy [29]. However, as this
+paper focuses on a fundamentally different approach, the de tailed mechanisms
+of channel extrapolation and its comparison with the propos ed method are
+beyond the scope of this work.
+B. Denoising Diffusion Generative Models
+DMs are among the most advanced generative learning
+models. This class of models establishes a Markov chain of
+diffusion steps to incrementally introduce random noise to data
+and subsequently learn to invert the forward process to enab le
+high-quality data sample generation from noise [17], [18].
+Next, we introduce DMs with vectorized notations for convenience. Speciﬁcally, given a data prior distribution h0∼ p0(·),
+DMs’ forward process adds noise using a Gaussian transition
+kernel for T time steps,
+p(ht|ht− 1) =N (ht;
+√
+1− βtht− 1, β tI), t ∈ [T ], (7)
+where ht is the latent variable at time step t, and 0 < β 1 <
+β2 < . . . < β T < 1 denote the prescribed noise schedule.
+Deﬁning α t ≜ 1− βt and ¯α t ≜ ∏t
+i=1 α i and using the
+reparameterization trick, it is easy to derive that
+ht =√
+¯α th0 +√ 1− ¯α tǫt, ǫt∼N (0, I). (8)
+The noise schedule is crafted such that ¯α T ≈ 0, and
+hT approximately follows an isotropic Gaussian distribution
+N (0, I).
+Ideally, the reverse process recreates data samples from
+pure Gaussian noise by sampling from the reverse conditiona l
+distribution p(ht− 1|ht). However, p(ht− 1|ht) is generally
+intractable to calculate due to the unknown prior p0(·). Hence,
+DMs learn a variational Markov chain pθ (ht− 1|ht) parameterized by θ to conduct the reverse process hT → hT − 1→
+··· → h0. Note that the reverse conditional distribution is
+tractable if further conditioned on h0 [18], which also becomes
+Gaussian,
+p(ht− 1|ht, h0) =N (ht− 1; ˜µ t, ˜βtI), (9)
+˜µ t = 1√ α t
+(
+ht− 1− α t√ 1− ¯α t
+ǫt
+)
+, (10)
+˜βt = 1− ¯α t− 1
+1− ¯α t
+βt. (11)
+Therefore, it is reasonable to parameterize pθ as Gaussian,
+given by N (ht− 1; µ θ (ht, t ), ˜βtI), where µ θ is used to approximate ˜µ t. The objective is to learn an approximation
+of p(ht− 1|ht, h0) averaged across h0, which amounts to
+minimizing a series of Kullback-Leibler divergences betwe en
+Gaussians [18].
+The authors of [18] further parameterize µ θ using the same
+functional form as in (10), replacing ǫt with a neural network
+ǫθ (ht, t ). This network, referred to as the denoising network
+throughout this paper, takes the noisy ht in (8) and the time
+step t as inputs and predicts the additive noise ǫt for each
+time step. Consequently, a practically effective loss func tion
+is identiﬁed as follows
+LDM(θ ) = Eh0,ǫt,t
+[
+ǫt− ǫθ (√
+¯α th0 +√ 1− ¯α tǫt, t )
+
+2
+2
+]
+,
+(12)
+where t∼U ([T ]). After training, the parameters of ǫθ are
+ﬁxed, and data samples are generated by the following iterat ive
+step for t = T to 1,
+ht− 1 = 1
+√ α t
+(
+ht− 1− α t√ 1− ¯α t
+ǫθ (ht, t )
+)
++ ˜βtzt, (13)
+where zt∼N (0, I).
+=============================
+4
+(b) Reverse sampling step
+Measurement
+prior
+(a) Forward diffusion step
+Fig. 1. Block diagram of the proposed method, where (a) illus trates the
+forward diffusion involved in the training phase, and (b) de picts the reverse
+sampling step in the inference phase.
+III. P ROPOSED METHODS
+First, we establish the DM-based channel estimation scheme
+targeting the full-resolution system (6). Subsequently, w e
+investigate the application to scenarios with low-resolut ion
+ADCs. Finally, we consider training adaptations that enabl e
+learning the DM without ground truth channel data to enhance
+the practical viability of the proposed method.
+A. Diffusion Model-Based Channel Estimation
+We develop a posterior inference method for channel estimation, leveraging the DM as a deep generative prior. According to the Bayesian philosophy, the channel estimation
+problem of recovering h from y in (6) can be framed as
+conducting posterior inference on h, targeting the posterior
+distribution p(h|y) ∝ p0(h)p(y|h). We decouple this task
+into learning the unknown channel prior p0(·) in the ofﬂine
+training phase and recovering channels using the learned pr ior
+and pilot measurements in the online inference phase. The
+block diagram of the proposed method is illustrated in Fig. 1 .
+1) Learning a DM for Wireless Channels: The prior channel distribution p0(·) is generally hand-crafted in CS-based
+methods, such as the l0 sparsity used in orthogonal matching
+pursuit [30] and the l1 sparsity used in LASSO [6]. However, these hand-crafted priors may not fully represent the
+intricate structure of realistic wireless channels. To add ress
+this challenge, a pre-trained DM can be utilized as a datadriven prior by providing the score function 3 of the underlying
+channel distribution without assuming speciﬁc structures of
+the distribution. We follow [26] to adopt a lightweight CNN
+architecture (Fig. 14 in Appendix A) for the DM’s denoising
+network ǫθ and learn the channel distribution in the angular
+domain. This virtual channel representation is known to be
+compressible [33], especially for high-dimensional chann els,
+such that the network parameters can be signiﬁcantly diminished. Note that this strategy does not impose any assumptio ns
+on the structure or sparsity of the channel distribution.
+The denoising network ǫθ takes ht as the input, with the
+Transformer sinusoidal positional embedding [34] specify ing
+the time step index t, utilizes several convolutional layers for
+3The score function of a distribution p(h) is given by the gradient of the
+log-probability, i.e., ∇ h log p(h), which enables sampling from p(h) using
+Langevin dynamics [19], [31], [32].
+feature extraction, and ﬁnally outputs the predicted noise . Details of the network structure can be found in Appendix A. The
+network is trained by minimizing the mini-batch version of
+the loss function in (12). At each training step, a random dat a
+sample h0 is drawn from the channel dataset. Concurrently,
+random noise ǫ ∼ N(0, I) is generated and added to the
+selected sample h0 according to (8), where the ratio ¯α t is
+determined by a time step index t uniformly chosen from [T ].
+Then, the network parameters θ can be updated by taking the
+gradient descent step on
+∇ θ
+
+ǫ− ǫθ (√
+¯α th0 +
+√
+1− ¯α tǫ, t )
+
+2
+2 . (14)
+It is noteworthy that no information on the measurement
+model, e.g., the measurement matrix A and noise statistics, is
+involved in the training process, differentiating our appr oach
+from supervised learning-based channel estimators. This m easurement model-agnostic DM-based generative approach enhances robustness against variations in pilot counts, nois e
+distributions, and SNR values.
+2) Derivation of the Posterior Inference Algorithm: Our
+approach to solving the inverse problem in (6) originates
+from using the score of the posterior distribution for diffu sion
+posterior sampling [19]. Since DM’s forward process gradually perturbs the data with noise, what is required is the
+noise-perturbed posteriors score∇ ht log pt(ht|y) for ht with
+varying noise levels [35]. 4 Aligning with the reverse process of
+the DM, we use an iterative algorithm for channel estimation ,
+where each step t (from t = T to 1) applies the update rule
+as follows
+ht− 1 = 1
+√ α t
+(
+ht + (1− α t)∇ ht log pt(ht|y)
+)
+. (15)
+The intuition to employ this update rule is supported by the
+following proposition, proved in Appendix B.
+Proposition 1: The update rule in (15) gives a posterior
+mean estimate of the latent variable ht− 1 conditioned on ht
+and y, i.e., E[ht− 1|ht, y] =
+∫
+ht− 1pt− 1(ht− 1|ht, y)dht− 1.
+Remark 1: As indicated by Proposition 1, the conditional
+posterior mean update outlined in (15) utilizes the posteri or
+information, which is a combination of the prior and likelihood, to satisfy both prior and measurement consistency of
+the estimate. This leads to samples in high probability regi ons
+of the channel posterior distribution, particularly as t→ 0,
+boosting estimation performance. Moreover, the update rul e
+follows the deterministic sampling paradigm [36], elimina ting
+the extra perturbation added in the reverse process of DM ( zt
+in (13)). This strategy is known to enhance sample quality
+when fewer time steps are utilized.
+To derive the posterior score, the crucial observation is th at,
+by applying Bayes’ rule, it can be decomposed as [35], [37]
+∇ ht log pt(ht|y) =∇ ht log pt(ht) +∇ ht log pt(y|ht), (16)
+where the corresponding prior score can be approximated by
+the pre-trained DM’s denoising network as follows [19], [32 ]
+∇ ht log pt(ht)≈− 1
+√ 1− ¯α t
+ǫθ (ht, t ), (17)
+4Note that we use the index t to distinguish the noise-perturbed distribution
+at each time step from the distribution of the original clean data.
+=============================
+5
+where pt(ht) =
+∫
+p0(h0)p(ht|h0)dh0 represents the noiseperturbed data distribution at time step t. However, the likelihood score ∇ ht log pt(y|ht) becomes intractable for t > 0
+[35], [38]. To illustrate this assertion, let us revisit the definition of DM, which allows for representing pt(y|ht) as
+pt(y|ht) =
+∫
+p(y|h0)p(h0|ht)dh0. Herein, we have used the
+fact that ht and y are independent conditioned on h0, veriﬁed
+by the graphical model y ← h0 → ht of the DM [38].
+In the integral, the reverse probability p(h0|ht) can only be
+approximated by sampling from the entire DM, as discussed
+in Sec. II-B, making it challenging to compute.
+To resolve the challenge in handling ∇ ht log pt(y|ht), we
+resort to approximations using an uninformative prior assu mption inspired by [35]. Speciﬁcally, by assuming p0(h0) is
+uninformative with respect to p(ht|h0), we have p(h0|ht)∝
+p(ht|h0)p0(h0) ≈ p(ht|h0). This assumption is asymptotically precise when t → 0, as shown in the exempliﬁed
+veriﬁcation in [35, Appendix A]. To see why it works, recall
+that from (8) we have
+p(ht|h0)∝ exp
+(
+−∥ht−√
+¯α th0∥2
+2
+2(1− ¯α t)
+)
+, (18)
+which notably increases as t→ 0 due to the small amount
+of added noise ( ¯α t→ 1) at the initial stage of the forward
+process. Hence, the conditional probability p(ht|h0) dominates, and ignoring the prior would not result in signiﬁcant
+deviations.
+Based on the uninformative prior assumption, the noiseperturbed likelihood score can be derived in closed form as
+follows. Owing to the approximation p(h0|ht)∝ p(ht|h0)≈
+N (h0; 1
+√ ¯αt
+ht, 1− ¯αt
+¯αt
+I), h0 can be equivalently expressed as
+h0 = 1√ ¯α t
+(
+ht +√ 1− ¯α tu
+)
+, u∼N (0, I). (19)
+Therefore, the received signal y in (6) can be alternatively
+represented as
+y = 1√ ¯α t
+Aht +
+√ 1− ¯α t√ ¯α t
+Au + n. (20)
+Therefore, the noise-perturbed likelihood is in the form of a
+Gaussian distribution given by
+pt(y|ht) =N
+(
+y; 1√ ¯α t
+Aht, 1− ¯α t
+¯α t
+AAT + σ 2
+nI
+)
+, (21)
+and its score can be written as
+∇ ht log pt(y|ht)
+= 1√ ¯α t
+AT
+( 1− ¯α t
+¯α t
+AAT + σ 2
+nI
+) − 1 (
+y− 1√ ¯α t
+Aht
+)
+.
+(22)
+Remark 2: To mitigate the high-complexity matrix inversion
+in (22), based on the singular value decomposition (SVD) A =
+UΣVT , we can reformulate the computation as follows
+∇ ht log pt(y|ht)
+= 1√ ¯α t
+VΣ
+( 1− ¯α t
+¯α t
+Σ2 + σ 2
+nI
+) − 1 (
+UT y− 1√ ¯α t
+ΣVT ht
+)
+.
+(23)
+Algorithm 1 DM-Based Channel Estimation
+Input: A, y, σ 2
+n, pre-trained denoising network ǫθ , noise
+schedule{βt}T
+t=1, gradient scale s.
+1: Initialize: hT∼N (0, I).
+2: Compute: α t = 1− βt, ¯α t = ∏t
+i=1 α t, t ∈ [T ].
+3: for t = T to 1 do
+4: ht− 1 = 1
+√ αt
+(
+ht− 1− αt√ 1− ¯αt
+ǫθ (ht, t )
+)
+.
+5: Compute l =∇ ht log pt(y|ht) using (23).
+6: ht− 1← ht− 1 + s 1− αt√ αt
+l.
+7: end for
+Output: Estimated channel ˆh = h0.
+The SVD can be computed in advance and reused as long as
+the measurement matrix A remains ﬁxed. Hence, signiﬁcant
+computational costs are saved as compared to the per-step
+matrix inversion in (22).
+The proposed DM-based channel estimation scheme is outlined in Algorithm 1 and illustrated in the lower half of Fig. 1.
+Line 4 of the algorithm encodes the deep generative prior
+into the update, and Line 6 further incorporates the likelih ood
+score. According to [35] and [39], we adopt a gradient scale
+parameter s in the update rule to effectively weigh between
+the prior and likelihood. In literature, it is observed that
+s > 1 yields empirically enhanced performance. This can be
+attributed to the fact that the scaled score s·∇ ht log pt(y|ht)
+leads to a sharper likelihood pt(y|ht)s that emphasizes the
+mode of the posterior distribution, aiding in the generatio n
+of high-quality estimates [39]. Nevertheless, our algorit hm is
+robust to the selection of s, as shown in experiments.
+B. DM-Based Quantized Channel Estimation
+To reduce power consumption, low-resolution ADCs can be
+deployed at the receiver end. The quantized received signal is
+given by
+¯y = Q(y) = Q(Ah + n), (24)
+where Q(·) denotes the quantization function of the ADCs.
+A scalar quantizer that performs element-wise on the input i s
+assumed due to its simplicity and widespread usage.
+For ADCs with b quantization bits, the quantizer maps
+the input into a countable set of codewords, R =
+{r1, r 2, . . . , r 2b− 1}. The codewords correspond to intervals
+split by the quantization thresholds T ={(rlow
+k , r up
+k )| k∈
+[2b]}. For example, if Q(z) = ¯ z ∈ R, the input z would
+satisfy ¯zlow ≤ z < ¯zup, where ¯zlow and ¯zup represent the
+lower and upper thresholds with respect to the codeword ¯z,
+respectively. Considering a uniform mid-rise quantizer 5, we
+have rk = (2k− 2b− 1) ∆
+2 , k ∈ [2b],
+rlow
+k =
+{ −∞ , k = 1,(
+k− 2b− 1− 1
+)
+∆, k = 2, . . . , 2b,
+and
+rup
+k =
+{ (
+k− 2b− 1)
+∆, k = 1, . . . , 2b− 1,
++∞ , k = 2 b,
+5The proposed channel estimation method is not conﬁned to thi s choice
+and can be readily extended to more complex non-uniform quan tizers.
+=============================
+6
+where ∆ is the step size. For the selection of ∆, we utilize
+the received power-dependent step size [11],
+∆ =
+√
+Py/ 2∆b, (25)
+where Py = E[∥y∥2
+2] is the received power, and ∆b is the step
+size optimized for zero-mean unit variance Gaussian inputs
+[40]. In practical implementation, this variable step size can
+be realized by automatic gain control.
+When low-resolution ADCs are employed at the receiver,
+severe nonlinear effects exacerbate the difﬁculty of the ch annel
+estimation task. Therefore, the signiﬁcance of prior infor mation becomes more prominent in this ill-posed inverse probl em.
+That being said, the pre-trained DM seamlessly ﬁts this task as
+it exclusively models the channel prior distribution inste ad of
+learning the mapping from measurements to channel estimate s.
+Hence, the only thing to be modiﬁed compared to the inﬁnite
+resolution case is the noise-perturbed likelihood for quan tized
+measurements ¯y in (24).
+Building upon the preceding uninformative prior assumptio n
+and integrating (20) into (24), we have
+¯y = Q( 1
+√ ¯α t
+Aht + ˜n), (26)
+where ˜n∼N (0, Ct) with Ct = 1− ¯αt
+¯αt
+AAT + σ 2
+nI. Denoting
+zt ≜ Aht√ ¯αt
+, the noise-perturbed likelihood can be revised as
+[41]
+pt(¯y|ht) =
+∫ M∏
+m=1
+I
+(
+zm + ˜nm∈ Q− 1(¯ym)
+)
+·N (˜n; 0, Ct)d˜n, (27)
+where zm, ˜nm, and ¯ym denote the m-th element of zt, ˜nt,
+and ¯y, respectively. The notation Q− 1(¯ym) represents the
+quantization interval associated with the quantized outpu t ¯ym.
+It is difﬁcult to exactly compute (27) since Ct is generally
+a non-diagonal matrix [41], resulting in a computationally expensive high-dimensional integral. To simplify, and motiv ated
+by [41], we further assume that A is row-orthogonal such
+that AAT reduces to a diagonal matrix. By combining this
+assumption with the previous uninformative prior assumpti on,
+we establish the following proposition for a closed-form
+approximation of∇ ht log pt(¯y|ht). The detailed derivation is
+left in Appendix C.
+Proposition 2: Assuming an uninformative prior, i.e.,
+p(h0|ht) ∝ p(ht|h0)p0(h0) ≈ p(ht|h0), and a roworthogonal A, the noise-perturbed likelihood score for ¯y can
+be derived in closed form as
+∇ ht log pt(¯y|ht) = 1
+√ ¯α t
+AT g, (28)
+where g = [ g1, g 2, . . . , g M ]T ∈ RM× 1, the m-th ( m∈ [M ])
+element given by
+gm =
+exp
+(
+− (˜ylow
+m )2
+2
+)
+− exp
+(
+− (˜yup
+m )2
+2
+)
+√
+2π ˜σm (Φ(˜yup
+m )− Φ(˜ylowm )) , (29)
+where
+˜yup
+m = ¯yup
+m− zm
+˜σm
+, ˜ylow
+m = ¯ylow
+m − zm
+˜σm
+, (30)
+Φ(u) = 1√
+2π
+∫ u
+−∞ e− z2
+2 dz denotes the cumulative distribution
+function of the standard Gaussian distribution, and ˜σ 2
+m =
+1− ¯αt
+¯αt
+∥aT
+m∥2
+2 + σ 2
+n with aT
+m∈ R1× N denoting the m-th row of
+A. In (30), ¯ylow
+m and ¯yup
+m denote the lower and upper thresholds
+with respect to the codeword ¯ym, respectively.
+Based on Proposition 2, we can adapt Algorithm 1 to lowresolution quantization by substituting Line 5 of the algor ithm
+with the modiﬁed noise-perturbed likelihood score in (28).
+Remark 3: To gain insights, the row-orthogonal assumption
+of A renders the covariance of the effective noise ˜n diagonal.
+In other words, the elements of ˜n would be independent of
+each other. Therefore, the high-dimensional integral invo lved
+in (27) can be decoupled, leading to signiﬁcant simpliﬁcati on
+of computation. For practical considerations, this assump tion
+can be met through the use of orthogonal pilots.
+C. Learning from Noisy Channel Realizations
+In practical air interfaces, acquiring a large dataset comprising ground truth channel samples for training DL-based
+channel estimators is expensive or impossible. A potential
+approach to addressing this challenge is to enable learning
+the models solely using noisy channel realizations as the
+training data [11], [42], [43]. We investigate the adaptati on
+of the proposed approach in this subsection. Speciﬁcally,
+we consider an LMMSE estimator for acquiring the training
+channel dataset from noisy pilot measurements. The acquire d
+training sample is thus statistically equivalent to an AWGN
+observation of the true channel h, i.e.,
+˜h = h + w, (31)
+where w ∼ N (0, σ 2
+wI) is the estimation error with σ 2
+w
+denoting the error variance [44]. We further normalize ˜h to
+have unit power to align it with the noise model of the DM
+in (8),
+¯h =
+√
+¯α tw h +
+√
+1− ¯α tw ǫ, (32)
+where ¯h =√ ¯α tw
+˜h, ¯α tw = 1
+1+σ2w
+, and
+tw = arg min
+t∈ [T ]
+|¯α t− ¯α tw|. (33)
+Inspired by [43], we develop a training strategy for the DM
+when only a noisy channel dataset ¯H ={¯h(i)} is available
+by coupling the SURE denoising into the training of DM. To
+begin, we provide a brief introduction to the SURE denoising .
+The SURE is a classical solution for learning a denoiser
+to reconstruct data from noisy observations without access to
+ground truth data [27]. It offers an unbiased estimate of the
+MSE loss that necessitates the ground truth h. The SURE loss
+for (32) is given by [45]
+LSURE,σw (θ)
+= E¯h
+[ 
+
+
+fθ (¯h)− 1
+√ ¯α tw
+¯h
+
+
+
+
+2
+2
++ 2σ 2
+w·div¯h(fθ (¯h))
+]
+, (34)
+where fθ (·) is the denoiser that takes the noisy ¯h as input and
+outputs an estimate of h, and div¯h(·) denotes the divergence
+=============================
+7
+Fig. 2. Block diagram of the SURE-DM’s training ﬂow.
+deﬁned as the sum of partial derivates with respect to each
+element of ¯h given by
+div ¯h(fθ (¯h)) =
+N∑
+n=1
+∂[fθ (¯h)]n
+∂¯
+hn
+. (35)
+To avoid the high-complexity N -times partial derivates involved in this deﬁnition, we follow the well-established pr actice [46] to simplify computation by employing a Monte Carlo
+approximation as follows
+div¯h(fθ (¯h))≈ vT
+( fθ (¯h + εv)− fθ (¯h)
+ε
+)
+, (36)
+where v∼N (0, I), and ε is a small positive number, which
+is set to 10− 5 in experiments according to [47].
+Collectively, the proposed method adds noise to the MMSEdenoised channel samples obtained by SURE denoising and
+learns the corresponding generative prior based on DM’s
+training objective. The SURE denoising and DM’s training
+can be uniﬁed by Tweedie’s formula [48], enabling both parts
+to share the same network structure ǫθ while using different
+parameters, θ 1 and θ 2. We adopt separate weights for the
+SURE and DM due to the fundamentally different denoising
+objectives of the two components, with SURE targeting a
+single noise level and DM adapting to multiple noise levels.
+The block diagram of the proposed training scheme, termed
+SURE-DM, is presented in Fig. 2.
+Speciﬁcally, for the noise model in (32), Tweedie’s formula
+[48] introduces a MMSE denoiser,
+E[h|¯h] = 1
+√ ¯α tw
+( ¯h + (1− ¯α tw )∇ ¯h log p(¯h)
+)
+. (37)
+We can replace ∇ ¯h log p(¯h) with the score estimate on the
+right-hand side (RHS) of (17) and approximate the MMSE
+denoiser as
+fθ 1 (¯h, t w) = 1
+√ ¯α tw
+( ¯h−
+√
+1− ¯α tw ǫθ 1 (¯h, t w)
+)
+. (38)
+This approximate MMSE denoiser can be learned using the
+SURE loss in (34). After the convergence of the training for
+the MMSE denoiser, the parameters θ 1 are ﬁxed, and the DM’s
+denoising network ǫθ 2 can be trained based on the denoised
+samples ˆh0 = fθ 1 (¯h, t w). This training process employs the
+loss function from (12), where the ground truth h0 is replaced
+by the denoised samples ˆh0.
+We note that although this strategy differs from learning
+directly on ground truth samples, the SURE-denoised sample s
+serve as an effective alternative, as veriﬁed by simulation
+results. Therefore, this strategy offers an approach to lea rning
+a DM for wireless channels without the need for a signiﬁcant
+amount of clean channel data, which can be challenging to
+acquire in practice.
+IV. N UMERICAL RESULTS
+This section presents numerical results to evaluate the pro posed DM-based channel estimator. We initiate by introduci ng
+experimental details including datasets and training setu ps.
+Then, we investigate the channel estimation performance of
+the proposed method in both full- and low-resolution receiv ers.
+Next, we conduct experiments to validate the effectiveness
+of the proposed SURE-DM scheme. Finally, we provide a
+detailed complexity analysis.
+A. Experimental Details
+We adopt the QuaDRiGa toolbox [49] as the channel
+simulator to generate training, testing, and validation da ta.
+We consider an urban macro-cell line-of-sight (LOS) scenar io
+according to the 3rd generation partnership project (3GPP)
+38.901 technical report [52]. The carrier frequency is set
+to 40 GHz. ULAs with “3GPP-3D” antennas featuring halfwavelength spacing are utilized at both the base station (BS )
+and the multi-antenna user terminal (UT). Downlink transmi ssion is assumed, where the BS’s antenna array is placed at
+a height of 25 m. The UT randomly resides in a 120◦ cell
+sector with a radius of 500 m and a guard distance of 35 m
+to the BS. The number of antennas at the BS and UT is set as
+Nt = 64 and Nr = 16 , respectively. A total of D = 100 , 000
+channel samples are generated as the training dataset, each
+with different UT locations to enhance diversity. Two disti nct
+setups are considered, i.e., noiseless and noisy datasets. For the
+noiseless case (Sections IV -B and IV -C), a simulated datase t
+H ={h(i)}D
+i=1 containing ground truth samples generated via
+QuaDRiGa is employed; for the noisy case (Section IV -E),
+the simulated dataset H serves as a benchmark for deriving
+normalized LMMSE estimates as given in (32), constituting
+a noisy dataset ¯H = {¯h(i)}D
+i=1. Furthermore, a validation
+dataset containing 100 channel realizations is utilized fo r
+hyperparameter tuning.
+During training, the number of epochs is set to 500. The
+batch size is conﬁgured as 128. The Adam optimizer with the
+learning rate ﬁxed as 10− 4 is utilized. For the noise schedule
+{βt}T
+t=1 of DM, we employ the linear schedule 6 prescribed
+in [53, Table 1] for different numbers of time steps T . For
+the backbone CNN of the denoising network, the maximum
+channel size is set as Smax = 64 , leading to the channel
+sizes of different convolutional layers as shown in Fig. 14.
+Details of the network are illustrated in Appendix A. The
+gradient scale s of the proposed approach is selected by grid
+search using the validation dataset. During testing, we gen erate
+100 channel realizations with UT locations that differ from
+the training dataset to assess the estimation normalized MS E
+(NMSE) performance deﬁned as
+NMSE = E∥ˆh− h∥2
+2
+∥h∥2
+2
+. (39)
+6We also tried other advanced noise schedules, including the quadratic [50]
+and exponential schedules [51], but did not observe perform ance enhancement.
+=============================
+8
+The channel samples are normalized by utilizing the average
+channel power calculated from the training dataset across a ll
+data samples and channel entries, ensuring consistency wit h
+the deﬁnition of SNR adopted in the system model. The pilot
+symbols are randomly drawn from the QPSK lattice unless
+noted otherwise.
+The following baseline methods are compared:
+• LMMSE: Linear estimator using the sample covariance computed via all training samples, Ch =
+1
+D
+∑D
+i=1 h(i)(h(i))T , and computing the estimate as ˆh =
+ChAT (AT ChA + σ 2
+nI)− 1y [4].
+• Bussgang LMMSE (BLMMSE) : The linear estimator
+introduced in [54] that adapts to low-resolution measurements based on Bussgang decomposition [55].
+• LASSO: A standard l1-norm regularization-based CS
+channel recovery method within the angular domain [6].
+• EM-GM-AMP: The AMP-based iterative CS scheme
+from [8], which adopts a Gaussian mixture prior for
+angular domain channels.
+• LDAMP: A supervised DL-based channel estimator by
+unfolding the AMP method and incorporating a denoising
+CNN [12]. We use the implementation from the publicly
+available code. 7
+• V ariational autoencoder (V AE): The V AE-based channel estimator that models the channel distribution as
+conditionally Gaussian. During inference, the estimator
+parameterizes the channel covariance for each received
+measurement, based on which individual LMMSE ﬁlters
+are employed to derive the ﬁnal estimates [11], [23]. We
+adopt the publicly accessible implementation. 8
+• SGM: The SGM-based estimator from [25], which learns
+a score-based generative prior and performs estimation
+using annealed Langevin dynamics. We utilize the reference code repository 9 for implementation and adopt the
+deepest model in [25] for maximizing performance.
+Hyperparameters of these baselines are meticulously tuned
+based on the validation dataset. Note that for the LDAMP and
+V AE methods, a distinct model is trained for each value of
+SNR, pilot density α , and quantization bit count to maximize
+their performance due to their supervised learning nature.
+This results in substantial memory overhead compared to
+the proposed approach, which adopts a single model that is
+agnostic to these variables, enabling it to efﬁciently hand le
+various conﬁgurations without the need for retraining. The
+GAN-based channel estimator from [21] is not selected as a
+baseline due to its performance saturation at high SNRs, as
+demonstrated in [25].
+B. Full-Resolution Channel Estimation
+We ﬁrst evaluate the estimation performance of the proposed DM-based method in the full-resolution receiver. Fig . 3
+presents the NMSE as a function of the pilot density α with the
+SNR ﬁxed as 30 dB. We consider three distinct conﬁgurations
+for the proposed method. The former two are equipped with
+7https://github.com/hehengtao/LDAMP_based-Channel-estimation
+8https://github.com/benediktfesl/Quantized_Channel_Estimation
+9https://github.com/utcsilab/score-based-channels
+Fig. 3. NMSE with respect to the pilot density of the proposed DM-based
+channel estimator across various conﬁgurations (SNR = 30 dB).
+(a) NMSE
+L ASSO EM- GM- AMP LMMSE V AE LD AMP SGM DM
+10
+−3
+10
+−2
+10
+−1
+10
+0
+Latency [Seconds]
+(b) Latency
+Fig. 4. NMSE performance and estimation latency when α = 1.
+T = 100 and T = 1000 , respectively. The last one, also
+equipped with T = 100 time steps, utilizes an enhancing
+strategy to reﬁne the estimate by iterating the update rule
+3 rounds at each time index t ∈ [0, T / 2], i.e., the latter
+half of the reverse process. This strategy, termed “DM T100Enhanced”, is motivated by the observation that there exist s
+a reﬁnement stage as t approaches 0, during which using
+additional sampling iterations can signiﬁcantly enhance t he
+estimation performance [56], [57]. As shown in Fig. 4(a), th e
+“DM T100-Enhanced” variant outperforms the vanilla versio ns
+with both T = 100 and T = 1000 , particularly when α is
+=============================
+9
+Fig. 5. NMSE performance when α = 0.6.
+small. Similar phenomena are noted in the low SNR regime,
+showcasing the superiority of this variant. Therefore, thi s
+variant is maintained for the remaining experiments. Moreo ver,
+the ﬁgure shows that the NMSE improvement within the
+range α∈ (0. 4, 1] is relatively gradual compared to the rapid
+decrease in estimation error within the range α ∈ [0. 2, 0. 4].
+This result reveals that the prior incorporated in the DM can
+provide sufﬁcient information for approaching the recover y
+performance achieved in a fully determined inverse problem .
+Fig. 4 compares the NMSE and latency of the proposed
+method with baselines when the pilot density is α = 1 .
+As shown in Fig. 4(a), the proposed DM-based approach
+outperforms all the compared schemes by a wide margin in
+estimation accuracy except for the high-complexity SGM. Du e
+to the absence of true covariance information, the LMMSE
+estimator only uses an estimated sample covariance, hence
+lagging behind the DM that can capture deep-level propagati on
+features. In addition, we compare the proposed approach
+with the DM-based channel estimator introduced in [26],
+which fails to achieve the same performance as the proposed
+approach. This disparity can be attributed to the fact that t he
+theoretical framework and algorithm design presented in [2 6]
+rely on the assumption of orthogonal pilot sequences and ful l
+pilot measurements. In contrast, the proposed method is not
+restricted by this assumption, enabling its applicability to scenarios with non-orthogonal pilot sequences, under-determ ined
+measurements (i.e., Np < N t), and low-resolution ADCs.
+Given the limitations of the DM-based approach in [26] withi n
+these contexts, we have opted not to include it as a baseline f or
+comparison in the subsequent simulations. Fig. 4(b) presen ts
+the online estimation latency per channel realization acro ss
+the compared methods. The latency is evaluated on a machine
+with an NVIDIA Tesla V100 GPU and an Intel Xeon E54627 CPU. The ﬁgure demonstrates that the proposed method
+achieves notable latency reduction compared to the SGM,
+making it one of the most efﬁcient methods among those
+compared. This advantage can be attributed to the lightweig ht
+network architecture, substantially reduced time steps, a nd
+low computational overhead at each step. Considering the
+comparable performance to SGM as depicted in Fig. 4(a),
+our method can be viewed as a favorable option for wireless
+channel estimation featuring real-time implementation.
+s=0.0 (NMSE=1.20 dB) s=0.2 (NMSE=-5.32 dB) s=0.5 (NMSE=-12.42 dB) s=1.0 (NMSE=-13.00 dB)
+s=2.0 (NMSE=-16.64 dB) s=4.0 (NMSE=-17.25 dB) s=10.0 (NMSE=-16.87 dB) Ground T ruth
+Fig. 6. Recovered channel images and NMSE performance of the proposed
+method with different gradient scales. The SNR is 20 dB, and t he pilot density
+is α = 0.6.
+Fig. 7. Robustness of the proposed method under mismatch cha nnel scenarios.
+We evaluate the performance in an NLOS scenario with α = 1.
+We further investigate the impact of a limited number of pilots on performance comparisons. Fig. 5 illustrates the NMS E
+when the pilot count is Np = 38 (α = Np/N t≈ 0. 6). As
+demonstrated in the ﬁgure, the DM-based method maintains
+its effectiveness under this limited pilot scenario owing t o the
+powerful prior learned by the DM. The gains over baselines
+become even more pronounced.
+Fig. 6 analyzes the performance of the proposed estimator
+using various choices of the gradient scale s introduced in
+Algorithm 1 by visualizing the recovered channel via graysc ale
+plots. It is observed that the proposed method is empiricall y
+robust to the selection of this hyperparameter: when s ranges
+from 1.0 to 10.0, the NMSE remains consistent and the
+recovered channels closely resemble the ground truth chann el.
+To verify the robustness of the proposed deep generative
+prior-based method, we consider a mismatched channel setti ng
+in Fig. 7. Speciﬁcally, we deploy the DM trained using LOS
+channel samples in a non-line-of-sight (NLOS) scenario (wi th
+other conﬁgurations remaining unchanged) for channel esti mation without any retraining or adaptation. We also presen t
+the NMSE of benchmark models trained with NLOS channel
+samples. As shown in the ﬁgure, the performance loss of the
+proposed method in mismatched setups is very small compared
+to that of the LMMSE and LDAMP , similar to the SGM
+baseline. This can be attributed to the powerful distributi on
+coverage capability of generative DMs [17].
+=============================
+10
+(a) NMSE
+EM- GM- AMP BLMMSE V AE SGM DM
+10
+−3
+10
+−2
+10
+−1
+10
+0
+Latency [Seconds]
+(b) Latency
+Fig. 8. NMSE performance and estimation latency under 1-bit ADCs when
+α = 1.
+C. Low-Resolution Channel Estimation
+In this subsection, we evaluate the channel estimation performance when the receiver is equipped with few-bit ADCs.
+Note that the pilot sequence (QPSK-based) is not speciﬁcall y
+crafted to adhere to the row-orthogonal assumption of A
+as outlined in Proposition 2. Nonetheless, results show the
+robustness of the update rule derived in Proposition 2 to the
+violation of this assumption. We ﬁrst consider the extreme 1 bit ADC scenario, where the quantization function becomes
+a sign function. The corresponding NMSE performance and
+estimation latency is shown in Fig. 8. Fig. 8(a) showcases th at
+the DM-based channel estimator using the revised likelihoo d
+score for low-resolution ADCs, i.e., “w/ (28)”, outperform s
+linear (BLMMSE), CS-based (EM-GM-AMP), and DL-based
+(V AE) estimators by more than 1 dB in NMSE. This ﬁgure
+also highlights the necessity of utilizing the revised scor e
+instead of the score for the full-resolution case in (23). It
+is observed that both SGM and the proposed DM for fullresolution channel estimation exhibit severe degradation when
+SNR > 5 dB, conﬁrming the signiﬁcance of the modiﬁcation
+to tackle nonlinear effects caused by low-resolution ADCs.
+Therefore, we always utilize this modiﬁcation for quantize d
+channel estimation in the rest of the experiments.
+Fig. 8(b) further reveals the superiority of the proposed
+method in computation efﬁciency. The latency of DM is comparable to the low-complexity LS estimator and is signiﬁcan tly
+Fig. 9. Performance with various pilot density α under 3-bit ADCs and
+SNR = 10 dB.
+Fig. 10. Performance with various ADC resolutions when α = 0.6.
+lower than other baselines, achieving a reduction of more th an
+10 folds. These results, combined with the performance gain s
+over all baselines shown in Fig. 8(a), underscore the practi cal
+feasibility and favorable properties of our method in massi ve
+MIMO channel estimation with few-bit ADCs.
+Next, we investigate the impact of pilot density on the
+estimation NMSE. Fig. 9 illustrates the NMSE of different
+estimators as a function of α = Np/N t when 3-bit ADCs are
+employed and SNR = 10 dB. It is observed that the proposed
+method outperforms all baselines while using less than 50%
+pilot overhead. We also show the performance of our method
+when using the orthogonal Zadoff-Chu (ZC) pilot sequence
+[10] with α = 1 , which satisﬁes the row-orthogonal assumption of A. In contrast, the performance degradation caused
+by using random QPSK pilots that violate the assumption is
+minimal, verifying the resilience of our method.
+We further show the estimation NMSE with respect to
+ADC resolutions in Fig. 10, where the pilot density is ﬁxed
+at α = 0 . 6. The ﬁgure reveals that the performance gap
+between using 1-bit and inﬁnite-bit ADCs remains mild at
+SNR≤ 0 dB, a desirable region for deploying low-resolution
+ADCs. Moreover, the proposed method constantly showcases
+notable gains over the powerful V AE baseline across various
+ADC resolutions.
+D. End-to-end Bit Error Rate (BER) Performance
+In this subsection, we evaluate the proposed estimator
+=============================
+11
+Fig. 11. Block diagram of the considered system setup for eva luating the end-to-end BER performance.
+Fig. 12. End-to-end BER performance of the downlink communi cation link
+using the proposed estimator.
+using the end-to-end BER performance within a downlink
+transmission system (Fig. 11) as the metric. The channel
+setup and the antenna conﬁguration align with the descripti on
+provided in Sec. IV -A. For pilot transmissions, a pilot matr ix
+P∈ CNt× Np with Np = 38 is sent by the transmitter, and the
+received signal Y at the user is utilized for channel estimation,
+resulting in ˆH. During the data transmission phase, a rate-1/2
+low-density parity-check (LDPC) code with a codeword size o f
+648 bits is adopted to encode the information bits b, followed
+by quadrature amplitude modulation (QAM) to generate the
+data symbols. The modulation scheme is selected as 64-QAM.
+The data symbols are partitioned into Ns = 8 streams, denoted
+as a data matrix D over multiple channel realizations, and
+are subsequently precoded for transmission over Nt = 64
+antennas. We assume perfect channel state information (CSI )
+at the transmitter, and the digital precoder V is constructed
+by the ﬁrst Ns right-singular vectors of the channel matrix H,
+obtained through singular value decomposition (SVD). At th e
+receiver, the data observation YD is LMMSE equalized given
+the estimated channel ˆH, soft demapped, and decoded by the
+LDPC decoder to produce the estimated information bits ˆb,
+with BER computed after 5× 104 codewords are transmitted.
+Fig. 12 compares the BER performance when different
+channel estimators are used. The LASSO, EM-GM-AMP , and
+V AE estimators are not considered in this comparison due to
+their estimation NMSE ﬂoors at high SNRs, which hinders
+effective data transmission. The end-to-end BER performan ce
+with perfect CSI at the receiver is adopted as a performance
+upper bound for comparison. The ﬁgure illustrates that our
+proposed estimator achieves a signiﬁcant reduction in BER a t
+high SNRs, outperforming the LMMSE- and LDAMP-based
+(a) Full-resolution
+(b) 3-bit quantization
+Fig. 13. Performance evaluation of SURE-DM in full-resolut ion and lowresolution cases.
+approaches by more than 5 dB and surpassing the more complicated SGM-based approach. These ﬁndings underscore the
+signiﬁcance of the high-ﬁdelity channel acquisition provi ded
+by the proposed DM-based estimator in improving end-to-end
+system performance.
+E. Effectiveness of SURE-DM
+Previous subsections assume the availability of ground tru th
+channel samples. Next, we target the case where only noisy
+channel data is accessible to evaluate the effectiveness of the
+proposed SURE-DM. We ﬁrst train the MMSE denoiser for
+100 epochs using the SURE loss given the noisy dataset ¯H =
+{¯h(i)}D
+i=1, and then train the DM for 500 epochs using the
+MMSE-denoised samples corresponding to {¯h(i)}D
+i=1.
+Fig. 13 shows the NMSE performance of the model trained
+using SURE-DM. We adopt noisy training datasets collected a t
+=============================
+12
+TABLE I
+COMPLEXITY , L ATENCY , AND PARAMETERS COMPARISON
+FLOPs Latency [ms] Parameters
+Methods
+(Nr, Nt) (16, 64) (32, 128) (16, 64) (32, 128) (16, 64) (32, 128)
+BLMMSE [54] 4.9G 154.4G 14 1820 1.05 × 106 1.68 × 107
+V AE [11] 5.9G 133.9G 15 > 104 8.95 × 106 1.43 × 108
+SGM [25] 476.8G 1907.2G 280 610 5.89 × 106
+DM 5.5G 22.4G 4.17 10 5.50 × 104
+Note: The FLOPs count and latency is evaluated under 1-bit AD Cs and α = 0 .6 and averaged over 100
+channel realizations.
+medium and low SNR values, corresponding to σ 2
+w∈{ 0. 1, 1}
+as illustrated in Sec. III-C. The baselines include the LMMS E
+(BLMMSE) method that computes the channel covariance
+using noisy training datasets and the DM trained without
+SURE denoising, marked by “Naive”. We also consider the
+LMMSE (BLMMSE) and DM equipped with ground truth
+channel samples as training datasets, marked by “Oracle”.
+Fig. 13(a) presents the results in the full-resolution case .
+LMMSE and the naive DM exhibit notable performance
+decline, especially when learning at the high noise level of
+σ 2
+w = 1 , since they overﬁt to the noisy data. Our SUREDM models exhibit markedly enhanced performance by using
+tailored sequential training, effectively realizing deno ising
+and subsequently learning the structure of the denoised dat a.
+Particularly, the SURE-DM with highly noisy data ( σ 2
+w = 1 )
+even performs on par with the LMMSE using clean data.
+Fig. 13(b) further shows the results when employing 3-bit
+ADCs, and similar trends as Fig. 13(a) can be observed.
+F . Complexity Analysis
+We investigate the complexity aspect of the proposed
+method in this subsection. The metrics we evaluate include
+the inference ﬂoating point operations (FLOPs) count, the
+latency, and the number of parameters in the model, as shown
+in Table I. We consider two MIMO sizes to analyze the
+complexity scaling behavior with respect to the antenna cou nt.
+The table demonstrates that the FLOPs count of the proposed DM-based estimator is comparable to BLMMSE and
+V AE at the MIMO size of (Nr, N t) = (16 , 64) and significantly lower than all baselines when (Nr, N t) = (32 , 128).
+This result underscores the superior scalability of our met hod
+to large-scale MIMO systems due to its linear complexity in
+proportion to the antenna count. For the estimation latency ,
+similar results can be observed: our method achieves a reduc tion by a factor of 60 at the MIMO size of (32, 128). In terms
+of model parameters, BLMMSE requires N 2
+r N 2
+t parameters to
+represent the channel covariance, imposing a huge burden as
+the system dimension increases. For SGM and the proposed
+DM, the input size (Nr, N t) does not affect the number of
+parameters due to their fully convolutional nature, a disti nct
+advantage for scaling to large MIMO dimensions. Moreover,
+DM’s parameter count is notably lower than SGM due to the
+lightweight architecture, markedly reducing memory usage .
+Positional 
+embedding
+Dense
+Conv 3 × 3
+ReLU Conv 3 × 3
+32 64 2264 432 2
+Connection
+Multiplication
+(pointwise)
+Addition
+(pointwise)
+Fig. 14. Structure of the DM’s denoising network ǫθ using a lightweight
+CNN with positional embedding of the time step [26]. With a li ttle abuse of
+notations, we use ht to denote the matrix form channel sample.
+V. C ONCLUSION
+In this paper, we proposed a deep generative prior-aided
+MIMO channel estimator using denoising diffusion generati ve
+models. Based on the prior channel knowledge learned by the
+DM, a posterior inference method was developed to accuratel y
+recover high-dimensional MIMO channels and tackle quantized measurements when low-resolution ADCs are employed.
+Furthermore, we combined the DM’s training with SURE denoising to enable learning from noisy observations. Extens ive
+numerical simulations showcase that the proposed method
+outperforms existing linear, CS-, and DL-based channel estimators in NMSE performance. It also achieves substantial
+latency reduction compared to state-of-the-art methods in both
+full- and low-resolution cases. This generative learning- based
+approach demonstrates exceptional scalability and offers a
+promising solution for high-dimensional channel estimati on
+in next-generation wireless networks.
+Although the proposed method offers signiﬁcant advantages ,
+further endeavors are needed to address the theoretical ana lysis
+on its robustness to out-of-distribution channel data, as w ell as
+the fast adaptation under limited data samples. Additional ly,
+theoretical justiﬁcations for the heuristic enhancements used
+in the proposed approach, such as iterative reﬁnement and th e
+gradient scaling parameter, warrant further investigatio n.
+APPENDIX A
+DETAILS OF THE DENOISING NETWORK STRUCTURE
+The denoising network (Fig. 14) takes the matrix form of ht
+as the input, treating its real and imaginary parts as two sep arate convolutional channels. Aligning with common practic es,
+=============================
+13
+network parameters are shared across all time steps, and tim e
+step index t is speciﬁed to the network as a vector t∈ RSinit
+via the Transformer sinusoidal positional embedding [34]. The
+time feature vector t is subsequently passed through a fully
+connected dense layer and the output is divided into the scal ing
+subvector ts and the bias subvector tb, both of size Smax, the
+maximum number of convolutional channels in the network.
+Two convolutional layers using kernels of sizes 3× 3 initially
+process the input, with the number of convolutional channel s
+linearly increased to Smax, where the ﬁrst layer employs the
+rectiﬁer linear unit (ReLU) activation. Next, the time feat ures
+ts and tb are inserted. Subsequently, three convolutional layers
+(the ﬁrst two layers equipped with the ReLU activation)
+transform intermediate results back to the input size and de rive
+the output via linearly decreasing convolutional channels .
+APPENDIX B
+PROOF OF PROPOSITION 1
+We commence with the representation of pt(ht|y) by
+marginalizing out ht− 1 conditioned on y,
+pt(ht|y) =
+∫
+pt(ht|ht− 1, y)pt− 1(ht− 1|y)dht− 1. (40)
+By taking the gradient with respect to ht on both sides, we
+have
+∇ ht pt(ht|y) =
+∫
+pt− 1(ht− 1|y)∇ ht pt(ht|ht− 1, y)dht− 1
+=
+∫
+pt− 1(ht− 1|y)pt(ht|ht− 1, y)
+·∇ ht log pt(ht|ht− 1, y)dht− 1, (41)
+where the last equation originates from the identity
+∇ x log f (x) = ∇ xf (x)/f (x). Noting that ht and y
+are conditionally independent given ht− 1, we replace
+∇ ht log pt(ht|ht− 1, y) by∇ ht log p(ht|ht− 1) and derive
+∇ ht pt(ht|y) =
+∫
+pt− 1(ht− 1|y)pt(ht|ht− 1, y)
+·
+√
+α tht− 1− ht
+1− α t
+dht− 1. (42)
+where we have utilized the fact that p(ht|ht− 1) =
+N (ht;√ α tht− 1, (1− α t)I) according to (7) to obtain the score
+∇ ht log p(ht|ht− 1). The RHS of (42) can be expanded as
+1
+1− α t
+( ∫ √ α tht− 1pt− 1(ht− 1|y)pt(ht|ht− 1, y)dht− 1
+− ht
+∫
+pt(ht|ht− 1, y)pt− 1(ht− 1|y)dht− 1
+)
+= 1
+1− α t
+( √ α tpt(ht|y)
+∫
+ht− 1pt− 1(ht− 1|ht, y)dht− 1
+− htpt(ht|y)
+)
+= pt(ht|y)
+1− α t
+(√ α tE[ht− 1|ht, y]− ht), (43)
+where we use the Bayes’ rule pt− 1(ht− 1|y)pt(ht|ht− 1, y) =
+pt− 1(ht− 1|ht, y)pt(ht|y) and (40) to derive the ﬁrst equality.
+Replacing the RHS of (42) with (43), we have
+∇ htpt(ht|y)
+pt(ht|y) = 1
+1− α t
+(√ α tE[ht− 1|ht, y]− ht). (44)
+Recalling the identity ∇ x log f (x) =∇ xf (x)/f (x), we get
+∇ ht log pt(ht|y) = 1
+1− α t
+(√ α tE[ht− 1|ht, y]− ht). (45)
+The conditional posterior mean E[ht− 1|ht, y] as given in the
+RHS of (15) can be derived by rearranging this result, thereb y
+completing the proof.
+APPENDIX C
+PROOF OF PROPOSITION 2
+Under the assumption that A is row-orthogonal such that
+AAT is a diagonal matrix, each element ˜nm of the effective noise ˜n independently follows N
+(
+0, ˜σ 2
+m
+)
+, where ˜σ 2
+m ≜
+1− ¯αt
+¯αt
+∥aT
+m∥2
+2 + σ 2
+n. Hence, (27) can be simpliﬁed as
+pt(¯y|ht) =
+M∏
+m=1
+p˜n
+(
+zm + ˜nm∈ Q− 1(¯ym)
+)
+, (46)
+where p˜n(·) is the probability density function of ˜n, with the
+index m omitted for brevity. Based on the deﬁnition of the
+quantizer Q, we have
+p˜n(zm + ˜nm∈ Q− 1(¯ym))
+=p˜n(¯ylow
+m ≤ zm + ˜nm < ¯yup
+m ) ≜ Pm. (47)
+Since ˜nm∼N (0, ˜σ 2
+m), it is straightforward that
+Pm = Φ(˜yup
+m )− Φ(˜ylow
+m ), (48)
+where ˜yup
+m and ˜yup
+m are given in (30).
+Based on (46)-(48), the score of pt(¯y|ht) is computed as
+∇ ht log pt(¯y|ht)
+=
+M∑
+m=1
+∇ ht zm·∇ zm log p˜n
+(
+zm + ˜nm∈ Q− 1(¯ym)
+)
+=
+M∑
+m=1
+1
+√ ¯α t
+am
+∂ log Pm
+∂z m  
+gm
+, (49)
+where we have utilized the fact that zm = aT
+mht
+√ ¯αt
+in the last
+equality. By taking partial derivatives of (48) with respec t
+to zm, the expression for gm given in (29) can be veriﬁed.
+Therefore, by writing (49) into a compact form, we derive the
+score given in (28), completing the proof.
+REFERENCES
+[1] Z. Wang et al., “A tutorial on extremely large-scale MIMO for 6G: Fundamentals, signal processing, and applications,” IEEE Communications
+Surveys & Tutorials , (Early Access), 2024.
+[2] H. Sarieddeen, M.-S. Alouini, and T. Y . Al-Naffouri, “An overview of
+signal processing techniques for terahertz communication s,” Proc. IEEE,
+vol. 109, no. 10, pp. 1628–1665, Oct. 2021.
+[3] L. Liang, W. Xu, and X. Dong, “Low-complexity hybrid prec oding
+in massive multiuser MIMO systems,” IEEE Wireless Commun. Lett. ,
+vol. 3, no. 6, pp. 653–656, Dec. 2014.
+[4] S. M. Kay, Fundamentals of Statistical Signal Processing: Estimatio n
+Theory. Englewood Cliffs, NJ, USA: Prentice-Hall, Inc., 1993.
+[5] W. U. Bajwa, J. Haupt, A. M. Sayeed, and R. Nowak, “Compres sed
+channel sensing: A new approach to estimating sparse multip ath channels,” Proc. IEEE , vol. 98, no. 6, pp. 1058–1076, Jun. 2010.
+[6] P . Schniter and A. Sayeed, “Channel estimation and preco der design for
+millimeter-wave communications: The sparse way,” in Proc. Asilomar
+Conf. Signals, Syst. Comput. , Nov. 2014, pp. 273–277.
+=============================
+14
+[7] D. L. Donoho, A. Maleki, and A. Montanari, “Message-pass ing algorithms for compressed sensing,” Proc. Nat. Acad. Sci. , vol. 106, no. 45,
+pp. 18 914–18 919, Nov. 2009.
+[8] J. P . Vila and P . Schniter, “Expectation-maximization G aussian-mixture
+approximate message passing,” IEEE Trans. Signal Process. , vol. 61,
+no. 19, pp. 4658–4672, Oct. 2013.
+[9] C.-K. Wen, S. Jin, K.-K. Wong, J.-C. Chen, and P . Ting, “Ch annel estimation for massive MIMO using Gaussian-mixture Bayesian le arning,”
+IEEE Trans. Wireless Commun. , vol. 14, no. 3, pp. 1356–1368, Mar.
+2014.
+[10] J. Mo, P . Schniter, and R. W. Heath, “Channel estimation in broadband
+millimeter wave MIMO systems with few-bit ADCs,” IEEE Trans.
+Signal Process. , vol. 66, no. 5, pp. 1141–1154, Mar. 2018.
+[11] B. Fesl, N. Turan, B. Böck, and W. Utschick, “Channel est imation for
+quantized systems based on conditionally Gaussian latent m odels,” IEEE
+Trans. Signal Process. , vol. 72, pp. 1475–1490, 2024.
+[12] H. He, C. Wen, S. Jin, and G. Y . Li, “Deep learning-based c hannel
+estimation for beamspace mmWave massive MIMO systems,” IEEE
+Wireless Commun. Lett. , vol. 7, no. 5, pp. 852–855, Oct. 2018.
+[13] C. Chun, J. Kang, and I. Kim, “Deep learning-based chann el estimation
+for massive MIMO systems,” IEEE Wireless Commun. Lett., vol. 8, no. 4,
+pp. 1228–1231, Aug. 2019.
+[14] M. Soltani, V . Pourahmadi, A. Mirzaei, and H. Sheikhzad eh, “Deep
+learning-based channel estimation,” IEEE Commun. Lett. , vol. 23, no. 4,
+pp. 652–655, Apr. 2019.
+[15] H. Y e, L. Liang, G. Y . Li, and B.-H. F. Juang, “Deep learni ng-based
+end-to-end wireless communication systems with condition al GANs as
+unknown channels,” IEEE Trans. Wireless Commun. , vol. 19, no. 5, pp.
+3133–3143, May 2020.
+[16] P . Jiang, C.-K. Wen, X. Yi, X. Li, S. Jin, and J. Zhang, “Se mantic
+communications using foundation models: Design approache s and open
+issues,” IEEE Wireless Commun. , vol. 31, no. 3, pp. 76–84, Apr. 2024.
+[17] J. Sohl-Dickstein, E. Weiss, N. Maheswaranathan, and S . Ganguli, “Deep
+unsupervised learning using nonequilibrium thermodynami cs,” in Proc.
+Int. Conf. Mach. Learn. , Jun. 2015, pp. 2256–2265.
+[18] J. Ho, A. Jain, and P . Abbeel, “Denoising diffusion prob abilistic models,”
+in Proc. Adv. Neural Inf. Process. Syst. , vol. 33, 2020, pp. 6840–6851.
+[19] Y . Song, J. Sohl-Dickstein, D. P . Kingma, A. Kumar, S. Er mon, and
+B. Poole, “Score-based generative modeling through stocha stic differential equations,” in Proc. Int. Conf. Learn. Represent. , 2021.
+[20] R. Rombach, A. Blattmann, D. Lorenz, P . Esser, and B. Omm er, “Highresolution image synthesis with latent diffusion models,” in Proc. IEEE
+Conf. Comput. Vis. Pattern Recognit. , 2022, pp. 10 684–10 695.
+[21] E. Balevi, A. Doshi, A. Jalal, A. Dimakis, and J. G. Andre ws, “High
+dimensional channel estimation using deep generative netw orks,” IEEE
+J. Sel. Areas Commun. , vol. 39, no. 1, pp. 18–30, Jan. 2021.
+[22] E. Balevi and J. G. Andrews, “Wideband channel estimati on with a
+generative adversarial network,” IEEE Trans. Wireless Commun., vol. 20,
+no. 5, pp. 3049–3060, May 2021.
+[23] M. Baur, B. Fesl, and W. Utschick, “Leveraging variatio nal autoencoders
+for parameterized MMSE channel estimation,” Jul. 2023. [On line]
+Available: http://arxiv.org/abs/2307.05352 .
+[24] M. Koller, B. Fesl, N. Turan, and W. Utschick, “An asympt otically MSEoptimal estimator based on Gaussian mixture models,” IEEE Trans.
+Signal Process. , vol. 70, pp. 4109–4123, 2022.
+[25] M. Arvinte and J. I. Tamir, “MIMO channel estimation usi ng score-based
+generative models,” IEEE Trans. Wireless Commun. , vol. 22, no. 6, pp.
+3698–3713, Jun. 2023.
+[26] B. Fesl, M. Baur, F. Strasser, M. Joham, and W. Utschick, “Diffusionbased generative prior for low-complexity MIMO channel est imation,”
+Mar. 2024. [Online] Available: http://arxiv.org/abs/240 3.03545.
+[27] C. M. Stein, “Estimation of the mean of a multivariate no rmal distribution,” Ann. Stat. , vol. 9, no. 6, pp. 1135–1151, Nov. 1981.
+[28] A. M. Sayeed, “Deconstructing multiantenna fading cha nnels,” IEEE
+Trans. Signal Process. , vol. 50, no. 10, pp. 2563–2579, Oct. 2002.
+[29] S. Zhang, Y . Liu, F. Gao, C. Xing, J. An, and O. A. Dobre, “D eep
+learning based channel extrapolation for large-scale ante nna systems:
+Opportunities, challenges and solutions,” IEEE Wireless Commun. , vol.
+28, no. 6, pp. 160–167, Dec. 2021.
+[30] A. Alkhateeb, O. El Ayach, G. Leus, and R. W. Heath, “Chan nel
+estimation and hybrid precoding for millimeter wave cellul ar systems,”
+IEEE J. Sel. Topics Signal Process. , vol. 8, no. 5, pp. 831–846, Oct.
+2014.
+[31] P . Vincent, “A connection between score matching and de noising autoencoders,” Neural Comput. , vol. 23, no. 7, pp. 1661–1674, 2011.
+[32] C. Luo, “Understanding diffusion models: A uniﬁed pers pective,” Aug.
+2022. [Online] Available: http://arxiv.org/abs/2208.11 970.
+[33] T. S. Rappaport et al., “Wireless communications and applications above
+100 GHz: Opportunities and challenges for 6G and beyond,” IEEE
+Access, vol. 7, pp. 78 729–78 757, Jun. 2019.
+[34] A. V aswani et al. , “Attention is all you need,” Proc. Adv. Neural Inf.
+Process. Syst., vol. 30, 2017.
+[35] X. Meng and Y . Kabashima, “Diffusion model based poster ior sampling
+for noisy linear inverse problems,” Nov. 2022. [Online] Ava ilable:
+http://arxiv.org/abs/2211.12343.
+[36] J. Song, C. Meng, and S. Ermon, “Denoising diffusion imp licit models,”
+Proc. Int. Conf. Learn. Represent. , 2021.
+[37] A. Jalal, M. Arvinte, G. Daras, E. Price, A. G. Dimakis, a nd J. Tamir,
+“Robust compressed sensing MRI with deep generative priors ,” Proc.
+Adv. Neural Inf. Process. Syst. , vol. 34, 2021, pp. 14 938–14 954.
+[38] J. Song, A. V ahdat, M. Mardani, and J. Kautz, “Pseudoinv erse-guided
+diffusion models for inverse problems,” in Proc. Int. Conf. Learn.
+Represent., 2022.
+[39] P . Dhariwal and A. Nichol, “Diffusion models beat GANs o n image
+synthesis,” Proc. Adv. Neural Inf. Process. Syst., vol. 34, 2021, pp. 8780–
+8794.
+[40] J. Max, “Quantizing for minimum distortion,” IRE Trans. Inf. Theory ,
+vol. 6, no. 1, pp. 7–12, Mar. 1960.
+[41] X. Meng and Y . Kabashima, “Quantized compressed sensin g with scorebased generative models,” in Proc. Int. Conf. Learn. Represent. , 2022.
+[42] A. S. Doshi, M. Gupta, and J. G. Andrews, “Over-the-air d esign of GAN
+training for mmWave MIMO channel estimation,” IEEE J. Sel. Areas
+Inf. Theory , vol. 3, no. 3, pp. 557–573, Sep. 2022.
+[43] A. Aali, M. Arvinte, S. Kumar, and J. I. Tamir, “Solving i nverse
+problems with score-based generative priors learned from n oisy data,”
+in Proc. Asilomar Conf. Signals, Syst. Comput. , Oct. 2023, pp. 837–843.
+[44] T. Weber, A. Sklavos, and M. Meurer, “Imperfect channel -state information in MIMO transmission,” IEEE Trans. Commun. , vol. 54, no. 3,
+pp. 543–552, Mar. 2006.
+[45] Y . C. Eldar, “Generalized SURE for exponential familie s: Applications
+to regularization,” IEEE Trans. Signal Process. , vol. 57, no. 2, pp. 471–
+481, 2008.
+[46] S. Ramani, T. Blu, and M. Unser, “Monte-Carlo SURE: A bla ckbox optimization of regularization parameters for general denoising
+algorithms,” IEEE Trans. Image Process. , vol. 17, no. 9, pp. 1540–1554,
+Sep. 2008.
+[47] H. V . Nguyen, M. O. Ulfarsson, and J. R. Sveinsson, “Hype rspectral
+image denoising using SURE-based unsupervised convolutio nal neural
+networks,” IEEE Trans. Geosci. Remote Sens. , vol. 59, no. 4, pp. 3369–
+3382, Apr. 2021.
+[48] B. Efron, “Tweedie’s formula and selection bias,” J. Amer . Stat. Assoc.,
+vol. 106, no. 496, pp. 1602–1614, 2011.
+[49] S. Jaeckel, L. Raschkowski, L. Thiele, E. Eberlein, T. H eyn, and
+F. Burkhardt, “QuaDRiGa—Quasi deterministic radio channe l generator
+user manual and documentation.” Fraunhofer Heinrich Hertz Inst.,
+Berlin, Germany, Tech. Rep. V2.4.0, Nov. 2020.
+[50] Y . Song and S. Ermon, “Improved techniques for training score-based
+generative models,” Proc. Adv. Neural Inf. Process. Syst. , vol. 33, 2020,
+pp. 12 438–12 448.
+[51] T. Karras, M. Aittala, T. Aila, and S. Laine, “Elucidati ng the design
+space of diffusion-based generative models,” Proc. Adv. Neural Inf.
+Process. Syst., vol. 35, 2022, pp. 26 565–26 577.
+[52] 3GPP TR 38.901, “Study on channel model for frequencies from 0.5
+to 100 GHz (Release 17),” Tech. Rep., Apr. 2022. [Online]. Av ailable:
+https://www.etsi.org/deliver/etsi_tr/138900_138999/138901/17.00.00_60/
+tr_138901v170000p.pdf.
+[53] B. Fesl, B. Böck, F. Strasser, M. Baur, M. Joham, and W. Ut schick, “On
+the asymptotic mean square error optimality of diffusion pr obabilistic
+models,” Mar. 2024. [Online] Available: http://arxiv.org/abs/2403.02957.
+[54] Y . Li, C. Tao, G. Seco-Granados, A. Mezghani, A. L. Swind lehurst,
+and L. Liu, “Channel estimation and performance analysis of one-bit
+massive MIMO systems,” IEEE Trans. Signal Process. , vol. 65, no. 15,
+pp. 4075–4089, 2017.
+[55] J. J. Bussgang, “Cross-correlation functions of ampli tude-distorted gaussian signals,” MIT Res. Lab. Electron., Tech. Rep. 216, 1952 .
+[56] J. Y u, Y . Wang, C. Zhao, B. Ghanem, and J. Zhang, “Freedom : Trainingfree energy-guided conditional diffusion model,” in Proc. IEEE Conf.
+Comput. Vis. Pattern Recognit. , 2023, pp. 23 174–23 184.
+[57] B. Song, S. M. Kwon, Z. Zhang, X. Hu, Q. Qu, and L. Shen, “So lving
+inverse problems with latent diffusion models via hard data consistency,”
+Oct. 2023. [Online] Available: http://arxiv.org/abs/230 7.08123.

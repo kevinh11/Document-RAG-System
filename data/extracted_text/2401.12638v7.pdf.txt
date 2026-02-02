@@ -1,0 +1,2987 @@
+=============================
+Logical Methods in Computer Science
+Volume 21, Issue 1, 2025, pp. 22:1–22:37
+https://lmcs.episciences.org/
+Submitted Jan. 24, 2024
+Published Mar. 06, 2025
+ON THE AXIOMS OF M, N-ADHESIVE CATEGORIES
+DAVIDE CASTELNOVO a AND MARINO MICULAN b
+a Department of Mathematics, University of Padova, Padova, Italy.
+e-mail address : davide.castelnovo@math.unipd.it
+b Department of Mathematics, Computer Science and Physics, University of Udine, Udine, Italy.
+e-mail address : marino.miculan@uniud.it
+Abstract. Adhesive and quasiadhesive categories provide a general framework for the
+study of algebraic graph rewriting systems. In a quasiadhesive category any two regular
+subobjects have a join which is again a regular subobject. Vice versa, if regular monos
+are adhesive, then the existence of a regular join for any pair of regular subobjects entails
+quasiadhesivity. It is also known that (quasi)adhesive categories can be embedded in a
+Grothendieck topos via a functor preserving pullbacks and pushouts along (regular) monos.
+In this paper we extend these results to M, N -adhesive categories, a concept which
+generalizes the notion of (quasi)adhesivity. We introduce the notion of N -adhesive morphism, which allows us to express M, N -adhesivity as a condition on the subobjects’ posets.
+Moreover, N -adhesive morphisms allows us to show how an M, N -adhesive category can
+be embedded into a Grothendieck topos, preserving pullbacks and M, N -pushouts.
+1. Introduction
+Since their introduction [ LS05], adhesive and quasiadhesive categories have provided a
+powerful and elegant framework for studying and guaranteeing useful properties of algebraic
+graph rewriting systems [ BHK22, CMR+97, EEPT06]. Besides being useful for the study of
+rewriting systems, adhesivity and quasiadhesivity entail other properties of the underlying
+categories [ JLS07, LS05]. In a quasiadhesive category any two regular subobjects (i.e.
+subobjects represented by a regular mono) have a join which is again a regular subobject.
+Vice versa, if regular monos are adhesive, then the existence of a regular join for any pair of
+regular subobjects entails quasiadhesivity [ GL12]. Moreover, any (quasi)adhesive category
+can be embedded in a Grothendieck topos via a functor preserving pullbacks and pushouts
+along (regular) monomorphisms [ GL12, Lac11], thus justifying the slogan that “a category
+is (quasi)adhesive if pushouts of (regular) monomorphisms exist and interact with pullbacks
+as they do in a topos”.
+In order to deal with situations with other conditions on the rewriting rules or on
+the allowed matchings, adhesivity and quasiadhesivity have been generalized with the
+introduction of M- and M, N -adhesive categories [ACR19, CGM22, HP12, PH16], where
+M and N are various classes of monomorphisms. While results concerning rewriting,
+like the Church-Rosser Theorem and the Parallelism Theorem, can be proved also in this
+Key words and phrases: graph rewriting, adhesive categories, DPO approach.
+LOGICAL METHODS
+lIN COMPUTER SCIENCE DOI:10.46298/LMCS-21(1:22)2025
+© D. Castelnovo and M. Miculan
+CC⃝ Creative Commons
+=============================
+22:2 D. Castelnovo and M. Miculan Vol. 21:1
+setting, a study of the consequences on the underlying categorical structure entailed by
+M, N -adhesivity is lacking.
+To this end, in this paper we first establish a relationship between M, N -adhesivity
+and the existence of some binary suprema in the poset of subobjects of a given object.
+Generalizing the approach of [ GL12], we introduce the notion of N -adhesive morphism ;
+then we show that, if M and N are nice enough, M, N -adhesivity entails the existence of
+suprema for some pairs of subobjects; vice versa, the existence of these suprema, together
+with every arrow in M being N -adhesive, is enough to guarantee M, N -adhesivity.
+Moreover, the framework of N -adhesive morphisms allows us to generalize also the
+embedding results provided in [ GL12, Lac11]. As in the (quasi)adhesive cases, and under
+some hypotheses on the classes M and N , an M, N -adhesive category admits a full and
+faithful functor into a Grothendieck topos, which preserves pullbacks and M, N -pushouts.
+Thus, this suggests the new slogan that “a category is M, N -adhesive if M, N -pushouts
+exist and interact with pullbacks as they do in a topos”.
+Synopsis. In Section 2 we will recall the notion of Van Kampen square and the definition
+of M, N -adhesive category, showing how it relates with M-adhesivity and (quasi)adhesivity.
+Section 3 introduces the notion of N -(pre)adhesive morphism, which is used in Section 4 to
+provide a formula to compute certain suprema in the poset of subobjects of anM, N -category.
+Section 5 goes on the other direction: starting from the existence of certain suprema we can
+prove M, N -adhesivity. Using the results of these sections, in Section 6 we will show that,
+under some hypotheses on M and N , every M, N -adhesive category can be embedded in a
+Grothendieck topos via a functor preserving pullbacks and M, N -pushouts. Conclusions
+and suggestions for further work are in Section 7.
+For the sake of brevity, proofs of straightforward results are omitted, but they can be
+found in the extended version of this paper [CM24].
+2. M, N -adhesive categories
+In this section we recall the basic definitions and results about M, N -adhesive categories.
+We begin with some notational conventions which will be used throughout this paper.
+• Given a category X we will not distinguish notationally between X and its class of objects:
+so that “ X ∈ X” means that X belongs to the class of objects of X.
+• If 1 is a terminal object in a category X, the unique arrow X → 1 from another object X
+will be denoted by ! X. Similarly, if 0 is initial in X then ?X will denote the unique arrow
+0 → X. Moreover, when X is Set and 1 is a singleton, δx will denote the arrow 1 → X
+with value x ∈ X.
+• Mor(X), Mono(X) and Reg(X) will denote the class of all arrows, monos and regular
+monos of X, respectively.
+• If X is an object of a category X, Sub(X) will denote the collection of its subobjects, i.e.
+equivalence classes of monos with codomain X with respect to the relation which identifies
+m : M → X and n : N → X if and only if there exists an isomorphism ϕ : M → N
+such that n ◦ ϕ = m. More generally, we will say that [ m] ≤ [n] if and only if there
+exists an arrow f : M → N such that n ◦ f = m. The resulting poset will be denoted by
+(Sub(X), ≤).
+=============================
+Vol. 21:1 ON THE AXIOMS OF M, N -ADHESIVE CATEGORIES 22:3
+• If M ⊆ Mono(X) is a class of monomorphisms closed under composition with isomorphisms,
+we define SubM(X) to be the subclass of Sub(X) given by classes of monos belonging to
+M, (SubM(X), ≤) will denote the induced poset.
+2.1. The Van Kampen condition. The key property that M, N -adhesive categories enjoy
+is given by the so-called Van Kampen condition [BJ97, JLS07, LS05]. We will recall it and
+examine some of its consequences.
+Definition 2.1. Let X be a category and consider the two diagrams below
+A′
+a
+
+g′
+//
+m′
+}}
+B′
+b
+
+n′
+}}
+A
+m
+
+f // B
+n
+
+C′
+c
+
+f ′
+// D′
+d
+
+A
+g //
+m}}
+B
+n}}
+C g
+// D C g
+// D
+We say that the left square is a Van Kampen square if:
+(1) it is a pushout square;
+(2) in every commutative cube as the one above, with pullbacks as back and left faces, the
+top face is a pushout if and only if the front and right faces are pullbacks.
+Pushout squares which enjoy the “if” half of this condition are called stable.
+Remark 2.2. Van Kampen property and stability are invariant under isomorphism in two
+ways:
+• if a stable (Van Kampen) stable pushout square of m along n exists, then every other
+pushout square of m along n is stable (Van Kampen);
+• to prove that a given pushout square is stable (Van Kampen), it is enough to verify
+stability (the Van Kampen property) for a cube in which we have chosen representatives
+for the pullback squares given by the vertical (back and left) faces.
+Before proceeding further, we need to recall a classical result about pullbacks [ Mac13,
+McL92].
+Lemma 2.3. Let X be a category, and consider the following diagram in which the right
+square is a pullback.
+X
+a
+
+f // Y
+g //
+b
+
+Z
+c
+
+A h
+// B k
+// C
+Then the whole rectangle is a pullback if and only if the left square is one.
+=============================
+22:4 D. Castelnovo and M. Miculan Vol. 21:1
+Corollary 2.4. Let X be a category and let the solid part of the following cube be given
+Y ′
+y
+
+g′
+//
+q′
+}}
+Z′
+z
+
+r′
+~~
+B′
+b
+
+k′
+// C′
+c
+
+Y
+g //
+q}}
+Z
+r}}
+B k
+// C
+If the front face is a pullback then there is a unique q′ : Y ′ → B′ completing the cube. If,
+moreover, the right and back faces are pullbacks, then the left face is a pullback too.
+We can dualize Lemma 2.3 to get half of the following.
+Lemma 2.5. Let X be a category, and consider the following diagram in which the left
+square is a pushout.
+X
+p 
+f // Y
+g //
+q
+Z
+r
+A h
+// B k
+// C
+Then the whole rectangle is a pushout if and only if the right square is one.
+Moreover, if X has pullbacks and the left square is stable, then stability of the rectangle
+is equivalent to that of the right square.
+We recall another property of Van Kampen squares from [LS05].
+Proposition 2.6. Let m : A → C be a monomorphism in a category X, then every Van
+Kampen square
+A
+g //
+m 
+B
+n
+C f
+// D
+is also a pullback square and n is a monomorphism.
+Finally, some kind of left cancellation property holds for pullbacks [ GL12, Lemma 2 .2].
+Lemma 2.7. Let X be a category with pullbacks, given the following diagrams:
+Y
+f2 //
+f1
+
+X2
+r2
+
+Z1
+x1
+
+z1 // W w //
+r
+
+Q′
+q
+
+Z2
+x2
+
+z2 // W w //
+r
+
+Q′
+q
+
+X1 r1
+// R X 1 r1
+// R s
+// Q X 2 r2
+// R s
+// Q
+if the first square is a stable pushout and the whole rectangles and their left halves are
+pullbacks, then their common right half is a pullback too.
+=============================
+Vol. 21:1 ON THE AXIOMS OF M, N -ADHESIVE CATEGORIES 22:5
+2.2. Definition of M, N-adhesivity. In this section we will define the notion of M, N adhesivity and explore some of the consequences of such a property. Let us start fixing some
+terminology.
+Definition 2.8. Let X be a category and A, B two classes of arrows, we say that A is
+• stable under pushouts (pullbacks) if for every pushout (pullbacks) square
+A
+f //
+m 
+B
+n
+C g
+// D
+if m ∈ A (n ∈ A) then n ∈ A (m ∈ A);
+• closed under composition if g, f ∈ A implies g ◦ f ∈ A whenever g and f are composable;
+• closed under B-decomposition if g ◦ f ∈ A and g ∈ B implies f ∈ A;
+• closed under decomposition if it is closed under A-decomposition.
+Remark 2.9. Clearly, “decomposition” corresponds to “left cancellation”, but we prefer to
+stick to the name commonly used in literature (see e.g. [HP12]).
+Remark 2.10. In the literature, when studying stable systems of monos , stability under
+pullbacks (pushouts) is frequently assumed to imply the existence of those (co)limits. In
+this paper we will not make this assumption, because it would lead to a definition of
+M, N -adhesivity more restrictive than the one found in the literature (see Remark 2.15).
+Example 2.11. In every category X, split monomorphisms (i.e. those arrows which have a
+left inverse) are stable under pushouts. Indeed, take a pushout square
+A
+f //
+m 
+B
+n
+C g
+// D
+with m a split monomorphism. Let r : C → A be a left inverse of m, then
+f ◦ r ◦ m = f ◦ idA = f = idB ◦ f
+This equality in turn entails the existence of a unique t : D → B as in the diagram below.
+A
+f //
+m 
+B
+idB
+
+n
+C
+r ,,
+g
+// D
+t
+##
+A f
+// B
+Lemma 2.12. Let M be a class of monos in a category X which is stable under pullbacks
+and contains all split monos. If pushouts along arrows in M exist and are Van Kampen,
+then M is stable under pushouts.
+We are now ready to give the definition of M, N -adhesive category
+Definition 2.13 [HP12, PH16]. Let X be a category, M ⊆ Mono(X) and N ⊆ Mor(X), we
+say that the pair ( M, N ) is a preadhesive structure on X if the following conditions hold.
+=============================
+22:6 D. Castelnovo and M. Miculan Vol. 21:1
+(1) M and N contain all isomorphisms and are closed under composition and decomposition;
+(2) N is closed under M-decomposition;
+(3) M and N are stable under pullbacks and pushouts.
+Given a preadhesive structure ( M, N ), we say that X is M, N -adhesive if
+(1) for every m : X → Y in M and g : Z → Y , a pullback square
+P
+p //
+n 
+X
+m
+Z g
+// Y
+exists, such pullbacks will be called M-pullbacks;
+(2) for every m : X → Y in M and n : X → Z in N , a pushout square
+X n //
+m 
+Z
+q
+
+Y p
+// Q
+exists, such pushouts will be called M, N -pushouts;
+(3) M, N -pushouts are Van Kampen squares.
+Remark 2.14. Our notion of M, N -adhesivity is different from the one of [ HP12]: in that
+paper, M, N -pushouts are required to satisfy the Van Kampen condition only for cubes in
+which the vertical arrows belong to M.
+Remark 2.15. As noted in Remark 2.10, we do not assume that stability under pullbacks
+or pushouts of M and N implies the existence of those (co)limits. Indeed, if we were to
+make this assumption, an M, Mor(X)-adhesive category would have all pushouts, but this
+does not correspond to the definition of M-adhesivity in the literature [ ACR19] (see also
+Section 2.3).
+Proposition 2.6 yields at once the following fact.
+Proposition 2.16. If X is an M, N -adhesive category, then M, N -pushouts are also
+pullback squares.
+It can be shown that the class of M, N -adhesive categories is closed under the most
+common categorical constructions [CGM22, CGM24, Cas23].
+Lemma 2.17. Let {Xi}i∈I be a family of categories such that each Xi is Mi, Ni-adhesive.
+Then the product category Q
+i∈I Xi is Q
+i∈I Mi, Q
+i∈I Ni-adhesive, where
+Q
+i∈I Mi := {(mi)i∈I ∈ Mor(Q
+i∈I Xi) | mi ∈ M i for every i ∈ I}Q
+i∈I Ni := {(ni)i∈I ∈ Mor(Q
+i∈I Xi) | ni ∈ N i for every i ∈ I}
+Lemma 2.18. Let X be an M, N -adhesive category with all pullbacks and pushouts. Then
+for every other category Y, the category of functors XY is MY, N Y-adhesive, where
+MY := {η ∈ Mor(XY) | ηY ∈ M for every object Y of Y}
+N Y := {η ∈ Mor(XY) | ηY ∈ N for every object Y of Y}
+Lemma 2.19. Let Y be a full subcategory of an M, N -adhesive category X with all pullbacks.
+If (M′, N ′) is a preadhesive structure on Y such that M′ ⊆ M, N ′ ⊆ N and Y is closed in
+X under pullbacks and M′, N ′-pushouts, then Y is M′, N ′-adhesive.
+=============================
+Vol. 21:1 ON THE AXIOMS OF M, N -ADHESIVE CATEGORIES 22:7
+Lemma 2.20. Let X and Y be respectively M, N -adhesive and M′, N ′-adhesive categories
+with all pushouts and pullbacks. Let also L : X → Z be a functor that preserves M, N pushouts, and R : Y → Z a functor which preserves pullbacks. Then L↓R is M↓M ′, N ↓N ′adhesive, where
+M↓M ′ := {(h, k) ∈ Mor(L↓R) | h ∈ M, k ∈ M ′}
+N ↓N := {(h, k) ∈ Mor(L↓R) | h ∈ N , k ∈ N ′}
+These three results, in turn, allow us to provide examples of graphical and hypergraphical
+M, N -adhesive categories (see again [CGM22, CGM24] for details and other examples).
+Example 2.21. Take the category Graph of graphs and let SGraph and DAG be its
+full subcategories of given by simple graphs and directed acyclic graphs. We say that a
+monomorphism (f, g) : G → H in Graph downward closed if, for all e ∈ EH, tH(e) ∈ g(VG)
+implies e ∈ f(EG). We denote by dcl, dcls and dcld the classes of downward closed morphisms
+in Graph, SGraph and DAG respectively. Then we have:
+• SGraph is Reg(SGraph), Mono(SGraph)-adhesive and Mono(SGraph), Reg(SGraph)adhesive;
+• DAG is dcld, Mono(DAG)-adhesive.
+Example 2.22. Let Tree be the category of tree orders, i.e. partial orders ( E, ≤) such
+that for every e ∈ E, the set ↓e := {e′ ∈ E | e′ ≤ e} is finite and totally ordered by the
+restriction of ≤. The category HGraph of hierarchical graphs [Pal04] is defined as the
+comma category L↓R where L : Tree → Set is the forgetful functor and R : Set → Set is
+the functor sending X 7→ X × X. Then, HGraph is adhesive.
+Example 2.23. More generally, if we want to use simple or directed acyclic graphs to model
+the hierarchy between edges, we can define the categories of SGraph-graphs respectively
+DAG-graphs as the comma categories L↓R where
+• L is one of the two forgetful functors USGraph : SGraph → Set or UDAG : DAG → Set;
+• R : Set → Set is the functor sending X 7→ X × X.
+Then we get the following results:
+• the categories of SGraph-graphs is M, N -adhesive, where
+M := {((h1, h2), k) ∈ USGraph ↓R | (h1, h2) ∈ Reg(SGraph), k ∈ Mono(Set)}
+N := {((h1, h2), k) ∈ USGraph ↓R | (h1, h2) ∈ Mono(SGraph)}
+• the categories of DAG-graphs is M, N -adhesive where
+M := {((h1, h2), k) ∈ UDAG↓R | (h1, h2) ∈ dcld, k ∈ Mono(Set)}
+N := {((h1, h2), k) ∈ UDAG↓R | (h1, h2) ∈ Mono(DAG)}
+Example 2.24. We can further modify Examples 2.22 and 2.23 to get hypergraphical
+versions of it: it is enough to replace the functor Set → Set sending X to X × X, with the
+functor sending X to X ⋆ × X ⋆, where ( −)⋆ : Set → Set is the Kleene star.
+=============================
+22:8 D. Castelnovo and M. Miculan Vol. 21:1
+2.3. Relation with M-adhesivity. We will end this section proving that, under suitable
+hypothesis, M, N -adhesivity subsumes M-adhesivity as defined in [ACR19].
+Definition 2.25. Let X be a category, a stable system of monos M is a class of monomorphisms closed under composition, containing all isomorphisms and stable under pullbacks.
+Lemma 2.26. Let f : X → Y be an arrow in a category X equipped of a stable system of
+monos M. For any mono m : Y → Z, if m ◦ f ∈ M then f ∈ M.
+Definition 2.27 [ACR19]. Given a stable system of monos M on a category X, we say
+that X is M-adhesive if
+(1) it has M-pullbacks;
+(2) for every m : X → Y in M and for any other arrow f : X → Z, a pushout square
+X
+f //
+m 
+Z
+n
+Y
+g // Q
+exists and it is a Van Kampen square.
+Remark 2.28. We will stick to the notion of M-adhesivity as defined in [ ACR19], as
+noted in Remark 2.14. Other authors have introduced weaker notions of M-adhesivity,
+where the Van Kampen condition is required to hold only for some cubes; see, e.g., [ BHK22,
+EEPT06, EGH+14, EHPP04, SB20], where our M-adhesive categories are called adhesive
+HLR categories.
+On the other hand, in [ ACR19] no requirement about the existence of pullbacks or
+M-pullbacks is made, while in [ GL12, JLS07, LS05] adhesive and quasiadhesive categories
+are required to have all pullbacks. Mimicking the definition of M, N -adhesivity, for us an
+M-adhesive category must have M-pullbacks.
+Proposition 2.29. Let X be an M-adhesive category and suppose that every split mono is
+in M, then M is stable under pushouts.
+Example 2.30. The first, and fundamental, example is when M is the class of all monomorphisms: in this case M-adhesivity is simply called adhesivity.
+One would weaken the previous example using regular monos instead of simple monomorphisms. The problem is that Reg(X) is not in general closed under composition. Anyway, the
+Van Kampen property and the existence of Reg(X)-pushouts ensure the closure of regular
+monos under composition.
+Proposition 2.31. For X a category with Reg(X)-pullbacks, the following are equivalent:
+(1) Reg(X) is a stable system of monos and X is Reg(X)-adhesive;
+(2) pushouts along regular monos exist and are Van Kampen.
+Remark 2.32. A category with pullbacks and pushouts along regular monos and in which
+such pushouts are Van Kampen is what in the literature is usually called a quasiadhesive
+category, a notable exception is [GL12], in which rm-adhesive is used.
+Lemma 2.33. Let M be a stable system of monos in a category X which is also stable
+under pushouts, then the following are equivalent:
+(1) X is M-adhesive;
+=============================
+Vol. 21:1 ON THE AXIOMS OF M, N -ADHESIVE CATEGORIES 22:9
+(2) X is M, Mor(X)-adhesive.
+We can apply Proposition 2.29 to get the following corollary at once.
+Corollary 2.34. Let M be a stable system of monos in a category X and suppose that it
+contains all split monomorphisms., then the following are equivalent:
+(1) X is M-adhesive;
+(2) X is M, Mor(X)-adhesive.
+If we specialize the previous results to the classes of monos and regular monos we get
+the following.
+Corollary 2.35. A category X is adhesive if and only if it is Mono(X), Mor(X)-adhesive
+and it is quasiadhesive if and only if it is Reg(X), Mor(X)-adhesive).
+3. N -(pre)adhesive morphisms
+In [GL12, JLS07] a criterion to establish quasiadhesivity is provided, involving the closure of
+regular monos under unions. The aim of this section is to adapt those results to the setting
+of M, N -adhesivity.
+The first step that we need to take is to generalize the notions ofadhesive and preadhesive
+morphism provided in [GL12].
+Definition 3.1. Given a class N of arrows of a category X, we say that N is a matching
+class if
+(1) it contains all isomorphisms;
+(2) is closed under composition and decomposition;
+(3) is stable under pullbacks and pushouts.
+Given a matching class N , a morphism m : X → Y in X is N -preadhesive if for every
+n : X → Z in N , a stable pushout square
+X n //
+m 
+Z
+p
+Y q
+// W
+exists and it is also a pullback for p along q. The arrow m will be called N -adhesive if all
+its pullbacks are N -preadhesive.
+We will denote by Npa and by Na the classes of, respectively, N -preadhesive and
+N -adhesive morphisms.
+Notation 3.2. Instead of “ Mor(X)-(pre)adhesive” we will use “(pre)adhesive”.
+Example 3.3. If X is an M, N -adhesive category then N is a matching class. Moreover,
+M, N -pushouts are Van Kampen squares, so every m ∈ M is preadhesive. Since M is
+closed under pullback this implies that every arrow in M is also adhesive.
+The following proposition collects some useful facts about N -(pre)adhesive morphisms.
+Proposition 3.4. Let N be a matching class on a category X, then the following hold true:
+(1) if m is N -adhesive then it is N -preadhesive;
+(2) every isomorphism is N -adhesive;
+=============================
+22:10 D. Castelnovo and M. Miculan Vol. 21:1
+(3) if n ∈ N is N -preadhesive then it is a regular mono;
+(4) the class Npa is closed under composition;
+(5) Na is stable under pullbacks;
+(6) if X has pullbacks along N -adhesive arrows, then Na is closed under composition.
+Corollary 3.5. In any category X, Mor(X)a ⊆ Reg(X).
+Corollary 3.6. Let N be a matching class on a category X with pullbacks, then:
+(1) Na ∩ Mono(X) is a stable system of monos;
+(2) if Na ∩ Mono(X) is stable under pushouts, then (Na ∩ Mono(X), N ) is a preadhesive
+structure.
+In general we cannot guarantee closure of Na under all pushouts, nonetheless we can
+still establish some result along this line.
+Lemma 3.7 (Cfr. [GL12], Prop. 2.3) . Let N be a matching class in a category X with
+pullbacks and consider the following pushout
+X n //
+m1 
+Z
+m2
+Y g
+// W
+with n ∈ N . If m1 is mono and N -adhesive, then:
+(1) m2 is mono;
+(2) m2 is N -preadhesive;
+(3) m2 is N -adhesive.
+Proof. (1) Since X has pullbacks, we have a diagram
+X n
+##
+n
+##
+h
+##
+P
+p //
+q 
+Z
+m2
+Z m2
+// W
+in which the square is a pullback, so that the dotted h exists because of its universal property.
+We aim to prove that p and q are isomorphisms. To get the thesis it is now enough to prove
+that p is an isomorphism. Indeed, when taking the pullback of an arrow along itself, the
+fact that one projection is an isomorphism entails that also the other one is so. Therefore, if
+p is invertible then q is an isomorphism too and thus m2 a monomorphism.
+To this end, we can build the following cube, starting from the bottom face (the hypothesis)
+and the right face (the pullback above):
+X
+idX
+
+h //
+idX
+~~
+P
+q
+
+p
+~~
+X
+m1
+
+n // Z
+m2
+
+X n //
+m1~~
+Z
+m2~~
+Y g
+// W
+=============================
+Vol. 21:1 ON THE AXIOMS OF M, N -ADHESIVE CATEGORIES 22:11
+By Proposition 3.4(1) the bottom and front faces are stable pushouts and pullbacks because
+m1 is N -adhesive, and the right square is a pullback by hypothesis. Lemma 2.3 entails that
+the rectangle
+X
+n
+((
+h
+//
+idX
+
+P p
+//
+q
+
+Z
+m2
+
+X
+g◦m1
+66
+n // Z
+m2 // W
+are pullbacks, thus the back faces of the two cubes are pullbacks too. The left faces are
+pullbacks because m1 is mono, therefore, by stability of the bottom faces, it follows that the
+top faces pushouts and thus p is an isomorphism.
+(2) Let k : Z → Q be another arrow in N and consider the diagram
+X n //
+m1
+
+Z k //
+m2
+
+Q
+f
+Y
+t
+66
+g // W s // S
+in which the left square and the external rectangle are stable pushouts and pullbacks. Since
+f ◦ k ◦ n = t ◦ m1
+the universal property of the left square yields the dotted s. By Lemma 2.5 the square so
+obtained is a stable pushout, thus we are left with showing that it is a pullback. Given the
+solid part of the diagram
+L
+l2
+""
+l1
+&&
+l2
+""
+Z k //
+idZ
+Q
+f
+Z m2
+// W s
+// S
+we have
+f ◦ l1 = s ◦ m2 ◦ l2 = f ◦ k ◦ l2
+By the previous point f is mono and thus the following rectangle is a pullback
+Z k //
+idZ 
+Q
+f
+Z m2
+// W s
+// S
+The thesis now follows applying the previous point and Lemma 2.7 to the following diagrams.
+X n //
+m1
+
+Z
+m2
+
+X
+m1
+
+n // Z k //
+m2
+
+Q
+f
+Z
+idZ 
+idZ // Z k //
+m2
+
+Q
+f
+Y g
+// W Y g
+// W s
+// S Z m2
+// W s
+// S
+=============================
+22:12 D. Castelnovo and M. Miculan Vol. 21:1
+(3) Take an arrow w : W ′ → W and consider the following cube, in which the solid faces
+are pullbacks
+X ′
+x
+
+n′
+//
+m′
+1
+}}
+Z′
+z
+
+m′
+2
+}}
+Y ′
+y
+
+g′
+// W ′
+w
+
+X n //
+m1}}
+Z
+m2||
+Y g
+// W
+By Corollary 2.4 the arrow m′
+1 : X ′ → Y ′ exists and the added face is a pullback. Since the
+bottom face is a stable pushout then the top face is a pushout too. By point 5 of 3 .4 m′
+1 is
+N -adhesive and, since N is matching, n′ is in N . The previous point of this lemma implies
+that m′
+2 is N -preadhesive and we can conclude.
+Corollary 3.8. If X is a category with pullbacks then (Mor(X)a, Mor(X)) is a preadhesive
+structure.
+Finally, N -adhesivity allows us to compute suprema of certain pairs of subobjects.
+Proposition 3.9 (Cfr. [GL12], Prop. 2.4). Let N be a matching class in a category X with
+pullbacks. Given an N -adhesive mono m : M → X and another mono n : N → X in N ,
+consider the diagram
+P
+p1 //
+p2
+
+M
+u2 m
+
+N
+n ..
+u1
+// U
+u
+##
+X
+in which the outer boundary form a pullback and the inner square a pushout. Then the dotted
+arrow u : U → X is a monomorphism and, in (Sub(X), ≤)
+[u] = [m] ∨ [n]
+Remark 3.10. Notice that the p2 and p1 are both monos, moreover, p2 is N -preadhesive
+while p1 ∈ N , as the pullback of n, thus the inner pushout exists.
+Proof of Proposition 3.9. Consider the following two pullback squares
+Q
+q1 //
+q2
+
+N
+n
+W
+w1 //
+w2
+
+M
+m
+U u
+// X U u
+// X
+Since n ◦ p2 is equal to m ◦ p1, we get arrows f1 : N → Q, f2 : P → Q, g1 : M → W ,
+g2 : P → W making the following diagrams commute.
+N
+idN
+''
+f1
+//
+idN 
+Q q1
+//
+q2
+
+N
+n
+P
+p2
+''
+f2
+//
+p1
+
+Q q1
+//
+q2
+
+N
+n
+M
+idM
+((
+g1
+//
+idM 
+W w1
+//
+w2
+
+M
+m
+P
+p1
+((
+g2
+//
+p2
+
+W w1
+//
+w2
+
+M
+m
+N
+n
+77
+u1 // U u // X M
+m
+77
+u2 // U u // X M
+m
+77
+u2 // U u // X N
+n
+77
+u1 // U u // X
+=============================
+Vol. 21:1 ON THE AXIOMS OF M, N -ADHESIVE CATEGORIES 22:13
+Their outer edges are pullbacks, thus in the following cubes, the vertical faces are pullbacks
+P
+idP
+
+idP //
+p2
+
+P
+p1
+
+f2
+~~
+P
+idP
+
+p1 //
+idP
+
+M
+idM
+
+g1
+}}
+N
+idN
+
+f1 // Q
+q2
+
+P
+p2
+
+g2 // W
+w2
+
+P
+p1 //
+p2~~
+M
+u2~~
+P
+p1 //
+p2~~
+M
+u2}}
+N u1
+// U N u1
+// U
+p2 is N -preadhesive, so the top faces are pushouts and therefore f1, and g1 are isomorphisms
+with inverses given by q1 and w1. But then, since u1 = q2 ◦ f1 and u2 = w2 ◦ g1, we can
+further deduce that the squares below are both pullbacks.
+N
+idN //
+u1 
+N
+n
+M
+idM //
+u2 
+M
+m
+U u
+// X U u
+// X
+We have three diagrams
+P
+p2
+
+p1 // M
+m
+N
+idN 
+u1 // U
+idU 
+idU // U
+u
+M
+idM 
+u2 // U
+idU //
+idU 
+U
+u
+N n
+// X N
+n
+44
+u1 // U u // X M
+m
+44
+u2 // U u // X
+and we have just proved that the rectangles are pullbacks, thus we can apply Lemma 2.7 to
+deduce that the following square is a pullback—which means exactly that u is a mono.
+U
+idU //
+idU 
+U
+u
+U u // X
+For the second half: suppose that k : K → X is an upper bound for m and n, thus there
+exists k1 : M → K and k2 : N → K such that m = k ◦ k1 and n = k ◦ k2 so that
+k ◦ k1 ◦ p1 = m ◦ p1 = n ◦ p2 = k ◦ k2 ◦ p2
+k is mono, thus this implies that there exists a unique h : U → K such that
+k2 = h ◦ u1 k1 = h ◦ u2
+and we have
+k ◦ h ◦ u1 = k ◦ k2 = n = u ◦ u1 k ◦ h ◦ u2 = k ◦ k1 = m = u ◦ u2
+showing that u = k ◦ h, i.e. u ≤ k.
+=============================
+22:14 D. Castelnovo and M. Miculan Vol. 21:1
+4. From M, N -unions to M, N -adhesivity
+Given a preadhesive structure ( M, N ) such that M ⊆ N a, in this section we will show how
+to deduce M, N -adhesivity from the closure of M under some kind of unions.
+Definition 4.1. Let (M, N ) be a preadhesive structure, a monomorphism u : U → X is an
+M, N -union if there exist m ∈ M and n ∈ M ∩ N such that, in the poset ( Sub(X), ≤),
+[u] = [m] ∨ [n]
+We will say that M is closed under M, N -unions, if it contains all such monos.
+We will need a technical lemma involving kernel pairs. In order to state it, we need
+some preliminary observations.
+Take a category X with pullbacks endowed with a preadhesive structure ( M, N ), and
+take also the following M, N -pushout square
+X n //
+m 
+Z
+p
+Y q
+// W
+Pulling back n and q along themselves, we get two diagrams
+X idX
+##
+idX
+##
+γn
+##
+Y idY
+##
+idY
+##
+γq
+##
+Kn
+x1 //
+x2
+
+X
+n
+Kq
+y1 //
+y2
+
+Y
+q
+
+X n
+// Z Y q
+// W
+with the dotted arrows γn : Z → Kn and γq : Y → Kq. Moreover, we have
+q ◦ m ◦ x1 = p ◦ n ◦ x1 = p ◦ n ◦ x2 = q ◦ m ◦ x2
+thus we have an arrow k : Kn → Kq as in the following squares.
+Kn
+k 
+x1 // X
+m
+
+Kn
+k 
+x2 // X
+m
+
+Kq y1
+// Y K q y2
+// Y
+We can also construct another commutative square. From the following chains of
+equalities
+y1 ◦ γq ◦ m = idY ◦ m = m = m ◦ idX = m ◦ x1 ◦ γn = y1 ◦ k ◦ γn
+y2 ◦ γq ◦ m = idY ◦ m = m = m ◦ idX = m ◦ x2 ◦ γn = y2 ◦ k ◦ γn
+we can deduce that k ◦ γn = γq ◦ m.
+Lemma 4.2 (Cfr. [GL12], Lemma 2.5). Let (M, N ) be a preadhesive structure on a category
+X with pullbacks such that M ⊆ N a, M ∩ N contains every split mono and M is closed
+under M, N -unions. Then given an M, N -pushout square
+X n //
+m 
+Z
+p
+Y q
+// W
+=============================
+Vol. 21:1 ON THE AXIOMS OF M, N -ADHESIVE CATEGORIES 22:15
+all the squares in the following diagrams, constructed as above, are stable pushouts and
+pullbacks.
+X
+γn //
+m
+
+Kn
+k 
+x1 // X n //
+m
+
+Z
+p
+
+X
+γn //
+m
+
+Kn
+k 
+x2 // X n //
+m
+
+Z
+p
+
+Y γq
+// Kq y1
+// Y q
+// W Y γq
+// Kq y2
+// Y q
+// W
+Proof. The rightmost square in both diagrams is a pushout by hypothesis, since it is an
+M, N -pushout and m is N -adhesive. Now, by Lemma 2.3 the rectangles
+Kn
+x1
+
+x2 // X m //
+n 
+Y
+q
+
+Kn
+x2
+
+x1 // X m //
+n 
+Y
+q
+
+X n
+// Y p
+// W X n
+// Y p
+// W
+are pullbacks, but then also the following rectangles are pullbacks.
+Kn
+m◦x2
+((
+x1
+
+k
+// Kq y2
+//
+y1
+
+Y
+q
+
+Kn
+x2
+
+m◦x1
+((
+k
+// Kq y1
+//
+y2
+
+Y
+q
+
+X
+p◦n
+66
+m // Y
+q // W X
+p◦n
+66
+m // Y
+q // W
+Therefore their left halves, which are the central squares of the original diagrams, are
+pullbacks too. In particular this shows that k belongs to M and thus it is N -adhesive. We
+can now consider the following two cubes in which all faces are pullbacks
+Kn
+x2
+
+x1 //
+k
+}}
+X
+n
+
+m
+~~
+Kn
+x1
+
+x2 //
+k
+}}
+X
+n
+
+m
+~~
+Kq
+y2
+
+y1 // Y
+q
+
+Kq
+y1
+
+y2 // Y
+q
+
+X n //
+m
+||
+Z
+p}}
+X n //
+m
+||
+Z
+p}}
+Y q
+// W Y q
+// W
+which prove that the two central squares in the original diagram are also pushouts.
+We are left with the last square. We can deduce that is a pullback applying Lemma 2.3
+to the rectangle
+X
+idX
+((
+γn
+//
+m
+
+Kn
+k 
+x1
+// X
+m
+
+Y
+idX
+66
+γq // Kq
+y1 // Y
+=============================
+22:16 D. Castelnovo and M. Miculan Vol. 21:1
+By construction γn is a split mono thus it is in N . By hypothesis m ∈ M is N -adhesive
+and we can build the following diagram, in which the inner square is a pushout.
+X
+γn //
+m 
+Kn
+p1
+ k
+
+Y p2
+//
+γq ..
+E
+e
+$$
+Kq
+We already know that the outer edges form a pullback square. γq is in N because it is a
+split mono and k is N -adhesive, thus by Proposition 3.9 we get a mono e : E → Kq filling
+the diagram and such that [ e] = [k] ∨ [γq]. Since γq is also in M, e is an M, N -union and
+thus it belongs to M. Now, by construction
+idY ◦ m = m = m ◦ idX = m ◦ x1 ◦ γn
+thus there exists a h : E → Y filling the diagram
+X
+idX
+((
+m 
+γn
+// Kn
+p1
+
+x1
+// X
+m
+Y
+idY
+66
+p2 // E h // Y
+In this diagram the left square and the whole rectangle are pushouts, thus by Lemma 2.5 the
+right square is a pushout too. Now, x1 ∈ N as it is the pullback of n, and thus h belongs to
+N too. On the other hand we have already proved that in diagram
+K1
+k
+((
+x1
+
+p1
+// E
+h
+e
+// Kq
+y1
+
+X
+m
+66
+m // Y
+idY // Y
+the whole rectangle is a pushout hence, using again Lemma 2.5, it follows that its right
+half is a pushout too. By hypothesis e is N -adhesive and thus the previous square is also a
+pullback, showing that e is an isomorphism.
+We are left with stability: n ∈ N by hypothesis, γn is in N because it is a split mono
+and x1 and x2 belongs to N as they are pullbacks of n. Since we have proved that m and k
+are in M we know that they are N -adhesive and we can conclude.
+Our next step is proving that if M contains only N -adhesive morphisms then M, N pushouts are almost Van Kampen squares.
+=============================
+Vol. 21:1 ON THE AXIOMS OF M, N -ADHESIVE CATEGORIES 22:17
+Lemma 4.3. Let X be a category with pullbacks and consider the following cube in which
+the left, back, bottom and top faces are pullbacks.
+X ′
+x
+
+n′
+//
+m′
+}}
+Z′
+z
+
+p′
+}}
+Y ′
+y
+
+q′
+// W ′
+w
+
+X n //
+m}}
+Z
+p||
+Y q
+// W
+Suppose that p and p′ are monos and that the top face is a stable pushout. Then the right
+face is a pullback.
+Proof. Since p is a mono, by Lemma 2.3, the rectangle
+Z′
+idZ′ 
+z // Z
+idZ 
+idZ // Z
+p
+
+Z′
+z
+// Z p
+// W
+is a pullback. Take now the following three diagrams
+X ′ n′
+//
+m′
+
+Z′
+p′
+
+X ′
+n◦x
+&&
+n′
+//
+m′
+
+Z′
+p′
+
+z
+// Z
+p
+
+Z′
+z
+&&
+idZ′
+//
+idZ′ 
+Z′
+p′
+
+z
+// Z
+p
+
+Y ′
+q′
+// W ′ Z′ q′
+//
+q◦y
+77W ′ w // W Z ′ p′
+//
+p◦z
+77W ′ w // W
+By hypothesis the first square is a stable pushout and the left half of the first rectangle is a
+pullback. Since also the bottom face is a pullback by hypothesis, it follows that the whole
+first rectangle is a pullback too. By the previous observation, the whole second rectangle is
+a pullback and, since p′ is a mono, its first half is a pullback square. We can then apply
+Lemma 2.7 to get the thesis.
+Corollary 4.4. Let (M, N ) be a preadhesive structure on a category X with pullbacks and
+suppose that every arrow in M is N -adhesive. For every m ∈ M, n ∈ N and cube
+X ′
+x
+
+n′
+//
+m′
+}}
+Z′
+z
+
+p′
+}}
+Y ′
+y
+
+q′
+// W ′
+w
+
+X n //
+m}}
+Z
+p||
+Y q
+// W
+if the top and bottom faces are pushouts and the left and back ones are pullbacks then the
+right face is a pullback.
+We are now ready to prove our theorem, generalizing [GL12, Prop. 3.1].
+=============================
+22:18 D. Castelnovo and M. Miculan Vol. 21:1
+Theorem 4.5. Let (M, N ) be a preadhesive structure on a category X with pullbacks and
+suppose that every split mono is in M ∩ N , M ⊆ N a and M is closed under M, N -unions,
+then X is M, N -adhesive.
+Proof. Every element of M is N -adhesive, thus we already know that M, N -pushouts exist
+and are stable. Since X has all pullbacks by hypothesis, all that we have to show is the
+remaining half of the Van Kampen condition. Take a cube in which m ∈ M, n ∈ N and
+such that the top and bottom faces are pushouts and the left and back ones are pullbacks
+X ′
+x
+
+n′
+//
+m′
+}}
+Z′
+z
+
+p′
+}}
+Y ′
+y
+
+q′
+// W ′
+w
+
+X n //
+m}}
+Z
+p||
+Y q
+// W
+m′ and n′ belong to, respectively, M and N thus the top face is a stable pushout square,
+which is also a pullback. By Corollary 4.4 we already know that the right face is a pullback,
+let us prove that the other one is a pullback too.
+By Lemma 4.2, in the following diagrams all squares are stable pushouts and pullbacks.
+X
+γn //
+m
+
+Kn
+k 
+x1 // X n //
+m
+
+Z
+p
+
+X
+γn //
+m
+
+Kn
+k 
+x2 // X n //
+m
+
+Z
+p
+
+Y γq
+// Kq y1
+// Y q
+// W Y γq
+// Kq y2
+// Y q
+// W
+X ′ γn′
+//
+m′
+
+Kn′
+k′
+
+x′
+1 // X ′ n′
+//
+m′
+
+Z′
+p′
+
+X ′ γn′
+//
+m′
+
+Kn′
+k′
+
+x′
+2 // X ′ n′
+//
+m′
+
+Z′
+p′
+
+Y ′
+γq′
+// Kq′
+y′
+1
+// Y
+q′
+// W ′ Y γq′
+// Kq′
+y′
+2
+// Y
+q′
+// W
+By Corollary 2.4, there exist the dotted t1 : Kn′ → Kn and t2 : Kq′ → Kq as below:
+Kn′
+x′
+2
+
+x′
+1 //
+t1
+}}
+X ′
+n′
+
+x
+
+Kq′
+y′
+2
+
+y′
+1 //
+t2
+}}
+Y ′
+q′
+
+y
+~~
+Kn
+x2
+
+x1 // X
+n
+
+Kq
+y2
+
+y1 // Y
+q
+
+X ′ n′
+//
+x
+{{
+Z′
+z}}
+Y ′ q′
+//
+y
+||
+W ′
+w||
+X n
+// Z Y q
+// W
+=============================
+Vol. 21:1 ON THE AXIOMS OF M, N -ADHESIVE CATEGORIES 22:19
+and the left face of the first cube is a pullback square. If we compute we get
+x1 ◦ t1 ◦ γn′ = x ◦ x′
+1 ◦ γn′ = x ◦ idX ′ = idX ◦ x = x1 ◦ γn ◦ x
+y1 ◦ t2 ◦ γq′ = y ◦ y′
+1 ◦ γq′ = y ◦ idY ′ = idY ◦ y = y1 ◦ γq ◦ y
+y1 ◦ t2 ◦ k′ = y ◦ y′
+1 ◦ k′ = y ◦ m′ ◦ x′
+1 = m ◦ x ◦ x′
+1 = m ◦ x1 ◦ t1 = y1 ◦ k ◦ t1
+x2 ◦ t1 ◦ γn′ = x ◦ x′
+2 ◦ γn′ = x ◦ idX ′ = idX ◦ x = x2 ◦ γn ◦ x
+y2 ◦ t2 ◦ γq′ = y ◦ y′
+2 ◦ γq′ = y ◦ idY ′ = idY ◦ y = y2 ◦ γq ◦ y
+y2 ◦ t2 ◦ k′ = y ◦ y′
+2 ◦ k′ = y ◦ m′ ◦ x′
+2 = m ◦ x ◦ x′
+2 = m ◦ x2 ◦ t1 = y2 ◦ k ◦ t1
+therefore the following three squares commute
+X ′ γn′
+//
+x
+
+Kn′
+t1
+
+Y ′
+y
+
+γq′
+// Kq′
+t2
+
+Kn′
+k′
+//
+t1
+
+Kq′
+t2
+
+X γn
+// Kn Y γq
+// Kq Kn k
+// Kq
+The first one of the squares above is a pullback: this follows applying Lemma 2.3 to the
+rectangle below.
+X ′
+γn′
+//
+x 
+idX′
+))Kn′
+x′
+2
+//
+t1
+
+X ′
+x
+X
+γn //
+idX
+66Kn
+x2 // X
+We can then use these arrows t1 and t2 to construct the following cube
+X ′
+x
+
+m′
+//
+γn′
+||
+Y ′
+y
+
+γq′
+}}
+Kn′
+t1
+
+k′
+// Kq′
+t2
+
+X m //
+γn
+||
+Y
+γq}}
+Kn k
+// Kq
+which has pullbacks as left and back faces and stable pushouts as top and bottom ones. γq
+and γq′ are split monos, thus by Lemma 4.3 the right face is a pullback. Switching γn and
+m we get another cube
+X ′
+x
+
+γn′
+//
+m′
+~~
+Kn′
+t1
+
+k′
+||
+Y ′
+y
+
+γq′
+// Kq′
+t2
+
+X
+γn //
+m
+~~
+Kn
+k||
+Y γq
+// Kq
+=============================
+22:20 D. Castelnovo and M. Miculan Vol. 21:1
+to which we can apply Corollary 4.4, to get again that the right face is a pullback. Now, by
+Lemma 2.3 the following rectangle is a pullback
+Kn′
+x′
+1 //
+t1
+
+X ′
+x 
+m′
+// Y ′
+y
+
+Kn x1
+// X m
+// Y
+Thus we can apply Lemma 2.7 to the diagrams
+X
+γn //
+m
+
+Kn
+k
+Y ′
+idY ′
+((
+γq′
+//
+y
+
+Kq′
+t2
+
+y′
+2
+// Y ′
+y
+
+Kn′
+m′◦x′
+1
+))
+k′
+//
+t1
+
+Kq′
+q′
+
+y′
+2
+// Y ′
+y
+
+Y γq
+// Kq Y
+γq //
+idY
+66Kq
+y2 // Y K n
+m◦x1
+66
+k // Kq
+y2 // Y
+to deduce that the square below is a pullback too.
+Kq′
+t2
+
+y′
+2 // Y ′
+y
+
+Kq y2
+// Y
+Which, in turn also entails that the following rectangle is a pullback.
+Kq′
+t2 //
+y′
+2 
+Kq
+y2
+
+y1 // Y
+q
+
+Y ′
+y
+// Y q
+// W
+We can now notice that the diagrams
+X ′ n′
+//
+m′
+
+Z′
+p′
+
+Kq′
+y1◦t2
+((
+y′
+1
+//
+y′
+2 
+Y ′
+q′
+
+y
+// Y
+q
+
+X ′
+m◦x
+((
+m′
+//
+n′
+
+Y ′
+q′
+
+y
+// Y
+q
+
+Y ′
+q′
+// W ′ Y ′ q′
+//
+q◦y
+55W ′ w // W Z ′
+p◦z
+66
+p′
+// W ′ w // W
+satisfy the hypothesis of Lemma 2.7 and this yields the thesis.
+The previous theorem yields at once the following two corollaries (compare with [ GL12,
+Thm. A and B]).
+Corollary 4.6. Let X be a category with pullbacks, then
+(1) if Mono(X) ⊆ Mor(X)a then X is adhesive;
+(2) if Reg(X) ⊆ Mor(X)a and it is closed under binary joins then X is quasiadhesive.
+Corollary 4.7. Let M be a stable system of monos in a category X with pullbacks. Suppose
+that M is stable under pushouts, it contains all split monos, it is closed under binary joins
+and M ⊆ Mor(X)a, then X is an M-adhesive category.
+=============================
+Vol. 21:1 ON THE AXIOMS OF M, N -ADHESIVE CATEGORIES 22:21
+Remark 4.8. In Corollaries 4.6 and 4.7, closure under joins means that, given m : M → X,
+n : N → X in Reg(X) or in M, any representative of [ m] ∨ [n], which exists by virtue of
+Proposition 3.9, is again in Reg(X) or in M.
+Application to toposes. In [LS06] it is proved that any elementary topos is adhesive,
+using descent techniques. In this section we will provide an alternative proof, already hinted
+at in [GL12], based on what we have shown in this section. Our main references for topos
+theory are [Joh02a, Joh02b, MM12, McL92].
+Definition 4.9. Let X be a finitely complete category. A subobject classifier is a mono
+t : 1 → Ω such that, for every monomorphism m : M → X, there is a unique χm : X → Ω
+such that the square below is a pullback
+M
+m 
+!M // 1
+t
+X χm
+// Ω
+A topos is a finitely complete, cartesian closed category X which admits a subobject classifier.
+Let us state some well known properties of toposes.
+Proposition 4.10. If X is a topos, then X is finitely cocomplete and all pushout squares
+are stable.
+Lemma 4.11 [Joh02a, Cor. A2.4.3]. Let m : X → Y and f : X → Z be arrows in a topos
+X and suppose that m is a monomorphism, if the square
+X
+f //
+m 
+Z
+q1
+
+Y q2
+// Q
+is a pushout, then q1 is a mono and the square is also a pullback.
+From Proposition 4.10 and Lemma 4.11 we can easily deduce the following.
+Corollary 4.12. In a topos X, every mono is adhesive.
+We can now apply Corollary 5.8, Lemma 4.11 and Remark 5.9 to get our result.
+Corollary 4.13. Every topos is an adhesive category.
+5. From M, N -adhesivity to M, N -unions
+In the previous section we deduced M, N -adhesivity from the closure of M under some
+kinds of unions. In this section we will go in the opposite direction.
+Definition 5.1. Let f : X → Y be an arrow in a category X such that pushout square
+below exists.
+X
+f //
+f 
+Y
+y1
+
+Y y2
+// Qf
+=============================
+22:22 D. Castelnovo and M. Miculan Vol. 21:1
+The codiagonal υf : Qf → Y is the unique arrow fitting in the following diagram.
+X
+f //
+f 
+Y
+idY
+
+y1
+
+Y
+idY ..
+y2
+// Qf υf
+##
+Y
+Given a preadhesive structure (M, N ), a M, N -codiagonal is the codiagonal of an arrow
+n ∈ M ∩ N .
+Let us list some useful properties of codiagonals.
+Lemma 5.2. Let f : X → Y be a morphism in a category X and suppose that f admits a
+codiagonal υf : Qf → Y , then the following hold true:
+(1) υf is the coequalizer of the pair of coprojections y1, y2 : Y ⇒ Qf;
+(2) if a pullback of y1 along y2 exists, then the pair y1, y2 : Y ⇒ Qf has an equalizer
+e : E → Y and, moreover, the following square is a pullback
+E e //
+e 
+Y
+y1
+
+Y y2
+// Qf
+The first ingredient we need is a generalization of [GL12, Prop. 4 .4].
+Lemma 5.3. Let (M, N ) be a preadhesive structure on a category X with pullbacks and
+u : U → X an M, N -union. Suppose that M ⊆ N a, that M ∩ N contains all split
+monomorphisms and that N contains all M, N -codiagonals, then:
+(1) u admits pushouts along itself (i.e. it has a cokernel pair);
+(2) there exists an epi eu : U → Eu and an element mu : Eu → X of M ∩ N such that
+u = mu ◦ eu.
+Remark 5.4. Notice that, if M ⊆ N a, then for every n ∈ M ∩ N a pushout square
+N n //
+n 
+X
+n1
+
+X n2
+// Qn
+of n along itself exists, and thus there also exists the codiagonal υn.
+Proof of Lemma 5.3. (1) Let m : M → X in M and n : N → X in M ∩ N be such that
+[u] = [m] ∨ [n]
+By Proposition 3.9 we can consider the following diagram, in which the outer edges form a
+pullback and the inner square is a pushout.
+P
+p1 //
+p2
+
+M
+u2 m
+
+N
+n ..
+u1
+// U
+u
+##
+X
+=============================
+Vol. 21:1 ON THE AXIOMS OF M, N -ADHESIVE CATEGORIES 22:23
+Pulling back m along υn we get a pullback square
+T
+t1 //
+t2 
+M
+m
+Qn υn
+// X
+There exist l1, l2 : M ⇒ T as in the following diagram
+M
+l1 $$
+idM
+$$m 
+M
+l2 $$
+idM
+$$m 
+X
+n1 ++
+T
+t1 //
+t2 
+M
+m
+X
+n2 ++
+T
+t1 //
+t2 
+M
+m
+Qn υn
+// X Q n υn
+// X
+By Lemma 2.3 the following are pullback squares
+M
+l1 //
+m 
+T
+t2
+M
+l2 //
+m 
+T
+t2
+X n1
+// Qn X n2
+// Qn
+therefore, since n is N -adhesive, the top face of the following cube is a pushout.
+P
+p2
+
+p1 //
+p1
+}}
+M
+m
+
+l1
+||
+M
+m
+
+l2 // T
+t2
+
+N n //
+n
+~~
+X
+n1}}
+X n2
+// Qn
+Now, t1 is the pullback of an M, N -codiagonal, thus it is in N , while t2 is in Na since it
+is the pullback of m, therefore the pushout square below exists.
+T
+t1 //
+t2 
+M
+q1
+
+Qn q2
+// Q
+Suppose now that the solid part of the next diagram is given
+U u //
+u
+
+X
+z1
+zz
+n1
+
+Z Q n
+q2
+
+X n2
+//
+z2
+;;
+Qn q2
+// Q
+z
+dd
+Precomposing with u1 and u2 we get the following identities
+z1 ◦ m = z1 ◦ u ◦ u2 = z2 ◦ u ◦ u2 = z2 ◦ m z 1 ◦ n = z1 ◦ u ◦ u1 = z2 ◦ u ◦ u1 = z2 ◦ n
+=============================
+22:24 D. Castelnovo and M. Miculan Vol. 21:1
+The second chain of the equalities above implies the existence of the dotted w : Qn → Z.
+N n //
+n 
+X
+n1
+ z1
+
+X
+z2 ..
+n2
+// Qn
+w
+##
+Z
+If we compute we get
+w ◦ t2 ◦ l2 = w ◦ n2 ◦ m = z2 ◦ m = z1 ◦ m = w ◦ n1 ◦ m = w ◦ t2 ◦ l1
+By construction and by our previous observations,t1 is a codiagonal for p1, thus Lemma 5.2(1)
+implies the existence of a unique k : M → Z making the following diagram commutative
+T
+t1 //
+t2 
+M
+k
+
+q1
+
+Qn
+w ..
+q2
+// Q
+z
+##
+Z
+which, in turn, implies the existence of the dotted z. If we compute further we have
+z1 = w ◦ n1 = z ◦ q2 ◦ n1 z2 = w ◦ n2 = z ◦ q2 ◦ n2
+Moreover, if z′ : Q → Z is such that
+z1 = z′ ◦ q2 ◦ n1 z2 = z′ ◦ q2 ◦ n2
+then we also have
+z′ ◦ q2 ◦ n1 = z1 = w ◦ n1 z′ ◦ q2 ◦ n2 = z2 = w ◦ n2
+which shows that w = z′ ◦ q2. On the other hand
+z′ ◦ q1 ◦ t1 = z′ ◦ q2 ◦ t2 = w ◦ t2
+and so we also have that z′ ◦ q1 = k, allowing us to conclude that z = z′. We can now deduce
+that the following square is a pushout
+U u //
+u 
+X
+q2◦n1
+
+X q2◦n2
+// Q
+(2) By the previous point u has pushout along itself, therefore there exists a codiagonal
+υu : Q → U. In particular, q2 ◦ n1 and q2 ◦ n2 are split monos and thus elements of M ∩ N .
+By the second point of Lemma 5.2 they have an equalizer mu : Eu → X which, since M
+and N are stable under pullback, is also an element of M ∩ N . Since, by construction
+q2 ◦ n1 ◦ u = q2 ◦ n2 ◦ u
+we also get an arrow eu : U → Eu such that u = mu ◦ eu. To show that this arrow is epi, let
+us start with the equalities
+m = u ◦ u2 = mu ◦ eu ◦ u2 n = u ◦ u2 = mu ◦ eu ◦ u1
+=============================
+Vol. 21:1 ON THE AXIOMS OF M, N -ADHESIVE CATEGORIES 22:25
+Since M and N are closed under decomposition and M-decomposition we can deduce that
+eu ◦ u2 belongs to M and that eu ◦ u1 is an element of M ∩ N .
+Let now b : B → Eu be another mono such that
+b ◦ b1 = eu ◦ u1 b ◦ b2 = eu ◦ u2
+for some b1 : N → B and b2 : M → B. Then
+b ◦ b1 ◦ p2 = eu ◦ u1 ◦ p2 = eu ◦ u2 ◦ p1 = b ◦ b2 ◦ p1
+which, since b is mono entails
+b1 ◦ p2 = b2 ◦ p1
+and thus there exists ˆb : U → B such that
+b1 = ˆb ◦ u1 b2 = ˆb ◦ u2
+Further computing we get
+b ◦ ˆb ◦ u1 = b ◦ b1 = eu ◦ u1 b ◦ ˆb ◦ u2 = b ◦ b2 = eu ◦ u2
+which shows that [ eu] ≤ [b] in ( Sub(Eu), ≤). Thus eu is a union for eu ◦ u2 and eu ◦ u1.
+By the previous point and point 2 of Lemma 5.2 we get the diagram below, in which the
+outer edges form a pushout, the inner square is a pullback and c is the equalizer of c1 and c2.
+U
+eu
+''
+eu -e
+// C
+c
+
+c
+// Eu
+c2
+Eu c1
+// ˆQ
+If we show that c is invertible we are done: in such a case c1 must be equal to c2 and this
+implies that eu is an epimorphism. The existence of e : U → C can then be inferred from
+the universal property of pullbacks. Notice, moreover, that c1 and c2 are in M ∩ N since
+they are split monos, thus c ∈ M ∩ N too. Suppose that the solid part of the following
+diagram is given.
+C c //
+c 
+Eu
+mu // X
+n1
+
+z1
+zzEu
+mu
+
+Z Q n
+q2
+
+X
+z2
+;;
+n2
+// Qn q2
+// Q
+z
+dd
+Then we have
+z1 ◦ u = z1 ◦ mu ◦ eu = z1 ◦ mu ◦ c ◦ e = z2 ◦ mu ◦ c ◦ e = z2 ◦ mu ◦ eu = z2 ◦ u
+and thus there exists z : Q → Z such that
+z1 = z ◦ q2 ◦ n1 z2 = z ◦ q2 ◦ n2
+=============================
+22:26 D. Castelnovo and M. Miculan Vol. 21:1
+Uniqueness of such a z follows at once since q2 ◦ n1 and q2 ◦ n2 are the coprojections of a
+pushout , thus we can conclude that the square below is a pushout.
+U
+mu◦c //
+mu◦c 
+X
+q2◦n1
+
+X q2◦n2
+// Q
+Now, M and N are closed under composition, thus mu ◦ c is in M ∩ N and, since M ⊆ N a,
+it follows from the third point of Proposition 3.4 that mu ◦ c is a regular mono. In every
+category a regular mono is the equalizer of its cokernel pair, thus mu ◦ c is the equalizer of
+q2 ◦ n1 and q2 ◦ n2 and therefore c must be an isomorphism.
+We are now ready to prove the main theorem of this section (see [JLS07, Thm. 19]).
+Theorem 5.5. Let X be an M, N -adhesive category with pullbacks. If M ∩ N contains
+all split monomorphisms and N contains all M, N -codiagonals, then M is closed under
+M, N -unions.
+Proof. Let u : U → X be the M, N -union of m : M → X in M and n : N → X in M ∩ N ,
+by Example 3.3 and Proposition 3.9 we know that these arrows fit in a diagram
+P
+p1 //
+p2
+
+M
+u2 m
+
+N
+n ..
+u1
+// U
+u
+##
+X
+in which the outer edges form a pullback and the inner square is a pushout. Notice that
+p2 ∈ M and p1 ∈ N thus, by Proposition 2.6 the inner square is also a pullback. By Lemma
+5.3 we also know that u = mu ◦ eu for some epi eu : Y → Eu and mu : Eu → X in M ∩ N .
+As we have noticed before, the decomposition properties of M and N imply that eu ◦ u2 ∈ M
+and eu ◦ u1 ∈ M ∩ N . Our strategy to prove the theorem consists in showing that eu is an
+isomorphism.
+First of all notice that eu is a mono because u = mu ◦ eu, thus in the following diagram
+every square is a pullback and applying Lemma 2.3 we can deduce that the composite square
+is a pullback too.
+P
+p1 //
+p2
+
+M
+idM //
+u2 
+M
+u2
+N u1
+//
+idU 
+U
+idU //
+idU
+U
+eu
+
+N u2
+// U eu
+// Eu
+Next, since the arrow n is in M, p1 is in M as it is its pullback and u1 ∈ M since
+it is the pushout of p1. We can then build the following two pushout squares, which, by
+Proposition 2.16, are also pullbacks.
+N
+eu◦u1 //
+eu◦u1
+
+Eu
+e1
+
+N
+eu◦u1 //
+u1
+
+Eu
+a1
+
+Eu e2
+// Qeu◦u1 U a2
+// A
+=============================
+Vol. 21:1 ON THE AXIOMS OF M, N -ADHESIVE CATEGORIES 22:27
+which can be merged together: indeed the solid part of the following diagram is commutative,
+thus the dotted arrow a exists. Moreover, by Lemma 2.5, the bottom rectangle is a pushout.
+N
+u1 //
+u1
+
+U
+eu // Eu
+a1
+
+e1
+
+U
+eu
+
+a2 // A
+a 
+Eu e2
+// Qeu◦u1
+Notice that, since u1 ∈ M and eu ◦ u1 is in N , the upper half of the square above is also a
+pullback.
+Now, e2 is the pushout of eu ◦ u1, thus it is in M and so it is a mono. This, together
+with Lemma 2.3, entails that the following rectangle is a pullback.
+U
+eu //
+idU 
+Eu
+idEu //
+idEu 
+Eu
+e2
+
+U eu
+// Eu e2
+// Qeu◦u1
+The arrow a2 is in M as it is the pushout of eu ◦ u1. By applying Lemma 2.7 to the diagrams
+N
+eu◦u1 //
+u1
+
+Eu
+a1
+
+N
+eu◦u1
+
+u1 // U
+a2
+
+eu // Eu
+e2
+
+U
+idU //
+idU 
+U
+a2
+
+eu // Eu
+e2
+
+U a2
+// A E u a1
+// A a
+// Qeu◦u1 U
+a2 //
+e2◦eu
+44A a // Qeu◦u1
+we get that also the following square is a pullback too.
+U
+eu
+
+a2 // A
+a
+Eu e2
+// Qeu◦u1
+On the other hand, the arrow p1 : P → M is in M ∩ N as it is the pullback of n, thus
+it admits a pushout the following pushout square along itself
+P
+p1 //
+p1
+
+M
+m1
+
+M m2
+// Qp1
+We can then construct the solid part of the rightmost rectangle in the diagram below,
+inducing the dotted b : Qp1 → A. Notice that the first rectangle is a pushout by Lemma 2.5
+so that the right half of the second diagram also is a pushout, again because of Lemma 2.5,
+=============================
+22:28 D. Castelnovo and M. Miculan Vol. 21:1
+and b belongs to M.
+P
+p2 //
+p1
+
+N
+u1
+
+u1 // U
+eu // Eu
+a1
+
+P
+eu◦u1◦p2
+**
+p1
+//
+p1
+
+M
+m1
+
+u2
+// U eu
+// Eu
+a1
+
+M u2
+// U a2
+// A M
+a2◦u2
+44
+m2 // Qp1
+b // A
+We can compose with the codiagonal υp1 : Qp1 → M to obtain the solid diagram
+M
+idM
+
+u2 //
+m1
+
+U
+eu // Eu
+a1
+
+idEu
+
+Qp1
+υp1
+
+b // A
+r
+
+M u2
+// U eu
+// Eu
+Since the upper half of the square above is a pushout then the dotted r : A → Qeu◦u1 exists.
+Moreover, since the outer edges make a pushout square, the lower half is a pushout too, by
+Lemma 2.5, and, because υp1 belongs to N , also a pullback, by Proposition 2.16.
+We can now notice that for everyz1 : Z → M and z2 : Z → Eu such that m◦z1 = mu ◦z2
+we have the following chain of equalities
+mu ◦ eu ◦ u2 ◦ z1 = u ◦ u2 ◦ z1 = m ◦ z1 = mu ◦ z2
+which, since mu is mono, entails that z2 = eu ◦ u2 ◦ z1.
+This, in turn, can be rephrased saying that the square below is a pullback
+M
+idM //
+eu◦u2
+
+M
+m
+Eu mu
+// X
+In particular, we can now apply Lemma 2.7 to the following @ R = 16ptM, N -pushout square
+N
+eu◦u1 //
+eu◦u1
+
+Eu
+e1
+
+Eu e2
+// Qeu◦u1
+and to the pullback rectangles
+M
+idM
+++
+eu◦u2
+
+m2
+// Qp1 υp1
+//
+a◦b
+
+M
+m
+
+M
+idM
+++
+eu◦u2
+
+m1
+// Qp1 υp1
+//
+a◦b
+
+M
+m
+
+Eu
+mu
+33
+e2 // Qeu◦u1
+υeu◦u1 // Eu
+mu // X E u
+mu
+33
+e1 // Qeu◦u1
+υeu◦u1 // Eu
+mu // X
+to show that the outer rectangle in the diagram below is a pullback, so that, in particular,
+a ◦ b ∈ M. We can also apply Lemma 2.3 to deduce that the left half of the rectangle is a
+=============================
+Vol. 21:1 ON THE AXIOMS OF M, N -ADHESIVE CATEGORIES 22:29
+pullback too.
+Qp1
+υp1 //
+a◦b 
+M
+idM //
+eu◦u2
+
+M
+m
+
+Qeu◦u1 υeu◦u1
+// Eu mu
+// X
+If we compute, we can notice that
+υeu◦u1 ◦ a ◦ b = eu ◦ u2 ◦ υp1 = r ◦ b υ eu◦u1 ◦ a ◦ a1 = υeu◦u1 ◦ e1 = idEu = r ◦ a1
+and therefore r = υeu◦u1 ◦ a.
+We can apply Lemma 2.3 to the rectangle below, showing that its left half is a pullback
+Qp1
+b 
+idQp1 // Qp1
+a◦b 
+υp1 // M
+eu◦u2
+
+A
+r
+44
+a // Qeu◦u1
+υeu◦u1 // Eu
+Suppose now that the solid part of the diagram below is given
+Qp1
+b //
+υp1
+
+A a // Qeu◦u1
+υeu◦u1
+ z1
+
+M
+z2 //
+u2
+// U eu
+// Eu
+z
+%% Z
+we want to show that the inner rectangle is a pushout. Uniqueness of the dotted z : Eu → Z
+is guaranteed by the fact that υeu◦u1 is an epimorphism, so it is enough to construct an
+arrow fitting in the diagram.
+First of all we can notice that
+z1 ◦ e1 ◦ eu ◦ u1 = z1 ◦ e2 ◦ eu ◦ u1
+while, on the other hand, we have
+z1 ◦ e1 ◦ eu ◦ u2 = z1 ◦ a ◦ a1 ◦ eu ◦ u2 = z1 ◦ a ◦ b ◦ m1 = z2 ◦ υp1 ◦ m1
+= z2 ◦ υp1 ◦ m2 = z1 ◦ a ◦ b ◦ m2 = z1 ◦ a ◦ a2 ◦ u2 = z1 ◦ e2 ◦ eu ◦ u2
+which implies that z1 ◦ e1 ◦ eu = z1 ◦ e2 ◦ eu, so, since eu is an epimorphism, we have
+z1 ◦ e1 = z1 ◦ e2. So equipped, we can now compute:
+z1 ◦ e1 ◦ υeu◦u1 ◦ e1 = z1 ◦ e1 ◦ idEu = z1 ◦ e1
+z1 ◦ e1 ◦ υeu◦u1 ◦ e2 = z1 ◦ e1 ◦ idEu = z1 ◦ e1 = z1 ◦ e2
+showing that z1 is equal to z1 ◦ e1 ◦ υeu◦u1.
+On the other hand,
+z2 ◦ υp1 = z1 ◦ a ◦ b = z1 ◦ idEu ◦ a ◦ b = z1 ◦ e1 ◦ υeu◦u1 ◦ a ◦ b = z1 ◦ e1 ◦ eu ◦ u2 ◦ υp1
+and υp1 is an epimorphism and thus z2 = z1 ◦ e1 ◦ eu ◦ u2. Summing up, z1 ◦ e1 fills our
+original diagram, thus its inner rectangle is indeed a pushout.
+=============================
+22:30 D. Castelnovo and M. Miculan Vol. 21:1
+We are now ready to collect all our arrows in the following cube
+Qp1
+b
+xx
+idQp1
+
+υp1 // M
+idM
+
+u2yyU
+idU
+
+euyy
+A
+a
+
+r // Eu
+idEu
+
+Qp1
+υp1 //
+b
+yy
+M
+u2yyAa
+ww
+U
+euyy
+Qeu◦u1 υeu◦u1
+// Eu
+This cube has an M, N -pushout as top and bottom face and all faces beside the frontal one
+are pullbacks, hence, by M, N -adhesivity it follows that also this last face is a pullback. By
+Lemma 2.3 the rectangles
+U
+a2 //
+eu
+
+A r //
+a 
+Eu
+idEu
+Eu e2
+// Qeu◦u1 υeu◦u1
+// Eu
+is a pullback, thus eu is an isomorphism as it is the pullback of idEu.
+Corollary 5.6. Let X be a category with pullbacks and M a stable system of monos on
+it. If X is M-adhesive, then for every object X and every [m] and [n] in SubM(X), their
+supremum in (Sub(X), ≤) exists and it belongs to SubM(X).
+Combining Theorem 4.5 with Theorem 5.5 we obtain also the following results.
+Corollary 5.7. Let (M, N ) be a preadhesive structure on a category X with pullbacks. If
+M ∩ N contains every split mono and every M, N -codiagonal is in N , then the following
+are equivalent:
+(1) M ⊆ N a and M is closed under M, N -unions;
+(2) X is M, N -adhesive.
+Finally Proposition 2.29 and Corollaries 2.34 and 4.7 yield the result below.
+Corollary 5.8. Let M be a stable system of monos on a category X with pullbacks and
+suppose that M contains all split monos, then the following are equivalent:
+(1) X is M-adhesive;
+(2) every M-pushout square is Van Kampen and for every object X, any two [m], [n] ∈
+SubM(X) have a supremum in (Sub(X), ≤) belonging to SubM(X);
+(3) M is stable under pushouts, M ⊆ Mor(X)a and for every object X, every [m], [n] ∈
+SubM(X) have a supremum in (Sub(X), ≤) which is again in SubM(X).
+Remark 5.9. Notice that, in items 2 and 3 of the previous corollary, the existence of a
+supremum in (Sub(X), ≤) for [m], [n] ∈ SubM(X) is guaranteed by the hypothesis that every
+arrow in M is adhesive and by Proposition 3.9.
+=============================
+Vol. 21:1 ON THE AXIOMS OF M, N -ADHESIVE CATEGORIES 22:31
+6. An embedding theorem for M, N -adhesive categories
+In this section we generalize the embedding theorem of [ GL12, Lac11]: given a category
+X which is M, N -adhesive, if M and N are nice enough, we are able to construct a
+(Grothendieck) topos in which X embeds via a functor preserving pullbacks and M, N pushouts.
+Definition 6.1. Let (M, N ) be a preadhesive structure for a category X. A jM,N -covering
+family for an object X is a set {p, q} of arrows p : Z → X and q : Y → X such that there
+exist m : N → Y in M and n : N → Z in N making the following square a pushout
+N n //
+m 
+Z
+p
+Y
+q // X
+We will define jM,N (X) as the set of jM,N -covering families for X.
+Proposition 6.2. Let X be a category with all pullbacks. Given a preadhesive structure
+(M, N ) such that M ⊆ N a, the family {jM,N (X)}X∈X defines a coverage (in the sense of
+[Joh02b, Def. C2.1.1]) jM,N on X.
+Remark 6.3. The coverage jM,N is a cd-structure in the sense of [Voe10a, Voe10b].
+Let us recall some terminology from basic sheaf theory (see, e.g., [ Joh02b, MM12]). Let
+(X, j) be a site and {fi}i∈I be a covering family for X, i.e., fi : Yi → X and {fi}i∈I belongs
+to j(X). Given a functor Xop → Set, a family {ai}i∈I of elements ai ∈ F (Yi) is compatible
+for F if whenever we have two arrows g : U → Xi, h : U → Xj such that fi ◦ g = fj ◦ h
+then F (g)(ai) = F (h)(aj). A functor F : Xop → Set is a sheaf if for every covering family
+{fi}i∈I and compatible family {ai}i∈I there exists a unique amalgamation a ∈ F (X) such
+that, for every i ∈ I, F (fi)(a) = ai.
+Our next step is to characterize sheaves for the site ( X, jM,N ).
+Lemma 6.4. Let (M, N ) be a preadhesive structure for a category X with pullbacks and
+suppose that every element in M is N -adhesive. Then the following are equivalent for a
+presheaf F : Xop → Set:
+(1) F is in Sh(X, jM,N );
+(2) given the following two squares, the first of which is a M, N -pushout and the second
+one a pullback,
+N n //
+m 
+Z
+p
+
+Kq
+y1 //
+y2
+
+Y
+q
+
+Y q
+// X Y q
+// X
+=============================
+22:32 D. Castelnovo and M. Miculan Vol. 21:1
+if the solid part of the diagram below is given, then there exists a unique f : S → F (X)
+fitting in it.
+S
+f
+''
+f1
+$$
+f2
+((
+F (X)
+F (p)
+
+F (q) // F (Z)
+F (m)
+
+F (Kq) F (Y )
+F (n)
+//
+F (y2)
+oo
+F (y1)oo F (N)
+Proof. (1 ⇒ 2) Let us start showing that, for every s ∈ S, the family {f1(s), f2(s)} is
+compatible for F . Given a jM,N -covering family {p, q} and three commutative squares as
+the ones below
+A
+a1 //
+a2 
+Y
+q
+B
+b1 //
+b2 
+Y
+q
+C
+c1 //
+c2 
+Z
+p
+Z p
+// X Y q
+// X Z p
+// X
+p is the pushout of m, thus it belongs to M and so is a mono, implying that
+c1 = c2 F (c1) ◦ f2 = F (c2) ◦ f2
+Moreover m ∈ N a and n ∈ N , thus in the following diagrams the two inner squares are
+pullbacks, giving us the dotted arrows a : A → N, b : B → Kq.
+A a2
+ 
+a1
+%%
+a
+""
+B b2
+!!
+b1
+%%
+b
+##
+N n //
+m 
+Z
+p
+
+Kq
+y2 //
+y1
+
+Y
+q
+
+Y q
+// X Y q
+// X
+Computing we get the following chains of identities
+F (a1) ◦ f1 = F (a) ◦ F (m) ◦ f1 = F (a) ◦ F (n) ◦ f2 = F (a2) ◦ f2
+F (b1) ◦ f1 = F (b) ◦ F (y1) ◦ f1 = F (b) ◦ F (y1) ◦ f1 = F (b2) ◦ f1
+which imply that, for every s ∈ S, {f1(s), f2(s)} is a compatible family for F . Since F is a
+sheaf we can define f : S → F (X) taking as f(s) the unique amalgamation of {f1(s), f2(s)},
+by construction
+f1 = F (p) ◦ f f 2 = F (q) ◦ f
+For uniqueness, it is enough to notice that, if g : S → F (X) is another arrow such that
+f1 = F (p) ◦ g f 2 = F (q) ◦ g
+then g(s) is an amalgamation for {f1(s), f2(s)}.
+(2 ⇒ 1) Let {p, q} be a jM,N -cover of X, by definition there exists an M, N -pushout square
+N n //
+m 
+Z
+p
+Y q
+// X
+=============================
+Vol. 21:1 ON THE AXIOMS OF M, N -ADHESIVE CATEGORIES 22:33
+Take a compatible family {s1, s2}, with s1 ∈ F (Y ) and s2 ∈ F (Z). From the two squares
+N n //
+m 
+Z
+p
+
+Kq
+y1 //
+y2
+
+Y
+q
+
+Y q
+// X Y q
+// X
+we get that F (m)(s1) = F (n)(s2) and F (y1)(s1) = F (y2)(s1). Thus, if δs1 : 1 → F (Y )
+and δs2 : 1 → F (Z) pick, respectively, s1 and s2, we have the solid part of the following
+commutative diagram and, by hypothesis, also the dotted δ : 1 → F (X).
+1
+δ
+''
+δs1
+$$
+δs2
+((
+F (X)
+F (p)
+
+F (q) // F (Z)
+F (m)
+
+F (Kq) F (Y )
+F (n)
+//
+F (y2)
+oo
+F (y1)oo F (N)
+Now, let s be the element of F (X) picked by δ, then, by construction s is an amalgamation
+for {s1, s2}. On the other hand, if s′ is another amalgamation, then δs1 = F (p) and
+δs′ δs2 = F (p) ◦ δs′, so that δ = δs′, showing that s = s′, i.e. that F is a sheaf.
+We can now combine the previous lemma with Lemma 4.2 to get the following.
+Lemma 6.5. Let (M, N ) be a preadhesive structure on a category X with pullbacks such
+that M ⊆ N a, M ∩ N contains every split mono and M is closed under M, N -unions. Then
+for a presheaf F : Xop → Set the following are equivalent
+(1) F is in Sh(X, jM,N );
+(2) F sends M, N -pushouts to pullbacks.
+Proof. (1 ⇒ 2) Given the following two squares, the first one of which is an M, N -pushout,
+while the second is a pullback
+N n //
+m 
+Z
+p
+
+Kn
+n1 //
+n2
+
+N
+n
+Y q
+// X N n
+// Y
+Lemma 4.2 gives the following diagrams, in wich the common square on the left is an
+M, N -pushout. In particular this implies {k, γq} is a jM,N -covering family of X
+N
+γn //
+m
+
+Kn
+k 
+n1 // N n //
+m
+
+Z
+p
+
+N
+γn //
+m
+
+Kn
+k 
+n2 // N n //
+m
+
+Z
+p
+
+Y γq
+// Kq y1
+// Y q
+// X Y γq
+// Kq y2
+// Y q
+// X
+=============================
+22:34 D. Castelnovo and M. Miculan Vol. 21:1
+k is in M since it is the pushout of M, thus k and γq are both mono, so that Lemma 6.4
+now implies that the square below is a pullback.
+F (Kq)
+F (k) //
+F (γq) 
+F (Kn)
+F (γn)
+F (Y )
+F (m)
+// F (N)
+Suppose that the solid part of the following diagram is given
+S
+f
+&&
+f1
+''
+f2
+$$
+F (X)
+F (p) 
+F (q) // F (Z)
+F (n)
+F (Y )
+F (m)
+// F (N)
+On one hand we have at once that
+F (γq) ◦ F (y1) ◦ f1 = F (y1 ◦ γq) ◦ f1 = F (idY ) ◦ f1 = F (y2 ◦ γq) ◦ f1 = F (γq) ◦ F (y2) ◦ f1
+while, on the other hand, we also have
+F (k) ◦ F (y1) ◦ f1 = F (y1 ◦ k) = F (m ◦ n1) ◦ f1 = F (n1) ◦ F (m) ◦ f1
+= F (n1) ◦ F (n) ◦ f2 = F (n2) ◦ F (n) ◦ f2 = F (n2) ◦ F (m) ◦ f1
+= F (m ◦ n2) ◦ f1 = F (y2 ◦ k) ◦ f1 = F (k) ◦ F (y2) ◦ f1
+and we can deduce that F (y1) ◦ f1 = F (y2) ◦ f1, thus Lemma 6.4 now entails the thesis.
+(2 ⇒ 1) This follows at once from Lemma 6.4.
+We are now ready to obtain our main theorem.
+Theorem 6.6. Let (M, N ) be a preadhesive structure on a category X with pullbacks such
+that M ⊆ N a, M ∩ N contains every split mono and M is closed under M, N -unions. Then
+(1) the Yoneda embedding YX : X → SetXop
+factors through a full and faithful functor
+Y ′
+X : X → Sh(X, jM,N );
+(2) Y ′
+X preserves pullbacks and sends M, N -pushouts to pushouts.
+Proof. (1) Since Sh(X, jM,N ) is a full subcategory of SetXop
+, it is enough to show that, for
+every X ∈ X, the functor X(−, X) is a sheaf, but this follows at once from Lemma 6.5, since
+any representable presheaf sends pushouts to pullbacks.
+(2) The inclusion Sh (X, jM,N ) → SetXop
+creates limits and YX sends pullbacks in pullbacks,
+therefore Y ′
+X preserves pullbacks too. Take now an M, N -pushout
+X n //
+m 
+Z
+q
+
+Y p
+// Q
+=============================
+Vol. 21:1 ON THE AXIOMS OF M, N -ADHESIVE CATEGORIES 22:35
+Since Sh (X, jM,N ) is a full subcategory of SetXop
+, by Yoneda lemma every sheaf F yields
+a natural isomorphism y : Sh (X, jM,N ) (Y ′
+X(−), F) → F , so we obtain a diagram
+Sh (X, jM,N ) (Y ′
+X(Q), F)
+yQ **
+(−)◦Y ′
+X(q) //
+(−)◦Y ′
+X(p)
+
+Sh (X, jM,N ) (Y ′
+X(Z), F)
+yZtt
+(−)◦Y ′
+X(n)
+
+F (Q)
+F (q) //
+F (p) 
+F (Z)
+F (n)
+F (Y )
+F (m)
+// F (X)
+Sh (X, jM,N ) (Y ′
+X(Y ), F)
+yY
+44
+(−)◦Y ′
+X(m)
+// Sh (X, jM,N ) (Y ′
+X(X), F)
+yX
+jj
+F is a sheaf, hence the inner square is a pullback by Lemma 6.5 and thus the outer one is a
+pullback too, proving that Y ′
+X sends M, N -pushouts to pushouts.
+Corollary 6.7. Let X be an M, N -adhesive category with pullbacks such that M ∩ N
+contains all split monomorphisms and N contains all M, N -codiagonals, then there exists a
+full and faithful functor from X into a topos, preserving all pullbacks and M, N -pushouts.
+7. Conclusions and further work
+In this paper we have generalized three well-known results from the theory of (quasi)adhesive
+categories to the M, N -adhesive setting, adapting the techniques developed in [GL12].
+First, we have studied the poset of subobjects of an M, N -adhesive category. We
+have shown that given a mono in M and one in M ∩ N , then their supremum, called a
+M, N -union, exists and it is computed as the pushout of the pullbacks of the given monos.
+Next, we have proved a kind of converse of the previous result: in presence of M, N unions, we can guarantee M, N -adhesivity once we know that M is contained in the class of
+N -adhesive morphisms. This allows the reduction of the proof of the Van Kampen condition
+to the proof of stability of some square and of some pullbacks being pushouts. As an example,
+adhesivity of toposes can be readily proved using this methods.
+Finally, we have shown that, under some mild hypotheses about M and N , an M, N adhesive category can be embedded in a Grothendieck topos via a functor preserving all the
+relevant structure (i.e. pullbacks and M, N -pushouts). Therefore, the slogan for which “an
+adhesive category is one whose pushouts of monomorphisms exist and behave more or less
+as they do in a topos” holds even for M, N -adhesive categories.
+An open question is how to equip a category X with a preadhesive structure ( M, N ),
+suited to a given situation. One may notice that if a category is M, N -adhesive, then M must
+be contained in the class of N -adhesive morphisms. In particular, in the M-adhesive case,
+M must be a subclass of the class of adhesive morphisms. This suggests to investigate the
+poset of all preadhesive structures ( M, N ), with M contained in Na, in order to characterize
+the largest one, suited for the specific problem, for which X is M, N -adhesive.
+=============================
+22:36 D. Castelnovo and M. Miculan Vol. 21:1
+References
+[ACR19] G. G. Azzi, A. Corradini, and L. Ribeiro. On the essence and initiality of conflicts in M-adhesive
+transformation systems. Journal of Logical and Algebraic Methods in Programming , 109:100482,
+2019.
+[BHK22] N. Behr, R. Harmer, and J. Krivine. Fundamentals of compositional rewriting theory. arXiv
+preprint arXiv:2204.07175, 2022.
+[BJ97] R. Brown and G. Janelidze. Van Kampen theorems for categories of covering morphisms in
+lextensive categories. Journal of Pure and Applied Algebra , 119(3):255–263, 1997.
+[Cas23] D. Castelnovo. Fuzzy algebraic theories and M, N -adhesive categories. PhD thesis, University of
+Udine, 2023.
+[CGM22] D. Castelnovo, F. Gadducci, and M. Miculan. A new criterion for M, N -adhesivity, with an
+application to hierarchical graphs. In P. Bouyer and L. Schr¨ oder, editors, 25th International
+Conference on Foundations of Software Science and Computational Structures (FoSSaCS) , volume
+13242 of Lecture Notes in Computer Science , pages 205–224. Springer, 2022.
+[CGM24] Davide Castelnovo, Fabio Gadducci, and Marino Miculan. A simple criterion for M, N -adhesivity.
+Theoretical Computer Science, 982:114280, 2024.
+[CM24] Davide Castelnovo and Marino Miculan. On the axioms of M, N -adhesive categories. CoRR,
+abs/2401.12638v4, 2024. Extended version, available at https://arxiv.org/abs/2401.12638v4.
+arXiv:2401.12638v4, doi:10.48550/ARXIV.2401.12638v4.
+[CMR+97] Andrea Corradini, Ugo Montanari, Francesca Rossi, Hartmut Ehrig, Reiko Heckel, and Michael
+L¨ owe. Algebraic approaches to graph transformation–part I: Basic concepts and double pushout
+approach. In Handbook Of Graph Grammars And Computing By Graph Transformation , volume
+1: Foundations, pages 163–245. World Scientific, 1997.
+[EEPT06] H. Ehrig, K. Ehrig, U. Prange, and G. Taentzer. Fundamentals of Algebraic Graph Transformation.
+Monographs in Theoretical Computer Science. Springer, 2006.
+[EGH+14] H. Ehrig, U. Golas, A. Habel, L. Lambers, and F. Orejas. M-adhesive transformation systems with
+nested application conditions. Part 1: parallelism, concurrency and amalgamation. Mathematical
+Structures in Computer Science , 24(4):6:1–6:48, 2014.
+[EHPP04] H. Ehrig, A. Habel, J. Padberg, and U. Prange. Adhesive high-level replacement categories and
+systems. In H. Ehrig, G. Engels, F. Parisi-Presicce, and G Rozenberg, editors, 2nd International
+Conference on Graph Transformation (ICGT) , Lecture Notes in Computer Science, pages 144–160.
+Springer, 2004.
+[GL12] R. Garner and S. Lack. On the axioms for adhesive and quasiadhesive categories. Theory and
+Applications of Categories , 27(3):27–46, 2012.
+[HP12] A. Habel and D. Plump. M, N -adhesive transformation systems. In H. Ehrig, G. Engels, H.-J.
+Kreowski, and G. Rozenberg, editors, 6th International Conference on Graph Transformation
+(ICGT), volume 7562 of Lecture Notes in Computer Science , pages 218–233. Springer, 2012.
+[JLS07] P. T. Johnstone, S. Lack, and P. Soboci´ nski. Quasitoposes, quasiadhesive categories and Artin
+glueing. In T. Mossakowski, U. Montanari, and M. Haveraaen, editors, 2nd Conference on Algebra
+and Coalgebra in Computer Science (CALCO) , volume 4624 of Lecture Notes in Computer Science ,
+pages 312–326. Springer, 2007.
+[Joh02a] P. T. Johnstone. Sketches of an elephant: A topos theory compendium. Volume 1 , volume 43 of
+Oxford Logic Guides . Clarendon Press, 2002.
+[Joh02b] P. T. Johnstone. Sketches of an elephant: A topos theory compendium. Volume 2 , volume 44 of
+Oxford Logic Guides . Clarendon Press, 2002.
+[Lac11] S. Lack. An embedding theorem for adhesive categories. Theory and Applications of Categories ,
+25(7):180–188, 2011.
+[LS05] S. Lack and P. Soboci´ nski. Adhesive and quasiadhesive categories.RAIRO-Theoretical Informatics
+and Applications, 39(3):511–545, 2005.
+[LS06] S. Lack and P. Soboci´ nski. Toposes are adhesive. In A. Corradini, H. Ehrig, U. Montanari,
+L. Ribeiro, and G. Rozenberg, editors, 3rd International Conference on Graph Transformation
+(ICGT), volume 4178 of Lecture Notes in Computer Science , pages 184–198. Springer, 2006.
+[Mac13] S. MacLane. Categories for the working mathematician , volume 5 of Graduate Texts in Mathematics. Springer, 2013.
+=============================
+Vol. 21:1 ON THE AXIOMS OF M, N -ADHESIVE CATEGORIES 22:37
+[McL92] C. McLarty. Elementary categories, elementary toposes , volume 21 of Oxford Logic Guides .
+Clarendon Press, 1992.
+[MM12] S. MacLane and I. Moerdijk. Sheaves in geometry and logic: . Universitext. Springer, 2012.
+[Pal04] W. Palacz. Algebraic hierarchical graph transformation. Journal of Computer and System Sciences ,
+68(3):497–520, 2004.
+[PH16] C. Peuser and A. Habel. Composition of M, N -adhesive categories with application to attribution
+of graphs. In D. Plump, editor, 6th International Workshop on Graph Computation Models
+(GCM), volume 73 of Electronic Communications of the EASST , 2016.
+[SB20] P. Soboci´ nski and N. Behr. Rule algebras for adhesive categories.Logical Methods in Computer
+Science, 16(3):2:1–2:38, 2020.
+[Voe10a] V. Voevodsky. Homotopy theory of simplicial sheaves in completely decomposable topologies.
+Journal of Pure and Applied Algebra , 214(8):1384–1398, 2010.
+[Voe10b] V. Voevodsky. Unstable motivic homotopy categories in Nisnevich and cdh-topologies. Journal of
+Pure and applied Algebra , 214(8):1399–1406, 2010.
+This work is licensed under the Creative Commons Attribution License. T o view a copy of this
+license, visit https://creativecommons.org/licenses/by/4.0/ or send a letter to Creative
+Commons, 171 Second St, Suite 300, San Francisco, CA 94105, USA, or Eisenacher Strasse 2,
+10777 Berlin, Germany

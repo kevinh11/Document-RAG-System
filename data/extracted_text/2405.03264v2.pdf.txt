@@ -1,0 +1,1803 @@
+=============================
+arXiv:2405.03264v2 [cs.LO] 1 Jul 2025
+DELOOPING PRESENTED GROUPS IN HOMOTOPY TYPE THEORY
+CAMIL CHAMPINa, SAMUEL MIMRAM b, AND ÉMILE OLEON b
+aÉcole Normale Superieure de Lyon
+e-mail address: camil.champin@ens-lyon.fr
+bLIX, CNRS, École polytechnique, Institut Polytechnique de Paris, 91120 Palaiseau, France
+e-mail address: samuel.mimram@polytechnique.edu, emile.oleon@polytechnique.edu
+Abstract. Homotopy type theory is a logical setting based on Martin-Löf type theory
+in which one can perform geometric constructions and proofs in a synthetic way. Namely,
+types can be interpreted as spaces up to homotopy and proofs as homotopy invariant
+constructions. In this context, loop spaces of pointed connected groupoids provide a natural
+representation of groups, and any group can be obtained as the loop space of such a type,
+which is then called adelooping of the group. There are two main methods for constructing
+the delooping of an arbitrary groupG. The first one consists in describing it as a pointed
+higher inductive type, whereas the second one consists in taking the connected component
+of the principal G-torsor in the type of sets equipped with an action ofG. We show
+here that, when a presentation (or even a generating set) is known for the group, simpler
+variants of those constructions can be used to build deloopings. The resulting types are
+more amenable to computations and lead to simpler meta-theoretic reasoning. Finally,
+we develop a type theoretical notion of 2-polygraph, which allows manipulating higher
+inductive types such as the ones involved in the description of deloopings. These allow us
+to investigate in this context a construction for the Cayley graph of a generated group and
+show that it encodes the relations of the group, as well as a Cayley complex which encodes
+relations between relations. Many of the developments performed in the article have been
+formalized using the cubical version of the Agda proof assistant.
+Introduction
+Homotopy type theory was introduced around 2010 [39], based on Martin-Löf type theory [29].
+It starts from the idea that types in logic should be interpreted not only as sets, as traditionally
+done in the semantics of logic, but rather asspaces considered up to homotopy. Namely,
+the identities between two elements of a type can be thought of as paths between points
+corresponding to the elements, identities on identities as homotopies between paths, and so on.
+Moreover, this correspondence can be made to work precisely, by postulating theunivalence
+axiom [19], which states that identities between types coincide with equivalences. This
+opens the way to the implementation of geometric constructions in a synthetic manner, by
+performing operations on types, which will semantically correspond to the desired geometrical
+operations. In this setting, we are interested in providing ways to construct concise models
+of groups, allowing simple proofs, and making the meta-theoretic reasoning easier.
+Preprint submitted to
+Logical Methods in Computer Science
+© DELOOPING PRESENTED GROUPS IN HOMOTOPY TYPE THEORY
+CC⃝ Creative Commons
+=============================
+2 DELOOPING PRESENTED GROUPS IN HOMOTOPY TYPE THEORY
+Delooping groups.Following a well-known construction due to Poincaré at the end of
+the 19th century [34], to any typeA which is pointed, i.e. equipped with a distinguished
+element ⋆, we can associate itsfundamental group π1A, defined as∥⋆ = ⋆∥0, whose elements
+are the homotopy classes of paths from⋆ to itself, with composition given by concatenation
+and identity by the constant path. Moreover, when the typeA is a groupoid, in the sense that
+any two homotopies between paths are homotopic, this fundamental group coincides with
+the loop spaceΩ A, which is⋆ = ⋆, i.e. defined similarly but without quotienting paths up to
+homotopy. Once this observation is made, it is natural to wonder whether every groupG
+arises as the loop space of some groupoid. It turns out that this is the case: to every group
+one can associate a pointed connected groupoid typeB G, called itsdelooping, whose loop
+space is G. Moreover, there is essentially only one such type, thus justifying the notation.
+Internal and external points of view.The delooping construction, which can be found
+in various places [3, 7], and will be recalled in the article, induces an equivalence between
+the type of groups and the type of pointed connected groupoids (Theorem 3). This thus
+provides us with two alternative descriptions of groups in homotopy type theory. The one as
+(loop spaces of) pointed connected groupoids can be thought of as aninternal one, since
+the structure is deduced from the types without imposing further axioms; by opposition,
+the more traditional one as sets equipped with multiplication and unit operations is rather
+an external one (some also use the terminologyconcrete and abstract instead of internal
+and external [3]). We should also say here that pointed connected types (which are not
+necessarily groupoids) can be thought of as higher versions of groups, where the axioms only
+hold up to higher identities which are themselves coherent, and so on.
+Two ways to construct deloopings.Two generic ways are currently known in order to
+construct the deloopingB G of a groupG, which we both refine in this article. The first one
+is thetorsor construction which originates in algebraic topology [16] and can be adapted
+in homotopy type theory [3, 7, 41]. One can consider the type ofG-sets, which are sets
+equipped with an action ofG. Among those, there is a canonical one, called theprincipal
+G-torsor PG, which arises from the action of the groupG on itself by left multiplication. It
+can be shown that the loop space of the type ofG-sets, pointed on the principalG-torsor PG,
+is the groupG. Moreover, if one restricts the type ofG-sets to the connected component of
+the principal G-torsor, one obtains the type ofG-torsors, which is a delooping ofG.
+The second one is a particular case of the definition ofEilenberg-MacLane spacesin
+homotopy type theory due to Finster and Licata [25]. It consists in constructingB G as a
+higher inductive type with one point, one loop for each element ofG, one identity for each
+entry in the multiplication table ofG, and then truncating the resulting type as a groupoid.
+One can imagine that the resulting space has the right loop space “by construction”, although
+the formal proof is non-trivial.
+Torsors for generated groups.In this article, we are interested in refining the above two
+constructions in order to provide ones which are “simpler” (in the sense that we have less
+constructors, or that the definition requires to introduce less material), when a presentation
+by generators and relation is known for the group. For the construction based onG-torsors,
+we show that a simpler definition can be achieved when a generating setX is known forG.
+Namely, we show that one can perform essentially the same construction, but replacing
+G-sets by what we call hereX-sets (Theorem 15), where we only need to consider the
+action of the generators (as opposed to the whole group). As an illuminating example,
+=============================
+DELOOPING PRESENTED GROUPS IN HOMOTOPY TYPE THEORY 3
+consider the case G = Z, whose delooping is known to be the circle B Z = S1. The
+type U ⟲ of all endomorphisms, on any type, contains, as a particular element, the successor
+function s : Z → Z. Our results imply that the connected component ofs in U ⟲ is a delooping
+of Z. This description is arguably simpler than the one ofZ-torsors: indeed, morphisms of
+Z-sets are required to preserve the action of every element ofZ, while morphisms inU ⟲ are
+only required to preserve the action of1 (which corresponds to the successor). The above
+description is the one which is used in UniMath in order to define the circleS1 [4]: the reason
+why they use it instead of more traditional one [39] is that they do not allow themselves to
+use higher inductive types because those are not entirely clear from a meta-theoretic point of
+view (there is no general definition, even though there are proposals [27], the semantics of
+type theory [19] has not been fully worked out in their presence, etc.). Our result thus give
+an abstract explanation about why this construction works and provides a generic way to
+easily define many more deloopings without resorting to higher inductive types, if one is not
+disposed to do so.
+Higher inductive types for presented groups.For the second construction of the
+delooping, as a higher inductive type, we show here that we can constructB G as the higher
+inductive type generated by one point, one loop for each generator of the presentation (as
+opposed to every element of the group), one identity for each relation of the presentation
+and taking the groupoid truncation (Theorem 24). This has the advantage of resulting in
+types that are simpler to define, require handling fewer cases when reasoning with those
+by induction, and match the usual combinatorial descriptions of groups. It thus allows
+performing in a synthetical way proofs close to traditional ones in group theory, such as
+those based on Tietze transformations. Moreover, we claim that the traditional methods
+based on rewriting [2, 17] in order to compute invariants such as homology or coherence can
+be applied to those. Namely, a first important step in this direction was obtained by Kraus
+and von Raumer’s adaptation of Squier’s coherence theorem in homotopy type theory [23].
+Polygraphs. In order to describe precisely the higher inductive types involved in the previous
+construction, and be able to reason internally on those, we recall the definition of 2-polygraphs,
+which originates in the study of rewriting andω-categories [2] and was recently adapted to
+the setting homotopy type theory in [23]. We further develop their theory by introducing the
+notion of type generated and presented by a 2-polygraph, and show that the deloopingB G
+constructed with higher inductive types precisely corresponds to a presented type. Finally, in
+order to show the applicability of traditional group-theoretic techniques, we develop a notion
+of Tietze transformation for 2-polygraphs and show that such transformations preserve the
+presented type (Theorem 29).
+Cayley graphs.As another aspect of our study of generated groups in homotopy type
+theory, we provide here a pleasant abstract description of Cayley graphs, which is a wellknown construction in group theory [12, 28]. We show that, given a groupG with a setX of
+generators, the Cayley graph can be obtained as the kernel of the canonical mapB X ∗ → B G,
+where X ∗ is the free group onX (Theorem 35), and admits a nice description by a 2-polygraph.
+This establishes those graphs as a measure of the difference between deloopings and their
+approximations, and suggests higher dimensional versions of those: we also introduce Cayley
+complexes, which measure relations between relations (Theorem 40).
+=============================
+4 DELOOPING PRESENTED GROUPS IN HOMOTOPY TYPE THEORY
+Formalization.Many of the results presented in this article have been formalized in the
+cubical variant of the Agda proof assistant [40] using the “standard library” which has been
+developed for it [1]. Our developments are publicly available [13], and we provide pointers to
+the formalized results when available.
+Plan of the paper.We begin by briefly recalling the fundamental notions of homotopy
+type theory which will be used throughout the paper (Section 1), as well as the notion of
+delooping for a group (Section 2). We first present the construction of deloopings based on
+the torsor construction (Section 3) and show how it can be simplified when a generating set is
+known for the group (Section 4). We then present the other approach for defining deloopings
+of groups using higher inductive types, and explain how those can be simplified when a
+presentation is known for the group (Section 5). We introduce the structure of 2-polygraph
+and show that it allows encoding this notion of delooping of group, while supporting internal
+manipulations (Section 6). Finally, we investigate the construction of Cayley graphs and
+complexes in homotopy type theory (Section 7). We conclude, presenting possible extensions
+of this work (Section 8).
+Acknowledgments.We would like to thank Dan Christensen as well as an anonymous
+reviewer for useful comments on early drafts of this article, which is an extended version
+of [14].
+1. Homotopy type theory
+In this section, we recall the main tools in homotopy type theory that will be used in the
+rest of the paper. A detailed presentation of the domain can be found in the reference
+books [39, 37].
+Universe. We write U for the universe, i.e. the large type of all small types, which we
+suppose to be closed under dependent sums and products. We write0, 1, 2 (and so on) for
+the initial type, the terminal type and the type of booleans. Given a typeA and a type
+family B : A → U, we writeΠ(x : A).B x or (x : A) → B x or ΠA.B for Π-types, and A → B
+for the case whereB does not depend on A. Similarly, we write Σ(x : A).B x or ΣA.B
+for Σ-types, and A × B for the non-dependent version. The two projections from aΣ-type
+are respectively writtenπ : ΣA.B → A and π′ : (x : ΣA.B) → B(πx). Given type families
+B : A → U and B : A′ → U , a pair of mapsf : A → A′ and g : (x : A) → B x → B′ x
+canonically induces a map denotedΣf.g : ΣA.B → ΣA′.B′.
+Paths. Given a typeA : U and two elementsa, b : A, we writea =A b (or simply a = b) for
+the type ofidentities, orpaths, betweena and b: its elements are proofs of equality betweena
+and b. In particular, for any elementa : A, the typea = a contains the termrefla witnessing
+for reflexivity of equality. We sometimes writet ≡ u to indicate thatt and u are equal by
+definition. The elimination principle of identities, akapath induction and often noted J,
+states that, givena : A, in order to show a propertyP : (x : A) → (a = x) → U for every
+x : A and p : a = x it is enough to show it in the case wherex ≡ a and p ≡ refla. Given
+paths p : x = y and q : y = z, we writep · q for their concatenation andp−1 : y = x for the
+inverse of p.
+Given a typeA and a type familyB : A → U, a pathp : x = y in A induces a function
+B→
+p : B(x) → B(y) witnessing for the fact that equality issubstitutive. As a special case,
+=============================
+DELOOPING PRESENTED GROUPS IN HOMOTOPY TYPE THEORY 5
+any path p : A = B between two typesA, B : U induces a function p→ : A → B, called
+the transport along p, as well as an inverse functionp← : B → A. Finally, given a function
+f : A → B, any pathp : x = y in A induces a pathf =(p) : f(x) = f(y) witnessing for the
+fact that equality is acongruence.
+Pointed types.A pointed type consists of a typeA together with a distinguished element,
+often written ⋆A, or even⋆, and sometimes left implicit. We writeU∗ ≡ Σ(A : U).A for the
+type of pointed types. Apointed map f : A → B between pointed types is a map between
+the underlying types equipped with an identification⋆f : f ⋆A = ⋆B and we writeA →∗ B
+for the type of pointed maps.
+Higher inductive types.Many functional programming languages allow the definition of
+inductive types, which are freely generated by constructors. For instance, the typeS0 of
+booleans is generated by two elements (true and false). In the context of homotopy type
+theory, languages such as cubical Agda [40] feature a useful generalization of such types,
+called higher inductive types. They allow, in addition to traditional constructors for elements
+of the type, for constructors for equalities between elements of the type. For instance, the
+type corresponding to the circleS1 can be defined as generated by two pointsa and b and
+two equalities p, q : a = b between those points:
+data S ¹ : Type where
+a b : S ¹
+p q : a ≡ b
+a b
+p
+q
+(on the left is the definition of the higher inductive type in Agda, and on the right is pictured
+its geometric interpretation). Higher-dimensional spheresSn, for n a natural number, can be
+defined in a similar way.
+Univalence. A map f : A → B is anequivalence when it admits both a left and a right
+inverse, i.e. there are mapsg, g′ : B → A together with identitiesg ◦ f = idA and f ◦ g′ = idB.
+In particular, every isomorphism is an equivalence. We write A ≃ B for the type of
+equivalences from A to B. The identity is clearly an equivalence and we thus have, by path
+induction, a canonical map
+(A = B) → (A ≃ B)
+for every typesA and B: the univalence axiomstates that this map is itself an equivalence.
+In particular, every equivalenceA ≃ B induces a pathA = B. It is known that univalence
+implies thefunction extensionalityprinciple [39, Section 2.9]: given functionsf, g : A → B, if
+f(x) = g(x) for any x : A then f = g, and the expected generalization to dependent function
+types is also valid.
+Homotopy levels.A type A is contractible when the type
+isContr(A) ≡ Σ(x : A).(y : A) → (x = y)
+is inhabited: this expresses the fact that we have a “contraction point”x : A, and a continuous
+family of paths fromx to every other pointy in A. A typeA is aproposition (resp. aset,
+resp. agroupoid) when the type(x = y) is contractible (resp. a proposition, resp. a set) for
+every x, y : A. Intuitively, a contractible type is a point (up to homotopy), a proposition is a
+point or is empty, a set is a collection of points and a groupoid is a space which bears no
+=============================
+6 DELOOPING PRESENTED GROUPS IN HOMOTOPY TYPE THEORY
+non-trivial 2-dimensional (or higher) structure. For instance, consider the following three
+types corresponding to spheres of respective dimensions−1, 0, 1 and 2:
+S−1 S0 S1 S2
+The sphere S−1 (i.e. the empty type) is a proposition, the sphereS0 (i.e. the booleans) is
+a set and the sphereS1 (i.e. the circle) is a groupoid, and the sphereS2 is not a groupoid
+(because there is a 2-dimensional “hole” in it). We writeSet for the type of sets. Given a
+type A, we writeisSet(A) (resp. isGroupoid(A)) for the predicate indicating thatA is a set
+(resp. a groupoid), i.e. we have
+isSet(A) ≡ (x, y : A) → (p, q : x = y) → isContr(p = q)
+and isGroupoid(A) is defined in a similar fashion.
+Truncation.Given a type A, its propositional truncationturns it into a proposition in
+a universal way. It consists of a type ∥A∥−1, which is a proposition, equipped with a
+map |−|−1 : A → ∥A∥−1 such that, for any propositionB, the map(∥A∥−1 → B) → (A → B)
+induced by precomposition by|−|−1 is an equivalence:
+A B
+∥A∥−1
+|−|−1
+Intuitively, the type∥A∥−1 behaves likeA, except that we do not have access to its individual
+elements: the elimination principle for propositional truncation states that in order to
+construct an element of B from an element of ∥A∥−1, we can assume that we have an
+element of A only if B itself is a proposition. We say that a type ismerely inhabited when
+its propositional truncation is inhabited. Theset truncation ∥A∥0 of a typeA is defined
+similarly, as the universal way of turningA into a set, and we write|x|0 for the image ofx : A
+in the truncation; and we can similarly define thegroupoid truncation ∥A∥1. A type A is
+connected when the type∥A∥0 is a proposition or, equivalently, when the path typex = y is
+merely inhabited for every elementsx and y.
+Fibers. Given a functionf : A → B and an elementb : B, thefiber of f at b is the type
+fibf b ≡ Σ(a : A).(f a = b)
+A functionf is said to besurjective when the type(b : B) → ∥ fibf b∥−1 is inhabited, i.e. when
+every element ofB merely admits a preimage. WhenB is pointed, we writeker A ≡ fibf ⋆
+for the fiber off at ⋆, called itskernel. A sequence of composable arrows
+F A B
+f
+is afiber sequencewhen F is the kernel off and the map F → A is the first projection,
+see [39, Section 8.4].
+=============================
+DELOOPING PRESENTED GROUPS IN HOMOTOPY TYPE THEORY 7
+Grothendieck duality.Any function f : A → B induces a type familyfibf : B → U by
+taking the fibers off. Conversely, any type familyF : B → U induces a function, namely the
+first projection π : ΣB.F → B. In fact, these two constructions can be shown to construct
+an equivalence, known as theGrothendieck duality, between types overB and type families
+indexed by B [39, Section 4.8]:
+Σ(A : U).(A → B) ≃ (B → U )
+Switching between the two points of view is often very useful.
+The flattening lemma.The flattening lemma allows for computing the total space of a
+fibration over a base type which is a colimit. We recall it here in the case of coequalizers and
+pushouts, and refer to [39, Section 6.12] for a more detailed presentation and proof. Suppose
+given a coequalizer
+A B C
+f
+g
+h
+with p : h ◦ f = h ◦ g witnessing for the coequalization, and a type familyP : C → U. Then
+the diagram
+ΣA.(P ◦ h ◦ f) ΣB.(P ◦ h) ΣC.P
+Σf.(λ_. id )
+Σg.e
+Σh.(λ_. id )
+is a coequalizer, where the map
+e : (a : A) → P ◦ h ◦ f(a) → P ◦ h ◦ g(a)
+is induced by transport alongp by e a x ≡ P →
+p(a)(x). Note that there is a slight asymmetry:
+we could have formulated a similar statement withΣA.(P ◦ h ◦ g) as left object.
+The variant of the flattening lemma adapted to pushouts can be stated as follows.
+Consider a pushout square
+X B
+A A ⊔X B
+f
+g
+⌜
+j
+i
+with p : i ◦ f = j ◦ g witnessing for its commutativity, together with a type family
+P : A ⊔X B → U. Then the following square of total spaces is also a pushout
+ΣX.(P ◦ i ◦ f) ΣB.(P ◦ j)
+ΣA.(P ◦ i) Σ(A ⊔X B).P
+Σf.(λ_. id )
+Σg.e
+Σj.(λ_. id )
+Σi.(λ_. id )
+where
+e : (x : X) → P ◦ i ◦ f(x) → P ◦ j ◦ g(x)
+is the canonical morphism induced byp, i.e. e(x) ≡ P →
+p(x).
+=============================
+8 DELOOPING PRESENTED GROUPS IN HOMOTOPY TYPE THEORY
+2. Delooping groups
+The external point of view.A group consists of a setA, together with an operation
+m : A → A → A (the multiplication), an elemente : A (the unit), and an operationi : A → A
+(the inverse) such that multiplication is associative, admitse as unit, andi(x) is the two-sided
+inverse of any elementx : A. We writeGroup for the type of all groups, andG →Grp H for
+the type of group morphisms between groupsG and H:
+Group ≡ Σ(A : Set).(m : A → A → A) × (e : A) × (i : A → A)×
+((x, y, z : A) → m(m(x, y), z) = m(x, m(y, z))×
+((x : A) → (m(e, x) = x) × (m(x, e) = x))×
+((x : A) → (m(i(x), x) = e) × (m(x, i(x)) = e))
+In the following, we use the traditional notations for groups: given two elementsx, y : G, we
+simply write xy instead of m(x, y), 1 instead of e, and x−1 instead of i(x).
+Loop types.Given a pointed typeA, itsloop space Ω A is defined as the type of paths
+from ⋆ to itself, which are called theloops of A:
+Ω A ≡ (⋆ = ⋆)
+This operation extends to a map
+Ω : U∗ → U ∗
+sending a pointed typeA to the typeΩ A pointed byrefl⋆. It is moreover functorial in the
+sense that any pointed mapf : A → B induces a mapΩ f : Ω A → Ω B sending p : Ω A to
+the loop Ω f p ≡ ⋆−
+f · f =p · ⋆f:
+⋆B f ⋆A f ⋆A ⋆B
+⋆−
+f f =p ⋆f
+where the paths on the left and on the right are given by the fact thatf is pointed, see [39,
+Definition 8.4.2]. This construction is compatible with composition and identities, in the
+sense that Ω(g ◦ f) = Ω g ◦ Ω f and Ω id = id.
+The internal point of view.By path induction one can construct, for every two paths
+p : a = b and q : b = c, a path p · q : a = c called their concatenation. Similarly, every
+path p : a = b admits aninverse path p− : b = a. When A is a pointed groupoid,Ω A is a
+set, and these operations canonically equip this set with a structure of group [39, Section 2.1].
+A pointed groupoid thus provides aninternal notion of group in the sense that the group
+structure is induced by the inherent structure of the type (rather than being enforced by
+additional axioms). Moreover, this group structure only depends on the connected component
+of the canonical point, so that we might as well suppose that the space is connected.
+A delooping of a group G is an internal representation of this group: it consists is a
+pointed connected groupoidB G together with an isomorphism of groupsΩ BG ∼= G. In
+such a situation, we often writedG : Ω BG = G for the identity induced under univalence by
+the isomorphism. For instance, it is known that the circle is a delooping ofZ: indeed, S1 is a
+connected groupoid, and its fundamental group isZ [39, Section 8.1].
+=============================
+DELOOPING PRESENTED GROUPS IN HOMOTOPY TYPE THEORY 9
+Functoriality of delooping.We now recall that deloopings are unique when they exist,
+which follows from the fact that we can always deloop group morphisms. We have seen that
+for any pointed typesA and B, the loop space function induces by functoriality a map
+ΩA,B : (A →∗ B) → (Ω A → Ω B)
+Furthermore, whenA and B are pointed connected groupoids, this map is an equivalence.
+We provide a direct proof below, but this can also be recovered as the casen = 0 of [41,
+Corollary 12] (see also [3, Lemma 6.5.1]).
+Proposition 1. Given pointed connected groupoidsA and B, the function ΩA,B is an
+equivalence.
+Proof. By [39, Theorem 4.4.3], it is enough to show that the fiber ofΩA,B at any morphism
+g : Ω A →Grp Ω B is contractible. By definition, the fiber ofΩA,B at g is
+fibΩA,B g = Σ( f : A → B).Σ(⋆f : f ⋆A = ⋆B).(Ω f = g)
+This type can be shown to be equivalent to the type
+Σ(f : A → B).Π(a : A).C(a, f(a)) (2.1)
+which means that mapsf : A → B which are deloopable are those such that for everya : A
+the image satisfiesC(a, f(a)). Above, fora : A and b : B, the typeC(a, b) is defined as
+Σ(π : (a = ⋆A) → (b = ⋆B)).D(a, π)
+with D(a, π) defined as
+Π(p : a = ⋆A).Π(q : ⋆A = ⋆A).π(p · q) = π(p) · g(q) (2.2)
+see [41, Lemma 9]. Namely, we have
+fibΩA,B g = Σ(f : A → B).Σ(⋆f : f ⋆A = ⋆B). ΩA,B f = g
+by definition
+= Σ(f : A → B).Σ(⋆f : f ⋆A = ⋆B).(q : ⋆A = ⋆A) → ΩA,B f(q) = g(q)
+by function extensionality
+= Σ(f : A → B).Σ(⋆f : f ⋆A = ⋆B).(q : ⋆A = ⋆A) → ⋆−
+f · f =q · ⋆f = g(q)
+by definition ofΩA,B
+= Σ(f : A → B).Σ(⋆f : f ⋆A = ⋆B).(q : ⋆A = ⋆A) → f =q · ⋆f = ⋆f · g(q)
+by identities on path composition
+= Σ(f : A → B).Σ(π : (Σ(a : A).(a = ⋆A)) → (f(a) = ⋆B)).
+Π(q : ⋆A = ⋆A).π ⋆a q = π ⋆A refl ·g(q)
+by contractibility of singletons
+= Σ(f : A → B).Σ(π : (a : A) → (a = ⋆A) → (f(a) = ⋆B)).
+Π(q : ⋆A = ⋆A).π ⋆a q = π ⋆A refl ·g(q)
+by curryfication
+= Σ(f : A → B).Σ(π : (a : A) → (a = ⋆A) → (f(a) = ⋆B)).
+Π(q : ⋆A = ⋆A).π ⋆a (refl ·q) = π ⋆A refl ·g(q)
+=============================
+10 DELOOPING PRESENTED GROUPS IN HOMOTOPY TYPE THEORY
+by unitality ofrefl
+= Σ(f : A → B).Σ(π : (a : A) → (a = ⋆A) → (f(a) = ⋆B)).
+Π((a, p) : Σ(a : A).a = ⋆A).Π(q : ⋆A = ⋆A).π a (p · q) = π a (p) · g(q)
+by contractibility of singletons
+= Σ(f : A → B).Σ(π : (a : A) → (a = ⋆A) → (f(a) = ⋆B)).
+Π(a : A).Π(p : a = ⋆A).Π(q : ⋆A = ⋆A).π a (p · q) = π a (p) · g(q)
+by curryfication
+= Σ(f : A → B).Π(a : A).Σ(π : (a = ⋆A) → (f(a) = ⋆B)).Π(p : a = ⋆A).
+Π(q : ⋆A = ⋆A).π(p · q) = π(p) · g(q)
+by type theoretic choice
+= Σ(f : A → B).Π(a : A).C(a, f(a))
+Above, the “type theoretic choice” is the equivalence for any typesA, B : U and type family
+P : A → B → U,
+Π(x : A).Σ(y : B).P x y ≃ Σ(f : A → B).Π(x : A).P x (f x)
+see [39, Section 1.6], and the “contractibility of singletons” is the fact that, for any typeA,
+the type Σ(x : A).(x = ⋆) is contractible, see [39, Lemma 3.11.8]. By type theoretic choice
+again, we deduce thatfibΩA,B g is also equivalent to
+Π(a : A).Σ(b : B).C(a, b) (2.3)
+We show below that we have, for anyb : B,
+C(⋆A, b) = ( b = ⋆A) (2.4)
+From there we deduce thatΣ(b : B).C(⋆A, b) is equivalent toΣ(b : B).(b = ⋆A) and is thus
+contractible (by contractibility of singletons). By path induction, we thus have
+Π(a : A).(a = ⋆A) → isContr(Σ(b : B).C(a, b))
+and thus
+Π(a : A).∥a = ⋆A∥−1 → isContr(Σ(b : B).C(a, b))
+because being contractible is a proposition. SinceA is connected, we deduce that the type
+Σ(b : B).C(a, b) is contractible for everya : A, and the type (2.3) is thus also contractible.
+We have thus alsofibΩA,B g, which is what we wanted to show.
+We are left with showing (2.4). It can be shown that, for any suitably typed functionπ,
+the type D(⋆A, π) is equivalent to
+Π(q : ⋆A = ⋆A).π(q) = π(refl) · g(q)
+Namely, the former implies the later as a particular case and, conversely, supposing the
+second one, we have forp : ⋆A = ⋆A and q : ⋆A = ⋆A,
+π(p · q) = π(refl) · g(p · q) = π(refl) · g(p) · g(q) = π(p) · g(q)
+because g preserves composition. From there follows easily (2.4), i.e. that
+Σ(π : (⋆A = ⋆A) → (b = ⋆B)).π(q) = π(refl) · g(q)
+is equivalent tob = ⋆B, since, in the above type, the second component expresses that the
+function π in the first component is uniquely determined byπ(refl), which is an element
+of b = ⋆B.
+=============================
+DELOOPING PRESENTED GROUPS IN HOMOTOPY TYPE THEORY 11
+Given a functiong : Ω A → Ω B, the previous proposition ensures that there is a unique
+function f : A →∗ B such that Ω f = g. This function is notedB g and called thedelooping
+of g. As another immediate consequence of Proposition 1, deloopings are unique:
+Proposition 2. Given two deloopingsB G and B′ G of a groupG, we haveB G = B′ G.
+Proof. Given two deloopingsB G and B′ G, we have an equivalencef : Ω BG ≃ Ω B′ G : g,
+which lifts as two morphismsB f : B G → B′ G and B g : B′ G → B G. By the uniqueness of
+Proposition 1, delooping of morphisms preserves composition and identities, andf and g
+thus form an equivalence.
+Given a group morphismf : G → H such that bothG and H admit deloopings (and we will
+see that this is actually always the case by Theorems 13 and 24), thedelooping of f is the
+morphism
+B f : B G → B H
+associated, by Proposition 1, to the morphismd←
+H ◦f ◦d→
+G : Ω BG → Ω BH. By Proposition 1,
+this operation is functorial in the sense that that it preserves identities and composition.
+Equivalence between the two points of view.Although this is not central in this article,
+we shall mention here the fundamental equivalence provided by the above constructions;
+details can be found in [3]. We writeIntGroup for the type of internal groups, i.e. pointed
+connected groupoids.
+Theorem 3. The maps Ω : IntGroup → Group and B : Group → IntGroup form an
+equivalence of types.
+Proof. Given a groupG, we haveΩ BG = G by definition ofB G. Given an internal groupA,
+we haveB ΩA ≃ A by Proposition 2.
+The above theorem thus states looping and delooping operators allow us to go back and
+forth between the external and the internal point of view of group theory in homotopy type
+theory.
+Internal group actions.In a similar way that the traditional notion of group admits an
+internal reformulation (Section 2), the notion of action also admits an internal counterpart
+which can be defined as follows. Given a groupG, aninternal action of G on a setA is a
+function
+α : B G → Set
+such that α(⋆) = A. Since Set is a groupoid [39, Theorem 7.1.11], by Theorem 3, we have
+equivalences of types
+(B G → Set) ≃ (Ω BG → Ω(Set, A)) ≃ (G → Aut A)
+which shows that internal group actions correspond to external ones: the delooping operator
+internalizes an external group action, and the looping operator externalizes an internal group
+action.
+=============================
+12 DELOOPING PRESENTED GROUPS IN HOMOTOPY TYPE THEORY
+3. Delooping with torsors
+In this section, we recall a classical approach to constructing deloopings of groups by using
+G-torsors, which originates in classical constructions of algebraic topology [16]. Most of the
+material of the section is already known, which is why the proofs are not as detailed. A more
+in-depth presentation can be found in recent works such as [3, 7].
+Group actions.Given a groupG and a setA, anaction of G on A is a group morphism
+from G to A ≃ A, that is a mapα : G → (A ≃ A) such that
+α(xy) = α(x) ◦ α(y) α(1) = idA (3.1)
+for all x, y : G.
+A G-set is a set equipped with an action ofG, and we writeSetG for the type ofG-sets.
+We often simply denote aG-set by the associated actionα and write dom(α) for the set on
+which G acts.
+Lemma 4(GSetProperties.isGroupoidGSet). The type SetG is a groupoid.
+Proof. The type of sets is a groupoid [39, Theorem 7.1.11]. Given a set A, the type of
+functions A → A is a set [39, Theorem 7.1.9] and thus a groupoid. Finally, the axioms (3.1)
+of actions are propositions (becauseA is a set) and thus groupoids. We conclude since
+groupoids are closed underΣ-types [39, Theorem 7.1.8].
+Given G-sets αand β, amorphism betweenthemconsistsofafunction f : dom α → dom β
+which preserves the group action, in the sense that for everyx : G and a : dom α, we have
+β(x)(f(a)) = f(α(x)(a)) (3.2)
+A morphism which is also an equivalence is called anisomorphism and we writeα ≃SetG β for
+the type of isomorphisms betweenα and β. We writeAut(α) for the type of automorphisms
+α ≃SetG α, which is a group under composition. The equalities betweenG-sets can be
+conveniently characterized as follows.
+Proposition 5(GSetProperties.GSet≡Decomp). Given two G-sets α and β, an equality
+between them consists of an equalityp : dom α = dom β such that the function induced by
+transport along p, namely p→ : dom α → dom β, is a morphism ofG-sets.
+Proof. The characterization of equalities betweenΣ-types [39, Theorem 2.7.2] entails that
+an equality between(dom α, α) and (dom β, β) is a pair equalities
+p : dom α = dom β q : p→(α) = β
+(we can forget about the equality between the components expressing the properties required
+for group actions since those are propositions). By [39, Lemma 2.9.6] and function extensionality, we finally have that the type ofq is equivalent to the typeβ(x) ◦ p→ = p→ ◦ α(x).
+Iteasilyfollowsfromthispropositionthatanyequalitybetween G-setsinducesanisomorphism
+of G-sets, as customary for equalities between algebraic structures [39, Section 2.14]. In fact,
+this map from equalities to isomorphisms can itself be shown to be an equivalence:
+Proposition 6(GSetProperties.GSetPath). Given G-sets α and β, the canonical function
+(α = β) → (α ≃SetG β)
+=============================
+DELOOPING PRESENTED GROUPS IN HOMOTOPY TYPE THEORY 13
+is an equivalence. Moreover, given aG-set α, the induced equivalence
+(α = α) ≃ (α ≃SetG α)
+is compatible with the canonical group structures on both types.
+Proof. This is actually an instance of a more general correspondence between equalities
+and isomorphisms of algebraic structures, which is known under the name ofstructure
+identity principle, see [15] and [39, Section 9.8], and can be understood as a generalisation of
+univalence for types having an algebraic structure.
+Connected components.In the following, in order to define torsors, we will need to use
+a type theoretic counterpart for the notion ofconnected componentof a pointed typeA:
+this is the type of points which are merely connected to the distinguished point ofA. This
+type is notedComp A (or Comp(A, ⋆) when we want to specify the distinguished element⋆).
+Formally,
+Comp A ≡ Σ(x : A).∥⋆ = x∥−1
+This type is canonically pointed by(⋆, | refl |−1). This construction deserves its name because
+it produces a connected space, whose geometry is the same as the original space around the
+distinguished point, as shown in the following two lemmas.
+Lemma 7(Comp.isConnectedComp). The type Comp A is connected.
+Proof. It can be shown that a type X is connected precisely when both ∥X∥−1 and
+(x, y : X) → ∥ x = y∥−1 are inhabited, i.e. when X merely has a point and any two
+points are merely equal [39, Exercise 7.6]. In our case, the typeComp A is pointed and thus
+∥ Comp A∥−1 holds. Moreover, suppose that there are two points(x, p) and (y, q) in Comp A
+with x, y : A, p : ∥⋆ = x∥−1 and q : ∥⋆ = y∥−1. Our goal is to show that∥(x, p) = (y, q)∥−1
+holds, which is a proposition, so by elimination of propositional truncation, we can therefore
+assume that p (resp. q) has type⋆ = x (resp. ⋆ = y). Hence, we can construct a pathp− · q
+of type x = y, and therefore (x, p) = ( y, q) because the second components belong to a
+proposition by propositional truncation. We conclude that∥(x, p) = (y, q)∥−1 and finally
+that Comp A is connected.
+Lemma 8(Comp.loopCompIsLoop). We haveΩ CompA = Ω A.
+Proof. We begin by showing that the type
+Σ((x, t) : Comp A).(⋆ = x) (3.3)
+is contractible. In order to do so, observe that we have the following equivalence of types:
+Σ((x, t) : Comp A).(⋆ = x) ≃ Σ((x, t) : Σ(x : A).∥⋆ = x∥−1).(⋆ = x)
+≃ Σ(x : A).(∥⋆ = x∥−1) × (⋆ = x)
+≃ Σ((x, p) : Σ(x : A).(⋆ = x)).∥⋆ = x∥−1
+using classical associativity and commutativity properties ofΣ-types. Moreover, the type
+Σ(x : A).(⋆ = x) is contractible [39, Lemma 3.11.8], therefore the whole type on the last line
+is a proposition (as a sum of propositions over a proposition), and therefore also the original
+type (3.3). We write⋆′ for the element(⋆, ∥ refl⋆ ∥−1) of Comp A. The type (3.3) is pointed
+by the canonical element(⋆′, refl) and thus contractible as a pointed proposition.
+=============================
+14 DELOOPING PRESENTED GROUPS IN HOMOTOPY TYPE THEORY
+We have a morphism
+F : ((x, t) : Comp A) → (⋆′ = (x, t)) → (⋆ = x)
+(x, t) p 7→ π=(p)
+sending a pathp to the path obtained by applying the first projection. It canonically induces
+a morphism
+Σ((x, t) : Comp A).(⋆′ = (x, t)) → Σ((x, t) : Comp A).(⋆ = x)
+((x, t), p) 7→ ((x, t), π=(p))
+between the corresponding total spaces. Since the left member is contractible (by [39,
+Lemma 3.11.8] again) and the right member is also contractible (as shown above), this is an
+equivalence. By [39, Theorem 4.7.7], for everyx : Comp A, the fiber morphismF x is also an
+equivalence. In particular, withx being ⋆′, we obtainΩ CompA ≃ Ω A (as a type) and we
+can conclude by univalence. Note that the equivalence preserves the group structure so that
+the equality also holds in groups.
+As a direct corollary of the two above lemmas, we have:
+Proposition 9. Given a pointed groupoidA, Comp A is a delooping ofΩ A.
+Remark 10. Some people writeAut A for Ω A and the above proposition states that we have
+B AutA = Comp A. For this reason, the (confusing) notationBAut A is also found in the
+literature for Comp A.
+Torsors.For any groupG, there is a canonicalG-set called theprincipal G-torsor and noted
+PG, corresponding to the action ofG on itself by left multiplication. Moreover, its group of
+automorphisms is precisely the groupG:
+Proposition 11(Deloopings.PGloops). Given a groupG, we have an equality of groups
+(PG ≃SetG PG) = G
+Proof. The two functions
+ϕ : Aut PG → G ψ : G → Aut PG
+f 7→ f(1) x 7→ y 7→ yx
+are group morphisms. Namely, givenf, g : Aut PG, we have
+ϕ(g ◦ f) = g ◦ f(1) = g(f(1)1) = f(1)g(1) = ϕ(f)ϕ(g) ϕ(id) = id(1) = 1
+and given x, y : G, we have for everyz : G,
+ψ(xy)(z) = z(xy) = (zx)y = ψ(y) ◦ ψ(x)(z) ψ(1)(x) = x1 = id(x)
+Moreover, they are mutually inverse. Namely, givenf : Aut PG and x : G, we have
+ψ ◦ ϕ(f)(x) = xf(1) = f(x1) = f(x) ϕ ◦ ψ(x) = 1x = x
+We thus haveAut PG ≃ G and we conclude by univalence.
+The type SetG is thus “almost” a delooping ofG. Namely, it is a groupoid (Lemma 4),
+which is pointed byPG and satisfies Ω SetG = G by Propositions 6 and 11. It only lacks
+being connected, which is easily addressed by restricting to the connected component.
+Definition 12.The type ofG-torsors is the connected component ofPG in SetG.
+=============================
+DELOOPING PRESENTED GROUPS IN HOMOTOPY TYPE THEORY 15
+Theorem 13(Deloopings.torsorDeloops). The type ofG-torsors is a delooping ofG.
+Note that the torsor construction only gives a delooping in a larger universe than the
+original group unless one makes additional assumptions such as thereplacement axiom[37,
+Axiom 18.1.8].
+4. Generated torsors
+Free groups.Given a setX, we writeX ∗ for thefree groupover X [39, Theorem 6.11.6].
+There is an inclusion functionι : X → X ∗ which, by precomposition, induces an equivalence
+between morphisms of groupsX ∗ →Grp G and functions X → G:
+X G
+X ∗
+ι
+f
+˜f
+We writef ∗ : X ∗ → G for the group morphism thus induced by a functionf : X → G. The
+elements of X ∗ can be described as formal compositesa1 . . . an where each ai is an element
+of X or a formal inverse of an element ofX (such that an element with an adjacent formal
+inverse cancel out).
+Generated groups.Fix a groupG. Given a setX and a mapγ : X → G, we say thatX
+generates G (with respect toγ) when γ∗ : X ∗ → G is surjective. From now on, we suppose
+that we are in such a situation. We now provide a variant for the construction of a delooping
+of G by G-torsors described in the previous section, taking advantage of the additional data
+of a generating set in order to obtain smaller and simpler constructions. Note that here,
+contrarily to Section 5, we only need a set of generators, not a full presentation.
+Actions of sets.Given a typeA, we writeEnd A for its type ofendomorphisms, i.e. maps
+A → A. An action of the set X on a set A is a morphism X → End A, i.e. a family of
+endomorphisms of A indexed by X. We writeSetX for the type
+SetX ≡ Σ(A : Set).(X → End A)
+of actions of X. An element α of this type consists in a set dom α with a function
+α : X → End(dom α) and is called an X-set. A morphism between X-sets α and β is
+a function f : dom α → dom β satisfying (3.2) for everyx : X. The identities betweenX-sets
+can be characterized in a similar way as forG-sets, see Proposition 5, and Proposition 6 also
+extends in the expected way.
+Precomposition by γ induces a functionU : SetG → SetX which can be thought of as a
+forgetful functor fromG-sets to X-sets. Note that U depends on γ but we leave it implicit
+for concision.
+=============================
+16 DELOOPING PRESENTED GROUPS IN HOMOTOPY TYPE THEORY
+Applications of the generated delooping.We have seen in the previous section that the
+connected component of the principalG-torsor PG in G-sets is a delooping ofG. Our aim in
+this section is to show here that this construction can be simplified by taking the connected
+component of the restriction ofPG to X-sets.
+Before proving this theorem, which is formally stated as Theorem 15 below, we shall
+first illustrate its use on a concrete example. ConsiderZn, the cyclic group withn elements.
+We writes : Zn → Zn for the successor (modulon) function, which is an isomorphism. By
+Theorem 13, we know that the type
+Σ(A : SetZn).∥ PZn = A∥−1
+of Zn-torsors is a model ofB Zn. This type is the connected component of the principal
+Zn-torsor PZn in the universeSetZn of sets with an action ofZn, i.e. setsA equipped with
+a morphism α : Zn → Aut A. Such a set A thus comes with one automorphismα(k) for
+every element k : Zn, therefore k automorphisms in this case. However, most of them are
+superfluous: 1 generates all the elements ofZn by addition, soα(1) generates all theα(k) by
+composition because α(k) = α(1)k. The useful data of aZn-set thus boils down to a setA
+together with one automorphismα : Aut A such that αn = idA.
+Indeed, writing Set⟲ ≡ Σ(A : Set). End A for the type of allendomorphisms (on any
+set), our theorem will imply that the type
+Σ((A, f) : Set⟲).∥(Zn, s) = (A, f)∥−1 (4.1)
+(the connected component of the successor modulon in the universe of set endomorphisms)
+is still a delooping ofZn. Note that we didn’t assume thatf is an isomorphism nor that it
+should verify f n = id. This is because both properties follow from the fact thatf is in the
+connected component of the successor (which satisfies those properties). Similarly, we do not
+need to explicitly assume that the domain of the endomorphism is a set.
+Our theorem thus allows to define, in a relatively simple way, types corresponding to
+deloopings of groups. As recalled in the introduction, this is particularly useful when one
+is not disposed to use higher inductive types (e.g. because their definition, implementation
+and semantics are not entirely mature). This is in fact the reason why this approach was
+used in UnitMath to define the circle [4], and we provide a generic way to similarly define
+other types. We expect that it can be used to reason about groups and compute invariants
+such as their cohomology [11, 8, 6]. On a side note, one might be worried by the fact that
+we are “biased” (by using a particular set of generators), which allows us to be more concise
+but might make more difficult generic proofs compared toG-torsors: we expect that this is
+not the case because in order to define the groupG itself, one usually needs to resort to a
+presentation, and thus is also biased in some sense...
+The generated delooping.In the following, we writePX for U PG.
+Proposition 14(XSetProperties.theorem). We have a group equivalenceΩ PG ≃ Ω PX.
+Proof. From Proposition 5, an element ofΩ PG consists of an equalityp : G = G in U such
+that
+PG(x) ◦ p→ = p→ ◦ PG(x)
+for every x : G. By function extensionality and the definition of the actionPG, this is
+equivalent to requiring, for everyg, z : G that
+g(p→(z)) = p→(gz) (4.2)
+=============================
+DELOOPING PRESENTED GROUPS IN HOMOTOPY TYPE THEORY 17
+Note that the above equality is between elements ofG, which is a set, and is thus a proposition.
+Similarly, an element ofΩ PX consists of an equalityp : G = G in U satisfying
+γ(x)(p→(z)) = p→(γ(x)z) (4.3)
+for every x : X and z : G.
+Clearly, any equalityp : G = G in Ω PG also belongs toΩ PX since the condition (4.3)
+is a particular case of (4.2). We thus have a functionϕ : Ω PG → Ω PX. Conversely, consider
+an element p : G = G of Ω PX, i.e. satisfying (4.3) for everyx : X and z : G. Our aim is
+to show that it belongs toΩ PG. Given g, z : G, we thus want to show that (4.2) holds.
+Since γ∗ is surjective, becauseX generates G, we know that there merely exists an element
+u of X ∗ such that γ∗(u) = x. Since (4.2) is a proposition, by the elimination principle of
+propositional truncation, we can actually suppose given such au, and we have
+x(p→(y)) = γ∗(u)(p→(y)) since γ∗(u) = x
+= p→(γ∗(u)y) by repeated application of (4.3)
+= p→(xy) since γ∗(u) = x.
+The second equality essentially corresponds to the commutation of the following diagram,
+where u ≡ x1x2 . . . xn with xi : X:
+G G G . . . G G
+G G G . . . G G
+p→
+γ(x1)
+p→
+γ(x2)
+p→ p→
+γ(xn)
+p→
+γ(x1) γ(x2) γ(xn)
+This thus induces a functionψ : Ω PX → Ω PG. The functions ϕ and ψ clearly preserve the
+group structure (given by concatenation of paths) and are mutually inverse of each other,
+hence we have the equivalence we wanted.
+Theorem 15. The type Comp PX is a delooping ofG.
+Proof. Since taking the connected component preserves loops spaces (Proposition 9), we
+have thatΩ Comp PX is equal toΩ PX, which in turn is equal toΩ PG by Proposition 14,
+and thus toG by Theorem 13.
+The delooping ofG constructed in previous theorem is the component ofPX in X-sets:
+Σ(A : U).Σ(S : isSet A).Σ(f : X → End A).∥ PX = (A, S, f)∥−1
+Since for any typeA, the typeisSet Ais a proposition [39, Theorem 7.1.10], and the underlying
+type of PX is a set, the underlying type of anyX-set in the connected component ofPX will
+also be a set. As a consequence, the above type can slightly be simplified, by dropping the
+requirement that A should be a set:
+Proposition 16. The type Σ(A : U).Σ(f : X → End A).∥ PX = (A, f)∥−1 is a delooping
+of G.
+For instance, the delooping (4.1) ofZn can slightly be simplified as
+Σ((A, f) : U ⟲).∥(Zn, s) = (A, f)∥−1
+where U ⟲ ≡ Σ(A : U). End A is the type of all endomorphisms of the universe.
+=============================
+18 DELOOPING PRESENTED GROUPS IN HOMOTOPY TYPE THEORY
+Example 17. Theorem 15 applies to every group for which a generating set is known (and,
+of course, the smaller the better). For instance, given a natural numbern, the dihedral
+group Dn is the group of symmetries of a regular polygon withn sides. It has2n elements
+and is generated by two elementss (axial symmetry) andr (rotation by an angle of2π/n).
+Hence the connected component of the symmetry and the rotation in the type of pairs of set
+endomorphisms, i.e.
+Σ(A : Set).Σ(f, g : End A × End A).∥(Dn, s, r) = (A, f, g)∥−1
+is a delooping of the dihedral groupDn.
+Alternative proof.We would like to provide another proof Proposition 14, which was suggested by an anonymous reviewer. It is based on the idea that in order to showΩ PX ≃ Ω PG,
+it is enough to show thatU : SetG → SetX is anembedding, i.e. that for everyα, β : SetG
+the induced functionU = : (α = β) → (U α = U β) between path spaces is an equivalence [39,
+Definition 4.6.1]. It relies on the following results.
+Lemma 18.Given a typeA : U, type familiesP, Q : A → U and f : (a : A) → P a → Q a,
+the map ΣA.f : Σ A.P → ΣA.Q is an embedding if and only iff a : P a → Q a is an
+embedding for everya : A.
+Proof. By definition, the mapΣA.f is an embedding iff for every(a, x) and (a′, x′) in ΣA.X,
+the induced map
+(a, x) = (a′, x′) → (a, f a x) = (a′, f a′ x′)
+is an equivalence. By the characterization of equalities inΣ-types [39, Theorem 2.7.2], this
+map corresponds to a map
+(Σ(p : a = a′).P →
+p (x) = x′) → (Σ(p : a = a′).Q→
+p (f a x) = f a ′ x′)
+By [39, Theorem 4.7.7], this is an equivalence if and only if the fiber map
+(P →
+p (x) = x′) → (Q→
+p (f a x) = f a ′ x′)
+is an equivalence for everyp : a = a′. By path induction, this is true if and only if
+(f a)= : x = x′ → f a x = f a x′
+is an equivalence for alla : A, and x, x′ : Xa. By definition, this is the requirement thatf a
+is an embedding for alla : A.
+Lemma 19. Given a morphism of groupsf : H →Grp K, we writeSetf : SetK → SetH for
+the function induced by precomposition. Iff is surjective thenSetf is an embedding.
+Proof. Consider the map
+F : (A : Set) → (K →Grp Aut A) → (H →Grp Aut A)
+obtained by precomposition byf. Since f is surjective we have thatF A is an embedding
+for every setA [39, Lemma 10.1.4]. By Lemma 18, we deduce thatΣ idSet .F, which isSetf,
+is an embedding.
+Lemma 20. The map Setι : SetX ∗ → SetX is an embedding.
+=============================
+DELOOPING PRESENTED GROUPS IN HOMOTOPY TYPE THEORY 19
+Proof. By universal property ofX ∗, given a setA, the map
+(X ∗ →Grp Aut A) → (X → Aut A)
+obtained by precomposition byι is an equivalence, and thus an embedding. Moreover, the
+property of being an isomorphism is a proposition, hence the forgetful map
+(X → Aut A) → (X → End A)
+is an embedding because its fibers are propositions. Since embeddings are stable under
+composition, we deduce that the induced map
+F : (A : Set) → (X ∗ →Grp Aut A) → (X → End A)
+is such thatF A is an embedding for every setA. By Lemma 18, the mapΣ idSet .F, which
+is Setι, is thus an embedding.
+Proposition 21. The map U : SetG → SetX is an embedding.
+Proof. Given a morphism of groupsf : H → K, we write Setf : SetK → SetH for the
+function induced by precomposition. In particular, by definition, we haveU ≡ Setγ. The
+function γ : X → G can be decomposed asγ∗ ◦ ι, and thereforeSetγ can be decomposed as
+Setι ◦ Setγ∗:
+X ∗
+G X
+γ∗
+γ
+ι
+SetX ∗
+SetG SetX
+SetιSetγ∗
+U
+By previous lemmas, both maps are embeddings so thatU is an embedding by composition.
+5. Delooping using higher inductive types
+We now recall an alternative construction in order to construct deloopings of groups, when
+higher inductive types are available in the theory. We then explain how to refine it when a
+presentation is known for the group.
+Delooping as a higher inductive type.Given a groupG, its delooping should have a
+point ⋆ and a loop for every element of the group. Moreover, we should ensure that the
+multiplication of G coincides with the concatenation operation on the loop space, and that
+the type we obtain is a (pointed connected) groupoid. This suggests considering a higher
+inductive type, notedK(G, 1), with the following constructors
+⋆ : K(G, 1)
+loop : G → ⋆ = ⋆
+loop-comp : (x, y : G) → loop x · loop y = loop(xy)
+trunc : isGroupoid(K(G, 1))
+This construction was first proposed by Finster and Licata. They also showed, using the
+encode-decode method, that it is a delooping of the original group, i.e.Ω K(G, 1) = G,
+see [25, Theorem 3.2]. Note that we only ask here thatloop preserves multiplication (with
+loop-comp), because it can be shown that this implies preservation of unit and inverses. In
+=============================
+20 DELOOPING PRESENTED GROUPS IN HOMOTOPY TYPE THEORY
+particular, preservation of unit renders superfluous one of the constructors present in the
+original definition [25]:
+Lemma 22(EM.loop-id). In K(G, 1), we haveloop 1 = refl.
+Proof. Omitting associativity and unitality of path composition, we have
+loop 1 = (loop 1)−1 · loop 1 · loop 1 = (loop 1)−1 · loop 1 = refl
+where the equality on the middle is derived fromloop-comp 1.
+In the following, we will define a variant of this higher inductive type when the groupG
+is presented, which is smaller and gives rise to computations closer to traditional group
+theory.
+Presentations of groups.Any free groupX ∗ on a setX admits a delooping as a wedge
+of an X-indexed family of circles. The corresponding typeW
+X S1 can be described as the
+coequalizer
+X 1 W
+X S1 (5.1)
+or, equivalently, as the higher inductive type
+⋆ : W
+X S1
+loop : X → ⋆ = ⋆
+generated by the two constructors⋆ : W
+X S1 and loop : X → ⋆ = ⋆.
+Proposition 23. We haveΩ W
+X S1 = X ∗, i.e. the above type is aB X ∗.
+Proof. The fact thatW
+X S1 is a delooping ofX ∗ is not too difficult to show whenX has
+decidable equality, see [39, Exercise 8.2] and [22], but the general case is more involved and
+was recently proved in [42]: the main issue is to show that this type is a groupoid.
+A grouppresentation ⟨X | R⟩ consists of a setX of generators, a set R of relations,
+and two functionsπ, π′ : R → X ∗ respectively associating to a relation itssource and target.
+We often writer : u ⇒ v for a relationr with u as source andv as target. Given such a
+presentation P, the correspondingpresented group [P ] is the set quotientX ∗/R of the free
+group on X under the smallest congruence identifying the source and the target of every
+relation r : R. This type can be described as the type[P ] ≡ ∥X ∗/ /R∥0 obtained by taking
+the set truncation of the coequalizer
+R X ∗ X ∗/ /R
+π
+π′
+κ
+From this also follows a description of[P ] as a higher inductive type:
+word : X ∗ → [P ]
+rel : (r : R) → word(π(r)) = word(π′(r))
+trunc : isSet([P ])
+=============================
+DELOOPING PRESENTED GROUPS IN HOMOTOPY TYPE THEORY 21
+A smaller delooping.Suppose given a groupG along with a presentationP ≡ ⟨X | R⟩,
+i.e. such thatG = [P ]. We define the typeB P as the following higher inductive type:
+⋆ : B P
+gen : X → (⋆ = ⋆)
+rel : (r : R) → (gen∗(π(r)) = gen∗(π′(r)))
+trunc : isGroupoid(B P )
+This type is generated by a point⋆, then the constructorgen adds a loop a : ⋆ = ⋆ for
+every generator a, the constructorrel adds an equalitya1 · a2 · . . . · an = b1 · b2 · . . . · bm for
+each relation a1 . . . an ⇒ b1 . . . bm, and the constructortrunc formally takes the groupoid
+truncation of the resulting type. Note that, because of the presence ofgen∗ : X ∗ → (⋆ = ⋆)
+in the type ofrel, the above inductive type is not accepted as is in standard proof assistants
+such as Agda. However, a definition can be done in two stages, by first consideringW
+X S1
+(i.e. the type generated only by⋆ and gen), and then defining a second inductive type further
+quotienting this type (i.e. adding the constructorsrel and trunc), see EM.Delooping. Also,
+the definition ofgen∗ requires the group structure onW
+X S1: the group operations are easily
+defined from operations on paths (reflexivity, concatenation, symmetry), but the fact that
+it is a groupoid is non-trivial (see Proposition 23). Our main result in this section is the
+following:
+Theorem 24(EM.theorem). Given a presentationP ≡ ⟨X | R⟩, the typeB P is a delooping
+of the group[P ].
+Proof. By induction on B P, we can define a function f : B P → K([P ], 1) such that
+f ⋆ ≡ ⋆, and f(gen a) ≡ loop[a] for all a : X. It can be shown that f is then such that
+f =(gen∗ u) = loop[u], for anyu : X ∗. We can therefore define the imagef =(r) on a relation
+r : u ⇒ v as the composite of equalities
+f =(gen∗ u) = loop[u] = loop[v] = f =(gen∗ v)
+where the equality in the middle follows from the fact that we have[u] = [v] because of the
+relation r.
+In the other direction, the group morphismgen∗ : X ∗ → Ω BP preserves relations
+(by rel), and thus induces a quotient morphismg′ : [P ] → Ω BP. We can thus consider the
+function g : K([P ], 1) → B P such that g(⋆) = ⋆, for x : [P ] we haveg=(loop x) = g′(x), and
+for x, y : [P ] the image ofloop-comp x y is canonically induced by the fact thatg′ preserves
+group multiplication.
+Since K([P ], 1) is a groupoid, in order to show thatf(g(x)) = x for everyx : K([P ], 1), it
+is enough to show that it holds forx ≡ ⋆, which is the case by definition off and g, and that
+this property is preserved underloop x for x : [P ], which follows from the fact that we have
+f =(g′(x)) = loop x for any x : [P ] (this is easily shown by induction onx). Conversely, we
+have to show thatg(f(x)) = x holds for x : B P. Again, this is shown by induction onx.
+As an interesting remark, the careful reader will note that the fact that the typesX and R
+are sets does not play a role in the proof: in fact, those assumptions can be dropped here.
+Also, note that we do not need the choice of a representative inX ∗ for every element of[P ]
+in order to define the functiong from gen∗ in the above proof: intuitively, this is because
+the induced function g does not depend on such a choice of representatives. Finally, we
+should mention here that a similar result is mentioned as an exercise in [39, Example 8.7.17];
+=============================
+22 DELOOPING PRESENTED GROUPS IN HOMOTOPY TYPE THEORY
+the proof suggested there is more involved since it is based on a generalized van Kampen
+theorem.
+Example 25. The dihedral groupD5, see Example 17, admits the presentation
+⟨r, s | r4 = srs, sr2s = r3, rsr = s, r3s = sr2, sr3 = r2s, s2 = 1⟩
+Hence, by Theorem 24 we can construct a delooping ofD5 as an higher inductive type
+generated by two loops (corresponding tor and s) and six2-dimensional cells (corresponding
+to the relations). Note that this is much smaller thanK(D5, 1) (it has 2 instead of 10
+generating loops, and 6 instead of 100 relations), thus resulting in shorter proofs when
+reasoning by induction.
+Example 26. Any group G admits a presentation, the standard presentation, with one
+generator a for every elementa : G, and relationsa b = ab for every pair of generators, as
+well as1 = 1. By applying Theorem 24, we actually recover the inductive typeK(G, 1) as
+delooping of G.
+6. 2-polygraphs
+In Section 5, we have constructed the higher inductive typeB P which is smaller than the
+standard construction of Finster and Licata [25] for B G when a presentationP for G is
+known. In this section, we introduce the notion of2-polygraph which internalizes the data
+necessary to describe such higher inductive types and manipulate those. This notion, which
+originates in the study of strict higher categories [10, 2] has been recently ported to homotopy
+type theory by Kraus and von Raummer [23] and further studied in [30]. Here, we introduce
+the notions of generated and presented type of a 2-polygraph, so that the type presented
+by a 2-polygraph P corresponding to a presentation of a groupG is precisely B P. We
+also illustrate the usefulness of 2-polygraphs by introducing Tietze transformations, which
+allow performing computations on those while preserving the presented type (Theorem 29).
+These operations can thus be used to transform a presentation into one more amenable to
+computations (such as a convergent one, see Remark 31).
+Polygraphs. A 0-polygraph P is a set P0. A 0-sphere in such a polygraph is a pair of
+elements of P0, and we writeS0
+P ≡ P0 × P0 for the type of spheres inP.
+A 1-polygraph P consists of a 0-polygraphP0 together with a functionP1 : S0
+P → Set
+which to a sphere(x, y) associates the setP1(x, y) of 1-generators from x to y (x and y are
+sometimes respectively referred to as thesource and target of the 1-generator). We write
+P ∗
+1 : S0
+P → Set for the function which to a 0-sphere(x, y) associates the set P ∗
+1 (x, y) of
+1-cells from x to y. Those consist of formal composable zig-zags of 1-generators, i.e. formal
+composites of generators or inverses of those, which can be formally defined as sequences
+aϵ1
+1 · aϵ2
+2 · · · aϵn
+n
+where aϵi
+i is either of the forma+
+i with ai : P1(xi−1, xi) or a−
+i with ai : P1(xi, xi−1) for some
+sequence of 0-generators x0, x1, . . . , xn : P0, with x0 = x as source and xn = y as target.
+Given a 0-cellx, we writeidx : P ∗
+1 (x, x) for the nullary composition (the trivial 1-cell). Given
+two 1-cells u : P ∗
+1 (x, y) and v : P ∗
+1 (y, z), we writeu ∗0 v : P1(x, z) for the 1-cell obtained by
+concatenation of the two lists. Note that our definition of 1-cells is not “coherent” in the
+sense that we would expect relations such asa− · a+ = id to hold for any 1-generatora, as
+=============================
+DELOOPING PRESENTED GROUPS IN HOMOTOPY TYPE THEORY 23
+well as associated higher coherences. However, we will see that those can be introduced when
+needed, as explicit 2-cells in the definition ofP ∗
+2 below. A 1-sphere in P is a pair of two
+1-cells with the same source and target, and we write
+S1
+P ≡ Σ((x, y) : S0
+P ).(P1(x, y) × P1(x, y))
+for the type of 1-sphere inP. We often simply write(u, v) instead of ((x, y), (u, v)) for a
+1-sphere.
+A 2-polygraph P consists of a 1-polygraph P ′ = ( P0, P1) as above, together with a
+function P2 : S1
+P → Set which to a 1-sphere(u, v) associates the setP2(u, v) of 2-generators
+of the 2-polygraph.
+Remark 27. The definition of polygraphs is “indexed” in the sense that we provide sets
+of (n+1)-generators which are indexed byn-spheres. By the Grothendieck duality (see
+Section 1), we can also provide an equivalent fibered definition, where we provide the (total)
+set of all(n+1)-generators along with a function associating their boundaryn-sphere.
+More explicitly, afibered 1-polygraphconsists of a 0-polygraphP0 together with a setP1
+and a function∂ : P1 → S0
+P which to every 1-cell associates its boundary 0-sphere. Similarly,
+a fibered 2-polygraphconsists in a fibered 1-polygraph together with a setP2 and a function
+∂ : P2 → S1
+P. In this context, we often writea : x → y in order to indicate thata is an
+element ofP1 with ∂(a) = (x, y), and similarly we writeα : u ⇒ v for α : P2 with ∂α = (u, v).
+For instance, any (non-fibered) 1-polygraphP induces a fibered 1-polygraphQ with
+Q0 ≡ P0 Q1 ≡ Σ((x, y) : S0
+P ).P1(x, y)
+and ∂ : Q1 → S0
+P is the first projection. Conversely, any fibered 1-polygraphQ induces a
+non-fibered one P by setting P0 ≡ Q0 and P1(x, y) = fib∂(x, y). These two operations are
+mutually inverse, and a similar equivalence can be constructed for 2-polygraphs.
+Generated type.Given a 1-polygraph P, the typegenerated by P is the typeP described
+as the following higher inductive type
+pt : P0 → P
+gen : ((x, y) : S0
+P ) → (a : P1(x, y)) → (pt x = pt y)
+We write
+gen∗ : ((x, y) : S0
+P ) → (u : P ∗
+1 (x, y)) → (pt x = pt y)
+for the expected extension ofgen to cells, defined by
+gen∗(u · v) = gen∗(u) · gen∗(v) gen∗(a+) = gen a
+gen∗(id) = refl gen∗(a−) = (gen a)−
+More abstractly,P can be computed as the following coequalizer
+Σ S0
+P .P1 P0 P
+ππ
+π′π
+where the two mapsΣ S0
+P .P1 → P0 respectively send a pair((x, y), a) to x and y: given a
+1-cell, we identify its source and target inP.
+Given a 2-polygraphP, the typeP generated by P is the type generated by the higher
+inductive type
+pred : P ′ → P
+rel : ((u, v) : S1
+P ) → (α : P2(u, v)) → (gen∗(u) = gen∗(v))
+=============================
+24 DELOOPING PRESENTED GROUPS IN HOMOTOPY TYPE THEORY
+Note that, by the first constructor, we have a canonical inclusion inP of the type generated
+(in the above sense) by the underlying 1-polygraphP ′.
+In order to provide an alternative definition of the type generated by a polygraph as a
+colimit, we first need to introduce some notations. We writeI for theinterval type, generated
+by two points and a path between them. This type is of course contractible, so that we
+could use the equivalent type1 instead, but we believe that its use clarifies notations and
+intuitions. We also writeO for theglobe type, which is defined as the pushout on the left
+and corresponds to the space pictured on the right
+2 I
+I O
+i
+i ⌟
+O ≡ · · (6.1)
+Above, the map i : 2 → I is the canonical inclusion (sending the elements of2 to the
+endpoints of I). One should think ofO as a two intervals glued one their endpoints, thus
+forming a circle: these intervals are sometimes respectively referred to as the northern and
+southern hemispheres. It is easily shown thatO equivalent toS1. By the universal property
+of the pushout, any two mapsf, g : I → X together with an identificationf ◦ i = g ◦ i
+induces a map denotedf + g : O → X.
+With those notations, the typeP generated by a 2-polygraphP can be described as the
+pushout
+O × Σ S1
+P .P2 Σ S1
+P .P2
+P ′ P
+π′
+⌜
+(6.2)
+where P ′ is the underlying 1-polygraph ofP, the topmost horizontal map is the second
+projection and the leftmost vertical map is obtained by curryfication from the map
+Σ S1
+P .P2 → (O → P ′)
+(((x, y), (u, v)), α) → gen∗ u + gen∗ v
+sending a 2-generator to the globe inP ′ corresponding to its boundary. This construction
+of P can be summarized in the following diagram:
+O × Σ S1
+P .P2 Σ S1
+P .P2
+Σ S0
+P .P1 P0 P ′ P
+π′
+⌜ππ
+π′π
+(6.3)
+Note that this is an instance of a cellular type in the sense of [8].
+Presented type.The typepresented by a 2-polygraphP is ∥P ∥1.
+When P0 ≡ 1 contains only one element, a (fibered) 2-polygraphP encodes precisely
+the data of a presentation⟨X | R⟩ of a groupG with X ≡ P1 as generators andR ≡ P2 as
+relations, each elementα : P2 with ∂(α) = ( u, v) encoding a relation identifyingu and v.
+The type presented by this polygraph is then precisely the one we described in Section 5.
+=============================
+DELOOPING PRESENTED GROUPS IN HOMOTOPY TYPE THEORY 25
+Conversely, the notion of 2-polygraph can be thought of as a mild generalization of the notion
+of group presentation, where we allow multiple 0-cells.
+Proposition 28. Given a groupG with a presentation⟨X | R⟩, consider the fibered 2-polygraph P with P0 ≡ 1, P1 ≡ X, P2 ≡ R and ∂(u, v) = ( u, v). The type presented byP is
+B P = ∥P ∥1.
+By analogy to P ∗
+1, we can define a functionP ∗
+2 : S1
+P → Set, such that the elements
+of P ∗
+2 (u, v) are called the2-cells (or relations) from u to v in P. It is defined as the smallest
+family of setsP ∗
+2 : S1
+P → Set such that
+• for any 1-sphere(u, v), every 2-generatorα : P2(u, v) induces an element inP ∗
+2 (u, v), still
+noted α,
+x y
+u
+v
+α
+• forany1-spheres ((x, y), (u, u′))and ((y, z), (v, v′)), any2-cells α : P ∗
+2 (u, u′)and β : P ∗
+2 (v, v′)
+induce a 2-cellα ∗0 β : P ∗
+2 (u ∗0 v, u′ ∗0 v′),
+x y z
+u
+u′
+v
+v′
+α β ⇝ x z
+u∗0v
+u′∗0v′
+α∗0β
+• for any 1-spheres(u, v) and (v, w), any 2-cellsα : P ∗
+2 (u, v) and β : P ∗
+2 (v, w) induce a 2-cell
+α ∗1 β : P ∗
+1 (u, w),
+x y
+u
+v
+w
+α⇓
+β⇓ ⇝ x y
+u
+w
+α∗1β
+• any 1-cell u : P ∗
+1 (x, y) induces a 1-cellidu : P ∗
+2 (u, u),
+x y
+u
+u
+idu
+• for any 1-sphere(u, v), any 2-cellα : P ∗
+2 (u, v) induces a 2-cellα−1 : P ∗
+2 (v, u),
+x y
+u
+v
+α ⇝ x y
+u
+v
+α−1
+• for any 1-generator a : P1(x, y) induces a pair of 2-cells λa : P ∗
+2 (a− · a+, idy) and
+ρa : P ∗
+2 (a+ · a−, idx):
+x
+y y
+a+a−
+idy
+λa
+y
+x x
+a−a+
+idx
+ρa
+=============================
+26 DELOOPING PRESENTED GROUPS IN HOMOTOPY TYPE THEORY
+As for the definition ofP ∗
+1, we would expect some laws to hold (associativity of composition,
+exchange law, etc.), but those are not needed here because we only consider the mere existence
+of a 2-cell with given 1-cell as boundary. They would however be required if we were to
+define 3-polygraphs.
+Tietze transformations.We now define operations on polygraphs, calledTietze transformations, turning a 2-polygraphP into another 2-polygraphQ. Those are of the following
+three kinds.
+(T0) Starting from P together with a : P0, we construct the polygraphQ with
+Q0 = P0 ⊔ {⋆} Q1(x, y) =
+
+
+
+P1(x, y) if x : P0 and y : P0
+1 if x ≡ a and y ≡ ⋆
+0 otherwise
+Q2(u, v) =
+(
+P2(u, v) if u, v : P ∗
+1 (x, y) for some (x, y) : S0
+P
+0 otherwise
+(T1) Starting from P together with w : P ∗
+1 (a, b) for some (a, b) : S0
+P, we construct the
+polygraph Q with
+Q0 = P0 Q1(x, y) =
+(
+P1(x, y) ⊔ {⋆} if x ≡ a and y ≡ b
+P1(x, y) otherwise
+Q2(u, v) =
+
+
+
+P2(u, v) if u, v : P ∗
+1 (x, y) for some (x, y) : S0
+P
+1 if u ≡ w and v ≡ ⋆
+0 otherwise
+(T2) Starting from P together with α : P ∗
+2 (w, w′) for some (w, w′) : S1
+P, we construct the
+polygraph Q with
+Q0 = P0 Q1 = P1 Q2(u, v) =
+(
+P2(u, v) ⊔ {⋆} if u ≡ w and v ≡ w′
+P2(u, v) otherwise
+Graphically, we have that
+(T0) a transformation (T0) consists, given a 0-generatora : P0, in adding a new 0-generator
+⋆ and a 1-generator froma to ⋆:
+a ⇝ a ⋆
+(T1) a transformation (T1) consists, given a 1-cellw : P ∗
+1 (x, y), in adding a new 1-generator
+⋆ together with a 2-generator fromw to ⋆:
+x y
+w
+⇝ x y
+w
+⋆
+⇓
+=============================
+DELOOPING PRESENTED GROUPS IN HOMOTOPY TYPE THEORY 27
+(T2) a transformation (T2) consists, given a 2-cellα : P ∗
+2 (w, w′), in adding a new 2-generator
+from w to w′:
+x y
+w
+w′
+α⇓ ⇝ x y
+w
+w′
+α⇓⇓⋆
+Tietze equivalence.Two 2-polygraphs areTietze equivalentwhen they are related by the
+smallest equivalence relation identifying two 2-polygraphs related by a Tietze transformation.
+Theorem 29. Two Tietze equivalent 2-polygraphsP and Q present the same types.
+Proof. It is enough to show that for each Tietze transformation fromP to Q, the polygraphs
+present the same type, i.e. we have∥P ∥1 = ∥Q∥1. For transformations (T0) and (T1), we
+will actually be able to show the stronger property that we haveP = Q.
+(T0) By (6.3), we have thatQ is the colimit of
+O × Σ S1
+P .P2 Σ S1
+P .P2
+Σ S0
+P .P1 ⊔ 1 P0 ⊔ 1 Q′ Q⌜
+(6.4)
+By commutation of colimits (see [5, Lemma 1.8.3]), we have thatQ′ is the coequalizer
+1 P ′ ⊔ 1 Q′a
+⋆
+or equivalently the pushout
+1 P ′
+1 Q′
+id1
+a
+⌜
+Moreover, the mapO × Σ S1
+P .P2 → Q′ factors through P ′ (because the boundary of a
+2-generator in P2 lies in P ∗
+1, as opposed toQ∗
+1), so that the definition (6.4) reduces to
+the following sequence of pushouts:
+O × Σ S1
+P .P2 Σ S1
+P .P2
+1 P ′ P
+1 Q′ Q
+⌜
+id1
+a
+⌜ ⌜
+We thus have the pushout
+1 P
+1 Q
+id1
+a
+⌜
+from which we deduce thatP = Q and thus ∥P ∥1 = ∥Q∥1.
+=============================
+28 DELOOPING PRESENTED GROUPS IN HOMOTOPY TYPE THEORY
+(T1) By (6.3), Q is the colimit
+O × (Σ S1
+P .P2 ⊔ 1) Σ S1
+P .P2
+Σ S0
+P .P1 ⊔ 1 P0 Q′ Q⌜
+By a similar reasoning as above on colimits, we obtain thatQ is the pushout
+O P /(a = b)
+1 Q
+⋆+w
+⌜
+(6.5)
+where P /(a = b) is the pushout
+2 P
+I P /(a = b)
+a+b
+⌜
+We write⋆ : a = b for the path inP /(a = b) added by the colimit. We can construct
+the following diagram:
+2 I P
+I O P /(a = b)
+w
+⌟
+⋆+w
+The left square is a pushout by construction, see (6.1), and the outer rectangle is a
+pushout because the top map sends the two points of2 to a and b respectively, and the
+bottom one sends the interval to the path⋆ in P /(a = b), see (6.5). Therefore, the
+right square is also a pushout and, combining this with the definition ofQ, we thus
+have the following pushout diagram:
+I P
+O P /(a = b)
+1 Q
+w
+⌜⋆+w
+⌜
+To sum up, replacingI by 1 which is equivalent,Q can be obtained fromP as the
+pushout
+1 P
+1 Q
+id
+w
+⌜
+from which we deduce thatP = Q and thus ∥P ∥1 = ∥Q∥1.
+=============================
+DELOOPING PRESENTED GROUPS IN HOMOTOPY TYPE THEORY 29
+(T2) By (6.3), Q is the colimit
+O × (Σ S1
+P .P2 ⊔ 1) Σ S1
+P .P2
+Σ S0
+P .P1 P0 Q′ Q⌜
+By reasoning on colimits, we find thatQ is the pushout
+O P
+1 Q
+w+w′
+⌜
+(6.6)
+and we are in the situation
+O 1 P
+1 S2 Q
+w+w′
+⌜
+where the outer square is a pushout, see (6.6), and the left square is a pushout (this is
+the definition ofS2 as the suspension ofS1). The square on the right is thus also a
+pushout. Since 1-truncation is left adjoint it preserves pushouts [39, Theorem 7.4.12]
+and we have a pushout diagram
+1 ∥P ∥1
+∥ S2 ∥1 ∥Q∥1
+⌜
+which shows that∥P ∥1 = ∥Q∥1 (since ∥ S2 ∥1 = 1, the left map is an identity).
+Example 30. Consider the fibered 2-polygraphP with P0 = {⋆}, P1 = {a, b}, P2 = {β} with
+∂(β) = (aba, bab)
+i.e.
+⋆ ⋆
+⋆ ⋆
+⋆ ⋆
+b aa
+b a b
+β
+Using a more traditional notation for presentations, this polygraph can be noted as
+P ≡ ⟨ ⋆ | a, b | aba = bab⟩
+It is known that∥P ∥1 is a delooping ofB3, the group of braids with three strands. We have
+the following series of Tietze transformations:
+(T1) we add a 1-generatorc : ⋆ = ⋆ and a 2-generatorc = ba:
+⟨⋆ | a, b, c | aba = bab, c = ba⟩
+=============================
+30 DELOOPING PRESENTED GROUPS IN HOMOTOPY TYPE THEORY
+(T2) we add the derivable relationac = cb:
+⟨⋆ | a, b, c | aba = bab, ac = cb, c = ba⟩
+(T2) (backward), we remove the derivable relationaba = bab:
+⟨⋆ | a, b, c | ac = cb, c = ba⟩
+We finally deduce by Theorem 29 that this last 2-polygraph also presents a delooping ofB3.
+Remark 31. The Knuth-Bendix completion algorithm [21] which iteratively adds relation in
+order to hopefully compute a convergent presentation is also based on Tietze transformations (T2), see [2], which explains why it also preserves the presented type. For instance, it
+can be used to compute the following convergent presentation of the groupB3 of Example 30:
+⟨⋆ | a, b, c | ccb = acc, bcb = cc, ca = bc, baca = cac, bab = aba, ab = c⟩
+However, note that we first need to use a transformation(T1)in order to add the 1-generatorc,
+without it no convergent presentation ofB3 can be found (on the generatorsa and b only) [20].
+Remark 32. In group theory [38] (as well as in polygraph theory [2]), it is known that
+Tietze transformations arecomplete in the sense that we have a reciprocal to the correctness
+property (i.e. the analogous of Theorem 29): if two presentations present the same group then
+they are Tietze equivalent. We expect that a similar property can be shown for 2-polygraphs,
+but this is left for future works. A proof of completeness in the case of 1-polygraphs can be
+found in [30].
+7. Cayley graphs
+Throughout the section, we fix a groupG together with a generating setX. We have seen in
+Section 5 that a delooping ofG can be obtained by further homotopy quotienting a delooping
+of X ∗. The kernel of the mapγ∗ : X ∗ → G measures the defect ofX ∗ from being G, which
+corresponds to the relations of the group. We show here that, under the delooping operation,
+those relations are precisely encoded by the Cayley graph [12, 28], a classical and useful
+construction in group theory which can be associated to any generated group.
+The Cayley graphof G, with respect to the generating setX, is the directed graph whose
+vertices are the elements ofG, and such that for every vertexg : G and generator x : X,
+we have an edgeg → gx. In homotopy type theory, it is thus natural to represent it as the
+higher inductive typeC(X, G) defined as
+vertex : G → C(X, G)
+edge : (g : G)(x : X) → vertex g = vertex(gx)
+Example 33. Consider the cyclic groupZ5 (with 2 as generator) and the dihedral groupD5
+(with r and s as generators, see also Example 17) which can be presented by
+Z5 = ⟨a | a5 = 1⟩ D5 = ⟨r, s | r5 = 1, s2 = 1, rsrs = 1⟩
+=============================
+DELOOPING PRESENTED GROUPS IN HOMOTOPY TYPE THEORY 31
+The associated Cayley graphs are respectively
+0
+1
+2 3
+4
+r
+r
+s
+sr r
+s
+s
+r
+rs
+s
+r
+r
+ss
+rr
+s
+s
+All the previous constructions can be reformulated in terms of polygraphs. First note
+that the generating set can be understood as a 1-polygraphP with P0 ≡ 1 and P1 ≡ X, so
+that B X ∗ is precisely P. Similarly, from their very definition, Cayley graphs are generated
+by polygraphs. Namely, it can be observed that
+Proposition 34. Consider the fibered 1-polygraphQ with
+Q0 ≡ G Q 1 ≡ G × X ∂ : Q1 → S0
+Q
+(g, x) 7→ (g, gx)
+The Cayley graph ofG is precisely its generated type:
+C(X, G) = Q
+Our main result in this section is that Cayley graphs satisfy the following property.
+Theorem 35(Cayley.Cayley-ker). The type C(X, G) is the kernel of the function
+B γ∗ : B X ∗ → B G
+induced by γ, i.e. we have
+C(X, G) = Σ( x : B X ∗).(⋆ = B γ∗(x)).
+Proof. We consider the type family
+F : B X ∗ → U
+x 7→ (⋆ = B γ∗(x))
+Remember that B X ∗ admits a description as a coequalizer, see (5.1) and Proposition 23:
+X 1 B X ∗
+Hence, by the flattening lemma for coequalizers (see Section 1 and [39, Section 6.12]), we
+have a coequalizer of total spaces
+ΣX.F (⋆) Σ1.F (⋆) Σ BX ∗.F
+(x,p)7→(⋆,p)
+(x,p)7→(⋆,F →
+p (x))
+By using the properties of transport in path spaces [39, Theorem 2.11.3], it can be shown
+that the bottom map sends(x, p) to (⋆, p · B γ∗(x)). Moreover, B γ∗ is pointed, soF (⋆) is
+equal to Ω BG, i.e. G, and we have the following coequalizer:
+X × G G Σ BX ∗.F
+(x,g)7→g
+(x,g)7→gx
+If follows thatΣ B X ∗.F consists in |G| points and a pathg = gx for each pair(x, g) : X × G,
+and is therefore equal to the Cayley graphC(X, G).
+=============================
+32 DELOOPING PRESENTED GROUPS IN HOMOTOPY TYPE THEORY
+The above result can be interpreted as stating that we have a fiber sequence
+C(X, G) B X ∗ B G
+B γ∗
+Under the Grothendieck duality, the mapB γ∗ : B X ∗ → B G corresponds to a type family
+ϕ : B G → U with ϕ (⋆) = C(X, G), which means that it encodes an action ofG on the Cayley
+graph (which is the canonical one, sendingh · g to hg). Moreover, we haveB X ∗ = Σ(B G).ϕ,
+meaning that B X ∗ can be understood as the homotopy quotient of the Cayley graph under
+this action. This point of view is developed in [31, Proposition 16]. Moreover, the mapB X ∗
+is an approximation ofB G in the following sense:
+Proposition 36(Cayley.Cayley-connected). The Cayley graphC(X, G) is connected and
+the map B X ∗ → B G is thus 0-connected.
+Proof. We considerC(X, G) as pointed by the point corresponding to the neutral element
+of G. It is enough to show that for every pointx : C(X, G) there merely exists a path⋆ = x,
+which is easily done by induction onx using the fact thatX is generating.
+Relations. The long exact sequence of homotopy groups induced by the above fiber sequence [39, Theorem 8.4.6] implies in particular that we have the following short exact
+sequence of groups
+1 Ω C(X, G) X ∗ G 1
+which shows thatΩ C(X, G) is the (free) group encoding relations ofG with respect toX.
+Indeed, we have thatC(X, G) = B R∗ where R is a choice of|G| × (|X| − 1) + 1relations:
+those are the loops in the Cayley graph after contracting|G| − 1 edges to obtain a wedge of
+circles. In some sense, Theorem 35 provides an internalization of the fact thatG is presented
+by ⟨X | R⟩, contrasting with the point of view developed in Section 5.
+The Cayley complex.We now explain that we can extend the previous construction in
+higher dimensions in order to define internally a type corresponding to the classicalCayley
+complex [28].
+Consider a groupG together with a presentation⟨X | R⟩, and writeP for the 2-polygraph
+corresponding to this presentation (by Proposition 28). We writeB2 P for the 2-skeleton of
+the type B P defined in Section 5, i.e. the higher inductive type with generators
+⋆ : B P
+gen : X → (⋆ = ⋆)
+rel : (r : R) → (gen∗(π(r)) = gen∗(π′(r)))
+Alternatively, B2 P is precisely the typeP generated by the 2-polygraphP. This type can
+be considered as an approximation ofB P: this is “almost”B P excepting we are lacking the
+groupoid truncation. In particular, this type has the same first two homotopy groups asB P.
+Below, we writeB1 P for the type generated by the 1-polygraph ofP (note that if we write
+X ≡ P1, thenB1 P is simply another notation for the typeB X ∗ studied in previous section).
+Lemma 37. The type B2 P is connected and we haveπ1(B2 P ) = G.
+Proof. By definition, the type B2 P is a quotient of the typeB1 P (under the relations
+specified rel, corresponding to P2). The latter being connected by Proposition 36, the
+=============================
+DELOOPING PRESENTED GROUPS IN HOMOTOPY TYPE THEORY 33
+former also is. Moreover, sinceB G is the groupoid truncation ofB2 P, they have the same
+fundamental group. Namely,
+π1(B2 P ) ≡ ∥ ⋆ B2 P= ⋆∥0 = ( | ⋆ |1
+∥ B2 P ∥1
+= | ⋆ |1) ≡ π1(B G) = G
+where the first non-definitional equality is due to [39, Theorem 7.3.12].
+We would like to “measure the difference” between the two typesB2 P and B G. Consider
+the canonical map
+ϕ : B2 P → B G
+which is given by sending every pathgen x to the loop inB G corresponding tox and each cell
+rel r to the cell inB G witnessing for the fact that the relationr is satisfied inG. Alternatively,
+this map is also induced by the fact that we have a definition ofB G as a higher inductive
+type with more generators thanB2 P (namely the constructortrunc which corresponds to
+taking the groupoid truncation), i.e. we haveB G = ∥ B2 G∥1 and ϕ is the map
+|−|1 : B2 P → ∥ B2 G∥1 (7.1)
+Definition 38.The Cayley complex C P associated to the presentationP is the inductive
+type defined by
+vertex : G → C P
+edge : (g : G)(x : X) → vertex g = vertex(gx)
+cell : (g : G)(r : R) → (edge g)∗(π(r)) = (edge g)∗(π′(r))
+where, given g : G and u ≡ x1x2 . . . xn : X ∗, we have that(edge g)∗ u is the path
+v g v(gx1) v(gx1x2) · · · v(gx1 . . . xn−1) v(gx1 . . . xn)
+e g x1 e(gx1) x2 ... ... e g(x1...xn−1) xn
+where v (resp. e) is a short notation forvertex (resp. edge).
+Proposition 39.The Cayley complexC P is the typeQ generated by the fibered 2-polygraphQ
+with
+Q0 ≡ G Q 1 ≡ G × X Q 2 ≡ G × R
+and the expected boundary maps.
+The fiber sequence of Theorem 35 generalizes to this setting:
+Theorem 40. We have a fiber sequence
+C P B2 P B G
+ϕ
+Proof. The main arguments of the proof are following ones, which essentially follows the
+proof of Theorem 35. A more detailed version of this proof (although in the case whereG is
+the quaternion groupQ, but not depending on this in an essential way) can be found in [33,
+Section 3.5].
+We writeP ′ for the underlying 1-polygraph of the 2-polygraphP and B1 P ≡ P ′ for the
+generated type. We have seen in (6.2) that the typeB2 P ≡ P can be obtained from the
+type B1 P as the pushout
+O × Σ S1
+P .P2 Σ S1
+P .P2
+B1 P B2 P
+f
+p
+⌜
+g
+q
+=============================
+34 DELOOPING PRESENTED GROUPS IN HOMOTOPY TYPE THEORY
+where the mapf essentially sends a 2-generator to the sphere inB1 P corresponding to its
+boundary and p is the second projection. Now, consider the type family
+F : B2 P → U
+x 7→ (⋆ = ϕ(x))
+By the flattening lemma for pushouts (Section 1), we thus have a pushout of total spaces of
+the fibration F:
+Σ(O × Σ S1
+P .P2).F ◦ g ◦ p Σ(Σ S1
+P .P2).F ◦ g
+Σ(B1 P ).F ◦ q Σ(B2 P ).F
+Σf.e
+Σp.(λ_. id)
+⌜
+Σg.(λ_. id)
+Σq.(λ_. id)
+where e : (x : O × Σ S1
+P .P2) → F ◦ g ◦ p(x) → F ◦ q ◦ f(x) is the map canonically induced by
+the identity g ◦ p = q ◦ f. By definition, the typeΣ(B2 P ).F on the lower right is the kernel
+of ϕ. Remembering that B1 P is another notation forB X ∗, we have by Theorem 35 that
+the type Σ(B1 P ).F ◦ q at the lower left is the Cayley graphC(X, G). Namely, an element of
+Σ(B1 P ).F ◦ q consists of an element ofB1 P (i.e. a point in the loop corresponding to an
+element x : X) and an element ofG (because F ◦ q(⋆) is ⋆ = ⋆ in B2 P, i.e. G). Now, an
+element of Σ(O × Σ S1
+P .P2).F ◦ g ◦ p consists in a points : O, a 2-generator ofP in some
+1-sphere (u, v) together with an elementa of G, and the mapΣf.e respectively sends the
+northern and southern hemisphere ofO to the paths corresponding tou and v starting froma
+in C(X, G), and the pushout states that these should be contracted to a point (which is
+equivalent to filling in the corresponding sphere inC(X, G) with a disk [39, Section 6.7]).
+Example 41. Consider the quaternion group
+Q = ⟨e, i, j, k | i2 = e, j2 = e, k2 = e, ijk = e, e2 = 1⟩
+It is shown in [33] that its Cayley graph is
+ai a1−
+aj− ak−
+ak aj
+a1 ai−
+xi
+yi
+y1−
+x1−
+yj −
+xj−
+xk−
+yk−
+yk
+xk
+xj
+yj
+y1
+x1
+xi−
+yi−
+and its Cayley complex is shown in Fig. 1 (here, all the squares are filled).
+Proposition 42. The Cayley complex is 1-connected and the mapϕ : B2 P → B G is thus
+1-connected.
+Proof. Writing ⋆ for the point corresponding to the neutral element of the group, we have to
+show that the type∥⋆ = x∥0 is contractible, for any vertexx : G. Since the Cayley complex
+is connected as a quotient of a connected space (Proposition 36) and being contractible is a
+proposition, we can suppose that we have a path⋆ = x and therefore, by path induction, we
+=============================
+DELOOPING PRESENTED GROUPS IN HOMOTOPY TYPE THEORY 35
+bi− a1−
+ak bk aj b1−
+ai− bj−
+bj ai
+b1 aj− bk− ak−
+a1 bi
+x1−
+z1−
+y1−
+w1−
+zk
+yk
+wk
+xk
+zj
+wj
+xj
+yj
+xi−
+wi−
+zi−
+yi−
+yi
+zi
+wi
+xi
+yj −
+xj−
+wj −
+zj −
+xk−
+wk−
+yk−
+zk−
+w1
+z1
+y1
+x1
+Figure 1: Cayley complex of the quaternion group.
+are left with showing that∥⋆ = ⋆∥0, i.e. π1(C P ) is contractible. By [39, Theorem 8.4.6], the
+fiber sequence of Theorem 40 induces an exact sequence of homotopy groups
+π2(B G) π1(C P ) π1(B2 P ) π1(B G)
+We have π2(B G) = 0 because B G is a groupoid, π1(B2 P ) = G by Lemma 37 and
+π1(B G) = G by definition of deloopings, so that the exact sequence can be simplified
+to
+1 π1(C P ) G G
+The arrow on the right, which isπ1(ϕ), is easily seen to be the identity and the exact sequence
+states that π1(C P ) is the kernel of this map, i.e.1, and is thus contractible.
+The previous proposition allows us to show thatC P can be characterized as the universal
+covering ofB2 P. We recall form [18, 32] that a pointed mapf : A →∗ B is acovering when
+its fibers are sets. It is auniversal coveringwhen moreover A is 1-connected.
+Proposition 43. The map C P → B2 P exhibits C P as the universal covering ofB2 P.
+Proof. We have seen in Proposition 42 that the typeC P is connected, it remains to be
+shown that its fibers are sets. By [39, Section 8.4], the fiber sequence of Theorem 40 extends
+on the left as a fiber sequence
+Ω BG C P B2 P
+Since we have Ω BG = G by definition of B G, we deduce that the kernel of the map
+C P → B2 P is G and thus a set. SinceB2 P is connected and being a set is a proposition [39,
+Theorem 7.1.10], we deduce that all its fibers are sets.
+=============================
+36 DELOOPING PRESENTED GROUPS IN HOMOTOPY TYPE THEORY
+In fact, the above situation is very generic. We have observed in (7.1) that the map
+ϕ : B2 P → B G is the groupoid truncation. More generally, given a pointed connected
+type A, the map∥−∥1 : A → ∥A∥1 corresponds to theGalois fibrationassociated to A, and
+its kernel is the universal covering˜A of A, i.e. we have a fiber sequence
+˜A A ∥A∥1
+|−|1
+which encodes the canonical action of the fundamental group ofA on its universal covering.
+This will be detailed in [32].
+Higher Cayley complexes.We expect that the previous constructions extend in higher
+dimensions. Namely, we should be able to define a notion ofn-polygraph for every natural
+number n: essentially, an(n+1)-polygraph consists in ann-polygraph P together with a
+function Sn
+P → Set which associates to everyn-sphere in P a set of(n+1)-generators. The
+difficulty here lies in the fact that we need to define the notion ofn-sphere, which in turn
+requires defining a notionn-cell in P in a coherent way. We leave this for future works.
+With an (n+1)-polygraph P, we expect to have a notion of generated typeP and we say
+that P is apresentation of a groupG when ∥P ∥n = B G. Finally, we could define the Cayley
+complex C P associated to P as the kernel of the truncation map|−|n : P → ∥P ∥n so that
+we have a fiber sequence
+C P P B G
+generalizing Theorems 35 and 40. Note that this would exhibit C P as the universal
+(n−1)-covering of P, in the sense developed in [32]. In particular, Theorems 35 and 40
+respectively exhibit the Cayley graph and the Cayley complex as the universal covering and
+universal 1-covering of the typeP generated by the presentationP of a given group.
+This resolution-like process can be iterated in order to obtain better and better approximations Bn P of B G, and higher Cayley complexes as the fibers of the canonical maps
+Bn P → B G. Moreover, the join construction [35, 36] provides a way to automate this task,
+see for instance [9, 31].
+8. Future works
+We have presented two ways to improve the known constructions of deloopings of groups when
+we have a presentation of the group. This work is part of a larger investigation of models
+of groups deloopings which are “efficient” in the sense that they allow for using traditional
+techniques from group presentations, such as the use of Tietze transformations, or coherence
+based on rewriting [2, 23]. A few instances of this have already been studied in details,
+but many deloopings of groups remain to be looked at. For instance, a construction of the
+infinite real projective space was introduced by Buchholtz and Rijke [9] providing a cellular
+description ofB Z2, we have recently been defininglens spaces[31] which provide small cellular
+deloopings of B Zn, and we are currently investigating the hypercubical manifolds [33] which
+provide cellular deloopings for the quaternion group (see also Example 41). More generally,
+the formalization of group theory in univalent foundations is still under heavy investigation [3],
+and we aim at developing general techniques to construct efficient representations of (internal)
+groups in homotopy type theory, which would open the way to cohomological computations for
+groups [6, 8, 11, 24, 26] or the definition of group actions on higher types (as a generalization
+of group actions on sets). Finally, we have seen that higher-inductive types play a role
+=============================
+DELOOPING PRESENTED GROUPS IN HOMOTOPY TYPE THEORY 37
+in homotopy type theory analogous to the one of polygraphs for strict higher categories.
+Numerous technique have been developed for those [2], notably based on rewriting, and we
+would like to adapt them in this setting. The notion of 2-polygraph has been defined in
+homotopy type theory by Kraus and von Raumer [23] who also explained how to obtain
+coherence (formally, a homotopy basis) when we have a convergent presentation. In [30], we
+develop the notion of Tietze transformation for 1-polygraphs and show both their correction
+and completeness and, in this paper, we have developed a similar notion for 2-polygraphs. A
+general definition ofn-polygraphs is still missing and is the subject of ongoing work. Having
+a notion of 3-polygraph would already be a great improvement since it would allow for
+manipulating coherent presentations of groups.
+References
+[1] The Agda Community. Cubical Agda library, July 2023. URL:https://github.com/agda/cubical.
+[2] Dimitri Ara, Albert Burroni, Yves Guiraud, Philippe Malbos, François Métayer, and Samuel Mimram.
+Polygraphs: From Rewriting to Higher Categories. London Mathematical Society Lecture Note Series.
+Cambridge University Press, 2025.doi:10.1017/9781009498968.
+[3] Marc Bezem, Ulrik Buchholtz, Pierre Cagne, Bjørn Ian Dundas, and Daniel R. Grayson. Symmetry.
+Commit: 4b08e0e. URL: https://github.com/UniMath/SymmetryBook.
+[4] Marc Bezem, Ulrik Buchholtz, Daniel R Grayson, and Michael Shulman. Construction of the circle
+in UniMath.Journal of Pure and Applied Algebra, 225(10):106687, 2021.doi:10.1016/j.jpaa.2021.
+106687.
+[5] Guillaume Brunerie.On the homotopy groups of spheres in homotopy type theory. PhD thesis, Université
+de Nice, 2016.arXiv:1606.05916.
+[6] Guillaume Brunerie, Axel Ljungström, and Anders Mörtberg. Synthetic integral cohomology in cubical
+Agda. In30th EACSL Annual Conference on Computer Science Logic (CSL 2022). Schloss DagstuhlLeibniz-Zentrum für Informatik, 2022.doi:10.4230/LIPIcs.CSL.2022.11.
+[7] Ulrik Buchholtz, J. Daniel Christensen, Jarl G. Taxerås Flaten, and Egbert Rijke. Central H-spaces and
+banded types.Journal of Pure and Applied Algebra, 229(6):107963, 2025.doi:10.1016/j.jpaa.2025.
+107963.
+[8] Ulrik Buchholtz and Kuen-Bang Hou. Cellular cohomology in homotopy type theory.Logical Methods in
+Computer Science, 16, 2020.doi:10.23638/LMCS-16(2:7)2020.
+[9] Ulrik Buchholtz and Egbert Rijke. The real projective spaces in homotopy type theory. In2017
+32nd Annual ACM/IEEE Symposium on Logic in Computer Science (LICS), pages 1–8. IEEE, 2017.
+doi:10.5555/3329995.3330081.
+[10] Albert Burroni. Higher-dimensional word problems with applications to equational logic.Theoretical
+computer science, 115(1):43–62, 1993.doi:10.1016/0304-3975(93)90054-W.
+[11] Evan Cavallo.Synthetic cohomology in homotopy type theory. PhD thesis, MA thesis, 2015.
+[12] Arthur Cayley. Desiderata and suggestions. No. 2 – The theory of groups: graphical representation.
+American journal of mathematics, 1(2):174–176, 1878.
+[13] Camil Champin and Samuel Mimram. Delooping generated groups. URL:https://github.com/smimram/
+generated-deloopings-agda.
+[14] Camil Champin, Samuel Mimram, and Émile Oleon. Delooping generated groups in homotopy type
+theory. In Jakob Rehof, editor,9th International Conference on Formal Structures for Computation
+and Deduction (FSCD 2024), volume 299 of LIPIcs, page 6:1–6:20. Schloss Dagstuhl, 2024.doi:
+10.4230/LIPIcs.FSCD.2024.6.
+[15] Thierry Coquand and Nils Anders Danielsson. Isomorphism is equality.Indagationes Mathematicae,
+24(4):1105–1120, 2013.doi:10.1016/j.indag.2013.09.002.
+[16] Michel Demazure and Pierre Gabriel.Groupes Algébriques, Tome 1. North-Holland Publishing Company,
+1970.
+[17] John R. J. Groves. Rewriting systems and homology of groups. InGroups—Canberra 1989: Australian National University Group Theory Program 1989, pages 114–141. Springer, 2006.doi:10.1007/BFb0100735.
+=============================
+38 DELOOPING PRESENTED GROUPS IN HOMOTOPY TYPE THEORY
+[18] Robert Harper and Kuen-Bang Hou (Favonia). Covering spaces in homotopy type theory. In22nd
+International Conference on Types for Proofs and Programs (TYPES 2016), pages 11–1. Schloss Dagstuhl–
+Leibniz-Zentrum für Informatik, 2018.doi:10.4230/LIPIcs.TYPES.2016.11.
+[19] Krzysztof Kapulkin and Peter LeFanu Lumsdaine. The simplicial model of Univalent Foundations (after
+Voevodsky). Journal of the European Mathematical Society, 23(6):2071–2126, 2021.doi:10.4171/jems/
+1050.
+[20] Deepak Kapur and Paliath Narendran. A finite Thue system with decidable word problem and without
+equivalent finite canonical system.Theoretical Computer Science, 35:337–344, 1985.doi:10.1016/
+0304-3975(85)90023-4.
+[21] Donald E Knuth and Peter B Bendix. Simple word problems in universal algebras.Automation of
+Reasoning: 2: Classical Papers on Computational Logic 1967–1970, pages 342–376, 1983.doi:10.1016/
+B978-0-08-012975-4.50028-X .
+[22] Nicolai Kraus and Thorsten Altenkirch. Free higher groups in homotopy type theory. InProceedings
+of the 33rd Annual ACM/IEEE Symposium on Logic in Computer Science, pages 599–608, 2018.
+doi:10.1145/3209108.3209183.
+[23] Nicolai Kraus and Jakob von Raumer. A rewriting coherence theorem with applications in homotopy type theory. Mathematical Structures in Computer Science, 32(7):982–1014, 2022. doi:
+10.1017/S0960129523000026.
+[24] Thomas Lamiaux, Axel Ljungström, and Anders Mörtberg. Computing cohomology rings in cubical
+Agda. InProceedings of the 12th ACM SIGPLAN International Conference on Certified Programs and
+Proofs, pages 239–252, 2023.doi:10.1145/3573105.3575677.
+[25] Daniel R Licata and Eric Finster. Eilenberg-MacLane spaces in homotopy type theory. InProceedings of
+the Joint Meeting of the Twenty-Third EACSL Annual Conference on Computer Science Logic (CSL)
+and the Twenty-Ninth Annual ACM/IEEE Symposium on Logic in Computer Science (LICS), pages 1–9,
+2014. doi:10.1145/2603088.2603153.
+[26] Axel Ljungström and Anders Mörtberg. Computational synthetic cohomology theory in homotopy type
+theory. Preprint, 2024.arXiv:2401.16336.
+[27] Peter LeFanu Lumsdaine and Michael Shulman. Semantics of higher inductive types.Mathematical Proceedings of the Cambridge Philosophical Society, 169(1):159–208, 2020.doi:10.1017/S030500411900015X.
+[28] Roger C. Lyndon and Paul E. Schupp.Combinatorial group theory, volume 188. Springer, 1977.
+[29] Per Martin-Löf.Intuitionistic type theory, volume 1 ofStudies in proof theory. Bibliopolis, 1984.
+[30] Samuel Mimram and Émile Oleon. Coherent Tietze transformations of 1-polygraphs in homotopy type
+theory. Accepted at FSCD 2025.
+[31] Samuel Mimram and Emile Oleon. Delooping cyclic groups with lens spaces in homotopy type theory. In
+Proceedings of the 39th Annual ACM/IEEE Symposium on Logic in Computer Science, LICS ’24, New
+York, NY, USA, 2024. Association for Computing Machinery.doi:10.1145/3661814.3662077.
+[32] Samuel Mimram and Émile Oleon. The Galois fibration in homotopy type theory. In preparation, 2025.
+[33] Samuel Mimram and Émile Oleon. Hypercubical manifolds in homotopy type theory. Submitted, 2025.
+arXiv:2506.19402.
+[34] Henri Poincaré.Analysis situs. Gauthier-Villars Paris, France, 1895.
+[35] Egbert Rijke. The join construction. Unpublished manuscript, 2017.arXiv:1701.07538.
+[36] Egbert Rijke.Classifying Types. PhD thesis, Carnegie Mellon University, July 2018.arXiv:1906.09435.
+[37] Egbert Rijke.Introduction to Homotopy Type Theory. Cambridge Studies in Advanced Mathematics.
+Cambridge University Press, 2025.
+[38] Heinrich Tietze. Über die topologischen Invarianten mehrdimensionaler Mannigfaltigkeiten.Monatshefte
+für Mathematik und Physik, 19:1–118, 1908.
+[39] The Univalent Foundations Program.Homotopy Type Theory: Univalent Foundations of Mathematics.
+Institute for Advanced Study, 2013. URL:https://homotopytypetheory.org/book/.
+[40] Andrea Vezzosi, Anders Mörtberg, and Andreas Abel. Cubical Agda: A dependently typed programming
+language with univalence and higher inductive types.Journal of Functional Programming, 31, 2021.
+doi:10.1145/3341691.
+[41] David Wärn. Eilenberg–Maclane spaces and stabilisation in homotopy type theory.Journal of Homotopy
+and Related Structures, 18(2):357–368, 2023.doi:10.1007/s40062-023-00330-5.
+[42] David Wärn. Path spaces of pushouts. Preprint, 2023.arXiv:2402.12339.
+This work is licensed under the Creative Commons Attribution License. T o view a copy of this
+license, visit https://creativecommons.org/licenses/by/4.0/ or send a letter to Creative
+Commons, 171 Second St, Suite 300, San Francisco, CA 94105, USA, or Eisenacher Strasse 2,
+10777 Berlin, Germany

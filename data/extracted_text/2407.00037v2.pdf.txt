@@ -1,0 +1,2126 @@
+=============================
+arXiv:2407.00037v2 [econ.TH] 1 Apr 2025
+Information About Other Agents in Mechanism Design
+Eric Yan∗
+March 2025
+Abstract
+We show the existence of mechanism design settings where the planner has an interest
+in agents receiving noisy signals about the types of other ag ents. When the planner
+is interested only in partial implementation — designing a m echanism for which there
+exists an equilibrium that yields a desired outcome — any social cho ice rule that is
+incentive-compatible after agents receive additional inf ormation about other agents is
+incentive-compatible without this information. However, additional information about
+other agents can eliminate undesired equilibria, making it helpful to a planner interested
+in full implementation — designing a mechanism for which every equilibrium outcome
+is desirable. We provide a suﬃcient condition under which a s ocial choice rule that is
+not fully implementable when agents have no information abo ut types of other agents
+can become fully implementable if agents have additional in formation.
+1 Introduction
+The goal of a social planner in any mechanism design problem is to desig n a game under
+which a desirable outcome emerges in equilibrium. In implementation the ory, agents have
+private information consisting of their own preferences over a set of outcomes as well as
+information about the preferences of other agents. Naturally, t he set of equilibrium outcomes
+that can emerge from a mechanism is sensitive to the details of the inf ormation available to
+agents. A considerable body of mechanism design literature focuse s on the eﬀects of changing
+information structures on achieving desirable outcomes. Most of t his work focuses on how
+much agents know about variables that directly aﬀect their own pay oﬀs — for example, the
+information a bidder knows about her own valuation for an object (
+Bergemann et al. (2022))
+— rather than information about other agents’ preferences.
+In this paper, we examine how the planner can have an interest in age nts possessing
+additional information about the preferences of other agents, r evisiting the Bayesian implementation problem as studied by Jackson (1991), as well as Postlewaite and Schmeidler
+(1986) and Palfrey and Srivastava (1989). In this setting, agents fully understand their own
+preferences over a set of outcomes but do not know the prefere nces of other agents. Agents’
+beliefs about the preferences of other agents are drawn from a c ommon prior, which will be
+∗This article subsumes my undergraduate thesis at Harvard Univers ity. I am indebted to my thesis advisor
+Eric Maskin for constant and invaluable guidance and Stephen Morris for generous discussions, as well as
+Michal Kowalik, Shengwu Li, Matthew Rabin, Madison Shirazi, and Char lie Yang for helpful comments.
+1
+=============================
+assumed to have full support. This paper additionally supposes tha t agents can receive a
+full-support signal regarding the preferences of other agents. The model, which is explained
+in section 2, considers how the implementability of a social choice function (SCF) changes
+as the information structure varies. The question is whether and w hen there exist SCFs that
+are not implementable when agents have no information about the types of other agents
+but are implementable when one or more agents receive additional inf ormation about other
+agents.
+This question can be asked with respect to either partial or full implementation . Partial implementation requires only that the planner’s desired outcome is achieved by some
+equilibrium of the game, while full implementation demands that every e quilibrium of the
+game yields a desirable outcome. It is well-known that the partial imple mentability of an
+SCF depends only on whether it satisﬁes incentive compatibility, which requires that it is a
+best response for an agent to behave truthfully if all other agent s are behaving truthfully. In
+section 3, we show that any SCF which satisﬁes incentive compatibility when age nts receive
+informative signals about the types of other agents also satisﬁes in centive compatibility when
+agents do not have this additional information. This implies that a plan ner concerned only
+with partial implementation will never prefer an agent to have additio nal information about
+other agents. The reason is when an agent has access to an inform ative signal about the
+preferences of other agents, the planner must ensure that the agent is incentivized to report
+truthfully in each signal realization. However, a weighted average o f these constraints across
+signal realizations yields the incentive constraint needed for the ag ent if she did not have
+access to additional information, making this latter constraint eas ier to satisfy.
+The remainder of the paper shows how additional information about the types of other
+agents can help an agent signal to the planner that an undesirable e quilibrium is being
+played, which is relevant if the planner is concerned with full implement ation. In section 4
+we present the main example of the paper: an SCF that is not fully imple mentable when
+agents do not have access to informative signals about the prefer ences of other agents but
+is fully implementable when agents have access to a suﬃciently accura te signal about other
+agents. The condition that rules out undesired equilibria in Bayesian im plementation settings
+is Bayesian monotonicity , which guarantees that agents have suﬃcient incentives to signal
+to the planner that an undesirable equilibrium strategy is being played . Much of this paper
+examines how Bayesian monotonicity varies with the information agen ts have about other
+agents. Section 5 presents a suﬃcient condition under which an SCF that is not fully
+implementable when agents have no information about the types of o ther agents becomes
+fully implementable under a more informative information structure.
+An obvious concern with endowing an agent with additional informatio n about the pref2
+=============================
+erences of other agents is that it can aﬀect their own incentive to r eport truthfully to the
+mechanism. Indeed, the conclusion of section 3 is that incentive compatibility becomes
+harder to satisfy as agents receive additional information about other ag ents. To simplify
+the analysis, this paper focuses on the eﬀects of modifying the belie fs of agents with dominant
+strategies. In both the main example and the general results, info rmative signals about other
+agents are only accessed by agents for which truth-telling is alread y a dominant strategy.
+This prevents the elimination of the planner’s desired equilibrium outco me after the agents
+receive informative signals about the types of other agents and fo cuses the analysis on how
+additional information can allow an agent to signal undesirable deviat ions to the planner.
+The signal we construct — in order to incentivize an agent i to report to the planner that
+a speciﬁc untruthful equilibrium is being played — relies on a partition of the set of types
+of agents other than i into two groups and informs agent i, with a suﬃciently high degree
+of accuracy, whether the realized types of other agents belong t o one group or the other.
+The intuition of this partition construction is the following: Each grou p should contain a
+type proﬁle of other agents such that if the agent i knew this type proﬁle realized, she would
+prefer all other agents report truthfully rather than misreport according to the untruthful
+equilibrium, regardless of her own type. If agent i is conﬁdent enough that the realized type
+proﬁle is in one of these groups, she can propose an alternate SCF t hat swaps the outcomes
+implemented under the truthful strategy versus the untruthfu l strategy. By construction,
+this alternate SCF can only give agent i a weakly lower payoﬀ relative to the original if
+all other agents report truthfully, so agent i would only propose it if an untruthful strategy
+proﬁle is being played. Agent i will have an incentive to propose this alternate SCF whenever
+the signal is suﬃciently accurate.
+Though a planner may want, for the goal of full implementation, age nts to have access to
+informative signals about the types of other agents compared to n o information, a key point
+of the analysis is that the planner does not always prefer a more info rmative signal structure.
+In particular, the signals constructed do not accurately inform an y agent of the exact type
+proﬁles of other agents. One can imagine many reason why such a sig nal structure would be
+ineﬀective. For example, if there is a type proﬁle of other agents su ch that all types of an agent
+i would prefer play an untruthful equilibrium strategy as opposed to a truthful one, there will
+be no way to incentivize agent i to report the untruthful equilibrium to the planner if she is
+suﬃciently conﬁdent that this undesirable type proﬁle has been rea lized. The conclusion that
+a designer may prefer information structures that are more infor mative, but not too much
+more informative, is consistent with the rapidly growing literature on information design
+spurred by Rayo and Segal (2010) and Kamenica and Gentzkow (2011). Thorough reviews
+of recent advancements in information design can be found in Bergemann and Morris (2019)
+3
+=============================
+and Kamenica (2019).
+Related Literature This paper most directly contributes to the literature on full Bayes ian
+implementation, which began with Postlewaite and Schmeidler (1986), Palfrey and Srivastava
+(1989), and Jackson (1991). This paper also adds to the extensive literature on the eﬀect of
+changing information structures in mechanism design settings pione ered by Bergemann and V¨ alim¨ aki
+(2002). It relates especially to the literature on information disclosure in m echanism design.
+In auction settings, Ganuza (2004) studies the optimal way for a seller to disclose a costly
+public signal about a good’s characteristic in a second-price auction , which is a component
+of bidders’ private valuations, while Bergemann and Pesendorfer (2007) investigate the joint
+design problem in which the seller controls the information bidders hav e about their own
+valuations and the auction rules. Other papers that have investiga ted the eﬀects of information disclosure in auction settings include Es˝ o and Szentes(2007), and Bergemann et al.
+(2022). Similar questions have also been investigated in screening settings by Li and Shi
+(2017) and Roesler and Szentes (2017). As previously stated, much of the current literature
+focuses on how much agents know about their own preferences. T his thesis focuses on a
+mechanism designer’s interest in agents knowing about other agent s. Additionally, unlike
+the auction papers that portray the auctioneer as having the abilit y to provide information
+to agents, this thesis remains agnostic on where the information ab out other agents comes
+from. The emphasis is on how changing information structures can a ﬀect the planner’s
+implementation goals. Finally, while our paper asks whether a planner c an be interested
+in agents’ information about other agents, one can also ask about an agent’s incentives to
+acquire such information, as done in Gleyze and Pernoud (2023), who show that most economically meaningfully mechanisms cannot prevent an agent who has t he option of acquiring
+information about her own type as well as types of other agents fr om choosing to acquire
+information about other agents.
+2 Model
+There is a set of agents I = {1, . . . , n } such that n ≥ 3, outcomes A, and a state θ ∈ Θ
+taking the form θ = ( θ1, . . . , θ n). Each θi is the payoﬀ type (henceforth type) of agent i.
+The set of possible types for agent i is denoted Θ i, so Θ = Θ 1 × · · · × Θn. There is a full
+support common prior µ over Θ. Each agent i knows her own type θi but may not be able
+to determine θ− i = (θ1, . . . , θ i− 1, θ i+1, . . . , θ n). Write Θ− i = ∏
+j̸=i Θj. Each agent i ∈ N has a
+utility function that depends only on Θ i, so ui : A × Θi → R. Thus, for every type θi ∈ Θi,
+agent i has a set of preferences over the outcomes in A. This is the case of private values .
+4
+=============================
+Write a ≽θi b if ui(a, θ i) ≥ ui(b, θ i) and a ≻ θi b if ui(a, θ i) > u i(b, θ i). Similarly deﬁne the
+notation ≼ and ≺ .
+The planner wishes to implement a social choice function (SCF) F : Θ → A. The planner
+commits to a mechanism Γ = ⟨M, h ⟩, such that M = ∏n
+i=1 Mi consists of a message space Mi
+for each agent i and h : M → A is the outcome function. A strategy proﬁle s = (s1, . . . , s n)
+speciﬁes for each agent i a function si : Θ i → Mi. At any state θ, let s(θ) = ( s1(θ1), . . . , s (θn))
+be the message proﬁle sent by all agents, and s− i(θ− i) = ( sj(θj))j̸=i denote the messages sent
+by agents other than i. Let BΓ be the set of Bayesian Nash equilibria for a mechanism Γ . If
+there is a s ∈ BΓ such that h ◦ s = F then Γ partially implements F , and F is considered
+partially implementable . If Γ partially implements F , and BΓ contains only one equilibrium
+outcome, then Γ fully implements F and F is considered fully implementable .
+Classical mechanism design results pin down two key conditions for th e implementability
+of an SCF F in Bayesian settings.
+Deﬁnition 1. An SCF F is incentive-compatible if and only if for all agents i and all
+θi, θ ′
+i ∈ Θi,
+E(ui(F (θi, θ − i), θ i) |θi) ≥ E(ui(F (θ′
+i, θ − i), θ i) |θi),
+where the expectation is taken over the belief of type θi about Θ− i.
+From the revelation principle we know that an SCF F is partially implementable iﬀ
+F is incentive-compatible. For an incentive-compatible F to be fully implementable, it
+must also satisfy Bayesian monotonicity , as studied by
+Postlewaite and Schmeidler (1986);
+Palfrey and Srivastava (1989); Jackson (1991).
+Deﬁnition 2. A deception for agent i is a function α i : Θ i → Θi. A deception α =
+(α 1, . . . , α n) consists of a deception α i for each agent i ∈ N.
+Deﬁnition 3. Let α be a deception and
+α (θ) = ( α 1(θ1), . . . , α n(θn))
+and
+α − i(θ− i) = ( α 1(θ1), . . . , α i− 1(θi− 1), α i+1(θi+1), . . . , α n(θn)).
+An SCF F satisﬁes Bayesian monotonicity if for all deceptions α such that F ◦ α ̸= F
+there is an agent i and a function y : Θ − i → A such that
+E(ui(F (θ− i, θ i), θ i) |θi) ≥ E(ui(y(θ− i), θ i) |θi)
+5
+=============================
+for all θi ∈ Θi and
+E(ui(F (α (θ− i, θ ′
+i)), θ ′
+i) |θ′
+i) < E(ui(y(α − i(θ− i)), θ ′
+i) |θ′
+i)
+for some θ′
+i ∈ Θi.
+It was shown in Jackson (1991) that incentive compatibility and Bayesian monotonicity
+are necessary and suﬃcient for an SCF F to be fully implementable in economic environments
+with at least 3 agents. 12 While incentive compatibility guarantees that truth-telling is an
+equilibrium of the direct mechanism, Bayesian monotonicity is the cond ition that allows the
+planner to design a mechanism that can eliminate undesired equilibria. T he key intuition
+behind this condition is as follows. Suppose agents are initially at an equ ilibrium that uses a
+deception α such that F ◦ α ̸= F. By allowing any individual agent i to specify an alternate
+SCF (the function y can be extended to Θ by implementing the same outcome regardless
+of agent i’s type) that is implemented only if it appears to harm agent i, an agent can
+choose to use this alternate SCF to signal to the planner that the a gents are lying. Upon
+seeing the alternate SCF, the planner understands that a decept ion is being played because
+it would harm agent i in a truth-telling equilibrium, regardless of her own type. Bayesian
+monotonicity gives at least one type of agent i an incentive to specify an alternate SCF
+because she would prefer the alternate SCF to F under the deception α , ruling out the
+deception as an equilibrium. Bayesian monotonicity guarantees that such a procedure can
+be done for every undesirable deception.
+The beliefs agents have regarding the types of other agents is an im portant component
+of both incentive compatibility and Bayesian monotonicity. We study h ow these conditions
+change when agents have additional information about the types o f other agents.
+Suppose each agent i can access a signal
+σi : Θ − i → ∆(ζi),
+where ζi is a ﬁnite set of signal realizations and σi(θ− i) is the signal observed by agent i when
+the type proﬁle of other agents is θ− i. The notation ∆( ζi) denotes probability distributions
+over ζi. Assume that σi has full support over ζi for every agent i. After observing the
+realization of σi and her type θi, agent i updates her beliefs regarding Θ − i (and Θ) according
+to Bayes’ rule. In particular, suppose ζi = {Ai1, . . . , A ik} and agent i has type θi. Upon
+1An environment is economic if given any state θ ∈ Θ and SCF F , at least two agents prefer some outcome
+a ∈ A to F (θ).
+2Jackson (1991) also identiﬁes a closure condition for collections of SCFs, social choice sets , but the
+condition is vacuous for the case of a single-valued SCF.
+6
+=============================
+observing σi = Aij, agent i places probability
+µ(θ− i |θi, σ i = Aij) = µ(θ− i |θi)σi(θ− i)(Aij)∑
+θ′
+− i
+µ(θ′
+− i |θi)σi(θ′
+− i)(Aij)
+on type θ− i. Note that no signal σi can be conditioned on agent i’s type.
+The timing of the game is as follows.
+Nature chooses θ from µ,
+planner announces Γ,
+Structure of signals
+{σi}i∈ I announced
+Agents observe
+realizations of σi
+Agents choose
+strategies si
+Agents learn θi,
+send messages
+according to si
+Outcome realized
+Figure 1. Mechanism timing.
+When the signals {σi}i∈ I provide no information, the model is equivalent to the classical
+Bayesian implementation problem studied by Jackson (1991). The main question we address
+is whether and when an SCF F that is not partially (resp. fully) implementable when σi
+is noninformative for all i can become partially (resp. fully) if one or more of the σi is
+nontrivial. We are agnostic on where the signals {σi}i∈ I come from. The nature of the
+question is one of comparative statics on the implementability of an SC F F with respect to
+an increase in information one more agents i has regarding Θ − i.3 In the remainder of this
+paper we will say that F is partially implementable with respect to {σi}i∈ I if truth-telling is
+an equilibrium in the direct mechanism in each realization of the signals {σi}i∈ I. Similarly
+deﬁne fully implementable with respect to {σi}i∈ I. Note that when agents receive a signal
+σi about other agents, both θi and σi are both part of agent i’s private information, so if
+σi has possible realizations in ζi = {Ai1, . . . , A ik} an implementing mechanism should ask
+each agent i to specify a strategy for each ( θi, A ij) pair. Our setup is implicitly analyzing an
+equivalent formulation of this mechanism in which the uncertainty com ing from the signals
+{σi} is resolved ﬁrst and asking whether F is partially or fully implementable in each “interim
+game” of the full mechanism.
+We make several substantive assumptions that simplify and clarify t he analysis. Other
+than requiring all σi to have full support, we assume there are no restrictions over th e
+structure of the signal agent i can receive. Thus, agents do not have private information that
+can constrain the types of signals they can process. Additionally, w e assume the signals are
+not costly in order to focus on the role of the additional information regarding other agents’
+types. Finally, the structure of the signals {σi}i∈ I is assumed to be common knowledge.
+3Since agents initially do not have any information about Θ − i aside from the common prior µ, any
+nontrivial signal σi represents an increase in agent i’s information with respect to the Blackwell order.
+7
+=============================
+2.1 The full-support signal assumption
+To justify the assumption that each σi has full support, it is helpful to consider the following
+example. Suppose the environment consists of three agents i = 1 , 2, 3, where each agent i
+has types θi, θ ′
+i. There is a uniform common prior, so all states are equally likely. There are
+5 possible outcomes A = {a, b, c, d, e }. The SCF F is as follows.
+F |θ3 θ2 θ′
+2
+θ1 a a
+θ′
+1 a b
+F |θ′
+3 θ2 θ′
+2
+θ1 c c
+θ′
+1 c b
+This notation speciﬁes F by separating the types of agent 1 along rows, agent 2’s types alon g
+columns, and agent 3’s types along the left versus right boxes. For example, F (θ1, θ 2, θ 3) = a
+while F (θ1, θ 2, θ ′
+3) = c. The agents have the following preferences.
+Type Preferences
+θ1 a ≻ b ≻ c ≻ d ≻ e
+θ′
+1 d ≻ c ≻ b ≻ a ≻ e
+θ2 c ≻ a ≻ b ≻ d ≻ e
+θ′
+2 b ≻ a ≻ c ≻ d ≻ e
+θ3 e ≻ a ≻ b ≻ c ≻ d
+θ′
+3 e ≻ c ≻ b ≻ a ≻ d
+Further, suppose agent 1’s VNM utility function u1 is such that:
+u1(a, θ 1) = 3 , u 1(b, θ 1) = 2 , u 1(c, θ 1) = 0 ,
+and
+u1(c, θ ′
+1) = 3 , u 1(b, θ ′
+1) = 1 , u 1(a, θ ′
+1) = 0 .
+Then F does not satisfy incentive compatibility in this information structure , since
+E(u1(F (θ− 1, θ 1), θ 1) |θ1) = 3
+2 < E(u1(F (θ− 1, θ ′
+1), θ 1) |θ1) = 7
+4 ,
+and
+E(u1(F (θ− 1, θ ′
+1), θ ′
+1) |θ′
+1) = 5
+4 < E(u1(F (θ− 1, θ 1), θ ′
+1) |θ′
+1) = 3
+2 .
+If σi is uninformative for all i, it follows that F is not fully or partially implementable
+under the speciﬁed information structure. On the other hand, if σi is perfectly informative
+for all i, each agent i has complete information regarding the state θ upon observing the
+8
+=============================
+realization of σi and learning their own type θi. In this case, the problem becomes the
+classical Nash implementation problem solved by Maskin (1999), which shows that Maskin
+monotonicity 4 and no veto power 5 are suﬃcient conditions for the full implementability of
+F when there are at least three agents. No veto power is automatica lly satisﬁed because F
+never allows two agents to simultaneously get their most preferred outcome. To see that F
+is Maskin-monotonic, ﬁrst note that outcomes a and c fall relative to each other in agent
+3’s preference ranking when moving between types θ3 and θ′
+3 and vice versa. Additionally, b
+falls relative to a in agent 1’s preference ranking when moving from type θ′
+1 to θ1, and a and
+c both fall relative to d when agent 1 moves from type θ1 to θ′
+1. Finally, a and c fall relative
+to each other in agent 2’s preference ranking when moving between types θ2 and θ′
+2 and vice
+versa, and b falls relative to a and c when moving from θ′
+2 to θ2. Thus F is implementable
+if each σi provides agent i with a perfect signal regarding Θ − i.
+This example demonstrates that agents receiving information abou t the preferences of
+others can allow an initially non-implementable SCF to become implementa ble, a possibility
+that has not yet been noted in the literature. It also shows how the incentive compatibility
+condition changes when agents are able to completely rule out certa in states of the world.
+In particular, since implementation with complete information is a spec ial case of Bayesian
+implementation, it must be that F satisﬁes incentive compatibility under complete information even though it is not incentive-compatible under the uniform com mon prior. This is
+because an agent’s type θi encapsulates information about both the preferences of agent i
+and the information she has about the types of other agents. In t he example above, θi is a
+complete description of agent i’s type under the uniform common prior, because it speciﬁes
+her preferences over the outcomes but she is not able to rule out a ny type proﬁle of the other
+agents. Under complete information, however, θi is no longer an adequate description of
+her type. Since agent i is able to completely discern the types of the other agents, her typ e
+includes what she knows to be the type proﬁle of the other agents. As such, if one were to
+translate the example above with complete information into the Baye sian implementation
+setup, then Θ i = ∏3
+j=1{θj, θ ′
+j} for all i. So, when agent i has preferences according to θi, she
+has four corresponding types ti ∈ Θi. This is consistent with the mechanism exhibited in
+Maskin (1999), where each agent was asked to report the complete state of th e world, which
+included information about the preferences of all agents.
+In the translation of a complete information implementation problem in to one of Bayesian
+implementation, the states Θ = ∏
+i Θi contain many zero-probability states. In fact, any
+4An SCF F is Maskin-monotonic if and only if for all θ, θ′ ∈ Θ, whenever F (θ) ̸= F (θ′), there exist i ∈ I
+and a ∈ A such that ui(F (θ), θ) ≥ ui(a, θ) but ui(F (θ), θ′) < u i(a, θ′).
+5An SCF F satisﬁes no veto power if for all ( a, j, θ) ∈ A × I × Θ, the condition ui(a, θ) ≥ ui(b, θ) for all
+b ∈ A and i ̸= j implies a = F (θ).
+9
+=============================
+t = ( t1, t 2, t 3) ∈ Θ for which each t1 = t2 = t3 does not hold is a state that occurs with
+zero probability. However, the planner still speciﬁes the SCF for th ese events in order to
+preclude equilibria that are deceptions. This renders the incentive c ompatibility condition
+trivial when n ≥ 3, because if one agent unilaterally deviates from the truth, the pla nner can
+simply ignore the deviation and implement the outcome in the state rep orted by n− 1 agents.
+6 As such, the restriction that each σi always has full support simply prevents changes to
+any type space Θ i after agents receive the signal realization.
+3 Partial implementation and the direct mechanism
+In this section we show that providing additional information to agen ts about the types
+of other agents is not helpful for the planner interested only in the partial implementation
+of an SCF. In our framework, this means that if F is not implementable with respect to
+an uninformative signal structure, then it is not implementable with r espect to any signal
+structure {σi}i∈ I. For the remainder of this paper, write φ i to mean an uninformative signal
+about Θ − i for each i.
+Given any SCF F we can consider the direct mechanism deﬁned by Γ F = ⟨M, h ⟩, where
+Mi = Θ i for each i and h = F. Each agent i has a truth-telling strategy s : Θ i → Θi given
+by s(θi) = θi. The revelation principle says that F is partially implementable with respect
+to {φ i} iﬀ truth-telling for all agents is a Nash equilibrium of the direct mechan ism. This
+is equivalent to incentive compatibility, which for the noninformative in formation structure
+{φ i} means that for each agent i ∈ I and θi, θ ′
+i ∈ Θi,
+∑
+θ− i∈ Θ− i
+µ(θ− i |θi)ui(F (θi, θ − i), θ i) ≥
+∑
+θ− i∈ Θ− i
+µ(θ− i |θi)ui(F (θ′
+i, θ − i), θ i). (i)
+If, however, σi ∈ { Ai1, . . . , A ik} contained information about Θ − i, partial implementation
+requires F to be incentive-compatible with respect to the beliefs of agent i in every realization
+of σi. In other words, for every 1 ≤ ℓ ≤ k it must be that
+∑
+θ− i∈ Θ− i
+µ(θ− i |θi, σ i = Aℓ)ui(F (θi, θ − i), θ i) ≥
+∑
+θ− i∈ Θ− i
+µ(θ− i |θi, σ i = Aℓ)ui(F (θ′
+i, θ − i), θ i).
+(ii)
+The law of total expectations implies that (
+i) is just a weighted average of the equations
+(ii) for 1 ≤ ℓ ≤ k. This implies the following proposition.
+6This opens up the possibility of undesired equilibria, which are ruled out by Maskin monotonicity. The
+Bayesian monotonicity condition reduces to Maskin monotonicity in co mplete information environments.
+10
+=============================
+Proposition 1. Suppose F is an SCF that is partially implementable with respect to som e
+signal structure {σi}i∈ I. Then F is partially implementable with respect to {φ i}i∈ I.
+In other words, it can only become harder for F to satisfy incentive compatibility if an
+agent receives an informative signal about other agents’ types, compared to the no information case. We wish to avoid ruling out the equilibrium speciﬁed by F while making certain
+agents’ information structures more informative. Thus for the r emainder of this paper we
+focus on the information of agents for which truth-telling is a domina nt strategy in the direct
+mechanism.
+It is well-known that the direct mechanism generally has undesired eq uilibria. The mechanism exhibited by Jackson (1991) to fully implement an SCF F allows each agent to report,
+among other information, an alternate SCF that can be used to sign al a deception to the
+planner, provided F is Bayesian monotonic. In this paper, it will be useful to keep track o f
+which agents have an incentive to alert the planner of a given decept ion, so we introduce the
+following notion.
+Deﬁnition 4. Let F be an SCF and α be a deception such that F ◦ α ̸= F . Say that α is
+undermined by agent i (or agent i undermines α ) if there is a function y : Θ − i → A such
+that
+E(ui(F (θ− i, θ i), θ i) |θi) ≥ E(ui(y(θ− i), θ i) |θi)
+for all θi ∈ Θi and
+E(ui(F (α (θ− i, θ ′
+i)), θ ′
+i) |θ′
+i) < E(ui(y(α − i(θ− i)), θ ′
+i) |θ′
+i)
+for some θ′
+i ∈ Θi.
+The inequalities are exactly the ones from the deﬁnition of Bayesian m onotonicity. Since
+a deception is equivalent to a strategy proﬁle in the direct mechanism , the only deceptions α
+such that F ◦α ̸= F that need to be undermined in order to guarantee the full implement ation
+of F are (untruthful) equilibria of the direct mechanism. For any incentiv e-compatible SCF
+F , write AF to be the set of deceptions α such that F ◦ α ̸= F and constitute an equilibrium
+of the direct mechanism when agents do not have additional informa tion about other agents.
+Let Au
+F ⊂ A F be the set of deceptions that can be undermined by some agent i, again when
+agents have no additional information about other agents. Then w e have the following.
+Lemma 1. Let F be an incentive-compatible SCF. In economic environments, F is fully
+implementable if and only if Au
+F = AF .
+The lemma is a direct implication of the full Bayesian implementation resu lt of
+Jackson
+(1991) but will prove useful in our general results.
+11
+=============================
+4 Main example
+In this section we exhibit an SCF that is not fully implementable with resp ect to {φ i}i∈ I
+but is fully implementable with respect to some informative signal stru cture {σi}i∈ I. The
+key constraint considered in this section is Bayesian monotonicity. I n particular, we show
+how a signal about the types of other agents can incentivize an age nt to alert the planner of
+a deception, which the agent would not have an incentive to do withou t this information.
+The environment has 3 agents, who each have two types, drawn no n-independently from
+a full-support common prior over the eight possible agent type proﬁ les. Under the planner’s
+desired SCF, which we will ﬁrst show is incentive-compatible, there ar e two agents who each
+have an incentive to misreport her type given that the other is as we ll. Therefore, there
+is an equilibrium of the direct mechanism in which these two agents are s imultaneously
+deceiving. Next we show that this equilibrium arises from a deception t hat violates Bayesian
+monotonicity, implying that any mechanism that partially implements th e SCF will have
+this undesirable equilibrium. Thus the SCF is not fully implementable when agents have
+no additional information about other agents’ types. However, t here is a third agent for
+which truth-telling is a dominant strategy. We show that increasing t he information she
+has about the types of the other two agents incentivizes her to ale rt the planner about
+this deception, implying that the SCF can satisfy Bayesian monotonic ity under a more
+informative information structure. Finally, we show that this modiﬁc ation to the third
+agent’s information allows the SCF to become fully implementable.
+We now present the example formally, which will illustrate the main point s of the general
+result. Suppose the environment consists of three agents i = 1 , 2, 3, where each agent i has
+types θi, θ ′
+i. There are 6 possible outcomes A = {a, b, c, d, e, f }. The SCF F is as follows.
+F |θ3 θ2 θ′
+2
+θ1 a b
+θ′
+1 e d
+F |θ′
+3 θ2 θ′
+2
+θ1 a c
+θ′
+1 e d
+The agents have the following preferences over A.
+12
+=============================
+Type Preferences
+θ1 e (5. 5) ≻ a (4) ≻ b, c (3) ≻ d (2) ≻ f (1)
+θ′
+1 b, c (5. 5) ≻ d (4) ≻ e (3) ≻ a (2) ≻ f (1)
+θ2 f (15) ≻ b, c (4. 5) ≻ a (3) ≻ e (2) ≻ d (1)
+θ′
+2 f (15) ≻ e (4. 5) ≻ d (3) ≻ b, c (2) ≻ a (1)
+θ3 a (5) ≻ b (4) ≻ e (3) ≻ d (2) ≻ c, f (1)
+θ′
+3 a (5) ≻ c (4) ≻ e (3) ≻ d (2) ≻ b, f (1)
+Each agent is indiﬀerent between two outcomes and has strict pref erences over the others.
+The numbers in parentheses represent the utilities of each type of each agent from the
+outcomes.
+Let µ be the common prior on Θ that places 1 / 6 probability on each of the type proﬁles
+(θ1, θ 2, ·), ( θ′
+1, θ ′
+2, ·), and places 1 / 3 probability on each of the type proﬁles ( θ′
+1, θ 2, ·) and
+(θ1, θ ′
+2, ·). Independently, each of the type proﬁles ( ·, ·, θ 3), (·, ·, θ ′
+3) has a 1 / 2 probability. In
+other words, the type of agent 3 is independent of the types of ag ents 1 and 2, but type θ1
+of agent 1 infers 1 : 2 odds of agent 2 being type θ2 vs. type θ′
+2, while type θ′
+1 of agent 1
+infers 2 : 1 odds of agent 2 being type θ2 vs. type θ′
+2.
+The outcome f exists to make this environment economic, so incentive compatibility a nd
+Bayesian monotonicity are necessary and suﬃcient for full implemen tation.
+The claim is that F is partially but not fully implementable with respect to {τi} if τi
+is the uninformative signal for all i. In particular F is incentive-compatible, but there is a
+deception that creates a violation of Bayesian monotonicity, meanin g that it cannot be ruled
+out by any mechanism.
+4.1 Incentive compatibility
+To see that F is incentive-compatible, truth-telling is must be an equilibrium of the dir ect
+mechanism. For agent 1, observe
+E(u1(F (θ− 1, θ 1), θ 1) |θ1) = 1
+3 u1(a, θ 1) + 1
+3u1(b, θ 1) + 1
+3 u1(c, θ 1) = 10 / 3
+≥ E(u1(F (θ− 1, θ ′
+1), θ 1) |θ1) = 1
+3u1(e, θ 1) + 2
+3 u1(d, θ 1) = 19 / 6.
+Similarly,
+E(u1(F (θ− 1, θ ′
+1), θ ′
+1) |θ′
+1) = 10 / 3 ≥ E(u1(F (θ− 1, θ 1), θ ′
+1) |θ′
+1) = 19 / 6.
+13
+=============================
+Therefore, the incentive compatibility constraint holds for agent 1 . A similar argument
+shows the incentive compatibility constraint holds for agent 2. For a gent 3, truth-telling is
+a dominant strategy, as type θ3 strictly prefers outcome b to c while type θ′
+3 strictly prefers
+outcome c to b. Thus, F is incentive-compatible.
+4.2 Bayesian monotonicity
+To show that F is partially but not fully implementable, we need to exhibit a deception α such that F ◦ α ̸= F that violates Bayesian monotonicty. We claim that α =
+((θ′
+1, θ 1), (θ′
+2, θ 2), (θ3, θ ′
+3)) creates a violation of Bayesian monotonicity. In order for this to be
+true, it must be an equilibrium of the direct mechanism but fail the Bay esian monotonicity
+constraint described above. To see that α is an undesired equilibrium of the direct mechanism, suppose agent 1 deviates to ( θ′
+1, θ 1). Then type θ2 of agent 2 gets an expected payoﬀ
+of
+2
+3 u2(a, θ 2) + 1
+3 u2(e, θ 2) = 8 / 3
+from truth-telling and an expected payoﬀ of
+1
+3 u2(b, θ 2) + 1
+3 u2(c, θ 2) + 1
+3 u2(d, θ 2) = 10 / 3
+from deceiving to θ′
+2, so the best response of type θ2 is to deceive. Similarly type θ′
+2 will
+deceive to θ2. Thus ( θ′
+2, θ 2) is agent 2’s best response to ( θ′
+1, θ 1). Similarly, ( θ′
+1, θ 1) is agent
+1’s best response to ( θ′
+2, θ 2). It follows that α = (( θ′
+1, θ 1), (θ′
+2, θ 2), (θ3, θ ′
+3)) is an undesired
+equilibrium in the direct mechanism.
+It remains to show that α violates Bayesian monotonicity, implying that agents 1 and 2
+will always have an incentive to simultaneously deceive in any incentive- compatible mechanism. Recall that F satisﬁes Bayesian monotonicity iﬀ for all deceptions α such that
+F ◦ α ̸= F there exist i ∈ I and a function y : Θ − i → A such that
+E(ui(F (θ− i, θ i), θ i) |θi) ≥ E(ui(y(θ− i), θ i) |θi)
+for all θi ∈ Θi and
+E(ui(F (α (θ− i, θ ′
+i)), θ ′
+i) |θ′
+i) < E(ui(y(α − i(θ− i)), θ ′
+i) |θ′
+i)
+for some θ′
+i ∈ Θi.
+It needs to be shown that for no agent i does there exist an alternate SCF y with the
+14
+=============================
+desired properties. First consider agent 1. In order to deﬁne a y : Θ − 1 → A such that
+E(u1(y(α − 1(θ− 1)), θ 1) |θ1) > E(u1(F (α (θ− 1, θ 1)), θ 1) |θ1)
+it must be that (1) y(θ2, ·) = e, y(θ′
+2, ·) ⪰θ1 d, and at least one of y(θ′
+2, θ 3) ⪰θ1 b, c or
+y(θ′
+2, θ ′
+3) ⪰θ1 b, c holds, or (2) the following inequalities hold.
+u1(y(θ2, θ 3), θ 1) + u1(y(θ2, θ ′
+3), θ 1) < 11
+and
+u1(y(θ′
+2, θ 3), θ 1) + u1(y(θ′
+2, θ ′
+3), θ 1) > 4.
+If (1) applies, compute that
+E(u1(y(θ− 1), θ 1) |θ1) ≥ 21
+6 > E(u1(F (θ− 1, θ 1), θ 1) |θ1) = 10
+3 ,
+which is not a valid alternate SCF y. Now, suppose (2) applies. Let
+A = u1(y(θ2, θ 3), θ 1) + u1(y(θ2, θ ′
+3), θ 1),
+and
+B = u1(y(θ′
+2, θ 3), θ 1) + u1(y(θ′
+2, θ ′
+3), θ 1).
+Then case (2) says that A < 11 and B > 4. Given the utility speciﬁcations for agent 1, it
+follows that A ≤ 9. 5 and B ≥ 5. Observe that
+E(u1(y(α − 1(θ− 1)), θ 1) |θ1) > E(u1(F (α (θ− 1, θ 1)), θ 1) |θ1) ⇒ 2A + B > 26,
+and
+E(u1(F (θ− 1, θ 1), θ 1) |θ1) ≥ E(u1(y(θ− 1), θ 1) |θ1) ⇒ A + 2B ≤ 20.
+From here it is easy to see that there are no solutions to both inequa lities satisfying A ≤ 9. 5
+and B ≥ 5. By similar reasoning, there is no y : Θ − 1 → A such that
+E(u1(y(α − 1(θ− 1)), θ ′
+1) |θ′
+1) > E(u1(F (α (θ− 1, θ ′
+1)), θ ′
+1) |θ′
+1)
+and
+E(u1(F (θ− 1, θ ′
+1), θ ′
+1) |θ′
+1) < E(u1(y(θ− 1), θ ′
+1) |θ′
+1).
+Thus, agent 1 cannot undermine α . For agent 2, the utility experienced from outcome f is
+15
+=============================
+too high for her to include it as a possible outcome in any alternate SCF y. Thus, similar
+reasoning as what was provided for agent 1 shows that agent 2 also cannot undermine α . For
+agent 3, note that her expected utility for truth-telling versus th e deception α will always
+be the same, no matter what the SCF is. Therefore, the expected utility for agent 3 in
+the speciﬁed SCF is the same for truth-telling versus the deception α , and similarly for
+any alternate SCF y. It follows that agent 3 can’t proﬁt from signaling the deception via
+an alternate SCF unless she proﬁts from the alternate SCF without deception as well, so
+agnet 3 cannot undermine α . 7 Therefore F is not fully implementable if no agents receive
+informative signals about the types of other agents.
+4.3 Eliminating α as an equilibrium
+We claim that there is a binary signal that agent 3 can receive regard ing the types of
+agents 1 and 2 that allows F to satisfy Bayesian monotonicity and as result become fully
+implementable. Suppose σ3 ∈ { 0, 1} is such that
+P (σ3 = 0 |θ− 3 = (θ1, θ 2)) = P (σ3 = 0 |θ− 3 = (θ′
+1, θ 2)) = 2 / 3
+and
+P (σ3 = 1 |θ− 3 = (θ1, θ ′
+2)) = P (σ3 = 1 |θ− 3 = (θ′
+1, θ ′
+2)) = 2 / 3.
+If σ3 = 0, then agent 3’s updated beliefs place 2 / 9 probability on both ( θ1, θ 2) and ( θ1, θ ′
+2),
+1/ 9 probability on ( θ′
+1, θ ′
+2), and 4 / 9 probability on ( θ′
+1, θ 2). If σ3 = 1, then agent 3’s updated
+beliefs place 1 / 9 probability on ( θ1, θ 2), 2/ 9 probability on both ( θ′
+1, θ 2) and ( θ′
+1, θ ′
+2), and 4 / 9
+probability on ( θ1, θ ′
+2).
+Since showing that none of the α i for 1 ≤ i ≤ 5 violate Bayesian monotonicity did not
+require any information about agent 3’s beliefs, and the signal agen t 3 receives modiﬁes only
+her beliefs, it suﬃces to consider only the deviation α when showing that F satisﬁes Bayesian
+monotonicity. Note that F needs to satisfy Bayesian monotonicity in either realization of
+σ3.
+First suppose σ3 = 0. Deﬁne y : Θ − 3 → A by y(θ1, θ 2) = d, y (θ1, θ ′
+2) = b, y (θ′
+1, θ 2) = e,
+and y(θ′
+1, θ ′
+2) = a. Then
+E(u3(F (θ− 3, θ 3), θ 3) |θ3) = 2
+9 u3(a, θ 3) + 2
+9 u3(b, θ 3) + 4
+9 u3(e, θ 3) + 1
+9u3(d, θ 3) = 32 / 9
+7This property may appear to render this example a knife-edge case , but we show in Appendix A that this
+example can be modiﬁed in a straightforward way to remove its relianc e on agent 3’s indiﬀerence. For now,
+agent 3’s indiﬀerence allows the example to be somewhat simpler and fo cus on the eﬀect of an additional
+signal.
+16
+=============================
+≥ E(u3(y(θ− 3), θ 3) |θ3) = 1
+9 u3(a, θ 3) + 2
+9 u3(b, θ 3) + 4
+9u3(e, θ 3) + 2
+9 u3(d, θ 3) = 29 / 9
+and
+E(u3(F (θ− 3, θ ′
+3), θ ′
+3) |θ′
+3) = 32 / 9 ≥ E(u3(y(θ− 3), θ ′
+3) |θ′
+3) = 23 / 9
+but
+E(u3(F (α (θ− 3, θ 3)), θ 3) |θ3) = 1
+9 u3(a, θ 3) + 4
+9u3(b, θ 3) + 2
+9 u3(e, θ 3) + 2
+9 u3(d, θ 3) = 31 / 9
+< E(u3(y(α (θ− 3)), θ 3) |θ3) = 2
+9 u3(a, θ 3) + 4
+9 u3(b, θ 3) + 2
+9u3(e, θ 3) + 1
+9 u3(d, θ 3) = 34 / 9.
+Now suppose σ3 = 1 . Deﬁne y : Θ − 3 → A by y(θ1, θ 2) = a, y (θ1, θ ′
+2) = e, y (θ′
+1, θ 2) =
+b, y (θ′
+1, θ ′
+2) = d. Then
+E(u3(F (θ− 3, θ 3), θ 3) |θ3) = 1
+9 u3(a, θ 3) + 4
+9 u3(b, θ 3) + 2
+9 u3(e, θ 3) + 2
+9u3(d, θ 3) = 31 / 9
+≥ E(u3(y(θ− 3, θ 3), θ 3) |θ3) = 1
+9u3(a, θ 3) + 2
+9 u3(b, θ 3) + 4
+9 u3(e, θ 3) + 2
+9 u3(d, θ 3) = 29 / 9
+and
+E(u3(F (θ− 3, θ ′
+3), θ ′
+3) |θ′
+3) = 31 / 9 ≥ E(u3(y(θ− 3, θ ′
+3), θ ′
+3) |θ′
+3) = 23 / 9.
+But
+E(u3(F (α (θ− 3, θ 3), θ 3)) |θ3) = 2
+9 u3(a, θ 3) + 2
+9u3(b, θ 3) + 4
+9 u3(e, θ 3) + 1
+9 u3(d, θ 3) = 32 / 9
+< E(u3(y(α (θ− 3, θ 3), θ 3)) |θ3) = 2
+9u3(a, θ 3) + 4
+9 u3(b, θ 3) + 2
+9 u3(e, θ 3) + 1
+9 u3(d, θ 3) = 34 / 9.
+Thus, upon receiving the signal σ3, agent 3 can undermine α . The intuition of the signal
+construction is as follows. For F as described, truth-telling is a dominant strategy for agent
+3. Additionally, agent 3 always prefers that agent 1 and 2’s type pro ﬁle is ( θ1, θ 2) rather
+than ( θ′
+1, θ ′
+2), regardless of her type. Suppose agent 3 is quite conﬁdent that agent 2 is
+type θ2, so she believes it is more likely that the type proﬁle of agents 1 and 2 be longs
+to {(θ1, θ 2), (θ′
+1, θ 2)} rather than {(θ1, θ ′
+2), (θ′
+1, θ ′
+2)}. In particular, suppose she is conﬁdent
+enough that she places a higher probability on ( θ1, θ 2) than ( θ′
+1, θ ′
+2). Then, under the SCF
+F , if the deception α is being played, she believes it is more likely that her utility will be
+harmed by agents ( θ1, θ 2) deviating to ( θ′
+1, θ ′
+2), than beneﬁted by the vice versa happening.
+It is therefore beneﬁcial for her to propose the alternate SCF y : Θ − 3 → A, which is deﬁned
+by y(θ1, θ 2) = d, y (θ1, θ ′
+2) = b, y (θ′
+1, θ 2) = e, and y(θ′
+1, θ ′
+2) = a, that swaps the outcomes for
+the type proﬁles ( θ1, θ 2) and ( θ′
+1, θ ′
+2) while holding the outcomes for the other type proﬁles
+17
+=============================
+constant. Similarly, agent 3 prefers that agent 1 and 2’s type proﬁ le is ( θ1, θ ′
+2) rather than
+(θ′
+1, θ 2). If agent 3 is quite conﬁdent that the type proﬁle of agents 1 and 2 b elongs to
+{(θ1, θ ′
+2), (θ′
+1, θ ′
+2)}, then if the deception α is being played with the SCF F , she will believe
+it is more likely that her utility will be harmed by agents ( θ1, θ ′
+2) deviating to ( θ′
+1, θ 2) than
+beneﬁted by the vice versa happening. Thus, swapping the outcom es in these cases by
+proposing the alternate SCF y : Θ − 3 → A deﬁned by y(θ1, θ 2) = a, y (θ1, θ ′
+2) = e, y (θ′
+1, θ 2) = b,
+and y(θ′
+1, θ ′
+2) = d allows her undermine α.
+4.4 Full implementability of F
+We want to conclude that F is implementable with respect to {σi}i∈{ 1, 2, 3} where σ1, σ 2 are
+uninformative and σ3 is as speciﬁed above. To do so, we will analyze the equilibria of the
+direct mechanism for F under this modiﬁed information structure for agent 3 and apply
+lemma 1.
+It was shown above that truth-telling and α were equilibria of the direct mechanism
+under the uninformative information structure. It is straightfor ward to verify that these
+equilibria are unchanged in either realization of σ3. The other equilibria of the direct mechanism, in either realization of σ3, are the following: α 1 = (( θ′
+1, θ ′
+1), (θ2, θ 2), (θ3, θ ′
+3)), α 2 =
+((θ1, θ 1), (θ′
+2, θ ′
+2), (θ3, θ ′
+3)), α 3 = (( θ′
+1, θ ′
+1), (θ2, θ 2), (θ′
+3, θ ′
+3)), α 4 = (( θ′
+1, θ ′
+1), (θ2, θ 2), (θ′
+3, θ 3)), and
+α 5 = ((θ′
+1, θ ′
+1), (θ2, θ 2), (θ3, θ 3)).
+To see this, suppose agent 1 deviates to ( θ′
+1, θ ′
+1). Since both types of agent 2 prefer e to
+d, agent 2’s best response is ( θ2, θ 2). Both types of agent 1 prefer e to a, so ( θ′
+1, θ ′
+1) is also a
+best response to ( θ2, θ 2). Thus α 1 = ((θ′
+1, θ ′
+1), (θ2, θ 2), (θ3, θ ′
+3)) is an undesired equilibrium in
+the direct mechanism. Similarly, if agent 1 deviates to ( θ1, θ 1), both types of agent 2 prefer
+b or c to a, so agent 2’s best response is ( θ′
+2, θ ′
+2). Since both types of agent 1 prefer b or c to
+d, agent 1’s best response is ( θ1, θ 1), so α 2 = (( θ1, θ 1), (θ′
+2, θ ′
+2), (θ3, θ ′
+3)) is another undesired
+equilibrium in the direct mechanism. Finally, since agent 3’s report only a ﬀects the outcome
+of the direct mechanism if agent 1 reports θ1 and agent 2 reports θ′
+2, it follows that α 3 =
+((θ′
+1, θ ′
+1), (θ2, θ 2), (θ′
+3, θ ′
+3)), α 4 = (( θ′
+1, θ ′
+1), (θ2, θ 2), (θ′
+3, θ 3)), and α 5 = (( θ′
+1, θ ′
+1), (θ2, θ 2), (θ3, θ 3))
+are all undesired equilibria, in either realization of σ3. Truth-telling, α, α 1, α 2, α 3, α 4, and α 5
+cover all possible strategies for agent 1 in the direct mechanism. Sin ce they are all equilibria
+and truth-telling is a dominant strategy for agent 3 (a property th at is independent of σ3’s
+realization), there can be no other equilibria in the direct mechanism, in either realization
+of σ3.
+We claim that each deception α i for 1 ≤ i ≤ 5 can be undermined by either agent 1 or
+agent 2. To see this, ﬁrst note that all such deceptions make the e xpected utility of agents 1
+and 2 certain, since agents 1 and 2 are not sending diﬀerent messag es for diﬀerent realizations
+18
+=============================
+of their own type. Moreover, in no case does a deception α i allow all types of agents 1 and 2
+to for sure get their most preferred outcome. This makes it easy f or the agents to deﬁne an
+alternate SCF that would beneﬁt them. For example, in the case of α 1, consider the function
+y : Θ − 1 → A deﬁned by y(θ2, ·) = d, y (θ′
+2, ·) = f . Then
+E(u1(F (θ− 1, θ 1), θ 1) |θ1) = 10 / 3 ≥ E(u1(y(θ− 1), θ 1) |θ1) = 4 / 3
+and
+E(u1(F (θ− 1, θ ′
+1), θ ′
+1) |θ′
+1) = 10 / 3 ≥ E(u1(y(θ− 1), θ ′
+1) |θ′
+1) = 3
+but
+E(u1(y(α 1(θ− 1)), θ ′
+1) |θ′
+1) = 4 > E (u1(F (α 1(θ− 1, θ ′
+1)), θ ′
+1) |θ′
+1) = 3 .
+It follows that α 1 is undermined by agent 1. Similar arguments show that α 2, α 3, α 4, and α 5
+are also undermined. Since σ3 only aﬀects the information of agent 3, each α i for 1 ≤ i ≤ 5
+can be undermined by either agent 1 or agent 2 in both realizations of σ3. In the previous
+subsection we saw that agent 3 can undermine α in either realization of σ3. Therefore, lemma
+1 implies that F is fully implementable with respect to {σi}i∈{ 1, 2, 3}.
+This example also illustrates how a planner can strictly prefer agents to have an information structure that is between no information and complete infor mation. Indeed, F is
+also not fully implementable in a complete information environment beca use it fails Maskin
+monotonicity: when moving from the state ( θ′
+1, θ 2, θ 3) to ( θ1, θ 2, θ 3), the outcome e is chosen
+in the former state and weakly rises in every agent’s preference or dering, but e is not chosen
+in the latter state.
+5 General results
+The main example suggests how an agent for which truth-telling is a do minant strategy for a
+given SCF F can undermine a given deception α with additional information about the types
+of other agents, in a way that she would not be able to do so without t his information. In
+particular, suppose F is an SCF such that there is a type proﬁle θ′
+− i that yields an outcome
+agent i prefers to that of the type proﬁles in α − i(θ′
+− i), regardless of what agent i reports.
+Suppose additionally that agent i believes θ′
+− i is more likely to be the true type proﬁle of
+other agents than the type proﬁles in α − 1
+− i (θ′
+− i). Then it is possible for some type θi of agent
+i to undermine α by proposing the alternate SCF that swaps the outcomes corresp onding to
+θ′
+− i and α − i(θ′
+− i) assuming she plays α i(θi). Thus, if agent i can receive a signal that ensures
+such a type proﬁle θ′
+− i always exists, then an undesirable equilibrium α can be potentially
+undermined. We formalized this into the following condition.
+19
+=============================
+Deﬁnition 5. Let F be an SCF and α ∈ A F . Agent i can potentially undermine α if
+truth-telling is a dominant strategy for agent i and there exist distinct type proﬁles θ′
+− i, θ ′′
+− i
+such that α − i(α − i(θ′
+− i)) ̸= θ′′
+− i, α − i(α − i(θ′′
+− i)) ̸= θ′
+− i, α − i(θ′
+− i) ̸= α − i(θ′′
+− i) and the inequalities
+ui(F (θ′
+− i, θ ′
+i), θ ′
+i) ≥ ui(F (α − i(θ′
+− i), θ ′
+i), θ ′
+i),
+ui(F (θ′′
+− i, θ ′
+i), θ ′
+i) ≥ ui(F (α − i(θ′′
+− i), θ ′
+i), θ ′
+i)
+hold for all θ′
+i ∈ Θi. Furthermore the inequalities are strict for some type θ′
+i = θi.
+The inequalities capture the intuition that agent i should always prefer other agents
+report truthfully rather than according to the deception α if she knew the type proﬁles θ′
+− i
+or θ′′
+− i realized. This preference needs to be strict for at least one type o f agent i in order
+to provide suﬃcient incentives for her to deviate from the undesira ble equilibrium α. The
+requirements that α − i(α − i(θ′
+− i)) ̸= θ′′
+− i, α − i(α − i(θ′′
+− i)) ̸= θ′
+− i, and α − i(θ′
+− i) ̸= α − i(θ′′
+− i), limit
+the interactions θ′
+− i and θ′′
+− i have with each other in the deception α , which allows us to
+partition the type space Θ − i in a natural way. As the name suggests, an agent i that can
+potentially undermine a deception α can undermine α with additional information about
+the types of other agents. In other words, we have the following le mma, which is the main
+technical contribution of this paper.
+Lemma 2. Let F be an incentive-compatible SCF α be a deception that agent i can potentially
+undermine. Then there is a binary signal σi : Θ − i → ∆({0, 1}) such that agent i can
+undermine α after receiving either realization of σi.
+In particular, for θ′
+− i, θ ′′
+− i as in Deﬁnition
+5, the signal informs agent i, with suﬃciently
+high accuracy, whether or not the type proﬁle of other agents is in the set
+{θ′
+− i, α − i(θ′′
+− i)} ∪ α − 1
+− i (θ′
+− i).
+The full proof is given in Appendix B. For an incentive-compatible F that is not fully
+implementable, the lemma suggests a systematic way to eliminate all de ceptions in AF \ A u
+F
+(which must be non-empty by lemma
+1) with additional information. In particular, we have
+the following result.
+Theorem 1. Let F be an incentive-compatible SCF. If there is a subset J ⊂ I such that each
+α ∈ A F \ A u
+F can be potentially undermined by a distinct agent j ∈ J, and every α ∈ A u
+F can
+be undermined by some agent i ∈ I \ J, then F is fully implementable with respect to some
+signal structure {σi}i∈ I.
+20
+=============================
+The result is essentially a straightforward application of lemmas 1 and 2, and the proof
+is in the appendix. The theorem requires a separation of the agents who can undermine
+deceptions in Au
+F from the agents who can potentially undermine deceptions in AF \ A u
+F
+because we cannot guarantee that an agent who undermines a dec eption α ∈ A u
+F without
+additional information can still undermine α after receiving an informative signal about other
+agents. This implicitly requires |AF \ A u
+F | ≤ n − 1.
+6 Conclusion
+The main ﬁnding of the paper is that increasing the information agent s have about the types
+of other agents can serve to eliminate undesired equilibria in full implem entation problems.
+Consequently, there are social choice rules that are not originally f ully implementable under
+a given information structure but become fully implementable after a gents receive noisy
+signals about the types of other agents. We provide a suﬃcient con dition that guarantees
+the existence of a more informative information structure that ca n allow an SCF F that is not
+fully implementable under some full-support common prior to become f ully implementable.
+We conclude by discussing some limitations of the analysis.
+The results are dependent on the speciﬁcs of agents’ beliefs in diﬀe rent information structures. In particular, given a non-fully-implementable SCF, any incre ase in information agents
+have about the types of other agents would need to be common kno wledge for there to potentially exist a mechanism that fully implements the SCF under the new info rmation structure.
+While these assumptions are standard in the implementation literatur e, a recent strand
+of literature in mechanism design focuses on the robustness of mec hanisms (pioneered by
+Bergemann and Morris (2005)), arguing that mechanism design should not rely excessively
+on common knowledge assumptions among the agents and the planne r. The dependence
+on common knowledge assumptions is certainly a limitation on the result s presented, but it
+is worth noting the main ﬁnding — that increasing information an agent has about other
+agents can eliminate undesired equilibria — does not depend on a single, speciﬁc change in
+information. Rather, in every example and theorem presented, th e signal an agent receives
+that eliminates an undesired equilibrium is simply required to be above a c ertain level of
+accuracy. In all of the examples and results presented, wheneve r a signal σ of accuracy
+0. 5 < τ < 1 eliminates an undesired equilibrium, any signal with the same realizatio ns but
+higher accuracy τ′ > τ also eliminates the equilibrium. Thus, while the agents do need to
+fully understand when other agents have received additional infor mation, the exact accuracy
+of the signals received does not need to be known.
+21
+=============================
+A Appendix A: A more robust example
+In the example provided in section
+4, agent 3 is indiﬀerent between the truth-telling equilibrium and the deception α regardless of the social choice rule, raising the question of whethe r
+it is simply describing a knife-edge case. But the example can be modiﬁe d to accommodate
+this concern.
+There are still three agents i = 1, 2, 3, where each agent i has types θi, θ ′
+i, and 6 possible
+outcomes A = {a, b, c, d, e, f }. The SCF F remains the same, as follows.
+F |θ3 θ2 θ′
+2
+θ1 a b
+θ′
+1 e d
+F |θ′
+3 θ2 θ′
+2
+θ1 a c
+θ′
+1 e d
+Modify the agents’ preferences to get the following.
+Type Preferences
+θ1 e (6) ≻ a (4) ≻ b, c (3) ≻ d (2) ≻ f (1)
+θ′
+1 b, c (6) ≻ d (4) ≻ e (3) ≻ a (2) ≻ f (1)
+θ2 f (25) ≻ b, c (7) ≻ a (3) ≻ e (2) ≻ d (1)
+θ′
+2 f (20) ≻ e (4. 5) ≻ d (3) ≻ b, c (2) ≻ a (1)
+θ3 a (5) ≻ b (4) ≻ f (3) ≻ c (2) ≻ d, e (1)
+θ′
+3 a (5) ≻ c (4) ≻ f (3) ≻ b (2) ≻ d, e (1)
+Modify the common prior µ to be deﬁned by
+µ(θ1, θ 2, ·) = 1 / 10, µ (θ1, θ ′
+2, ·) = 3 / 10, µ (θ′
+1, θ 2, ·) = 9 / 20, µ (θ′
+1, θ ′
+2, ·) = 3 / 20.
+Moreover, the type of agent 3 is independent of the types of agen ts 1 and 2, and µ(·, ·, θ 3) =
+µ(·, ·, θ ′
+3) = 1 / 2.
+We follow similar steps as in the main example to show that F is incentive-compatible
+and that the direct mechanism contains the equilibria α = (( θ′
+1, θ 1), (θ′
+2, θ 2), (θ3, θ ′
+3)), α 1 =
+((θ′
+1, θ ′
+1), (θ2, θ 2), (θ3, θ ′
+3)), α 2 = ((θ1, θ 1), (θ′
+2, θ ′
+2), (θ3, θ ′
+3)), α 3 = ((θ′
+1, θ ′
+1), (θ2, θ 2), (θ′
+3, θ ′
+3)), α 4 =
+((θ′
+1, θ ′
+1), (θ2, θ 2), (θ′
+3, θ 3)), and α 5 = (( θ′
+1, θ ′
+1), (θ2, θ 2), (θ3, θ 3)). It is also analogous to show
+that all of the α i for 1 ≤ i ≤ 5 can be undermined by agents 1 and 2.
+The deception α still violates Bayesian monotonicity under the speciﬁed common prior ,
+meaning that no agent can undermine α . As before, ﬁrst consider agent 1. In order to deﬁne
+a y : Θ − 1 → A such that
+E(u1(y(α − 1(θ− 1)), θ 1) |θ1) > E(u1(F (α − 1(θ− 1, θ 1)), θ 1) |θ1)
+22
+=============================
+it must be that (1) y(θ2, ·) = e, y(θ′
+2, ·) ⪰θ1 d, and at least one of y(θ′
+2, θ 3) ⪰θ1 b, c or
+y(θ′
+2, θ ′
+3) ⪰θ1 b, c holds; (2) y(θ2, θ 3) = e, y(θ2, θ ′
+3) = a and y(θ′
+2, ·) ⪰θ1 b, c ; or (3) y(θ2, θ 3) = a,
+y(θ2, θ ′
+3) = e and y(θ′
+2, ·) ⪰θ1 b, c . If (1) applies, compute that
+E(u1(y(θ− 1), θ 1) |θ1) ≥ 27
+8 > E(u1(F (θ− 1, θ 1), θ 1) |θ1) = 13
+4 ,
+which is not a valid alternate SCF y. If any of the other cases apply, it must also be that
+E(u1(F (θ− 1, θ 1), θ 1) |θ1) < E(u1(y(θ− 1), θ 1) |θ1).
+By similar reasoning, in order to deﬁne a y : Θ − 1 → A such that
+E(u1(y(α − 1(θ− 1)), θ ′
+1) |θ′
+1) > E(u1(F (α (θ− 1, θ ′
+1)), θ ′
+1) |θ′
+1)
+it must also be that
+E(u1(F (θ− 1, θ ′
+1), θ ′
+1) |θ′
+1) < E(u1(y(θ− 1), θ ′
+1) |θ′
+1).
+Thus agent 1 cannot undermine α . For agent 2, the utility experienced from outcome f is
+again too high for her to include it as a possible outcome in any alternat e SCF y, so agent
+2 cannot undermine α . Since agent 3 is no longer indiﬀerent between α and truth-telling, it
+remains to show that no y : Θ − 3 → A exists that makes F Bayesian monotonic. Note that
+E(u3(F (θ− 3, θ 3), θ 3) |θ3) = 1
+10u3(a, θ 3) + 3
+10u3(b, θ 3) + 9
+20 u3(e, θ 3) + 3
+20u3(d, θ 3)
+while
+E(u3(F (α (θ− 3, θ 3)), θ 3) |θ3) = 3
+20 u3(a, θ 3) + 9
+20u3(b, θ 3) + 3
+10 u3(e, θ 3) + 1
+10 u3(d, θ 3).
+Then there are 2 ways to deﬁne a y : Θ − 3 → A to get
+E(u3(y(α (θ− 3)), θ 3) |θ3) > E(u3(F (α (θ− 3, θ 3)), θ 3) |θ3).
+An alternate SCF y must either satisfy (1) y(θ1, ·) = a and y(θ′
+1, ·) ∈ { d, e } or (2) y(θ′
+1, θ 2) ≻ θ3
+d, e or y(θ′
+1, θ ′
+2) ≻ θ3 d, e . If (1) applies, it is clear that
+E(u3(F (θ− 3, θ 3), θ 3) |θ3) < E(u3(y(θ− 3), θ 3) |θ3).
+23
+=============================
+Now suppose (2) applies. Then in order for
+E(u3(F (θ− 3, θ 3), θ 3) |θ3) ≥ E(u3(y(θ− 3), θ 3) |θ3)
+it must be that
+u3(a, θ 3) + 3u3(b, θ 3) − u3(y(θ1, θ 2), θ 3) − 3u3(y(θ1, θ ′
+2), θ 3)
+≥ 3
+2 (3u3(y(θ′
+1, θ 2), θ 3) + u3(y(θ′
+1, θ ′
+2), θ 3) − 3u3(e, θ 3) − u3(d, θ 3)) . (iii)
+On the other hand, for
+E(u3(y(α (θ− 3)), θ 3) |θ3) > E(u3(F (α (θ− 3, θ 3)), θ 3) |θ3)
+to hold, it must be that
+3u3(y(θ′
+1, θ 2), θ 3) + u3(y(θ′
+1, θ ′
+2), θ 3) − 3u3(e, θ 3) − u3(d, θ 3)
+> 3
+2(u3(a, θ 3) + 3u3(b, θ 3) − u3(y(θ1, θ 2), θ 3) − 3u3(y(θ1, θ ′
+2), θ 3)). (iv)
+Since all quantities are positive, it is impossible for (iii) and (iv) to hold sim ultaneously.
+Thus there cannot be a y : Θ − 3 → A that allows F to satisfy Bayesian monotonicity.
+Similar reasoning as what was given in the main example implies the signal σ3 ∈ { 0, 1}
+such that
+P (σ3 = 0 |θ− 3 = (θ1, θ 2)) = P (σ3 = 0 |θ− 3 = (θ′
+1, θ 2)) = 2 / 3
+and
+P (σ3 = 1 |θ− 3 = (θ1, θ ′
+2)) = P (σ3 = 1 |θ− 3 = (θ′
+1, θ ′
+2)) = 2 / 3,
+if accessed by agent 3, allows F to satisfy Bayesian monotonicity.
+B Appendix B: Omitted proofs
+Proof of Proposition 1.
+Proof. Fix a agent j. Since every agents’ beliefs and every signal has full support, the only
+possible signal that aﬀects agent j’s expected payoﬀ is σj. Suppose σj ∈ { Aj1, . . . , A jk} and
+let qℓ be the unconditional probability that σj = Aℓ (so qℓ is averaged over all possible states).
+24
+=============================
+If F is incentive-compatible with respect to agent j after agent j receives this signal, then
+qℓE(uj(F (θ− j, θ j), θ j) |θj, σ j = Aℓ) ≥ qℓE(uj(F (θ− i, θ ′
+j), θ j) |θj, σ j = Aℓ)
+for all 1 ≤ ℓ ≤ k. By the law of iterated expectations,
+k∑
+ℓ=1
+qℓE(uj(F (θ− j, θ j), θ j) |θj, σ j = Aℓ) = E(uj(F (θ− j, θ j), θ j) |θj),
+and
+k∑
+ℓ=1
+qℓE(uj(F (θ− i, θ ′
+j), θ j) |θj, σ j = Aℓ) = E(uj(F (θ− i, θ ′
+j), θ j) |θj).
+Therefore, it must be that
+E(uj(F (θ− j, θ j), θ j) |θj) ≥ E(uj(F (θ− i, θ ′
+j), θ j) |θj),
+so F was incentive-compatible prior to agent j receiving σj.
+Proof of Lemma 1.
+Proof. The only if direction is direct from the deﬁnitions. For the if direction, consider the
+following mechanism Γ = ⟨M, h ⟩ to implement the SCF F. The mechanism, slightly adapted
+from Jackson (1991) to implement a single SCF F rather than a set of SCFs, was shown to
+fully implement any SCF F satisfying incentive compatibility and Bayesian monotonicity in
+economic environments. Let S = max i |Θi| and K = n(S + 1). Let V = {0, 1, . . . , S 2}K, so
+V consists of K-dimensional integer vectors with entries between 0 and S2. Let X be the
+space of all possible SCFs F : Θ → A. Let
+Mi = Θ i × {{ ∅} ∪ V } × X × {{ ∅} ∪ X}.
+For any message proﬁle m = (m1, . . . , m n) ∈ M, let θm ∈ Θ be the type proﬁle given by the
+ﬁrst entry of every agent’s message. The following rules specify h.
+Rule 1: Suppose there is a SCR F ∈ ˆF and i ∈ N such that every mj for j ̸= i is of the
+form (·, ∅, ·, ∅). Additionally, mi is of the form ( ·, ∅, ·, ∅), or ( ·, ·, ·, ∅). Then h(m) = F (θm).
+Rule 2: Suppose there is a SCR F ∈ ˆF and i ∈ N such that every mj for j ̸= i is of the
+form ( ·, ∅, ·, ∅). Additionally, mi is of the form ( ·, ·, ·, y ) for some y ∈ X. Let θi be the ﬁrst
+25
+=============================
+entry of mi, and deﬁne yθi ∈ X by yθi(θ) = y(θ− i, θ i) for all θ ∈ Θ. Then
+h(m) =
+
+
+
+y(θm) if E(ui(F (θ− i, θ ′
+i), θ ′
+i) |θ′
+i) ≥ E(ui(yθi(θ− i, θ ′
+i), θ ′
+i) |θ′
+i) for all θ′
+i ∈ Θi
+F (θm) if E(ui(yθi(θ− i, θ ′
+i), θ ′
+i) |θ′
+i) > E(ui(F (θ− i, θ ′
+i), θ ′
+i) |θ′
+i) for some θ′
+i ∈ Θi
+.
+Rule 3:
+Suppose neither rule 1 nor rule 2 applies. For 1 ≤ k ≤ 4, let mk
+i denote the
+kth entry of the message of agent i. Then h(m) = m3
+i∗ (θm), where i∗ is determined by the
+following. Let I0 be the set of agents i ∈ I that choose to specify an integer vector in their
+message, so I0 = {i |m2
+i ̸= ∅}. For i ∈ I0 denote m2
+i by vi, and let the lth coordinate of the
+vector vi be vj
+l . Let
+J(i) = # {j ∈ I0 |vi
+ℓ = vj
+i for an integer ℓ such that n + (j − 1)S < ℓ ≤ n + jS }.
+If there is i such that J(i) > J (k) for all k ∈ I0 and k ̸= i, then i∗ = i. Otherwise,
+i∗ = min i(I0).
+Rules 2 and 3 ensure that in an equilibrium s of Γ, Rule 1 must apply, as otherwise one
+agent can unilaterally deviate to get her most preferred outcome. If rule 1 applies and s is
+an equilibrium of Γ , it must be the case that ( s∗
+i )i∈ I — where s∗
+i (θi) is the ﬁrst coordinate of
+si(θi) for all i and θi ∈ Θi — is an equilibrium of the direct mechanism. Rule 2 ensures that
+s = ( si)i∈ I where si(θi) is of the form ( θi, ∅, ·, ∅) for all i and θi ∈ Θi is a BNE of Γ, so Γ
+clearly partially implements F. If AF = Au
+F then rule 2 ensures that no s such that ( s∗
+i )i∈ I
+is an undesirable equilibrium of the direct mechanism constitutes an eq uilibrium of Γ . Thus
+Γ fully implements F whenever AF = Au
+F .
+Proof of Lemma 2.
+Proof. Suppose agent i can potentially undermine α . Therefore truth-telling is a dominant strategy for agent i and there exist a type θi ∈ Θi as well as distinct type proﬁles
+θ1
+− i, θ 2
+− i, θ 3
+− i, θ 4
+− i ∈ Θ− i such that α − i(θ4
+− i) ̸= θ1
+− i, α − i(θ2
+− i) ̸= θ3
+− i, and α − i(θj
+− i) = θj+1
+− i for
+j = 1, 3. Furthermore,
+ui(F (θj
+− i, θ ′
+i), θ ′
+i) ≥ ui(F (θj+1
+− i , θ ′
+i), θ ′
+i)
+for j = 1 , 3 and all θ′
+i ∈ Θi, and the inequalities are strict for type θ′
+i = θi. Let σi ∈ { 0, 1}
+be a binary signal such that if θ− i ∈ { θ1
+− i, θ 4
+− i} ∪ α − 1
+− i (θ3
+− i), then P (σi = 0 |θ− i) = τ for some
+accuracy 0 . 5 < τ < 1. Additionally, if θ− i /∈ { θ1
+− i, θ 4
+− i} ∪ α − 1
+− i (θ3
+− i), then P (σi = 1 |θ− i) = τ.
+With slight abuse of notation we write {θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)} to mean {θ1
+− i, θ 4
+− i}∪ α − 1
+− i (θ3
+− i). Since
+agent i can potentially undermine α , we have from the deﬁnition that {α − 1
+− i (θ1
+− i), θ 2
+− i, θ 3
+− i} ⊂
+26
+=============================
+Θ− i \ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)}. Thus, upon receiving σi = 0, agent i will place probability
+τ µ(θ′
+− i |θ′
+i, θ − i ∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})
+on all θ′
+− i ∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)} and probability
+(1 − τ)µ(θ′
+− i |θ′
+i, θ − i /∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})
+on all θ′
+− i /∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)}. Here µ(· |θ′
+i, θ − i ∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)}) represents the beliefs
+agent i would have over Θ − i conditional on knowing her type is θ′
+i, and the type proﬁle θ− i
+of other agents is in the set {θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)}. We will show that there exists an accurate
+enough τ such that agent i can undermine α .
+To prove the lemma, α must be undermined by agent i in either realization of the signal,
+so ﬁrst suppose σi = 0. Now let y : Θ − i → A be deﬁned by y(θ1
+− i) = F (θ2
+− i, α i(θi)), y (θ2
+− i) =
+F (θ1
+− i, α i(θi)), and y(θ− i) = F (θ− i, α i(θi)) for all θ− i ̸= θ1
+− i, θ 2
+− i. This construction of y is a
+general formulation of the alternate SCFs constructed for the m ain example. It ﬁrst needs
+to be shown that
+E(ui(F (θ− i, θ ′
+i), θ ′
+i) |θ′
+i, σ i = 0) ≥ E(ui(y(θ− i), θ ′
+i) |θ′
+i, σ i = 0)
+for all θ′
+i ∈ Θi. To see this, observe that the following holds for suﬃciently accurat e τ.
+E(ui(F (θ− i, θ ′
+i), θ ′
+i) |θ′
+i, σ i = 0) = τE(ui(F (θ− i, θ ′
+i), θ ′
+i) |θ′
+i, θ − i ∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})
++ (1 − τ)E(ui(F (θ− i, θ ′
+i), θ ′
+i) |θ′
+i, θ − i /∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})
+≥ τ µ(θ1
+− i |θ′
+i, θ − i ∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})ui(F (θ2
+− i, θ ′
+i), θ ′
+i)
++ τ µ(θ4
+− i |θ′
+i, θ − i ∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})ui(F (θ4
+− i, θ ′
+i), θ ′
+i)
++ τ
+∑
+θ′
+− i∈ α − 1
+− i (θ3
+− i)
+µ(θ′
+− i |θ′
+i, θ − i ∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})ui(F (θ′
+− i, θ ′
+i), θ ′
+i)
++ (1 − τ)µ(θ2
+− i |θ′
+i, θ − i /∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})ui(F (θ1
+− i, θ ′
+i), θ ′
+i)
++ (1 − τ)
+∑
+θ′
+− i∈ Θ− i\{ θ1
+− i,θ 4
+− i,α − 1
+− i (θ3
+− i)}
+θ′
+− i̸=θ2
+− i
+µ(θ′
+− i |θ′
+i, θ − i /∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})ui(F (θ′
+− i, θ ′
+i), θ ′
+i)
+≥ τ µ(θ1
+− i |θ′
+i, θ − i ∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})ui(F (θ2
+− i, α i(θi)), θ ′
+i)
++ τ µ(θ4
+− i |θ′
+i, θ − i ∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})ui(F (θ4
+− i, α i(θi)), θ ′
+i)
++ τ
+∑
+θ′
+− i∈ α − 1
+− i (θ3
+− i)
+µ(θ′
+− i |θ′
+i, θ − i ∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})ui(F (θ′
+− i, α i(θi)), θ ′
+i)
+27
+=============================
++ (1 − τ)µ(θ2
+− i |θ′
+i, θ − i /∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})ui(F (θ1
+− i, α i(θi)), θ ′
+i)
++ (1 − τ)
+∑
+θ′
+− i∈ Θ− i\{ θ1
+− i,θ 4
+− i,α − 1
+− i (θ3
+− i)}
+θ′
+− i̸=θ2
+− i
+µ(θ′
+− i |θ′
+i, θ − i /∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})ui(F (θ′
+− i, α i(θi)), θ ′
+i)
+= E(ui(y(θ− i), θ ′
+i) |θ′
+i, σ i = 0),
+as desired. The ﬁrst inequality is implied by our assumption that agent i always prefers θ1
+− i
+to θ2
+− i and holds whenever
+τ µ(θ1
+− i |θ′
+i, θ − i ∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)}) ≥ (1 − τ)µ(θ2
+− i |θ′
+i, θ − i /∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)}),
+which can be done for suﬃciently large τ. The second inequality is because truth-telling is a
+dominant strategy for agent i. The last equality follows from the deﬁnition of y. Thus, the
+desired inequality holds.
+It also needs to be shown that there is suﬃciently large τ such that
+E(ui(F (α (θ− i, θ i)), θ i) |θi, σ i = 0) < E(ui(y(α − i(θ− i)), θ i) |θi, σ i = 0).
+To see this, as before let α − 1
+− i (θ1
+− i) be the (possibly empty) set of θ− i such that α − i(θ− i) = θ1
+− i.
+Note that our assumptions imply that α − 1
+− i (θ1
+− i) is disjoint from {θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)}. So,
+E(ui(F (α (θ− i, θ i)), θ i) |θi, σ i = 0) = τ µ(θ1
+− i |θi, θ − i ∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})ui(F (θ2
+− i, α i(θi)), θ i)
++ τ µ(θ4
+− i |θi, θ − i ∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})ui(F (α − i(θ4
+− i), α i(θi)), θ i)
++ τ
+∑
+θ′
+− i∈ α − 1
+− i (θ3
+− i)
+µ(θ′
+− i |θi, θ − i ∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})ui(F (θ3
+− i, α i(θi)), θ i)
++ (1 − τ)
+∑
+θ′
+− i∈ α − 1
+− i (θ1
+− i)
+µ(θ′
+− i |θi, θ − i /∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})ui(F (θ1
+− i, α i(θi)), θ i)
++ (1 − τ)
+∑
+θ′
+− i /∈ α − 1
+− i (θ1
+− i)
+θ′
+− i /∈{ θ1
+− i,θ 4
+− i,α − 1
+− i (θ3
+− i)}
+µ(θ′
+− i |θi, θ − i /∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})ui(F (α − i(θ′
+− i), α i(θi)), θ i).
+Additionally,
+E(ui(y(α − i(θ− i)), α i(θi)) |θi, σ i = 0) = τ µ(θ1
+− i |θi, θ − i ∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})ui(F (θ1
+− i, α i(θi)), θ i)
++ τ µ(θ4
+− i |θi, θ − i ∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})ui(F (α − i(θ4
+− i), α i(θi)), θ i)
++ τ
+∑
+θ′
+− i∈ α − 1
+− i (θ3
+− i)
+µ(θ′
+− i |θi, θ − i ∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})ui(F (θ3
+− i, α i(θi)), θ i)
+28
+=============================
++ (1 − τ)
+∑
+θ′
+− i∈ α − 1
+− i (θ1
+− i)
+µ(θ′
+− i |θi, θ − i /∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})ui(F (θ2
+− i, α i(θi)), θ i)
++ (1 − τ)
+∑
+θ′
+− i /∈ α − 1
+− i (θ1
+− i)
+θ′
+− i /∈{ θ1
+− i,θ 4
+− i,α − 1
+− i (θ3
+− i)}
+µ(θ′
+− i |θi, θ − i /∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})ui(y(α − i(θ′
+− i)), θ i).
+Comparing these expressions, ﬁrst observe that
+∑
+θ′
+− i /∈ α − 1
+− i (θ1
+− i)
+θ′
+− i /∈{ θ1
+− i,θ 4
+− i,α − 1
+− i (θ3
+− i)}
+µ(θ′
+− i |θi, θ − i /∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})ui(F (α − i(θ′
+− i), α i(θi)), θ i)
+≤
+∑
+θ′
+− i /∈ α − 1
+− i (θ1
+− i)
+θ′
+− i /∈{ θ1
+− i,θ 4
+− i,α − 1
+− i (θ3
+− i)}
+µ(θ′
+− i |θi, θ − i /∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})ui(y(α − i(θ′
+− i)), θ i).
+This is because the only possible θ− i for which terms in the sum will diﬀer are for θ− i ∈
+α − 1
+− i (θ2
+− i) such that θ− i ̸= θ1
+− i. In the former summation, the corresponding term will be
+K2 = µ(θ′
+− i |θi, θ − i /∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})ui(F (θ2
+− i, α i(θi)), θ i).
+The corresponding term in the latter summation, which is
+K1 = µ(θ′
+− i |θi, θ − i /∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})ui(F (θ1
+− i, α i(θi)), θ i).
+If α i(θi) = θi, then K2 < K 1 is automatic from the requirement that agent i can potentially
+undermine α . If α i(θi) ̸= θi, then ui must satisfy
+ui(F (θ2
+− i, α i(θi)), θ i) = ui(F (θ2
+− i, θ i), θ i)
+and
+ui(F (θ1
+− i, α i(θi)), θ i) = ui(F (θ1
+− i, θ i), θ i)
+because truth-telling is a dominant strategy for agent i. Thus the assumption that agent i
+can potentially undermine α also implies K2 < K 1.
+Thus, to guarantee
+E(ui(F (α (θ− i, θ i)), θ i) |θi, σ i = 0) < E(ui(y(α − i(θ− i)), θ i) |θi, σ i = 0),
+29
+=============================
+it suﬃces to pick τ suﬃciently large so that
+τ µ(θ1
+− i |θi, θ − i ∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})ui(F (θ2
+− i, α i(θi)), θ i)
++(1 − τ)
+∑
+θ′
+− i∈ α − 1
+− i (θ1
+− i)
+µ(θ′
+− i |θi, θ − i /∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})ui(F (θ1
+− i, α i(θi)), θ i)
+< τ µ(θ1
+− i |θi, θ − i ∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})ui(F (θ1
+− i, α i(θi)), θ i)
++(1 − τ)
+∑
+θ′
+− i∈ α − 1
+− i (θ1
+− i)
+µ(θ′
+− i |θi, θ − i /∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})ui(F (θ2
+− i, α i(θi)), θ i),
+which is again possible by the condition that agent i can potentially undermine α and similar
+reasoning as above. Thus α is undermined in the signal realization σi = 0.
+If the signal realization is σi = 1 , one can similarly deﬁne y : Θ − i → A by y(θ3
+− i) =
+F (θ4
+− i, α i(θi)), y (θ4
+− i) = F (θ3
+− i, α i(θi)), and y(θ− i) = F (θ− i, α i(θi)) for all θ− i ̸= θ3
+− i, θ 4
+− i. The
+proof that α is undermined in this case is largely analogous. To show that
+E(ui(F (θ− i, θ ′
+i), θ ′
+i) |θ′
+i, σ i = 1) ≥ E(ui(y(θ− i), θ ′
+i) |θ′
+i, σ i = 1)
+for all θ′
+i ∈ Θi, we can use similar steps as above to show that τ needs to satisfy
+τ µ(θ3
+− i |θ′
+i, θ − i ∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)}) ≥ (1 − τ)µ(θ4
+− i |θ′
+i, θ − i /∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)}),
+for all θ′
+i ∈ Θi.
+Finally, one again needs to check that there is suﬃciently large τ such that
+E(ui(F (α (θ− i, θ i)), θ i) |θi, σ i = 1) < E(ui(y(α − i(θ− i)), θ i) |θi, σ i = 1).
+Observe that
+E(ui(F (α (θ− i, θ i)), θ i) |θi, σ i = 1) = (1 − τ)µ(θ1
+− i |θi, θ − i ∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})ui(F (θ2
+− i, α i(θi)), θ i)
++ (1 − τ)µ(θ4
+− i |θi, θ − i ∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})ui(F (α − i(θ4
+− i), α i(θi)), θ i)
++ (1 − τ)
+∑
+θ′
+− i∈ α − 1
+− i (θ3
+− i)
+µ(θ′
+− i |θi, θ − i ∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})ui(F (θ3
+− i, α i(θi)), θ i)
++ τ
+∑
+θ′
+− i∈ α − 1
+− i (θ4
+− i)
+µ(θ′
+− i |θi, θ − i /∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})ui(F (θ4
+− i, α i(θi)), θ i)
++ τ
+∑
+θ′
+− i /∈ α − 1
+− i (θ4
+− i)
+θ′
+− i /∈{ θ1
+− i,θ 4
+− i,α − 1
+− i (θ3
+− i)}
+µ(θ′
+− i |θi, θ − i /∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})ui(F (α − i(θ′
+− i), α i(θi)), θ i),
+30
+=============================
+while
+E(ui(y(α (θ− i)), θ i) |θi, σ i = 1) = (1 − τ)µ(θ1
+− i |θi, θ − i ∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})ui(F (θ2
+− i, α i(θi)), θ i)
++ (1 − τ)µ(θ4
+− i |θi, θ − i ∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})ui(F (α − i(θ4
+− i), α i(θi)), θ i)
++ (1 − τ)
+∑
+θ′
+− i∈ α − 1
+− i (θ3
+− i)
+µ(θ′
+− i |θi, θ − i ∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})ui(F (θ4
+− i, α i(θi)), θ i)
++ τ
+∑
+θ′
+− i∈ α − 1
+− i (θ4
+− i)
+µ(θ′
+− i |θi, θ − i /∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})ui(F (θ3
+− i, α i(θi)), θ i)
++ τ
+∑
+θ′
+− i /∈ α − 1
+− i (θ4
+− i)
+θ′
+− i /∈{ θ1
+− i,θ 4
+− i,α − 1
+− i (θ3
+− i)}
+µ(θ′
+− i |θi, θ − i /∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})ui(F (α − i(θ′
+− i), α i(θi)), θ i).
+It therefore suﬃces to pick τ suﬃciently large so that
+(1 − τ)
+∑
+θ′
+− i∈ α − 1
+− i (θ3
+− i)
+µ(θ′
+− i |θi, θ − i ∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})ui(F (θ3
+− i, α i(θi)), θ i)
++τ
+∑
+θ′
+− i∈ α − 1
+− i (θ4
+− i)
+µ(θ′
+− i |θi, θ − i /∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})ui(F (θ4
+− i, α i(θi)), θ i)
+< (1 − τ)
+∑
+θ′
+− i∈ α − 1
+− i (θ3
+− i)
+µ(θ′
+− i |θi, θ − i ∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})ui(F (θ4
+− i, α i(θi)), θ i)
++τ
+∑
+θ′
+− i∈ α − 1
+− i (θ4
+− i)
+µ(θ′
+− i |θi, θ − i /∈ { θ1
+− i, θ 4
+− i, α − 1
+− i (θ3
+− i)})ui(F (θ3
+− i, α i(θi)), θ i).
+As before, this can be done with suﬃciently large τ. Thus, after agent i receives the signal
+σi, she can undermine α , and the proof is complete.
+Proof of Theorem 1.
+Proof. Let AF \ A u
+F = {α 1, . . . , α k} and jℓ be the agent that can potentially undermine α ℓ
+for all 1 ≤ ℓ ≤ k. By lemma
+2, for each ℓ there is a binary signal σjℓ such that agent jℓ can
+undermine α ℓ upon receiving σjℓ. By assumption each jℓ is distinct and {j1, . . . , j k} ⊂ J.
+For all i ∈ I \ { j1, . . . , j k} let σi be uninformative. Lemma 1 directly implies that F is
+fully implementable with respect to these signals {σi}i∈ I as long as the set of equilibria in
+the direct mechanism is unchanged after the agents j1, . . . , j k receive their signals. More
+precisely, if we take BF to be the set of Bayes Nash equilibria of the direct mechanism when
+agents only know the common prior µ ∈ ∆(Θ), we want to show that s ∈ B F if and only if
+s is an equilibrium of the direct mechanism after the agents j1, . . . , j k receive their signals.
+31
+=============================
+To see this, let s = ( s1, . . . , s n) be a strategy proﬁle. Then s is an equilibrium in the
+direct mechanism when no agent has additional information about ot her agents iﬀ for all i
+and θi, θ ′
+i ∈ Θi we have
+∑
+θ− i
+u(F (si(θi), s − i(θ− i)), θ i)µ(θ− i |θi) ≥
+∑
+θ− i
+u(F (θ′
+i, s − i(θ− i)), θ i)µ(θ− i |θi). (v)
+On the other hand, s is an equilibrium in the direct mechanism after agents receive the signa l
+realizations {σi}i∈ I iﬀ for all i ∈ I, θi, θ ′
+i ∈ Θi, and signal realizations x in the range of σi,
+we have
+∑
+θ− i
+u(F (si(θi), s − i(θ− i)), θ i)µ(θ− i |θi, σ i = x) ≥
+∑
+θ− i
+u(F (θ′
+i, s − i(θ− i)), θ i)µ(θ− i |θi, σ i = x).
+(vi)
+When i /∈ { j1, . . . , j k} the signal σi is uninformative so the inequalities don’t change between
+(v) and (vi). If i ∈ { j1, . . . , j k}, then truth-telling is a dominant strategy for agent i, so it
+must be that
+u(F (θi, s − i(θ− i)), θ i) ≥ u(F (θ′
+i, s − i(θ− i)), θ i)
+for all θi, θ ′
+i ∈ Θi, since µ and σi have full support. Thus both (v) and (vi) are imply
+u(F (si(θi), s − i(θ− i)), θ i) = u(F (θi, s − i(θ− i)), θ i)
+for all i ∈ { j1, . . . , j k} and θi ∈ Θi. This completes the proof.
+32
+=============================
+References
+Bergemann, Dirk and Juuso V¨ alim¨ aki, “Information Acquisition and Eﬃcient Mechanism Design,” Econometrica, 2002, 70 (3), 1007–1033. Publisher: [Wiley, Econometric
+Society].
+and Martin Pesendorfer , “Information structures in optimal auctions,” Journal of
+Economic Theory, November 2007, 137 (1), 580–609.
+and Stephen Morris , “Robust Mechanism Design,” Econometrica, 2005, 73 (6), 1771–
+1813. Publisher: [Wiley, Econometric Society].
+and , “Information Design: A Uniﬁed Perspective,” Journal of Economic Literature ,
+March 2019, 57 (1), 44–95.
+, Tibor Heumann, Stephen Morris, Constantine Sorokin, and E yal Winter ,
+“Optimal Information Disclosure in Classic Auctions,” American Economic Review: Insights, September 2022, 4 (3), 371–388.
+Es˝ o, P´ eter and Bal´ azs Szentes, “Optimal Information Disclosure in Auctions and the
+Handicap Auction,” The Review of Economic Studies , 2007, 74 (3), 705–731. Publisher:
+[Oxford University Press, Review of Economic Studies, Ltd.].
+Ganuza, Juan-Jos´ e, “Ignorance Promotes Competition: An Auction Model with Endoge nous Private Valuations,” The RAND Journal of Economics , 2004, 35 (3), 583–598. Publisher: [RAND Corporation, Wiley].
+Gleyze, Simon and Agathe Pernoud , “Informationally Simple Incentives,” Journal of
+Political Economy, March 2023, 131 (3), 802–837. Publisher: The University of Chicago
+Press.
+Jackson, Mathew O. , “Bayesian Implementation,” Econometrica, 1991, 59 (2), 461–477.
+Publisher: [Wiley, Econometric Society].
+Kamenica, Emir , “Bayesian Persuasion and Information Design,” Annual Review of Economics, 2019, 11 (1), 249–272.
+and Matthew Gentzkow , “Bayesian Persuasion,” American Economic Review , 2011,
+101 (6), 2590–2615.
+Li, Hao and Xianwen Shi , “Discriminatory Information Disclosure,” American Economic
+Review, November 2017, 107 (11), 3363–3385.
+Maskin, Eric , “Nash Equilibrium and Welfare Optimality,” The Review of Economic Studies, 1999, 66 (1), 23–38. Publisher: [Oxford University Press, Review of Econom ic Studies,
+Ltd.].
+Palfrey, Thomas R. and Sanjay Srivastava , “Implementation with Incomplete Information in Exchange Economies,” Econometrica, 1989, 57 (1), 115–134. Publisher: [Wiley,
+Econometric Society].
+33
+=============================
+Postlewaite, Andrew and David Schmeidler , “Implementation in diﬀerential information economies,” Journal of Economic Theory , June 1986, 39 (1), 14–33.
+Rayo, Luis and Ilya Segal , “Optimal Information Disclosure,” Journal of Political Economy, 2010, 118 (5), 949–987.
+Roesler, Anne-Katrin and Bal´ azs Szentes , “Buyer-Optimal Learning and Monopoly
+Pricing,” American Economic Review , July 2017, 107 (7), 2072–2080.
+34

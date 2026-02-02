@@ -1,0 +1,2501 @@
+=============================
+arXiv:2410.01265v2 [stat.ML] 27 Feb 2025
+
+TRANSFORMERS HANDLE ENDOGENEITY IN IN-CONTEXT
+LINEAR REGRESSION
+
+Haodong Liang Krishnakumar Balasubramanian Lifeng Lai
+UC Davis UC Davis UC Davis
+hdliang@ucdavis.edu kbala@ucdavis.edu lflai@ucdavis.edu
+
+February 28, 2025
+
+ABSTRACT
+
+We explore the capability of transformers to address endogeneity in in-context linear regression. Our
+main finding is that transformers inherently possess a mechanism to handle endogeneity effectively
+using instrumental variables (IV). First, we demonstrate that the transformer architecture can emulate
+a gradient-based bi-level optimization procedure that converges to the widely used two-stage least
+squares (2SLS) solution at an exponential rate. Next, we propose an in-context pretraining scheme
+and provide theoretical guarantees showing that the global minimizer of the pre-training loss achieves
+a small excess loss. Our extensive experiments validate these theoretical findings, showing that the
+trained transformer provides more robust and reliable in-context predictions and coefficient estimates
+than the 2SLS method, in the presence of endogeneity.
+
+1 Introduction
+
+The transformer architecture | Vaswani et al. has demonstrated remarkable in-context learning (ICL) capabilities
+across various domains, such as natural language processing [|Devlin et al.
+, computer vision [Dosovitskiy et al. reinforcement eaming (Let a] 2023
+2020). Self-attention mechanism, a core component of transformers, allows these models to capture
+long-range dependencies in data, which is critical for success in these tasks. Despite their impressive performance, the
+
+theoretical understanding of transformers remains limited, leaving important questions unanswered about their true
+capabilities and the underlying mechanisms driving their exceptional results.
+
+Recent efforts to theoretically understand transformers’ ICL capabilities have focused on their performance in fundamental statistical tasks. Focusing on simple function classes, |2022) highlighted that transformers, when
+trained on sufficiently large and diverse data from a specific function class, can generalize across most functions of
+
+that class without task-specific fine-tuning. Building on this, subsequent work by [Bai et al.] [2023] established that
+attention layers enable transformers to perform gradient descent, implementing algorithms like linear regression, logistic
+
+regression, and LASSO; see also [2023], 2023], /Li et al.|(2023}, [Fu et al.|[2023},|Ahn|
+2023), |Jin et al.|[2025]. The learning dynamics of transformer trained via gradient descent for in-context learning
+linear function classes was analyzed in |2024]. Furthermore}Zhang et al.||2024a\b] showed that trained
+
+transformers’ ICL abilities for linear regression tasks are theoretically robust under certain distributional shifts and
+characterized the corresponding sample complexities.
+
+Existing works on analyzing the ICL ability of transformers for linear regression tasks, however, ignore endogeneity
+and have mainly focused on the exogenous setup where the additive noise is uncorrelated with the explanatory variables.
+Ignoring endogeneity in linear regression leads to biased and inconsistent estimates, resulting from issues like omitted
+variable bias, simultaneity, and measurement error, which can distort causal inferences and lead to incorrect policy
+
+conclusions 2001) {Wooldridge} |2015|{Angrist and Pischke| |2009 2018]. Instrumental variable
+
+(IV) regression is a widely adopted method to handle endogeneity by utilizing instruments that are correlated with the
+
+endogenous variables but uncorrelated with the error term |Angrist and Krueger}|/2001]. A naturally intriguing question
+
+that therefore arises 1s:
+
+=============================
+Can transformers leverage instrumental variables and provide reliable predictions
+and coefficient estimates, in the presence of endogeneity?
+
+In this work, we aim to answer this question and offer new insights on in-context linear regression tasks. Our key
+contributions include:
+
+e We demonstrate that looped transformers can address endogeneity in linear regression by leveraging instrumental
+variables. Specifically, we show that transformers can implement two-stage least squares (2SLS) regression through
+a bi-level gradient descent procedure, where each iteration is executed by a two-layer transformer block. Moreover,
+the convergence rate to the 2SLS estimator is exponential with respect to the number of blocks.
+
+¢ We propose an ICL training scheme for transformers to efficiently handle endogeneity. Under this scheme, we show
+that the global minimizer of the in-context pre-training loss achieves a small excess loss compared to the global
+optimal expected loss.
+
+¢ We evaluate the performance of the trained transformer model through extensive experiments, finding that it not
+only matches the performance of the 2SLS estimator on standard IV tasks but also generalizes effectively to more
+complex scenarios, including the challenging cases of weak instruments, non-linear IV, and underdetermined IV
+problems.
+
+¢ As part of our analysis, we derive the first non-asymptotic bound for the 2SLS estimator under random design,
+providing valuable insights for future theoretical work.
+
+1.1 Related works
+
+In-context Learning. Initial works by [2022] and 12023] adopted the standard multi-layer
+transformer architecture to conduct the experiments. Later, |2023] and (2024] showed that a
+
+looped architecture reduces the required depth of transformers and exhibits better efficiency in learning algorithms.
+illustrated that the looped transformer architecture with extra pre-processing and post-processing layers
+can achieve higher expressive power than a standard transformer with the same number of parameters. Apart from
+works concerning the implementability of first-order gradient descent algorithms by transformers, other works have
+also examined higher-order and non-parametric optimization methods. Specifically, showed that
+transformers can emulate Newton’s method for logistic regression. [2024] showed that transformers can
+implement functional gradient descent and hence enable them to learn non-linear functions in-context. Relationship
+
+between in-context learning and Bayesian inference is also studied in]Ye et al.| [2024], |Falck et al.| 2024].
+
+|2024] illustrated how the transformers can learn the causal structure by encoding the latent causal graph
+in the first attention layer.|Goel and Bartlett} [2024] explored the representational power of transformer for learning linear
+
+dynamical systems. [2024alb], [2024], |Edelman et al.| 2024] considered ICL Markov
+
+chains with transformers, including both landscape and training dynamics analyses. To the best of our knowledge, we
+are not aware of prior works on handling endogeniety with transformers.
+
+Instrumental Variable Regression. IV regression has been widely studied in econometrics [Angrist and Krueger
+
+2001)}|Angrist and Pischke}|2009]. Recent works in machine learning explored the optimization based approaches for
+the IV regression problem. 2019] proposed the kernel IV regression to model non-linear relationship
+
+between variables. |Muandet et al.) 2020] proposed that a non-linear IV regression problem can be formulated as
+
+a convex-concave saddle point problem. {Della Vecchia and Basu] [2023], |Chen et al.| 2024], [Fonseca et al.| [2024
+
+proposed a stochastic optimization algorithm for IV regression.
+
+Notation: Throughout this paper, unless otherwise specified, lower-case letters denote random variables or samples,
+while upper-case letters represent datasets (collections of samples). Bolded letters indicate vectors or matrices, whereas
+unbolded letters indicate scalars. The notation X . ; refers to the 2-th column, and X ;.. refers to the 2-th row of matrix
+X. Amin(-) denotes the minimum eigenvalue, and 0,,;,(-) denotes the minimum singular value of a matrix. By default,
+|| - || denotes the Euclidean norm for a vector, or the spectral norm for a matrix.
+
+2 Endogeneity and Instrumental Variable Regression
+
+Suppose we are interested in estimating the relationship between response variable y € IR and predictor variable x € IR?
+with endogeneity. Given instruments z € IR%, we consider the model
+
+y= Barter, and r=O'z+6o, (1)
+
+where G € R?, and © € R?%*? are the true model parameters, €; € IR and €2 € R” are (centered) random noise terms
+with variance a7 and covariance matrix N22, respectively. Further, €2 is an unobserved noise correlated with €1, leading
+
+=============================
+9
+
+to the correlation between x and €;, which introduces confounding in the model between x and y. Under this setting,
+the standard ordinary least squares (OLS) estimator is a biased and inconsistent estimator of G (see Wooldridge] [2013]
+Chapter 9). To address this issue, instrumental variable (IV) regression is a widely used method to provide a consistent
+estimate for (J.
+
+Definition 2.1 (2SLS estimator). IV regression is a regression model to provide consistent estimate on the causal
+
+effect G for the endogeneity problem (1), by utilizing the instrument z. Given observational values (Z, X,Y) =
+(z;, i, y;)}"_,, the standard approach to estimate the IV regression model is 2SLS; see, for example, |Wooldridge
+bai 2015
+
+, Chapter 15.
+
+1. First stage: Regress X on Z to obtain 3)
+O=(Z'Z)'Z'X.
+il. Second stage: Regress Y on Z O to obtain:
+p ~T A ~ T
+Bois =(O Z'ZO)'O ZY. (2)
+
+We introduce the standard assumptions required to show the convergence rate of the above estimator.
+Assumption 1 (Instrumental variable). A random variable z € IR? is a valid IV, if it satisfies the following conditions:
+
+1. Fully identification: g > p (without loss of generality, we assume data Z, X are full rank).
+i. Correlated to x: Corr(z,a) 4 0.
+iii. Conditional uncorrelated to y: Corr(z, €,) = 0.
+
+In particular, condition (1) above ensures the existence of unique solution for Bosts- We refer to|Stock and Watson
+2011) Chapter 12] for additional elaborate discussions on the above conditions. To derive non-asymptotic convergence
+
+rates, we further assume the following regularity conditions.
+
+Assumption 2 (Regularity conditions). Suppose instrument z is a centered random variable. We assume the following
+
+conditions hold:
+
+O|| < Bo.
+
+ii. Bounded variables: ||z|| < B., ||a|| < Bz, \e1| < Be,, |lea|| < Be,.
+
+i. Bounded parameters: ||G|| < Bg,
+
+iii. Linear instrument: E |x,|z| = (Ox, 2).
+
+The boundedness condition in (ii) is required to invoke matrix Bernstein inequalities |Tropp}|2015] in the analysis. We
+anticipate that this condition may be relaxed to subgaussian or moment conditions by using more sophisticated matrix
+concentration results.
+
+Theorem 2.1 (MSE of 2SLS estimator). Given Assumptions|1|and|2| consider clipping operation
+
+og fB if |Bll < Bs
+cli = * Be & wend :
+Pa, (P) 5 if ||| > Bg
+When
+4c? BAK 3\ qg*ez p*(q+1)7K
+> 4°? B4 l en) pS
+rms £ (a-+os ( ¢? >) Kk’ Ko |
+where K := Denar Fn PIs “al and Ky := Amin(2s)7min(@) the mean squared error of the 2SLS estimate is bounded
+by:
+‘ 2 (Be (© 2
+. q B (n)o
+E | \\clipp., (Bzss) — All| < © (2 (3 +t ‘)) | 3)
+where
+
+(2. n 2p(qt+1)B2, log( Sn) B,
+
+Arn (22)
+C (m9) = tA? 4 ___4H4HH1 _,
+
+=============================
+/. := Elzz'], and cis an absolute constant.
+
+Remark 2.1. We keep the slightly complicated form (3) so that the © notation only hides some absolute constant
+multipliers that are independent of problem-related constants. Note that when n is large enough, we have C(n) >
+
+cote et iS) > —@): 80 C'(n) is also bounded. Thus the error bound (3) decays with rate O(=).
+
+We note that although the consistency of the 2SLS estimator is a standard result in econometrics, most existing works
+focus on the asymptotic properties of the estimator. Theorem |2. I|provides the first non-asymptotic bound for estimation
+a1
+
+error ||Gog,¢ — G||?, under random design. The detailed proof is provided in Appendix
+
+3 Transformers Handle Endogeniety
+
+3.1 Transformer Architecture
+
+Denote the input matrix as H = [h,,...,h,] € R’*", where each column corresponds to one sample vector.
+
+Definition 3.1 (Attention layer). A self-attention layer with 7 heads is denoted as ATTNo(-), with parameters
+60 = {(Qn, Km, Vim)}metmy C R?*”. Given input H,
+
+M
+H = ATTNe(A) := H+ i Ss (V.,H) o((Q,, H)' (K,,H)) = Ree, (4)
+n
+m=1
+or element-wise:
+: M 1 n
+h; = (ATTNo(H)|; = hit > - S-o((Qmhi,Kmhj))-Vmhj €R”, (5)
+m=1 j=1
+
+where a(-) is the ReLU function.
+
+Definition 3.2 (MLP layer). An MLP layer is denoted as MLP¢(-), with parameters 89 = (W1, W2) € RD XPxPxD
+Given input A,
+
+H = MLP (Hf) := H + W20(W 4A),
+
+or element-wise:
+
+~
+
+Definition 3.3 (Transformer). An L-layer transformer is denoted as TFg(-), with parameters 0 = (Or) , OS ).
+
+Given input H = H KO)
+
+H® =MLP,a) (ATTN,«) (H“~Y)), l=1,...,L.
+
+(l) (1)
+Mcp 9 ATTN
+
+The output of this transformer is the final layer output: H := H“) = TFe(H (0)
+
+Definition 3.4 (Looped transformer). An L-looped transformer is a special transformer architecture, denoted as
+LTF 9 (-), with parameters 0 = Oenu A460). Given input H = H),
+
+H =TF,(H“-), 1=1,...,L.
+The output of this looped transformer is the final loop output: H := H (L) = LIF ;(H 00),
+Previous works (e.g.,|Bai et al.| 2023], (Zhang et al.|[2024a]) have shown that transformers can perform in-context
+
+linear regression by emulating gradient descent (GD) with in-context pretraining. However, these studies have two key
+limitations. First, their analysis is based on single-level optimization algorithms, which is insufficient to demonstrate
+that transformers can efficiently learn more complex algorithms like 2SLS (Definition|2. 1). Second, most ICL-related
+research focuses on the predictive performance of transformers, paying little attention to their ability to provide accurate
+coefficient estimates. We extend the current ICL framework by showing that transformers can implement a bi-level GD
+procedure (see Section|3.2) with looped transformer architecture (Definition|3.4), allowing them to efficiently emulate
+2SLS and provide coefficient estimates that are at least as accurate as 2SLS in the presence of endogeneity (as in (1p).
+
+=============================
+3.2 Gradient descent based IV regression
+
+We first introduce a gradient-based bi-level optimization procedure to obtain the 2SLS estimator in (2). Given the
+dataset (Z, X,Y) = {(z, x, y;) }"_,, the objective function of IV regression can be formulated as the following
+bi-level optimization problem:
+1 n ig ; n
+min L(G) =- ;—2; OB)°, where O:=argmin — 2;—2z,@)’.
+in L(8) = — dy B) B 2 j — 2; 9) (6)
+Consider the following gradient updates with learning rates a, 77:
+et) ~ EM _7Z' (ZO — X), (7a)
+
+BED = Bo) _ ao)" Z1(ZE@M BY —~Y). (7b)
+
+Note that the GD-2SLS updates in (7) are designed to solve (6). We now show that regardless the convergence of e"),
+the GD estimator Bo will always converge to the 2SLS estimator in (2) with exponential rate.
+
+Theorem 3.1 (Implementing 2SLS with gradient-based method). Given training data (Z, X,Y) = {(2;, Li, yi) ey.
+Suppose the learning rates a, 1) satisfy the following conditions:
+
+2
+O< a < —m— — and 0<n<— = 5,
+02 ,.(ZO) TS Oax(Z)
+
+where Omax(-) denotes the largest singular value of a matrix. Then, the GD updates in converge to the 2SLS
+estimator at an exponential rate:
+
+|B? — Bosisll < O (A*),
+
+where, with p(-) denoting the spectral radius of the matrix,
+an i A
+A:=max{7(a),«(n)}, (a) = p(T-a® Z' ZO), K(n) = p(T-Z' Z). (8)
+
+To the best of our knowledge, Theorem |3.1| provides the first theoretical result demonstrating that 2SLS can be
+efficiently implemented using a gradient-based method, with an exponential convergence rate. We provide the proof in
+Appendix [B.1]and present simulation results in Appendix IC. I]to examine the convergence behavior of the optimization
+process.
+
+3.3. Transformers Can Efficiently Implement GD-2SLS
+The looped transformer architecture (Definition|3.4), as proposed by|Giannou et al.| [2023], introduces an efficient
+
+approach to learn iterative algorithms by cascading the same transformer block for multiple times. With the GD updates
+in (7), we will show that there exists a looped transformer architecuture that can efficiently learn the 2SLS estimator.
+We emphasize here that although we can implement 2SLS by sequentially attaching two separate GD iterates (each
+handling OLS for one stage), the overall convergence depends heavily on the convergence of the first stage estimate O.
+Hence, significantly more number of layers are needed to ensure convergence. In addition, the advantage of looped
+transformer architecture cannot be fully exploited with this approach.
+
+Theorem 3.2 (Implement a step of GD-2SLS with a transformer block). Suppose the embedded input matrix takes the
+form:
+
+a] an 2n+1
+8 oI Ln n+l
+y Yn t
+6 @e@ e
+1 val Pal
+(2l)_ |: Dx(n+1)
+Mf QM 2... QM EQ ER )
+(1 gi) Bo
+1 1 |
+1 1 0
+
+=============================
+Given H‘?), there exists a double-layer attention-only transformer block with parameters 0 = grt a)
+
+{(Qeithalt2) Ke Erdal + 2) Ve ett 2) ie (M(attu2t+2) C R?*?, where the number of heads M!+1!) = Qp,
+
+M(2l+2) — 2(p + 1) and embedding dimension D = qp + 3p + q + 3, that implements a 2SLS gradient update in
+with any given learning rates a, 1):
+
+al oe an antl
+So a Lin Ln+1
+Y1 aiar % Un 0
+I+1 I+1 l+1
+e a ef" Ee
+2(l+1) _ | (21)) _ : Dx(n+1)
+A TF g(atya:21+2) (H ) e+) - el) et) ER :
+gt) — g(t) git)
+1 5 i 1
+i scm i 0
+
+Our existence proof specifies an attention structure such that one layer updates only the first-stage estimate a? for
+all samples, followed by another layer to update the parameters © and GB \) Furthermore, as noted in the proof of
+
+Theorem }3.2|(ref. Appendix|B.2}, regardless of the initial values of e(, GB ) and @ , the structures of the transformer
+blocks remain the same. This allows us to exploit the looped transformer architecture to significantly reduce the number
+
+of parameters and improve learning efficiency | Yang et al.||2024].
+
+By cascading the transformer block L times, with Theorem|3.1| one can show that transformers are able to mimic the
+2SLS estimator with exponential convergence rate, as described in the following corollary.
+
+Corollary 3.1 (Implementing GD-2SLS with looped transformer). For any 0 < € < 1, given learning rates a,1n, and
+A € (0,1), as defined in (8), there exists a transformer formulated as TFg(-) := TF@ (LTF6. z(-)), which consists of an
+L-looped transformer LTF@ ;, with @ = iat = 5Qv?) Ko?) Vey} ne lar2)} CR?*?, LE = [O(log,(e))],
+and a final attention layey'|0’ = Oprtn = {(Qins Kins Vin) time) C R?*”, where M\) = 2p, M®) = 2(p + 1),
+
+M’ = 2, such that given embedded input H (9) taking the format in (9), the model output satisfies:
+~T
+read, (TFe(H)) — Bog s@n4il < Bre,
+
+where read,,(-) is a function that reads the prediction Yp,+1 from the output of the transformer.
+
+We emphasize here that our construction differs from the implementation of (2023) Theorem 4] for OLS in
+the following aspects:
+
+1. We apply the square loss as defined in (6) to learn the 2SLS estimator, which simplifies the loss function’s
+sum-of-ReLU representation.
+
+i. The dimension of the input embedding is D = qp+3p+q+3, where the extra dimensions store the vectorized
+parameters ole : B , and the first stage estimate qi
+
+iii. We use a two-layer attention-only transformer block 8 to implement a 2SLS GD update (7p, with the first layer
+to update the current first-stage estimate @\) and the second layer to update the parameters © and BY :
+
+iv. For each transformer block, in the first layer, we equip 2 heads to update each dimension of ae? € R? for all
+samples. In the second layer, we equip 2 heads to update each column of ©) © RI? and BW E R?.
+
+3.4 Pretraining and Excess Loss Bound
+
+With slightly abuse of notations, we denote the (formulated) training prompt as:
+
+21k °° an,k #n+1,k 1 1
+A,= Lk mit 8 Link; Ln+1,k E Rietat )x (n+ ) k=1,...,N.
+U1 88 Dak 0
+'This layer updates the prediction G41 := B\)" x41, which can be constructed with 2 attention heads using the same
+
+architecture as|Bai et al.|[2023| Theorem 13]
+
+=============================
+Note that we denote each training prompt by the subscript k = 1,..., NV, where JN is the total number of prompts. Each
+training prompt consists of n labeled training samples {(z;, x;, y;)}”_,, and one unlabeled query sample (2741, %n+1).
+Our goal is to predict y,+41 given the context provided by the prompt.
+
+We introduce the following ICL data generating scheme such that endogeneity occurs in the training samples, but
+does not extend to the query sample. Each training prompt is generated by the in-context distribution P,, described by
+Algorithm|]]
+
+Algorithm 1 In-Context Distribution P
+
+1: Parameters: Sample size n, clipping thresholds B,, B,, B,. Task parameters O, 3, ®, @, U., X,, 4, O. from
+meta distribution 7.
+: Output: Training samples {(2;, xj, yi) }7_,, query sample (2n+41, 2n+1, Yn+1):
+: for7 =1,...,ndo
+Generate: z; ~ \(0,X.), uj ~ N(0, ,,), wi ~ N(0, dy), § ~ N(0, 07).
+Compute: x; = @'z, ++ ©! u, + W;.
+Compute: y; = B! x; + b! u; + €;.
+: end for
+: Generate: 2,41 ~ N(0, Ez), wna ~ N(0, E.), Engi ~ N(0, 07).
+: Compute: z,41 = 0! zn44 + Wn+1; Compute: y,,.1 = B' an41 T €n41: Clip: z; =Cclip, (zi), vi =clip, (xi), y =Clip, (yi) for? =1,...,n +1.
+
+RK SDO OID MN RWWYD
+
+—
+
+In Algorithm[]] u © IR? is the source of endogenous error, w € IR”, € € JR are the exogenous errors. Note that we have
+
+E1j =! u; +e; and €2; = — ©! u, +w,, corresponding to the notations in (1p. © « R?*?, BE R®,® EC R?*? dE
+R?, S, € RIX, 3, € R?*?, d., € R?*?,o, € R are task-specific parameters following meta distribution Tr. clip Bt)
+is a clipping operator to bound the norm of input within radius B. We say that the in-context samples {(z;, x;, yi) #7)
+are drawn from the in-context distribution P, and P ~ 7 if the task parameters (0, 3, ®,¢, U., d,,, 4,0) are
+sampled from 7r. One can check that Assumption [I] and Assumption [2{ ii) Gii) are directly satisfied with the data
+
+generated from the in-context distribution P.
+Following the theoretical framework of [Bai et al.||2023], we define the population ICL losq?|
+Lic. (0) = E;Ep[yn4i — clip, (read, (TFe (H”))))?, (10)
+
+where H°) is the embedded input as defined in (9), TF3 is the transformer model with parameter @ and clipping
+operation Clip ,(-) applied to each layer output. For simplicity, we denote TFo(H ):= clip, (read, (TFo (H (9)))),
+
+The transformer is trained to minimize the in-context loss in (10) with the following empirical loss:
+N
+
+P 1 —
+Lic (9) = WV > (Yn+ik — TFo(H;))°. (11)
+|
+
+We consider the following constrained optimization problem:
+@:= argmin Lic, (8),
+
+9EVrL M.D! ,Bo
+
+ibe & isi; (12)
+81.u,p' Be = {8 = Opin Oye) max MO <M, max DO < D’, || < Bo},
+l l
+where |] == max{ max {|| Qj ls [|r II + Doman Viol + Wall + |W I},
+
+le[L]
+We now establish excess loss bound for the trained transformer model.
+
+Theorem 3.3 (Excess loss bound for in-context pretrained transformer). Suppose condition (i) in Assumption [2|holds
+and the meta distribution 7 satisfies the following conditions:
+
+E, o' Dud + of <6? and E, [o?] < 6?. (13)
+
+“All the clipping operations are only for analytical purpose. In practice, the behavior of the trained transformer is consistent even
+without the clipping bounds.
+
+=============================
+Algorithm 2 Extracting the regression coefficients
+
+1: Input: Trained transformer model TF g, input matrix H/, perturbation A.
+
+2: Output: Estimated coefficient 3.
+
+3: Procedure: oe
+
+4: Compute the output of the transformer model: Y = TFa(f7).
+
+5: for each dimension k = 1,...,p do
+
+6: Copy Ha (,) = H. Set the k-th dimension of x, +1 to be (@,41)% + A for Hap).
+7: Compute the new output value: Y ack) = TFa(Hacr)).
+
+8: Compute the estimated coefficient: 6; = —Ato" =
+
+9: end for
+
+Let the in-context distribution P ~ 7m such that the samples (z;, xj, yi et are drawn independently from P (ref.
+Algorithm{/). With training prompts H;,,k = 1,...,N, under ICL loss in (10), the trained transformer in with
+L=2L4+1,M =2(p+1),D=qp+3p+q+3, D’ = 0 (attention-only) achieves the following excess loss with
+probability at least 1 — C:
+
+Lie.(8) —ExEp ((Yn4a — (B,2n41))2] <0 ((a*)!
+
+9) ~
++B (* & . Soe) rie] Bs L2M D? log(2 + max{ Bo, B,}) seat,
+
+where A* := min E,Ep[A|H,a,7] <1, and p* , := E,Ep[A?“|H, a*, "| is close to 0.
+O,7) :
+
+In practical training, the number of prompts JV is usually large enough such that the last term of the above bound is
+negligible. Thus, given a meta distribution 7r, the excess loss is dominated by two factors: (1) number of attention layers,
+and (i1) number of in-context samples. The proof of Theorem|3.3]is provided in Appendix[B.3]
+
+3.5 Extracting the regression coefficients
+
+The primary goal of IV regression is to estimate the causal effect, i.e. the coefficient G under the stated endogeneity in
+(Ip. For 2SLS, the estimated causal effect is given by the coefficients of the endogenous variable in the second stage
+regression (2). For transformer models, we propose a straightforward method to extract these estimated coefficients
+by differentiating the output with respect to each dimension of the endogenous variable. The specific approach is
+summarized in Algorithm |2] We observe that the choice of A within a reasonable range does not significantly affect the
+estimation of the coefficients. In practice, usually a slightly larger A (for example A = 5) can lead to a more stable
+estimation, which is possibly due to the elimination of rounding errors during computation.
+
+4 Experiments
+
+4.1 Experiment Setup
+
+We conduct a simulation study to evaluate the performance of the ICL-pretrained transformer model in handling
+endogeneity. We set the maximum input sample size to 51 (n = 50 training samples and one query sample), the
+dimension of endogenous variable p = 5, and the dimension of instrument g = 10. The training prompts are generated
+using Algorithm|I| with task parameters ©, G, ®, @ sampled from standard Gaussian distribution, and the covariance
+matrices S2,, 32,,, X4,, set to be identity matrices. The noise level o, is set to 1. We ignore all the clipping bounds in the
+experiment (Bg, Bo, B., Bz, B,, Bo, R set to infinity).
+
+The backbone of the transformer block is initialized using GPT-2 settings, with 12 attention heads (IM = 12), 80dimensional embedding space (D = 80) and 2 layers (Lo = 2), following the theoretical guidelines in Theorem
+We employ the looped transformer architecture, consisting of 10 identical cascading transformer blocks. The
+transformer model is trained under the ICL loss with a batch size of NV = 64, over a total of 300,000 training steps.
+
+We evaluate the trained transformer model on test prompts that are not included during training. As benchmarks, we
+compare the transformer’s performance against the 2SLS and the OLS estimators, which are obtained by directly fitting
+
+=============================
+the training samples {(z;, 2;, y;)}”_, within the text prompts. In contrast, the same trained transformer model is used
+without any parameter adjustments for each task. We compare the performance of these models from two aspects: the
+in-context prediction error (ICPE) on the query sample y,,.1, and the mean squared error (MSE) on the coefficient (.
+
+4.2 Results
+
+We first investigate the performance of the trained transformer model over endogeneity tasks with varying training
+sample sizes from 20 to 50. The results are shown in Figure[la| Under endogeneity, our transformer model achieves
+similar performance to that of the 2SLS estimator, with only small gaps in ICPE and MSE, both outperforming the
+OLS estimator.
+
+Next, we examine the performance of the trained transformer model in handling varying levels of IV strength. The
+strength of an instrument is measured by the correlation between the IV and the endogenous variable. To vary the IV
+strength, we generate prompts with z; and x; following different correlation levels. Specifically, in Algorithm|I] we
+adjust the IV strength by multiplying © by a factor r € (0,2) when generating test prompts. The results are shown in
+
+Figure
+
+Interestingly, the trained transformer model outperforms the 2SLS estimator in handling weaker IVs (when IV strength
+< 0.5). This suggests that, beyond merely mimicking 2SLS, the ICL training process may equip the transformer model
+with a more advanced mechanism for handling endogeneity with weak IVs than the 2SLS estimator. At the same time,
+when the IV is strong, the transformer model maintains performance comparable to that of the 2SLS estimator.
+
+Error? vs In-context Sample Size Error? vs IV Strength
+
+j= 2SLS:ICPE = 25.5 ICPE
+
+--- 2SLS MSE --- 2SLS MSE
+
+>] — OLSICPE 4) — OLSICPE
+--=- OLS MSE --- OLS MSE
+
+4 — Transformer ICPE —— Transformer ICPE
+--- Transformer MSE oe --- Transformer MSE
+
+"E.. xe
+O 3 fe)
+= _.
+uw uw
+24
+2 ie .
+s ‘
+ba 1.07 ‘ 1.0
+i 7 Rt a a 1 x ocnirasararierasaninarre 0.8 J
+1 ho SEO | Ost eS ee ee |
+I ae | a ‘s
+= = as ' i ee "== ==> = =
+Passo e escent ee ees eesssssssseseso2-=5 02 — T""SSSS2sss22--- a ee oe eee 0.2
+0- r _ = = 7 banyan nnn gg, ; ' ' 0 — — r 5 — OTTO STARR SSS — oo+—; * 7 =~
+20 25 30 35 40 45 50 4 464850 0.25 050 0.75 1.00 1.25 1.50 1.75 ~~ 2.00 17-18 1920
+Number of In-context Samples Instrumental Strength
+(a) (b)
+
+Figure 1: The ICL performance of the trained transformer model in endogeneity tasks. We compare in-context prediction
+error (ICPE) and coefficient MSE versus (a) the number of in-context samples; (b) the IV strength. The curves are
+averaged over 500 simulations.
+
+This finding motivates us to further examine the performance of the trained transformer model in non-standard
+endogeneity tasks. We consider two scenarios: (a) the IV has a quadratic effect on the endogenous variable, 1.e.
+
+Lik = ©, 2? , + error; , in Algorithm||| and (b) the dimension of IV is not sufficient to identify the endogenous
+variabld?| where we set g = 3 (by zeroing out the remaining dimensions of z in test prompts) and p = 5.
+
+We evaluate the same trained transformer model as before, with results presented in Figure|2ajand Figure[2b| respectively.
+Once again, the trained transformer model consistently outperforms both 2SLS and OLS estimators in handling these
+non-standard endogeneity tasks. All these results suggest that the trained transformer can be generalized effectively to a
+broader range of endogeneity tasks while still providing reliable in-context predictions and coefficient estimates. To
+further illustrate this capability, we also examine other cases including multicollinearity, complex non-linear IV, and
+varying endogeneity strengths, see Appendix|C.3]C.4]C.5] We suspect that, in our pretraining scheme, although the
+2SLS estimator already achieves small excess loss, a gap remains between the 2SLS estimator and the optimal predictor
+that the transformer model successfully bridges. Finally, we conclude that through ICL training, the transformer model
+performs at least as well as 2SLS and appears to be a promising tool for handling endogeneity in difficult scenarios.
+
+*For 2SLS estimate, the actual computation uses pseudoinverse to handle rank deficiency.
+
+=============================
+Error? vs In-Context Sample Size (Quadratic IV) Error? vs In-Context Sample Size (q<p)
+
+— Z5LS ICPE —— PSL Gore
+
+--- 2SLS MSE --- 2SLS MSE
+
+an — OLSICPE 4 — OLSICPE
+---' OLS MSE --- OLS MSE
+
+8 —— Transformer ICPE — Transformer ICPE
+--- Transformer MSE | --- Transformer MSE
+
+See e8—_ - =
+>< = t = ee ee ee ee ee,
+ee eer ae ee te oe ee ee Le
+—— oe oe as me om om oe os aol =
+-—T eo oe ee . --—.L eee
+——— See, OPTS ~~
+
+° sree of 7 . °
+(a) (b)
+Figure 2: The ICL performance of the trained transformer model in non-standard endogeneity tasks: (a) The IV has
+
+quadratic effect on the endogenous variable; (b) The dimension of IV is not sufficient to identify the endogenous
+variable. The curves are averaged over 500 simulations.
+
+30 35 40
+Number of In-context Samples
+
+5 Conclusion
+
+This paper presents a novel perspective on the transformer model in its ability to handle endogeneity in in-context linear
+regression. We have theoretically shown that the transformer model exists an intrinsic structure that enables it to learn
+the 2SLS algorithm through an efficient GD procedure. We have further provided a theoretical guarantee that the trained
+transformer model can achieve a small excess loss over the optimal loss, under our proposed ICL training scheme. Our
+simulation study demonstrates that the trained transformer model can achieve comparable performance to the 2SLS
+estimator in handling standard endogeneity tasks. Furthermore, our investigation illustrates that it exhibits significantly
+better performances in handling complex scenarios such as weak instruments, non-linear IV, and underdetermined
+IV problems, compared to the 2SLS estimator. These results suggest that the ICL pre-trained transformer model is a
+promising tool for making reliable in-context predictions and coefficient estimates under endogeneity, especially when
+dealing with non-standard IV problems.
+
+Acknowledgements
+
+The work of H. Liang and L. Lai was supported by National Science Foundation (NSF) under grants CCF-21 12504
+and CCF-2232907. The work of K. Balasubramanian was supported by NSF under grants DMS-2413426 and DMS2053918.
+
+References
+
+Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N Gomez, £ ukasz Kaiser, and
+Illia Polosukhin. Attention is all you need. In Proceedings of Neural Information Processing Systems, Long
+
+Beach, CA, USA, December 2017. URL https://proceedings.neurips.cc/paper_files/paper/2017
+file/3f5ee243547dee91fbd053c1c4a845aa-Paper . pdf
+
+Jacob Devlin, Ming-Wei Chang, Kenton Lee, and Kristina Toutanova. Bert: Pre-training of deep bidirectional
+transformers for language understanding. In Proceedings of the North American Chapter of the Association for
+
+Computational Linguistics, Minneapolis, MN, USA, June 2019. URL https://api.semanticscholar.org
+
+CorpusID:52967399
+
+Alec Radford, Jeff Wu, Rewon Child, David Luan, Dario Amodei, and Ilya Sutskever. Language models are unsupervised
+
+multitask learners. In OpenAI Technical Report, 2019. URL https://api.semanticscholar.org/CorpusID
+160025533
+
+Tom Brown, Benjamin Mann, Nick Ryder, Melanie Subbiah, Jared D Kaplan, Prafulla Dhariwal, Arvind Neelakantan,
+Pranav Shyam, Girish Sastry, Amanda Askell, Sandhini Agarwal, Ariel Herbert-Voss, Gretchen Krueger, Tom
+Henighan, Rewon Child, Aditya Ramesh, Daniel Ziegler, Jeffrey Wu, Clemens Winter, Chris Hesse, Mark Chen,
+Eric Sigler, Mateusz Litwin, Scott Gray, Benjamin Chess, Jack Clark, Christopher Berner, Sam McCandlish, Alec
+Radford, Ilya Sutskever, and Dario Amodei. Language models are few-shot learners. In Proceedings of Neural
+
+Information Processing Systems, Virtual, December 2020. URL https://arxiv.org/abs/2005.14165
+
+10
+
+=============================
+Alexey Dosovitskiy, Lucas Beyer, Alexander Kolesnikov, Dirk Weissenborn, Xiaohua Zhai, Thomas Unterthiner,
+Mostafa Dehghani, Matthias Minderer, Georg Heigold, Sylvain Gelly, Jakob Uszkoreit, and Neil Houlsby. An image
+is worth 16x16 words: Transformers for image recognition at scale. In Proceedings of International Conference on
+
+Learning Representations, Virtual, May 2021. URL https: //openreview.net/forum?id=YicbFdNTTy
+
+Nicolas Carion, Francisco Massa, Gabriel Synnaeve, Nicolas Usunier, Alexander Kirillov, and Sergey Zagoruyko.
+End-to-end object detection with transformers. In Proceedings of European Conference on Computer Vision, Virtual,
+
+August 2020. URL https://arxiv.org/abs/2005.12872
+
+Kuang-Huei Lee, Ofir Nachum, Mengyjiao (Sherry) Yang, Lisa Lee, Daniel Freeman, Sergio Guadarrama, Ian Fischer,
+Winnie Xu, Eric Jang, Henryk Michalewski, and Igor Mordatch. Multi-game decision transformers. In Proceedings
+of Neural Information Processing Systems, New Orleans, LA, USA, November 2022. URL
+
+Emilio Parisotto, H. Francis Song, Jack W. Rae, Razvan Pascanu, Caglar Gulcehre, Siddhant M. Jayakumar, Max
+Jaderberg, Raphael Lopez Kaufman, Aidan Clark, Seb Noury, Matthew M. Botvinick, Nicolas Heess, and Raia
+Hadsell. Stabilizing transformers for reinforcement learning. In Proceedings of International Conference on Machine
+
+Learning, Virtual, July 2020. URL https: //proceedings.mlr.press/vi19/parisotto20a.html
+
+Shivam Garg, Dimitris Tsipras, Percy S Liang, and Gregory Valiant. What can transformers learn in-context? a case
+study of simple function classes. In Proceedings of Neural Information Processing Systems, New Orleans, LA, USA,
+
+December 2022. URL https://arxiv.org/abs/2208 .01066
+
+Yu Bai, Fan Chen, Huan Wang, Caiming Xiong, and Song Mei. Transformers as statisticians: Provable in-context
+learning with in-context algorithm selection. In Proceedings of Neural Information Processing Systems, New
+
+Orleans, LA, USA, December 2023. URL https: //proceedings.neurips.cc/paper_files/paper/2023
+file/b2e63e36c57e153b9015fece2352a9f9-Paper-Conference. pdf
+
+Ekin Akyiirek, Dale Schuurmans, Jacob Andreas, Tengyu Ma, and Denny Zhou. What learning algorithm is in-context
+learning? investigations with linear models. In Proceedings of International Conference on Learning Representations,
+
+Kigali, Rwanda, May 2023. URL https: //openreview.net/forum?id=0g0X4H8yN41
+
+Johannes Von Oswald, Eyvind Niklasson, Ettore Randazzo, Joao Sacramento, Alexander Mordvintsev, Andrey Zhmoginov, and Max Vladymyrov. Transformers learn in-context by gradient descent. In Proceedings of International
+
+Conference on Machine Learning, Honolulu, HI, USA, July 2023. URL|https://proceedings.mlr.press
+v202/von-oswald23a.html
+
+Yingcong Li, Muhammed Emrullah Idiz, Dimitris Papailiopoulos, and Samet Oymak. Transformers as algorithms:
+Generalization and stability in in-context learning. In Proceedings of International Conference on Machine Learning,
+
+Honolulu, HI, USA, July 2023. URL https: //proceedings.mlr.press/v202/1i231.htm1
+
+Deging Fu, Tian-Qi Chen, Robin Jia, and Vatsal Sharan. Transformers learn higher-order optimization methods
+for in-context learning: A study with linear models. arXiv preprint arXiv:2310.17086, 2023. URL
+//arxiv.org/abs/2310.17086
+
+Kwangjun Ahn, Xiang Cheng, Hadi Daneshmand, and Suvrit Sra. Transformers learn to implement preconditioned
+gradient descent for in-context learning. In Proceedings of Neural Information Processing Systems, New Orleans,
+
+LA, USA, December 2023. URL https://arxiv.org/abs/2306 .00297
+
+Yanhao Jin, Krishnakumar Balasubramanian, and Lifeng Lai. In-context learning for mixture of linear regressions:
+
+Existence, generalization and training dynamics. arXiv preprint arXiv:2410.14183, 2025. URL
+org/abs/2410.14183
+
+Yu Huang, Yuan Cheng, and Yingbin Liang. In-context convergence of transformers. In Proceedings of International
+
+Conference on Machine Learning, Honolulu, HI, USA, July 2024. URL https://proceedings.mlr.press
+v235/huang24d. html
+
+Ruiqi Zhang, Spencer Frei, and Peter L Bartlett. Trained transformers learn linear models in-context. Journal of
+
+Machine Learning Research, 25(49):1—55, 2024a. URL https: //www. jmlr.org/papers/v25/23-1042.html
+
+Ruiqi Zhang, Jingfeng Wu, and Peter L Bartlett. In-context learning of a linear transformer block: benefits of the mlp
+component and one-step gd initialization. In Proceedings of Neural Information Processing Systems, New Orleans,
+
+LA, USA, December 2024b. URL https: //arxiv.org/abs/2402.14951
+
+Jerry Hausman. Mismeasured variables in econometric analysis: problems from the right and problems from the
+
+left. Journal of Economic perspectives, 15(4):57—67, 2001. URL https: //www.aeaweb.org/articles?id=10
+1257/jep.15.4.57
+
+J.M. Wooldridge. Introductory Econometrics: A Modern Approach. Cengage Learning, 2015. ISBN 9781473754393.
+URL https: //books.google.com/books?id=HveHAQAACAAJ
+
+11
+
+=============================
+Joshua D Angrist and Jorn-Steffen Pischke. Mostly harmless econometrics: An empiricist’s companion. Princeton
+
+University Press, 2009. ISBN 9780691120355. URL https://press. princeton. edu/books/hardcover/
+9780691120355/mostly-harmless-econometrics
+
+William H. Greene. Econometric Analysis. Pearson, 8th edition, 2018. ISBN 978-0-13-446136-6. URL https:
+//pages.stern.nyu.edu/~ wgreene/Text/econometricanalysis.htm
+
+Joshua D. Angrist and Alan B. Krueger. Instrumental variables and the search for identification: From supply and
+
+demand to natural experiments. Journal of Economic Perspectives, 15(4):69-85, 2001. URL https: //www.aeaweb
+org/articles?id=10.1257/jep.15.4.69
+
+Angeliki Giannou, Shashank Rajput, Jy-Yong Sohn, Kangwook Lee, Jason D. Lee, and Dimitris Papailiopoulos.
+Looped transformers as programmable computers. In Proceedings of International Conference on Machine Learning,
+
+Honolulu, HI, USA, July 2023. URL https: //proceedings.mlr.press/v202/giannou23a.html
+
+Liu Yang, Kangwook Lee, Robert Nowak, and Dimitris Papailiopoulos. Looped transformers are better at learning
+learning algorithms. In Proceedings of International Conference on Learning Representations, Vienna, Austria, May
+
+2024. URL https://openreview.net/forum? id=HHbRxoDTxE
+
+Yihang Gao, Chuanyang Zheng, Enze Xie, Han Shi, Tianyang Hu, Yu Li, Michael K. Ng, Zhenguo Li, and Zhaoqiang
+Liu. On the expressive power of a variant of the looped transformer. arXiv preprint arXiv: 2402.13572, 2024. URL
+
+https://arxiv.org/abs/2402.13572
+
+Angeliki Giannou, Liu Yang, Tianhao Wang, Dimitris Papailiopoulos, and Jason D. Lee. How well can transformers
+emulate in-context newton’s method? arXiv preprint arXiv:2403.03183, 2024. URL https: //arxiv.org/abs
+2403 .03183
+
+Xiang Cheng, Yuxin Chen, and Suvrit Sra. Transformers implement functional gradient descent to learn non-linear
+functions in context. In Proceedings of International Conference on Machine Learning, Honolulu, HI, USA, July
+
+2024. URL https://proceedings.mlr.press/v235/cheng24a.html
+
+Naimeng Ye, Hanming Yang, Andrew Siah, and Hongseok Namkoong. Pre-training and in-context learning is bayesian
+inference a la de finetti. In JCLR 2024 Workshop on Mathematical and Empirical Understanding of Foundation
+
+Models, Vienna, Austria, May 2024. URL https: //openreview.net/forum?id=ttupfosvgx
+Fabian Falck, Ziyu Wang, and Chris Holmes. Is in-context learning in large language models bayesian? a martingale
+
+perspective. arXiv preprint arXiv:2406.00793, 2024. URL https://arxiv.org/abs/2406.00793
+
+Eshaan Nichani, Alex Damian, and Jason D. Lee. How transformers learn causal structure with gradient descent.
+In Proceedings of International Conference on Machine Learning, Honolulu, HI, USA, July 2024. URL |https:
+//arxiv.org/abs/2402.14735
+
+Gautam Goel and Peter Bartlett. Can a transformer represent a kalman filter? In Proceedings of Annual Learning
+
+for Dynamics & Control Conference, Oxford, UK, July 2024. URL https: //proceedings .mlr.press/v242/
+goel24a.html
+
+Ashok Vardhan Makkuva, Marco Bondaschi, Chanakya Ekbote, Adway Girish, Alliot Nagle, Hyeji Kim, and Michael
+Gastpar. Local to global: Learning dynamics and effect of initialization for transformers. In JCML 2024 Workshop
+on Theoretical Foundations of Foundation Models, Vienna, Austria, July 2024a. URL
+forum?id=OQ0YoCJPwbfC
+
+Ashok Vardhan Makkuva, Marco Bondaschi, Alliot Nagle, Adway Girish, Hyeji Kim, Martin Jaggi, and Michael
+Gastpar. Attention with markov: A curious case of single-layer transformers. In JCML 2024 Workshop on Mechanistic
+
+Interpretability, Vienna, Austria, July 2024b. URL https: //openreview.net/forum?id=xi6lie0SUr
+Nived Rajaraman, Marco Bondaschi, Kannan Ramchandran, Michael Gastpar, and Ashok Vardhan Makkuva. Trans
+formers on markov data: Constant depth suffices. arXiv preprint arXiv:2407.17686, 2024. URL
+//arxiv.org/abs/2407 .17686
+
+Benjamin L Edelman, Ezra Edelman, Surbhi Goel, Eran Malach, and Nikolaos Tsilivis. The evolution of statistical
+induction heads: In-context learning markov chains. In Proceedings of Neural Information Processing Systems,
+
+Vancouver, Canada, December 2024. URL https: //arxiv.org/abs/2402.11004
+Rahul Singh, Maneesh Sahani, and Arthur Gretton. Kernel instrumental variable regression. In Proceedings of Neural
+
+Information Processing Systems, Vancouver, Canada, December 2019. URL https://papers.nips.cc/paper
+8/708-kernel-instrumental-variable-regression
+
+Krikamol Muandet, Arash Mehrjou, Si Kai Lee, and Anant Raj. Dual instrumental variable regression. In Proceedings
+of Neural Information Processing Systems, Vancouver, Canada, December 2020. URL https://proceedings
+
+neurips.cc/paper/2020/hash/1c383cd30b7c298ab50293adfecb7b18-Abstract .html
+
+12
+
+=============================
+Riccardo Della Vecchia and Debabrota Basu. Stochastic online instrumental variable regression: Regrets for endogeneity
+and bandit feedback. arXiv preprint arXiv:2302.09357, 2023. URL https: //arxiv.org/abs/2302.09357
+
+Xuxing Chen, Abhishek Roy, Yifan Hu, and Krishnakumar Balasubramanian. Stochastic optimization algorithms for
+instrumental variable regression with streaming data. In Proceedings of Neural Information Processing Systems,
+
+Vancouver, Canada, December 2024. URL https: //arxiv.org/abs/2405. 19463
+
+Yuri Fonseca, Caio Peixoto, and Yuri Saporito. Nonparametric instrumental variable regression through stochastic
+approximate gradients. In Proceedings of Neural Information Processing Systems, Vancouver, Canada, December
+
+2024. URL https://arxiv.org/abs/2402.05639
+
+J.H. Stock ans F M.W. Watson. /ntroduction to Econometrics. Addison-Wesley, 3rd edition, 2011. ISBN 9780138009007.
+
+Joel A. Tropp.. An Introduction to Matrix Concentration Inequalities. Now Publishers Inc., 2015. ISBN 978-1-60198
+838-6. URL https://doi.org/10.1561/2200000048
+
+Yanhao Jin, Krishnakumar Balasubramanian, and Debashis Paul. Meta-learning with generalized ridge regression:
+High-dimensional asymptotics, optimality and hyper-covariance estimation. arXiv preprint arXiv:2403.19720, 2024.
+
+URL https: //arxiv.org/abs/2403.19720
+
+Daniel Hsu, Sham M. Kakade, and Tong Zhang. Random design analysis of ridge regression. Foundations of
+
+Computational Mathematics, 14(3):569-600, 2014. URL https://link.springer.com/article/10.1007
+s10208-014-9192-1
+
+Roman Vershynin. High-Dimensional Probability: An Introduction with Applications in Data Science. Cam
+bridge University Press, 2018. ISBN 978-1-108-41519-4. URL https://www. cambridge. org/core/books
+highdimensional-probability/797C466DA29743D2C8213493BD2D2102
+
+Joshua D. Angrist and William N. Evans. Children and their parents’ labor supply: Evidence from exogenous
+variation in family size. The American Economic Review, 88(3):450-477, 1998. ISSN 00028282. URL
+//www.jstor.org/stable/116844
+
+Charles F. Westoff and Robert Parke. Demographic and social aspects of population growth. Commission on Population
+
+Growth and the American Future, 1972. URL https://catalog.hathitrust.org/Record/000008850
+
+A Proofs For Section[2]
+
+A.1 Proof of Theorem
+
+We first introduce the following lemmas that are used in the proof of Theorem|2. 1]
+
+Lemma A.1 (Bernstein Inequality, from Theorem 6.1.1 in I2015]). Let S,,...,5,, be independent, centered
+random matrices with common dimension d; x dz, and assume that each one is almost surely bounded:
+
+E[S;] =0,P(||$;|| <b) =1, Vi=1,...,n
+With the sum:
+
+ah
+2-58,
+i=1
+and the matrix variance statistic of the sum:
+
+y(Q) := max 1 |z(aa")
+
+olf
+
+then the following inequality holds:
+P{||| > e} < (di +) <1?) for any © > 0
+E -exp | ——————_ ] for any ce > 0.
+- S (41 2 p v(Q) + be / 3 yee
+Lemma A.2 (Inverse Convergence, adapted from Lemma 2.1 ae ([2024]). Suppose we have a random invertible
+
+matrix 22 and invertible matrix sequence { Q"" y such that (2 . If there exists a constant \ > 0 such that
+Omin (2) > \ almost surely, then it holds that:
+
+A (7)
+
+(QA) Bart.
+
+13
+
+=============================
+Further, given convergence rate
+
+then:
+
+Proof. We have the following decomposition:
+
+a(n)
+
+(a)! at = a) a” a
+It follows that:
+(a”)-1 7 o-'] < a”)- Q_¢ q™ |a- |
+1 “thd
+< \o- Q”
+
+\2
+
+Then
+P{| (Q’”)-1 a] >eb< Pia |a- Q|| > ‘}
+< €(n, \7e).
+
+[
+
+Lemma A.3 (Product Convergence). Let { Qe) { ay tee kK ‘ be K sequences of matrices such that Q “ ty
+
+QO, Qs ”) P, Qo,... Qe” ”, Qx, where each ke fl is almost surely bounded for every k = 1,..., K. If the
+dimensions match, then it holds that:
+
+a (7) a(n) (7)
+
+OOS AL 1+ Ax.
+
+Further, given convergence rates:
+
+Q”
+
+Qs” 7 2,|
+
+- || >2b< ane),
+
+> eh <&(n,2),
+
+2
+
+a
+
+A, — Ox] > e} < Ex(n2),
+
+then it holds that:
+
+s(n)a(n) a(n)
+rae... Qe — ~ 92+» Ax] >} < ¢, { n, ——~—_}., (14)
+> ” TE Mh
+
+2
+
+where /;, is an upper bound such that ya” | < M,, almost surely, Vk = 1,...,K.
+
+Proof. We begin by showing the case of K = 2. By the triangle inequality, we have:
+(n) A @” (n)
+
+n)
+
+\a;"0 _2 1M|| < |)" af” 9,95 +|9, 0," — 0,0,|
+
+Qe”
+
+< 0," — | + ||,” — 291) 24]
+
+< Mp |/9"” — a, || +4 |a2” — a4).
+
+14
+
+=============================
+Using the union bound, we have:
+P { [r"' aa" — s209|| > &}
+
+<P {a [a0 —an] +n fa —eul >
+= (sm er} orf 2)
+
+For any K > 2, suppose the statement holds for k = 2,..., K — 1. Observe that:
+
+aa”. Qi —~,95-- Ox|
+OPO a n) (n)
+< 0,72". OF? — 1.0) + OK 10K | |e MM AM — MM OKs)
+
+< Mx ||@)"0, Gf Ps 11eGge i] + II My 0 — ox.
+
+Then it follows that:
+Pt
+<P} Me |
+
+Oe Qe Ci Oy vs 2x || >}
+
+K-11
+mein YO = 4M Meal] + IT M1, [A ox | >|
+‘reed I
+
+fs
+k
+
+gas
+
+7a... om - 2-1 >
+
+K
+K-1
+(n) 1
+” Ma fe | > ee]
+k=]
++€K | n ns a ik a, a
+“KM Tea Mk KTIpai Mp
+
+_ 2 9 e-TK «a, ld
+[I]
+
+Thus, by induction, the proof is complete.
+Remark A.1. In Lemma|A.3] consider the special case where 2.) = 0. Then the inequality (15) can be simplified as
+
+follows:
+
+K
+k=2
+
+And we have the following simplified form:
+
+K
+P{|airal ae 0] > 4} <P{ [Tou |a] =<]
+k=2
+E
+[],=2 Mr
+
+Lemma A.4 (Deviation Inequality for Minimum Eigenvalue of Projected Sample Covariance Matrix). Suppose
+
+Assumption|2]holds.
+15
+
+=============================
+3 1
+When n > max re 1 \ the following inequality holds with probability at least 1 — Sq e .
+O
+
+2p(q + 1)B2, log( Sn)
+Avie | eax) t
+
+1
+TL
+
+wei
+66 BZ
+Alt 9
+an |
+
+Ko = AminBefnin(®) 9. = Elzz"],Pz = Z(Z"Z)'Z" , and d, isa
+
+2
+
+where K :=
+
+lower bound of Amin (
+
+Proof. Let
+E) := Pz&2,E. := (I- Pz)Eo.
+We have the following decomposition:
+X= Z70+&=ZO+E), +E, =Z7(0+(2Z'Z)'2Z7E:)+ EL.
+Let © := (Z' Z)-!Z' Eo. Since Pz E, = 0, we have
+X'P;X =(Z(0+W))' Pz(Z(O+ V))
+=(@4+W)' Z'Z(O4+W).
+
+We can now write:
+
+1 Z'Z
+Note that in general, for a positive semi-definite matrix A, we have
+_u' Au
+fin A) ST
+and
+Bu)' AB
+\min(B' AB) = min (Bu) ABu
+uO UU
+Bu)'B
+uO UU
+
+Thus, from (16), with probability at least 1 — €, we have:
+
+TL
+
+AeA (- X'P:X) = Aw ((e ~ wv)! 2% (O + »)|
+> AvAmin ((@ + ¥)" (O + W)).
+
+It now remains to bound Amin ((e +W)' (@+ w)) —o-. (0+ W).
+
+From [Hsu et al.}|2014], for each & € [p| and any given t > 1, with sample size satisfying
+
+55s 6B2q(logq +t)
+
+> —___— en (17)
+Amin(Bz)E ||| Bz ? 2|?|
+
+we have the following holds with probability at least 1 — 3e7°:
+. B? (q+2/qt+2t) B® [q+2(q+1)t]
+ul, = Ox — On, < 2 PVE) < Fela + Mat BT
+
+TL Tr
+
+16
+
+=============================
+Note that
+
+q
+|Gells, = 8, EW, = VLUALU' YU, =) dz,4(U' ¥,)?,
+Al
+
+and
+q
+|x| = UL e, = 8LUU'&, = § (U'©,)?.
+i=1
+We have
+Then
+
+p p
+
+Wi < || p =
+[Pl < I¥lle aa
+
+Hence, by Weyl’s inequality, we have
+
+pB?, [q+ 2(¢+ 1)¢]
+
+nin © W) > Onin( ©) — ||| > Gwin (OS) — ) 19
+onin(@ + W) > Fnin(®) ~ ||l] > Fmin(®) at (19)
+where t¢ is taken to be small enough such that the RHS > 0, 1.e.
+Kk
+1<t<— = : (20)
+
+P(g+1) 2(q¢+1)’
+
+; 2 * . . . *e .
+where Ko := Amin) 2) 7am) We now rewrite inequality in terms of n only. From condition (17). for any given
+
+€2
+sample size n, the range for tf 1s:
+
+K
+L<t<——_logg, (21)
+q
+
+=s &
+Amin (2s)B IE: 2
+
+where K := WEE . We take
+
+Kk 1
+
+t= lo (= *) logq— 5 = log (Sn) -5
+3
+2
+
+So that condition (21 (21) i is satisfied when n > V <
+
+log { =n} < —~—..
+q p(q+1)
+
+Kk Kk
+
+So a sufficient condition to satisfy both and is:
+
+b8 2 2
+1)-k
+nam] Ge RPE |
+qd
+
+. To satisfy condition (20), a sufficient condition is:
+
+3
+2
+
+2
+Note that when n > 4—, we also have:
+
+k
+Then the bound can be rewritten as:
+
+pb, C + 2(q¢+1) (log (
+Amin(%z)n
+
+2p(q + 1) BZ, log (& n)
+Amin(z)n
+
+|| < (22)
+
+17
+
+=============================
+Finally, from (16),
+
+2p(q + 1)B2 log (En)
+Amin (Eg )n
+
+1
+
+Amin (CX PX | = Ax Omin(@)
+a)
+
+[
+
+Proof of Theorem We denote the observational values (Z, X,Y) = {(2;, vi, yi) }"_,, and E; = {e, ;}".,,Eo =
+{€2 ;}"_,. The 2 estimator is given by:
+
+4 % ay mt %
+Bos = (0 2°20) 6 Z'Y
+T —s T
+= |((2"z)"2"x) Za(Z" Z)'Z°X| (ZZ) 12x) ZY
+(23)
+—]
+_ (X'Z(Z"Z)'Z'X) X'Z(Z°Z) ZY
+—]
+~ B+ (X'2(Z"Z)'Z'X) X77 FD A,
+
+Define constants A,, Az > 0, such that the following event A holds with probability at least 1 — €:
+Z'Z X'PzX
+n n
+
+where Amin(-) denotes the smallest eigenvalue of a matrix, Pz := Z(Z 'Z \-*Z ' denotes the projection matrix. We
+will first assume the existence of such A,, Az, with their values to be determined later.
+We first consider the case when event A is true. Let Q,, := E[zz' |A], Q,,. := Elza! |A], O22 := 00, (ziz} 
+Q..), Qe + = a ate a Ding) Qe, — Soy ZiEL i:
+
+Let B.., Bex, Bex, B,-, be some upper bounds such that aaa — Q..|| < Bz», ZL, — Q...|| < Bye, zi@; || <
+B.z,||Zi€1.i|| < Bzc, almost surely, for all i = 1,...,n. The existence of B,,, B.,, Bzz, Bzc, is guaranteed under
+Assumption|2ii).
+By LemmalA.1| we have:
+Z'Z n z2l
+P| _o. ee er > ela}
+n n
+~ > (zz) — Q.,)|] > ne 4 (29)
+i=1
+n*¢* /2
+
+< 2g exp | — —=——_— ] .
+
+= APES ( v(Q.2|A) + mon!
+Similarly,
+
+Z'X "za.
+
+TL
+
+t—).
+
+> Ne
+
+—p 4 (26)
+
+= ET TDN (Oea|A) + Bigne/3)
+
+18
+
+=============================
+By Assumption|1{i1i), the instrument z is uncorrelated with the error term €;, which implies E|ze,|.A] = 0. Applying
+
+LemmaJA. IJagain, we have:
+‘ah =p{ | ia z > 41
+n
+
+"
+1=1
+
+< ( +1) ee
+SET OPN (One JA) + Bee ne/3)
+
+Z'E,
+——|| >
+ig}
+
+> NE
+
+With LemmaJA.2]and (25), we have:
+
+P{|[m(Z'Z)* — Qz5|| > eA} < 2aexp (- aa an)
+
+28
+, rene? /2 —
+= 2qexp {| — —=—_2—_.—__ }.
+EN (Oe 2|A) + 2 Beene /3
+Note that we have O = © + (Z' ZZ! Es = © + W. Under event A,
+|O|| = | + H| < Ol] + ||¥|| < Bo + By := Bo. (29)
+With Lemma|A.3](Remark|A. I}, combining (27)(29), we have:
+P| ‘xT Z(Z'Z) Ze 0 Se A} <(q+lje may?
+— — by er
+n PY Pep SO NE Qe IA) + Bee G)/3
+© (30)
+(+1) n*<* /2
+— ex a———~— L. 1 . = =. .
+q Bev (Qe, |A) + BaBze,ne/3
+Additionally, with Lemma combining (26)(28), we have:
+1
+Ps EXTE(ZZ)1Z"X ~ Q1.Q=!Qual| > eA}
+n
+n?( Azé \7/2 Nin? (xfs )?/2
+< 2(p + q) exp ee + 2gezZp | —je a a ee
+( ) ( V(Q2|A) + Bion s3*)/3 v(Q,2|A) + Az Bz2n( sR2-)/3
+(p44) rn 7 /2 1 One rb ne? /2
+= exp | ———————# —_7—_____— xp | -———__> —__*"________ },
+era Se 9B? V(Q27|A) + Az Bie Bigne ieee 9B2 V(Q,,|A) + A2B2, BB ne
+Applying LemmaJA.2]again, we have:
+-1
+PY n(X'Z(Z°Z)'Z'X) ~(QixQ2Q.,) ‘|| > ¢ A}
+rn? (AZ€)?/2 ron? (Az)? /2
+<2 —.—________“ _‘omy #0 ) —
+S 2p + g)exp ( 9B?,,v(Qen|A) + Fas) ins ( 9B4,v(Q22|A) + ‘Bal,
+2(p+q) AzAgne* /2 419 vB NEN? /2
+= exp | —...—_. _ —* _ + __ exp ( -———__=>_* #
+PN ILD N OB? v(Qee|A) + 22 BenBeane) 8 \ 9B4,v(Qz2|A) + 202 B2, Bene
+(31)
+
+Therefore, we have shown that under event A,
+
+n(x'a(Z"Z)'Z'x) 8 (Q}xQz1Q..)*
+
+19
+
+=============================
+From equation (23), combining and with LemmaJA.3](Remark|A.1), we have:
+P { [esis — A] > =|}
+
+-P4
+
+< (q+ 1) exp (
+—]
+(Xx! 2(Z'Z)'Z'X) X'Z(Z'Z)Z"€,- o| >
+n? (Age)? /2
+
+_ ne? /2
+— e ae a eS oe .
+‘ SPN B2y(Qee,|A) + ABQ Bee, ne/3
+
+4}
+
+2
+\eBuc, ni ) , we have:
+
+For the second part of the theorem, let c := (
+
+E | [clip », (Basis) — BI?
+=E ||Iclip,,, (Boss) — BI?|A] P{A} +E [|\clips, (Basis) — B\|?|.A°| P {A}
+
+‘ , (ou)
+<E||[Bosis — B\|?|A] P {A} +E [|Iclipp, (Basis) — BI|?|.A°] P{A°}
+< E |||Bosis — B|"|.A] +E |\Iclipp,, (Bess) — BII?|A°] - &
+where
+E | clip, (Bess) — All?|A°| < 483, (33)
+and
+
+Ik |IBesis — p\|?|.A]
+
+= [ {lIBesis — p\|° > <|A} de
+
+= | P{iBasis — All > vé|4} a
+8)
+
+Z [i £1) rEn*e [2 q
+eX. eo a a a: S
+=], “ YO B2y(Qee, |A) +z Bo Bee, nVE/3
+
+“ rZn* 6/2 on Agnv/eE /2
+___ ary’ | _ evel |) 8
+[o( tin | + | ex ( BoB) "
+
+AB v(Qze,|A 8B2v(Q2.,|A) 32B2 Be.
+ay ( |.A) (4 _— (- |) in ( ay ( |.A) 6 ; exe (-G 4)
+
+<(q+1)
+
+=(¢+1)
+
+r2n? 4B? Zn? 9A2n? 4B2_
+< (a1) ABA (Qe, |A) 8BaV(Qee, |A) 32B4 Be,
+= ene ene D2n2
+(q+ 1) Ba 32B? B?
+
+(34)
+
+Note that we further have the following bound:
+
+y(Q..,|A) = max le[(d wes) (Yo z;€1,5) Al
+i=1 j=l
+= max le[y. €} 42, 2: A|
+
+}
+
+| ia!
+n (35)
+
+y
+
+g=1 a= 1
+
+< nBio%.
+
+20
+
+=============================
+It now remains to determine Az, Az, and Be.
+
+From Theorem 4.6.1 of |Vershynin 2018], when n > c* B2(,/¢ + Vt)”, with probability at least 1 — 2e~", we have:
+_.2
+cBi(/q+ vt)
+vn |
+
+where c is an absolute constant. We rewrite the theorem by taking t = log( 257) — + (similar to the proof in Lemma
+[A.4). Then we need the following condition to be satisfied:
+
+1
+— (<2"z) = Nena Sia) (: _
+Th
+
+2
+Kk 1
+
+We can bound the RHS of as follows:
+
+2
+k 1 k 1
+c* BY (va log (5) — | & eB: («+ log (5) _ 5)
+
+4c* B2K 3
+< — + 2c? B! q + log ae ye .
+2 q? 2
+
+where the second line follows from the inequality log(x) < 4 + log(C) — 1, with x = an and C' = se BK Soa
+
+sufficient condition for to hold is:
+
+4c* B2K 3
+|
+
+1
+With condition (37), we have the following bound holds with probability at least 1 — ar = :
+
+ap? (va+ log (Sn) — :)
++
+
+2
+
+1
+TL
+
+i 2 9» 2
+Furthermore, with Lemma when n > max i, ea \ we have the following holds with probability at
+0
+5qze2 .
+Kn
+
+least 1 —
+
+2p(q + 1)B2, log (Sn)
+Amin(2)n
+
+1
+Agri ( X'P:X) = Ag Omin(@) —_
+
+TL
+2
+
+eB (va+ log (Sn) — |
+
+2p(q + 1)B?, log (Sn)
+
+= Ne,
+(39)
+From and (29), we have:
+2p(q + 1)B?2, log (Sn)
+Bs = Be + (40)
+
+Avan (2 )m
+
+a
+With € = si , putting together into (34), and into completes the proof.
+
+21
+
+=============================
+B_ Proofs For Section|3]
+
+B.1 Proof of Theorem|3.1
+
+Lemma B.1. Suppose fQ, ToT QO, ...} is ad x d-matrix sequence decaying with exponential rate r, i.e. for some
+
+constant c > QOandO <r < l,
+
+Jae < cr".
+_
+Then for any € > 0, there exists a finite constant:
+* og (1 = r)(e/d) |
+"e(1+(1—r)(e/d)) |’
+such that
+][ @+2)-T]) <e,
+t=T9 F
+and hence
+1] (I+2%)] <Vd+t+e.
+t=To F
+Proof. By definition,
+eo], =
+F
+
+which implies:
+ln? | <cer®, Vi, j,k.
+Consider the product of any two matrices. By sub-multiplicativity,
+jaa], < |e], O°], ser
+FT F Fr
+which implies:
+
+<r! Yi 5 ky L.
+
+7
+
+M2]
+
+Similarly, for the product of any number of matrices:
+
+nH) y@) wT at]
+
+A)
+
+Thus
+
+to
+I (1 4. ne) _I
+
+bhi
+
+F
+(1 + a) (I+ aakdaad Le (I+ a) = 1
+F
+
+t1<k<te t1<k<I<to
+
+IA
+
+ti <k<te ti <k<l<te
+
+pH
+
+S> Q(*) 4 S> Qh GAG deep Qt Qlat+l) 2. Alte)
+
+ok ea | a eee oe
+
+(41)
+
+F
+
+S- er®11! id S- erpktlyyzt 4 a a (l4 ttl tit: +te 11!
+
+F
+
+=============================
+Note that the last inequality can be checked by comparing matrix elements of both sides. For any ¢ > O, we take
+
+To = |log,. ey |. Consider t; = To and tz > co in (41) For notation convenience, let
+
+== S- cr®11' + Ss ad ee @ > a ie eed Ve ee
+
+Tok To<k<l To<k<l<m
+Then
+To<k To<k<l To<k<l<m
+<< ) re + c2pto ) re 4+ Bp?Fo ) ‘oe
+k>To k>Tp k>To
+pli . 2 p2To . 3 p3To
+ 1l-r il-r 1-r
+cr 0
+(1 — r)(1 — cr?)
+E
+<-.
+d
+Thus
+‘© 2)
+t =
+[J @+2)-7]) =(18l, =
+t=To P
+Hence completes the proof. [
+
+Proof of Theorem|3. 1| In the following proof, we treat Z,X, Y as deterministic matrices.
+We begin by checking the inner loop (7a):
+
+eo @=0e%)_6-7nZ" (zo - x)
+= (1 _ nZ'Z) (e"» = 6) 4nZ" (x . z0)
+
+2 i & a
+= (1 _ nZ' Z) (o"- - Q) nz! (x - ZO) +n (1 - nZ' Z) Zz" (x _ z6)
+
+nm t—1l—.2 ~
+Qe _6 + on (1-0Z"Z) Zz" (x - 26)
+
+With learning rate 0 < n < F(z) let K(7) := p (1 —nZ'Z ), where p(-) denotes the spectral radius. Then it
+follows that 0 < K(7) < 1. We have:
+
+jo - e| = es ~7Z' Z)'(@ — 6)
+
+< (1-27 2Z)'|| (0 - 6
+< x(n)" 0 — |
+= O(K(n)").
+
+2a
+
+=============================
+Thus {@“)} converges to © exponentially with rate «(7).
+For the outer loop (7b). we have:
+
+B — Bogs = BY — Bogig — 0") TZ" (Zope = Y)
+
+_ (1 _ 0") ZT ZO) ) (a _ Bests) 4 g@t-DT gt (Y _ ZO" Boss)
+
+t—1
+
+= 1] (1 - 00 ZZ) (i = Bests) (42)
+0
+A, B®)
+t—1 t—1
+
++S*a} TT (1 - 00 Z7 ZO) eT ZT (¥ - ZO Basis) |
+i-o | j=i41
+
+A2B)
+
+To simplify notations, let
+
+RY —~e%_ 6 = (1- nZ" 2) (0 _ Q) |
+” Phe ta:
+VO) = (1 _ a® Z' ZO) |
+
+w® = ROTZ™ZO@+16 ZO ZR +4 ROT ZT ZR.
+
+a | A
+With learning rates 0 < a < i ee O<n< 52-(Z) let y(a) := p (1 —aQ Z' ZO), Then it follows that
+0 < y(a) < 1. We have:
+
+max
+
+|R || < «(ny
+
+a - |, (43)
+
+|v < x(a)’,
+
+and
+
+|w
+
+— |RO'Z' ZO 46 ZZR® + ROT ZT ZR
+
+m 2
+<2|6"2"|| n°
+
++ [272] I Re
+
+< 2K(n)"
+
+Zz" Z|
+
+AA) jo — e| a K(n)*"
+3 4 . 12
+< n(n)! (2}z7 2| jo - 6] + |z"z| Jo - ol )
+
+= O(K(n)").
+
+24
+
+=============================
+Then from equation (42), we have:
+
+t—1
+A,B - I] (1 _ 00" Z" ZO") (a _ Bests)
+1=0
+
+t—1
+= IT 00 Z'ZO—a (ROT Zz" ZO +6 Z'ZR® 4 RZ" ZR®)| (a - Bests)
+t=)
+
+t—1
+om
+
+oT . ;t—1 a ~\al , A
+=(1-00 Z'ze) J] 1 -a(I-a® Z'ZO) w| (3 — Bests)
+i=0
+t—1 a we My ' A
+=VT] F -a(I-a® Z'Z0) WwW “l (3 — Basis)
+i=0
+; . &
+We denote V := a (1 — a® Z' ZO) . By Lemma we take € = 1, co be a constant such that wo =
+_ (1=K(n))
+cor(7)', and To = [lo8 x(n) [wT Reo@+A—weD))) |
+Then we have:
+t—1 | t—1 |
+II (2-¥w®)) <]T] @- ew) < vo4a. (44)
+i= 16 i=To PF
+Hence
+t—1 |
+Jaia = ve [| [G- ¥w)(6™ — Boss)
+i=0
+To—1 . t—1 ; 1s
+< |v] JT @-2w) | TT a-ew)| | — Bosis|
+i=0 i=To Ye)
+Ty |
+< y(0)' || T] (4- ew) (VP +1) || — Besis||
+i=0
+= O(7(a)').
+
+Next we consider A,B”:
+
+t—1 t—1
+AB =S~a} |] (1 7 00 Z" Z0) QT Z" (¥ 7 ZO Bos 5)
+
+i=0 j=it1
+
+t—1 t—1 +
+=So| Jf (1-08 2°26 -ow")| (RO+6) ZT l¥-Z(R® +6) Boss
+i=0 | j=74+1
+t—1 TF ~\t-1-i tl .T ~\-1 |
+=" (1 ~ a Z ZO) I] E =" (1 ~ a0 Z' ZO) wn
+i=0 j=tt1
+
+(R +. 0) ‘gt Y —Z (R” + Q) Bosis
+
+_ vn ys TT (1 _ ww) (R + 6) Z' YY —Z (R” + 0) Bosis
+i=0
+
+j=i+1
+
+20
+
+=============================
+For convenience, let A,B) — A>, 3 + Ao 3, where
+
+t—1 t—1
+AnB:=Sralver TT (1- ww) ROTZ" ly — 2 (R +) Boss],
+7=0
+
+j=i+l
+b! , os T , ‘
+AxB:=Sralver TT (1 - ww?) 6 Zz! LY _Z (R" + Q) Bosis| |
+i=0 j=itl
+Suppose /,, Mo are the upper bounds such that
+|Z" Ly _Z (R +4 0) Bosis <M, Vi=0,...,t—1,
+t—1
+
+I] (1- vw) <M, Vi=0,...,t—1.
+
+j=itl
+
+We know such M 1; Mo exist because of the bounds given by and (44). Let M = M 1 Mp. Then
+
+t—1
+| A>, a | < MS cave?) ROT
+7=0
+
+t—1
+< Mas |v?
+i—0
+
+RY
+
+t—1
+< Ma jo - e|| da) *«(n)'
+7=0
+
+t—1 a
+_— Wa lo _ | Sa) (<)
+~=0
+
+ya
+
+< O(max{7(a)’, «(7)"}),
+
+and similarly,
+
+t—1
+er <M Levee!
+i=0
+< Male ver
+i=0
+ted
+< Ma ol] SY ya)
+i=0
+= O(7(a)").
+Thus
+Ja.a® = Jana + An»
+a Jana + | A223" 6)
+< O(max{y(a)', «(7)"}).
+Therefore, plugging and into (42), we have:
+| — Bygis|| < O(max{y(a)*, «(n)"}),
+Hence completes the proof. [
+
+26
+
+=============================
+B.2 Proof of Theorem/3.2|
+
+Proof of Theorem|3.2| For ease of notations, we ignore / in the following proof. Consider the input matrix taking the
+form:
+
+a] an 2n+1
+| Ln Ln+1
+Y1 Un 0
+(0) (0) (0)
+oO 1 O-; O°;
+m |i: : ;: eta
+oa 0 ... @® @o|&* 2
+oh _— gO gO
+~(0 "5 a (O
+| ie) aid
+1 ll
+1 | 0
+
+1.e., element-wise,
+
+where D = qp+ 3p + q+ 3, t; := 1{7 < n} is the indicator for training sample. We can take any initialization for
+
+@(), 8° and & °°). To avoid abuse of notations, we omit the superscript of those parameters to be updated in the
+following proof.
+
+Recall the definitions and (5), Our goal is to show that there exists a series of attention parameters gir?) =
+{(Qie?), KU?) | Vi} me(M C R?*” such that gr) updates ©, G on the corresponding rows. 1.e, if we denote
+Do :=q+p+1, the updates on row Dp + 1 to row Do + gp correspond to ©, and the updates on row Dp + gp + 1 to
+row Do + gp + p correspond to £.
+
+1) In the first layer, the transformer updates the current first-stage estimate <.
+
+Form = 2k —1,k =1,...,p, define QU KO. vo such that:
+
+Zi1 @\°)
+Qn Re” = | zig | Kmhy” = | gio] Vinh” = epytartp+k- (47)
+~ (0) qk
+Lik —]
+0 0
+
+For 7). = 26, A = 1, .««, Pp, denne Qi). KY), vo such that:
+
+— 41 [Or]
+QWh? = |-2,,| ,K@aP? = Px) VOR = —ep,taptp+ks (48)
+» (0) q
+Lik 1
+0 0
+
+Zl
+
+=============================
+where e; € R” is the standard unit vector with only one 1 at the j-th coordinate. Note that the above are just linear
+transformations on h; or h;, hence such matrices Q), kK (1). vi must exist. Then we have:
+
+2p n+1
+(1) __ (0) (1) p,(0) z-(1) Oy), (1) p, (0)
+- ca, QO 9 : O a
+A | Komal |
+
+0) 0
+mp3 “i ” 7 a . EDo+aqp+p+k
+= hy” + s (fs i — iy 4 EDotaqpt+ptk:
+
+[=1
+
+Thus this layer correctly updates the first-stage prediction values ah), _ a), where ae) = |Z Q@),. =
+Sa 2;9\). We will have:
+
+Z\ Zn 2n+l1
+Sa Ln Ln+1
+
+Yn 0
+(0) (0) (0)
+
+O-; O-, OF
+
+(1) _ 3
+
+= le 2. ee
+(0) 3) (0)
+
+Me (1) (ld
+
+1 1 1
+
+1 1 0
+
+2) In the second layer, the transformer does the gradient updates on the parameters © and (3.
+
+Form = 2k —1,k = 1,...,p, define Q?) KK?) y2 such that:
+
+@) 2;
+oe Lint; q
+Q2n) = | -1 KAR — | RO -¢;) VAR =—(n+1)n >> z1eD,+(b-1)a4t- (49)
+i=1
+0 0
+For 77). = 26, h = 1,..«, P, denne Q?), K®) ve) such that:
+-0!"; zj
+1 Lint; q
+Q2nY =] -1 KOR _ |RO - t;) VOp” =(n+1)n¥~ ze 4(b-1) q+ (50)
+=I
+0 0
+
+where R = _max | {|@' z,\|}. Then we have:
+
+2 1 2 1 0)T
+0 (( oe _lts KS hi! ’)) = 0 (o") By — tgghy — REL — t;)
+=o Cee 7 3k) Lit; =f
+
+Oo (0.9 z, — 3k) t;,
+
+28
+
+=============================
+and
+= (-90.9)"z, + 25k) 1{t; = 1}
+=o (—0)"z, + yh) Uj.
+
+So that
+2
+
+Pp
+Yo ((QPH™, ) Von
+m=l1
+q
+
+1 =i
+
+q
+QT, _ e
+<jL\ Fk 75 — Vik } ©Dot+(k—-1)atl1i=1
+
+Similarly, form = 2p+ 1, 2p -+ 2, define Q?) Kk (2), v2) such that:
+3g ge)
+2 1 4 2 1 / Ui" 1 = (1
+QS ah =| 1) KP A = | RU ti)| Vapi h® =—-(n4+ lay ter sqrit, (SD
+, [=]
+
+=—(n+ 1)t5n
+
+Ms
+
+k
+
+—(n + 1)t;7
+
+4.
+
+ro
+|
+
+0 0
+— 3 ge)
+
+ygby
+Qe ah” = —i KS oh\ = |R(~¢)) Voy p2h\! = (n +1) aoa EDotaptts — 2)
+
+where R’ = _max | {|38 "a .|}. Then
+
+7 (QS. hi, KY), AY?)) =o (BOTH — yt; - RA -t;))
+=o (Cee = uj) yt; =1f
+=o (sea? - y; tj,
+and
+o (QS ah!”, KS). ah\)) = a (-pOTR™ + yty —R1- t;)
+=o (-OTa™ + yj) Iyt; = 1}
+=o(- BOT e' wil) + yj) ty.
+
+So that
+2p+2
+
+> 7 (CQQPRY, KOR) VOR
+
+m=2p+1
+
+Pp
+=—(n+l)t;a lo (aT 2 _ y;) _g (-OTa™ 4 vi) | | Sa Pep tant
+l=1
+
+(n + 1)t; Woda a (oer ae — vj) EDo+qptl
+29
+
+=============================
+Thus the final output, for2 = 1,...,n-+ 1:
+
+nh? = Seo ee — a ((Q2n, K@H”)) von”
+J
+
+j=1
+aj
+Lj
+yili
+
+st DQ ja1 25 (25 OF1 — Ty
+
+Yili
+a? —nZ" |Ze — x|
+
+Qe) —nZ! Ze) — x|
+gO) — aQ@OT ZT (20a — -y)
+51)
+il
+ti
+
+This corresponds to a one-step 2SLS GD update of ©, 3, according to (7). Therefore, the final output matrix is:
+
+al mT an 2n+1
+XL] Ln Ln+1
+
+y Us 0
+(1) (1) (1)
+
+\S) 1 Or; S) 1
+
+(2) _
+
+o> |e ef) ef)
+(1) ga) (1)
+
+Atl A a (1
+ei) Ott
+
+1 1 1
+
+1 1 0
+
+Thus the proof is complete. We further note that in construction steps (47)(48)(49)(50)(5 1)(52), regardless of the initial
+
+values of Q° B, and @°) , the matrices Q”: 4) ,Ky (Lie) Vib *) do the same —— SS erm on the input
+vectors. Therefore they are identical across different layers. [
+
+B.3 Proof of Theorem]3.3]
+
+Lemma B.2 (Generalization of pretraining, from Theorem 20 in|Bai et al.|[2023]). Given optimization problm (
+with probability at least 1 — ¢, the solution O satisfies:
+
+a“ 2 2 /
+Lit (8) < inf Lice (8) 10 (2 L*(M D2 + DD a ee tesla) |
+
+30
+
+=============================
+Proof of Theorem|3.3| We begin by showing the (clipped) 2SLS predictor achieves small excess loss under in-context
+distribution P:
+
+Ep (clips, (Begis);@n41) — tsa) |
+=Ep ((clps, (Bogig) — B,%n+1) + (B,®n41) — vest)
+—Ep (clip p, (Bogis) — 8, Bn+1)"| +2Ep (clip p, (Bosis) — 8, @n+1)((B,@n41) — tnsa)|
+
++Ep ((B, En+1) — Ynvt)
+
+= Ep (clips, (Bosis) — B,2n41)” +p | ((B, ant) — Ynv1)
+Se
+
+Excess Loss
+
+where Ep([(clip,, econ) — B,@n+41)((B,2n41) — Yn+i)| = 0 follows from the independence between
+(Clip 5, (Bests) — GB, &n41) and (8, @n41) — Yn4i) with Ep [(8, @n41) — ynti] = Eplensi] = 0.
+
+To bound the excess loss, we have
+
+Kp (clip, (Bogis) — B, 241)? = Ep lex Ent] (clip », ( Bosis) — B)| :
+
+< Ep ena |clips, (Bests) — Al :
+5 (53)
+Ep [sen | Ep tips, (Bosis) — | |
+
+n\ k q
+
+where the last inequality follows from (3).
+
+Next, for the ICL loss, we have
+Lict (8)
+
+= E,Ep ( TFo(H )— ns) |
+Ep | ( TFo(H) — (clips, (Bosis), #n41) + (Clips, (Bogus), @n+1) — vnss) |
+- “ale | — (clip, (Besis):®n+1)) | +Ep| (clip, Besis)san+1) ~ yn) |
++ 2Ep| (TFe(H) — (clip, (Bess), @n+1)) ((cliPs,, (Basis); @n+1) — Yn+1) |}
+< E,{ Ep| (Tol ) — (clips, (Bosis)s @n+1) yy] +Ep| (clip, (Bests) — B,an41)"] + Ep | ((B,an41) — Ymtt) |
++ 2Ep||TFo(H) — (clipy, (Basis), @n+1)| |EP| | (clips, (Bess), #n+1) — Yn+a) |
+<E,4E ue ~ (clip, (Basis): n+1)) | +Ep| (clips, (Basis) — B,@n41)"| + Ep|((B,2n41) = asa) |
+|
+
++ 28p[|FFo(#) ~ (Pn, Bas.s)#ns1)|] (Ee [len Basis) ~ 8, #041)|] +>[](8,2001) —snsal]) |
+(54)
+
+From Corollary|3.1| we know that there exists a L = 2//+1-layer attention-only transformer model 0, with M = 2(p+1)
+heads, and embedding dimension D = qp + 3p + q + 3, such that for any H, given any learning rates a,7 and A as
+
+31
+
+=============================
+defined in (8), the following holdg"]
+
+TFe(H) — (clip, (Basis), ®n+1)| < O (Bed”).
+
+Denote A* := min E,Ep |A|H, a, 7], then under a*,7*, we have:
+an
+
+E,Ep ||TF9(H) — (clip, (Basis), ®n+1)|] <O (Be(A*)*), (55)
+and
+E,Ep | (TFo(H) — (clips, (Basis), ®n+1)) | < O (Banh). (56)
+where ji, 5 := E,Ep A?” |, a”, n| is close to 0.
+With condition (13). from Cauchy-Schwarz inequality, we have:
+E,Ep |(, an) = Yn || <E, | Ep 4] = Elo] < a. (57)
+
+Also, from (53), we have:
+r 2 [ BA C2( \a?
+, q n)o
+Kp (clip », (Bests) — B,2n41) <0 (a (2 (4 + a) )) . (58)
+
+K,Ep | (clip p, (Bosis) = B,2n+1)|| < 4/E,Ep (clip », (Bosis) = B, 241)?
+
+Further,
+
+(59)
+Finally, with (55)(56)(57)(58)(59), rearranging the terms in (54), we have:
+Lict (0) — ExEp [(¥n+1 — (8, @n+41))*|
+(60)
+Thus combining Lemma|B.2]with completes the proof. Cy
+
+C Additional Experiments and Discussions
+
+For all experiments in this section, to be consistent with our main experiment in Section|4] we generate n = 50 training
+samples with p = 5,q = 10, following the data generating process described in Algorithm|1| The task parameters
+©, 3G, ®, d are sampled from standard Gaussian distribution, the covariance matrices ,, %,,, 2u,, are set to be identity
+matrices, and the noise level o, is set to 1.
+
+C.1 Simulations Verifying Theorem|3.1)
+
+We use the GD-based 2SLS method to estimate the causal effect G. For the simulated data, we calculate the
+following metrics:
+
+2 2
+——_— = 0.0016, =—~ = 0.0212.
+Tinax(4O) Tmax)
+
+“The clipping bound on xe 6 can be matched by adjusting the clipping threshold on the last layer of TFo.
+
+32
+
+=============================
+By Theorem the gradient descent converges when a € (0, 0.0016) and 77 € (0, 0.0212). The overall convergence
+rate is determined by A := max{7(q@), K(7)}, where
+
+We first set a = 0.0012 and vary 7. The corresponding convergence rates are determined by A = max(0.87, K(1)).
+Next, we set 7, = 0.01 and vary a. The corresponding convergence curves are determined by A = max(7y(qa), 0.82).
+
+, a ae ' > ' '
+We compare the estimates a with the 2SLS estimate 359) ¢ as the iteration proceeds. The convergence results are
+shown in Figure[3]
+
+Convergence of IV Estimate with Gradient Method (a=0.0012) Convergence of IV Estimate with Gradient Method (n=0.01)
+
+a=0.0005, A=max(0.94, 0.82)=0.94
+—— a=0.001, A=max(0.89, 0.82)=0.89
+
+— a=0.0015, A=max(0.89, 0.82)=0.89
+a=0.002, A=max(1.53, 0.82)=1.53
+
+x6 — n=0.002, A=max(0.87, 0.96)=0.96 2.5}
+— n=0.01, A=max(0.87, 0.82)=0.87
+— n=0.02, A=max(0.87, 0.88)=0.88
+2.0; — n=0.022, A=max(0.87, 1.07)=1.07 2.0)
+
+a, 20 40 60 80 100 BO" 20 40 60 80 100
+
+Iteration Iteration
+(a) (b)
+
+Figure 3: The convergence of the GD-based 2SLS method with (a) fixed a = 0.0012 and varying 7 and (b) fixed
+7 = 0.01 and varying a.
+
+The results in Figure [3]are consistent with our theoretical analysis in Theorem/3. I] It is worth noting that in Figure|3al
+when 77 is relatively large (or small), the convergence curves exhibit some suiggly patterns. This is due to the innerloop
+updates are converging faster (or slower) than the outer loop updates (7b). However, the overall convergence rate 1s
+still determined by A. This pattern doesn’t appear in Figure[3b]as we set 7) to be a moderate value, which ensures that
+the inner loop and outer loop converge synchronously.
+
+Next, we show the bias of the GD estimator. For better convergence, we set a* = — t and 7* = > .
+
+2 (ZO) o,,(z), We
+
+compare the biases of the GD estimator with n = 50, 100, 150 in-context samples. The results are shown in Figure|4]
+
+33
+
+=============================
+Bias of Estimators across Iterations
+
+—e GD Estimator (n=50)
+—e— GD Estimator (n=100)
+
+2.00
+—e— GD Estimator (n=150)
+1.75 -a- OLS Estimator (n=150)
+—a— 2SLS Estimator (n=150)
+1.50
+~O
+| 1.25
+‘> 1.00
+0.75
+0.50
+0.25
+0 20 40 60 80 100
+Iterations
+Figure 4: The convergence of the GD-based 2SLS method with a* = Gh and 7* = > " Z)° The biases of
+
+2SLS estimator and OLS estimator at n = 150 are plotted for comparison.
+
+C.2 Discussions on 2SLS with /2-Regularization
+
+In this section, we briefly discuss a generalization of our analysis to the case where the 2SLS estimator is regularized
+by the 2 penalty (Ridge 2SLS). For this case, the bi-level optimization problem (6) is modified as follows:
+
+| I< 5 3)2, |
+i=1
+A — ig Ta\2, 4 2
+where © ang Uae - S (x; = By OQ) a3 5 TI|9llr,
+j=l
+where A, 7 > 0 are regularization parameters. To solve this problem, the GD updates in (7) 1s modified as follows:
+et) = OY —y 2" (z0 — X) + 9 , (61a)
+git) — gM _ ler Zz (Z@“ BY —Y) + 13 | (61b)
+
+The only difference between (7) and is the additional terms TO? in (61a), and \3 in (61b). The convergence
+analysis of the ¢2-regularized GD updates in can be conducted in a similar manner as in Theorem [3.1] The
+only difference is that the convergence rate A is now determined by the spectral radiuses of I — n(Z '"Z4+rl ) and
+
+I- o(@' Z' ZO + AI), respectively.
+
+With the same configuration as in Theorem|3.2|but adding p + | attention heads in the second layer (i.e. the second
+layer needs 3p + 3 heads), we can show that transformers are able to implement the ¢2-regularized GD updates in (61).
+The proof follows directly from Appendix |B.2| with the construction of the new attention heads in the second layer as
+follows.
+
+Form = 2p+2+k,k =1,...,p, define Q?) Ke) ye such that:
+
+q
+1 1
+Qik? = H Ki hy) = A Vinh? = —n7 S| Opp ed. +(b—1)a4t
+t=1
+
+For m = 3p + 3, define Qs, KY” 5, Ve. such that:
+q
+2 1 | 2 1 1 2 1 0
+Qprsh, = A Ky esh, = H Viral es —arS~B; eDo+qptl:
+=i
+
+Then the remaining proof follows exactly the same as Appendix This result indicates that transformers are
+potentially capable of handling multicollinearity in IV regression problem. We conduct experiments to validate this and
+the results are shown in Appendix|C.3}
+
+34
+
+=============================
+C.3. Experiments on Multicollinearity [V Problem
+
+As a supplement to Section |4.2| we examine the case where multicollinearity occurs in the IV regression problem. We
+generate the test prompts in the same way using Algorithm|]| but introduce multicollinearity in the endogenous variable
+ax and instrument z.
+
+Specifically, we first generate 4 columns of X, and 9 columns of Z, and then set X.5 ~ N(2X.4,10~°F,,), and
+Z.190 ~ N(2Z..9,10-°T,,). The results are shown in Figure As shown in Figure |5a| both ordinary OLS and
+2SLS estimators fail to estimate the coefficients, while the trained transformer model is still able to provide consistent
+predictions and coefficient estimates.
+
+Error? vs In-Context Sample Size (Multicollinearity) Error? vs In-Context Sample Size (Heavy Multicollinearity)
+
+———e 25 LOPE — Ridge 2SLS ICPE
+6: aah ml 21 BS So) 6! --- Ridge 2SLS MSE
+
+ome OLS ICPE —— Ridge OLS ICPE
+
+ere OLS MSE --- Ridge OLS MSE
+
+—— Transformer ICPE
+--- Transformer MSE
+
+—— Transformer ICPE
+Transformer MSE
+
+1.0 1.0
+
+0.8 7 0.8 7
+1. 0.6} 14 ee eee ee
+
+04 ere | ee ee 0.45
+
+Fs eee eee ee
+
+Pi ar RA Re ort al VR il charlene oe ieee rea EA a aos amine eR 0.24 0.24
+0 r : y r 0.0 ~—r ; + — 6) r 7 r r r y o0+— ; =
+20 25 30 35 40 45 50 a4 46488 20 25 30 35 40 45 50 44 45 4B 50
+
+Number of In-context Samples Number of In-context Samples
+(a) (b)
+
+Figure 5: The ICL performance of the trained transformer model in endogeneity tasks with multicollinearity. (a) |
+collinear column in X, and 1 collinear column in Z. Note that the coefficient MSEs for 2SLS and OLS are both out of
+range. (b) 2 collinear columns in _X, and 5 collinear columns in Z. We compare the performance to the /5-regularized
+2SLS and OLS estimators. The curves are averaged over 500 simulations.
+
+We further examine a more difficult case where heavy multicollinearity occurs. We first generate 3 column of X,
+and 5 column of Z, and then set X.; ~ N(2X.;-2,107°F,,) for 7 = 4,5, and Z.; ~ N(2Z.;_5,10~°I,,) for
+7 = 6,7,8,9, 10. For better comparisons, we now compare the performance of the trained transformer model to the
+(p-regularized 2SLS and OLS estimators (with all regularization parameters set to 1). The results are shown in Figure
+
+These results suggest that the trained transformer model is capable to handle multicollinearity in IV regression problems,
+even though it has not been specifically trained with multicollinearity tasks.
+
+C.4 Experiments on Complex Non-Linear IV Problem
+
+As a supplement to Section|4.2| we examine a more complex scenario where the instrument z has non-linear effect on
+the endogenous regressor x. We consider the following data generating process:
+
+y=(B,")+e1, and x =g(z) + €2,
+
+where g : IR? — R? is a two-layer fully connected neural network with ReLU activation function. Similar to Section
+the test prompts are generated using Algorithm{1] with all task parameters and weights of neural network sampled
+from standard Gaussian distribution. The results are shown in Figure|6} From this figure, we can see that the trained
+transformer model still achieves optimal performance in this complex non-linear setting.
+
+C.5 Experiments on Varying Endogeneity Strength
+
+As a supplement to Section 4.2] we examine the performance of the trained transformer model in standard IV tasks
+with varying endogeneity strengths. The strength of endogeneity is determined by the correlation between a and the
+endogenous error €,;. To vary the endogeneity strength, in Algorithm|1] we multiply w by a factor r € (0,2) when
+generating test prompts. The results are shown in Figure}7| which illustrates that the trained transformer model is
+comparable with the optimal 2SLS estimator in these standard IV tasks, regardless of the endogeneity level.
+
+35
+
+=============================
+Error? vs In-Context Sample Size (Non-Linear IV)
+
+12
+
+Z5LS ICPE
+=«=: 2SLS MSE
+ewer OLS ICPE
+=--- OLS MSE
+—— Transformer ICPE
+
+— Transformer MSE
+
+10°
+
+Error?
+Oo)
+
+—— ee ee ee ee ee ee a cee cee
+
+Number of In-context Samples
+
+Figure 6: The ICL performance of the trained transformer model in complex non-linear endogeneity tasks where the IV
+has non-linear effect on the endogenous variable. The curves are averaged over 500 simulations.
+
+Error? vs Endogeneity Level
+
+—— 2SLS ICPE
+o==: 2SLS MSE
+>} —— OLSICPE
+--- OLS MSE
+4| —— Transformer ICPE
+
+— Transformer MSE
+
+—
+—
+_
+_
+_—
+=
+=
+-”
+
+gr
+=
+—_
+-_— —-—
+-_ ———
+- —
+- ——
+— — -_——
+— a
+—— -—
+
+—_—
+_
+oo
+—— —— =
+
+0.25 0.50 O75 421.00 1.25 21.50 21.75 2.00 °&4«.117 18 19 20
+Endogeneity Level
+
+Figure 7: The ICL performance of the trained transformer model in tasks with varying endogeneity strengths. The
+curves are averaged over 500 simulations.
+
+C.6 Experiments on Real-World Dataset
+
+In this section we provide an example to illustrate how the pretrained transformer model can be applied to a real-world
+dataset. We use the dataset from the study of|Angrist and Evans][1998]. This study investigates the effect of childbearing
+on labor supply. For demonstration purpose, we consider a simplified setup. We focus on a subset of the dataset that
+contains 6421 samples from Alabama. The outcome variable y is mother’s labor supply (number of working weeks in a
+year divided by 52), the endogenous variable x is the number of children (> 2), and the instrument z is an indicator
+variable of whether the first and second children are of the same sex”.
+
+For each run we randomly select 50 samples from the dataset, and make the boxplot of the estimated 6 over 500 rung°|
+As the ground truth effect 3 is unknown, we compare them to the OLS and 2SLS estimates over all samples. The
+results are shown in Figure|8|
+
+The final estimate Ggpt = —0.091, which suggests that with each increase in the number of children, the mother’s
+labor supply is expected to drop 9.1% (approximately 4.73 weeks per year). This result is closer to the 2SLS estimate
+
+Research found that parents of same-sex siblings are significantly more likely to go on to have an additional child |Westof
+1972], while it is not directly correlated with mother’s labor supply as mixture of sex of the first two children can be
+considered as randomly assigned.
+
+°For large enough model that can fit in the entire dataset, this step can be ignored. As shown in the simulation study in Section|4]
+a single estimate is expected to perform at least as good as 2SLS estimator, given the same number of samples.
+
+36
+
+=============================
+Boxplot of Estimated Coefficient
+
+0.025
+--- Bors= —0.023
+
+0.000 --- Basis= —0.089
+--- Bopr= —0.091
+
+0.025 poeeeensrereneserreeerener seen eseeeeseresese
+-0.050
+
+-0.075
+
+Estimated B
+
+0.100
+
+-0.125
+
+-0.150
+
+O
+
+Figure 8: The boxplot of transformer’s estimates over 500 runs on the labor supply dataset, comparing to the OLS and
+2SLS estimates. Sept is taken to be the median of all runs. The gray box represents the interquartile range, where
+the middle 50% of the estimated values fall. The whiskers of the box indicate the spread of the estimates. Any points
+falling outside of the whisker can be considered as outliers.
+
+Ges_ts = —0.089 than the OLS estimate Go.s = —0.023. This example demonstrates the potential of the pretrained
+transformer model in handling real-world IV problems.
+
+C.7 Experimental Detail
+
+The training of the transformer in our experiment was conducted on a Windows 11 machine with the following
+specifications:
+
+¢ GPU: NVIDIA GeForce RTX 4090
+¢ CPU: Intel Core 19-14900KF
+¢ Memory: 32 GB DDRS, 5600MHz
+
+The training process took around 10 hours.
+
+37

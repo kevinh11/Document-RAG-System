@@ -1,0 +1,302 @@
+ 
+ 
+ 
+UNIVERSITAS MULTIMEDIA NUSANTARA 
+ 
+ 
+ USER GUIDE – IT DEPARTMENT  
+STUDENT ENROLLMENT 
+ 
+ 
+Revisi 4 
+ 
+ 
+ 
+Tanggal dibuat:  11-04-2025 
+Tanggal diberlakukan: 14-04-2025  
+ 
+ 
+ 
+ 
+
+ 
+User Guide – Student Enrollment                                   SPT-14/PM-01/SOP-01/Form-05-Rev.0 
+ 
+(Student) Enrollment 1.4 2 of 13  
+DAFTAR ISI  
+1. TUJUAN .............................................................................................................................................................................. 4 
+2. REFERENSI ....................................................................................................................................................................... 4 
+3. RINCIAN PANDUAN......................................................................................................................................................... 4 
+3.1. PRA KRS ................................................................................................................................................................... 4 
+3.2. KRS ........................................................................................................................................................................... 7 
+ 
+  
+ 
+User Guide – Student Enrollment                                   SPT-14/PM-01/SOP-01/Form-05-Rev.0 
+ 
+(Student) Enrollment 1.4 3 of 13  
+Distribusi Dokumen 
+No. Nama Penerima Area (Department / Program Studi) 
+1 Mahasiswa Seluruh mahasiswa UMN 
+2 Dosen Seluruh dosen UMN 
+3 BIA Seluruh staf BIA 
+4   
+ 
+Document Change Record 
+Revisi Tanggal Perubahan Nama 
+0 01-08-2015 
+(menggunakan format panduan lama) Dokumen efektif 
+diimplementasikan 
+Danryray 
+1 09-01-2021 
+(menggunakan format panduan lama) Penambahan Kampus 
+Merdeka dan update beberapa screen shot 
+Danryray 
+2 01-04-2021 Penambahan pra krs Danryray 
+3 29-10-2021 Update screen shot utk pra krs (3.1) Danryray 
+4 11-04-2025 Update fitur pra krs (failed course) Danryray 
+ 
+ 
+ 
+User Guide – Student Enrollment                                   SPT-14/PM-01/SOP-01/Form-05-Rev.0 
+ 
+(Student) Enrollment 1.4 4 of 13  
+1. Tujuan 
+Dokumen ini bertujuan membantu mahasiswa dalam melakukan pendaftaran Pra KRS 
+dan KRS. 
+2. Referensi 
+Dokumen ini dibuat berdasarkan proses bisnis yang berlaku di UMN.  
+3. Rincian Panduan 
+Berikut ini langkah-langkah untuk mendaftar Pra KRS dan KRS. 
+3.1. Pra KRS 
+Deskripsi  Merencanakan mata kuliah yang akan diambil untuk semester berikutnya  
+Menu  Self Service > Enrollment > Pre Enrollment  
+Ketika menu Pre Enrollment diklik, sistem akan menampilkan halaman seperti berikut.  
+ 
+ 
+ 
+ 
+
+ 
+User Guide – Student Enrollment                                   SPT-14/PM-01/SOP-01/Form-05-Rev.0 
+ 
+(Student) Enrollment 1.4 5 of 13  
+Berikut adalah penjelasan per bagian. 
+ 
+a. Remaining Units: sisa sks yang masih dapat digunakan  
+b. Max Units: total sks maksimum yang dapat digunakan  
+c. Current GPA : IPS pada 1 semester sebelumnya dari saat ini (ketika KRS, berarti 
+acuannya menjadi 2 semester sebelumnya)  
+d. Cumulative GPA: IPK 
+ 
+e. My Advisor : pembimbing akademik. Jika mahasiswa belum memiliki pembimbing 
+akademik, proses pendaftaran Pra KRS tidak dapat dilakukan  
+f. Shopping Cart: tempat menyimpan mata kuliah Pra KRS yang telah dipilih  
+g. Will be taken in, kolom ini perlu diisi dengan semester y ang di rencanakan oleh 
+mahasiswa akan mengambil mata kuli ah tersebut . Aturan terkait semester yang bisa 
+dipilih dapat mengacu pada panduan kurikulum atau akademik . 
+h. Add to Shopping Cart: tombol yang perlu diklik setelah memilih mata kuliah pada tabel 
+Reguler Course 
+i. Submit to Academic Advisor: tombol yang perlu diklik setelah semua mata kuliah telah 
+dimasukkan pada Shopping Cart. Ketika tombol ini diklik, pembimbing akademik akan 
+melakukan peninjauan terhadap mata kuliah yang telah di -submit. 
+j. Drop from Shopping Cart, tombol untuk menghapus mata kuliah yang belum di-submit 
+ke pembimbing akademik. Mata kuliah yang belum lulus atau mata kuliah pemaketan 
+akan otomatis masuk shopping cart dan tidak bisa di-drop. 
+ 
+
+ 
+User Guide – Student Enrollment                                   SPT-14/PM-01/SOP-01/Form-05-Rev.0 
+ 
+(Student) Enrollment 1.4 6 of 13  
+ 
+k. Bagi mahasiswa yang memiliki mata kuliah yang belum lulus, tabel “Must be re-enrolled” 
+akan otomatis ditampilkan, sedangkan mahasiswa yang seluruh mata k uliahnya lulus, 
+tabel ini otomatis akan hilang. 
+l. Bagi mahasiswa yang memenuhi syarat tertentu secara akademik, tautan Show Reguler 
+dan Show Elective Cross Program akan ditampilkan.  
+a. Show Reguler, memunculkan daftar mata kuliah sesuai prodi  masing-masing 
+b. Show Elective Cross Program, memunculkan daftar mata kuliah dari prodi lain  
+m. Pada tabel Reguler Course/Elective Course akan muncul daftar mata kuliah yang dapat 
+dipilih. Pada kolom Status terdapat informasi yang terdiri dari  
+a. Taken:  mata kuliah sudah pernah diambil  
+b. In Progress: mata kuliah sedang ditempuh  
+c. Transfer: mata kuliah sudah pernah diambil melalui proses transfer dari prodi 
+atau kampus lain 
+Klik pada kolom Add untuk memilih seluruh mata kuliah yang ingin didaftarkan, kemudian 
+tekan Tombol Add to Shopping Cart yang berada di atasnya untuk memasukkan mata 
+kuliah pada Shopping Cart. 
+n. Pada tabel Kampus Merdeka akan muncul seluruh kegiatan at au skema MBKM 
+(Merdeka Belajar Kampus Merdeka) yang tersedia untuk masing -masing prodi. Jika 
+ingin memilih kegiatan MBKM, cukup pilih kegiatannya saja dan mata kuliah yang ada 
+pada kegiatan tersebut akan otomatis masuk pada Shopping Cart.  
+ 
+ 
+ 
+ 
+
+ 
+User Guide – Student Enrollment                                   SPT-14/PM-01/SOP-01/Form-05-Rev.0 
+ 
+(Student) Enrollment 1.4 7 of 13  
+3.2. KRS 
+Deskripsi  Mendaftarkan mata kuliah yang akan diambil untuk semester berikutnya  
+Menu  Self Service > Enrollment > Enrollment: Shopping Cart  
+Gambar di bawah mengilustrasikan alur pengisian KRS secara umum.  
+ 
+Proses pengisian KRS dibagi menjadi beberapa proses dengan penjelasan sebagai berikut.  
+1. Ketika halaman Enrollment: Shopping Cart terbuka, terdapat 4 bagian utama yang perlu 
+diperhatikan.  
+a. Enrollment Periode  
+Informasi semester KRS yang sedang dilangsungkan.  
+b. Shopping Cart  
+Bagian yang menampung seluruh matakuliah yang ingin diambil sebelum didaftarkan ke 
+jadwal/schedule mahasiswa.  
+c. Course List  
+Tabel yang menampilkan seluruh kelas dari matakuliah yang dibuka oleh BAAK sesuai 
+dengan jurusan yang diambil oleh mahasiswa.  
+d. My Schedule  
+Daftar matakuliah yang sudah berhasil menjadi mata kuliah mahasiswa (matakuliah 
+yang ada pada daftar My Schedule adalah matakuliah yang telah berhasil didaftarkan).  
+
+ 
+User Guide – Student Enrollment                                   SPT-14/PM-01/SOP-01/Form-05-Rev.0 
+ 
+(Student) Enrollment 1.4 8 of 13  
+ 
+2. Proses Pengambilan Matakuliah  
+Mahasiswa dapat memilih dan mengambil matakuliah pada halaman Enrollment: Shopping 
+Cart dengan proses: 
+a. Memilih kelas 
+Mahasiswa dapat memilih kelas dengan memberikan checklist pada kolom add dalam 
+tabel Course List. 
+b. Memilih Kampus Merdeka 
+Khusus bagi mahasiswa yang dapat memilih Kampus Merdeka, silakan klik tautan Go 
+to Kampus Merdeka. 
+ 
+Setelah itu, tabel Course List akan menghilang dan akan digantikan oleh tabel Kampus 
+Merdeka. Pilih salah satu kegiatan dengan mencentang pada bagian yang disediakan.  
+ 
+ 
+ 
+ 
+ 
+
+ 
+User Guide – Student Enrollment                                   SPT-14/PM-01/SOP-01/Form-05-Rev.0 
+ 
+(Student) Enrollment 1.4 9 of 13  
+ 
+c. Menambahkan ke Shopping Cart 
+Setelah kelas-kelas atau kegiatan kampus merdeka dipilih, mahasiswa harus menekan 
+tombol Add to Shopping Cart  untuk memasukkan kelas -kelas tersebut ke dalam 
+keranjang penampung sementara ( Shopping Cart). 
+d. Menghapus kelas dari Shopping Cart 
+Bila ada kelas yang ingin dihapus dari Shopping Car t, mahasiswa dapat memberi 
+checklist pada kolom delete terhadap kelas yang ingin dihapus dari Shopping Cart . 
+Setelah itu, mahasiswa hanya perlu menekan tombol Clear Shopping Cart . Nantinya, 
+seluruh matakuliah yang sudah diberi centang akan dihapus dan dike mbalikan ke 
+Course List. 
+e. Go to Confirmation Page 
+Setelah seluruh kelas yang diinginkan oleh mahasiswa telah ditampung dalam shopping 
+cart, mahasiswa harus mendaftarkannya ke My Schedule. Hal tersebut dapat dilakukan 
+dengan menekan tombol Go to Confirmation  Page. (Penjelasan tentang halaman 
+confirmation page dapat dilihat pada modul berikutnya)  
+Catatan:  
+Perlu diingat, shopping cart hanyalah penampung sementara sebelum kelas 
+didaftarkan menjadi jadwal kuliah. Jadi, kelas yang sudah ada  pada Shopping Cart 
+harus diselesaikan hingga kelas tersebut muncul pada tabel My Schedule . 
+ 
+ 
+ 
+ 
+
+ 
+User Guide – Student Enrollment                                   SPT-14/PM-01/SOP-01/Form-05-Rev.0 
+ 
+(Student) Enrollment 1.4 10 of 13  
+ 
+3. Halaman Shopping Cart 
+Halaman ini adalah halaman yang menampilkan kelas yang ditampung pada Shopping Cart 
+setelah tombol Go to Confirmation Page  ditekan. Untuk me ndaftarkan matakuliah yang 
+sudah ada pada Shopping Cart, tekan tombol Proceed To Step 2 Of 3.  
+ 
+Setelah tombol Proceed to Step 2 of 3 ditekan, mahasiswa akan diarahkan menuju halaman 
+Confirm Classes . Pada halaman ini mahasiswa hanya perlu menekan tombol Finish 
+Enrolling. 
+ 
+ 
+ 
+ 
+ 
+ 
+
+ 
+User Guide – Student Enrollment                                   SPT-14/PM-01/SOP-01/Form-05-Rev.0 
+ 
+(Student) Enrollment 1.4 11 of 13  
+ 
+ 
+4. Halaman View Results 
+Pada halaman View Results  akan dilakukan pengecekan untuk semua syarat pengisian 
+Enrolment/KRS, antara lain tunggakan keuangan, tunggakan buku, pra -syarat, minimal 
+SKS, dll. Apabila matakuliah berhasil diamb il, statusnya adalah CENTANG HIJAU (√) , 
+sedangkan bila pengecekannya gagal, statusnya adalah SILANG MERAH (X). 
+ 
+Beberapa istilah yang penting adalah  
+a. Hold 
+Mahasiswa memiliki tunggakan kewajiban yang perlu diselesaikan. Kewajiban 
+mahasiswa dapat dilihat pada menu Self Service > Student Center pada kotak yang 
+berjudul Holds sebelah kanan. 
+b. Prerequisite 
+Kelas yang diambil memiliki prasyarat matakuliah yang belum tuntas. Mahasiswa 
+dapat menghubungi posko KRS untuk melihat jenis matakuliah yang menjadi  
+prasyarat. 
+c. Capacity 
+Kelas yang diambil sudah penuh kapasitasnya. Mahasiswa perlu menghubungi posko 
+KRS untuk meminta penambahan kapasitas.  
+ 
+
+ 
+User Guide – Student Enrollment                                   SPT-14/PM-01/SOP-01/Form-05-Rev.0 
+ 
+(Student) Enrollment 1.4 12 of 13  
+d. Reserve 
+Kelas yang diambil sudah disiapkan secara khusus untuk program studi lain. 
+Mahasiswa dapat menghubungi posko KRS untuk mengetahui kelas-kelas yang dapat 
+dipilih sesuai program studinya.  
+e. Maximum Unit 
+Mahasiswa tidak dapat mengambil kelas karena keterbatasan jumlah SKS yang dapat 
+diambil. Untuk pengecekkan sks maksimum dapat dilihat melalui menu Self Service  
+> Enrollment > Enrollment Dates atau pada halaman Enrollment: Shopping Cart  
+yang menunjukkan keterangan tentang SKS.  
+Proses pengisian KRS hingga menjadi jadwal kuliah selesai sampai pada tahap ini. 
+Untuk mengecek matakuliah yang sudah berhasil diambil, mahasisw a dapat melihat 
+pada halaman Enrollment: Shopping Cart, lalu lihat pada bagian MY SCHEDULE atau 
+masuk ke menu Self Service > Enrollment > My Weekly Schedule.  
+ 
+Pada halaman Enrollment: Shopping Cart , mahasiswa dapat menambah/mengambil lagi 
+mata kuliah lain selama tidak bentrok dengan jadwal yang sudah ada pada My Schedule 
+dan sisa SKS maksimum masih mencukupi  
+5. Drop Classes/Menghapus Kelas.  
+Mahasiwa dapat melakukan penghapusan terhadap kelas yang sudah dipilih selama masa 
+KRS mahasiswa tersebut masih berlangsung. Halaman ini dapat diakses melalui menu Self 
+Service > Enrollment > Enrollment Drop Classes  
+
+ 
+User Guide – Student Enrollment                                   SPT-14/PM-01/SOP-01/Form-05-Rev.0 
+ 
+(Student) Enrollment 1.4 13 of 13  
+ 
+Pilih matakuliah yang  ingin dihapus (berikan  check pada kolom select), lalu tekan tombol 
+Drop Selected Classes. 
+ 
+Pada halaman konfirm asi, silakan tekan Finish Dropping untuk memproses penghapusan 
+kelas. 
+ 
+Apabila matakuliah berhasil dibatalkan, statusnya adalah CENTANG HIJAU (√), sedangkan 
+apabila gagal, statusnya adalah SILANG MERAH (X). 
+ 
+ 
+ 
+

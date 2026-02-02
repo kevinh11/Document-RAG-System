@@ -1,0 +1,1990 @@
+=============================
+Unambiguous Efficiency of Random Allocations
+Eun Jeong Heo
+University of Seoul
+eunjheo@uos.ac.kr
+Vikram Manjunath
+University of Ottawa
+vikram@dosamobile.com
+Samson Alva
+University of Texas
+at San Antonio
+samson.alva@gmail.com
+January 2025
+Abstract
+In the problem of allocating indivisible objects via lottery, a social planner often
+knows only agents’ ordinal preferences over objects, but not their complete preferences over lotteries. Such an informationally constrained planner cannot distinguish
+between different utility profiles that induce the same rankings over the objects. In
+this context, we ask what it means to adjudge an allocation as efficient.
+We introduce the concept of unambiguous efficiency, which guarantees no further
+Pareto improvement regardless of how agents’ ordinal preferences extend to lotteries.
+We compare this concept with the predominant formulation of e fficiency in the random allocation literature and explore some structural properties. As an application
+to mechanism design, we characterize the class of efficient and strategy-proof ordinal
+mechanisms that satisfy certain regularity conditions.
+JEL classification: C70, D61, D63.
+Keywords: probabilistic assignment; efficiency; strategy-proofness; ordinality
+1
+arXiv:2401.11899v3 [econ.TH] 20 Feb 2025
+=============================
+1 Introduction
+It would not be controversial for us to say that efficiency is the central normative consideration in most economic analyses. We have long converged on a formulation of this
+concept that says: if moving from x to y makes someone better offwithout making anyone worse off, x is not efficient. This concept has been studied across di fferent economic
+contexts. We investigate its application to object allocation through lotteries. We begin
+our analysis by tracing the intellectual lineage of efficiency, from its origins to the recent
+literature on random allocation mechanisms.
+We attribute this efficiency notion to Pareto, but Edgeworth refers to it even earlier in
+his Mathematical Psychics (Edgeworth, 1881, p. 27, emphasis in original): “the utility of
+any one contractor must be a maximum relative to the utilities of other contractors being
+constant, or not decreasing.” Like Edgeworth, Pareto describes his now-eponymous e fficiency concept while formalizing the sense in which an equilibrium allocation is optimal.
+In Pareto (1902), having drawn indi fference curves of two individuals through a point,
+he remarks on the point of tangency,m, as follows (the English translation is from Pareto
+(2008)):1
+Il punto m gode dunque della propriet`a che da esso non ci si pu `o allontanare,
+col baratto, o con altro simile ordinamento tale che ci `o che `e tolto ad un individuo viene dato all’altro, per modo di fare crescere entrambe le ofelimit `a
+totali dei due individui.
+[The point m therefore enjoys the property that it is not possible in departing
+from it, by barter, or by some similar arrangement such that what is taken
+away from one individual is given to another, to increase the total ophelimities
+of both individuals.]
+This description applies to allocations of indivisible goods, but Arrow (1951) expands its
+scope. In discussing the compensation principle, Arrow states an efficiency criterion that
+amounts to Pareto efficiency and says “this formulation is certainly not debatable except
+perhaps on a philosophy of systematically denying people whatever they want.” By the
+1970s, Pareto-efficiency was accepted as a fundamental normative criterion without need
+for an explanation. For instance, in imposing the requirement of Pareto-e fficiency on
+1Pareto used a common origin for both individuals rather than what we have come to call the Edgeworth
+box. The diagram in Edgeworth (1881) is not what we now know as the Edgeworth box. Pareto subsequently
+discovered the box in Pareto (1906). So, perhaps we should call them the Pareto-box and Edgeworthefficiency. We thank William Thomson for bringing up the murky issues of attribution for these ideas. For
+more, see Tarascio (1972).
+2
+=============================
+voting schemes, Zeckhauser (1973) merely says that it is “unambiguous,” yet makes an
+argument for the other requirement (non-dictatorship).
+In first studying the problem we study here, the allocation of indivisible goods via
+lottery, Hylland and Zeckhauser’s (1979) primary objective is Pareto-efficiency. In their
+model, each agent has von Neumann-Morgenstern (vNM) utility function with which
+they compare lotteries over the objects. Edgeworth’s and Pareto’s descriptions of Paretoefficiency translate naturally to such a setting and they mean the same thing. The equivalence relies on agents’ preferences over lotteries being complete.
+A subsequent line of research on allocation via lotteries pertains to ordinal allocation
+mechanisms, building on Bogomolnaia and Moulin (2001), and the current paper contributes to this literature. So, we consider allocation mechanisms that respond only to
+the ordinal content of agents’ preferences without regard for intensities. The restriction
+to ordinal mechanisms may be driven by cognitive or informational constraints. Specifically, vNM preferences may not be adequate to represent agents’ preferences (see, for
+instance, Kagel and Roth (1995)). Even if they are adequate, incentive compatibility in
+such settings (alongside some regularity conditions) also implies ordinality.2
+The analysis of e fficiency in an ordinal context is less straightforward than informationally unconstrained settings. Rather than comparing lotteries on the basis of vNM
+utilities, a natural approach is to compare based on the first order stochastic dominance.
+Bogomolnaia and Moulin (2001) define “ordinal efficiency” (much of the subsequent literature calls it “sd-e fficiency”) so that an allocation π is e fficient if there is no π′ that
+stochastically dominates π for each agent. There is a vast literature following this approach. Perhaps because Pareto-e fficiency is now a standard concept, this formulation
+has been accepted and built upon with little discussion of its import.
+Both Edgeworth’s and Pareto’s descriptions of efficiency are that an agent cannot be
+made better offsubject to a constraint. Edgeworth’s constraint is not making others worse
+off, while Pareto’s is making others better offas well. Completeness of the welfare comparisons (preferences) renders these equivalent. However, the first order stochastic dominance relation is incomplete. Thus, the e fficiency concept of Bogomolnaia and Moulin
+(2001), which corresponds to Pareto’s description, is not the only way to define efficiency
+of an ordinal mechanism. We argue for an alternative that has a more clear-cut normative interpretation. If each agent has a well defined preference over lotteries (whether
+vNM or not), even if we are interested in ordinal mechanisms, we should still make e ffi2Under a strong property called “uniform cone continuity,” Ehlers et al. (2020) show that strategyproofness alone implies ordinality in a very general model. Even with a substantially weaker notion of
+continuity, Heo and Manjunath (2025) show that incentive compatibility alongside e fficiency, neutrality
+and non-bossiness implies ordinality in the case of 3 agents.
+3
+=============================
+ciency judgements with regard to these preferences over lotteries. In other words, a social
+planner may want an allocation whose e fficiency is robust to the information they cannot access (specifically, intensity of preferences between objects). However, an ordinally
+constrained planner cannot distinguish between different utility profiles that induce the
+same ordinal preferences. Thus, they can only be sure that an allocation is e fficient if
+it is e fficient for all the utility profiles that induce the ordinal preferences they see. In
+this sense, we refer to it as unambiguous e fficiency. The ambiguity, from the planner’s
+perspective, is about agents’ complete preferences over lotteries. Rather than a single
+preference profile, they have to make judgements about efficiency for a set of preference
+profiles. This is the notion in Gibbard (1977) with regard to probabilistic, yet ordinal,
+voting schemes. Gibbard (1977) refers to “Pareto optimality ex ante” with regard to vNM
+utilities. To extend this definition to ordinal mechanisms, he says that a lottery is “Pareto
+optimific ex ante” at a ordinal preference profileP if it is Pareto optimal ex ante for every
+profile of vNM utilities consistent with P .3 We will eschew the term “optimificity” and
+stick with efficiency.4
+Unlike this notion, Bogomolnaia and Moulin’s (2001) efficiency only amounts to efficiency for some consistent vNM utility profile (McLennan, 2002) (see also Carroll (2010)
+and Aziz et al. (2015), or Cho and Do ˘gan (2016) for lexicographic preferences). Importantly, an allocation may be deemed efficient in this sense even if it is not efficient for the
+actual utility profile. For this reason, we will refer to it as ambiguous efficiency. Again,
+the ambiguity is from the planner’s perspective: for the set of utility profiles they have
+in mind, the allocation is guaranteed to be e fficient for some, but not necessarily all of
+them. We give a graphical illustration of this idea in the Marshak triangle for three objects a, b, and c (Fig. 1). Suppose that agent i has a vNM utility function ui such that
+ui(a) > ui(b) > ui(c). Given a lottery πi, the lotteries that stochastically dominate πi are in
+the cone marked (A). The lotteries that are dominated by πi are in the cone marked (B).
+The lotteries in the cones marked (C) and (D) neither dominate nor are dominated by πi.
+Since ui is vNM, i’s indifference curve through πi is a line that passes through the cones
+(C) and (D). We depict the indifference curve through πi with a dashed line and an arrow
+showing the direction of increasing utility. For each allocation π′, ambiguous e fficiency
+3In this paper, We follow the temporal terminology of Gibbard (1977) with regard to the realization of
+the lottery over sure allocations. Thus, “ex ante” means “before the lottery is realized” while “ex post”
+means “after the lottery is realized.” Though obvious, we hope to avoid any confusion this may cause for
+readers steeped in the literature where the temporal frame of reference is the realization of individuals’
+preferences (or types more generally).
+4For a collective decision where agents have single-peaked preferences, Ehlers et al. (2002) show that
+this definition of e fficiency amounts to placing positive probability only on Pareto e fficient deterministic
+outcomes.
+4
+=============================
+π′′
+i
+b c
+a
+(A)
+(B)
+(D)
+(C)
+πiπ′
+i
+Figure 1: A graphical illustration of how the incompleteness of the stochastic dominance
+relation has consequences for the definition of efficiency
+merely requires that not all agents can receive a lottery in the region corresponding to
+cone (A). So, at least one agent, perhaps i receives a lottery outside (A), as depicted. The
+lottery π′
+i is not comparable by stochastic dominance to πi, even though i prefers it. On
+the other hand, the only way an allocation can be e fficient for every ordinally equivalent profile of utility functions is if any change, say to π′′, moves some agent into the
+region corresponding to (B) as shown in the figure. This yields an alternative definition
+of unambiguous efficiency based on stochastic dominance that is decidedly stronger than
+ambiguous efficiency. An advantage to this definition of efficiency is thateven if agents do
+not have vNM preferences, as long as actual preferences are completions of the stochastic dominance relation, it does not allow any further improvement with regards to their
+actual preferences.
+In this paper we explore some implications of unambiguous e fficiency. To the best of
+our knowledge this approach to e fficiency has not been pursued in the random allocation setting. However, a corresponding formulation of e fficiency has been studied in the
+literature on fair division of indivisible goods (Brams et al., 2003; Aziz et al., 2016; Manjunath and Westkamp, 2024). Since agents’ preferences are over sets of objects, like ordinality in our setting one may wish to compute fair divisions using only agents’ marginal
+preferences over objects. A notion of dominance analogous to the first order stochastic
+dominance gives a partial order, and there are again two ways to define efficiency.
+Our contributions are as follows. First, we formally define unambiguous e fficiency
+as discussed above. We provide a necessary condition on allocations for them to be unambiguously efficient. Moreover, we show that unambiguously e fficient allocations are
+combinatorial (Aziz et al., 2015), meaning that whether or not an allocation is e fficient
+is determined by which objects each agent receives with positive probability regardless
+5
+=============================
+of magnitude. Second, we argue that e fficiency, even in probabilistic settings, is hardly
+compatible with a basic notion of fairness, even though the purpose of randomization is
+to typically to achieve equity. Symmetry says that agents who have the same preferences
+ought to receive the same lottery. If the planner only sees ordinal preferences, symmetry
+is a rather strong property: even agents with vastly different preferences over lotteries are
+indistinguishable. We demonstrate that symmetric allocations are susceptible to severe
+efficiency losses. Specifically, we show that as the number of agents grows, the worst case
+welfare cost of imposing symmetry alongside ordinality is as high as it could possibly be
+(Example 3). Some well-known ordinal rules, such as the probabilistic serial rule and
+random serial dictatorship, also suffer such severe losses.
+Third, we show that randomization is still feasible under efficiency, albeit to a limited
+extent, and contrast the strength of unambiguous e fficiency to that of ambiguous e fficiency on the class of random serial dictatorship allocations, which are frequently used
+in practice. They involve drawing an ordering of the agents at random and assigning
+each agent, according the realized ordering, their most preferred object among those remaining. However, these allocations are not necessarily ex ante e fficient (Hylland and
+Zeckhauser, 1979; Bogomolnaia and Moulin, 2001). It turns out that restricting the set
+of orders over which one randomizes can correct this flaw at the cost of fairness. Harless and Phan (2022) characterize such sets of orders that ensure ambiguous e fficiency
+of random serial dictatorship allocations. They call a set of orders that vary only in how
+three consecutive agents are ranked “adjacent-three” sets and show that these are maximal sets over which randomized serial dictatorship is ambiguously e fficient. We show
+that “adjacent-two” sets are maximal if one seeks unambiguous e fficiency, rather than
+ambiguous efficiency (Proposition 3).
+Finally, we consider the question of incentives. What mechanisms can an ordinally
+constrained social planner use to elicit preferences truthfully? We characterize the class
+of all ordinal mechanisms that are unambiguously e fficient, strategy-proof, and satisfy
+some regularity conditions (non-bossiness, neutrality, and bounded invariance) (Theorem 1). To define this class of mechanisms, we provide a novel recursive algorithm. Given
+a supply level between zero and one for each object, the algorithm assigns lotteries to one
+or two agents at a time. When allocating to a single agent (“monarchy”), it assigns them
+their most preferred lottery subject to the supply vector. When allocating to two agents
+(“diarchy”), call them i and j, it first computes i’s most preferred lottery, πi, subject to
+supply. Then it computes i’s most preferred lottery,π′
+i, subject to supply after removing
+j’s most preferred lottery. It assigns toi, for a fixed α, the lottery απi + (1− α)π′
+i. It allocates the analogous lottery to j. It is as though i and j flip an α-weighted coin, the winner
+6
+=============================
+picks first, and the other picks second. Having allocated lotteries to one or two agents
+as described above, the algorithm removes these agents and subtracts from the supply
+vector what it has allocated to them. It solves the remaining problem recursively with
+the new (residual) supply vector and remaining agents. The choices of successive agents
+to allocate to can depend on allocations that have already been finalized. Specifically,
+who comes next can depend on the identities of the preceding agents and the integrality of their allocations. We call a mechanism induced by this algorithm a “hierarchy of
+monarchies and diarchies”.
+The class of these mechanisms includes, but is not limited to, serial dictatorship mechanisms characterized by Svensson (1999). In this sense, our characterization is in the
+spirit of of Svensson’s (1999) characterization, but in the context of probabilistic allocation. This characterization is not in conflict with Zhou’s (1990) incompatibility between
+strategy-proofness, ex ante efficiency, and an equity property in the form of symmetry. To
+the best of our knowledge, an analogous characterization with ambiguous e fficiency or
+ex post efficiency in place of unambiguous e fficiency does not exist in the literature. To
+this end, Basteck and Ehlers (2023) have recently provided a counterexample to the long
+standing conjecture that strategy-proofness, ex post e fficiency, and symmetry characterize random serial dictatorship.
+We have organized the remainder of the paper as follows. In Section 2, we formally
+define the random allocation problem. We discuss the informational restriction to ordinal preferences in Section 2.1, welfare comparisons in Section 2.2, and e fficiency in Section 2.3. In Section 3, we take up an application of our e fficiency concept to mechanism
+design. We offer some concluding remarks in Section 4. All proofs are in the appendix.
+2 The Model
+Let A be a set of at least three objects and N be a set of exactly as many agents. When
+there are fewer than three objects the issues discussed in this paper become trivial so we
+omit that case. Let ∆(A) be the set of lotteries over A. As it does not cause confusion,
+we identify degenerate lotteries in ∆(A) with A itself. So, for each a ∈ A, we denote the
+lottery that places probability one on a by a. We denote a generic lottery that agent i
+might consume by πi ∈ ∆(A) and its support by supp(πi). Each agent has preferences
+over the lottery that they receive.
+Assumption 1. Agents’ preferences are represented by utility functions, with ui : ∆(A) → R
+representing agent i’s preferences.
+7
+=============================
+We denote by U the universe of possible utility functions for an agent. Fixing the set
+of agents and the objects to assign to them, an economy is described by a profile of agents’
+preferences u ∈ U N .
+We are interested in settings where agents are mapped to objects so that each agent
+consumes a unique object and each object is consumed by a single agent. We consider the
+possibility of randomizing over such bijections. By the Birkho ff-von Neumann Theorem,
+we can think of a (randomized) allocation as a bistochastic matrix (Birkho ff, 1946; von
+Neumann, 1953). That is, an allocation π specifies a lottery over A for each agent i ∈ N
+such that for each a ∈ A, P
+i∈N πia = 1. Denote by Π the set of all such allocations.
+Given that an economy describes each agent’s complete preferences over allocations,
+the definition of e fficiency is straightforward. An allocation π ∈ Π is efficient at u if
+there is no alternative allocation π′ ∈ Π that makes at least one agent better o ffwithout
+making any other agent worse off. Formally, there is no π′ ∈ Π such that for some i ∈ N,
+ui(π′
+i) > ui(πi) and for no i ∈ N, ui(π′
+i) < ui(πi).
+2.1 The Ordinal Informational Environment
+If the social planner, mechanism designer, or whatever other analyst, is able to successfully elicit from each agent complete preferences over lotteries then the definition of
+efficiency above is all we need. However, we are interested in an informationally constrained environment where they must make decisions or evaluations based on onlysome
+aspects of preferences. A salient constraint is that only ordinal preferences are available. Such a constraint might be driven by individuals having di fficulty in articulating,
+let alone conveying, their full preferences over all lotteries (e.g. Kagel and Roth (1995)).
+Or it could be due to incentive concerns (e.g. Ehlers et al. (2020); Heo and Manjunath
+(2025)). Our goal is to draw attention to the definition of e fficiency in such an ordinal
+informational environment.
+We start by formalizing the idea that individuals have well-defined ordinal preferences.
+Assumption 2. For every utility functionui ∈ U that an agent i may have, there is an ordering
+Pi over A such that for each pair a, b ∈ A, ui(a) > ui(b) if and only if a Pi b.
+We say that such ui induces Pi. Next, we do not allow indifference between objects.
+Assumption 3. No distinct objects yield the same utility, so Pi is a linear order over A.
+The upshot of these two assumptions is that in the ordinally constrained environment,
+one must take as the primitive of an allocation problem, profiles of preference relations
+8
+=============================
+in P , the set of strict preference relations (complete, transitive, and antisymmetric binary
+relations) over A. Through the informationally constrained lens, an economy is thereby
+described not by a utility profile in U N but by a preference profile in P N .
+2.2 Expected Utility, Stochastic Dominance, and Welfare
+A natural model of the allocation problem at hand is one where individuals assess
+expected utility (Hylland and Zeckhauser, 1979; Zhou, 1990). Suppose an agent i ∈ N
+compares lotteries in this way. So, ui ∈ U is a von Neumann-Morgenstern (vNM) utility
+function where there is x ∈ RA such that for each πi ∈ ∆(A), ui(πi) = x · πi. We now make
+a richness assumption on U.
+Assumption 4. If ui ∈ U induces the ordering Pi ∈ P , then every von Neumann-Morgenstern
+utility function u′
+i that induces Pi is also in U.
+If all the planner knows is that i has a vNM utility function that induces the ordering
+Pi, then they can still make some unambiguous comparisons in terms ofi’s preferences using stochastic dominance. Given a pair of allocations, π, π′ ∈ Π, we say πi stochastically
+dominates π′
+i at Pi if for each a ∈ A, P
+bPi a πib ≥ P
+bPi a π′
+ib with at least one strict inequality.
+We denote this by πi P sd
+i π′
+i. We use the notation πi Rsd
+i π′
+i if either πi P sd
+i π′
+i or πi = π′
+i.
+Since Rsd
+i is only a partial order, it may be that neither πi Rsd
+i π′
+i nor π′
+i Rsd
+i πi, in which
+case we write π′
+i N sd
+i πi. By definition, N sd
+i is a symmetric relation and if πi N sd
+i π′
+i there
+are a, b ∈ A such that P
+oPi a πio > P
+oPi a π′
+io and P
+oPi b π′
+io > P
+oPi b πio.
+Our last assumption on U is that every utility function in it respects its own stochastic
+dominance relation.
+Assumption 5. For every ui ∈ U , if ui induces Pi ∈ P , then ui respects P sd
+i . That is, for every
+pair πi, π′
+i ∈ ∆(A) such that πi P sd
+i π′
+i, ui(πi) > ui(π′
+i).
+Under our assumptions,
+πi P sd
+i π′
+i if and only if
+
+
+for each ui ∈ U that induces Pi,
+ui(πi) > ui(π′
+i)
+
+ .
+Thus, a planner who sees preferences only through the ordinal lens is still able to identify
+unambiguous welfare comparisons between lotteries for each agent. Moreover, these are
+exactly the ones that can be made based on stochastic dominance.
+9
+=============================
+We also make a similar observation about uncomparable allocations.
+πi N sd
+i π′
+i if and only if
+
+
+there are ui, u′
+i ∈ U both inducing Pi such that
+ui(πi) > ui(π′
+i) but u′
+i(πi) < u′
+i(π′
+i)
+
+ .
+2.3 E fficiency
+Now, we may ask: If individuals have preferences over lotteries, but the planner/analyst
+only knows their ordinal preferences over objects, what should they consider efficient?
+When they see the preference profile P ∈ P N , they only know that the agents’ actual
+preferences are some u ∈ U N that induces P . To be certain that the allocation is truly
+efficient it has to be efficient for every u that induces P . We call such an allocation unambiguously efficient.
+On the other hand, the planner or analyst might use the existential quantifier by only
+asking that there is some u that induces P for which their chosen allocation is e fficient.
+While they could point to this possible utility profile as justification for their choice, there
+is no guarantee that it is e fficient with regard to the agents’ actual preferences. We call
+such an allocation ambiguously efficient.
+In what follows, we start by discussing unambiguous e fficiency and consider some
+of its implications. We then compare it to ambiguous e fficiency. Since the only useful
+information that the planner has is summarized by the stochastic dominance relation for
+each agent, we define them in terms of these relations.
+2.3.1 Unambiguous e fficiency
+As discussed above, an unambiguously e fficient allocation is one that is e fficient no
+matter what the agents’ fine-grained preferences over lotteries are.
+Stated in terms of stochastic dominance: π ∈ Π is unambiguously efficient at P ∈ P N
+if there is no π′ ∈ Π \ {π} such that for each i ∈ N, either π′
+i Rsd
+i πi or π′
+i N sd
+i πi. It is
+equivalent to say that switching from an unambiguously efficient allocation to any other
+makes at least one agentcomparably worse offper their stochastic dominance relation. So,
+if π is unambiguously e fficient at P then for each π′ ∈ Π \ {π}, there is some i ∈ N such
+that πi P sd
+i π′
+i. This formulation guarantees that we can find no Pareto improvement from
+an unambiguously efficient allocation even if we can fully access the agents’ preferences
+over lotteries.
+This notion was first proposed by Gibbard (1977) in the context of ordinal voting
+mechanisms and we adapt it to our allocation model.
+10
+=============================
+We now present several implications of unambiguous efficiency. First, it restricts the
+number of objects that any pair of agents can jointly receive with positive probabilities.
+Lemma 1. If π ∈ Π is unambiguously efficient at P ∈ P , then for each pairi, j ∈ N, |supp(πi)∩
+supp(πj)| ≤ 2.
+This observation seems to significantly restrict the size of an agent’s support, but we
+note that it is not always the case. The following example demonstrates that the support
+size can even be maximal for some agent.
+Example 1 (Support of an unambiguously e fficient allocation). Let N = {1, · · ·,7,8} and
+A = {a1, · · ·, a8}. Consider the following preference profile and an allocation π,
+P1 P2 P3 P4 P5 P6 P7 P8
+a1 a1 a2 a3 a4 a5 a6 a7
+a2 a8 a8 a8 a8 a8 a8 a8
+a3 · · · · · · ·
+a4 · · · · · · ·
+a5 · · · · · · ·
+a6 · · · · · · ·
+a7 · · · · · · ·
+a8 · · · · · · ·
+π =
+
+
+a1 a2 a3 a4 a5 a6 a7 a8
+1 1
+8
+1
+8
+1
+8
+1
+8
+1
+8
+1
+8
+1
+8
+1
+8
+2 7
+8 0 0 0 0 0 0 1
+8
+3 0 7
+8 0 0 0 0 0 1
+8
+4 0 0 7
+8 0 0 0 0 1
+8
+5 0 0 0 7
+8 0 0 0 1
+8
+6 0 0 0 0 7
+8 0 0 1
+8
+7 0 0 0 0 0 7
+8 0 1
+8
+8 0 0 0 0 0 0 7
+8
+1
+8
+
+
+where the preferences over all the unspecified objects in the profile (denoted by dots)
+can be anything. Note that π is unambiguously e fficient at the P and so are any other
+allocations such that the support of each agent’s lottery is exactly the set of objects specified in the preference profile. The condition of limited intersection of support stated in
+Lemma 1 holds at π, yet the support size of agent 1 is maximal. ■
+We now turn to the structure of the set of unambiguously e fficient allocations. An
+efficiency notion X is combinatorial if it is invariant to shifting mass over the same support. That is, X is combinatorial if whenever π ∈ Π satisfies X, it is also satisfied by every
+π′ ∈ Π such that {(i, a) : π′
+ia > 0} = {(i, a) : πia > 0} (Aziz et al., 2015). We can strengthen
+this to say that X is strongly combinatorial if we replace the condition relating π and π′
+with {(i, a) : π′
+ia > 0} ⊆ {(i, a) : πia > 0}. It turns out that unambiguous efficiency is strongly
+combinatorial (as is ambiguous efficiency).
+Proposition 1. Unambiguous efficiency is strongly combinatorial.
+11
+=============================
+As mentioned above, the Birkhoff-von Neumann Theorem tells us that every allocation
+in Π is a convex combination of permutation matrices, which correspond to deterministic
+allocations. In other words, every allocation is a point in the permutohedron. By Proposition 1 if a face of the permutohedron contains an unambiguously efficient allocation, then
+every allocation on that face is unambiguously efficient. So, rearranging or shifting mass
+between permutation matrices in the support of an unambiguously e fficient allocation
+does not compromise efficiency.
+2.3.2 Ambiguous e fficiency
+We now consider the alternative approach that says it su ffices for the planner to just
+find some utility profile to justify their choice of allocation as efficient. Seeing the ordinal
+preference profile P ∈ P N , this planner would say the allocationπ is efficient if there is no
+other allocation π′ that gives every agent either the same lottery asπ or a lottery that beats
+it in stochastic dominance terms. Formally, π ∈ Π is ambiguously efficient at P ∈ P N , if
+there is no π′ ∈ Π \ {π} such that for each i ∈ N, π′
+i Rsd
+i πi. An equivalent definition is to
+say that any alternative to an ambiguously efficient allocation gives at least one agent an
+allocation that is worse or uncomparable in stochastic dominance terms. This has been
+the dominant formulation of efficiency in the literature on random assignment (often under the moniker “sd-efficiency”) since it was first introduced under the name of “ordinal
+efficiency” by Bogomolnaia and Moulin (2001). It is a rather weak property of the allocation in that there may be utility profiles where an ambiguously e fficient allocation is
+actually far from efficient. We demonstrate this in the following example.
+Example 2 (ambiguous e fficiency). Let N = {1,2,3} and A = {a, b, c}. Let P ∈ P N be a
+preference profile such that each i ∈ N prefers a to b and b to c. Let π ∈ Π be such that
+π1 = (1
+2 ,0, 1
+2) and π2 = π3 = (1
+4, 1
+2, 1
+4). It is easy to verify that this allocation is ambiguously
+efficient at P . Suppose that each i has a vNM utility function ui ∈ U that induces Pi:
+u1 u2 u3
+a 1 1 1
+b 1 − ε ε ε
+c 0 0 0
+where 0 < ε < 1
+2. Consider another allocation π′ ∈ Π be such that π′
+1 = (0,1,0) and π′
+2 =
+π′
+3 = ( 1
+2,0, 1
+2). If we move from π to π′, for each i the new lottery π′
+i is uncomparable
+to πi, so π′ does not dominate π as far as ambiguous e fficiency is concerned. Yet, each
+12
+=============================
+agent is enjoys a higher expected utility: for agent 1, it increases from 1
+2 to 1 − ε and for
+the others it increases from 1
+4 − ε
+2 to 1
+2. This Pareto improvement at u demonstrates how
+ambiguous efficiency may be too restrictive in its definition of domination and therefore
+too permissive in which allocations are deemed efficient. ■
+A common impetus for randomization is the desire for treating agents fairly. This
+makes feasible what is, perhaps, the oldest form of fairness, going back over two thousand years to Aristotle’s argument that one should treat equals equally (Aristotle, 1985).
+For the random allocation problem that we study, it first appears in Zhou (1990). An
+allocation π ∈ Π is symmetric (or treats equals equally) at P if agents who have the same
+preference receive the same lottery. That is, for each pair of agents i, j ∈ N, if Pi = Pj then
+πi = πj.
+The main methods of choosing allocations that have been studied in the literature (the
+Probabilistic Serial and Random Serial Dictatorship mechanisms described in Bogomolnaia
+and Moulin (2001)) choose symmetric allocations. However, as we demonstrate in the
+next example, symmetry can lead to substantial losses of welfare. That is, symmetry
+comes at a potentially high cost in terms of efficiency.
+Example 3 (Cost of symmetry). Let P ∈ P N be such that for each i ∈ N , a1 P i a2 . . .P i an.
+Let uε ∈ U N be a vNM utility profile such that for each i ∈ N, uε
+i induces P i. Without
+loss of generality, we normalize uε in a way that for each i ∈ N, i attaches a utility of 1
+to their most preferred object and zero to their least preferred object. Then, for each pair
+of lotteries, πi and π′
+i, the difference (uε
+i (π′
+i) − uε
+i (πi)) measures the change in i’s welfare
+in terms of probability shifted from their least to most preferred object. Let ε > 0 and
+uε ∈ U N be as depicted in the following table:
+uε
+1 uε
+2 . . . u ε
+n
+a1 1 1 . . . 1
+a2 1 − ε (n − 2)ε . . . (n − 2)ε
+a3 (n − 3)ε (n − 3)ε . . . (n − 3)ε
+... ... ... ...
+an−1 ε ε . . . ε
+an 0 0 . . . 0
+Since all of the agents have the same ordinal preferences, the symmetric allocation, π
+gives each agent each object with equal probability of 1
+n, that is ⃗1
+n. Now, consider a trade
+between agent 1 and any other agent j , 1,2 where j gives 1 a portion of j’s share ofa2 in
+13
+=============================
+exchange for some of 1’s shares ofa1 and, for some k > 2, ak. Denote the rate of exchange
+that would leave agent j indifferent to such a trade (so that the gains accrue to agent 1)
+by µk. Solving j’s indifference condition, we see that
+µk = (k − 2)ε
+1 − (n − k)ε .
+Agent 1 gains from such a trade since, per unit of a2 that they receive from j, their expected utility changes by
+−µk + (1− ε) − (1 − µk)(n − k)ε
+which is positive for small enough ε. The volume of this trade is limited by the fact that
+j can only transfer 1
+n units of a2 to agent 1. While agent 1 can engage in such trades with
+more than one j, they are limited by the 1
+n of ak that they have and the constraint that
+they end up with one unit of total probability. Engaging in (n − 2) trades (perhaps evenly
+distributed among all trading partners in N \ {1,2}), agent 1 can achieve the following
+lottery without harm to any other agent:
+πε
+1al =
+
+1
+n
+
+1 −Pn
+k=3 µk
+if l = 1
+n−1
+n if l = 2
+1
+n
+Pn
+k=3 µk otherwise.
+Note that πε does not exhaust all gains from trade, but it suffices to make our point.
+For any δ > 0, we can findε such that uε
+1(π1)− 2
+n ≤ δ and 1−uε
+1(πε
+1) ≤ δ. That is, for small
+enough ε, uε
+1(πε
+1) − uε
+1(π1) is no smaller than n−2
+n − 2δ. So, 1 can achieve gains from trade
+close to the equivalent of shifting n−2
+n mass from their least preferred object ( an) to their
+most preferred object (a1). As the number of agents grows, this goes to 1, the equivalent
+of going from their worst object with certainty to their best object with certainty. ■
+2.3.3 Unambiguous E fficiency Versus Ambiguous Efficiency: Randomizing Over Serial Dictatorship Allocations
+A simple way of finding an efficient allocation is to let agents pick their favorite available object one by one. In fact, we can reach every e fficient deterministic allocation by
+varying the order in which agents pick. We call these serial dictatorship allocations. Of
+course, one can randomize over the ordering, leading to random serial dictatorship allocations. Selecting an allocation by uniformly randomizing over all possible orderings
+is a simple way to provide strong incentives for agents to truthfully convey their ordinal
+14
+=============================
+preferences (Li, 2017; Pycia and Troyan, 2023), but such allocations are not necessarily
+unambiguously efficient or even ambiguously efficient. One way to get around this problem is to randomize over a subset of orderings. In what follows, we compare the extent to
+which this subset has to be restricted to achieve unambiguous e fficiency as compared to
+just ambiguous efficiency. As a point of clarification, in this section we are interested in
+an allocation’s “punctual” property of efficiency at a fixed profile of preferences. In the
+next section we will turn to mechanisms, which map preference profiles to allocations,
+respond to changes in the preference profile.
+Let O be the set of all orderings over N. For each P ∈ P N and each ≻ ∈ O , denote
+the serial dictatorship allocation with respect to ≻ by πP (≻). Given P and a probability
+distribution λ over O, the randomized serial dictatorship allocation with respect to λ,
+which we denote by πP (λ), is the λ-weighted convex combination of πP (≻)s. So,
+πP (λ) =
+X
+≻∈O
+λ(≻) πP (≻).
+Given a subset of orders O′ ⊆ O, we say that O′ is compatible with property X if for
+each λ with support O′ and each P ∈ P N , πP (λ) satisfies X. If, additionally, there is no
+O′′ ⊋ O that is compatible with X, we say that O′ is maximal for X.
+A set of orders, O′, is an adjacent-k set if there is a set of k agents N ′ ⊆ N such that
+1. all orders in O′ agree on N \ N ′.
+2. for each of k! orderings of N ′, there is an ordering in O′ that agrees with it over N ′.
+3. every order in O′ ranks the same agents in N \ N ′ above those in N ′.
+4. agents in N ′ are adjacent in every order in O′.
+We now contrast ambiguous e fficiency and unambiguous e fficiency in terms of their
+maximal sets.
+Proposition 2. (Harless and Phan, 2022) Adjacent-3 sets are maximal for ambiguous e fficiency.
+Proposition 3. Adjacent-2 sets are maximal for unambiguous efficiency.
+These results show that both ambiguous e fficiency and unambiguous e fficiency substantially limit the flexibility of randomization for serial dictatorship allocations. However, weakening unambiguous efficiency to ambiguous efficiency only expands the range
+from adjacent-2 to adjacent-3 sets in terms of adjacent-k sets. Though Harless and Phan
+15
+=============================
+(2022) show that there are other maximal sets for ambiguous efficiency, as far as Adjacentk sets go, k = 3 is maximal.
+3 Incentives and E fficiency
+Until now, we have concerned ourselves only with what a planner might consider efficient. We thought of a planner who had access to ordinal preferences. What if the planner
+has also to worry about manipulative agents? In this section, we consider this mechanism
+design question. Specifically, we describe all the ways a social planner constrained to
+ordinal preferences can implement an efficient allocation subject to incentive constraints
+and some regularity conditions. The strength of our efficiency property makes this novel
+characterization possible: we are unaware of any corresponding characterizations with
+weaker efficiency requirements.
+3.1 Strategy-proofness and Other Properties
+Since we are now turning to incentives, the object of our analysis is a mechanism,
+which maps the information that the planner receives to an allocation. That is, a mapping
+ϕ : P N → Π. We are interested only in such mechanisms that choose an unambiguously
+efficient allocation for every preference profile. We use the notation ϕi(P ) to denote the
+lottery that i ∈ N receives when the planner sees the ordinal preference profile P .
+A standard incentive requirement, originating from Black (1948) and Farquharson
+(1956), is to prevent profitable manipulations by any agent. Stated in terms of stochastic
+dominance: a mechanism isstrategy-proof if for eachP ∈ P N , each i ∈ N, and eachP ′
+i ∈ P ,
+ϕi(P ) Rsd
+i ϕi(P ′
+i , P−i) (Gibbard, 1977; Bogomolnaia and Moulin, 2001). It is equivalent to
+saying that there is no utility profile u ∈ U N , agent i ∈ N, and utility function u′
+i ∈ U
+where u induces ordinal preference profile P ∈ P N and u′
+i induces P ′
+i , such that
+ui(ϕi(P ′
+i , P−i)) > ui(ϕi(P )).
+If the mechanism satisfies this property, the planner can rest assured that, regardless of
+the true utilities, no agent has an incentive to lie about their preference. This is consistent
+with our definition of unambiguous efficiency.
+For the version of our problem without randomization, Svensson (1999) characterizes
+serial dictatorships as the only strategy-proof mechanisms that satisfy certain regularity
+conditions. In what follows, we state versions of these regularity conditions. They deliver
+a characterization of a class of unambiguously e fficient and strategy-proof mechanisms.
+16
+=============================
+As mentioned above, to the best of our knowledge, this is the first such characterization
+for random assignment.
+The first regularity condition is neutrality, which says that a mechanism ought to be
+robust to permuting the names of the objects in A. Formally, ϕ is neutral if for each
+P ∈ P N , and each permutation of the objects ρ, whenever P ′ ∈ P N rearranges P according
+to ρ, for each i ∈ N and a ∈ A, ϕia(P ′) = ϕiρ(a)(P ). This concept first appears in May (1952).
+It has subsequently featured in the literature on allocation of indivisible goods (Svensson,
+1999).
+Second, ϕ is non-bossy if whenever an agent’s reported preferences change without
+affecting what they get, this change does not affect what any agent gets. Formally, for each
+P ∈ P N , each i ∈ N, and each P ′
+i ∈ P such that ϕi(P ) = ϕi(P ′
+i , P−i), we have ϕ(P ) = ϕ(P ′
+i , P−i).
+Non-bossiness was first defined by Satterthwaite and Sonnenschein (1981).
+The final condition, bounded invariance, is also a restriction on how a mechanism
+responds to changes in a single agent’s preferences. It says that if the only changes are
+for objects they rank below a ∈ A, then this should not a ffect how probability shares of
+a are assigned. Formally, ϕ is boundedly invariant if for each P ∈ P N , each i ∈ N, each
+a ∈ A, and each P ′
+i ∈ P , whenever {o ∈ A : o R i a} = {o ∈ A : o R ′
+i a} and Pi and P ′
+i coincide
+on {o ∈ A : o R i a}, for each j ∈ N, ϕja(Pi, P−i) = ϕja(P ′
+i , P−i). This condition, specific to the
+random allocation problem, first appears in Heo (2010).
+3.2 Hierarchies of Monarchies and Diarchies
+We describe a class of mechanisms that are characterized by unambiguous e fficiency,
+strategy-proofness and the above three regularity properties. Informally, these mechanisms operate as follows. The supply of each object is initially set to 1.
+Step 1: Select either a single agent or a pair of agents.
+If we select a single agent, assign to them their most preferred object with certainty.
+If we select a pair of agents i and j, flip a weighted coin to determine who picks
+first and who picks second to be assigned their most preferred object. Of course,
+in the latter case, the allocations of i and j are non-deterministic if and only if they
+have the same favorite object. Reduce the supply of each object by the assignment(s)
+from this step.
+...
+Step k: If at least one object has non-integral supply (strictly between zero and one) at
+the end of the previous step, then select a single agent whose allocation we have yet
+17
+=============================
+to determine. Otherwise, select a single agent or a pair of agents.
+If we select a single agent, assign to them their most preferred lottery from the
+remaining supply of all of the objects. If we select a pair of agents i and j, flip a
+weighted coin to determine who picks first and who picks second to be assigned
+their most preferred object. Reduce the supply of each object by the assignment(s)
+from this step.
+Stop when all agents’ assignments have been determined.
+The selection of single agents or pairs of agents in each step is governed by a selection
+rule that is fixed a priori. It can only depend some aspects of what has transpired in
+earlier steps. Specifically, it can depend on:
+1. whether the supplies of the remaining objects are integral or not,
+2. who have already been assigned in the previous steps, and
+3. who received deterministic assignments and who received non-deterministic ones.
+We call these mechanisms, which are parameterized by selection rules, Hierarchies
+of Monarchies and Diarchies (HMD). The “monarchies” refer to single agents and “diarchies” refer to the pairs of agents. We provide a rigorous definition of the above algorithm and restrictions on the selection of agents in Appendix B along with some detailed
+demonstrative examples.
+To fix ideas, we present a simple example of how such a mechanism works.
+Example 4. Example of an HMD Let N = {1,2,3,4,5}, A = {a, b, c, d, e} and P , ¯P ∈ P N be
+preference profiles such that
+P1 P2 P3 P4 P5
+a a b a b
+e b e e a
+d d c b c
+c e a c e
+b c d d d
+¯P1 ¯P2 ¯P3 ¯P4 ¯P5
+a b b a b
+b a e e a
+d d c b c
+c e a d e
+e c d c d
+Consider an HMD associated with the following simple selection rules: (i) at step 1,
+a diarchy of 1 and 2 is chosen with weight 1
+3 in favor of 1, (ii) at any subsequent step k,
+if the supplies of all the objects are integral and the assignment from Step ( k − 1) is also
+integral, then a diarchy with an equal weight is chosen in the order of 3-4-5 (i.e., the first
+two agents in this ordering among those who have not yet been allocated); otherwise, a
+18
+=============================
+a diarchy 1 and 2
+with weight 1
+3
+remaining supplies:
+integral
+a diarchy 3 and 4
+with an equal weight
+all other cases:
+a monarchy of 5
+1 and 2’s assignment:
+integral
+remaining supplies:
+integral
+a diarchy 3 and 4
+with an equal weight
+5’s assignment:
+integral
+a monarchy of 4
+all other cases:
+a monarchy of 3
+a monarchy of 5
+Figure 2: The selection rule defining a HMD in Example 4 can be illustrated as a tree,
+since the selection of a monarchy or a diarchy in each step is contingent on the assignments of the earlier steps.
+monarchy is chosen in the order of 5-4-3 (i.e., the first agent in this ordering among those
+have not yet been allocated). We illustrate this selection rule as a tree in Figure 2.
+Consider the first profile P above. In Step 1, we have a 1
+3 weighted diarchy of agents 1
+and 2. They split a with 1 receiving 1
+3 of it and 2 receiving 2
+3. They receive the remaining
+2
+3 and 1
+3 respectively of their second most preferred objects. In Step 2, objects b and
+e are partially available and the assignments of Step 1 are not integral. Therefore, the
+selection rule says we have a monarchy of agent 5 next. Agent 5 gets their most preferred
+lottery from the remaining supply, 2
+3 of b and 1
+3 of c. Next, in Step 3, objects c and e are
+partially available and the assignments up to Step 2 are not all integral. Therefore, we
+have a monarchy of agent 4. Agent 4 gets 2
+3 of e and 1
+3 of c. Finally, agent 3 gets 1 of the
+remaining object d. The resulting allocation is π below.
+To highlight the possibility of di fferent execution paths, consider ¯P . In Step 1, we
+again have a 1
+3 weighted diarchy of agents 1 and 2, but they receive probability 1 of
+their respective favorite objects. In The remaining supply after Step 1 as well as the
+assignments in Step 1 are integral. So, in Step 2 we have a 1
+2 weighted diarchy of agents 3
+and 4. They split their common favorite object e equally and get the remaining half of
+their next preferred objects. In Step 3, agent 5 gets the remaining probabilities ofc and d.
+19
+=============================
+The resulting allocation is ¯π shown below.
+π =
+a b c d e
+1 1
+3 0 0 0 2
+3
+2 2
+3
+1
+3 0 0 0
+3 0 0 0 1 0
+4 0 0 2
+3 0 1
+3
+5 0 2
+3
+1
+3 0 0
+¯π =
+a b c d e
+1 1 0 0 0 0
+2 0 1 0 0 0
+3 0 0 1
+2 0 1
+2
+4 0 0 0 1
+2
+1
+2
+5 0 0 1
+2
+1
+2 0
+■
+HMDs are reminiscent of the “inheritance trees” in P ´apai (2000) where allocations
+are deterministic. An important di fference is that an inheritance tree governs the rights
+to a single object while in an HMD, all objects are “controlled” by either a monarch or
+diarchs at each step. Moreover, the constraints that govern branching of these structures
+are different because our setting allows partial allocation and that of P ´apai (2000) is not
+subject to neutrality.
+The combination of properties we impose restricts the degree to which a mechanism
+can randomize. For the problem of choosing a common lottery by a voting scheme,
+non-bossiness and bounded invariance are vacuous. For such problems, Gibbard (1977)
+shows that every ordinal, unambiguously efficient, and strategy-proof mechanism is dictatorial and therefore involves no randomization. For our problem of allocating objects, if we do not allow randomization at all, efficiency is implied by strategy-proofness,
+non-bossiness, and neutrality, so these three properties characterize serial dictatorships
+(Svensson, 1999). While our mechanisms do involve some randomization, they still have
+the hierarchical nature of serial dictatorships.
+Theorem 1. A mechanism is unambiguously efficient, strategy-proof, non-bossy, neutral, and
+boundedly invariant if and only if it is a hierarchy of monarchies and diarchies.
+In the appendix, we give examples of mechanisms demonstrating that the four properties other than bounded invariance are independent of the others. If there are only three
+agents, then every hierarchy of monarchies and diarchies is a random serial dictatorship
+over an adjacent-two set. So, bounded invariance is redundant in our list of properties,
+yielding the following corollary. Whether this is true for more than three agents and
+objects remains an open question.
+Corollary 1. If |A| = |N | = 3, then a mechanism is unambiguously e fficient, strategy-proof,
+neutral, and non-bossy if and only if it is a random serial dictatorship over an adjacent-two set.
+20
+=============================
+Remark 1. “Triarchies”: A straightforward extension of the class of HMD mechanisms is
+to include the possibility of randomizations of three agents to form triarchies. An easy
+adaptation of the proofs that HMDs are strategy-proof, neutral, and boundedly invariant
+would work to show that such hierarchies of monarchies, diarchies, and triarchies also satisfy these properties. Though not unambiguously e fficient, they would be ambiguously
+efficient.
+4 Concluding Remarks
+For over a century, economists have considered e fficient an allocation that cannot be
+improved from the perspective of every agent. Equivalently, an efficient allocation is one
+where any change would necessarily make someone worse o ff. This equivalence breaks
+down when welfare comparisons are incomplete due to sparseness of information, in
+which case the first formulation is strictly weaker than the second.
+The allocation of objects via lotteries on the basis of ordinal rankings is a well-studied
+setting where such comparisons are incomplete. The literature has focused on ambiguous
+efficiency, which is the weaker form. We have argued that the stronger form has a more
+natural normative interpretation.
+As we have demonstrated, an ambiguously e fficient allocation may be quite far from
+maximizing each agents’ welfare without making others worse off. This property deserves
+greater scrutiny. A more systematic analysis of the degree to which it does or does not
+ensure that welfare gains are realized is an important avenue for future research.
+There remain open important questions about normative criteria that unambiguous
+efficiency is compatible with. Though unambiguous efficiency and symmetry are incompatible, it is worth developing a better sense of how much randomization, and fairness
+more generally, one can achieve with unambiguously e fficient allocations in ordinal settings.
+Finally, we have leveraged the strength of unambiguous e fficiency in our characterization result. Aside from the question of whether bounded invariance is redundant,
+counterparts of this theorem for weaker e fficiency properties like ex post e fficiency or
+even ambiguous efficiency remain open.
+References
+Aristotle (1985) “Nicomachean Ethics,” in Jonathan Barnes ed. The Complete Works of
+Aristotle, Princeton: Princeton University Press. V.3. 1131a10–b15. [13]
+21
+=============================
+Arrow, Kenneth J. (1951) Social Choice and Individual Values: Yale University Press. [2]
+Aziz, Haris, P . Bir´o, J´erˆome Lang, Julien Lesca, and J´erˆome Monnot (2016) “Optimal Reallocation under Additive and Ordinal Preferences,” in Adaptive Agents and Multi-Agent
+Systems. [5]
+Aziz, Haris, Florian Brandl, and Felix Brandt (2015) “Universal Pareto dominance and
+welfare for plausible utility functions,” Journal of Mathematical Economics, Vol. 60, pp.
+123–133. [4]
+Aziz, Haris, Simon Mackenzie, Lirong Xia, and Chun Ye (2015) “Ex post Efficiency of Random Assignments,” in Proceedings of the 2015 International Conference on Autonomous
+Agents and Multiagent Systems, p. 1639–1640, Richland, SC: International Foundation
+for Autonomous Agents and Multiagent Systems. [5], [11]
+Basteck, Christian and Lars Ehlers (2023) “On the constrained efficiency of strategy-proof
+random assignment,” working paper, WZB Berlin Social Science Center. [7]
+Birkhoff, Garrett (1946) “Three observations on linear algebra (Spanish),” Universidad
+Nacional de Tucuman, Revista Ser. A, Vol. 5, pp. 146 – 151. [8]
+Black, Duncan (1948) “On the Rationale of Group Decision-making,” Journal of Political
+Economy, Vol. 56, No. 1, pp. 23–34. [16]
+Bogomolnaia, Anna and Herv ´e Moulin (2001) “A New Solution to the Random Assignment Problem,” Journal of Economic Theory, Vol. 100, No. 2, pp. 295–328, October. [3],
+[4], [6], [12], [13], [16]
+Brams, Steven, Paul Edelman, and Peter Fishburn (2003) “Fair division of indivisible
+items,” Theory and Decision, Vol. 55, pp. 147–180, 02. [5]
+Carroll, Gabriel (2010) “An e fficiency theorem for incompletely known preferences,”
+Journal of Economic Theory, Vol. 145, No. 6, pp. 2463–2470. [4]
+Cho, Wonki Jo and Do ˘gan (2016) “Equivalence of e fficiency notions for ordinal assignment problems,” Economics Letters, Vol. 146, pp. 8–12. [4]
+Edgeworth, Francis Ysidro (1881) Mathematical Psychics—An essay on the application of
+mathematics to the moral sciences, London: C. Kegan Paul & Co. [2]
+22
+=============================
+Ehlers, Lars, Dipjyoti Majumdar, Debasis Mishra, and Arunava Sen (2020) “Continuity and incentive compatibility in cardinal mechanisms,” Journal of Mathematical Economics, Vol. 88, pp. 31–41. [3], [8]
+Ehlers, Lars, Hans Peters, and Ton Storcken (2002) “Strategy-Proof Probabilistic Decision
+Schemes for One-Dimensional Single-Peaked Preferences,”Journal of Economic Theory,
+Vol. 105, No. 2, pp. 408–434. [4]
+Farquharson, Robin (1956) “Straightforwardness in Voting Procedures,”Oxford Economic
+Papers, Vol. 8, No. 1, pp. 80–89, 02. [16]
+Gibbard, Allan (1977) “Manipulation of Schemes that Mix Voting with Chance,” Econometrica, Vol. 45, No. 3, pp. 665–681. [4], [10], [16], [20]
+Harless, Patrick and William Phan (2022) “Efficient mixtures of priority rules for assigning objects,” Games and Economic Behavior, Vol. 132, pp. 73–89. [6], [15]
+Heo, Eun Jeong (2010) “Probabilistic assignment with quotas: a generalization and a
+characterization of the serial rule,” working paper, University of Rochester. [17]
+Heo, Eun Jeong and Vikram Manjunath (2017) “Implementation in stochastic dominance
+Nash equilibria,” Social Choice and Welfare , Vol. 48, No. 1, pp. 5–30, January. Special
+Issue in honor of William Thomson. [36]
+(2025) “Ordinality in Random Allocation,” working paper, University of Seoul.
+[3], [8]
+Hylland, Aanund and Richard Zeckhauser (1979) “The Efficient Allocation of Individuals
+to Positions,” Journal of Political Economy, Vol. 87, No. 2, pp. 293–314. [3], [6], [9]
+Kagel, John H. and Alvin E. Roth (1995)The Handbook of Experimental Economics: Princeton University Press. [3], [8]
+Li, Shengwu (2017) “Obviously Strategy-Proof Mechanisms,”American Economic Review,
+Vol. 107, No. 11, pp. 3257–87, November. [15]
+Manjunath, Vikram and Alexander Westkamp (2024) “Marginal Mechanisms For Balanced Exchange,” working paper, University of Cologne. [5]
+May, Kenneth O. (1952) “A Set of Independent Necessary and Su fficient Conditions for
+Simple Majority Decision,” Econometrica, Vol. 20, No. 4, pp. 680–684. [17]
+23
+=============================
+McLennan, Andrew (2002) “Ordinal efficiency and the polyhedral separating hyperplane
+theorem,” Journal of Economic Theory, Vol. 105, No. 2, pp. 435–449, August. [4]
+Pareto, Vilfredo (1902) “Di un nuovo errore nello interpretare le teorie dell’ economia
+matematica,” Giornale degli Economisti, Vol. 25 (Anno 13), pp. 401–433. [2]
+(1906) Manuale d’economia politica, Milano: Societa Editrice Libraria. [2]
+(2008) “On a new error in the interpretation of the theories of mathematical
+economics,” Giornale degli Economisti e Annali di Economia , Vol. 67 (Anno 121), No. 3,
+pp. 515–544. [2]
+Pycia, Marek and Peter Troyan (2023) “A Theory of Simplicity in Games and Mechanism
+Design,” Econometrica, Vol. 91, No. 4, pp. 1495–1526. [15]
+P´apai, Szilvia (2000) “Strategyproof Assignment by Hierarchical Exchange,” Econometrica, Vol. 68, No. 6, pp. 1403–1434. [20]
+Satterthwaite, Mark A. and Hugo Sonnenschein (1981) “Strategy-Proof Allocation Mechanisms at Di fferentiable Points,” The Review of Economic Studies , Vol. 48, No. 4, pp.
+587–597. [17]
+Svensson, Lars-Gunnar (1999) “Strategy-proof allocation of indivisible goods,” Social
+Choice and Welfare, Vol. 16, No. 4, pp. 557–567. [7], [16], [17], [20]
+Tarascio, Vincent J (1972) “A Correction: On the geneology of the so-called EdgeworthBowley diagram,” Western Economic Journal, Vol. 10, No. 2, pp. 193–197, June. [2]
+von Neumann, John (1953) “A certain zero-sum two-person game equivalent to the optimal assignment problem,” in H.W. Kuhn and A. W. Tucker eds. Contributions to the
+theory of games, Vol. 2: Princeton University Press. [8]
+Zeckhauser, Richard (1973) “Voting Systems, Honest Preferences and Pareto Optimality,”
+American Political Science Review, Vol. 67, No. 3, p. 934–946. [3]
+Zhou, Lin (1990) “On a conjecture by gale about one-sided matching problems,” Journal
+of Economic Theory, Vol. 52, No. 1, pp. 123–135, October. [7], [9], [13]
+24
+=============================
+A Proofs from Section 2.3.1
+Proof of Lemma 1. Suppose by contradiction that there are P ∈ P N , π ∈ Π that is unambiguously e fficient at P , and i, j ∈ N such that |supp(πi) ∩ supp(πj)| ≥ 3. For each
+a, b ∈ supp(πi) ∩ supp(πj), a P i b if and only if a P j b. Otherwise, say if a P i b but b P j a,
+then agent i can transfer a positive probability of b to agent j, receiving the same amount
+of a from j, yielding a Pareto improvement. This contradicts unambiguous e fficiency.
+Therefore, there are distinct a, b, c∈ supp(πi)∩supp(πj) such that a Pi b Pi c and a Pj b Pj c.
+Agent i can transfer a positive probability of a and c to agent j, receiving the same total
+amount of b from j, yielding a possible Pareto improvement (the result of the trade would
+not be comparable by i or j to their lottery at π in terms of stochastic dominance). This
+again contradicts unambiguous efficiency.
+Proof of Proposition 1. Before proving Proposition 1, we start with some notation. For an
+agent i ∈ N, define a probability shift as ηi ∈ [−1,1]A such that P
+a∈A ηia = 0. Given πi ∈
+∆(A), we say that the probability shift ηi is a feasible shift from πi if πi + ηi ∈ ∆(A). This
+definition implies that ifνi is a feasible shift fromπi, then for each a ∈ A such that ηia < 0,
+−ηia ≤ πia. Given a preference relation Pi ∈ P for i ∈ N, the probability shift ηi is not sdworsening at Pi if there isa ∈ A such thatP
+a:aPi a ηia > 0. By this definition, ifηi is a feasible
+shift from πi and is not sd-worsening at Pi, then it is not the case thatπi P sd
+i (πi + ηi). This
+is because for some a ∈ A, P
+a:aPi a πia < P
+a:aPi a(πia + ηia) =P
+a:aPi a πia +P
+a:aPi a ηia.
+For any pair πi, π′
+i ∈ ∆(A), ηi = π′
+i − πi is, by definition, a feasible shift from πi. Moreover, unless πi P sd
+i π′
+i, ηi is not sd-worsening atPi. In fact, for anyε ∈ (0,1), εηi is a feasible
+shift from πi that is not sd-worsening.
+Claim 1. Let πi, π′
+i ∈ ∆(A) be such that supp(πi) ⊆ supp(π′
+i). If ηi is a feasible shift from πi
+then there is ε > 0 such that εηi is a feasible shift from π′
+i.
+Proof. Let ε = min{ π′
+ia
+−ηia
+: a ∈ A, ηia < 0}. Since supp(πi) ⊆ supp(π′
+i) and ηi is a feasible shift
+from πi, for each a ∈ A such that ηia < 0, we know that πia > 0 and therefore π′
+ia > 0.
+Therefore, ε > 0. Moreover, −εηia ≤ π′
+ia meaning that πia + εηia ≥ 0. Thus, for all a ∈
+A, πia + εηia ≥ 0.
+By definition of a feasible shift, P
+a∈A(π′
+ia + εηia) = P
+a∈A π′
+ia + P
+a∈A εηia = 1 + 0 = 1.
+Thus, for each a ∈ A, π′
+ia + εηia ≤ 1, so we conclude that π′
+i + εηi ∈ ∆(A) and therefore εηi is
+a feasible shift from π′
+i.
+Claim 2. For each pair π, π′ ∈ Π, if η = π − π′, then for any ε ∈ [0,1], π′ + εη ∈ Π.
+25
+=============================
+Proof. Let π = π′ + εη. As argued above, for each i ∈ N, P
+a∈A πia = 1. It remains to show
+that for each a ∈ A, P
+i∈N πia = 1. For each a ∈ A,
+P
+i∈N πia = P
+i∈N (π′
+ia + εηia)
+= P
+i∈N π′
+ia + εP
+i∈N ηia
+= 1 + εP
+i∈N (πia − π′
+ia)
+= 1 + ε(P
+i∈N πia −P
+i∈N π′
+ia)
+= 1 + ε(1 − 1) = 1.
+The following observation is a direct consequence of Claims 1 and 2.
+Claim 3. For each pair π, π′ ∈ Π, such that for each i ∈ N, supp(π′
+i) ⊆ supp(πi), if η = (ηi)i∈N
+is a profile of feasible shifts fromπ′
+i such that π′+η ∈ Π, then there isε > 0 such that π+εη ∈ Π.
+We now prove Proposition 1. Let P ∈ P N and let π ∈ Π be an unambiguously efficient
+allocation at P . Let π′ ∈ Π be such that for each i ∈ N, supp(π′
+i) ⊆ supp(πi). If π′ is not
+unambiguously efficient at P , then there is π ∈ Π \ {π′} such that for each i ∈ N, it is not
+the case that π′
+i P sd
+i πi. For each i ∈ N, let ηi = πi − π′
+i. Therefore, for each i ∈ N, ηi is not
+sd-worsening at Pi. By Claim 3, there is ε > 0 such that ˆπ = π + εη ∈ Π. Since, for each
+i ∈ N, ηi is not sd-worsening at Pi, it is not the case that πi P sd
+i ˆπi. This means π is not
+unambiguously efficient, a contradiction.
+Proof of Proposition 3. We prove that λ randomizes over an adjacent-2 set or places full
+probability a single ordering. Consider a pair≻, ≻′∈ supp(λ) that coincide up to the (t−1)th dictator but differ in the t-th dictator (where t ∈ {1, · · ·, n− 1}). If there is no such pair,
+λ is a degenerate lottery over O and we are done. If there are multiple pairs of such ≻
+and ≻′, choose a pair with the smallest t. Let i and j be the t-th dictator at ≻ and ≻′,
+respectively. Suppose that agent k , i is the (t + 1)-th dictator at ≻′ as follows:
+tth dictator
+
+↓
+≻ : · · ·, i , · · ·
+≻′ : · · ·, j , k, · · ·, i,· · ·
+
+
+Let P ∈ P N be a profile of identical preferences. Let a and b be the best two remaining
+objects, in that order, after the first ( t − 1) agents have been allocated lotteries. Then i
+receives a with positive probability and some c that every agent ranks belowb. Moreover,
+k receives b with positive probability. This contradicts unambiguous e fficiency, because,
+26
+=============================
+with all other agents’ lotteries fixed, agents i and k may exchange probabilities of a, c
+and b between them to obtain lotteries that are uncomparable to what they initially had.
+Therefore, agent i must be the ( t + 1)-th dictator at ≻′ and by a symmetric argument,
+agent j must be the (t + 1)-th dictator at ≻.
+Next, suppose that there are at least two pairs of adjacent dictators whose positions
+are switched in ≻ and ≻′. That is, there are s, t ∈ {1, · · ·, n− 1} such that
+sth dictator tth dictator
+
+↓ ↓
+≻ : · · ·, i , j · · ·, k , l, · · ·
+≻′ : · · ·, j , i, · · ·, l , k, · · ·
+
+
+Let P ∈ P N be such that i ranks a first and b second, j ranks a first and c second, both
+k and l rank b first, c second, and d third, and all remaining agents identically rank
+a, b, c, and d below the other objects. At πP (λ), both agents k and l are allocated positive
+probabilities of b, c, and d. This contradicts Lemma 1. Altogether, we have that λ can
+only have support of an adjacent-2 set for unambiguous efficiency of πP (λ).
+We conclude by showing that ifλ has support of an adjacent-2 set or a singleton, then
+it is unambiguously e fficient. The case of a singleton is trivial, so suppose that λ places
+probability on ≻ and ≻′ that interchange the positions of i and j in the tth and (t + 1)th
+positions (i appears tth in ≻ and (t+1)th in ≻′). Fix any P ∈ P N . Suppose π ∈ Π is such that
+for each k ∈ N , either πk Rsd
+i πP (λ)k or πk N sd
+i πP (λ)k. For each of i1, . . . , it−1, who appear
+in ≻ and ≻′ before i or j, trivially they receive the same lottery from π and πP (λ)— i1
+gets their favorite object with certainty,i2 gets their favorite object except for i1’s favorite
+object with certainty, and so on. Feasibility implies that π cannot give i or j any objects
+assigned to the first t −1 agents with positive probability. Ifi and j have the same favorite
+remaining object a, unless πia ≥ πP (λ)ia and πja ≥ πP (λ)ja we have a contradiction of π’s
+definition. Thus, πia = πP (λ)ia and πja = πP (λ)ja. Moreover, since πP (λ) gives i and j their
+next most preferred object with their remaining probability, we can similarly conclude
+that πi = πP (λ)i and πj = πP (λ)j. On the other hand, if i and j have di fferent most
+preferred objects, then since πP (λ) gives them that object with positive probability, we
+again conclude that πi = πP (λ)i and πj = πP (λ)j. Finally, for all agents that appear after i
+and j, in order that they appear πP (λ) gives them the unambiguously best lottery subject
+to the feasibility constraint implied by what prior agents receive. Thus, by definition of
+π it must be that it gives them the same lottery as πP (λ). Thus, πP (λ) is unambiguously
+efficient.
+27
+=============================
+B Formal Definition of Hierarchies of Monarchies and Diarchies
+B.1 A Recursive Algorithm
+Before defining the general algorithm, we give some preliminary definitions. A supply vector is s ∈ S = [0,1]A. Denote by A(s) the set of objects available in positive amounts
+at s and by A(s) those that are only fractionally available. That is, A(s) = {a ∈ A : sa > 0}
+and A(s) = {a ∈ A : 0 < s a < 1}. A partial allocation is an |N | × |N | substochastic matrix
+π such that every agent receives an allocation in Π or nothing. That is, for each i ∈ N,
+either πi = ⃗0 orP
+a∈A πia = 1 and for eacha ∈ A, P
+i∈N πia ≤ 1. Let Π be the set of all partial
+allocations. A partial allocation π ∈ Π is feasible at s if P
+i∈N πi ≤ s.
+A generalized mechanism is a mapping f : S × P N → Π such that for each s ∈ S and
+P ∈ P N , f (s, P) ∈ Π is feasible at s. Let F be the set of all generalized mechanisms.
+If we start with a supply vector s ∈ S, the residual supply after allocating π ∈ Π is
+r(s, π) ∈ S such that for each a ∈ A, ra(s, π) = sa −P
+i∈N πia.
+The algorithm uses generalized mechanisms to compute a complete allocation part
+by part. It keeps track of these parts via a history, which is a (possibly empty) list of
+partial allocations η = (π1, . . . , πK) such that for each k = 1, . . . K, πk ∈ Π and PK
+k=1 πk ∈ Π.
+Let N (η) = {i ∈ N : there is k such that πk
+i , ⃗0} be the set of agents allocated to along the
+history η. Having collected the history η, the next partial allocation can be any πK+1 ∈ Π
+such that for each i ∈ N(η), πK+1
+i = ⃗0. That is, only partial allocations that allocate to
+agents not allocated to by any part of η can occur after η. We append πK+1 to form a new
+history (π1, . . . , πK , πK+1) and denote it by η ++ πK+1. Let H be the set of all histories. The
+set of terminal histories is HT = {η ∈ H : N(η) = N }. Note that for each ( π1, . . . , πK) ∈
+HT ,PK
+k=1 πk ∈ Π is an allocation, and not just a partial one. The set of non-terminal
+histories is HN T = H \ HT . A sequencing rule, σ : HN T → F , maps each non-terminal
+history to a partial mechanism. We require that for eachη ∈ HN T, each i ∈ N(η), and each
+π ∈ range(σ(η)), πi = ⃗0. That is, σ(η) does not allocate to agents who have already been
+allocated to along η.
+To summarize:
+1. Each f ∈ F solves a part of the allocation problem.
+2. A history η ∈ H keeps track of accumulated parts of the solution.
+3. The sequencing rule σ tells us what partial mechanism solves the next part.
+28
+=============================
+We now put these components together to recursively compute an allocation for any
+preference profile. Define the function Ψ : H × S × P N → Π by setting, for each (η, s, P) ∈
+H × S × P N ,
+Ψ (η, s, P) =
+
+⃗0 if η ∈ HT ;
+π + Ψ (η ++π, r(s, π), P) where π = σ(η)(s, P) if η ∈ HN T .
+If we start with the empty history and the full supply vector and then we have a
+mechanism for each sequencing rule σ. We denote this mechanism by ϕσ, which we
+define by setting for each P ∈ P N , ϕσ(P ) = Ψ ((),⃗1, P).
+To fix ideas, we demonstrate how one can describe a serial dictatorship in the recursive
+language we have laid out above.
+Example 5 (Recursive formulation of serial dictatorship). In Section 2.3.3, we described
+serial dictatorship allocations where agents select their best objects according to a priority
+order. We now articulate these as mechanisms in the language of this section.
+Consider ≻∈ O and let 1, . . . , nbe a labeling of the agents in decreasing order of their
+priority according to ≻. For each history η ∈ H, let length(η) be the length of η. That is,
+length(()) = 0 and length(π1, . . . , πK) = K. Let σ : HN T → F be such that for each η ∈ HN T,
+σ(η) = f where f (s, P) allocates to i = length(η) + 1 the best possible lottery according to
+Pi given the supply s.
+As a concrete example, take N = {1,2,3,4} and A = {a, b, c, d} and the following preference profile P ∈ P N :
+P1 P2 P3 P4
+a a b a
+d b c b
+c d a c
+b c d d
+We write down the input history and residual supply as well as the calculated partial
+allocation and return value of each recursive call:
+29
+=============================
+Call Input (η, s) Calculated partial
+allocation (π)
+Return value
+(π + Ψ (η ++π, r(s, π), P) or ⃗0)
+1 (),⃗1 (a,⃗0,⃗0,⃗0) (a,⃗0,⃗0,⃗0) +Ψ ((a,⃗0,⃗0,⃗0),(0,1,1,1), P)
+2 ((a,⃗0,⃗0,⃗0)),(0,1,1,1) (⃗0, b,⃗0,⃗0) (⃗0, b,⃗0,⃗0) +Ψ
+
+
+((a,⃗0,⃗0,⃗0),
+(⃗0, b,⃗0,⃗0)), (0,0,1,1), P
+
+
+3 ((a,⃗0,⃗0,⃗0),
+(⃗0, b,⃗0,⃗0)), (0,0,1,1) (⃗0,⃗0, c,⃗0) (⃗0,⃗0, c,⃗0) +Ψ
+
+
+((a,⃗0,⃗0,⃗0),
+(⃗0, b,⃗0,⃗0),
+(⃗0,⃗0, c,⃗0)),
+(0,0,0,1), P
+
+
+4
+((a,⃗0,⃗0,⃗0),
+(⃗0, b,⃗0,⃗0),
+(⃗0,⃗0, c,⃗0)),
+(0,0,0,1) (⃗0,⃗0,⃗0, d) (⃗0,⃗0,⃗0, d) +Ψ
+
+
+((a,⃗0,⃗0,⃗0),
+(⃗0, b,⃗0,⃗0),
+(⃗0,⃗0, c,⃗0),
+(⃗0,⃗0,⃗0, d)),
+⃗0, P
+
+
+5
+((a,⃗0,⃗0,⃗0),
+(⃗0, b,⃗0,⃗0),
+(⃗0,⃗0, c,⃗0),
+(⃗0,⃗0,⃗0, d)),
+⃗0 ⃗0
+The initial call of Ψ ((),⃗1, P) returns the final allocation ϕ(P ) = Ψ ((),⃗1, P) = (a, b, c, d). ■
+B.2 Monarchical and Diarchical Partial Allocation Mechanisms
+It is not for every σ that ϕσ satisfies all of the properties on our list. We now define
+conditions on sequencing rules that are necessary and su fficient for all of the properties
+to be satisfied. We consider restrictions on the types of generalized mechanisms that
+can ever be chosen as well as the degree to which the history can influence the choice of
+generalized mechanism.
+Permissible partial allocation mechanisms We first restrict the range of the sequencing rule to partial allocation mechanisms that only allocate to one or two agents at a time.
+We define these formally here.
+We start by introducing notation to depict an agent’s most preferred lottery among
+those feasible at a given supply vector. For each i ∈ N, each P ∈ P N , and each s ∈ S, the
+top allocation for i subject to s is τ i(s, P) = πi such that listing the objects as a1 through
+a|A| in decreasing order of i’s preferencePi, πia1 = sa1, πia2 = min{1 − πia1, sa2}, . . . , πia|A| =
+min{1−(πia1 +· · ·+πia|A|−1), sa|A|}. In words, we compute πi by greedily allocating as much of
+each object as possible toi in decreasing order of i’s preference. This is theunambiguously
+best lottery that we can give i, given the supply vector s as it stochastically dominates any
+other lottery feasible at s.
+30
+=============================
+The first kind of partial allocation mechanisms that our list of properties allows allocate to a single agent. For each i ∈ N, the monarchy of i is the partial allocation mechanism mi such that for each (s, P) ∈ S × P N and each j ∈ N,
+mi
+j(s, P) =
+
+τ i(s, P) if j = i
+⃗0 otherwise.
+Let M be the set of all monarchical partial allocation mechanisms.
+The next type of partial allocation mechanism allocates to a pair of agents. For each
+pair i, j ∈ N, each P ∈ P N , and each s ∈ S, the top allocation for i after j subject to
+s is τ ji (s, P) = τ i(s − τ j(s, P), P). This represents the best lottery for one agent after the
+other agent has already chosen from a given supply vector. Now, given a pairi, j ∈ N and
+α ∈ [0,1], the α-diarchy of i and j is the partial allocation mechanism d(i,j,α ) such that
+for each (s, P) ∈ S × P N and each k ∈ N,
+d(i,j,α )
+k (s, P) =
+
+ατ i(s, P) + (1− α)τ ji (s, P) if k = i
+ατ ij (s, P) + (1− α)τ j(s, P) if k = j
+⃗0 otherwise.
+The order of the parameters matters and d(i,j,α ) = d(j,i, 1−α). Let D be the set of all diarchical generalized mechanisms. Observe that M ⊂ D, since we allow i = j.
+Restricting responsiveness to histories The set of all histories is larger than the set of
+all partial allocations in Π: a history η ∈ H specifies what, and in what order, each agent
+in N(η) gets. However, to satisfy the properties we characterize, a sequencing rule cannot
+respond to all of this information. Below we define an equivalence between histories so
+that a permissible (per our properties) sequencing rule would not distinguish between
+such histories.
+Consider a pair of histories η = (πk)K
+k=1 and ˜η = ( ˜πk) ˜K
+k=1 ∈ H . We say that they are
+identity-integrality equivalent if:
+1. they are of the same length, so that K = ˜K,
+2. they allocate to the same agents, so that for each k ∈ {1, · · ·, K}, N(πk) = N( ˜πk), and
+3. each agent who is allocated to receives an integral allocation from both or neither,
+so that for each k ∈ {1, · · ·, K} and each i ∈ N(πk
+i ), π k
+i is integral (πk
+i ∈ ZA) if and only
+if ˜πk
+i is integral ( ˜πk
+i ∈ ZA).
+31
+=============================
+Putting the restrictions together We are now ready to define the sequencing rules that
+respect the properties we characterize. A sequencing rule σ is a sequence of monarchies
+and (integral) diarchies if:
+1. it only ever involves monarchies or diarchies, so that range( σ) ⊆ D,
+2. it maps to a monarchy if the residual supply is not integral, so that for each η =
+(πk)K
+k=1 where ⃗1 −PK
+k=1
+Pn
+i=1 πk
+i is not integral, σ(η) ∈ M, and
+3. it maps to the same partial allocation mechanism for any pair of identity-integrality
+equivalent histories, so that if η and η′ ∈ H are identity-integrality equivalent then
+σ(η) = σ(η′).
+If σ is a sequence of monarchies and diarchies, then we call ϕσ is a Hierarchy of Monarchies and Diarchies and denote it by MD σ. Below is an example of a sequence of monarchies and diarchies and the HMD that it defines.
+Example 6 (A hierarchy of monarchies and diarchies) . Let N = {1,2,3,4,5} and A =
+{a, b, c, d, e}. We first specify the values of σ, which is a sequence of monarchies and diarchies.
+η σ(η)
+() d(1,2,1/3)
+(π1) where π1
+3 = π1
+4 = ⃗0 and π1
+1 and π1
+2 > 0 are integral d(3,4,1/2)
+(π1) where π1
+3 = π1
+4 = ⃗0 and π1
+1 and π1
+2 > 0 are not integral m3
+(π1, π2) where N(π1, π2) = {1,2,3} and ⃗1 − π1 − π2 is integral d(4,5,1/2)
+(π1, π2) where N(π1, π2) = {1,2,3} and ⃗1 − π1 − π2 is not integral m4
+(π1, π2) where N(π1, π2) = {1,2,3,4} or (π1, π2, π3) where N(π1, π2, π3) = {1,2,3,4} m5
+Notice that we have not considered all possible histories in H but only those that could
+appear on an execution path. How we specify σ at any other history than those we have
+listed above does not affect the output of the algorithm.
+32
+=============================
+We compute the allocation chosen by MD σ for the preference profile P ∈ P N below.
+P1 P2 P3 P4 P5
+a a b a b
+e b e e a
+d d c b c
+c e a c e
+b c d d d
+The algorithm proceeds as follows:
+1. Starting with the empty history, it allocates from the initial supply vector of ⃗1 according the 1/3-diarchy of agents 1 and 2. So, agent 1 receives 1/3 of a and 2/3 of e and
+2 receives 2/3 of a and 1/3 of b. We denote the partial allocation where agents 1 and 2
+gets these lotteries and all others get ⃗0 by π1.
+2. The history after the first step is ( π1). The residual supply is not integral, so the
+table above tells us that σ maps this history to the monarchy of agent 3. All of a
+has already been allocated to agents 1 and 2 and only 1/3 of agent 3’s most preferred
+object b remains. So, agent 3 receives 1/3 of b and 2/3 of their next most preferred
+object, which is e. We denote the partial allocation where agent 3 gets this lottery
+and all others get ⃗0 by π2.
+3. The residual supply at the history ( π1, π2) is integral. So, the table tells us the
+next partial allocation mechanism is the 1/2-diarchy of agents 4 and 5. The only
+remaining objects are c and d. Since agents 4 and 5 rank these two objects in the
+same order, each of them receives 1
+2 of each of these objects.
+4. Since all agents have been allocated to, the algorithm stops.
+We write down the input history, residual supply, partial allocation mechanism,
+calculated partial allocation, and return value of each recursive call in the table below.
+In it, we denote a lottery that places α probability on a, β probability on b, γ probability
+on c, δ probability on d, and ϵ probability on e by αa + βb + γc + δd + ϵe.
+33
+=============================
+Call Input (η, s) σ(η)
+Calculated partial
+allocation (π)
+Return value
+(π + Ψ (η ++π, r(s, π), P) or ⃗0)
+1 (),⃗1 d(1,2,1/3) (1/3a + 2/3e, 2/3a + 1/3b,⃗0,⃗0,⃗0)
+(π1)
+(1/3a + 2/3e, 2/3a + 1/3b,⃗0,⃗0,⃗0)
++ Ψ ((π1),(0, 2/3,1,1, 1/3), P)
+2 (π1),(0, 2/3,1,1, 1/3) m3 (⃗0,⃗0, 2/3b + 1/3e,⃗0,⃗0)
+(π2)
+(⃗0,⃗0, 2/3b + 1/3e,⃗0,⃗0)
++ Ψ ((π1, π2),(0,0,1,1,0), P)
+3 (π1, π2),(0,0,1,1,0) d(4,5,1/2) (⃗0,⃗0,⃗0, 1/2c + 1/2d, 1/2c + 1/2d)
+(π3)
+(⃗0,⃗0,⃗0, 1/2c + 1/2d, 1/2c + 1/2d)
++ Ψ ((π1, π2, π3),⃗0, P)
+4 (π1, π2, π3),⃗0 (⃗0,⃗0,⃗0,⃗0,⃗0)
+The final allocation is calculated as
+MD σ(P ) = Ψ ((),⃗1, P) = (1/3a + 2/3e, 2/3a + 1/3b, 2/3b + 1/3e, 1/2c + 1/2d, 1/2c + 1/2d). ■
+C Proofs from Section 3
+Before proving Theorem 1, we prove a few lemmata.
+Lemma 2. Let P ∈ P N and π ∈ Π be unambiguously e fficient at P . Consider a pair i, j ∈ N
+and a triple a, b, c ∈ A such that a P i b P i c and a P j b P j c. If πjb > 0 then either πia = 0 or
+πic = 0.
+Proof. Suppose, to the contrary that πia, πic > 0. Let ε > 0 be such that ε <
+min{πia, πjb , πic }. Consider π′ ∈ Π such that for all (k, d) ∈ (N ×A)\({i, j}×{a, b, c}), π′
+kd = πkd,
+π′
+ia = πia − ε
+2, π′
+ib = πib + ε, π′
+ic = πic − ε
+2, π′
+ja = πja + ε
+2, π′
+jb = πjb − ε, and π′
+jc = πjc + ε
+2. Then,
+for all k ∈ N \{i, j}, π′
+k = πk and for all k ∈ {i, j}, π′
+k N sd
+k πk, a contradiction to unambiguous
+efficiency.
+For each supply vector s ∈ S, let int(s) = 1 if for each a ∈ A, sa ∈ {0,1} and int(s) = 0 if
+there is a ∈ A such that sa ∈ (0,1).
+Lemma 3. Let P ∈ P N and π ∈ Π be unambiguously e fficient at P . Let N ′ ⊆ N, s ∈ S, and
+A′ ⊆ A be such that
+1. |N ′| = P
+a∈A sa,
+2. P
+i∈N ′ πi = s,
+3. A′ = {a ∈ A : sa > 0}, and
+34
+=============================
+4. for each pair i, j ∈ N ′, Pi|A′ = Pj|A′.
+If int(s) = 1 , then either there is i ∈ N ′ such that πi = mi
+i(s, P) or a pair i, j ∈ N ′ and an
+α ∈ (0,1) such that for each k ∈ {i, j}, πk = d(i,j,α )
+k (s, P).
+Proof. If |A′| = 1, then we are done. Otherwise, Let a1 and a2 be the best and second
+best objects in A′ according to, for each k ∈ N ′, Pk|A′. Let i ∈ N ′ be such that πia1 > 0. If
+πia1 = 1, we are done. So, suppose πia1 = α ∈ (0,1). By feasibility, there is j ∈ N ′ such
+that πja1 > 0. Suppose πja1 < 1 − α. Then there is k ∈ N ′ \ {i, j} such that πka1 > 0. By
+feasibility, for at least one member l ∈ {i, j, k}, πla1 + πla2 < 1 meaning there is a3 ∈ A′ such
+that πla3 > 0. Moreover, feasibility ensures that for some ˜i ∈ N ′ \ {l}, π˜ia2 > 0. However,
+since P˜i|A′ = Pl|A′, this contradicts Lemma 2. Thus, πja1 = 1 − α. Now, suppose πia2 < 1 − α.
+Then, by feasibility, there are k ∈ N ′ \ {i, j} and a3 ∈ A′ \ {a1, a2} such that πka2, πia3 > 0.
+Again, since Pk|A′ = Pi|A′, this contradicts Lemma 2. Thus, πia2 = 1 − α. By the same
+reasoning, we conclude that πja2 = α.
+Lemma 4. Let P ∈ P N and π ∈ Π be unambiguously e fficient at P . Let N ′ ⊆ N, s ∈ S, and
+A′ ⊆ A be such that
+1. |N ′| = P
+a∈A sa,
+2. P
+i∈N ′ πi = s,
+3. A′ = {a ∈ A : sa > 0},
+4. for each pair i, j ∈ N ′, Pi|A′ = Pj|A′, and
+5. for each i ∈ N ′ and each pair a, b ∈ A′, if sa < 1 and sb = 1, then a Pi b.
+If int(s) = 0, then there is i ∈ N ′ such that πi = mi
+i(s, P).
+Proof. Label the objects in {a ∈ A′ : sa < 1} as a1, . . . , aT such that for each i ∈ N ′, a1 Pi
+a2 . . . Pi aT . Similarly, label the objects in {a ∈ A′ : sa = 1} as b1, . . . , bK such that for each
+i ∈ N ′, b1 Pi b2 . . . Pi bK. By feasibility, there is i ∈ N ′ such that πia1 > 0. Since sa1 < 1, by
+feasibility, there is t > 1 such that πiat > 0 (if there are more than one such t’s, choose the
+largest t). By Lemma 2, for each t′ ∈ {1, . . . , t− 1}, πiat′ = sat′ . Thus, πi = mi
+i(s, P).
+Lemmata 3 and 4 enable us to back out an ordered list of monarchies and diarchies
+as partial allocation mechanisms from a given unambiguously e fficient mechanism. We
+next show that the remaining properties of Theorem 1 ensure that these lists of partial
+allocation mechanisms are equal for equivalent histories.
+35
+=============================
+Lemma 5. Let ϕ be a strategy-proof mechanism, P ∈ P N , i ∈ N, and P ′
+i ∈ P . If for each a ∈ A
+such that ϕia(P ) > 0, {b ∈ A : b P ′
+i a} ⊆ {b ∈ A : b P i a}, then ϕi(P ′
+i , P−i) = ϕi(P ).
+Proof. Suppose ϕi(P ′
+i , P−i) , ϕi(P ). By strategy-proofness, ϕi(Pi, P−i) P sd
+i ϕi(P ′
+i , P−i). But
+the definition of P ′
+i in the statement of the lemma ensure that this implies ϕi(Pi, P−i) P ′
+i
+sd
+ϕi(P ′
+i , P−i). This contradicts strategy-proofness of ϕ since at true preference P ′
+i , i gains by
+misreporting Pi when others’ preferences areP−i.
+Lemma 6. Let ϕ be a strategy-proof and non-bossy mechanism and P , P′ ∈ P N . If for each
+i ∈ N and each a ∈ A such that ϕia(P ) > 0, {b ∈ A : b P ′
+i a} ⊆ {b ∈ A : b Pi a}, then ϕ(P ′) = ϕ(P ).
+Proof. By Lemma 5, ϕ1(P ′
+1, P−1) = ϕ1(P ). By non-bossiness, ϕ(P ′
+1, P−1) = ϕ(P ). Repeating
+this argument (n − 1) more times, we conclude that ϕ(P ′) = ϕ(P ).
+The property of ϕ described in Lemma 6 is invariance to support monotonic transformations and for each i ∈ N, P ′
+i is a support monotonic transformation of Pi at ϕi(P )
+(Heo and Manjunath, 2017).
+Next, given N ′ ⊆ N, let ΠN ′
+= {π ∈ Π : for each i ∈ N \ N ′, πi = ⃗0} be the set of allocations for N ′. We extend all of our properties to such allocations by considering only
+preferences of and allocations to agents in N ′. We say that f : S × P N ′
+→ ΠN ′
+is a generalized rule for N ′.
+Lemma 7. For any N ′ ⊆ N, if a generalized mechanism f : S × PN ′
+is unambiguously efficient,
+strategy-proof, neutral, non-bossy, and boundedly invariant, then for each s ∈ S such thatP
+a∈A sa = |N ′| and |A(s)| ≤ 2 :
+1. If int(s) = 1, there is either i ∈ N ′ such that for each P ∈ P N ′
+, fi(s, P) = mi
+i(s, P) or a pair
+i, j ∈ N ′ and α ∈ (0,1) such that for eachP ∈ P N ′
+and each k ∈ {i, j}, fk(s, P) = d(i,j,α )
+k (s, P).
+2. If int(s) = 0, there is i ∈ N ′ such that for each P ∈ P N ′
+, fi(s, P) = mi
+i(s, P).
+Proof. Consider a preference profile P ∈ P N ′
+. Let P ∈ P N ′
+be a profile of identical preferences for agents in N ′. Suppose first that int( s) = 1. Let π = f (s, P ). By Lemma 3, there
+is either i ∈ N ′ such that πi = mi
+i(s, P ) or a pair i, j ∈ N ′ and α ∈ (0,1) such that for each
+k ∈ {i, j}, πk = d(i,j,α )
+k (s, P ). We consider each of these possibilities separately:
+1. There is i ∈ N ′ such that πi = mi
+i(s, P ). By neutrality, it is without loss of generality to suppose that for each j ∈ N ′, P j = Pi. Since int( s) = 1, there is a ∈ A
+such that πia = 1. Let ˜P ∈ P N ′
+be such that for each j , i and each b ∈ A \ {a},
+a ˜Pj b and ˜Pj|A\{a} = Pj|A\{a}. Since fia(s, (Pi, P N ′\{i})) = 1, by bounded invariance,
+36
+=============================
+fia(s, (Pi, ˜PN ′\{i})) = 1. Since for each j ∈ N ′ \ {i}, fja(s, (Pi, ˜PN ′\{i})) = 0, Pj is a support
+monotonic transformation of ˜Pj at fj(s, (Pi, ˜PN ′\{i})). Thus, by invariance to support
+monotonic transformations (Lemma 6),f (s, P) = f (s, (Pi, ˜PN ′\{i})), so fi(s, P) = mi
+i(s, P).
+2. There are i, j ∈ N ′ and α ∈ (0,1) such that for each k ∈ {i, j}, πk = d(i,j,α )
+k (s, P ). For
+each k ∈ {i, j}, let ak and bk be the best and second best objects in A(s) respectively
+according to Pk. We distinguish three cases:
+(a) No Conflict(ai , aj): By neutrality, it is without loss of generality to suppose
+that for each k ∈ N ′, P k ranks ai first and aj second. Let ˆP ∈ P N ′
+be such that for
+each k ∈ N ′, aj ˆPk ai, for each b ∈ A \ {ai, aj}, ai ˆPk b, and ˆPk|A\{ai ,aj } = P k|A\{ai ,aj }.
+Let ˆπ = f (s, ( ˆPj, P N ′\{j}). We show below that ˆπjaj = 1 and ˆπiai = 1. By strategyproofness, ˆπjai + ˆπjaj = 1. If ˆπjai > 0, then ˆπjaj < 1. By feasibility, there is some
+k ∈ N ′\{j} such that ˆπkaj > 0. This violates unambiguous efficiency. Thus, ˆπjaj =
+1. By invariance to support monotonic transformations, f (s, (P i, P j, ˆPN ′\{i,j })) =
+π. Now, consider ˆˆπ = f (s, (P i, ˆPN ′\{i})). Strategy-proofness implies ˆˆπjai + ˆˆπjaj =
+1. By neutrality, fiaj(s, ˆP ) + fiai(s, ˆP ) = 1 since ˆP swaps the names of ai and aj
+compared to P . So, by strategy-proofness, ˆˆπiai + ˆˆπiaj = 1. Then, since ai P i aj
+and aj ˆPj ai, unambiguous efficiency ensures that ˆˆπiai = 1 and ˆˆπjaj = 1. Now, by
+invariance to support monotonic transformations, ˆπ = ˆˆπ, so ˆπiai = 1. Thus, for
+each l ∈ {i, j}, fl(s, ( ˆPj, P N ′\{j})) = d(i,j,α )(s, P).
+Next, consider ˜P ∈ P N ′
+such that ˜Pj = ˆPj, and for each k ∈ N ′ \ {j}, ˜Pk ranks
+ai first, aj second, and agrees with Pk on the remaining objects in A(s). By
+bounded invariance, again, for each l ∈ { i, j}, fl(s, ˜P ) = d(i,j,α )(s, P). In turn, by
+invariance to support monotonic transformations, we conclude that for each
+l ∈ {i, j}, fl(s, P) = d(i,j,α )
+l (s, P).
+(b) Full Conflict(ai = aj = a and bi = bj = b): By neutrality, it is without loss of
+generality to suppose that for each k ∈ N ′, P k = Pi. Since int(s) = 1, πia + πib = 1
+and πja + πjb = 1. We proceed as above by considering ˜P ∈ P N ′
+where, for each
+k ∈ N ′, ˜Pk ranks a first, b second, and agrees with Pk on the remaining objects in
+A(s). By bounded invariance, for each l ∈ {i, j}, fl(s, ˜P ) = fl(s, P ). We conclude,
+by invariance to support monotonic transformations (from ˜P to P ), that for
+each l ∈ {i, j}, fl(s, P) = d(i,j,α )
+l (s, P).
+(c) Partial Conflict(ai = aj = a and bi , bj): By neutrality, it is without loss
+of generality to suppose that for each k ∈ N ′, P k ∈ P where P k ranks a first,
+bi second, and bj third. Let π′ = f (s, (Pj, P N ′\{j}). By bounded invariance,
+37
+=============================
+π′
+ia = πia = α and π′
+ja = πja = 1 − α. By strategy-proofness and unambiguous
+efficiency, π′
+jbj
+= α. Since π′
+ia > 0, by Lemma 2, π′
+ibi
+= 1 − π′
+ia = 1 − α.
+Now let ˜P ∈ P N ′
+such that ˜Pi = Pi, ˜Pj = Pj, and for each k ∈ N ′, ˜Pk ranks a
+first, bi second, bj third, and agrees with Pk on the remaining objects. Setting
+˜π = f (s, ˜P ), by bounded invariance, if ˜πi = π′
+i and ˜πj = π′
+j. Then, by invariance
+to support monotonic transformations, fi(s, P) = π′
+i = d(i,j,α )
+i (s, P) and fj(s, P) =
+π′
+j = d(i,j,α )
+j (s, P).
+Next, suppose that int(s) = 0. Unlike the case of int( s) = 1, neutrality does not render
+it without loss of generality to choose P arbitrarily. However, the rest of our properties
+do ensure that this is the case. We prove first that there is i ∈ N ′ such that πi = mi
+i(s, P )
+for any identical preference profileP . Since int(s) = 0 andP
+o∈A so = |N ′|, |A(s)| ≤ 2 implies
+that |A(s)| = 2. So, A(s) = {a, b} for some pair a, b ∈ A. Let c ∈ A(s) \ {a, b}.
+Consider P ∈ P N ′
+such that each agent ranks c first, a second, and b third. Let π =
+f (s, P ). Since sa, sb ∈ (0,1), by Lemma 2 and feasibility, there isi ∈ N ′ such that πi = mi
+i(s, P )
+so that πic = 1. Even if each agent j , i lowers c while keeping the relative rankings of
+the remaining objects as in P j, agent i is still assigned probability 1 of c by invariance to
+support monotonic transformations (denote this statement by (†)).
+Consider another identical preference profile P
+′
+∈ P N ′
+such that each agent ranks a
+first, c second, and b third. Let π′ = f (s, P
+′
+). We show that π′
+i = mi
+i(s, P
+′
+) so that π′
+ia = sa
+and π′
+ic = 1 − sa. Consider ( P
+′
+i, P N ′\{i}) and compare it with P . Let bπ = f (s, (P
+′
+i, P N ′\{i})).
+By strategy-proof, bπib = 0 and bπia + bπic = 1. If bπia < s a, then bπic > 0 and by feasibility, there is j , i with bπja > 0. Agent i prefers a to c and agent j prefers c to a, contradicting unambiguous e fficiency. Therefore, bπia = sa and bπic = 1 − sa. Since all other
+agents have the same preferences, by Lemma 2 and feasibility, there is k ∈ N ′ such that
+bπkc = sa and bπkb = 1 − sa. Now, consider ( P
+′
+ik , P N ′\{i,k }) and compare it with ( P
+′
+i, P N ′\{i}).
+Let bπ′ = f (s, (P
+′
+ik , P N ′\{i,k })). By strategy-proofness, bπ′
+kb = 1 − sa and bπ′
+ka + bπ′
+kc = sa. Also,
+by strategy-proonfess, bπ′
+ia + bπ′
+ic = 1, because if agent i changes their preference to P i at
+(P
+′
+ik , P N ′\{i,k }), they will be assigned probability 1 of c by ( †). We claim that bπ′
+ka = 0.
+Otherwise, both i and k rank a, c and b in order whereas bπ′
+ka,bπ′
+kb,bπ′
+ic > 0, contradicting Lemma 2. Altogether, bπ′
+ia = sa and bπ′
+ic = 1 − sa. Since each other agent l is assigned
+zero probabilities of a, b, and c, P
+′
+l is a support monotonic transformation of P l at bπ′
+l.
+Therefore, f (s, P
+′
+) = bπ′. By the same argument, agent i is the monarch at the identical
+preference profile such that each agent ranks b first, c second, and a third.
+Lastly, consider an identical preference profile P
+′′
+∈ P N ′
+such that each agent ranks
+a first, b second, and c third. Let π′′ = f (s, P
+′′
+). We show that the same agent i receives
+38
+=============================
+π′′
+i = mi
+i(s, P
+′′
+) so thatπ′′
+ia = sa and π′′
+ib = 1−sa. Consider (P
+′′
+i , P
+′
+N ′\{i}) and compare it withP
+′
+.
+Let eπ = f (s, (P
+′′
+i , P
+′
+N ′\{i})). By bounded invariance and unambiguous efficiency, eπia = sa and
+eπib = 1 − sa. Choose any j ∈ N \ {i}, consider (P
+′′
+ij , P
+′
+N ′\{i,j }), and let eπ′ = f (s, (P
+′′
+ij , P
+′
+N ′\{i,j })).
+By (†) and strategy-proofness, eπ′
+ia + eπ′
+ib + eπ′
+ic = 1. By bounded invariance, eπia = eπ′
+ia = sa.
+We claim that eπ′
+ic = 0. Otherwise, eπ′
+ic > 0 and eπ′
+ib < 1 − sa = sb. By feasibility, there exists
+k ∈ N \ {i} such that eπ′
+kb > 0. If k = j, both agents i and j (with P
+′′
+i = P
+′′
+j ) rank a, b, c, in
+order and eπ′
+ia,eπ′
+ic ,eπ′
+jb > 0, contradicting Lemma 2. If k , j, agent i (with P
+′′
+i ) prefers b to
+c, agent k (with P
+′
+k) prefers c to b and eπ′
+ic ,eπ′
+kb > 0, contradicting unambiguous efficiency.
+Altogether, eπ′
+ic = 0 and therefore, eπ′
+ib = 1 − sa. Next, from ( P
+′′
+ij , P
+′
+N ′\{i,j }), choose any other
+l ∈ N ′ \ {i, j} and change P
+′
+l to P
+′′
+l . By the same argument as above, we conclude that
+agent i receives sa and sb of a and b, respectively. Repeat this process until we reach
+P
+′′
+. We then obtain fi(s, P
+′′
+) = eπi. By the same argument, agent i is the monarch at the
+identical preference profile such that each agent ranks b first, a second, and c third.
+We have now established that for any ordering of a, b, and c, at the top of an identical
+preference profile, i is the monarch. By neutrality, c can be any object other than a or b.
+Thus, we have shown this as long asa and b are among the top three objects inA(s). From
+here, bounded invariance ensures that i is the monarch for all identical profiles.
+Now, we turn to P and show fi(s, P) = mi
+i(s, P). Let P ∈ P N ′
+be an identical preference
+profile such that, without loss of generality, for each k ∈ N ′, P k = Pi and let π = f (P ). Let
+A = {o ∈ supp(πi) : πio = so}. If either i ranks a and b above the other objects in A(s) at Pi,
+or i ranks another object c distinct from a and b on top at Pi, then supp(πi) = A. If i ranks
+one of a or b first and c < {a, b} second at Pi, then supp(πi) , A.
+Let ˜P ∈ P N ′
+such that for each k , i and each pair c, d ∈ A(s), c ˜Pk d if and only if either
+1. c ∈ A and d < A,
+2. c, d ∈ A and c Pk d, or
+3. c, d ∈ A(s) \ A and c Pk d.
+Let ˜π = f (s, (Pi, ˜PN ′\{i}). Since fi(s, (Pi, P N ′\{i})) = πi, by bounded invariance, for each o ∈ A,
+˜πio = πio. There are two cases to consider.
+(i) If supp( πi) = A, then for each a ∈ A, and each j ∈ N \ {i}, ˜πja = 0, so Pj is a support
+monotonic transformation of ˜Pj at ˜πj.
+(ii) If supp( πi) , A, then there are o ∈ A and o′ ∈ A(s) \ A with so′ = 1, such that o and o′
+are the best and second best objects inA(s) according to Pi respectively. By bounded
+invariance, ˜πio = πio. We show that ˜πio ′ = πio ′. Otherwise, by feasibility, there is
+39
+=============================
+some o′′ ∈ A(s) such that o′ Pi o′′ and ˜πio ′′ > 0. Moreover, there is j ∈ N ′ such that
+˜πjo ′ > 0. If o′ ˜Pj o′′, then we have contradicted Lemma 2. If o′′ ˜Pj o′, then we have
+contradicted unambiguous e fficiency. Thus, ˜πi = πi. Since for each j ∈ N ′ \ {i}, ˜Pj
+differs from Pj only in the position of o and ˜πjo = 0, we then have thatPj is a support
+monotonic transformation of ˜Pj at ˜πj.
+Thus, by invariance to support monotonic transformations, f (s, P) = ˜π, so fi(s, P) =
+mi
+i(s, P).
+Proof of Theorem 1. From Lemma 7, it follows that there is σ such that ϕ coincides with
+ϕσ where for each η ∈ HN T, σ(η) ∈ D.
+To complete the proof that any ϕ satisfying the listed properties is a hierarchy of
+monarchies and diarchies, it remains to show that σ is equal for equivalent histories.
+We prove, by induction on histories along possible execution paths, that σ is equal
+for equivalent histories. The base case for the induction, that σ(()) ∈ D is implied by
+Lemma 7. For the induction step, for some t > 0, consider the tth recursive call to Ψ with
+histories η and η′, residual supplies s and s′, respectively. Let P , P′ ∈ P N be a pair of
+preference profiles that produce the equivalent histories η and η′ respectively up to this
+call. Let πk = σ(η)(s, P) and π′k = σ(η′)(s′, P ′). Let s = r(s, πk) and s′ = r(s′, π′k). If σ is not
+equal for equivalent histories, then there would be such P and P ′ where:
+• the same agents are assigned objects from both πk and π′k,
+• those agents have the same integrality to their allocations from both πk and π′k
+• and both s and s′ have the same integrality,
+but σ(η ++πk)(s, P) , σ(η′ ++π′k)(s′, P ′). Denote by N = N \ N(η ++πk)(= N \ N(η′ ++π′k))
+the set of agents who have not been assigned any object at η ++πk (and (η′ ++π′k)). Let
+P ∈ P N such that (i) for each i < N, P i = Pi and (ii) for each i ∈ N, P i = P 0 where for each
+a, b ∈ A, a P 0 b if and only if sa ≥ sb. That is, all agents in N have an identical preference
+ordering, which ranks the objects in the weakly decreasing order of supplies of the objects
+at s (that is, the objects with integral supplies on top, those with fractional supplies next,
+and unavailable objects at the bottom). Let π = ϕσ(P ). By Lemma 7, σ(η ++πk)(s, P ) =
+σ(η ++πk)(s, P) and for each i < N, πi = ϕσ
+i (P ). Note that this allocation is invariant to the
+relative rankings over A \ A(s) at P 0. Similarly, let P
+′
+∈ P N such that (i) for each i < N,
+P
+′
+i = P ′
+i and (ii) for each i ∈ N, P
+′
+i = P
+′
+0 where for each a, b ∈ A, a P
+′
+0 b if and only if s′
+a ≥ s′
+b.
+Let π′ = ϕσ(P
+′
+). By the same reasoning, σ(η′ ++π′k)(s′, P
+′
+) = σ(η′ ++π′k)(s′, P ′) and for each
+i < N, π′
+i = ϕσ
+i (P ′). Again, this allocation is invariant to the relative rankings overA \ A(s′)
+at P
+′
+0. Since σ(η++πk)(s, P) , σ(η′++π′k)(s′, P ′), we haveσ(η++πk)(s, P ) , σ(η′++π′k)(s′, P
+′
+).
+40
+=============================
+We further modify P into P ∈ P N such that (i) for each i ∈ N, P i = P i and (ii) for each
+i < N, each a ∈ supp(πi) and each b < supp(πi), a P i b and
+P i|supp(πi) = P i|supp(πi) and P i|A\supp(πi) = P 0|A\supp(πi).
+For each i ∈ N, P i is a support monotonic transformation of P i at πi, and thus, by invariance to support monotonic transformation, ϕσ(P ) = π. Similarly, let P
+′
+∈ P N such that for
+each i ∈ N, P
+′
+i = P
+′
+i and for each i < N, each a ∈ supp(π′
+i) and each b < supp(π′
+i), a P
+′
+i b and
+P
+′
+i|supp(π′
+i) = P
+′
+i|supp(π′
+i) and P
+′
+i|A\supp(π′
+i) = P
+′
+0|A\supp(π′
+i).
+By the same reasoning, ϕσ(P
+′
+) = π′. Finally, P and P
+′
+are ordinally equivalent and identical up to relabelling objects, but π and π
+′
+are not identical up to the same relabelling.
+This contradicts neutrality.
+We now show that a hierarchy of monarchies and diarchies with respect to σ, ϕσ,
+satisfies the properties listed in the statement of Theorem 1.
+• Unambiguous Efficiency: Given an input P ∈ P N , let η = (πk)K
+k=1 ∈ HT be the history accumulated along the execution path of a hierarchy of monarchies and diarchies, ϕσ. Let π = ϕσ(P ). For each t ∈ {1, · · ·, K} and each i ∈ N(πt), πi beats every
+lottery in
+{πi ∈ ∆(A) : for each a ∈ A, πia ≤ ⃗1 −
+X
+k∈N(πt′
+)\{i}
+t′≤t
+πja}
+according to Rsd
+i . If N(πt) = {i}, this means for any allocation π′ such that it is not
+the case that πi Rsd
+i π′
+i, there is j ∈ N(πt′
+) where t′ < t such that πj P sd
+j π′
+j.
+If there is j ∈ N(πt) \ {i}, by definition of σ, ⃗1 −
+X
+k∈N(πt′
+)
+t′<t
+πk is integral. By definition of
+a diarchy, this means Pi and Pj have the same best object a1 in A(⃗1 −
+X
+k∈N(πt′
+)
+t′<t
+πk). Any
+allocation that assigns more of a1 to i necessarily makes j worse offaccording to
+Pj. Also by definition of a diarchy, if a2 is the second best object in A(⃗1 −
+X
+k∈N(πt′
+)
+t′<t
+πk)
+according to Pi, then πia2 = 1 − πia1. Thus, for any π′ such that it is not the case that
+πi Rsd
+i π′
+i, there is k ∈ N(πt′
+) where t′ ≤ t such that πk P sd
+k π′
+k.
+• Neutrality: The definition of a hierarchy of monarchies and diarchies makes no references to the labels of the objects. Therefore, such rules are, by definition, neutral.
+41
+=============================
+• Strategy-proofness: Let P ∈ P N and π = ϕσ(P ). Let i ∈ N. At a history η = (πk)t
+k=1,
+where σ(η) = mi or σ(η) = d(i,j,α ) for some j ∈ N and α ∈ (0,1), i’s assignment is
+chosen to be the best allocation, according to P sd
+i , in
+{πi ∈ ∆(A) : for each a ∈ A, πia ≤ ⃗1 −
+X
+k∈N(πt′
+)\{i}
+t′≤t
+πka}.
+If σ(η) = mi, this option set is unresponsive to i’s reported preferences. If σ(η) =
+d(i,j,α ), this option set only depends on whether i’s reported top object in A(⃗1 −X
+k∈N(πt′
+)
+t′<t
+πk) coincides with that ofj. Let a1 be the top object in this set according toPj.
+If a1 is also the top object in this set according toi’s report,Pi, then πja1 = 1−α. If a1
+is not the top object in this set according to Pi, then πja1 = 1. Thus, if a1 is the true
+top object in this set for i, i receives it with probability α if they report it as such,
+but receives it with probability zero if they do not.
+• Non-bossiness: Given an input preference profile P ∈ P N , let η = (πk)K
+k=1 ∈ H T be
+the history accumulated along the execution path of a hierarchy of monarchies and
+diarchies, ϕσ. Let π = ϕσ(P ).
+Let i ∈ N and P i ∈ P be such that ϕσ
+i (P i, P−i) = ϕσ
+i (P ). Let η = (πk)L
+k=1 ∈ H T be the
+history accumulated along the execution path of the hierarchy at (P i, P−i).
+Suppose i ∈ N(πt). By definition of ϕσ, for each t′ < t , πt′
+= πt′
+, and for
+each j ∈ N(πt′
+), ϕσ
+j (P i, P−i) = ϕσ
+j (P ). Since ϕσ
+i (P i, P−i) = ϕσ
+i (P ), πt = πt. Thus,
+σ(π1, . . . , πt) = σ(π1, . . . ,πt). Since the residual supply vector is the same, πt+1 = πt+1
+and for each j ∈ N(πt+1), ϕσ
+j (P i, P−i) = ϕσ
+j (P ). Repeating this argument, we conclude
+that ϕσ(P i, P−i) = ϕσ(P ).
+• Bounded invariance: Let P ∈ P N , i ∈ N, a ∈ A and P i ∈ P such that U(Pi, a) = U(P i, a)
+and P i|U(Pi ,a) = Pi|U(Pi ,a), where U(Pi, a) = {b ∈ A : b Pi a} and U(P i, a) = {b ∈ A : b P i a}.
+Let π = ϕσ(P ). Let the history along the execution path at P be η = ( π1, . . . , πK)
+and at (P i, P−i) be η = (π1, . . . ,πL). If i ∈ N(πt), then, as argued above, for all t′ < t,
+πt′
+= πt′
+and for each j ∈ N(πt′
+), ϕσ
+j (P i, P−i) = ϕσ
+j (P ).
+Under the profile P , at the tth call to Ψ , if the residual supply of a is zero, then it is
+zero at (P i, P−i) as well and in both casesa is allocated only to agents inN(π1, . . . πt−1).
+As we have shown above, for each such j, ϕσ
+j (P i, P−i) = ϕσ
+j (P ).
+If ϕσ
+ia(P ) = 1, then a is the best object that has positive availability at the tth call
+42
+=============================
+according to Pi. Since the residual supply is the same with input ( P i, P−i), and since
+P i|U(Pi ,a) = Pi|U(Pi ,a), a is also the best object that has positive availability according
+to P i, so ϕσ
+ia(P i, P−i) = 1. By non-bossiness, ϕσ(P i, P−i) = ϕσ(P ).
+If the residual supply of a at the tth call at P is positive, but ϕσ
+ia(P ) = 0, then
+supp(ϕσ
+i (P )) ⊆ U(Pi, a). So, since P i|U(Pi ,a) = Pi|U(Pi ,a), ϕσ
+i (P i, P−i) = ϕσ
+i (P ) and we
+conclude by non-bossiness.
+Finally, if the residual supply of a at the tth call at P is positive, and 0 < ϕ σ
+ia(P ) < 1,
+then a is either the best object or the second best object according toPi among those
+with positive residual supplies. If a is the best object at Pi, then by definition of
+ϕσ, a is allocated entirely to the agents in N(π1, . . . , πt), regardless of whether a is
+allocated to a monarchy or to a diarchy at the tth call at P . Since a is still i’s best
+object at the tth call at P i, the allocation of a is the same at both P and (P i, P−i). If a is
+the second best object atPi, then there are two cases. Ifa’s supply is exhausted at the
+tth call at P , then the same argument as above applies. So, suppose that a’s supply
+is not exhausted at the tth call at P . Since i’s preference remains the same down
+to a at P i as in Pi, the allocation of tth call coincides at P and (P i, P−i). By definition
+of ϕσ, the subsequent selections by σ do not change, keeping the allocation of a
+unchanged.
+D Independence of all but bounded invariance
+First, a mechanism selecting the random serial dictatorship allocation for each profile
+satisfies all the properties but unambiguous e fficiency. Second, suppose that each object
+is endowed a strict priority ordering over agents. The (deterministic) Boston mechanism
+(also known as the “immediate acceptance mechanism”) under the profile of priorities
+satisfies all the properties but strategy-proofness. Third, consider a mechanism that (i) selects the serial dictatorship allocation with respect to 1-2-3-4- · · ·-n if agent 1’s favorite
+object is a and (ii) selects the serial dictatorship allocation with respect to 1-3-2-4- · · ·-n,
+otherwise. This mechanism satisfies all the properties but neutrality. Fourth, consider
+a mechanism that assigns degenerate lotteries as follows: for each profile, it allocates
+agent 1 their favorite object, saya1, with probability 1; among the remaining objects, (i) if
+agent 2’s favorite object is nota1, it mechanism selects the serial dictatorship with respect
+to 2-3-4-· · ·-n; (ii) if agent 2’s favorite object isa1, the it selects the serial dictatorship with
+respect to 2-4-3-· · ·-n. This mechanism satisfies all the properties but non-bossiness.
+43

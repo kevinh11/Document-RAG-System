@@ -1,0 +1,2774 @@
+=============================
+arXiv:2405.02054v2 [math.AT] 7 Apr 2025
+An analogue of the Milnor conjecture for the de Rham-Witt
+complex in characteristic 2
+Emanuele Dotto
+Abstract
+We describe the modulo 2 de Rham-Witt complex of a ﬁeld of characteristic 2, in terms
+of the powers of the augmentation ideal of the Z /sl⊗sh.left2-geometric ﬁxed points of real topological
+restriction homology TRR. This is analogous to the conjecture of Milnor, proved in [Ka t82]
+for ﬁelds of characteristic 2, which describes the modulo 2 Milnor K-theory in terms of the
+powers of the augmentation ideal of the Witt group of symmetr ic forms. Our proof provides a
+somewhat explicit description of these objects, as well as a calculation of the homotopy groups
+of the geometric ﬁxed points of TRR and of real topological cyclic homology, for all ﬁelds.
+Introduction
+Let k be a ﬁeld. Let us recall that Milnor conjectured, in [Mil71], [Mil70], that a certain canonical
+map of graded rings
+KM
+∗ (k)/sl⊗sh.left2 /leftrightline → I ∗/sl⊗sh.leftI ∗+ 1,
+should be an isomorphism. Here KM
+∗ (k) is the Milnor K-theory of k, and I ∶= ker(rk∶Ws(k) →
+Z /sl⊗sh.left2) is the augmentation ideal of the Witt group Ws(k) of symmetric forms over k. This
+conjecture was proved in [Kat82] when k has characteristic 2, and subsequently in [OVV07,
+Voe03, Mor05] in characteristic diﬀerent from 2.
+The starting point of our paper is the following, somewhat ov erloaded observation. On
+one side of this isomorphism, we have a “symbolic version” KM
+∗ (k) of the algebraic K-theory
+spectrum K(k) of k. On the other side, we have the Witt group Ws(k) , which is π0 of the
+Z /sl⊗sh.left2-geometric ﬁxed-points spectrum of a certain canonical Z /sl⊗sh.left2-equivariant reﬁnement KR(k)
+of K(k) (see [CDH + 20a, CDH + 20b]). One may then wonder if a similar relationship holds fo r
+other functors closely related to algebraic K-theory. One d oes not need to look far for another
+such example, which is already provided in Kato’s proof of Mi lnor’s conjecture in characteristic
+2: The de Rham complex Ω∗
+k is a “symbolic version” of the topological Hochschild homol ogy
+spectrum THH(k) , and THH(k) also admits a canonical Z /sl⊗sh.left2-equivariant reﬁnement THR(k) .
+The calculation of [DMPR21, Corollary 5.2] provides an isom orphism between π0 of the Z /sl⊗sh.left2geometric ﬁxed points of this spectrum and (k ⊗S k)/sl⊗sh.left2, where S ≤k is the subﬁeld generated
+by the squares. The result analogous to Milnor’s conjecture is then an isomorphism
+Ω∗
+k/sl⊗sh.left2
+≅
+/leftrightline → J ∗/sl⊗sh.leftJ ∗+ 1,
+where J is the kernel of the multiplication map µ ∶ (k ⊗S k)/sl⊗sh.left2 → k/sl⊗sh.left2. Let us point out that,
+if 2 is a unit in k, the source and target of this map are clearly zero, so that th is statement
+has content only when the characteristic of k is 2. It seems to be a standard result that this
+map is an isomorphism, and it plays an important role in the pr oof of [Kat82, Lemma 7(3)]
+(see [Ara20] for a proof, which we recast in Lemma 3.6). The ma in goal of our paper is to
+establish an analogous result for topological restriction homology, whose “symbolic version” is
+the de Rham-Witt complex of Bloch, Deligne and Illusie [Ill7 9].
+2020 Mathematics Subject Classiﬁcation: Primary 19D55, 11E81, 13F35; Secondary 55P91, 14F30, 19D45
+1
+=============================
+Let W⟨2●⟩Ω∗
+k be the 2-typical de Rham-Witt complex of k. We will take the deﬁnition of
+[Cos08], as the initial object in the category of 2-typical Witt complexes over k (see also [HM04]).
+For all integer n ≥0, let TRn+ 1(k; 2) be the 2-typical (n + 1) -truncated topological restriction
+homology of [BHM93] (see also [AN21]). Similarly to the rela tion between Milnor K-theory and
+algebraic K-theory, W⟨2●⟩Ω∗
+k and the homotopy groups of TRn+ 1(k; 2) agree in low degrees, and
+the former should be consider the symbolic version of the lat ter (see [Hes04] and [GH99, §4]).
+We recall that the spectrum TRn+ 1(k; 2) is deﬁned as the C2n -ﬁxed points of a C2n -equivariant
+structure on THH(k) , where C2n is the cyclic group of order 2n. This admits a Z /sl⊗sh.left2-equivariant
+reﬁnement TRRn+ 1(k; 2) , constructed by extending the C2n -equivariant structure on THH(k)
+to an equivariant spectrum THR(k) for the dihedral group D2n of order 2n+ 1. The ﬁxed-point
+spectrum
+TRRn+ 1(k; 2) ∶= THR(k) C2n
+then inherits the structure of a Z /sl⊗sh.left2-spectrum, since Z /sl⊗sh.left2 is the Weyl group of C2n in D2n . This
+construction is carried out in [Høg16] and [DMP24, §1], and w e review it in §1. There is then a
+canonical ring homomorphism
+resD2n
+C2n ∶π0 TRRn+ 1(k; 2) φ Z /slash.l⟩ft2 /leftrightline → π0 TRn+ 1(k; 2)/sl⊗sh.left2,
+where (−)φ Z /slash.l⟩ft2 denotes the geometric ﬁxed-points functor, and we let J⟨2n⟩be its kernel. There
+are operators between these spectra
+TRRn+ 1(k; 2) φ Z /slash.l⟩ft2
+R →→
+F
+→→ TRRn(k; 2) φ Z /slash.l⟩ft2V←←
+which correspond to the usual respective maps R, V and F on TRn+ 1(k; 2) under the restriction
+map above. There is also a map
+σ ∶TRRn+ 1(k; 2) φ Z /slash.l⟩ft2 /leftrightline → TRRn+ 1(k; 2) φ Z /slash.l⟩ft2
+of order 2, which is induced by the action of the Weyl group of Z /sl⊗sh.left2 in the quotient D2n+ 1/sl⊗sh.leftC2n .
+It is easy to see that all these maps restrict to maps between t he kernels J⟨2n⟩. The main result
+of the paper is the following analogue of Milnor’s conjectur e.
+Theorem A. Let k be a ﬁeld of characteristic 2. The maps R, F, V and d ∶= 1 + σ endow the
+sequence J ∗
+⟨2●⟩/sl⊗sh.leftJ ∗+ 1
+⟨2●⟩with the structure of a 2-typical Witt complex over k, and the unique map
+of 2-typical Witt complexes over k
+(W⟨2●⟩Ω∗
+k)/sl⊗sh.left2 /leftrightline → J ∗
+⟨2●⟩/sl⊗sh.leftJ ∗+ 1
+⟨2●⟩
+is a strict isomorphism.
+Let us remark on some special cases of this theorem:
+i) For ∗= 0, the isomorphism of Theorem A identiﬁes with the modulo 2 reduction of the
+isomorphism W⟨2n⟩(k) ≅π0 TRn+ 1(k; 2) of [HM97, Theorem F], where W⟨2n⟩(k) is the ring
+of (n + 1) -truncated 2-typical Witt vectors of k.
+ii) For ●= 0, the isomorphism of Theorem A is the isomorphism Ω∗
+k ≅J ∗/sl⊗sh.leftJ ∗+ 1 discussed above.
+iii) If k has characteristic diﬀerent from 2, then both (W⟨2●⟩Ω∗
+k)/sl⊗sh.left2 and TRRn+ 1(k; 2) φ Z /slash.l⟩ft2
+vanish, so Theorem A in fact holds in all characteristics.
+iv) If k is perfect of characteristic 2, then (W⟨2●⟩Ω∗
+k)/sl⊗sh.left2 = 0 for ∗> 0, and
+(W⟨2●⟩Ω0
+k)/sl⊗sh.left2 = W⟨2●⟩(k)/sl⊗sh.left2 ≅k.
+Similarly, in the case of perfect ﬁelds, π0 TRRn+ 1(k; 2) φ Z /slash.l⟩ft2 ≅k and J⟨2●⟩= 0 (see [DMP24,
+Theorem 4.7]). Thus, Theorem A has non-trivial content only for non-perfect ﬁelds of
+characteristic 2.
+2
+=============================
+We prove the theorem by ﬁrst explicitly calculating the homotopy groups of TRRn+ 1(k; 2) φ Z /slash.l⟩ft2
+in §2.1 (even though we really only need π0), extending the calculations for perfect ﬁelds of
+[DMP24, §4.2]. We then use our calculation to provide genera tors for π0 TRRn+ 1(k; 2) φ Z /slash.l⟩ft2 and
+J⟨2●⟩, analogous to the canonical generators V n−iτi(a) of the Witt vectors (see Propositions
+2.9 and 2.16). This allows us to deﬁne a Witt-complex structu re on J ∗
+⟨2●⟩/sl⊗sh.leftJ ∗+ 1
+⟨2●⟩, and to prove
+Theorem A by induction on ●, using the exact sequences of [Cos08, Lemma 3.5], in §3.2.
+The description of the homotopy groups of TRRn+ 1(k; 2) φ Z /slash.l⟩ft2 is in Theorem 2.7, and it is
+proved using the pullbacks of [DMP24, Theorem 2.7]. It is som ewhat technical, and we won’t
+state it here, but it is completely explicit. There is howeve r a closely related calculation which is
+more straightforward to state. Let TCR(k; 2) be the 2-typical real topological cyclic homology
+spectrum of k, which we may deﬁne as the equaliser
+TCR(k; 2) ∶= eq/p⊗renleft.⊗lt1TRR(k; 2)
+id →→
+F
+→→ TRR(k; 2) /p⊗renright.⊗lt1,
+where TRR(k; 2) is the limit of TRRn+ 1(k; 2) over the maps R. Let us point out that, by
+[DMP24, Theorem A], if 2 is a unit in k, then TCR(k; p) φ Z /slash.l⟩ft2 = 0 for every prime p, so that
+we may assume that k has characteristic 2. Let C2 act on k ⊗S k by swapping the two tensor
+factors, where S ≤k is the subﬁeld of squares. Let us denote by w the generator of C2. The
+following is proved in Corollary 2.5.
+Theorem B. Let k be a ﬁeld of characteristic 2. For every integer l ≥0, there is an exact
+sequence
+0 →π2l TCR(k; 2) φ Z /slash.l⟩ft2 → (k ⊗S k) C2 π −φ
+/leftrightline /leftrightline → ( k ⊗S k) C2/sl⊗sh.leftIm(1 + w) → π2l−1 TCR(k; 2) φ Z /slash.l⟩ft2 →0,
+where π is the quotient map, and φ is the ring homomorphism deﬁned by φ(a ⊗b) = ba2 ⊗b.
+The map φ in fact determines an isomorphism φ∶k ⊗S k → (k ⊗S k) C2/sl⊗sh.leftIm(1 + w) , and is in
+a sense a replacement of the Frobenius of k when k is not perfect (see Lemma 2.1). It plays a
+crucial role in the calculations of §2.1 and in the descripti on of J⟨2●⟩.
+In [Kat82, Theorem (1)], Kato exhibits a closely related exa ct sequence, involving the symmetric and quadratic Witt groups Ws(k) and Wq(k) . Combined with Theorem B, it gives
+isomorphisms
+π2l TCR(k; 2) φ Z /slash.l⟩ft2 ≅Ws(k) and π2l−1 TCR(k; 2) φ Z /slash.l⟩ft2 ≅Wq(k)
+for every l ≥0. In fact, this identiﬁes the homotopy groups of TCR(k; 2) φ Z /slash.l⟩ft2 with the genuine
+normal L-groups of k, as conjectured by Nikolaus, proved in great generality in [ HNS21], and
+veriﬁed in [DMP24] in the case of perfect ﬁelds (see Remark 2. 6).
+From Theorem B, we can also deduce a version of the Milnor conj ecture for TC. Let us
+choose the respective equaliser and coequaliser
+ν∗
+dRW /slash.l⟩ft2(k; 2) →→
+(W⟨2∞ ⟩Ω∗
+k)/sl⊗sh.left2
+id →→
+F
+→→ (W⟨2∞ ⟩Ω∗
+k)/sl⊗sh.left2 →→
+ǫ∗
+dRW /slash.l⟩ft2(k; 2)
+as possible symbolic versions of topological cyclic homolo gy modulo 2, where W⟨2∞ ⟩Ω∗
+k is the
+limit over the map R of W⟨2●⟩Ω∗
+k (and we are intentionally quotienting out 2 before taking the
+equaliser). Now let
+K ∶= ker /p⊗renleft.⊗lt1resZ /slash.l⟩ft2
+e ∶π0 TCR(k; 2) φ Z /slash.l⟩ft2 /leftrightline → (π0 TC(k; 2)) Z /slash.l⟩ft2/sl⊗sh.leftIm(1 + w) /p⊗renright.⊗lt1
+be the kernel of the restriction map, where w is the involution on π0 TC(k; 2) induced from the
+Z /sl⊗sh.left2-action on TCR(k; 2) . Let us also denote T−1 ∶= π−1 TCR(k; 2) φ Z /slash.l⟩ft2, which we consider as a
+π0 TCR(k; 2) φ Z /slash.l⟩ft2-module. The following is a TC analogue of [Kat82, Theorem (2)].
+3
+=============================
+Corollary C. For every ﬁeld k of characteristic 2, there is an isomorphism of graded rings
+ν∗
+dRW /slash.l⟩ft2(k; 2) ≅K ∗/sl⊗sh.leftK ∗+ 1,
+and an isomorphism of graded K ∗/sl⊗sh.leftK ∗+ 1-modules
+ǫ∗
+dRW /slash.l⟩ft2(k; 2) ≅K ∗T−1/sl⊗sh.leftK ∗+ 1T−1.
+We prove this result in §3.3. Our argument is fairly straight forward, but relies on the
+Milnor conjecture at the prime 2 and on the identiﬁcation from [CMM21, Proposition 2.26] of
+ν∗
+dRW /slash.l⟩ft2(k; 2) and ǫ∗
+dRW /slash.l⟩ft2(k; 2) with the respective equaliser and coequaliser
+ν∗(k) →→
+Ω∗
+k
+π →→
+C −1
+→→ Ω∗
+k/sl⊗sh.leftd(Ω∗−1
+k ) →→
+ǫ∗(k)
+of the projection π and the inverse Cartier operator C−1. We then use Theorem B to compare
+K with the augmentation ideal I of the Witt group Ws(k) . In order to carry out this last
+step, we need to understand the restriction map of π0 TCR(k; 2) φ Z /slash.l⟩ft2. We are unable to do this
+directly, and we need to employ the existence of a trace map of Z /sl⊗sh.left2-equivariant spectra from
+the real algebraic K-theory spectrum tr∶KR(k) → TCR(k; 2) , which lifts the K-theoretic trace
+of [BHM93] and which has a certain eﬀect on π0. This map will appear in forthcoming work
+of Harpaz-Nikolaus-Shah [HNS21] in the framework of real K- theory of Poincaré ∞-categories.
+For completeness, we will give a construction in Appendix §A for rings with involution A, by
+lifting the trace map of [DO19] from THR(A) to TCR(A; p) .
+Theorem D. Let A be a ring with involution. For every prime p, there is a map of Z /sl⊗sh.left2-spectra
+tr∶KR(A) → TCR(A; p) which forgets to the K-theoretic trace map of [BHM93]. The composite
+GWs(A) = π0(KR(A) Z /slash.l⟩ft2)
+tr
+/leftrightline → π0(TCR(A; 2) Z /slash.l⟩ft2)
+R
+/leftrightline → π0(THR(A) Z /slash.l⟩ft2) ≅(AZ /slash.l⟩ft2 ⊗AZ /slash.l⟩ft2)/sl⊗sh.leftT
+sends the element of the Grothendieck-Witt group GWs(A) represented by a symmetric form x
+on the free module A⊕n to
+tr(x) =
+n
+/summation.disp
+i= 1
+/p⊗renleft.⊗lt1(x−1) ii ⊗xii − (x−1) iixii ⊗1/p⊗renright.⊗lt1+ n ⊗1,
+where xii are the diagonal entries of the matrix of x for the standard basis of A⊕n, and x−1 denotes the inverse matrix. Here the isomorphism describing π0(THR(A) Z /slash.l⟩ft2) is from [DMPR21,
+Theorem 5.1].
+Acknowledgements
+I genuinely thank Ib Madsen for encouraging me to look into a p ossible relation between real
+THH and the Milnor conjecture, which eventually led to the id eas of this paper. I also thank
+Irakli Patchkoria, Thomas Read, and Damiano Testa for helpf ul conversations regarding some
+technical aspects of the project.
+The author is supported by EPSRC grant EP/W019620/1. For the purpose of open access, the author has applied a Creative Commons Attribution (CC-BY) licence to any Author
+Accepted Manuscript version arising from this submission.
+Contents
+1 Preliminaries on real topological Hochschild homology 5
+4
+=============================
+2 Real TR and real TC of ﬁelds of characteristic 2 7
+2.1 The geometric ﬁxed points of TRR and TCR for ﬁelds of chara cteristic 2 . . . . . 7
+2.2 The canonical generators of TRR . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 15
+2.3 The fundamental ideal of TRR . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 19
+3 Real TR and the de Rham-Witt complex 22
+3.1 The Witt complex associated to TRR . . . . . . . . . . . . . . . . . . . . . . . . . . 22
+3.2 The Milnor conjecture for the de Rham-Witt complex . . . . . . . . . . . . . . . . 25
+3.3 The Milnor conjecture and TCR . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 32
+A The trace map for rings with involution 34
+1 Preliminaries on real topological Hochschild homology
+Here we recall the basic deﬁnitions surrounding real topolo gical cyclic homology. In order to
+streamline this section, we recast the deﬁnitions in the spe cial case where the input is a discrete
+commutative ring A with the trivial involution (which in the next sections of th e paper will
+be a ﬁeld k of characteristic 2). We refer the details of these constructions to [DMPR21] an d
+[DMP24], and we will freely use the language of stable equiva riant homotopy theory.
+Let O(2) be the inﬁnite dihedral group, that we identify with the semi -direct product Z /sl⊗sh.left2⋊S1
+by choosing the reﬂection across the real axis as the generat or for Z /sl⊗sh.left2. The real topological
+Hochschild homology of A is a ring O(2) -spectrum THR(A) , whose underlying ring S1-spectrum
+is the topological Hochschild homology spectrum THH(A) , originally deﬁned in [Bök86] (see also
+[BHM93] and [NS18]). It can be constructed, as an O(2) -equivariant ring orthogonal spectrum,
+as the geometric realisation of the dihedral bar constructi on
+THR(A) ∶= /divides.⊗lt0N di H A/divides.⊗lt0= /divid⟩s.alt0[n] ↦( H A) ⊗n+ 1/divid⟩s.alt0,
+where H A is (a ﬂat model for) the Eilenberg-MacLane ring orthogonal Z /slash.l⟩ft2-spectrum of A, and
+⊗denotes the smash product of spectra (see [DMPR21]). The act ion of O( 2) is deﬁned from
+the structure of a dihedral object in the sense of [FL91, S 1.5 , Example 5] and [Lod87], where
+the cyclic group Cn+ 1 acts in simplicial degree n by rotating the n + 1 smash factors, and the
+reﬂection acts in degree n by reversing the order of the last n smash factors.
+Now let p be a prime, n ≥0 an integer, and Dpn = Z /slash.l⟩ft2 ⋊Cpn the ﬁnite dihedral subgroup of
+O( 2) of order 2pn. Since the Weyl group of Cpn inside Dpn is Z /slash.l⟩ft2, the (genuine) ﬁxed-points
+ring spectrum THR( A) Cpn
+is canonically a ring Z /slash.l⟩ft2-spectrum. The inclusion of subgroups
+Cpn−1 ≤Cpn induces a restriction map F , also called Frobenius, and a transfer map V , also
+called Verschiebung, which are maps of Z /slash.l⟩ft2-spectra
+THR( A) Cpn F →→
+THR( A) Cpn−1 .
+V
+←←
+There is a further map R of Z /slash.l⟩ft2-spectra, sometimes called restriction or truncation
+THR( A) Cpn R
+/leftrightline → THR( A) Cpn−1 ,
+which is deﬁned from the real cyclotomic structure of THR( A) (see [DPM22, Deﬁnition 3.9]).
+The maps R and F are moreover maps of ring spectra (see [DPM22, Remark 3.10]) . On underlying spectra, these are the maps F, V and R of THH( A) , which after applying π0 correspond
+to the operators on the ring of Witt vectors with the same name , see [HM97, Theorem 3.3].
+5
+=============================
+Deﬁnition 1.1. Let A be a commutative ring, and p a prime. The p-typical truncated real
+topological restriction homology, real topological restr iction homology, and real topological cyclic
+homology of A are the ring Z /slash.l⟩ft2-spectra deﬁned respectively as:
+TRRn+ 1( A; p) ∶= THR( A) Cpn
+,
+TRR( A; p) ∶= lim /par⟩nl⟩ft.alt1. . .
+R
+/leftrightline → TRRn+ 1( A; p)
+R
+/leftrightline → TRRn( A; p)
+R
+/leftrightline → . . .
+R
+/leftrightline → TRR1( A; p) = THR( A) /par⟩nright.alt1,
+TCR( A; p) ∶= eq/par⟩nl⟩ft.alt1TRR( A; p)
+id →→
+F
+→→ TRR( A; p) /par⟩nright.alt1,
+where the map F in the equaliser is induced by the Frobenius maps above, sinc e R and F
+commute.
+The Z /slash.l⟩ft2-geometric ﬁxed points of these spectra are characterised i n [DMP24], as we now
+recall. These results will be used in §2.1 below, and we encou rage the reader, at least for the
+purpose of the present paper, to take them as deﬁnitions of th ese objects.
+In [DMP24, §1.2], we give a canonical equivalence of ring spe ctra
+THR( A) φ Z /slash.l⟩ft2 = TRR1( A; p) φ Z /slash.l⟩ft2 ≃( H A) φ Z /slash.l⟩ft2 ⊗H A ( H A) φ Z /slash.l⟩ft2,
+where H A is the Eilenberg MacLane spectrum of the Z /slash.l⟩ft2 Mackey functor (or Tambara functor)
+with constant value A and transfer map 2. Its geometric ﬁxed-points spectrum is then regarded
+as an H A-module via the map of ring spectra
+H A ≃( N Z /slash.l⟩ft2
+e H A) φ Z /slash.l⟩ft2 ǫφ Z /slash.left 2
+/leftrightline /leftrightline /leftrightline → ( H A) φ Z /slash.l⟩ft2,
+where N Z /slash.l⟩ft2
+e H A is the Hill-Hopkins-Ravenel norm construction of the ring s pectrum H A of
+[HHR16] and [Sto11], and ǫ is the counit of the free-forgetful adjunction between comm utative
+ring Z /slash.l⟩ft2-spectra and commutative ring spectra. We will call this the Frobenius module structure
+of ( H A) φ Z /slash.l⟩ft2, and refer to [DMPR21, §2.5] for the details of its construct ion. The Weyl group
+of Z /slash.l⟩ft2 in D2 = Z /slash.l⟩ft2 ×C2 is C2, and therefore THR( A) φ Z /slash.l⟩ft2 is canonically a ring C2-spectrum.
+In [DMP24, Lemma 1.2], we lift the equivalence above to an equ ivalence of ring C2-spectra
+THR( A) φ Z /slash.l⟩ft2 ≃H A ⊗N C2e H A N C2
+e (( H A) φ Z /slash.l⟩ft2) ,
+where the right factor is a module by applying the norm to the m ap H A →( H A) φ Z /slash.l⟩ft2, and the
+left factor is now regarded as a C2-spectrum.
+This C2-equivariant homotopy type will help us characterise the Z /slash.l⟩ft2-geometric ﬁxed points of
+TRRn+ 1( A; p) , inductively on n. For every n ≥1, the Z /slash.l⟩ft2-geometric ﬁxed points of TRRn+ 1( A; p)
+is equivalent to the product of ( n + 1) -copies of THR( A) φ Z /slash.l⟩ft2 if p is odd, see [DMP24, Theorem
+2.1]. For p = 2, they are given by a pullback of ring spectra
+TRRn+ 1( A; 2) φ Z /slash.l⟩ft2 R →→
+( cF n−1,cF n−1σ n+ 1)
+↓↓
+TRRn( A; 2) φ Z /slash.l⟩ft2
+( F n−1,σ 1F n−1σ n)
+↓↓
+( THR( A) φ Z /slash.l⟩ft2) C2 ×( THR( A) φ Z /slash.l⟩ft2) C2 r×σ 1r →→ THR( A) φ Z /slash.l⟩ft2 ×THR( A) φ Z /slash.l⟩ft2,
+see [DMP24, Theorem 2.7]. Here σn is the generator of the Weyl group of Z /slash.l⟩ft2 inside the quotient
+D2n /slash.l⟩ftC2n−1, which is also of order 2. The map
+c∶( THR( A) C2) φ Z /slash.l⟩ft2 /leftrightline → ( THR( A) φ Z /slash.l⟩ft2) C2
+6
+=============================
+is a certain canonical map, and r is the canonical map to the C2-geometric ﬁxed points followed
+by the equivalence given by the cyclotomic structure (see ab ove [DMP24, Theorem 2.7] for the
+deﬁnitions).
+In [DMP24, Theorem A], we also characterise the real topolog ical cyclic homology of A, by
+providing an equivalence of ring spectra
+TCR( A; 2) φ Z /slash.l⟩ft2 ≃/par⟩nl⟩ft.alt1( THR( A) φ Z /slash.l⟩ft2) C2
+r →→
+f
+→→ THR( A) φ Z /slash.l⟩ft2 /par⟩nright.alt1,
+where f is the forgetful map.
+Finally, we will need to brieﬂy use the existence of norm maps on THR( A) in order calculate
+a certain restriction map, in Propositions 2.12 and 2.14. To establish their existence, we simply
+observe that the dihedral bar construction employed above t o deﬁne THR has a canonical symmetric monoidal structure, and therefore THR( A) is a strictly commutative O( 2) -equivariant
+ring spectrum (provided we choose a strictly commutative an d ﬂat model for the EilenbergMacLane ring C2-spectrum H A, which we can achieve by a coﬁbrant replacement in the ﬂat
+model structure of [Sto11, BDS16]). Thus, we obtain non-add itive norm maps
+N G
+H ∶π0 THR( A) H /leftrightline → π0 THR( A) G
+for every pair of ﬁnite subgroups H ≤G ≤O( 2) , which, when composed with a restriction map,
+satisfy the multiplicative double-coset formula.
+2 Real TR and real TC of ﬁelds of characteristic 2
+2.1 The geometric ﬁxed points of TRR and TCR for ﬁelds of chara cteristic 2
+Let k be a ﬁeld of characteristic 2, and S ≤k the subﬁeld of squares. We regard k as an S-vector
+space, and endow the abelian group k ⊗S k with the involution w which ﬂips the two tensor
+factors.
+The homotopy groups of TRR( k) φ Z /slash.l⟩ft2 have been computed in [DMP24, Theorem 4.7, Corollary 4.8] when the ﬁeld k is perfect, as a sum of copies of k. In this section we give an analogous
+description of these homotopy groups for a general ﬁeld of ch aracteristic 2 (and an analogous
+proof), where some of the copies of k appearing in the calculation for perfect ﬁelds are replaced
+by expressions involving k ⊗S k (which is isomorphic to k if k is perfect). This is Theorem 2.7
+below, and its statement and proof will be the content of §2.1 .
+The key algebraic input for extending the calculation to non -perfect ﬁelds lies in the following
+Lemma, which we will use several times throughout the paper. For every elementary tensor
+a ⊗b ∈k ⊗S k, let us deﬁne
+φ( a ⊗b) ∶= ba2 ⊗b ∈( k ⊗S k) C2,
+where the C2-invariants on the right are with respect to the involution w. We note that this
+map does not obviously extend to k ⊗S k, as it is unclear how to deﬁne it on a sum of elementary
+tensors. It will serve as a replacement of the Frobenius of k, and will be related to the cyclotomic
+structure of THR( k) by Proposition 2.4, and to the ﬁbre sequence of [Kat82, Theor em (1)]
+describing the Witt groups of k in Remark 2.6.
+Lemma 2.1. The assignment φ induces a well-deﬁned additive isomorphism k ⊗S k
+≅
+/leftrightline → ( k ⊗S
+7
+=============================
+k) C2/slash.l⟩ftIm( 1 + w) . This isomorphism moreover ﬁts into a commutative diagram
+k ⊗S k
+µ
+↓↓
+≅
+φ →→ ( k ⊗S k) C2/slash.l⟩ftIm( 1 + w)
+µ
+↓↓
+k
+( −) 2
+→→ k
+where the map µ is the multiplication map, which is an isomorphism if and only if k is perfect.
+Proof. It is easy to see that φ extends to a well-deﬁned additive map after we quotient the
+image of 1 + w in the target. To see that it is an isomorphism, choose a basis k ≅⊕X S of k as
+an S-vector space. This induces an isomorphism of C2-equivariant abelian groups
+k ⊗S k ≅ /uni2295.big.disp
+X×X
+S
+where the involution on the right-hand side sends a basis ele ment ( x, y ) of X ×X to ( y, x ) .
+Under this isomorphism, the map φ corresponds to the map
+/uni2295.big.disp
+X×X
+S ≅/uni2295.big.disp
+X
+( /uni2295.big.disp
+X
+S) ≅/uni2295.big.disp
+X
+k ≅( /uni2295.big.disp
+X×X
+S) C2/slash.l⟩ftIm( 1 + w)
+where the second isomorphism is the sum over X of the isomorphism k ≅⊕X S, and the last
+isomorphism sends the summand x to the summand ( x, x ) via the square map ( −) 2∶k
+≅
+/leftrightline →S.
+We calculate the homotopy groups of TRR( k; 2) φ Z /slash.l⟩ft2 using the iterated pullback description
+of [DMP24, Theorem 2.7], reviewed in §1. This description re lies on the C2-equivariant homotopy
+type of THR( k) φ Z /slash.l⟩ft2, which we calculate in Proposition 2.3 below using Lemma 2.1 and the
+following decomposition of the geometric ﬁxed points H kφ Z /slash.l⟩ft2.
+Lemma 2.2. Let k be a ﬁeld of characteristic 2, and let us equip H kφ Z /slash.l⟩ft2 with the Frobenius
+module structure of §1. Then there is a natural splitting of k-modules
+H kφ Z /slash.l⟩ft2 ≃/uni2295.big.disp
+n≥0
+Σn H( ϕ ∗k) ,
+where ϕ = ( −) 2∶k →k denotes the Frobenius homomorphism of k.
+Proof. Since k is a ﬁeld, the Frobenius module structure on kφ Z /slash.l⟩ft2 provides an equivalence of
+k-modules
+H kφ Z /slash.l⟩ft2 ≃/uni2295.big.disp
+n≥0
+Σn H( πn( H kφ Z /slash.l⟩ft2)) .
+Since the Frobenius module structure on H kφ Z /slash.l⟩ft2 comes from a k-algebra H k →H kφ Z /slash.l⟩ft2, the action of k on πn( H kφ Z /slash.l⟩ft2) is obtained by restricting, along the ring map k = π0 H k →π0( H kφ Z /slash.l⟩ft2) ,
+the action of π0( H kφ Z /slash.l⟩ft2) on πn( H kφ Z /slash.l⟩ft2) induced by the ring structure of H kφ Z /slash.l⟩ft2. The
+π0( H kφ Z /slash.l⟩ft2) -module πn( H kφ Z /slash.l⟩ft2) can be computed from the isotropy separation sequence as
+follows. The canonical ring homomorphism H k = H kZ /slash.l⟩ft2 → H kφ Z /slash.l⟩ft2 induces a long exact sequence of k-modules
+. . .
+∂
+/leftrightline →π1 H kh Z /slash.l⟩ft2 →π1 H k →π1 H kφ Z /slash.l⟩ft2 ∂
+/leftrightline →π0 H kh Z /slash.l⟩ft2 →π0 H k →π0 H kφ Z /slash.l⟩ft2 →0.
+Since πn H k = 0 for n > 0 and since the transfer map k = kZ /slash.l⟩ft2 ≅π0 H kh Z /slash.l⟩ft2 → π0 H k = k is
+multiplication by 2 and hence also zero, all the connecting homomorphisms are is omorphisms
+8
+=============================
+of k-modules πn H kφ Z /slash.l⟩ft2 ≅πn−1 H kh Z /slash.l⟩ft2 for n > 0. The homotopy groups of the homotopyorbit spectra are equivalent to group-cohomology, and sinc e k is of characteristic 2 the standard
+resolution
+. . .
+0
+/leftrightline →k
+2
+/leftrightline →k
+0
+/leftrightline →k
+2
+/leftrightline →k →0
+gives an isomorphism of k-modules πn−1 H kh Z /slash.l⟩ft2 ≅H n−1( Z /slash.l⟩ft2; k) ≅k for every n > 0. Moreover, again because the transfer map is zero, the canonical m ap k = π0 H k → π0 H kφ Z /slash.l⟩ft2 is an
+isomorphism of rings. Thus we have completely identiﬁed the π0 H kφ Z /slash.l⟩ft2-module structure of
+πn H kφ Z /slash.l⟩ft2.
+It ﬁnally remains to show that, under the isomorphism k ≅π0 H kφ Z /slash.l⟩ft2 above, the ring map
+H k → H kφ Z /slash.l⟩ft2 deﬁning the Frobenius module structure induces the Frobeni us ϕ in π0. This
+follows either from identifying this map with the Tate-valu ed Frobenius, see [NS18, Example
+IV.1.2.(i)], or by the following direct calculation. The co unit ǫ∶N Z /slash.l⟩ft2
+e ( H k) →H k induces a map
+on isotropy separation sequences
+k
+τ
+↓↓
+∆
+≅
+→→❙❙❙❙❙❙❙❙❙❙❙❙❙❙❙❙❙
+( k ⊗k) Z /slash.l⟩ft2
+↓↓
+→→ π0( N Z /slash.l⟩ft2
+e ( H k)) Z /slash.l⟩ft2
+ǫZ /slash.left 2
+↓↓
+→→ π0( N φ Z /slash.l⟩ft2
+e ( H k)) Z /slash.l⟩ft2
+ǫφ Z /slash.left 2
+↓↓
+k 0 →→ k ≅ →→ k
+where the map τ is the external norm map. We need to identify the composite ǫZ /slash.l⟩ft2τ of the
+two vertical maps in the middle column. This is the norm of the constant Tambara functor k
+associated to the commutative ring k, and it is therefore the Frobenius ϕ (see also [DKNP23,
+Example 2.18] for an explicit identiﬁcation of the target of τ).
+We denote by H( k ⊗S k, w ) the C2-equivariant Eilenberg-MacLane spectrum of the abelian
+group k ⊗S k with C2-action w which switches the tensor factors.
+Proposition 2.3. Let k be a ﬁeld of characteristic 2. Then there is a natural equivalence of
+C2-equivariant spectra
+THR( k) φ Z /slash.l⟩ft2 ≃/uni2295.big.disp
+n≥0
+Σnρ H( k ⊗S k, w ) ⊕ /uni2295.big.disp
+( n,m )
+0≤n< m
+Σn+ mC2+ ⊗H( k ⊗S k) ,
+where ρ is the regular representation of C2. It follows that there is a natural equivalence of
+spectra
+( THR( k) φ Z /slash.l⟩ft2) C2 ≃( /uni2295.big.disp
+n≥0
+/par⟩nl⟩ft.alt1( /uni2295.big.disp
+0≤j< n
+Σn+ j H( k ⊗S k)) ⊕Σ2n H( k ⊗S k) C2/par⟩nright.alt1) ⊕( /uni2295.big.disp
+( n,m )
+0≤n< m
+Σn+ m H( k ⊗S k)) .
+Proof. Let H k
+be the Eilenberg MacLane C2-spectrum of the ring with trivial involution k.
+Using the splitting of Lemma 2.2, we obtain from [DMP24, Lemm a 4.3] an equivalence of C2spectra
+THR( k) φ Z /slash.l⟩ft2 ≃/uni2295.big.disp
+n≥0
+Σnρ H k ⊗N C2e H k N C2
+e H( ϕ ∗k) ⊕ /uni2295.big.disp
+( n,m )
+0≤n< m
+Σn+ mC2+ ⊗H( ϕ ∗k ⊗k ϕ ∗k) .
+This equivalence is moreover natural in k since the decomposition of H kφ Z /slash.l⟩ft2 of Lemma 2.2 is
+natural. Clearly ϕ ∗k ⊗k ϕ ∗k = k ⊗S k, and therefore to obtain the ﬁrst decomposition of the
+9
+=============================
+Proposition it is suﬃcient to show that the canonical map
+H k ⊗N C2e H k N C2
+e H( ϕ ∗k) /leftrightline → H( k ⊗k⊗k ( ϕ ∗k ⊗ϕ ∗k)) ≅H( k ⊗S k, w )
+is an equivalence, where the middle term is π0 of the underlying spectrum of the left term, with
+the induced involution.
+Let us choose a basis of the k-vector space ϕ ∗k, that is we write ϕ ∗k as a direct sum
+ϕ ∗k ≅/uni2295.big.disp
+X
+k
+over some set X. Since the norm commutes with direct sums we obtain an equiva lence of
+C2-spectra
+H k ⊗N C2e H k N C2
+e H( ϕ ∗k) ≃H k ⊗N C2e H k N C2
+e H( /uni2295.big.disp
+X
+k)
+≃ /uni2295.big.disp
+X×X
+H k ⊗N C2e H k N C2
+e H k ≃ /uni2295.big.disp
+X×X
+H k,
+where the last term is the indexed sum of H k with the involution on X ×X that swaps the
+product factors. Under this equivalence, the canonical map above corresponds to the equivalence
+/uni2295.big.disp
+X×X
+H k ≃H(( /uni2295.big.disp
+X
+k) ⊗k ( /uni2295.big.disp
+X
+k) , w ) ≃H(( ϕ ∗k) ⊗k ( ϕ ∗k) , w ) = H( k ⊗S k, w )
+where the middle equivalence is the tensor product of two cop ies of the choice of basis above.
+Now let us identify the C2-ﬁxed points of THR( k) φ Z /slash.l⟩ft2. Notice that H( k ⊗S k, w ) is a module
+over H k (via the ring map k →k ⊗S k that sends a to a2 ⊗1) and therefore its C2-ﬁxed-points
+spectrum is an H k-module, and therefore it decomposes canonically as a wedge of EilenbergMacLane spectra. Its homotopy groups are isomorphic to the B redon homology groups
+π C2
+i ( Σnρ H( k ⊗S k, w )) = H C2
+i ( Snρ ; ( k ⊗S k, w )) ,
+which in turn are the homology groups of the chain complex
+0 ← /leftrightline( k ⊗S k) C2 1+ w
+← /leftrightline /leftrightline k ⊗S k
+1+ w
+← /leftrightline /leftrightline k ⊗S k
+1+ w
+← /leftrightline /leftrightline . . .
+1+ w
+← /leftrightline /leftrightline k ⊗S k ← /leftrightline0
+where the ﬁrst non-zero group on the left is in degree n and the last non-zero group on the right
+is in degree 2n (notice that all the signs on the arrows are + since k has characteristic 2). It
+follows that all the groups below n and above 2n vanish, that
+π C2
+2n ( Σnρ H( k ⊗S k, w )) ≅( k ⊗S k) C2
+and that
+π C2
+i ( Σnρ H( k ⊗S k, w )) ≅( k ⊗S k) C2/slash.l⟩ftIm( 1 + w)
+≅
+← /leftrightlinek ⊗S k
+for every n ≤i < 2n, where the left-pointing isomorphism is the map φ from Lemma 2.1.
+In order to calculate the homotopy groups of TRR( k; 2) φ Z /slash.l⟩ft2 and TCR( k; 2) φ Z /slash.l⟩ft2, we also
+need to determine the maps r and f (see §1), under the equivalences of Proposition 2.3. In the
+following proposition, the summands are arranged exactly a s in Proposition 2.3. In particular,
+the summands indexed on ( n, m ) with n < m in the source, and those indexed on ( n, m ) with
+n ≠m in the target, correspond to the induced summands.
+10
+=============================
+Proposition 2.4. For any ﬁeld k of characteristic 2, the maps r, f ∶( THR( k) φ Z /slash.l⟩ft2)
+C2
+→THR( k) φ Z /slash.l⟩ft2
+induce on π∗ the maps
+r, f ∶( /uni2295.big.disp
+( n,m )
+n+ m= ∗
+n> m≥0
+k ⊗S k) ⊕( /uni2295.big.disp
+( n,n )
+2n= ∗
+n≥0
+( k ⊗S k) C2) ⊕( /uni2295.big.disp
+( n,m )
+n+ m= ∗
+0≤n< m
+k ⊗S k) /leftrightline → /uni2295.big.disp
+( n,m )
+n+ m= ∗
+n,m ≥0
+k ⊗S k,
+where r kills the ( n, m ) -summands with n < m, maps the ( n, m ) -summands with n > m to the
+( n, m ) -summand via the identity, and maps the ( n, n ) -summand to the ( n, n ) -summand via the
+composite
+( k ⊗S k) C2 π
+/leftrightline → ( k ⊗S k) C2/slash.l⟩ftIm( 1 + w)
+φ −1
+/leftrightline /leftrightline → k ⊗S k
+of the quotient map and the isomorphism of Lemma 2.1. The map f kills the ( n, m ) -summands
+with n > m, is the ﬁxed-points inclusion on the summand ( n, n ) , and embeds diagonally the
+( n, m ) -summands with n < m into the sum of the summands ( n, m ) and ( m, n ) .
+Proof. By [DMP24, Lemma 4.3], the map r vanishes on the summands ( n, m ) with n < m. By
+the same Lemma, under the identiﬁcation of Proposition 2.3, it is given on the other summands,
+for a ﬁxed n ≥0, by the outer composite of the maps in the diagram
+( Σnρ H( k ⊗S k, w )) C2
+≃Prop 2. 3
+↓↓
+→→ Σn H( k ⊗S k, w ) φC 2
+≃↓↓
+Σn( H k ⊗
+N C2e H k
+N C2
+e H( ϕ ∗k)) φC 2≃←←
+( /uni2295.big.disp
+0≤j< n
+Σn+ j H( k ⊗S k)) ⊕Σ2n H( k ⊗S k) C2 →→ /uni2295.big.disp
+0≤j
+Σn+ j H /par⟩nl⟩ft.alt1( k ⊗S k) C2
+Im( 1 + w) /par⟩nright.alt1 Σn( H k) φC 2 ⊗
+( N C2e H k) φC2
+( N C2
+e H( ϕ ∗k)) φC 2
+≃
+↑↑
+Σn( H k) φC 2 ⊗
+H k
+H( ϕ ∗k)
+≃
+↓↓
+≃
+↑↑
+/uni2295.big.disp
+j≥0
+Σn+ j H( k ⊗S k) = →→
+/uni2295.big.disp
+j≥0
+Σn+ j( H( ϕ ∗k)) ⊗
+H k
+( H( ϕ ∗k)) ≃ →→
+Σn( /uni2295.big.disp
+j≥0
+Σj H( ϕ ∗k)) ⊗
+H k
+( H( ϕ ∗k)) .
+Here, the left map on the top row is the canonical map, and the r ight map on the top row
+is the equivalence of the proof of Proposition 2.3. In the rig ht column, the top vertical map
+is the monoidality of the geometric ﬁxed points, the second m ap is the diagonal equivalence,
+and the third one is the splitting induced by the Frobenius mo dule structure. The two bottom
+horizontal maps are the canonical equivalences.
+Let us now consider the top left square. Its right vertical eq uivalence is given by splitting
+H( k ⊗S k, w ) φC 2 as the sum of its homotopy groups using the H k-module induced by the map
+k → k ⊗S k as we did in Proposition 2.3 for H( k ⊗S k, w ) C2 , and then by identifying these
+homotopy groups with the homology of the chain complex
+0 ← /leftrightline( k ⊗S k) C2 1+ w
+← /leftrightline /leftrightline k ⊗S k
+1+ w
+← /leftrightline /leftrightline k ⊗S k
+1+ w
+← /leftrightline /leftrightline ⋯ ,
+where the ﬁrst non-zero group on the left is in degree zero. Th e horizontal map on the second
+row sends the summand j < n to the summand j via φ, and it maps the last summand to
+the summand j = 2n via the projection map (here φ appears because we used it to identify
+the homotopy groups of the source of the map in the proof of Pro position 2.3). The square
+commutes by the naturality of the canonical map from ﬁxed poi nts to geometric ﬁxed points.
+Thus, the identiﬁcation of the map r follows once we prove that the equivalence from the
+bottom left corner of the diagram to the second entry of the se cond row is the map φ on
+11
+=============================
+homotopy groups. Let a, b ∶S →H k, so that the suspension of a ⊗b∶S →H( k ⊗S k) is a generator
+of a homotopy group of the bottom left entry of the diagram. Th e composite of the equivalences
+up to the top right corner of the diagram sends a ⊗b to the element of the homotopy group
+represented by a⊗N C2
+e ( b) . The remaining two equivalences send this to the element rep resented
+by b ⋅a ⊗b, where the multiplication is with respect to the k-module action on ϕ ∗k, and this is
+precisely ba2 ⊗b = φ( a ⊗b) .
+The identiﬁcation of f is simpler: by [DMP24, Lemma 4.3], it is the diagonal on the su mmands ( n, m ) with n < m. The identiﬁcation on the other summands follows from the fa ct that
+the restriction map
+resC2
+e ∶H C2
+∗ ( Snρ ; ( k ⊗S k, w )) →H∗( S2n; k ⊗S k)
+is the inclusion of ﬁxed points in degree ∗= 2n, and zero otherwise.
+Corollary 2.5. For every ﬁeld k of characteristic 2, and every integer l ≥0, there is an exact
+sequence
+0 →π2l TCR( k; 2) φ Z /slash.l⟩ft2 →( k ⊗S k) C2 π −φ
+/leftrightline /leftrightline → ( k ⊗S k) C2/slash.l⟩ftIm( 1 + w) →π2l−1 TCR( k; 2) φ Z /slash.l⟩ft2 →0
+where π quotients the image of 1 + w, and φ is the isomorphism of Lemma 2.1 restricted to the
+ﬁxed points. By Kato’s calculation [Kat82, Theorem (1)], th is identiﬁes π2l TCR( k; 2) φ Z /slash.l⟩ft2 with
+the symmetric Witt group of k, and π2l−1 TCR( k; 2) φ Z /slash.l⟩ft2 with the quadratic Witt group of k.
+Proof. By Proposition 2.4, the map r−f is an isomorphism in π∗when restricted and corestricted
+to the summands ( n, m ) with n ≠m. It is therefore an isomorphism in odd degrees, and its long
+exact sequence decomposes into exact sequences
+0 →π2l TCR( k; 2) φ Z /slash.l⟩ft2 →( k⊗S k) C2 ⊕ /uni2295.big.disp
+( n,m )
+n+ m= 2l
+n,m ≥0
+n≠m
+k⊗S k
+r−f
+/leftrightline /leftrightline → /uni2295.big.disp
+( n,m )
+n+ m= 2l
+n,m ≥0
+k⊗S k →π2l−1 TCR( k; 2) φ Z /slash.l⟩ft2 →0
+for every l ≥0. Again by Proposition 2.4, the kernel and cokernel of r −f are the same as those
+of
+ι−φ −1π ∶( k ⊗S k) C2 /leftrightline → k ⊗S k
+where ι is the ﬁxed-points inclusion. These are respectively isomo rphic to the kernel and cokernel
+of π −φ, by applying the isomorphism φ of Lemma 2.1 to the target.
+In [Kat82], Kato exhibits an exact sequence
+0 →Ws( k) →k ⊗S k
+π −φ
+/leftrightline /leftrightline → ( k ⊗S k)/slash.l⟩ftIm( 1 + w) →Wq( k) →0
+where Ws( k) and Wq( k) are respectively the symmetric and quadratic Witt groups of k. It
+is easy to see that the kernel and cokernel of π −φ agree with those above, by restricting and
+corestricting the maps to the ﬁxed points.
+Remark 2.6. Corollary 2.5 in particular shows that the homotopy groups o f the spectrum
+TCR( k; 2) φ Z /slash.l⟩ft2 agree with the homotopy groups of the coﬁbre Ln( k) of the canonical map
+Lq( k) /leftrightline → L( Modω
+A, Ϙgs
+k )
+induced by the symmetrisation map from the quadratic to the g enuine Poincaré structure, as
+deﬁned in [CDH + 23, CDH + 20a, CDH + 20b]. This conﬁrms a conjecture of Nikolaus, proved in
+[HNS21], in the case of ﬁelds. This is because the even and odd homotopy groups of Ln( k) ,
+in degrees greater or equal to −1, are respectively the Witt groups of symmetric and quadrati c
+forms of k, as explained in [DMP24, Remark 4.6].
+12
+=============================
+Let us denote by π ∶( k ⊗S k) C2 →( k ⊗S k) C2/slash.l⟩ftIm( 1 + w) the projection map, so that for every
+x ∈( k ⊗S k) C2 we can consider the element ( φ −1π )( x) of k ⊗S k. For every n ≥0, we deﬁne a
+subgroup of ( k ⊗S k) C2 by
+φ n/par⟩nl⟩ft.alt1( k ⊗S k) C2/par⟩nright.alt1∶= { x ∈( k ⊗S k) C2 /divid⟩s.alt0 ( φ −1π )( x) ∈( k ⊗S k) C2, ( φ −1π ) 2( x) ∈( k ⊗S k) C2,
+( φ −1π ) 3( x) ∈( k ⊗S k) C2, ⋯, ( φ −1π ) n( x) ∈( k ⊗S k) C2}
+where by convention φ 0(( k ⊗S k) C2) = ( k ⊗S k) C2. Thus, by construction, there is a well-deﬁned
+map
+φ −1π ∶φ n/par⟩nl⟩ft.alt1( k ⊗S k) C2/par⟩nright.alt1/leftrightline → φ n−1/par⟩nl⟩ft.alt1( k ⊗S k) C2/par⟩nright.alt1,
+for every n ≥1, and a map ( φ −1π ) n+ 1∶φ n/par⟩nl⟩ft.alt1( k ⊗S k) C2/par⟩nright.alt1→k ⊗S k. Let us consider the pullback
+φ n/par⟩nl⟩ft.alt1( k ⊗S k) C2/par⟩nright.alt1×k⊗S k φ n/par⟩nl⟩ft.alt1( k ⊗S k) C2/par⟩nright.alt1 →→
+↓↓
+φ n/par⟩nl⟩ft.alt1( k ⊗S k) C2/par⟩nright.alt1
+w( φ −1π ) n+ 1
+↓↓
+φ n/par⟩nl⟩ft.alt1( k ⊗S k) C2/par⟩nright.alt1
+( φ −1π ) n+ 1
+→→ k ⊗S k
+where we keep in mind that one of the two maps which we pull back is composed with the
+involution w of k ⊗S k.
+Theorem 2.7. Let k be a ﬁeld of characteristic 2. For any l ≥1, there is an isomorphism
+π∗TRRl+ 1( k; 2)
+φ Z /slash.l⟩ft2
+≅
+⎧
+⎪
+⎪
+⎪
+⎪
+⎪
+⎪
+⎪
+⎪
+⎪
+⎪
+⎪
+⎨
+⎪
+⎪
+⎪
+⎪
+⎪
+⎪
+⎪
+⎪
+⎪
+⎪
+⎪
+⎩
+/par⟩nl⟩ft.alt1/uni2295.big.disp
+( n,m )
+n+ m= ∗
+n,m ≥0
+n≠m
+k ⊗S k/par⟩nright.alt1⊕/par⟩nl⟩ft.alt1φ l−1/par⟩nl⟩ft.alt1( k ⊗S k) C2/par⟩nright.alt1×k⊗S k φ l−1/par⟩nl⟩ft.alt1( k ⊗S k) C2/par⟩nright.alt1/par⟩nright.alt1∗even
+/uni2295.big.disp
+( n,m )
+n+ m= ∗
+n,m ≥0
+n≠m
+k ⊗S k ∗odd
+In particular, in degree zero, we obtain a ring isomorphism
+π0TRRl+ 1( k; 2)
+φ Z /slash.l⟩ft2
+≅φ l−1/par⟩nl⟩ft.alt1( k ⊗S k) C2/par⟩nright.alt1×k⊗S k φ l−1/par⟩nl⟩ft.alt1( k ⊗S k) C2/par⟩nright.alt1.
+The maps R, F ∶TRRl+ 1( k; 2)
+φ Z /slash.l⟩ft2
+→ TRRl( k; 2)
+φ Z /slash.l⟩ft2
+and the Weyl action are described on homotopy groups as follows.
+The map R kills the ( n, m ) -summands with n ≠m, and in even degrees it sends an element
+( x, y ) of the right-hand pullback to ( φ −1π ( x) , φ −1π ( y)) .
+The map F kills the ( n, m ) -summands with m < n, embeds the ( n, m ) -summands with n < m
+diagonally into the sum of the ( n, m ) and ( m, n ) -summands, and in even degrees it sends an
+element ( x, y ) of the right-hand pullback to ( x, x ) .
+The Weyl action swaps the ( n, m ) -summand and the ( m, n ) -summand for all n ≠m, and in
+even degrees takes an element ( x, y ) in the pullback to ( y, x ) .
+Proof. By [DMP24, Theorem 2.7] and §1, for every l ≥1, there is a pullback square of ring
+spectra
+TRRl+ 1( k; 2) φ Z /slash.l⟩ft2 R →→
+( cF l−1,cF l−1σ l+ 1)
+↓↓
+TRRl( k; 2) φ Z /slash.l⟩ft2
+( F l−1,σ 1F l−1σ l)
+↓↓
+( THR( k) φ Z /slash.l⟩ft2) C2 ×( THR( k) φ Z /slash.l⟩ft2) C2 r×σ 1r →→ THR( k) φ Z /slash.l⟩ft2 ×THR( k) φ Z /slash.l⟩ft2
+13
+=============================
+where σl denotes the action of the generator of the Weyl group of Z /slash.l⟩ft2 in D2l /slash.l⟩ftC2l−1, which is of
+order 2. We prove, by induction on l, that the connecting homomorphism in the Mayer-Vietoris
+long exact sequence of this pullback square vanish, and ther efore that the square gives a pullback
+square of homotopy groups. One can see, again by induction, t hat these pullbacks of homotopy
+groups indeed match the description of the homotopy groups o f the Theorem. However, we will
+need to prove the vanishing of the connecting maps and the exp licit description of the pullback
+in the same induction step.
+For l = 1, the pullback above describing TRR2( k; 2)
+φ Z /slash.l⟩ft2
+is equivalent to the pullback
+( THR( k) φ Z /slash.l⟩ft2) C2×THR( k) φ Z /slash.left 2( THR( k) φ Z /slash.l⟩ft2) C2
+along the maps r and σ1r (since the right vertical map in the square above is the diago nal for
+l = 1). By the characterisation of r of Proposition 2.4, the map r −σ1r in the corresponding
+Mayer-Vietoris sequence is surjective in every degree. The refore, there is a pullback
+π∗TRR2( k; 2)
+φ Z /slash.l⟩ft2
+≅/par⟩nl⟩ft.alt1/par⟩nl⟩ft.alt1/uni2295.big.disp
+( n,m )
+n,m ≥0,n + m= ∗
+( n≠m)
+k⊗Sk/par⟩nright.alt1⊕( k⊗Sk) C2) /par⟩nright.alt1r×σ 1r/par⟩nl⟩ft.alt1/par⟩nl⟩ft.alt1/uni2295.big.disp
+( n,m )
+n,m ≥0,n + m= ∗
+( n≠m)
+k⊗Sk/par⟩nright.alt1⊕( k⊗Sk) C2) /par⟩nright.alt1
+in even degrees, and an analogous pullback without the summa nds ( k ⊗S k) C2 in odd degrees.
+Here the subscripts of the product indicate which maps we are pulling back along. By the
+description of r from Proposition 2.4, this is isomorphic to the pullback of t he statement of
+the Theorem. The characterisation of the maps R, F and of the Weyl action follows by the
+description of the corresponding maps of [DMP24, Theorem 2. 7].
+Now let l ≥2, and suppose that the decomposition above holds for π∗TRRh( k; 2)
+φ Z /slash.l⟩ft2
+for
+all h ≤l, and that the maps R, F ∶TRRh( k; 2)
+φ Z /slash.l⟩ft2
+→ TRRh−1( k; 2)
+φ Z /slash.l⟩ft2
+and σh are given in
+homotopy groups by the formulas of the Theorem. We will show t hat the same holds for l + 1.
+The Mayer-Vietoris sequence of the pullback square above is then (we recall that σ1F = F )
+. . . ∂ →→ π∗TRRl+ 1( k; 2)
+φ Z /slash.l⟩ft2
+( cF l−1,cF l−1σ l+ 1,R )
+↓↓
+/brack⟩tl⟩ft.alt1/par⟩nl⟩ft.alt1/uni2295.big.disp
+( n,m )
+n+ m= ∗
+n,m ≥0
+n≠m
+k ⊗S k/par⟩nright.alt1⊕( k ⊗S k) C2/brack⟩tright.alt⊕/brack⟩tl⟩ft.alt1/par⟩nl⟩ft.alt1/uni2295.big.disp
+( n,m )
+n+ m= ∗
+n,m ≥0
+n≠m
+k ⊗S k/par⟩nright.alt1⊕( k ⊗S k) C2/brack⟩tright.alt⊕
+r⊕σ 1r−( F l−1,F l−1σ l)
+↓↓
+/brack⟩tl⟩ft.alt1/par⟩nl⟩ft.alt1/uni2295.big.disp
+( n,m )
+n+ m= ∗
+n,m ≥0
+n≠m
+k ⊗S k/par⟩nright.alt1⊕/par⟩nl⟩ft.alt1φ l−1(( k ⊗S k) C2) ×
+k⊗S k
+φ l−1(( k ⊗S k) C2) /par⟩nright.alt1/brack⟩tright.alt
+( /uni2295.big.disp
+( n,m )
+n+ m= ∗
+k ⊗S k) ⊕( /uni2295.big.disp
+( n,m )
+n+ m= ∗
+k ⊗S k) ∂ →→ . . .
+for ∗even, and a similar expression without the ﬁxed points terms for ∗odd. An argument
+completely analogous that of the proof of [DMP24, Theorem 4. 7] shows that the bottom vertical
+map is surjective, and identiﬁes its kernel with the formula of the Theorem. The description of
+the maps R and F also follows by a similar argument.
+Remark 2.8. From the proof of Theorem 2.7 we see that the isomorphism for t he 0-th homotopy
+group is explicitly given by the map
+( F l, F lσ ) ∶π0TRRl+ 1( k; 2)
+φ Z /slash.l⟩ft2 ≅
+/leftrightline → φ l−1/par⟩nl⟩ft.alt1( k ⊗S k) C2/par⟩nright.alt1×k⊗S k φ l−1/par⟩nl⟩ft.alt1( k ⊗S k) C2/par⟩nright.alt1
+14
+=============================
+where we implicitly identify the target π0THR( k; 2) φ Z /slash.l⟩ft2 of F l with k ⊗S k, and σ ∶= σl denotes
+the Weyl action on the source of this map. We can see this direc tly as follows. Let us express
+the source of this map as the iterated pullback
+π0TRRl+ 1( k; 2)
+φ Z /slash.l⟩ft2 ≅
+/leftrightline → ( k ⊗S k) C2
+r×f . . . r×f ( k ⊗S k) C2
+r×wr ( k ⊗S k) C2
+f ×wr . . . f ×wr ( k ⊗S k) C2
+as in [DMP24, Remark 2.8], where the pullback has 2l factors, and the isomorphism is given
+by the map ( F l, F l−1R, F l−2R2, . . . , F R l−1, F σR l−1, . . . , F l−2σR 2, F l−1σR, F lσ ) . We still have a
+pullback after applying π0 because the connecting maps of the Mayer-Vietoris sequence s vanish
+as seen in the proof of Theorem 2.7. By Proposition 2.4, r = φ −1π and f is the ﬁxed points
+inclusion ( k ⊗S k) C2 →k ⊗S k. Since f is injective, the projection onto the ﬁrst and last factors
+deﬁnes an isomorphism between this pullback and φ l−1/par⟩nl⟩ft.alt1( k ⊗S k) C2/par⟩nright.alt1×k⊗S k φ l−1/par⟩nl⟩ft.alt1( k ⊗S k) C2/par⟩nright.alt1, and
+the composite map is indeed ( F l, F lσ ) .
+2.2 The canonical generators of TRR
+We recall, that for every commutative ring R, the ring of 2-typical ( n+ 1) -truncated Witt vectors
+W⟨2n⟩( R) is the set R×n+ 1 equipped with the unique functorial ring structure which ma kes the
+Witt polynomials into ring homomorphisms (see e.g. [Hes15, §1]). Additively, it is generated
+by the elements
+V n−iτi( a) = ( 0, . . . , 0, a, 0, . . . , 0) ,
+where the entry a is in the ( n −i + 1) -st component, a ranges through the elements of R and
+i = 0, . . . , n .
+The goal of this section is to deﬁne canonical generators for the pullback of Theorem 2.7,
+analogous to the generators V n−iτi( a) of the ( n + 1) -truncated Witt vectors, thus providing
+generators for π0TRRn+ 1( k; 2)
+φ Z /slash.l⟩ft2
+analogous to those of W⟨2n⟩( k) .
+Recall that, for every elementary tensor a ⊗b ∈k ⊗S k, we have deﬁned
+φ( a ⊗b) ∶= ba2 ⊗b ∈( k ⊗S k) C2
+(see Lemma 2.1). Similarly, for any elementary tensor a ⊗b ∈k ⊗S k and n ≥0, let us iterate
+this construction and deﬁne
+φ n( a ⊗b) ∶= b2n−1a2n
+⊗b ∈φ n−1/par⟩nl⟩ft.alt1( k ⊗S k) C2/par⟩nright.alt1,
+as well as τ0( a ⊗b) ∶= a ⊗b ∈k ⊗S k. We will show in Proposition 2.9 that φ n( a ⊗b) indeed
+belongs to φ n−1/par⟩nl⟩ft.alt1( k ⊗S k) C2/par⟩nright.alt1, and as a consequence the pairs deﬁned by
+τn( a ⊗b) ∶= ( φ n( a ⊗b) , φ n( b ⊗a))
+V n−iτi( a ⊗b) ∶= ( φ i( a ⊗b) + φ i( b ⊗a) , 0)
+σV n−iτi( a ⊗b) ∶= ( 0, φ i( a ⊗b) + φ i( b ⊗a))
+for every 0 ≤i < n belong to the pullback φ n−1(( k ⊗S k) C2) ×
+k⊗S k
+φ n−1(( k ⊗S k) C2) . Here we recall
+that the pullback is taken with respect to the maps ( φ −1π ) n and w( φ −1π ) n, see the diagram
+above Theorem 2.7, and σ is the Weyl action which switches the two pullback component s.
+Proposition 2.9. Let k be a ﬁeld of characteristic 2. For every n ≥0, the subgroup φ n/par⟩nl⟩ft.alt1( k ⊗S
+k) C2/par⟩nright.alt1of k ⊗S k is generated by elements of the form φ n+ 1( a ⊗b) and φ i( a ⊗b) + φ i( b ⊗a) , for
+0 ≤i ≤n and a ⊗b ∈k ⊗S k.
+It follows that, for every n ≥1,
+π0 TRRn+ 1( k; 2) φ Z /slash.l⟩ft2 ≅φ n−1(( k ⊗S k) C2) ×
+k⊗S k
+φ n−1(( k ⊗S k) C2)
+15
+=============================
+is generated by the elements τn( a ⊗b) , V n−iτi( a ⊗b) and σV n−iτi( a ⊗b) , for 0 ≤i ≤n −1 and
+a ⊗b ∈k ⊗S k.
+Proof. Let us ﬁrst show that the proposed generators belong to φ n/par⟩nl⟩ft.alt1( k ⊗S k) C2/par⟩nright.alt1. For the ﬁrst,
+we see that for every 1 ≤j ≤n we have that
+( φ −1π ) j( φ n+ 1( a ⊗b)) = φ n+ 1−j ( a ⊗b) ,
+which belongs to ( k ⊗S k) C2 since n + 1 −j ≥1. On the other hand, for all 0 ≤i ≤n −1, we have
+that
+( φ −1π ) j( φ i( a ⊗b) + φ i( b ⊗a)) = φ i−j ( a ⊗b) + φ i−j ( b ⊗a)
+if 0 ≤j ≤i, which is a ﬁxed point, and for i < j ≤n this is
+( φ −1π ) j( φ i( a ⊗b) + φ i( b ⊗a)) = ( φ −1π ) j−i( a ⊗b + b ⊗a) = 0
+since π quotients oﬀ the image of 1 + w.
+The proof that these elements generate φ n/par⟩nl⟩ft.alt1( k ⊗S k) C2/par⟩nright.alt1is by induction on n. For n = 0,
+consider the exact sequence
+k ⊗S k
+1+ w
+/leftrightline /leftrightline → ( k ⊗S k) C2 /leftrightline → ( k ⊗S k) C2/slash.l⟩ftIm( 1 + w) →0.
+By Lemma 2.1, the right term is generated by the equivalence c lasses of the elements of the
+form φ( a ⊗b) , and the image of 1 + w is generated by the elements of the form a ⊗b + b ⊗a,
+which proves the claim.
+Now suppose that the claim holds for n −1, and consider the exact sequence
+k ⊗S k
+1+ w
+/leftrightline /leftrightline → φ n(( k ⊗S k) C2) /leftrightline → φ n(( k ⊗S k) C2)/slash.l⟩ftIm( 1 + w) →0.
+By an argument analogous to the proof of Lemma 2.1, φ deﬁnes an isomorphism between
+φ n−1(( k ⊗S k) C2) and φ n(( k ⊗S k) C2)/slash.l⟩ftIm( 1 + w) . Thus, by the inductive assumption, the
+classes of φ n+ 1( a ⊗b) and φ i( a ⊗b) + φ i( b ⊗a) , for 1 ≤i ≤n and a ⊗b ∈k ⊗S k, generate the
+quotient. The image of 1 + w is generated by the elements of the form a ⊗b + b ⊗a, which
+concludes the induction.
+The proof for π0 TRRn+ 1( k; 2) φ Z /slash.l⟩ft2 is completely analogous, by induction on the exact sequences
+( k ⊗S k) ⊕( k ⊗S k)
+( 1+ w, 0) + ( 0, 1+ w)
+↓↓
+φ n−1(( k ⊗S k) C2) ×
+k⊗S k
+φ n−1(( k ⊗S k) C2)
+( φ −1π,φ −1π )
+↓↓
+φ n−2(( k ⊗S k) C2) ×
+k⊗S k
+φ n−2(( k ⊗S k) C2)
+↓↓
+0
+Next, we want to understand the eﬀect of the transfer and norm maps of TRR( k) under the
+isomorphism of Theorem 2.7, and their relation to the genera tors of Proposition 2.9. For every
+0 ≤h < l, let
+tran
+D2l
+D2h
+∶π0 TRRh+ 1( k; 2) φ Z /slash.l⟩ft2 →π0 TRRl+ 1( k; 2) φ Z /slash.l⟩ft2
+be the transfer map associated to the subgroup inclusion D2h ≤D2l.
+16
+=============================
+Proposition 2.10. For every 0 < h < l, the map tran
+D2l
+D2h
+corresponds, under the isomorphism
+of Theorem 2.7, to the group homomorphism
+V l−h∶φ h−1(( k ⊗S k) C2) ×
+k⊗S k
+φ h−1(( k ⊗S k) C2) /leftrightline → φ l−1(( k ⊗S k) C2) ×
+k⊗S k
+φ l−1(( k ⊗S k) C2)
+which sends ( x, y ) to ( x + y, 0) . For h = 0, it corresponds to the group homomorphism
+V l∶k ⊗S k /leftrightline → φ l−1(( k ⊗S k) C2) ×
+k⊗S k
+φ l−1(( k ⊗S k) C2)
+which sends a ⊗b to ( a ⊗b + b ⊗a, 0) .
+Proof. Let us ﬁrst suppose h > 0. We need to show that the unique map in the bottom row of
+the commutative square
+π0 TRRh+ 1( k; 2) φ Z /slash.l⟩ft2
+tran
+D2l
+D2h
+→→
+( F h,F hσ )≅
+↓↓
+π0 TRRl+ 1( k; 2) φ Z /slash.l⟩ft2
+( F l,F lσ )≅
+↓↓
+φ h−1(( k ⊗S k) C2) ×
+k⊗S k
+φ h−1(( k ⊗S k) C2) →→ φ l−1(( k ⊗S k) C2) ×
+k⊗S k
+φ l−1(( k ⊗S k) C2)
+agrees with V l−h, where the vertical maps are the isomorphisms of Theorem 2.7 and Remark
+2.8. By the double coset formula of the D2l-Mackey functor π 0 THR( k) , the upper composite
+has ﬁrst component
+F l tran
+D2l
+D2h
+= res
+D2l
+Z /slash.l⟩ft2 tran
+D2l
+D2h
+= /summation.disp
+g∈Z /slash.l⟩ft2/slash.l⟩ftD2l /slash.l⟩ftD2h
+tranZ /slash.l⟩ft2
+g D2h ∩Z /slash.l⟩ft2 cg res
+D2h
+D2h ∩Z /slash.l⟩ft2g .
+The double coset Z /slash.l⟩ft2/slash.l⟩ftD2l/slash.l⟩ftD2h is the quotient of the cyclic group C2l−h by the involution which
+acts by inversion. It therefore consists of two ﬁxed points ( the unit and the rotation g0 of order
+2 in Dl) which conjugate Z /slash.l⟩ft2 to itself, and ( 2l−h −2)/slash.l⟩ft2 points whose corresponding intersection
+D2h ∩Z /slash.l⟩ft2g is trivial. Thus
+F l tran
+D2l
+D2h
+= res
+D2h
+Z /slash.l⟩ft2 + cg0 res
+D2h
+Z /slash.l⟩ft2 + /summation.disp
+1,g 0≠g∈Z /slash.l⟩ft2/slash.l⟩ftD2l /slash.l⟩ftD2h
+tranZ /slash.l⟩ft2
+e cg res
+D2h
+e
+= res
+D2h
+Z /slash.l⟩ft2 + res
+D2h
+Z /slash.l⟩ft2 cg0 = F h + F hσ
+where the transfer tranZ /slash.l⟩ft2
+e is zero since k has characteristic 2 (see [DMPR21, Theorem 5.1]), σ
+is the action of the Weyl group of Dh in Dl, and the equality is regarded as elements of k ⊗S k.
+The map F h is determined in Theorem 2.7: it sends an element in the upper left corner of
+the square, corresponding to ( x, y ) in the bottom left corner, to x. Thus the unique bottom
+horizontal map in the square above sends ( x, y ) to the pair with ﬁrst component x + y.
+Now let Z /slash.l⟩ft2′be the subgroup of Dl generated by a reﬂection non-conjugate to Z /slash.l⟩ft2. Similarly
+to the calculation above, the second component of the top com posite is
+F lσ tran
+D2l
+D2h
+= res
+D2l
+Z /slash.l⟩ft2′tran
+D2l
+D2h
+= /summation.disp
+g∈Z /slash.l⟩ft2′/slash.l⟩ftD2l /slash.l⟩ftD2h
+tranZ /slash.l⟩ft2
+g D2h ∩Z /slash.l⟩ft2 cg res
+D2h
+D2h ∩Z /slash.l⟩ft2g .
+Now the double coset Z /slash.l⟩ft2′/slash.l⟩ftD2l/slash.l⟩ftD2h is the quotient of the cyclic group C2l−h by the free involution, and none of the conjugates of Z /slash.l⟩ft2 is contained in D2h. Thus
+F lσ tran
+D2l
+D2h
+= /summation.disp
+g∈Z /slash.l⟩ft2′/slash.l⟩ftD2l /slash.l⟩ftD2h
+tranZ /slash.l⟩ft2
+e cg res
+D2h
+e = 0,
+17
+=============================
+again since tranZ /slash.l⟩ft2
+e = 0. Thus the second component of the bottom horizontal map is nu ll as
+claimed.
+The proof of the case h = 0 is similar, by calculating the upper composite of the diagra m
+π0 THR( k) φ Z /slash.l⟩ft2
+tran
+D2l
+Z /slash.left 2
+→→
+≅
+↓↓
+π0 TRRl+ 1( k; 2) φ Z /slash.l⟩ft2
+( F l,F lσ )≅
+↓↓
+k ⊗S k →→ φ l−1(( k ⊗S k) C2) ×
+k⊗S k
+φ l−1(( k ⊗S k) C2)
+where the left vertical map is the isomorphism of [DMPR21, Th eorem 5.1].
+Remark 2.11. The notation used in Proposition 2.10 for the transfer map is consistent with
+our notation for the generators of Proposition 2.9, since
+V n−iτi( a ⊗b) = V n−i( φ i( a ⊗b) , φ i( b ⊗a)) = ( φ i( a ⊗b) + φ i( b ⊗a) , 0) .
+The generators τn( a⊗b) also have a somewhat topological interpretation, as we now e xplain.
+As seen at the end of §1, the there is a non-additive norm map
+N D2n
+Z /slash.l⟩ft2 ∶π0 THR( k) Z /slash.l⟩ft2 = π0 TRR1( k; 2) Z /slash.l⟩ft2 /leftrightline → π0 TRRn+ 1( k; 2) Z /slash.l⟩ft2 = π0 THR( k) D2n
+.
+Moreover, since k is of characteristic 2, the canonical map π0 THR( k) Z /slash.l⟩ft2 → π0 THR( k) φ Z /slash.l⟩ft2
+is an isomorphism (since the transfer from the trivial subgr oup to Z /slash.l⟩ft2 is zero by [DMPR21,
+Theorem 5.1]), and therefore by post-composing with the can onical projection we also obtain a
+non-additive map
+π0 THR( k) φ Z /slash.l⟩ft2 ≅π0 THR( k) Z /slash.l⟩ft2 N
+D2n
+Z /slash.left 2
+/leftrightline /leftrightline /leftrightline → π0 TRRn+ 1( k; 2) Z /slash.l⟩ft2 /leftrightline → π0 TRRn+ 1( k; 2) φ Z /slash.l⟩ft2
+on geometric ﬁxed points, which we still denote by N D2n
+Z /slash.l⟩ft2 .
+Proposition 2.12. Under the isomorphism of Theorem 2.7, the map N D2n
+Z /slash.l⟩ft2 corresponds to the
+map N n∶k ⊗S k → φ n−1(( k ⊗S k) C2) ×k⊗S k φ n−1(( k ⊗S k) C2) that sends an elementary tensor
+a ⊗b to
+N n( a ⊗b) = τn( ab ⊗1) = ( φ n( ab ⊗1) , φ n( 1 ⊗ab)) .
+In particular, we ﬁnd that
+τn( a ⊗b) = N n( a ⊗1) ⋅σN n( b ⊗1) .
+Proof. The identiﬁcation of N n( a ⊗b) is similar to the proof of Proposition 2.10. It is suﬃcient
+to show that the unique map in the bottom row of the commutativ e square
+π0 TRR1( k; 2) φ Z /slash.l⟩ft2
+N
+D2n
+Z /slash.left 2
+→→
+≅
+↓↓
+π0 TRRn+ 1( k; 2) φ Z /slash.l⟩ft2
+( F n,F nσ ) ≅
+↓↓
+k ⊗S k →→ φ n−1(( k ⊗S k) C2) ×
+k⊗S k
+φ n−1(( k ⊗S k) C2)
+agrees with N n on the elementary tensors a ⊗b. Indeed, the value on a general element in the
+tensor product is determined by iterations of the relation
+N ( x + y) = N ( x) + N ( y) + V ( xy) .
+18
+=============================
+By the multiplicative double coset formula of the D2l-Tambara functor π 0 THR( k) , the upper
+composite has ﬁrst component
+F nN D2n
+Z /slash.l⟩ft2 = resD2n
+Z /slash.l⟩ft2 N D2n
+Z /slash.l⟩ft2 = /product.disp
+g∈Z /slash.l⟩ft2/slash.l⟩ftD2n /slash.l⟩ftZ /slash.l⟩ft2
+N Z /slash.l⟩ft2
+g Z /slash.l⟩ft2∩Z /slash.l⟩ft2cg resZ /slash.l⟩ft2
+Z /slash.l⟩ft2∩Z /slash.l⟩ft2g .
+The double coset Z /slash.l⟩ft2/slash.l⟩ftD2n/slash.l⟩ftZ /slash.l⟩ft2 is the quotient of the cyclic group C2n by the involution which
+acts by inversion, and consists of two ﬁxed points (the unit a nd the rotation g0 of order 2 in Dn)
+which conjugate Z /slash.l⟩ft2 to itself, and ( 2n −2)/slash.l⟩ft2 points whose corresponding intersection Z /slash.l⟩ft2∩Z /slash.l⟩ft2g
+is trivial. Moreover, since the cyclic group acts trivially on π0 THH( k) = k, the conjugation cg
+is trivial except for g = g0. Thus
+F nN D2n
+Z /slash.l⟩ft2 = ( id) ⋅( cg0 ) ⋅( N Z /slash.l⟩ft2
+e resZ /slash.l⟩ft2
+e ) 2n−1−1.
+Since the restriction map resZ /slash.l⟩ft2
+e corresponds to the multiplication map µ ∶k ⊗S k →k and N Z /slash.l⟩ft2
+e
+to the map k →k ⊗S k which sends a to a2 ⊗1 (see [DMPR21, Corollary 5.2]), this sends a ⊗b
+to
+a ⊗b ⋅b ⊗a ⋅(( ab) 2 ⊗1) 2n−1−1 = ( ab) 2n−1 ⊗ab = φ n( 1 ⊗ab) .
+Similarly, by letting Z /slash.l⟩ft2′be the subgroup of Dn generated by a reﬂection non-conjugate to Z /slash.l⟩ft2,
+the second component of the upper composite in the square abo ve is
+F nσN D2n
+Z /slash.l⟩ft2 = resD2n
+Z /slash.l⟩ft2′N D2n
+Z /slash.l⟩ft2 = /product.disp
+g∈Z /slash.l⟩ft2′/slash.l⟩ftD2l /slash.l⟩ftZ /slash.l⟩ft2
+N Z /slash.l⟩ft2′
+g Z /slash.l⟩ft2∩Z /slash.l⟩ft2cg resZ /slash.l⟩ft2
+Z /slash.l⟩ft2∩Z /slash.l⟩ft2′g .
+Now the double coset Z /slash.l⟩ft2′/slash.l⟩ftD2n/slash.l⟩ftZ /slash.l⟩ft2 is the quotient of the cyclic group C2n by the free involution, and since Z /slash.l⟩ft2 and Z /slash.l⟩ft2′are not conjugate
+F nσN D2n
+Z /slash.l⟩ft2 = ( N Z /slash.l⟩ft2′
+e resZ /slash.l⟩ft2
+e ) 2n−1
+.
+Thus the second component of the bottom horizontal map of the square sends a ⊗b to
+(( ab) 2) 2n−1
+⊗1 = φ n( ab ⊗1) .
+This identiﬁes the map N n as claimed. Finally, observe that
+N n( a ⊗1) ⋅σN n( b ⊗1) = ( a2n
+⊗1, a 2n−1 ⊗a) ⋅( b2n−1 ⊗b, b 2n
+⊗1)
+= ( a2n
+b2n−1 ⊗b, a 2n−1b2n
+⊗a) = τn( a ⊗b) .
+Remark 2.13. For the usual Witt vectors, the elements τn( a) = ( a, 0, . . . , 0) assemble into a
+(non-additive) multiplicative map τn∶R →W⟨2n⟩( R) , which is a section for the truncation map
+R. We do not think that this is the case for π0 TRRn+ 1( k; 2) φ Z /slash.l⟩ft2, since there seem to be no
+way of extending τn( a ⊗b) to a sum of elementary tensors. Even without a canonical spli tting
+for the truncation map R∶π0 TRRn+ 1( k; 2) φ Z /slash.l⟩ft2 → π0 TRR1( k; 2) φ Z /slash.l⟩ft2 at hand, having a set of
+generators for π0 TRRn+ 1( k; 2) φ Z /slash.l⟩ft2 deﬁned from the τi( a ⊗b) will suﬃce for our purposes.
+2.3 The fundamental ideal of TRR
+The components of the geometric ﬁxed points of any connectiv e Z /slash.l⟩ft2-spectrum X admit a
+restriction map, deﬁned as the canonical map of cokernels
+π0( Xh Z /slash.l⟩ft2)
+≅
+↓↓
+tranZ /slash.left 2
+e →→ π0( X Z /slash.l⟩ft2)
+resZ /slash.left 2
+e
+↓↓
+→→ π0( X φ Z /slash.l⟩ft2)
+↓↓✤
+✤
+✤ →→ 0
+( π0X) Z /slash.l⟩ft2
+1+ w →→ ( π0X) Z /slash.l⟩ft2 →→ ( π0X) Z /slash.l⟩ft2/slash.l⟩ftIm( 1 + w) →→ 0
+19
+=============================
+where w is the action of the generator of Z /slash.l⟩ft2 on π0X. This map is moreover a monoidal natural
+transformation. By applying this construction to the Z /slash.l⟩ft2-spectrum TRRn+ 1( k; 2) , we obtain a
+ring homomorphism which we denote by
+resD2n
+C2n ∶π0 TRRn+ 1( k; 2) φ Z /slash.l⟩ft2 /leftrightline → ( π0 TRn+ 1( k; 2)) Z /slash.l⟩ft2/slash.l⟩ft(1 + w) ≅W⟨2n⟩( k)/slash.l⟩ft2.
+Here W⟨2n⟩( k) is the ring of ( n + 1) -truncated 2-typical Witt vectors of k, and the isomorphism
+is from [HM97, Theorem F]. Here we use that the isomorphism of [HM97, Theorem F] is Z /slash.l⟩ft2equivariant, where the Z /slash.l⟩ft2-action on W⟨2n⟩( k) is trivial (see the proof of [DPM22, Theorem 3.7],
+where the ﬁrst paragraph of page 522 holds also for p = 2. This can more generally be applied
+to the case where k has a non-trivial involution, in which case the involution o n π0 TRn+ 1( k; 2)
+corresponds to the map induced on W⟨2n⟩( k) by the involution on k under the functoriality of
+the Witt vectors).
+The goal of this section is to describe explicitly the map resD2n
+C2n under the isomorphism of
+Theorem 2.7, and provide generators for its kernel. We recal l that for every commutative ring
+R, as a set, W⟨2n⟩( R) = R×n+ 1, with the unique functorial ring structure which makes the W itt
+polynomials into ring homomorphisms. For any F2-algebra R, we moreover have that as a set
+W⟨2n⟩( R) = R ×( R/slash.l⟩ftR2) ×n.
+We denote by V n−iτi( a) = ( 0, . . . , 0, a, 0, . . . , 0) the canonical additive generators of W⟨2n⟩( R) ,
+for a ∈R.
+Proposition 2.14. Let k be a ﬁeld of characteristic 2, and n ≥1. Under the isomorphisms
+of Theorem 2.7 and [HM97, Theorem F], the restriction map corre sponds to the unique ring
+homomorphism
+resD2n
+C2n ∶φ n−1(( k ⊗S k) C2) ×
+k⊗S k
+φ n−1(( k ⊗S k) C2) /leftrightline → W⟨2n⟩( k)/slash.l⟩ft2
+which sends the respective generators of Proposition 2.9 to
+resD2n
+C2n τn( a ⊗b) = ( ab, 0, . . . , 0) = τn( ab)
+resD2n
+C2n V n−iτi( a ⊗b) = ( 0, . . . , 0, [ ab] , 0, . . . , 0) = [ V n−iτi( ab)]
+resD2n
+C2n σV n−iτi( a ⊗b) = ( 0, . . . , 0, [ ab] , 0, . . . , 0) = [ V n−iτi( ab)]
+for all 0 ≤i ≤n −1, where the mod k2 reduction [ ab] of ab sits in the ( n −i + 1) -st component.
+Proof. Since π0 THR( k) is a D2n-Tambara functor, the restriction resD2n
+C2n is a ring homomorphism, and by the double-coset formulas it commutes with nor ms and transfers, and with the
+Weyl action. The operators V n−i and τi are described in terms of norms and transfers by
+Propositions 2.10 and 2.12, and by [HM97, Theorem 3.3] for th e usual Witt vectors. It therefore
+follows that
+resD2n
+C2n σV n−iτi( a ⊗b) = [ wV n−iτi resZ /slash.l⟩ft2
+e ( a ⊗b)] = [ V n−iτi( ab)] ,
+where resZ /slash.l⟩ft2
+e is the multiplication map of k ⊗S k by [DMPR21, Theorem 5.1]. The proof for the
+other generators is similar.
+Deﬁnition 2.15. The fundamental ideal J⟨2n⟩of π0 TRRn+ 1( k; 2) φ Z /slash.l⟩ft2 is the kernel of the ring
+homomorphism
+J⟨2n⟩∶= ker /par⟩nl⟩ft.alt1resD2n
+C2n ∶φ n−1(( k ⊗S k) C2) ×
+k⊗S k
+φ n−1(( k ⊗S k) C2) /leftrightline → W⟨2n⟩( k)/slash.l⟩ft2/par⟩nright.alt1
+from Proposition 2.14, for n ≥1, and for n = 0 it is the kernel of the multiplication map
+J⟨1⟩∶= ker /par⟩nl⟩ft.alt1resZ /slash.l⟩ft2
+e ∶k ⊗S k /leftrightline → k = W⟨1⟩( k)/slash.l⟩ft2/par⟩nright.alt1.
+20
+=============================
+Proposition 2.16. For every n ≥0, J⟨2n⟩is the subgroup of π0 TRRn+ 1( k; 2) φ Z /slash.l⟩ft2 generated by
+the elements
+τn( a ⊗b) + τn( ab ⊗1) ,
+V n−iτi( a ⊗b) + σV n−iτi( a ⊗b) ,
+V n−iτi( a ⊗b) + V n−iτi( ab ⊗1) ,
+for all 0 ≤i ≤n −1 and a ⊗b ∈k ⊗S k.
+Proof. The proof is by induction on n. For n = 0, this is the claim that the kernel of the
+multiplication map
+µ ∶k ⊗S k /leftrightline → k
+is generated by a ⊗b + ab ⊗1 for a ⊗b ∈k ⊗S k, which is clear.
+Now suppose the claim holds for n, and consider the commutative diagram with exact rows
+K V n+ 1+ σV n+ 1
+→→
+↓↓
+J⟨2n+ 1⟩
+R →→
+↓↓
+J⟨2n⟩
+↓↓
+( k ⊗S k) ⊕( k ⊗S k) V n+ 1+ σV n+ 1
+→→
+µ + µ
+↓↓
+π0 TRRn+ 2( k; 2) φ Z /slash.l⟩ft2 R →→
+res
+D2n+ 1
+C2n+ 1
+↓↓
+π0 TRRn+ 1( k; 2) φ Z /slash.l⟩ft2 →→
+res
+D2n
+C2n
+↓↓
+0
+0 →→ k/slash.l⟩ftk2 V n+ 1
+→→ W⟨2n+ 1⟩( k)/slash.l⟩ft2 R →→ W⟨2n⟩( k)/slash.l⟩ft2 →→ 0
+where the vertical maps from the top row to the middle row are k ernel inclusions. The middle
+row is exact by [DMP24, Proof of Theorem 4.9], or by the explic it calculation of Theorem 2.7
+and Proposition 2.10. Thus, if we ﬁnd a set of generators for K and show that the map R in the
+ﬁrst row is surjective, then J⟨2n+ 1⟩is generated by the image by V n+ 1 + σV n+ 1 of the generators
+of K, and by a choice of lifts of the generators of J⟨2n⟩given by the inductive assumption. The
+kernel K consists of those elements ( x, y ) such that µ ( x) + µ ( y) is a square in k. Since every
+square c2 in k is hit by c ⊗c under µ , K is the subgroup of elements of the form ( x, y ) where
+x = y + c ⊗c + z
+for some c ∈k and z ∈ker( µ ) . Since the kernel of µ is generated by elements of the form
+a⊗b + ab ⊗1, we conclude that K is generated by elements of the form ( a⊗b, a ⊗b) , and elements
+of the form ( a ⊗b + ab ⊗1 + c ⊗c, 0) . The images of these generators by V n+ 1 + σV n+ 1 are
+respectively of the form
+V n+ 1( a ⊗b) + σV n+ 1( a ⊗b)
+and
+V n+ 1( a ⊗b + ab ⊗1 + c ⊗c) + σV n+ 1( 0) = V n+ 1( a ⊗b) + V n+ 1( ab ⊗1) + V n+ 1( c ⊗c) ,
+where V n+ 1( c ⊗c) = 0 by Proposition 2.10. It therefore remains to show that by app lying R to
+the elements τn+ 1( a ⊗b) + τn+ 1( ab ⊗1) , V n+ 1−iτi( a ⊗b) + σV n+ 1−iτi( a ⊗b) and V n+ 1−iτi( a ⊗
+b) + V n+ 1−iτi( ab ⊗1) , for 1 ≤i ≤n, we hit all the generators of J⟨2n⟩given by the inductive
+assumption. This is the case since Rτi+ 1 = τi, RV n+ 1−i = V n−iR, and Rσ = σR , by Theorem 2.7
+and Proposition 2.10.
+21
+=============================
+Corollary 2.17. For every n ≥0, the ideal J⟨2n⟩is generated, as a π0 TRRn+ 1( k; 2) φ Z /slash.l⟩ft2-module,
+by the elements of the form
+τn( 1 ⊗c) + τn( c ⊗1) = V 0τn( c ⊗1) + σV 0τn( c ⊗1) ,
+V n−iτi( a ⊗b) + σV n−iτi( a ⊗b) ,
+for all 0 ≤i ≤n −1, a ⊗b ∈k ⊗S k and c ∈k. In particular, J⟨2n⟩ is generated, as a
+π0 TRRn+ 1( k; 2) φ Z /slash.l⟩ft2-module, by ﬁxed points for the involution σ .
+Proof. By Proposition 2.16, the corollary follows from the identit ies
+τn( a ⊗b) + τn( ab ⊗1) = τn( a ⊗1) ⋅( τn( 1 ⊗b) + τn( b ⊗1)) ,
+V n−iτi( a ⊗b) + V n−iτi( ab ⊗1) = ( V n−iτi( a ⊗1) + σV n−iτi( b ⊗1)) ⋅( V n−iτi( b ⊗1) + σV n−iτi( b ⊗1)) ,
+which can be easily veriﬁed from the deﬁnitions.
+3 Real TR and the de Rham-Witt complex
+3.1 The Witt complex associated to TRR
+Since the operators F, V, σ and R of Theorem 2.7 and Proposition 2.10 commute with the
+restriction map to the Witt vectors modulo 2, they induce maps on the fundamental ideals
+F, R ∶J⟨2n+ 1⟩→J⟨2n⟩ , V ∶J⟨2n⟩→J⟨2n+ 1⟩ and σ ∶J⟨2n⟩→J⟨2n⟩
+for all n ≥0.
+Proposition 3.1. For every integer q ≥2, the maps F, R, V, σ above restrict to maps
+F, R ∶J q
+⟨2n+ 1⟩→J q
+⟨2n⟩ , V ∶J q
+⟨2n⟩→J q
+⟨2n+ 1⟩ and σ ∶J q
+⟨2n⟩→J q
+⟨2n⟩.
+Moreover, 1 + σ induces a well-deﬁned map
+1 + σ ∶J q
+⟨2n⟩→J q+ 1
+⟨2n⟩,
+which satisﬁes ( 1 + σ ) 2 = 0.
+Proof. The claim about R, F and σ are clear since these maps are multiplicative. For the map
+V , we employ Corollary 2.17. First suppose that n ≥1, so that the power J q
+⟨2n⟩is additively
+generated by elements of the form
+( x, y ) ⋅( x1, x 1) ⋅ ⋅ ⋅ ⋅ ⋅( xq, x q) = ( xx1 . . . x q, yx 1 . . . x q) ,
+where ( x, y ) is a generator of π0 TRRn+ 1( k; 2) φ Z /slash.l⟩ft2 from Proposition 2.9, and ( xl, x l) is a generator of J⟨2n⟩from Corollary 2.17, which is diagonal since they are invari ant by the Weyl action
+σ . Since V is additive, it is suﬃcient to show that V sends these elements to J q
+⟨2n+ 1⟩. Now by
+Proposition 2.10, we have that
+V ( xx1 . . . x q, yx 1 . . . x q) = (( x + y) x1 . . . x q, 0)
+= ( x + y, x + y) ⋅( x1, x 1) ⋅ ⋅ ⋅ ⋅ ⋅( xq−2, x q−2) ⋅( xq−1, x q−1) ⋅( xq, 0) .
+The ﬁrst factor is
+( x + y, x + y) = V ( x, y ) + σV ( x, y ) ,
+22
+=============================
+which belongs to J⟨2n+ 1⟩since it is sent to zero by the restriction map by Proposition 2.14. By
+Corollary 2.17, each of the factors ( x1, x 1) , . . . , ( xq−1, x q−1) is of the form
+V n−iτi( a ⊗b) + σV n−iτi( a ⊗b)
+for some 0 ≤i ≤n, which as an element of π0 TRRn+ 2( k; 2) φ Z /slash.l⟩ft2 is of the form
+V n+ 1−iτi( a ⊗b) + σV n+ 1−iτi( a ⊗b)
+for 0 ≤i ≤n, and therefore belongs to J⟨2n+ 1⟩. Thus, it suﬃces to show that ( xq−1, x q−1) ⋅( xq, 0) is
+also in J⟨2n+ 1⟩. But since ( xq, x q) is of the form V n−iτi( a⊗b) + σV n−iτi( a⊗b) , we have that ( xq, 0)
+is a well-deﬁned element of π0 TRRn+ 2( k; 2) φ Z /slash.l⟩ft2, and since J⟨2n+ 1⟩is an ideal, ( xq−1, x q−1) ⋅( xq, 0)
+indeed belongs to J⟨2n+ 1⟩.
+If n = 0, the ideal J q
+⟨1⟩of k ⊗S k is additively generated by elements of the form xx1 . . . x q
+with x ∈k ⊗S k and x1, . . . , x q ﬁxed by the involution w. Then by Proposition 2.10
+V ( xx1 . . . x q) = ( xx1 . . . x q + w( xx1 . . . x q) , 0) = (( x + w( x)) x1 . . . x q, 0) ,
+and one can repeat the argument used in the case n ≥1.
+Finally, let us show that 1 + σ sends J q
+⟨2n⟩to J q+ 1
+⟨2n⟩. By Corollary 2.17, every element of J q
+⟨2n⟩
+is a sum of elements of the form z ⋅g1 ⋅ ⋅ ⋅ ⋅ ⋅gq with z ∈π0 TRRn+ 1( k; 2) φ Z /slash.l⟩ft2 and each gi ∈J⟨2n⟩
+ﬁxed by σ . Since 1 + σ is additive we only need to show that these elements are sent t o J q+ 1
+⟨2n⟩.
+Since σ is multiplicative, we have that
+( 1 + σ )( z ⋅g1 ⋅ ⋅ ⋅ ⋅ ⋅gq) = z ⋅g1 ⋅ ⋅ ⋅ ⋅ ⋅gq + σ ( z) ⋅σ ( g1) ⋅ ⋅ ⋅ ⋅ ⋅σ ( gq) = ( z + σ ( z)) ⋅g1 ⋅ ⋅ ⋅ ⋅ ⋅gq.
+It therefore suﬃces to show that z + σ ( z) belongs to J⟨2n⟩, which is the case since the restriction
+map to the Witt vectors modulo 2 is invariant under the action of σ . Clearly, since σ 2 is the
+identity, we have that ( 1 + σ ) 2 = 0.
+For every n ≥0, let us denote by J ∗
+⟨2n⟩/slash.l⟩ftJ ∗+ 1
+⟨2n⟩ the graded ring deﬁned by the quotients
+J q
+⟨2n⟩/slash.l⟩ftJ q+ 1
+⟨2n⟩for q ≥0, and by the multiplication of J⟨2n⟩. We will show that the sequence of
+graded rings J ∗
+⟨2n⟩/slash.l⟩ftJ ∗+ 1
+⟨2n⟩where n ≥0, equipped with the operators R, F, V and d ∶= ( 1 + σ ) , deﬁne
+the structure of a 2-typical Witt complex. We recall its deﬁnition, from [Cos08 ], in the special
+case where the base ring has characteristic 2. In this case item v) simpliﬁes since d log[ −1] = 0,
+and the deﬁnition agrees to the one for odd primes from [HM04] .
+Deﬁnition 3.2 ([Cos08]). A 2-typical Witt complex over an F2-algebra A consists of:
+i) a graded-commutative pro-graded ring { E∗
+n, R ∶E∗
+n+ 1 →E∗
+n} n≥0,
+ii) A strict map of pro-rings λ∶W⟨2●⟩( A) → E0
+● from the pro-ring of 2-typical Witt vectors of
+A,
+iii) a strict map of pro-graded rings
+F ∶E∗
+●+ 1 /leftrightline → E∗
+●
+such that λF = F λ,
+iv) a strict map of pro-graded E∗
+●-modules
+V ∶F ∗E∗
+●/leftrightline → E∗
+●+ 1
+such that λV = V λ and F V = 2. The linearity of V means that V ( x) y = V ( xF ( y)) for all
+x ∈E∗
+n and y ∈E∗
+n+ 1,
+23
+=============================
+v) a strict map of pro-graded abelian groups d∶E∗
+●→E∗+ 1
+● , which is a derivation, in the sense
+that
+d( xy) = d( x) y + ( −1) /divid⟩s.alt0x/divid⟩s.alt0xd( y)
+for all x, y ∈E∗
+n, and which satisﬁes the relations
+F dV = d
+dd = 0
+F dλτn = ( λτn−1) ⋅( dλτn−1) ,
+where τn∶A →W⟨2n⟩( A) is the Teichmüller map sending a to ( a, 0, . . . , 0) .
+Before showing that the graded ring deﬁned by the ideals J⟨2n⟩admits the structure of a
+Witt-complex, let us point out that since the map resD2n
+C2n is surjective by Propositions 2.14, it
+induces an isomorphism
+J 0
+⟨2n⟩/slash.l⟩ftJ⟨2n⟩= π0 TRRn+ 1( k; 2) φ Z /slash.l⟩ft2/slash.l⟩ftker( resD2n
+C2n )
+≅
+/leftrightline → π0 TRn+ 1( k; 2)/slash.l⟩ft2 ≅W⟨2n⟩( k)/slash.l⟩ft2,
+where the last isomorphism is from [HM97, Theorem F].
+Proposition 3.3. The sequence of graded rings { J ∗
+⟨2n⟩/slash.l⟩ftJ ∗+ 1
+⟨2n⟩} n≥0 equipped with the operators
+R, F, V and d ∶= ( 1 + σ ) from Proposition 3.1, and the quotient maps
+λ∶W⟨2n⟩( k) /leftrightline → W⟨2n⟩( k)/slash.l⟩ft2 ≅J 0
+⟨2n⟩/slash.l⟩ftJ⟨2n⟩,
+deﬁnes a 2-typical Witt complex over the ﬁeld k of characteristic 2.
+Proof. First of all, the maps R, F, V and d ∶= ( 1 + σ ) are well-deﬁned on the quotients of the
+powers of the ideals by Proposition 3.1. Axioms i)-iv) of Deﬁ nition 3.2 follow immediately from
+either the fact that F, V and resD2n
+C2n are induced from the maps of a Mackey functor, or from
+their explicit formulas from Theorem 2.7 and Propositions 2 .10 and 2.14. This is except from
+the identity F V = 2 (which in our case is zero), since by these arguments we only k now that
+F V = 1 + σ . However, for every x ∈J q
+⟨2n⟩, we have that
+F V ( x) = x + σ ( x)
+belongs to J q+ 1
+⟨2n⟩by Proposition 3.1, and it is therefore indeed zero in J q
+⟨2n⟩/slash.l⟩ftJ q+ 1
+⟨2n⟩.
+Let us show axiom v). To see that d satisﬁes the Leibniz rule, let x ∈J q
+⟨2n⟩/slash.l⟩ftJ q+ 1
+⟨2n⟩ and
+y ∈J q′
+⟨2n⟩/slash.l⟩ftJ q′+ 1
+⟨2n⟩, and let us calculate
+d( xy) + d( x) y + xd( y) = xy + σ ( x) σ ( y) + ( x + σ ( x)) y + x( y + σ ( y))
+= xy + σ ( x) σ ( y) + σ ( x) y + xσ( y) = ( x + σ ( x))( y + σ ( y))
+= d( x) d( y) .
+Since d( x) belongs to J q+ 1
+⟨2n⟩and d( y) to J q′+ 1
+⟨2n⟩by Proposition 3.1, we have that d( x) d( y) belongs
+to J q+ q′+ 2
+⟨2n⟩ , and therefore it vanishes in J q+ q′+ 1
+⟨2n⟩ /slash.l⟩ftJ q+ q′+ 2
+⟨2n⟩ .
+Let us now verify the last three identities involving d in axiom v). For the ﬁrst one, let
+x ∈J q
+⟨2n⟩/slash.l⟩ftJ q+ 1
+⟨2n⟩. Then
+F dV ( x) = F V ( x) + F σV ( x) = F V ( x) = ( 1 + σ )( x) = d( x)
+24
+=============================
+in J q+ 1
+⟨2n⟩/slash.l⟩ftJ q+ 2
+⟨2n⟩, where F σV ( x) = 0 by the double coset formula (or by direct calculation). For
+the second identity, we have that
+d2 = ( 1 + σ ) 2 = 1 + 2σ + σ 2 = 2 + 2σ = 0
+since σ has order 2. Finally, for the third one, let a ∈k = W⟨1⟩( k) . On the one hand, by
+Proposition 2.14,
+F dλτn( a) = F dτn( a ⊗1) = F ( τn( a ⊗1) + στn( a ⊗1))
+= τn( a ⊗1) + στn( a ⊗1) = ( a2n
+⊗1 + a2n−1 ⊗a, a 2n−1 ⊗a + a2n
+⊗1)
+where the third equality holds by the formula for F of Theorem 2.7. On the other hand
+( λτn−1( a)) ⋅( dλτn−1( a)) = τn−1( a ⊗1) ⋅( τn−1( a ⊗1) + στn−1( a ⊗1))
+= ( a2n−1
+⊗1, a 2n−1−1 ⊗a) ⋅( a2n−1
+⊗1 + a2n−1−1 ⊗a, a 2n−1−1 ⊗a + a2n−1
+⊗1)
+= ( a2n
+⊗1 + a2n−1 ⊗a, a 2n−2 ⊗a2 + a2n−1 ⊗a) ,
+and these are equal since we are tensoring over S.
+3.2 The Milnor conjecture for the de Rham-Witt complex
+Let us endow the sequence J ∗
+⟨2●⟩/slash.l⟩ftJ ∗+ 1
+⟨2●⟩with the structure of a 2-typical Witt complex of Proposition 3.3. We recall that, by deﬁnition, the 2-typical de Rham-Witt complex W⟨2●⟩Ω∗
+k of k is
+the initial object in the category of 2-typical Witt complexes over k (see [Cos08] and [HM04]).
+Thus, there is a unique map of 2-typical Witt complexes
+W⟨2●⟩Ω∗
+k /leftrightline → J ∗
+⟨2●⟩/slash.l⟩ftJ ∗+ 1
+⟨2●⟩.
+Let us denote by W⟨2●⟩Ω∗
+k/slash.l⟩ft2 the degreewise cokernel of the multiplication by 2 map. Since all
+the maps deﬁning the structure of a Witt complex are additive , this is again a Witt-complex,
+where the map
+W⟨2●⟩( k) /leftrightline → W⟨2●⟩Ω0
+k/slash.l⟩ft2 = W⟨2●⟩( k)/slash.l⟩ft2
+is the quotient map. Since 2 vanishes in J ∗
+⟨2●⟩/slash.l⟩ftJ ∗+ 1
+⟨2●⟩, the unique map above descends to a unique
+map of Witt-complexes
+u∶W⟨2●⟩Ω∗
+k/slash.l⟩ft2 /leftrightline → J ∗
+⟨2●⟩/slash.l⟩ftJ ∗+ 1
+⟨2●⟩.
+Theorem 3.4. The unique map of Witt-complexes u∶W⟨2●⟩Ω∗
+k/slash.l⟩ft2 → J ∗
+⟨2●⟩/slash.l⟩ftJ ∗+ 1
+⟨2●⟩ is an isomorphism.
+Remark 3.5. Let us discuss a few special cases of this theorem. For ∗= 0, the unique map u
+is by construction the isomorphism
+λ∶W⟨2●⟩Ω0
+k/slash.l⟩ft2 = W⟨2●⟩( k)/slash.l⟩ft2
+≅
+/leftrightline → π0 TR( k; 2)/slash.l⟩ft2 ≅π0 TRR●+ 1( k; 2) φ Z /slash.l⟩ft2/slash.l⟩ftJ⟨2●⟩
+where the arrow is the isomorphism of [HM97, Theorem F].
+On the other hand, for ●= 0, the map u is the unique map of commutative diﬀerential graded
+algebras
+W⟨1⟩Ω∗
+k/slash.l⟩ft2 = Ω∗
+k /leftrightline → J ∗
+⟨1⟩/slash.l⟩ftJ ∗+ 1
+⟨1⟩.
+This is well-known to be an isomorphism, as claimed in [Kat82 ] (see e.g. [Ara20] for a proof,
+which is also recasted in Lemma 3.6 below). In particular, fo r ∗= 1, this is equivalent to the
+fact that, since k has characteristic 2, a Z-linear derivation out of k is automatically S-linear
+(where we recall that S ≤k is the subﬁeld of squares).
+25
+=============================
+The rest of the section is dedicated to the proof of Theorem 3. 4. The proof is by induction
+on n, by means of the exact sequences
+Ωq
+k ⊕Ωq−1
+k
+V n+ dV n
+→→
+W⟨2n⟩Ωq
+k/slash.l⟩ft2 R →→
+W⟨2n−1⟩Ωq
+k/slash.l⟩ft2 →→
+0
+from [Cos08, Lemma 3.5], where n, q ≥1.
+The base case for the induction n = 1 seems to be well-known to the experts, and is used without proof in [Kat82]. We recall the argument from [Ara20, Fac t 1] for the reader’s convenience,
+and to introduce some notation that we will use in the proof of the induction step.
+Lemma 3.6 ([Ara20]). The unique map u∶Ω∗
+k /leftrightline → J ∗
+⟨1⟩/slash.l⟩ftJ ∗+ 1
+⟨1⟩ of commutative diﬀerential graded
+algebras is an isomorphism.
+Proof. For every a ∈k, let us denote ∆( a) ∶= 1 ⊗a + a ⊗1 ∈k ⊗S k. We note that the map u is
+necessarily given by the formula
+u( ada1 . . . da q) ∶= a∆( a1) ⋅ ⋅ ⋅ ⋅ ⋅∆( aq) .
+In order to show that this is an isomorphism, we choose suitab le bases of the source and
+target as k-vector spaces. Let { xi} i∈I be a 2-basis of k. We recall that this is a set of elements
+of k whose diﬀerentials { dxi} i∈I form a basis of the k-vector space Ω1
+k or, equivalently, such that
+the elements
+xξ ∶= /product.disp
+i∈ξ
+xi
+form a basis of k as an S-vector space, where ξ ranges through the ﬁnite subsets of I (see [Gro67,
+Chapter 0, §21.4]). Here we use the convention that x∅ = 1, and we will write ξ ⊂f I if ξ is a
+ﬁnite subset of I. It is easy to see that the set { 1 ⊗xξ} ξ⊂f I is a basis of k ⊗S k as a k-vector
+space, where k acts by multiplication on the left tensor factor. Now let us d enote
+∆( x) ξ ∶= /product.disp
+i∈ξ
+∆( xi)
+for every ξ ⊂f I (with the convention that ∆( x) ∅ = 1 ⊗1). These elements satisfy the identities
+∆( x) ξ = /summation.disp
+ν ⊂ξ
+xξ∖ν ⋅( 1 ⊗xν ) (1)
+1 ⊗xξ = /summation.disp
+ν ⊂ξ
+xξ∖ν ⋅∆( x) ν (2)
+for every ﬁnite subset ξ of I. It follows that { ∆( x) ξ} ξ⊂f I is also a basis of k ⊗S k. Since the
+multiplication map sends ∆( x) ξ to a non-zero element of k if and only if ξ = ∅, it follows that
+{ ∆( x) ξ} ∅≠ξ⊂f I is a basis for J⟨1⟩as a k-vector space with respect to multiplication on the left
+factor. It then readily follows that the elements ∆( x) ξ with /divid⟩s.alt0ξ/divid⟩s.alt0≥q form a basis of J q
+⟨1⟩, and that
+the elements ∆( x) ξ with /divid⟩s.alt0ξ/divid⟩s.alt0= q form a basis of J q
+⟨1⟩/slash.l⟩ftJ q+ 1
+⟨1⟩. Since for every ξ ⊂I with /divid⟩s.alt0ξ/divid⟩s.alt0= q, the
+map u sends a basis element ( dx) ξ ∶= ∏i∈ξ dxi of Ωq
+k to ∆( x) ξ, the claim follows.
+The induction step for proving Theorem 3.4 will rely on the fo llowing two key technical
+Lemmas. Let us choose a 2-basis { xi} i∈I of k as in the proof of Lemma 3.6.
+Lemma 3.7. Let q ≥1, and let µ ν ∈k for every subset ν ⊂I with /divid⟩s.alt0ν/divid⟩s.alt0= q −1. Suppose that
+/summation.disp
+ν ⊂I
+/divid⟩s.alt0ν /divid⟩s.alt0= q−1
+∆( µ ν ) ∆( x) ν ∈J q+ 1
+⟨1⟩.
+Then ∑ν ⊂I, /divid⟩s.alt0ν /divid⟩s.alt0= q−1 V ( µ ν ( dx) ν ) is divisible by 2 in W⟨2⟩Ωq−1
+k .
+26
+=============================
+Proof. Let us write µ ν ∈k uniquely as a linear combination µ ν = ∑δ⊂f I s2
+ν,δ xδ with respect to
+the basis { xδ} δ⊂f I of k as an S-vector space. Let us notice that, since we are tensoring ove r S,
+the map ∆∶k →k ⊗S k is S-linear. Then by applying formula (2):
+∆( µ ν ) = /summation.disp
+δ⊂f I
+s2
+ν,δ ∆( xδ) = /summation.disp
+δ⊂f I
+s2
+ν,δ ( 1 ⊗xδ + xδ ⋅( 1 ⊗1))
+= /summation.disp
+δ⊂f I
+s2
+ν,δ /summation.disp
+γ ⊂δ
+xδ∖γ ∆( x) γ + /summation.disp
+δ⊂f I
+s2
+ν,δ xδ ⋅∆( x) ∅ = /summation.disp
+∅≠γ ⊂δ⊂f I
+s2
+ν,δ xδ∖γ ∆( x) γ ,
+where the last equality holds since the sum ∑δ⊂f I s2
+ν,δ xδ ⋅∆( x) ∅ is equal to the term γ = ∅in
+the previous sum. It follows that
+/summation.disp
+ν ⊂I
+/divid⟩s.alt0ν /divid⟩s.alt0= q−1
+∆( µ ν ) ∆( x) ν = /summation.disp
+ν ⊂I
+/divid⟩s.alt0ν /divid⟩s.alt0= q−1
+( /summation.disp
+∅≠γ ⊂δf ⊂I
+s2
+ν,δ xδ∖γ ∆( x) γ ) ∆( x) ν = /summation.disp
+ν ⊂I
+/divid⟩s.alt0ν /divid⟩s.alt0= q−1
+/summation.disp
+∅≠γ ⊂δ⊂f I
+γ ∩ν = ∅
+s2
+ν,δ xδ∖γ ∆( x) γ /uni2210.sm⊗llν ,
+where in the last sum γ and ν are disjoint, since ∆( a) ∆( a) = 0 in k ⊗S k for all a ∈k. Since, by
+assumption, this element belongs to J q+ 1
+⟨1⟩, and the ∆( x) ξ with /divid⟩s.alt0ξ/divid⟩s.alt0= q + 1 are a basis for J q+ 1
+⟨1⟩, we
+must have that, for every ν ⊂I with /divid⟩s.alt0ν/divid⟩s.alt0= q −1 and every j ∈I ∖ν (corresponding to the terms
+γ = { j} in the sum above),
+/summation.disp
+ν ⊂I
+/divid⟩s.alt0ν /divid⟩s.alt0= q−1
+/summation.disp
+δ⊂f I
+/summation.disp
+j∈δ∖ν
+s2
+ν,δ xδ∖j ∆( x) j/uni2210.sm⊗llν = 0.
+Since the ∆( x) ξ are linearly independent, we have that, for every subset ξ ⊂I with /divid⟩s.alt0ξ/divid⟩s.alt0= q
+(corresponding to the terms ǫ = j /uni2210.sm⊗llν), the coeﬃcient of ∆( x) ξ must vanish, i.e. that
+0 = /summation.disp
+j∈ξ
+/summation.disp
+δ⊂f I
+j∈δ
+s2
+ξ∖j,δ xδ∖j = /summation.disp
+α ⊂f I
+/summation.disp
+j∈ξ∖α
+s2
+ξ∖j,α /uni2210.sm⊗lljxα .
+Since the xα form a basis of k as an S-vector space, we ﬁnd that for every ﬁnite α ⊂I and ξ ⊂I
+with /divid⟩s.alt0ξ/divid⟩s.alt0= q the corresponding coeﬃcient must vanish:
+/summation.disp
+j∈ξ∖α
+s2
+ξ∖j,α /uni2210.sm⊗llj = 0. (3)
+We now show that these relations among the coeﬃcients sν,δ imply that V ( ∑ν ⊂I, /divid⟩s.alt0ν /divid⟩s.alt0= q−1 µ ν ( dx) ν )
+is divisible by 2 in W⟨2⟩Ωq−1
+k . We do this by showing that the sum ∑ν ⊂I, /divid⟩s.alt0ν /divid⟩s.alt0= q−1 µ ν ( dx) ν is in the
+image of the Frobenius map. The claim will then follow since, by the linearity of V of axiom
+iv) of Deﬁnition 3.2,
+V ( F ( z)) = V ( 1) ⋅z
+for every z ∈W⟨2⟩Ωq−1
+k , and V ( 1) = 2 ∈W⟨2⟩( k) since k has characteristic 2.
+By rearranging the terms and grouping pairs ( ν, δ ) with the same intersection β , we can
+write
+/summation.disp
+ν ⊂I
+/divid⟩s.alt0ν /divid⟩s.alt0= q−1
+µ ν ( dx) ν = /summation.disp
+ν ⊂I
+/divid⟩s.alt0ν /divid⟩s.alt0= q−1
+/summation.disp
+δ⊂f I
+s2
+ν,δ xδ( dx) ν = /summation.disp
+β ⊂f I
+/summation.disp
+ν ⊂I
+/divid⟩s.alt0ν /divid⟩s.alt0= q−1
+/summation.disp
+δ⊂f I
+δ∩ν = β
+s2
+ν,δ xδ( dx) ν
+= /summation.disp
+β ⊂f I
+xβ ( dx) β /summation.disp
+ν ⊂I
+/divid⟩s.alt0ν /divid⟩s.alt0= q−1
+/summation.disp
+δ⊂f I
+δ∩ν = β
+s2
+ν,δ xδ∖β ( dx) ν ∖β .
+(4)
+Each term xβ ( dx) β is in the image of the Frobenius, since by axiom v) of Deﬁnitio n 3.2 (we
+recall that in the de Rham-Witt complex the map λ is the identity)
+xβ ( dx) β = /product.disp
+i∈β
+xidxi = /product.disp
+i∈β
+τ0( xi) dτ0( xi) = /product.disp
+i∈β
+F ( dτ1( xi)) = F ( /product.disp
+i∈β
+dτ1( xi)) .
+27
+=============================
+It is therefore suﬃcient to show that for every ﬁxed β ⊂I, the double sum in equation (4) is in
+the image of the Frobenius. Let us now group those terms by the union λ of ν and δ, and write
+/summation.disp
+ν ⊂I
+/divid⟩s.alt0ν /divid⟩s.alt0= q−1
+/summation.disp
+δ⊂f I
+δ∩ν = β
+s2
+ν,δ xδ∖β ( dx) ν ∖β = /summation.disp
+λ ⊂f I
+/summation.disp
+ν ⊂I
+/divid⟩s.alt0ν /divid⟩s.alt0= q−1
+/summation.disp
+δ⊂f I
+δ∩ν = β
+δ∪ν = λ
+s2
+ν,δ xδ∖β ( dx) ν ∖β . (5)
+We now show that for every ﬁxed β, λ ⊂f I, the inner double sum in (5) is in the image of the
+Frobenius. Notice that, after ﬁxing β and λ, the subset δ is determined by ν, and let us write
+δν ∶= ( λ ∖ν) /uni2210.sm⊗llβ . That is, we show that
+/summation.disp
+ν ⊂I
+/divid⟩s.alt0ν /divid⟩s.alt0= q−1
+β ⊂ν ⊂λ
+s2
+ν,δ ν xδν ∖β ( dx) ν ∖β = /summation.disp
+ν ⊂I
+/divid⟩s.alt0ν /divid⟩s.alt0= q−1
+β ⊂ν ⊂λ
+s2
+ν,δ ν xλ ∖ν ( dx) ν ∖β (6)
+is in the image of the Frobenius. Let us ﬁrst treat the case whe re β = λ (with q −1 elements,
+otherwise the sum is trivially zero). In this case the sum is j ust s2
+β,β , and every square of k is
+in the image of the Frobenius since s2 = F ( τ1( s)) . Thus, suppose that β is a proper subset of
+λ, and choose an element j0 ∈λ ∖β . We claim that (6) is equal to
+/summation.disp
+ν ⊂I
+/divid⟩s.alt0ν /divid⟩s.alt0= q−1
+β ⊂ν ⊂λ
+j0∈ν
+s2
+ν,δ ν d( x( λ ∖ν ) /uni2210.sm⊗llj0 )( dx) ( ν ∖β ) ∖j0.
+This will conclude the proof, since any square is in the image of the Frobenius by the argument
+above, and so is each diﬀerential by the relation d = F dV of axiom v) (observe that λ ∖ν and
+ν ∖β are disjoint, with union λ ∖β , so that no summands contains the square of a diﬀerential).
+To see that the last claim holds, let us notice that by iterati ng the Leibniz rule
+d( xξ) = /summation.disp
+j∈ξ
+xξ∖j dxj
+for every ﬁnite subset ξ ⊂I, and therefore
+/summation.disp
+ν ⊂I
+/divid⟩s.alt0ν /divid⟩s.alt0= q−1
+β ⊂ν ⊂λ
+j0∈ν
+s2
+ν,δ ν d( x( λ ∖ν ) /uni2210.sm⊗llj0 )( dx) ( ν ∖β ) ∖j0 = /summation.disp
+ν ⊂I
+/divid⟩s.alt0ν /divid⟩s.alt0= q−1
+β ⊂ν ⊂λ
+j0∈ν
+/summation.disp
+j∈( λ ∖ν ) /uni2210.sm⊗llj0
+s2
+ν,δ ν x(( λ ∖ν ) /uni2210.sm⊗llj0) ∖j( dxj )( dx) ( ν ∖β ) ∖j0
+= /summation.disp
+ν ⊂I
+/divid⟩s.alt0ν /divid⟩s.alt0= q−1
+β ⊂ν ⊂λ
+j0∈ν
+/par⟩nl⟩ft.alt1s2
+ν,δ ν xλ ∖ν ( dx) ν ∖β + /summation.disp
+j∈λ ∖ν
+s2
+ν,δ ν x(( λ ∖ν ) /uni2210.sm⊗llj0) ∖j( dx) ( ν ∖β ) ∖j0/uni2210.sm⊗llj/par⟩nright.alt1
+= /par⟩nl⟩ft.alt1/summation.disp
+ν ⊂I
+/divid⟩s.alt0ν /divid⟩s.alt0= q−1
+β ⊂ν ⊂λ
+j0∈ν
+s2
+ν,δ ν xλ ∖ν ( dx) ν ∖β /par⟩nright.alt1+ /par⟩nl⟩ft.alt1/summation.disp
+ν ⊂I
+/divid⟩s.alt0ν /divid⟩s.alt0= q−1
+β ⊂ν ⊂λ
+j0∈ν
+/summation.disp
+j∈λ ∖ν
+s2
+ν,δ ν x(( λ ∖ν ) /uni2210.sm⊗llj0) ∖j( dx) ( ν ∖β ) ∖j0/uni2210.sm⊗llj/par⟩nright.alt1.
+By setting ζ = ( ν ∖j0) /uni2210.sm⊗llj in the second sum, and observing that δν = ( δζ ∖j0) /uni2210.sm⊗llj, we ﬁnd that
+28
+=============================
+this is equal to
+/par⟩nl⟩ft.alt1/summation.disp
+ν ⊂I
+/divid⟩s.alt0ν /divid⟩s.alt0= q−1
+β ⊂ν ⊂λ
+j0∈ν
+s2
+ν,δ ν xλ ∖ν ( dx) ν ∖β /par⟩nright.alt1+ /par⟩nl⟩ft.alt1/summation.disp
+ζ⊂I
+/divid⟩s.alt0ζ/divid⟩s.alt0= q−1
+β ⊂ζ⊂λ
+j0∉ζ
+/summation.disp
+j∈ζ∖β
+s2
+( ζ/uni2210.sm⊗llj0) ∖j, ( δζ ∖j0) /uni2210.sm⊗lljx(( λ ∖( ζ/uni2210.sm⊗llj0∖j)) /uni2210.sm⊗llj0) ∖j( dx) (( ζ/uni2210.sm⊗llj0∖j) ∖β ) ∖j0/uni2210.sm⊗llj/par⟩nright.alt1
+(7)
+= /par⟩nl⟩ft.alt1/summation.disp
+ν ⊂I
+/divid⟩s.alt0ν /divid⟩s.alt0= q−1
+β ⊂ν ⊂λ
+j0∈ν
+s2
+ν,δ ν xλ ∖ν ( dx) ν ∖β /par⟩nright.alt1+ /par⟩nl⟩ft.alt1/summation.disp
+ζ⊂I
+/divid⟩s.alt0ζ/divid⟩s.alt0= q−1
+β ⊂ν ⊂λ
+j0∉ζ
+/par⟩nl⟩ft.alt1/summation.disp
+j∈ζ∖β
+s2
+( ζ/uni2210.sm⊗llj0) ∖j, ( δζ∖j0) /uni2210.sm⊗llj/par⟩nright.alt1xλ ∖ζ ( dx) ζ∖β /par⟩nright.alt1. (8)
+Finally, by applying the relation (3) for ξ = ζ /uni2210.sm⊗llj0 and α = δζ ∖j0, so that ξ ∖α = ( ζ ∖β ) /uni2210.sm⊗llj0, we
+ﬁnd that
+/summation.disp
+j∈ζ∖β
+s2
+( ζ/uni2210.sm⊗llj0) ∖j, ( δζ ∖j0) /uni2210.sm⊗llj = s2
+ζ,δ ζ ,
+which identiﬁes (7) and (6).
+Let us remark that, if ( x, y ) is one of the generators of J⟨2n⟩ of Proposition 2.16, then
+x and y, when regarded as elements of k ⊗S k, belong to J⟨1⟩. Thus, if an element ( z, w ) of
+π0 TRRn+ 1( k; 2) φ Z /slash.l⟩ft2 belongs to J q+ 1
+⟨2n⟩for some q ≥0, then z and w belong to J q+ 1
+⟨1⟩. The following
+lemma strengthen this property when the second component w is zero.
+Lemma 3.8. Let z ∈( k ⊗S k) C2 be such that ( z, 0) belongs to J q+ 1
+⟨2n⟩for some q ≥0. Then z
+belongs to J q+ 2
+⟨1⟩.
+Proof. By the characterisation of J⟨2n⟩of Proposition 2.16, we see that ( x, 0) can be expressed
+as a sum of elements u1 . . . u q+ 1, with uj ∈J⟨2n⟩, of three types:
+i) At least one of the uj is of the form V n−iτi( a⊗b) + V n−iτi( ab⊗1) for a, b ∈k and 0 ≤i ≤n−1.
+We can then write this generator in components as
+u1 . . . u q+ 1 = ( w1 + w′
+1, 0) u2 . . . u q+ 1
+where w1 is the ﬁrst component of V n−iτi( a⊗b) and w′
+1 the ﬁrst component of V n−iτi( ab⊗1) .
+ii) All of the uj are of the form V n−iτi( a ⊗b) + σV n−iτi( a ⊗b) for a, b ∈k and 0 ≤i ≤n −1.
+Then each factor is diagonal, that is uj = ( vj, v j ) where vj is in J⟨1⟩, and
+u1 . . . u q+ 1 = ( v1 . . . v q+ 1, v 1 . . . v q+ 1) .
+iii) It is not of the ﬁrst two types. In this case, at least one o f the uj is of the form τn( a ⊗b) +
+τn( ab ⊗1) and the other factors are diagonal. We can then write such a ge nerator as
+u1 . . . u q+ 1 = ( t1, t ′
+1) . . . ( tl, t ′
+l)( sl+ 1, s l+ 1) . . . ( sq+ 1, s q+ 1)
+= ( t1 . . . t lsl+ 1 . . . s q+ 1, t ′
+1 . . . t ′
+lsl+ 1 . . . s q+ 1)
+for some 1 ≤l ≤q + 1, where tj = φ n( aj ⊗bj) + φ n( ajbj ⊗1) , t′
+j = φ n( bj ⊗aj) + φ n( 1 ⊗ajbj) ,
+and sj is in J⟨1⟩.
+Thus, let us write ( z, 0) as a sum of these types of generators, where we omit the indexi ng from
+the sums to make this expression more digestible:
+( z, 0) = /summation.disp ( w1+ w′
+1, 0) u2 . . . u q+ 1+ /summation.disp ( v1 . . . v q+ 1, v 1 . . . v q+ 1) + /summation.disp ( t1 . . . t lsl+ 1 . . . s q+ 1, t ′
+1 . . . t ′
+lsl+ 1 . . . s q+ 1)
+29
+=============================
+Since the second component of ( z, 0) is null, we must have that
+/summation.disp v1 . . . v q+ 1 = /summation.disp t′
+1 . . . t ′
+lsl+ 1 . . . s q+ 1.
+By replacing the left-hand side in the ﬁrst component above w e have that z is, by denoting rj
+the ﬁrst component of uj, of the form
+z = /summation.disp ( w1 + w′
+1) r2 . . . r q+ 1 + /summation.disp t′
+1 . . . t ′
+lsl+ 1 . . . s q+ 1 + /summation.disp t1 . . . t lsl+ 1 . . . s q+ 1
+= /summation.disp ( w1 + w′
+1) r2 . . . r q+ 1 + /summation.disp ( t1 . . . t l + t′
+1 . . . t ′
+l) sl+ 1 . . . s q+ 1.
+Thus, since the rj and sj belong to J⟨1⟩, to conclude the proof it is suﬃcient to show that w1 + w′
+1
+belongs to J 2
+⟨1⟩and that ( t1 . . . t l + t′
+1 . . . t ′
+l) belongs to J l+ 1
+⟨1⟩. For the ﬁrst case, we have that
+w1 + w′
+1 = φ i( a ⊗b) + φ i( b ⊗a) + φ i( ab ⊗1) + φ i( 1 ⊗ab)
+= a2i−1b2i
+⊗a + b2i−1a2i
+⊗b + ( ab) 2i−1 ⊗ab + ( ab) 2i
+⊗1
+= ( ab) 2i−1( b ⊗a + a ⊗b + 1 ⊗ab + ab ⊗1)
+= ( ab) 2i−1( 1 ⊗a + a ⊗1)( 1 ⊗b + b ⊗1)
+which indeed belongs to J 2
+⟨1⟩. For the second case, we have that
+( t1 . . . t l + t′
+1 . . . t ′
+l) =
+l
+/product.disp
+j= 1
+( φ n( aj ⊗bj) + φ n( ajbj ⊗1)) +
+l
+/product.disp
+j= 1
+( φ n( bj ⊗aj) + φ n( 1 ⊗ajbj))
+=
+l
+/product.disp
+j= 1
+( a2n−1
+j b2n
+j ⊗aj + ( ajbj) 2n−1 ⊗ajbj) +
+l
+/product.disp
+j= 1
+( b2n−1
+j a2n
+j ⊗bj + ( ajbj) 2n
+⊗1)
+=
+l
+/product.disp
+j= 1
+/par⟩nl⟩ft.alt1(( ajbj) 2n−1 ⊗aj) ⋅( bj ⊗1 + 1 ⊗bj) /par⟩nright.alt1+
+l
+/product.disp
+j= 1
+/par⟩nl⟩ft.alt1(( aj) 2n
+( bj) 2n−1 ⊗1) ⋅( bj ⊗1 + 1 ⊗bj) /par⟩nright.alt1
+= /par⟩nl⟩ft.alt1
+l
+/product.disp
+j= 1
+(( ajbj) 2n−1 ⊗aj) +
+l
+/product.disp
+j= 1
+(( aj) 2n
+( bj) 2n−1 ⊗1) /par⟩nright.alt1⋅
+l
+/product.disp
+j= 1
+( bj ⊗1 + 1 ⊗bj)
+= /par⟩nl⟩ft.alt1
+l
+/product.disp
+j= 1
+( ajbj) 2n−1( 1 ⊗aj) +
+l
+/product.disp
+j= 1
+( ajbj) 2n−1( aj ⊗1) /par⟩nright.alt1⋅
+l
+/product.disp
+j= 1
+( bj ⊗1 + 1 ⊗bj)
+= (
+l
+/product.disp
+j= 1
+( ajbj) 2n−1) /par⟩nl⟩ft.alt11 ⊗(
+l
+/product.disp
+j= 1
+aj) + (
+l
+/product.disp
+j= 1
+aj) ⊗1/par⟩nright.alt1⋅
+l
+/product.disp
+j= 1
+( bj ⊗1 + 1 ⊗bj)
+which belongs to J l+ 1
+⟨1⟩.
+Proof of Theorem 3.4. By Remark 3.5, in degree q = 0 the map un is an isomorphism for all
+n ≥0. Thus, let q ≥1. By Lemma 3.6, the map u0∶Ωq
+k /leftrightline → J q
+⟨1⟩/slash.l⟩ftJ q+ 1
+⟨1⟩ is an isomorphism for
+every q ≥1. Thus, let n ≥1, assume that un−1 is an isomorphism, and let us show that un is
+an isomorphism. Since un is a map of Witt complexes, it clearly hits all the generators of J q
+⟨2n⟩
+from Proposition 2.16, and it is therefore surjective. To se e that it is injective, consider the
+commutative diagram with exact rows
+Ωq
+k ⊕Ωq−1
+k
+V n+ dV n
+→→
+( W⟨2n⟩Ωq
+k)/slash.l⟩ft2 R →→
+un
+↓↓
+( W⟨2n−1⟩Ωq
+k)/slash.l⟩ft2 →→
+un−1≅
+↓↓
+0
+J q
+⟨2n⟩/slash.l⟩ftJ q+ 1
+⟨2n⟩
+R →→ J q
+⟨2n−1⟩/slash.l⟩ftJ q+ 1
+⟨2n−1⟩
+→→ 0
+30
+=============================
+where the top row is exact by [Cos08, Lemma 3.5]. It then suﬃce s to show that un is injective
+when restricted to the image of the top left horizontal map V n + dV n. Thus, let a ∈Ωq
+k and
+b ∈Ωq−1
+k , and suppose that un( V n( a) + dV n( b)) can be represented by an element of J q+ 1
+⟨2n⟩. We
+need to show that c ∶= V n( a) + dV n( b) is divisible by 2 in W⟨2n⟩Ωq
+k. Let us explicitly calculate
+un( V n( a) + dV n( b)) . Given a 2-basis { xi} i∈I of k, let us write
+a = /summation.disp
+ξ⊂I
+/divid⟩s.alt0ξ/divid⟩s.alt0= q
+λ ξ( dx) ξ and b = /summation.disp
+ν ⊂I
+/divid⟩s.alt0ν /divid⟩s.alt0= q−1
+µ ν ( dx) ν
+where λ ξ, µ ν ∈k and ( dx) ξ = ∏i∈ξ dxi. Since u is a map of Witt complexes, we must have that
+un( V n( a) + dV n( b)) = V n( u0( a)) + dV n( u0( b)) = /summation.disp
+ξ⊂I
+/divid⟩s.alt0ξ/divid⟩s.alt0= q
+V n( λ ξ∆( x) ξ) + /summation.disp
+ν ⊂I
+/divid⟩s.alt0ν /divid⟩s.alt0= q−1
+dV n( µ ν ∆( x) ν ) .
+Recall from Proposition 2.10 that for every x ⊗y ∈k ⊗S k we have that V n( x ⊗y) is represented
+by ( tran( x ⊗y) , 0) in π0 TRRn+ 1( k; 2) φ Z /slash.l⟩ft2, where tran( x ⊗y) = x ⊗y + y ⊗x. Thus since d = 1 + σ
+we have
+un( V n( a) + dV n( b)) = /summation.disp
+ξ⊂I
+/divid⟩s.alt0ξ/divid⟩s.alt0= q
+( tran( λ ξ∆( x) ξ) , 0) + /summation.disp
+ν ⊂I
+/divid⟩s.alt0ν /divid⟩s.alt0= q−1
+( tran( µ ν ∆( x) ν ) , tran( µ ν ∆( x) ν )) .
+By choosing i ∈ξ, we can write
+tran( λ ξ∆( x) ξ) = tran( λ ξ∆( xi) ∆( x) ξ∖i) = tran( λ ξ∆( xi)) ∆( x) ξ∖i = tran( λ ξ ⊗xi + λ ξxi ⊗1) ∆( x) ξ∖i
+= ( λ ξ ⊗xi + λ ξxi ⊗1 + xi ⊗λ ξ + 1 ⊗λ ξxi) ∆( x) ξ∖i = ∆( λ ξ) ∆( xi) ∆( x) ξ∖i
+= ∆( λ ξ) ∆( x) ξ
+where the second equality holds since ∆( x) ξ∖i is ﬁxed by the involution. Similarly tran( µ ν ∆( x) ν ) =
+∆( µ ν ) ∆( x) ν (which is obvious in the case where q = 1 and ν = ∅). Thus we ﬁnd that
+un( V n( a) + dV n( b)) = /summation.disp
+ξ⊂I
+/divid⟩s.alt0ξ/divid⟩s.alt0= q
+( ∆( λ ξ) ∆( x) ξ, 0) + /summation.disp
+ν ⊂I
+/divid⟩s.alt0ν /divid⟩s.alt0= q−1
+( ∆( µ ν ) ∆( x) ν , ∆( µ ν ) ∆( x) ν )
+= /par⟩nl⟩ft.alt1/summation.disp
+ξ⊂I
+/divid⟩s.alt0ξ/divid⟩s.alt0= q
+∆( λ ξ) ∆( x) ξ + /summation.disp
+ν ⊂I
+/divid⟩s.alt0ν /divid⟩s.alt0= q−1
+∆( µ ν ) ∆( x) ν , /summation.disp
+ν ⊂I
+/divid⟩s.alt0ν /divid⟩s.alt0= q−1
+∆( µ ν ) ∆( x) ν /par⟩nright.alt1,
+and this element is by assumption in J q+ 1
+⟨2n⟩. Let us analyse the two components separately,
+starting from the second one. As observed above Lemma 3.8, th ese components must in fact
+belong to J q+ 1
+⟨1⟩, and therefore
+/summation.disp
+ν ⊂I
+/divid⟩s.alt0ν /divid⟩s.alt0= q−1
+∆( µ ν ) ∆( x) ν ∈J q+ 1
+⟨1⟩.
+By Lemma 3.7, V ( µ ν ( dx) ν ) vanishes in the de Rham Witt complex modulo 2, and therefore so
+does
+dV n( b) = dV n−1( /summation.disp
+ν ⊂I
+/divid⟩s.alt0ν /divid⟩s.alt0= q−1
+V ( µ ν ( dx) ν )) .
+Our original element c = V n( a) + dV n( b) is then equal to V n( a) in the de Rham-Witt complex
+modulo 2, and the map un sends this element to
+un( c) = V n( a) = /par⟩nl⟩ft.alt1/summation.disp
+ξ⊂I
+/divid⟩s.alt0ξ/divid⟩s.alt0= q
+∆( λ ξ) ∆( x) ξ, 0/par⟩nright.alt1.
+31
+=============================
+Moreover, this element is by assumption in J q+ 1
+⟨2n⟩. By applying Lemma 3.8, the ﬁrst component
+∑ ξ⊂I
+/divid⟩s.alt0ξ/divid⟩s.alt0= q
+∆( λ ξ) ∆( x) ξ in fact belongs to J q+ 2
+⟨1⟩. Again by Lemma 3.7, we ﬁnd that
+c = V n( a) = V n−1V ( /summation.disp
+ξ⊂I
+/divid⟩s.alt0ξ/divid⟩s.alt0= q
+λ ξ( dx) ξ) = 0
+in ( W⟨2n⟩Ωq
+k)/slash.l⟩ft2, proving that un is injective.
+3.3 The Milnor conjecture and TCR
+Let us recall that the 2-typical topological cyclic homology spectrum TC( k; 2) of k can be
+deﬁned as the equaliser
+TC( k; 2) →→
+TR( k; 2)
+id →→
+F
+→→ TR( k; 2)
+of the identity and the Frobenius map of TR( k; 2) . Let us denote W⟨2∞ ⟩Ω∗
+k the limit of W⟨2n⟩Ω∗
+k
+over the map R, and deﬁne νdRW /slash.l⟩ft2
+∗ ( k; 2) and ǫdRW /slash.l⟩ft2
+∗ ( k; 2) respectively as the equaliser and
+coequaliser of the parallel group homomorphisms
+ν∗
+dRW /slash.l⟩ft2( k; 2) →→
+( W⟨2∞ ⟩Ω∗
+k)/slash.l⟩ft2
+id →→
+F
+→→ ( W⟨2∞ ⟩Ω∗
+k)/slash.l⟩ft2 →→
+ǫ∗
+dRW /slash.l⟩ft2( k; 2) .
+Then, since the parallel arrows are ring homomorphisms, ν∗
+dRW /slash.l⟩ft2( k; 2) is a graded ring, and
+ǫ∗
+dRW /slash.l⟩ft2( k; 2) is a graded ν∗
+dRW /slash.l⟩ft2( k; 2) -module (where the action on the latter is deﬁned via
+either of the maps id or F ). We now prove a version of the Milnor conjecture for ν∗
+dRW /slash.l⟩ft2( k; 2)
+and ǫ∗
+dRW /slash.l⟩ft2( k; 2) , which describes these in terms of the graded ring associate d to the kernel of
+the restriction map
+K ∶= ker /par⟩nl⟩ft.alt1resZ /slash.l⟩ft2
+e ∶π0 TCR( k; 2) φ Z /slash.l⟩ft2 /leftrightline → ( π0 TC( k; 2)) Z /slash.l⟩ft2/slash.l⟩ftIm( 1 + w) /par⟩nright.alt1,
+where the involution on π0 TC( k; 2) is induced by the involution underlying the Z /slash.l⟩ft2-spectrum
+TCR( k; 2) . The restriction map is deﬁned as we did at the beginning of §2 .3. Let us also deﬁne
+the π0 TCR( k; 2) φ Z /slash.l⟩ft2-module
+T−1 ∶= π−1 TCR( k; 2) φ Z /slash.l⟩ft2,
+so that the quotients K ∗T−1/slash.l⟩ftK ∗+ 1T−1 form a graded K ∗/slash.l⟩ftK ∗+ 1-module.
+Theorem 3.9. Let k be a ﬁeld of characteristic 2. There is an isomorphism of graded rings
+ν∗
+dRW /slash.l⟩ft2( k; 2) ≅K ∗/slash.l⟩ftK ∗+ 1,
+and an isomorphism of graded K ∗/slash.l⟩ftK ∗+ 1-modules
+ǫ∗
+dRW /slash.l⟩ft2( k; 2) ≅K ∗T−1/slash.l⟩ftK ∗+ 1T−1.
+Proof. Let ν∗( k) and be ǫ∗( k) be respectively the equaliser and coequaliser of the projec tion
+map and the inverse Cartier operator
+ν∗( k) →→
+Ω∗
+k
+π →→
+C −1
+→→ Ω∗
+k/slash.l⟩ftd( Ω∗−1
+k ) →→
+ǫ∗( k) .
+32
+=============================
+The map R of the de Rham-Witt complex induces multiplicative maps ν∗
+dRW /slash.l⟩ft2( k; 2) →ν∗( k) and
+ǫ∗
+dRW /slash.l⟩ft2( k; 2) →ǫ∗( k) , which are isomorphisms by the proof of [CMM21, Proposition 2.26]. Moreover, by [Kat82, Theorem (2)], the graded ring associated to the fundamental ideal I of the symmetric Witt group is isomorphic to ν∗( k) , and the graded module I ∗Wq( k)/slash.l⟩ftI ∗+ 1 Wq( k) to ǫ∗( k) .
+Thus, since [Kat82, Theorem (1)] and Corollary 2.5 identify Ws( k) and π0 TCR( k; 2) φ Z /slash.l⟩ft2, as
+rings, with the equaliser of
+( k ⊗S k) C2
+π →→
+φ
+→→ ( k ⊗S k) C2/slash.l⟩ftIm( 1 + w) ,
+and Wq( k) and T−1, as modules, with their coequaliser, it suﬃces to show that I and K
+correspond to the same ideal under these identiﬁcations.
+For the symmetric Witt group, the isomorphism with the equal iser is given by the unique
+additive map that sends the rank 1 form ⟨a⟩, with a ∈k×, to a−1 ⊗a. For π0 TCR( k; 2) φ Z /slash.l⟩ft2, it
+is induced by the map
+π0 TCR( k; 2) φ Z /slash.l⟩ft2 R
+/leftrightline → π0 TRR2( k; 2) φ Z /slash.l⟩ft2 c
+/leftrightline → π0( THR( k) φ Z /slash.l⟩ft2) C2,
+followed by the identiﬁcation of the target with ( k ⊗S k) C2 from Proposition 2.3. Let us note
+that, after including the ﬁxed points into k ⊗S k, this is the map
+π0 TCR( k; 2) φ Z /slash.l⟩ft2 R
+/leftrightline → π0 THR( k) φ Z /slash.l⟩ft2 ≅k ⊗S k,
+where the isomorphism is from [DMPR21, Theorem 5.1] (there i t is stated for the ﬁxed points,
+but since the transfer map of k is zero the isomorphism descends to the geometric ﬁxed point s).
+Thus, in order to compare I and K, it suﬃces to show that, under the isomorphism of Corollary
+2.5, the restriction map from π0 TCR( k; 2) φ Z /slash.l⟩ft2 to ( π0 TC( k; 2)) Z /slash.l⟩ft2/slash.l⟩ftIm( 1 + w) sends a−1 ⊗a to
+1. As we do not have a good handle of π0 TC( k; 2) for a general ﬁeld k, we found ourselves
+unable to prove this by direct calculation.
+Instead, we can employ the existence of a trace map of Z /slash.l⟩ft2-equivariant spectra tr∶KR( k) →
+TCR( k; 2) which lifts the trace map K( k) → TC( k; 2) from [BHM93]. This trace map is constructed in the forthcoming paper [HNS21] in the setting of P oincaré ∞-categories. For the
+purpose of our paper, we content ourselves with giving a poin t-set construction of this trace
+map in the case of rings with involution, as carried out in Pro position A.1 below. In fact, we
+need very little from this trace map: since tr∶KR( k) →TCR( k; 2) is a map of Z /slash.l⟩ft2-equivariant
+spectra and Ws( k) ≅π0 KR( k) φ Z /slash.l⟩ft2, it induces a commutative square
+Ws( k)
+rk
+↓↓
+tr →→❴ ❴ ❴ ❴ ❴π0 TCR( k; 2) φ Z /slash.l⟩ft2
+resZ /slash.left 2
+e
+↓↓
+R →→ π0 THR( k) φ Z /slash.l⟩ft2 ≅k ⊗S k
+Z /slash.l⟩ft2 tr →→ ( π0 TC( k; 2)) Z /slash.l⟩ft2/slash.l⟩ftIm( 1 + w)
+where the bottom map is induced by the usual trace map from [BH M93]. The composite on
+the top row sends the rank 1 form ⟨a⟩to a−1 ⊗a, as proved in Proposition A.1. It follows that
+the top trace map must be an isomorphism, and since the bottom map is a ring homomorphism
+and therefore injective, the respective vertical kernels I and K are then isomorphic.
+Remark 3.10. In the proof of Theorem 3.9, we are using the Milnor conjectur e twice: once
+in order to identify ν∗( k) with the graded ring of I, and then in order to identify I with the
+kernel of π −φ. It seems plausible that one could ﬁnd a proof of the theorem w hich does not
+use Kato’s Theorems. Deﬁne W and T respectively as the equaliser and coequaliser of
+W →→ k ⊗S k
+π →→
+φ
+→→ ( k ⊗S k)/slash.l⟩ftIm( 1 + w) →→ T ,
+33
+=============================
+and K as the kernel of the multiplication map µ ∶W →Z /slash.l⟩ft2. One can then try to directly show
+that the induced sequence
+0 →K n/slash.l⟩ftK n+ 1 →J n/slash.l⟩ftJ n+ 1 π −φ
+/leftrightline /leftrightline → J n/slash.l⟩ft(( J n+ 1 + B) ∩J n) →K nT /slash.l⟩ftK n+ 1T →0
+remains exact, where B is the subgroup of k ⊗S k generated by the elements a ⊗b + b ⊗a. This
+would then prove Theorem 3.9 because, under the isomorphism Ω∗
+k ≅J ∗/slash.l⟩ftJ ∗+ 1, the kernel of the
+middle map corresponds to ν∗( k) , and the cokernel to ǫ∗( k) (see [Ara20, Fact 6]).
+A The trace map for rings with involution
+Let us ﬁnish the paper with a construction of a Z /slash.l⟩ft2-equivariant lift of the trace map tr∶K →
+TC( −; p) , for every prime p. The trace was ﬁrst constructed by Bökstedt-Hsiang-Madsen in
+[BHM93] as a natural transformation K →TC on the category of ring spectra. This construction
+has been extended to various settings, most notably as a natu ral transformation of functors from
+stable inﬁnity categories, see e.g. [BGT14].
+A Z /slash.l⟩ft2-equivariant extension of this map as a natural transformat ion KR →TCR of functors
+from Poincaré categories will appear in forthcoming work of Harpaz-Nikolaus-Shah [HNS21].
+For the purpose of this article, it will be more than suﬃcient to deﬁne the Z /slash.l⟩ft2-equivariant trace
+map on the category of discrete rings with involution. We wil l give a construction in line with
+the construction of the Dennis trace as carried out in [Mad94 , §2.6]. After restricting down to
+THR this construction agrees with the one from [DO19], which was deﬁned for ring spectra with
+involution.
+Let A be a ring with involution w∶Aop → A, and GLn( A) the group of invertible n ×nmatrices with the involution that sends M to M ∗ ∶= w( M ) T , where ( −) T denotes the matrix
+transposition and w is applied to M entrywise. The set of ﬁxed points of GLn( A) is the set of
+symmetric matrices
+GLn( A) Z /slash.l⟩ft2 = { M ∈GLn( k) /divid⟩s.alt0 M ∗= M }
+and GLn( A) acts on it by g ⋅M = gM g∗. We let Bσ GLn( A) be the classifying space B GLn( A)
+with the involution of [BF84, Proposition 1.1.3]. Its Z /slash.l⟩ft2-ﬁxed-points space is the bar construction of the action of GLn( A) on GLn( A) Z /slash.l⟩ft2 above (see also [DO19, §2.1] for the details). For
+the purpose of this paper, we deﬁne KR( A) to be the Z /slash.l⟩ft2-equivariant group-completion of the
+Z /slash.l⟩ft2-equivariant E∞-monoid with involution
+/uni2210.disp
+n≥0
+Bσ GLn( A) ,
+where the monoid operation is induced by the direct sum of mat rices. This is in fact the
+classifying space of the symmetric monoidal category with d uality of ﬁnite dimensional free Amodules, and therefore indeed a Z /slash.l⟩ft2-equivariant E∞-monoid. By construction, π0( KR( A) Z /slash.l⟩ft2)
+is the group-completion of the commutative monoid
+/uni2210.disp
+n≥0
+π0(( Bσ GLn( A)) Z /slash.l⟩ft2) ≅/uni2210.disp
+n≥0
+GLn( A) Z /slash.l⟩ft2/slash.l⟩ftGLn( A) ,
+which is the Grothendieck-Witt group GWs( A) of symmetric forms of free A-modules. The
+transfer map is induced by the functor that sends a free modul e of rank n to the hyperbolic
+matrix of size 2n, and therefore π0( KR( A) φ Z /slash.l⟩ft2) is the symmetric Witt group W s( A) (again of
+free A-modules).
+Let us also recall from [DMPR21, Theorem 5.1] that there is an isomorphism of abelian
+groups
+π0( THR( A) Z /slash.l⟩ft2) ≅( AZ /slash.l⟩ft2 ⊗AZ /slash.l⟩ft2)/slash.l⟩ftT
+34
+=============================
+where AZ /slash.l⟩ft2 is the subgroup of ﬁxed points of the involution w, and the quotient is by the
+subgroup T generated by the elements of the form (i) and (ii) from [DMPR2 1, Theorem 5.1].
+In particular, for A = k a ring of characteristic 2 with trivial involution, this is k ⊗S k, and since
+the transfer map ( a + w( a)) ⊗1 of [DMPR21, Theorem 5.1] is in this case zero, we have as well
+that π0( THR( k) φ Z /slash.l⟩ft2) ≅k ⊗S k.
+Proposition A.1. Let A be a ring with involution. For every prime p, there is a map of Z /slash.l⟩ft2spectra tr∶KR( A) → TCR( A; p) which forgets to the K-theoretic trace map of [BHM93]. The
+composite
+GWs( A) = π0( KR( A) Z /slash.l⟩ft2)
+tr
+/leftrightline → π0( TCR( A; 2) Z /slash.l⟩ft2)
+R
+/leftrightline → π0( THR( A) Z /slash.l⟩ft2) ≅( AZ /slash.l⟩ft2 ⊗AZ /slash.l⟩ft2)/slash.l⟩ftT
+sends the element of GWs( A) represented by a symmetric form x on A⊕n to
+tr( x) =
+n
+/summation.disp
+i= 1
+/par⟩nl⟩ft.alt1( x−1) ii ⊗xii −( x−1) iixii ⊗1/par⟩nright.alt1+ n ⊗1,
+where xii are the entries of the matrix of x for the standard basis of A⊕n, and x−1 denotes the
+inverse matrix.
+Proof. We construct the trace by employing a construction complete ly analogous to the one
+from Dennis and Bökstedt-Hsiang-Madsen, as explained in [M ad94, §2.6]. Let Bdi GLn( A) be
+the dihedral bar construction of GLn( A) , deﬁned as the geometric realisation of the dihedral
+nerve N di GLn( A) , which is the cyclic nerve of GLn( A) with the involution analogous to the one
+of THR( k) from §1. Its Z /slash.l⟩ft2-ﬁxed-points space is the two-sided bar construction of the action
+of GLn( A) on GLn( A) Z /slash.l⟩ft2, and we refer to [DO19, §2.1] for the details.
+We deﬁne the trace map from maps of Z /slash.l⟩ft2-spaces
+Bσ GLn( A)
+s
+→Bdi GLn( A) →Bdi Mn( A) →Ω∞( THR( Mn( A)) Cr )
+m
+≃Ω∞( THR( A) Cr ) , (9)
+for every r ≥1, by taking the disjoint union over n ≥0 and group-completing the source with
+respect to direct sums. The maps in this composite are deﬁned as follows. The map s is the
+canonical section, which is deﬁned on an n-simplex ( g1, . . . , g n) by
+s( g1, . . . , g n) = (( g1 . . . g n) −1, g 1, . . . , g n) .
+The second map of (9) is the inclusion of invertible matrices into the monoid of all ( n×n) -matrices
+Mn( A) , again with the transposition of matrices and entrywise w as involution. For the third
+map, we use that Bdi Mn( A) is the geometric realisation of the dihedral nerve N di Mn( A) , and
+therefore has an action of the dihedral group Dr of order 2r, for every integer r ≥1. The
+realisation of the r-subdivision sdr of [BHM93, §1] applied to the dihedral nerve N di Mn( A) has
+a Z /slash.l⟩ft2-action, and its geometric realisation is Dr-equivariantly isomorphic to Bdi Mn( A) (see
+[DMP24, §1.2] for a detailed discussion about subdivisions of dihedral objects). Thus, we obtain
+Z /slash.l⟩ft2-equivariant isomorphisms
+Bdi Mn( A)
+∆r
+≅
+→→
+/divid⟩s.alt0(sdr N di Mn( A)) Cr /divid⟩s.alt0
+Er
+≅
+→→ ( Bdi Mn( A)) Cr
+where the ﬁrst map is induced by the diagonal map degreewise, and the second map is the
+canonical isomorphism Er∶/divid⟩s.alt0sdr X/divid⟩s.alt0→/divid⟩s.alt0X/divid⟩s.alt0for a dihedral set X, from [BHM93, Lemma 1.1] (which
+is denoted by Dr there). By denoting ∆k the standard k-simplex space
+∆k ∶= {( t0, . . . , t k) ∈Rk+ 1 /divid⟩s.alt0t0 + t1 + ⋅ ⋅ ⋅ +tk = 1, t i ≥0 for all 0 ≤i ≤k} ,
+35
+=============================
+the map Er sends the equivalence class of ( x; t) , with x ∈( sdr X) k = Xr( k+ 1) −1 and t ∈∆k, to the
+class of ( x; δr( t)) , where δr∶∆k → ∆r( k+ 1) −1 sends t to ( t, . . . , t )/slash.l⟩ftr (with r-many components).
+The third map of (9) is then deﬁned to be the adjoint of the comp osite of the maps of Z /slash.l⟩ft2-spectra
+Σ∞
++ Bdi Mn( A)
+Σ∞
++ ( Er∆r) →→
+Σ∞
++ ( Bdi Mn( A)) Cr →→
+( Σ∞
++ Bdi Mn( A)) Cr ≅ →→
+( BdiΣ∞
++ Mn( A)) Cr
+↓↓
+THR( Mn( A)) Cr ( Bdi H Mn( A)) Cr=←←
+which are respectively Σ∞
++ ( Er∆r) , the tom Dieck splitting, the monoidality of the equivarian t
+suspension spectrum functor, and the Hurewicz map. Finally , the last map of (9) is induced
+by the inclusion of A into Mn( A) as ( 1, 1) -entry, and it is a Z /slash.l⟩ft2-equivalence by [DMPR21,
+Theorem 4.9] (which visibly restricts to Cr-ﬁxed points).
+A direct veriﬁcation shows that the map of (9) is compatible w ith the direct sum of matrices
+and with its symmetry isomorphism, and therefore by setting r = pm−1 we obtain a map of
+Z /slash.l⟩ft2-spectra
+trm∶KR( A) /leftrightline → THR( A) Cpm−1 = TRRm( A; p)
+for every integer m ≥1 and prime p. To obtain a map to TCR( A; p) we need to show that the
+maps trm are compatible with the restriction and Frobenius R, F ∶TRRm+ 1( A; p) →TRRm( A; p) .
+Unravelling the deﬁnitions, it is suﬃcient to provide Z /slash.l⟩ft2-equivariant homotopies between the
+composites from the bottom left to the bottom right Z /slash.l⟩ft2-spaces of the diagram
+( Bdi Mn( A)) Cpm
+R
+↓↓
+F
+↓↓
+Bσ GLn( A) s
+→→ Bdi Mn( A)
+Epm ∆pm
+→→❥❥❥❥❥❥❥❥❥❥❥❥❥❥❥
+Epm−1 ∆pm−1
+→→ ( Bdi Mn( A)) Cpm−1
+The vertical map R is deﬁned by identifying the Cp-ﬁxed points of the pm-fold subdivision with
+the pm−1-fold subdivision, and then taking Cpm−1 -ﬁxed points. It follows from [BHM93, (1.12)]
+that the inner most triangle commutes strictly. The vertica l map F is the inclusion of ﬁxed
+points. To see how the outer triangle commutes when restrict ed along s, we decompose the
+diagram as
+/divid⟩s.alt0(sdpm N di Mn( A)) Cpm
+/divid⟩s.alt0
+Epm
+→→
+↓↓
+( Bdi Mn( A)) Cpm
+F
+↓↓
+/divid⟩s.alt0(sdpm N di Mn( A)) Cpm−1 /divid⟩s.alt0
+Ep↓↓
+Epm
+→→❳❳❳❳❳❳❳❳❳❳❳❳❳
+Bσ GLn( A) s
+→→ Bdi Mn( A)
+∆pm
+→→♥♥♥♥♥♥♥♥♥♥♥♥♥♥♥♥♥♥♥♥
+∆pm−1
+→→ /divid⟩s.alt0(sdpm−1 N di Mn( A)) Cpm−1 /divid⟩s.alt0 Epm−1
+→→ ( Bdi Mn( A)) Cpm−1
+where the unlabelled map is the inclusion of ﬁxed points. The lower right triangle commutes by
+[BHM93, (1.12)], and the square above it by naturality of the inclusion of ﬁxed points. We then
+need to deﬁne a Z /slash.l⟩ft2-equivariant homotopy that makes the the triangle on the lef t commute
+when restricted along s. By factoring ∆pm = ∆pm−1 ○∆p, it is suﬃcient to treat the case where
+m = 1. The homotopy provided in [BHM93, Proposition 2.5] is not qu ite Z /slash.l⟩ft2-equivariant, but
+we can use a small variation of it. Let us deﬁne hk∶∆k ×[ 0, 1] →∆p( k+ 1) −1 for every k ≥0, by
+h( t, s ) = ( st/slash.l⟩ftp + ( 1 −s) t, . . . , st /slash.l⟩ftp, st /slash.l⟩ftp)
+where the right-hand side has p components. If we apply the subdivision sde as in [DMP24,
+§1.2] to make the Z /slash.l⟩ft2-actions on the spaces of the diagram simplicial, the upper c omposite sends
+36
+=============================
+the equivalence class of ( g1, . . . , g 2k+ 1; t) , with ( g1, . . . , g 2k+ 1) a k-simplex of sde N σ GLn( A) and
+t ∈∆k, to the equivalence class of
+( ∆p(( g1 . . . g 2k+ 1) −1, g 1, . . . , g 2k+ 1) ; δp( t)) .
+The lower composite is simply the functor sde applied to the section s. Thus by sending the
+same equivalence class to the class of ( ∆p(( g1 . . . g 2k+ 1) −1, g 1, . . . , g 2k+ 1) ; hk( s, t )) , we obtain a
+Z /slash.l⟩ft2-equivariant homotopy from the upper composite to
+[ ∆p(( g1 . . . g 2k+ 1) −1, g 1, . . . , g 2k+ 1) ; t, 0, . . . , 0] = [ d( k+ 1)( p−1)
+l ∆p(( g1 . . . g 2k+ 1) −1, g 1, . . . , g 2k+ 1) ; t] ,
+where each 0 on the left is the zero vertex of ∆k, and dl is the last face map of sde N di Mn( A) .
+Since this last face map multiplies the central three compon ents aq, a q+ 1 and aq+ 2 of a q-simplex
+( a0, . . . , a 2q+ 1) of sde N di Mn( A) , we ﬁnd that, by denoting g0 ∶= ( g1 . . . g 2k+ 1) −1,
+d( k+ 1)( p−1)
+l ∆p( g0, . . . , g 2k+ 1) = ( g0, . . . , g k, ( gk+ 1 . . . g 2k+ 1( g0 . . . g 2k+ 1) p−2g0 . . . g k+ 1) , g k+ 2, . . . , g 2k+ 1) .
+The middle entry is equal to gk+ 1 since g0 = ( g1 . . . g 2k+ 1) −1, and it follows that the end of the
+homotopy is indeed the subdivision of s. We can therefore lift trm along R and F to obtain a
+map of Z /slash.l⟩ft2-spectra tr∶KR( A) →TCR( A; p) , for every prime p.
+Let us now identify the eﬀect of the trace in π0 of the ﬁxed points. By construction, if we
+compose tr with the map R all the way to THR( A) we recover the map tr0∶KR( A) →THR( A) .
+Thus for this calculation, we need to describe the map (9) for r = 1. On ﬁxed points, the map
+s is the map of bar constructions
+B( GLn( A) ; GLn( A) Z /slash.l⟩ft2)
+s
+/leftrightline → B( GLn( A) Z /slash.l⟩ft2; GLn( A) ; GLn( A) Z /slash.l⟩ft2)
+which sends a k-simplex ( g1, . . . , g k, x ) , with gi ∈GLn( A) and x ∈GLn( A) Z /slash.l⟩ft2, to
+s( g1, . . . , g k, x ) = (( g1 . . . g kxg∗
+k . . . g ∗
+1 ) −1, g 1, . . . , g k, x ) ,
+where ( −) ∗ denotes the involution on GLn( A) . Thus, after applying π0 and identifying the
+components of THR using [DMPR21, Theorem 5.1], the map of (9) becomes a map
+GLn( A) Z /slash.l⟩ft2/slash.l⟩ft∼
+s
+→( GLn( A) Z /slash.l⟩ft2 ×GLn( A) Z /slash.l⟩ft2)/slash.l⟩ft∼ →( Mn( A) Z /slash.l⟩ft2 ⊗Mn( A) Z /slash.l⟩ft2)/slash.l⟩ftT
+m
+≅( AZ /slash.l⟩ft2 ⊗AZ /slash.l⟩ft2)/slash.l⟩ftT,
+where the quotients on the two sets on the left are for the resp ective actions of GLn( A) . By the
+calculation of s above, this map sends the isomorphism class of a form of rank n, represented by
+a matrix x ∈GLn( A) Z /slash.l⟩ft2, to m( x−1 ⊗x) . For the proof of Theorem 3.9 we were only interested
+in rank 1 forms (since these generate the Witt group of a ﬁeld), and sin ce for n = 1 the map m
+is the identity, we immediately ﬁnd that the class of a symmet ric form determined by a unit a
+of A ﬁxed by the involution is sent to a−1 ⊗a.
+For larger values of n we need to determine the isomorphism
+m∶( Mn( A) Z /slash.l⟩ft2 ⊗Mn( A) Z /slash.l⟩ft2)/slash.l⟩ftT
+≅
+/leftrightline → ( AZ /slash.l⟩ft2 ⊗AZ /slash.l⟩ft2)/slash.l⟩ftT.
+Let us decompose a symmetric matrix M ∈Mn( A) Z /slash.l⟩ft2 as M = ∑n
+i= 1 Miieii + ∑1≤i<j≤n( Mijeij +
+w( Mij) eji) where eij is the canonical basis element with 1 in the entry ( i, j ) and with all the
+other entries equal to zero. By regarding the abelian group w ith involution Mn( A) as a Mackey
+functor, we can then write the ﬁxed point M as
+M =
+n
+/summation.disp
+i= 1
+Miieii + /summation.disp
+1≤i<j≤n
+tran( Mijeij)
+37
+=============================
+where tran denotes the transfer map of the Mackey functor, which sends a matrix N to N + N ∗.
+By applying the same decomposition to a second ﬁxed point M ′∈Mn( A) Z /slash.l⟩ft2 we ﬁnd that
+M ′⊗M =
+n
+/summation.disp
+l,i = 1
+M ′
+llell ⊗Miieii +
+n
+/summation.disp
+l= 1
+/summation.disp
+1≤i<j≤n
+M ′
+llell ⊗tran( Mijeij)
++ /summation.disp
+1≤l<k≤n
+n
+/summation.disp
+i= 1
+tran( M ′
+lkelk) ⊗Miieii + /summation.disp
+1≤l<k≤n
+n
+/summation.disp
+1≤i<j≤n
+tran( M ′
+lkelk) ⊗tran( Mijeij) .
+By the relation (ii) of [DMPR21, Theorem 5.1] deﬁning the sub group T , this is equivalent to
+M ′⊗M =
+n
+/summation.disp
+l,i = 1
+M ′
+llell ⊗Miieii +
+n
+/summation.disp
+l= 1
+/summation.disp
+1≤i<j≤n
+tran( M ′
+llellMijeij) ⊗1
++ /summation.disp
+1≤l<k≤n
+n
+/summation.disp
+i= 1
+1 ⊗tran( M ′
+lkelkMiieii) + /summation.disp
+1≤l<k≤n
+/summation.disp
+1≤i<j≤n
+tran( M ′
+lkelk( Mijeij + w( Mij) eji)) ⊗1
+=
+n
+/summation.disp
+l,i = 1
+M ′
+llell ⊗Miieii + /summation.disp
+1≤i<j≤n
+tran( M ′
+iiMijeij) ⊗1 + /summation.disp
+1≤l<k≤n
+1 ⊗tran( M ′
+lkMkkelk)
++ /summation.disp
+1≤l<k<j≤n
+tran( M ′
+lkMkj elj) ⊗1 + /summation.disp
+1≤l,i <k≤n
+tran( M ′
+lkw( Mik) eli) ⊗1
+where the last equality follows from carrying out the matrix multiplication on the canonical basis.
+Again by [DMPR21, Theorem 5.1], the transfer map of the Macke y functor π
+0 THR( Mn( A))
+sends the equivalence class of a matrix M in π0 THH( Mn( A)) ≅Mn( A)/slash.l⟩ft[ Mn( A) , Mn( A)] , to
+1⊗tran( M ) = tran( M ) ⊗1 in ( Mn( A) Z /slash.l⟩ft2 ⊗Mn( A) Z /slash.l⟩ft2)/slash.l⟩ftT . The map m from [DMPR21, Theorem
+4.9] is a map of Z /slash.l⟩ft2-spectra, and therefore it commutes with the transfer. More over, since the
+underlying map of spectra is the trace map of [BHM93], in π0 it sends a matrix to its trace, and
+therefore the terms involving eij vanish for i ≠j. We then ﬁnd that
+m( M ′⊗M ) =
+n
+/summation.disp
+l,i = 1
+m( M ′
+llell ⊗Miieii) + /summation.disp
+1≤l<k≤n
+tran( M ′
+lkw( Mlk)) ⊗1
+in ( AZ /slash.l⟩ft2 ⊗AZ /slash.l⟩ft2)/slash.l⟩ftT . By the deﬁnition of m of [DMPR21, Proof of Theorem 4.9], it sends eij ⊗elk
+to 1 if j = l and k = i, and to zero otherwise. Thus
+m( M ′⊗M ) =
+n
+/summation.disp
+i= 1
+M ′
+ii ⊗Mii + /summation.disp
+1≤l<k≤n
+tran( M ′
+lkw( Mlk)) ⊗1.
+Since M is symmetric, i.e. w( Mlk) = Mkl, we may write this expression as
+m( M ′⊗M ) =
+n
+/summation.disp
+i= 1
+M ′
+ii ⊗Mii + tr( M ′M ) ⊗1 −
+n
+/summation.disp
+i= 1
+M ′
+iiMii ⊗1,
+where tr denotes the usual trace of a matrix. When M ′⊗M = x−1 ⊗x for some x ∈GLn( A) Z /slash.l⟩ft2,
+this gives the formula we wanted.
+References
+[AN21] Benjamin Antieau and Thomas Nikolaus, Cartier modules and cyclotomic spectra ,
+J. Amer. Math. Soc. 34 (2021), no. 1, 1–78. MR 4188814
+[Ara20] Jón Kr. Arason, On diﬀerential forms over ﬁelds of characteristic 2 , Online Note,
+2020.
+38
+=============================
+[BDS16] Morten Brun, Bjørn Ian Dundas, and Martin Stolz, Equivariant structure on smash
+powers, arXiv:1604.05939, 2016.
+[BF84] D. Burghelea and Z. Fiedorowicz, Hermitian algebraic K-theory of topological
+spaces, Algebraic K-theory, number theory, geometry and analysis (Bielefeld, 1982),
+Lecture Notes in Math., vol. 1046, Springer, Berlin, 1984, p p. 32–46. MR 750675
+[BGT14] Andrew J. Blumberg, David Gepner, and Gon¸calo Tabu ada, Uniqueness of the
+multiplicative cyclotomic trace , Adv. Math. 260 (2014), 191–232. MR 3209352
+[BHM93] M. Bökstedt, W. C. Hsiang, and I. Madsen, The cyclotomic trace and algebraic Ktheory of spaces, Invent. Math. 111 (1993), no. 3, 465–539. MR 1202133 (94g:55011)
+[Bök86] Marcel Bökstedt, Topological Hochschild homology, preprint, 1986.
+[CDH+ 20a] Baptiste Calmès, Emanuele Dotto, Yonatan Harpaz, Fabi an Hebestreit, Markus
+Land, Kristian Moi, Denis Nardin, Thomas Nikolaus, and Wolf gang Steimle, Hermitian K-theory for stable ∞-categories II: Cobordism categories and additivity ,
+arXiv:2009.07224, 2020.
+[CDH+ 20b] , Hermitian K-theory for stable ∞-categories III: Grothendieck-Witt groups
+of rings , arXiv:2009.07225, 2020.
+[CDH+ 23] , Hermitian K-theory for stable ∞-categories I: foundations , Selecta Math.
+(N.S.) 29 (2023), no. 1, Paper No. 10, 269. MR 4514986
+[CMM21] Dustin Clausen, Akhil Mathew, and Matthew Morrow, K-theory and topological
+cyclic homology of henselian pairs , J. Amer. Math. Soc. 34 (2021), no. 2, 411–473.
+MR 4280864
+[Cos08] Viorel Costeanu, On the 2-typical de Rham-Witt complex , Doc. Math. 13 (2008),
+413–452. MR 2520474
+[DKNP23] Emanuele Dotto, Achim Krause, Thomas Nikolaus, an d Irakli Patchkoria, Witt
+vectors with coeﬃcients and TR , Arxiv: 2312.12971, 2023.
+[DMP24] Emanuele Dotto, Kristian Moi, and Irakli Patchkori a, On the geometric ﬁxed points
+of real topological cyclic homology, J. Lond. Math. Soc. (2) 109 (2024), no. 2, Paper
+No. e12862, 68. MR 4704156
+[DMPR21] Emanuele Dotto, Kristian Moi, Irakli Patchkoria, and Sune Precht Reeh, Real topological Hochschild homology , J. Eur. Math. Soc. (JEMS) 23 (2021), no. 1, 63–152.
+MR 4186464
+[DO19] Emanuele Dotto and Crichton Ogle, K-theory of Hermitian Mackey functors, real
+traces, and assembly , Ann. K-Theory 4 (2019), no. 2, 243–316. MR 3990786
+[DPM22] Emanuele Dotto, Irakli Patchkoria, and Kristian Jo nsson Moi, Witt vectors, polynomial maps, and real topological Hochschild homology , Ann. Sci. Éc. Norm. Supér.
+(4) 55 (2022), no. 2, 473–535. MR 4411877
+[FL91] Zbigniew Fiedorowicz and Jean-Louis Loday, Crossed simplicial groups and their
+associated homology, Trans. Amer. Math. Soc. 326 (1991), no. 1, 57–87. MR 998125
+[GH99] Thomas Geisser and Lars Hesselholt, Topological cyclic homology of schemes , Algebraic K-theory (Seattle, W A, 1997), Proc. Sympos. Pure Math., vol. 67, Amer.
+Math. Soc., Providence, RI, 1999, pp. 41–87. MR 1743237
+[Gro67] A. Grothendieck, Éléments de géométrie algébrique. IV. Étude locale des schémas
+et des morphismes de schémas IV , Inst. Hautes Études Sci. Publ. Math. (1967),
+no. 32, 361. MR 238860
+39
+=============================
+[Hes04] Lars Hesselholt, Topological Hochschild homology and the de Rham-Witt compl ex
+for Z( p) -algebras, Homotopy theory: relations with algebraic geometry, grou p cohomology, and algebraic K-theory, Contemp. Math., vol. 346, Amer. Math. Soc.,
+Providence, RI, 2004, pp. 253–259. MR 2066502
+[Hes15] , The big de Rham-Witt complex , Acta Math. 214 (2015), no. 1, 135–207.
+MR 3316757
+[HHR16] M. A. Hill, M. J. Hopkins, and D. C. Ravenel, On the nonexistence of elements of
+Kervaire invariant one , Ann. of Math. (2) 184 (2016), no. 1, 1–262. MR 3505179
+[HM97] Lars Hesselholt and Ib Madsen, On the K-theory of ﬁnite algebras over Witt vectors
+of perfect ﬁelds , Topology 36 (1997), no. 1, 29–101. MR 1410465 (97i:19002)
+[HM04] , On the De Rham-Witt complex in mixed characteristic , Ann. Sci. École
+Norm. Sup. (4) 37 (2004), no. 1, 1–43. MR 2050204
+[HNS21] Yonatan Harpaz, Thomas Nikolaus, and Jay Shah, Real topological cyclic homology
+and normal L-theory , To appear, 2021.
+[Høg16] Amalie Høgenhaven, Real topological cyclic homology of spherical group rings, arXiv:
+1611.01204, 2016.
+[Ill79] Luc Illusie, Complexe de de Rham-Witt et cohomologie cristalline , Ann. Sci. École
+Norm. Sup. (4) 12 (1979), no. 4, 501–661. MR 565469
+[Kat82] Kazuya Kato, Symmetric bilinear forms, quadratic forms and Milnor K-theory in
+characteristic two, Invent. Math. 66 (1982), no. 3, 493–510. MR 662605
+[Lod87] Jean-Louis Loday, Homologies diédrale et quaternionique , Adv. in Math. 66 (1987),
+no. 2, 119–148. MR 917736
+[Mad94] Ib Madsen, Algebraic K-theory and traces , Current developments in mathematics,
+1995 (Cambridge, MA), Int. Press, Cambridge, MA, 1994, pp. 1 91–321. MR 1474979
+[Mil71] John Milnor, Symmetric inner products in characteristic 2, Prospects in mathematics (Proc. Sympos., Princeton Univ., Princeton, N.J., 1970 ), Ann. of Math. Stud.,
+vol. No. 70, Princeton Univ. Press, Princeton, NJ, 1971, pp. 59–75. MR 347866
+[Mil70] , Algebraic K-theory and quadratic forms , Invent. Math. 9 (1969/70), 318–
+344. MR 260844
+[Mor05] Fabien Morel, Milnor’s conjecture on quadratic forms and mod 2 motivic compl exes,
+Rend. Sem. Mat. Univ. Padova 114 (2005), 63–101. MR 2207862
+[NS18] Thomas Nikolaus and Peter Scholze, On topological cyclic homology , Acta Math.
+221 (2018), no. 2, 203–409. MR 3904731
+[OVV07] D. Orlov, A. Vishik, and V. Voevodsky, An exact sequence for K M
+∗ /slash.l⟩ft2 with applications to quadratic forms , Ann. of Math. (2) 165 (2007), no. 1, 1–13. MR 2276765
+[Sto11] Martin Stolz, Equivariant structure on smash powers of commutative ring spect ra,
+Ph.D. thesis, University of Bergen, 2011.
+[Voe03] Vladimir Voevodsky, Motivic cohomology with Z/slash.l⟩ft2-coeﬃcients, Publ. Math. Inst.
+Hautes Études Sci. (2003), no. 98, 59–104. MR 2031199
+40

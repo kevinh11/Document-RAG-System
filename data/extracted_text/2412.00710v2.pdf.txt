@@ -1,0 +1,2045 @@
+=============================
+arXiv:2412.00710v2 [q-fin.RM] 25 Mar 2025
+ON-C HAIN CREDIT RISK SCORE IN DECENTRALIZED FINANCE
+by
+Rik Ghosh, Arka Datta, Sudipan Sinha, Vidhi Aggarwal, Rajde ep Sengupta
+Chainrisk, UAE
+Correspondence to: arka@chainrisk.cloud
+ABSTRACT
+Decentralized Finance (DeFi), a ﬁnancial ecosystem withou t centralized controlling organization,
+has introduced a new paradigm for lending and borrowing. How ever, its capital efﬁciency remains
+constrained by the inability to effectively assess the risk associated with each user/wallet. This
+paper introduces the ’On-Chain Credit Risk Score (OCCR Scor e) in DeFi’, a probabilistic measure
+designed to quantify the credit risk associated with a walle t. By analyzing historical real-time onchain activity as well as predictive scenarios, the OCCR Sco re may enable DeFi lending protocols
+to dynamically adjust Loan-to-V alue (LTV) ratios and Liqui dation Thresholds (LT) based on the
+risk proﬁle of a wallet. Unlike existing wallet risk scoring models, which rely on heuristic-based
+evaluations, the OCCR Score offers a more objective and prob abilistic approach, aligning closer to
+traditional credit risk assessment methodologies. This fr amework can further enhance DeFi’s capital
+efﬁciency by incentivizing responsible borrowing behavio r and optimizing risk-adjusted returns for
+lenders.
+=============================
+On-Chain Credit Risk Score in Decentralized Finance
+1 Introduction
+The ongoing digital revolution is driving a profound transf ormation in the ﬁnancial sector. A key development in
+this evolution is decentralized ﬁnance (DeFi), which uses b lockchain technology to facilitate open and permissionles s
+ﬁnancial services (Sahu and Kumar, 2024). DeFi signiﬁes a pa radigm shift in ﬁnancial systems that reshapes the future
+of global ﬁnance. DeFi provides ﬁnancial services without t he intervention of any centralized intermediaries. They
+operate mainly as automated protocols on a blockchain (Doer r et al., 2021). Although much more new in concept,
+DeFi is a fast-growing market for quick and safe interaction between lenders and borrowers. It is one of the best
+ways to seamlessly perform veriﬁable cross-border transac tions in a much faster way compared to Traditional Finance.
+Numerous avenues can be explored to make DeFi more robust and capital-efﬁcient. However, for such explorations,
+we need to understand the creditworthiness of each user. It s hould be noted that ‘user’ means the speciﬁc wallet
+interacting with the DeFi ecosystem, and in this article, us er and wallet are used interchangeably.
+Unlike conventional credit scoring, which depends on centr alized credit bureaus and ﬁnancial history of an user, DeFi
+credit scoring leverages on-chain data and smart contract i nteractions to evaluate an user’s borrowing and repayment
+behavior. Credit risk scoring is a systematic process used t o assess the risk involved in a user’s creditworthiness by
+analyzing their on-chain transaction history, repayment b ehavior, outstanding liabilities, and other relevant econ omic
+indicators. This analytical approach enables ﬁnancial ins titutions to quantify the probability of default, facilita ting
+data-driven risk assessment and informed lending decision s (Moghe and Johri, n.d.). An ‘On-Chain Credit Risk Score
+(OCCR Score)’ for a wallet might be an answer to quantifying t he credit risk of the particular wallet in DeFi ecosystem.
+Through the OCCR Score of a wallet, we have estimated the prob ability that the particular wallet may face liquidation
+when any borrow position is opened. Throughout the paper, we have used borrow positions and loans interchangeably.
+There are different ways to give credit scores to users in the current TradFi landscape, but this is not very prevalent in
+DeFi. However, there have been previous attempts to measure the creditworthiness of a wallet, including those by Cred
+(CRED Protocol, n.d.), Credit Data Alliance (CreDA) (CreDA , 2022), Credit scoring of Aave accounts (Wolf et al.,
+2022) and Levon (Block Analitica, n.d.). The main limitatio n of these existing credit scoring models is the absence
+of a comprehensive framework that integrates historical, c urrent, and future predictive scenarios. The Cred Protocol
+scoring model combines ﬁnancial metrics such as loan histor y, account composition, account health, and new credit
+with qualitative factors such as ecosystem participation a nd attributes related to trust and transparency, which are
+described in a very vague way (Packin and Lev-Aretz, 2024). T he CreDA credit scoring model relies heavily on social
+activity data, which could obscure more concrete ﬁnancial i ndicators such as asset holdings, lending and borrowing
+behavior, and off-chain data (CreDA, 2022). This emphasis o n decentralized social engagement raises concerns about
+the model’s ability to provide a reliable and objective asse ssment of creditworthiness (Packin and Lev-Aretz, 2024).
+In addition, most of the existing scores take natural number s on a variable scale. This scaling cannot be directly
+associated with a probability, which might make them subjec tive in nature. So, we have tried to develop a score that
+can bridge the three scenarios of historical, current, and p redictive future and is equivalent to the probability of def ault
+for that particular wallet.
+Section 3 explains the overall formulation of the OCCR Score and of each subscore of the OCCR Score. A simulation
+study has been conducted using synthetically generated dat a in Section 4. Section 5 discusses the usage of the OCCR
+Score to make the LTV/LF dynamic for each of the wallets. In ad dition, in the Appendix Section 7, the different
+2
+=============================
+On-Chain Credit Risk Score in Decentralized Finance
+statistical properties of an estimate (Fisher, 1925) are de rived in detail. By estimate, we mean the subscores of the
+OCCR Score.
+2 Framework
+In this section, we will discuss the overall framework of the OCCR Score and the notational explanations that will
+help us to develop the OCCR Score for the different wallets. T he OCCR score, which is a probability of default of a
+particular wallet, has a range of (0, 1) and is a quantitative measure of the risk of default of the wal let’s credit. The
+risk associated with a wallet is its unreliability of repaym ent when a borrow position is opened. Thus, to understand
+the OCCR Score of the wallet, we need to look at both the histor ical behavior of the wallet, the present dynamics
+of the wallet such as the current risk subscore, the credit ut ilization, and other factors, which are explained in detail
+in Section 3. Here, we go through the terms that have been used extensively in later Sections. Li,j denote the loan
+amount taken by the ith wallet corresponding to the jth loan/position. This random variable Li,j can take any positive
+real value. Since there might be single and multiple assets t hat can be provided as collaterals in borrowing, we need
+to associate different scores to each of the assets dependin g on the asset’s riskiness. ri,j is used to denote the risk
+associated with each asset. Since this measure is of relativ e nature, it will have a range of [0, 1]. Similarly to the loan
+amount, we also deﬁne Ci,j,k as the amount provided by the ith wallet to maintain the position jth when paid on the
+kth asset. We denote the total current holding of a particular ith wallet by Hi. Ti,j denotes the amount transacted by
+the ith wallet in the jth transaction. Similarly to the loan amount, all random varia bles Ci,j,k, Hi, and Ti,j can take
+any real positive value.
+3 On-Chain Credit Risk (OCCR) Score
+3.1 Historical Credit Risk subscore (ˆshi )
+In this section, we will dive into analyzing the historical d ata for each wallet i. Xi,j is a dichotomous random variable,
+deﬁned as
+Xi,j =
+
+
+
+1 if loan/position is liquidated
+0 if loan/position is repayed.
+It should be noted that P (Xi,j) = shi . We need to estimate the parameter shi. Thus, we observe the ratio estimate,
+ˆshi =
+∑
+j
+wi,j Xi,j
+∑
+j
+wi,j
+, (1)
+where wi,j = Li,j × (1 − ri,j ) × pi,j × ti,j.
+3
+=============================
+On-Chain Credit Risk Score in Decentralized Finance
+The combined riskiness of all collateral assets is calculat ed by ri,j =
+∑
+k
+Ci,j,k
+( σCi,j,k
+σM ax
+)
+∑
+k
+Ci,j,k
+, for Ci,j,k are the collaterals
+provided for the jth loan. Here, by ‘Maximum V olatility (σM ax)’ we mean the maximum observed volatility among
+the collateral assets under consideration, while ‘Asset V o latility (σAsset)’ is the volatility of the corresponding collateral asset (k) provided for the jth loan. pi,j denotes the proportion of the liquidated collateral asset ( loan amount) as
+this proportion might vary depending on the particular DeFi protocol. The recency of the loan is represented by ti,j.
+ti,j will be of the form of,
+ti,j = 1
+1 + e−(dti,j −k) , (2)
+where dti,j is the corresponding month of particular date when the loan p osition was commenced, and k is such that
+the ti,j takes the value of 0. 5 for the month which falls in the middle of the whole period.
+3.2 Current Credit Risk subscore ( ˆsci)
+This section deals with the current (open) positions associ ated with the ith wallet. To understand the risk associated
+with the wallet, we need to understand the possibility of the particular wallet not being able to repay all the outstandin g
+(open) loans if any unprecedented situation arises. Thus, t o understand this, we observe the Liquidation at Risk
+(LaR) value for that particular wallet (Perez et al., 2021). It is to be noted that if the total LaR observed across all
+loans/positions does not exceed the current holding of the w allet, then the wallet is safe and credible to get further
+loans. Now, to observe LaR for a particular position, we need to simulate the price path of different assets. Thus, we
+simulate price paths in sets of a certain number, say 2000, an d continue to do so until the difference of the variance
+of LaR values are convergent. The convergence check is perfo rmed using the condition |σ t+1
+LaR − σ t+1
+LaR ≤ ǫ|. Let us
+deﬁne the random variable Zi,j, which is a dichotomous variable. Zi,j takes the value 1, if the total liquidations at risk
+(LaRtotal) exceeds or equals to the current holding of the ith wallet, otherwise it is 0. Thus,
+Zi,j =
+
+
+
+1 ifLaRtotal ≥ Hi
+0 ifLaRtotal < H i.
+where Hi is the current holding for the ith wallet, and E(Zi,j) = sci.
+The estimate of sci is given by,
+ˆsci =
+m∑
+j=1
+Zi,j
+m , (3)
+, m is the total number of times the price path has been simulated .
+4
+=============================
+On-Chain Credit Risk Score in Decentralized Finance
+3.3 Credit Utilization ( ˆscui)
+In this section, we will explain the dependence of the subsco re on the utilization of the available credit limit. We deﬁne
+the subscore for credit utilization, taking three differen t components into account, namely Ci,j is the collateral asset
+(in $) given during the opening of the position j, LT Vi,j is the Loan-to-V alue ratio prevalent at that exact time and
+Li,j as the loan amount taken at the jth position.
+The estimate of scui is given by,
+ˆscui =
+∑
+j
+(
+1 −
+(
+Li,j
+Ci,j ×LT Vi,j
+))
+× Li,j
+∑
+j
+Li,j
+. (4)
+3.4 On-Chain Transaction (ˆscti )
+Here, we will try to understand the on-chain transaction of a particular wallet. We will mainly focus on the number
+and the size of the transaction, with a larger weight given to recent transactions. The on-chain transaction subscore
+associated with the OCCR Score is given by
+ˆscti =
+∑
+l
+Ti,lSi,lti,l
+∑
+l
+Ti,l
+, (5)
+where Ti,l is the lth transaction amount of the ith wallet. If the transaction is credited to the wallet i, Si,l is +1,
+otherwise, the variable takes a value of −1.
+3.5 New Credit (ˆsnci)
+In this section, we will look at the risk associated with the w allet for taking recent loans in bulk (multiple times within
+a particular time span). We will be using cluster analysis to study the pattern of the wallet in taking multiple loans in
+past, and compare that with recent loans opened. Depending o n the multiple loan positions opened compared to the
+earlier cases, a negative point will be assigned to the walle t, given by ˆsnci.
+We denote the loan amount for the jth loan of the ith wallet as Li,j, and the corresponding date when the loan was
+taken as Di,j. Now, the shortest interval of the jth loan compared to its two consecutive loans is denoted by ∆Di,j,
+where ∆Di,j = min((Di,j − Di,j−1) , (Di,j+1 − Di,j)). Let the mean value of all the loan amounts taken by the
+wallet in the last month (tentative for now) be denoted by µ Li, while the mean of the intervals be denoted by µ ∆Di .
+The total number of loans taken by the ith wallet in the last month is indicated by n. Let Yi,j be a dichotomous random
+variable such that it is given by
+Yi,j =
+
+
+
+1 if Li,j ≥ µ Li and ∆Di,j ≤ µ ∆Di
+0 if otherwise,
+5
+=============================
+On-Chain Credit Risk Score in Decentralized Finance
+with P (Li,j ≥ µ Li and ∆Di,j ≤ µ ∆Di) = P (Li,j ≥ µ Li) × P (∆Di,j ≤ µ ∆Di) = snci.
+Now, the new credit risk subscore is given by,
+ˆsnci =
+n∑
+j=1
+Yi,j
+n (6)
+3.6 OCCR Score
+The OCCR Score for the particular wallet is found using a weig hted average of all the above credit risk subscores
+obtained. The weight associated to each of the subscores is 0. 35, 0. 25, 0. 15, 0. 15, 0. 10 to ˆshi , ˆsci, ˆscui, ˆscti and ˆsnci
+respectively. Thus, the OCCR Score is obtained as
+OCCR Score = 0. 35 × ˆshi + 0. 25 × ˆsci + 0. 15 × (1 − ˆscui) − 0. 15 × ˆscti + 0. 10 × ˆsnci (7)
+4 Simulation
+Any theoretical construe needs to be backed by a correspondi ng simulation study. In this section, we have tried to
+synthetically generate data for different wallets and unde rstand the theoretical results claimed in Section 3. For the
+simulation study, we have taken different parameter values to generate transactions and borrowing positions for a
+wallet. The parameter values include the loan amount, the co llateral amount, the timestamp, the asset provided as
+collateral, and others.
+In our simulation study for the on-chain transaction subscore (ˆscti), we generated synthetic data for different wallets by
+varying key parameters such as the probability of credit tra nsactions p. This probability is a measure of the probability
+that the wallet will have an amount credited to the wallet. Us ually, transaction amounts are heavy-tailed in distribution.
+Thus, we assume that the transaction amount follows a Pareto distribution with shape parameter α and scale xmin. For
+each transaction, we randomly generated the amount of the tr ansaction using a Pareto distribution (with the speciﬁed α
+and xmin) (Arnold, 2014), assigned a sign based on whether it was a cre dit or debit (which is also generated randomly
+from the Bernoulli distribution with a success probability of p). We weighted it by a recency score drawn uniformly
+from [0, 1]. We then calculated the on-chain transaction subscore by ta king the weighted sum of these transactions and
+normalizing it by the total transaction amount. For each wal let, we assumed a total of 60, 000 transactions. In addition,
+the process was repeated for a total of 5000 times and the results obtained are tabulated in Table 1.
+In Table 1, we have presented ﬁve different scenarios assumi ng different parameter values, which distinguish the
+speciﬁc wallet. In reality, we can observe that the borrowin g or transaction patterns change from wallet to wallet. To
+mimic the different wallets, we have taken different values of the parameters such that all scenarios encompass both
+negative and positive values for on-chain transaction subs core. In all rows of Table 1, we can see that the theoretical
+values are nearly equal to the estimated ones. Also, in all ro ws, the coverage probability is near 0. 95 or higher, which
+means that the conﬁdence interval constructed using the est imated values includes the theoretical mean in all the
+scenarios. Thus, it can be said that the estimate is both unbi ased and reliable (V oinov and Nikulin, 2012). Also, since
+6
+=============================
+On-Chain Credit Risk Score in Decentralized Finance
+Table 1: Estimated On-Chain Transaction subscore ( ˆscti) based on 5000 simulations along with corresponding Sample
+Standard Error (SSE), Asymptotic Standard Error (ASE), Cov erage Probability (CP).
+No. (p, α, x min) ˆscti(scti ) ASE SSE ˆCP
+1 (0.60, 2.10, 300) 0.0997 (0.10) 0.000031 0.000019 0.985
+2 (0.35, 2.25, 300) -0.1496 (-0.15) 0.000014 0.000013 0.957
+3 (0.80, 2.10, 320) 0.2991 (0.30) 0.000023 0.000014 0.984
+4 (0.68, 2.60, 110) 0.1796 (0.18) 0.000008 0.000009 0.946
+5 (0.42, 2.06, 108) -0.0798 (-0.08) 0.000049 0.000021 0.992
+the ASE and SSE values are very close to each other and also ver y low, it implies that the estimator is also more
+consistent.
+Table 2: Estimated Credit Utilization subscore ( ˆscui) based on 5000 simulations along with corresponding Sample
+Standard Error (SSE), Asymptotic Standard Error (ASE), Cov erage Probability (CP).
+No. (α, x min, l min, l max) ˆscti(scti ) ASE SSE ˆCP
+1 (2.10, 300, 0.50, 0.90) 0.333333 (0.333344) 0.0000059 0.0000035 0.986
+2 (2.30, 210, 0.64, 0.92) 0.333359 (0.333338) 0.0000025 0.0000022 0.965
+3 (2.80, 50, 0.62, 0.84) 0.333341 (0.333336) 0.0000014 0.0000014 0.952
+4 (2.45, 680, 0.46, 0.74) 0.333368 (0.333337) 0.0000019 0.0000019 0.957
+5 (2.45, 680, 0.46, 0.94) 0.333351 (0.333337) 0.0000020 0.0000018 0.958
+Table 2 elaborates on the simulated results and compares tho se results with the theoretically obtained results for the
+credit utilization subscore (ˆscui ). Here, we also observe that the theoretical and the simulate d estimator values are
+nearly the same, with pretty low ASE and SSE values. Thus, we c an surely say that the credit utilization subscore
+estimator is also unbiased, reliable, and consistent. Simu lation studies for other subscores can be done along similar
+lines as above.
+5 Dynamic LTV Adjustment
+Dynamic LTV adjustment means that the LTV ratio offered to a b orrower changes based on their OCCR Score, which
+quantiﬁes their creditworthiness. A wallet with a lower OCC R Score (indicating a good repayment history and low
+default risk) could be rewarded with a higher LTV ratio (more borrowing power against their collateral), while a wallet
+with a high OCCR Score would be offered the LTV ratio prevalen t in the market at that time.
+7
+=============================
+On-Chain Credit Risk Score in Decentralized Finance
+5.1 Stochastic Modeling of Dynamic L TV
+Dynamic adjustment of LTV can be modeled as a stochastic proc ess, which means that the LTV ratio is not ﬁxed
+but changes over time, inﬂuenced by the borrower’s OCCR scor e. A stochastic process accounts for randomness and
+uncertainty in how factors such as market conditions or borr ower behavior evolve, making the model adaptable to
+real-world scenarios.
+5.1.1 Basic Model Structure
+Let’s deﬁne a time-dependent LTV ratio, LT V (t), which is adjusted according to the borrower’s OCCR score at time
+t. We can express this as follows.
+LT V (t) = LT Vﬁxed − min(f (OCC Score_t), 0) (8)
+Where:
+• LT V (t) is the LTV ratio at time t,
+• LT Vﬁxed is the base or market-determined LTV ratio that would be applied in the absence of any OCCR score,
+• f (OCC _Score t) is an adjustment function that modiﬁes the LTV based on the OC CR Score at time t.
+5.1.2 Adjustment Function f (OCCR _Score t)
+The adjustment function, f (OCCR _Score t), increases or decreases the LTV ratio depending on the borro wer’s risk
+proﬁle at any given time. It could take several forms, such as a linear or non-linear relationship between the OCCR
+score and the LTV ratio. For example:
+f (OCCR _Score t) = α · (OCCR _Score t − OCCR avg)
+Where:
+• α is a scaling parameter that controls the sensitivity of LTV a djustments based on the OCCR Score, Use past
+data to backtest how different α values would have impacted loan performance and liquidatio n risks.
+• OCCR _Score t is the OCCR score at time t,
+• OCCR avg is the average OCCR score in the market.
+6 Conclusion
+In this paper, we have performed a detailed analysis of histo rical credit risk, current credit risk, new credit, credit
+utilization, and on-chain transaction subscores, providi ng valuable insight into their expectations, variances, an d consistency. Under the assumptions outlined, each estimator i s consistent in estimating the respective credit risk score for
+the wallet. In Section 4 and Appendix 7, we have tried to estab lish the unbiased (V oinov and Nikulin, 2012) nature
+8
+=============================
+On-Chain Credit Risk Score in Decentralized Finance
+of all subscores, using simulation and theoretical studies , respectively. Collectively, these estimators offer a com prehensive approach to assessing wallet risk across different time frames and transaction types, facilitating more accur ate
+and reliable credit risk assessments. In Section 4, we have s ynthetically generated the transaction data for different
+wallets to emulate the real-life scenario and compared the s imulated results with the theoretical results. For two of th e
+subscores, it was observed that both results matched a high c overage probability score. Thus, it can be claimed that
+the estimators are reliable for practical applications.
+The ‘On-Chain Credit Risk Score (OCCR Score)’ of wallets wil l help lending borrowing protocols and other DeFi
+institutes to understand the risk involved in allowing a wal let to open borrow position and thus may change the Loanto-V alue (LTV) ratio and subsequently the Liquidation Thre shold (LT) if required. Through the OCCR score, we are
+trying to tailor the LT/LTV for particular wallets, hence en abling ’walletized ﬁnance’. If a lower ‘OCCR Scoring’ is
+associated with a wallet, DeFi institutions may be incentiv ized to offer them borrow positions at a higher LT/LTV
+ratio than observed in the market, while for wallets maintai ning a higher ‘OCCR Scoring’ value, they may decide on
+keeping the LT/LTV ratio the same as the one prevalent in the m arket. This will encourage wallets to maintain a lower
+credit risk score to get loans at a much better (higher) LT/LT V ratio value than what is prevalent in the market. This
+might help the DeFi market to be more capital-efﬁcient while maintaining a less risky approach. It should be noted
+that a wallet that enters the DeFi ecosystem for the very ﬁrst time will receive a mean OCCR Score since that wallet
+has yet to make its ﬁrst on-chain transaction.
+9
+=============================
+On-Chain Credit Risk Score in Decentralized Finance
+7 Appendix
+7.1 Expectation, V ariance and Consistency of Historical Su b Score
+In this section, we derive the approximate expectation and v ariance of the historical subscore:
+ˆshi = Ni
+Di
+=
+∑n
+j=1 wi,j Xi,j
+∑n
+j=1 wi,j
+,
+where for each loan (or position) j:
+• Xi,j is a Bernoulli variable with
+P (Xi,j = 1) = shi, P (Xi,j = 0) = 1 − shi =⇒ E[Xi,j ] = shi .
+• The weight is given by
+wi,j = Li,j (1 − ri,j ) p ti,j,
+with:
+– Loan Amount:
+Li,j | (ltv, collateral) ∼ Uniform(0, ltv × collateral),
+then
+E[Li,j | ltv, collateral] = ltv × collateral
+2 .
+If
+ltv ∼ Uniform(lmin, l max) and E[ltv] = lmin + lmax
+2 ,
+and if the collateral is Pareto distributed with parameters α and scale m, so that
+E[collateral] = α m
+α − 1 ,
+then, by independence,
+E[Li,j] = (lmin + lmax) α m
+4(α − 1) .
+Similarly, using E[X 2] = a2
+3 for a Uniform(0, a ) variable,
+E[L2
+i,j] = (l2
+min + lminlmax + l2
+max) α m 2
+9(α − 2) .
+– Risk Factor: If ri,j ∼ Uniform(0, 1), then
+E[1 − ri,j ] = 1
+2 , E[(1 − ri,j)2] = 1
+3 .
+– Recency: Assuming ti,j ∼ Uniform(0, 1),
+E[ti,j ] = 1
+2 , E[t2
+i,j] = 1
+3 .
+10
+=============================
+On-Chain Credit Risk Score in Decentralized Finance
+– Liquidation Probability: Here, p is a constant.
+Under the assumption of independence of the components, the ﬁrst and second moments of the weight are:
+E[wi,j ] = E[Li,j] · 1
+2 · p · 1
+2 = p E[Li,j]
+4 ,
+and
+E[w2
+i,j ] = E[L2
+i,j] · 1
+3 · p2 · 1
+3 = p2 E[L2
+i,j ]
+9 .
+7.1.1 Expectation of the Historical Credit Risk Score
+Deﬁne
+Ni =
+n∑
+j=1
+wi,j Xi,j and Di =
+n∑
+j=1
+wi,j.
+Since wi,j and Xi,j are independent,
+E[wi,j Xi,j] = E[wi,j ] E[Xi,j ] = shi E[wi,j ],
+so that
+E[Ni] = shi
+n∑
+j=1
+E[wi,j ], E[Di] =
+n∑
+j=1
+E[wi,j ].
+Using the approximation
+E
+[ 1
+Di
+]
+≈ 1
+E[Di] + Var(Di)
+(
+E[Di]
+) 3 ,
+we have
+E[ˆshi] ≈ E[Ni] · E
+[ 1
+Di
+]
+≈
+
+ shi
+n∑
+j=1
+E[wi,j ]
+
+
+
+
+ 1
+∑n
+j=1 E[wi,j ] + Var(Di)
+( ∑n
+j=1 E[wi,j ]
+) 3
+
+
+
+= shi
+
+
+ 1 + Var(Di)
+( ∑n
+j=1 E[wi,j ]
+) 2
+
+
+ .
+In the special case where all loans are identically distribu ted (denoting µ w = E[wi,j ] and µ w2 = E[w2
+i,j ]), we have
+E[Di] = n µ w, Var(Di) = n
+(
+µ w2 − µ 2
+w
+)
+,
+so that
+E[ˆshi ] ≈ shi
+(
+1 + µ w2 − µ 2
+w
+n µ 2
+w
+)
+.If the variation in Di is negligible, then E[ˆshi] ≈ shi.
+11
+=============================
+On-Chain Credit Risk Score in Decentralized Finance
+7.1.2 V ariance of the Historical Credit Risk Score
+We use the ﬁrst–order Delta method to approximate the varian ce of the ratio
+ˆshi = Ni
+Di
+.
+Step 1. Partial Derivatives: Deﬁne
+f (Ni, D i) = Ni
+Di
+.
+Then
+∂f
+∂N i
+= 1
+Di
+, ∂f
+∂D i
+= − Ni
+D2
+i
+.
+Evaluating at the mean values E[Ni] = shi E[Di] and E[Di], we have:
+∂f
+∂N i
+⏐
+⏐
+⏐
+E
+= 1
+E[Di] , ∂f
+∂D i
+⏐
+⏐
+⏐
+E
+= − shi
+E[Di] .
+Step 2. Delta Method Formula: The variance is approximated b y
+Var(ˆshi ) ≈
+( 1
+E[Di]
+) 2
+Var(Ni) +
+( shi
+E[Di]
+) 2
+Var(Di) − 2 shi
+(
+E[Di]
+) 2 Cov(Ni, D i).
+Step 3. V ariance of Ni: Since
+Ni =
+n∑
+j=1
+wi,jXi,j,
+and using the independence of wi,j and Xi,j, we have for each j:
+Var(wi,j Xi,j) = E
+[
+(wi,j Xi,j)2
+]
+−
+(
+E[wi,j Xi,j]
+) 2
+= shi E[w2
+i,j ] − s2
+hi
+(
+E[wi,j ]
+) 2
+.
+Summing over j:
+Var(Ni) =
+n∑
+j=1
+[
+shi E[w2
+i,j ] − s2
+hi
+(
+E[wi,j ]
+) 2]
+.
+Step 4. V ariance of Di: Since
+Di =
+n∑
+j=1
+wi,j ,
+we have
+Var(Di) =
+n∑
+j=1
+[
+E[w2
+i,j ] −
+(
+E[wi,j ]
+) 2]
+.
+Step 5. Covariance between Ni and Di: Since only the same index j contributes,
+Cov(Ni, D i) =
+n∑
+j=1
+Cov
+(
+wi,j Xi,j, w i,j
+)
+.
+12
+=============================
+On-Chain Credit Risk Score in Decentralized Finance
+For each j:
+Cov
+(
+wi,j Xi,j, w i,j
+)
+= shi
+(
+E[w2
+i,j ] −
+(
+E[wi,j ]
+) 2)
+.
+Thus,
+Cov(Ni, D i) = shi Var(Di).
+Step 6. Combine the Pieces: Substitute into the Delta formul a:
+Var(ˆshi) ≈ Var(Ni)
+(
+E[Di]
+) 2 + s2
+hi Var(Di)
+(
+E[Di]
+) 2 − 2 shi
+(
+E[Di]
+) 2 shi Var(Di)
+= Var(Ni)
+(
+E[Di]
+) 2 − s2
+hi Var(Di)
+(
+E[Di]
+) 2 .
+In the case of n identical loans, with µ w = E[wi,j ] and µ w2 = E[w2
+i,j ], we have:
+E[Di] = n µ w, Var(Ni) = n
+[
+shiµ w2 − s2
+hi µ 2
+w
+]
+, Var(Di) = n
+[
+µ w2 − µ 2
+w
+]
+.
+Then,
+Var(ˆshi) ≈ n
+[
+shi µ w2 − s2
+hi µ 2
+w
+]
+n2 µ 2
+w
+− s2
+hi n
+[
+µ w2 − µ 2
+w
+]
+n2 µ 2
+w
+= shiµ w2 − s2
+hiµ 2
+w − s2
+hiµ w2 + s2
+hi µ 2
+w
+n µ 2
+w
+= shi(1 − shi) µ w2
+n µ 2
+w
+.
+Recalling that
+µ w = p E[Li,j]
+4 , µ w2 = p2 E[L2
+i,j]
+9 ,
+we have:
+µ w2
+µ 2
+w
+=
+p2 E[L2
+i,j]
+9(
+p E[Li,j]
+4
+) 2 = 16 E[L2
+i,j]
+9 E[Li,j]2 .
+Thus, the variance becomes:
+Var(ˆshi ) ≈ 16 shi(1 − shi) E[L2
+i,j]
+9 n
+(
+E[Li,j]
+) 2 .
+This completes the full derivation of the expectation and va riance of the historical sub score.
+7.1.3 Consistency of the Historical Credit Risk Score
+For the estimator
+ˆshi = Ni
+Di
+=
+∑n
+j=1 wi,j Xi,j
+∑n
+j=1 wi,j
+,
+we have shown that
+E[ˆshi ] ≈ shi and Var(ˆshi ) ≈ 16 shi(1 − shi) E[L2
+i,j]
+9 n
+(
+E[Li,j]
+) 2 .
+13
+=============================
+On-Chain Credit Risk Score in Decentralized Finance
+Since the variance of ˆshi is proportional to 1/n , it tends to zero as n → ∞ . Thus, the estimator ˆshi converges in
+probability to shi , i.e.,
+ˆshi
+p
+− →shi as n → ∞.
+This demonstrates the consistency of the historical sub sco re.
+7.2 Expectation, V ariance, and Consistency of Current Cred it Risk Score ( ˆsci)
+We deﬁne the Current Wallet Risk Score estimator for the ith wallet as:
+ˆsci =
+∑k
+j=1 Zi,j
+k
+where Zi,j is a Bernoulli random variable with mean sci = E[Zi,j ]. Therefore, Zi,j ∼ Bernoulli(sci ), and
+∑k
+j=1 Zi,j ∼ Binomial(k, s ci).
+Assuming both Liquidation at Risk (LaR) and Holding ( H) follow Pareto distributions:
+LaR ∼ Pareto(α L, x L
+m), (9)
+H ∼ Pareto(α H , x H
+m), (10)
+where xL
+m, x H
+m are the scale parameters, and α L, α H are the shape parameters. The probability of liquidation ri sk
+exceeding holdings is given by:
+P (LaR > H ) =
+∫ ∞
+xH
+m
+P (LaR > h )fH(h)dh. (11)
+Using the cumulative distribution function (CDF) of LaR,
+P (LaR > h ) =
+( xL
+m
+h
+) αL
+, h ≥ xL
+m. (12)
+Substituting this into the integral,
+P (LaR > H ) =
+∫ ∞
+xH
+m
+( xL
+m
+h
+) αL
+α H (xH
+m)αH
+hαH +1 dh. (13)
+This simpliﬁes to:
+P (LaR > H ) = α H (xH
+m)αH (xL
+m)αL
+∫ ∞
+xH
+m
+h−αL−αH −1dh. (14)
+Evaluating the integral:
+∫ ∞
+xH
+m
+h−(αL+αH +1)dh = xH
+m
+(α L + α H ) (xH
+m)−(αL+αH ). (15)
+14
+=============================
+On-Chain Credit Risk Score in Decentralized Finance
+Thus, we obtain:
+P (LaR > H ) = α H
+α L + α H
+( xL
+m
+xH
+m
+) αL
+. (16)
+Therefore, the expected value of Zi,j, which determines the credit risk subscore, is given by:
+E(Zi,j) = ˆsci = P (LaR > H ). (17)
+7.2.1 Expectation of ˆsci
+The expectation of ˆsci is given by:
+E[ˆsci] = E
+[ ∑k
+j=1 Zi,j
+k
+]
+Using the linearity of expectation:
+E[ˆsci] = E
+[ ∑k
+j=1 Zi,j
+k
+]
+=
+E
+[∑k
+j=1 Zi,j
+]
+k
+Since E[Zi,j ] = sci:
+E
+
+
+k∑
+j=1
+Zi,j
+
+ = k · sci
+Thus:
+E[ˆsci ] = k · sci
+k = sci
+This shows that ˆsci is an unbiased estimator for sci.
+7.2.2 V ariance of ˆsci
+The variance of ˆsci is given by:
+V ar(ˆsci) = V ar
+( ∑k
+j=1 Zi,j
+k
+)
+Since the variance of a constant (1) is zero:
+V ar(ˆsci) = V ar
+( ∑k
+j=1 Zi,j
+k
+)
+For a Binomial random variable ∑k
+j=1 Zi,j ∼ Binomial(k, s ci), we know that:
+V ar
+
+
+k∑
+j=1
+Zi,j
+
+ = k · sci · (1 − sci)
+Thus:
+V ar
+( ∑k
+j=1 Zi,j
+k
+)
+= k · sci · (1 − sci)
+k2 = sci · (1 − sci)
+k
+15
+=============================
+On-Chain Credit Risk Score in Decentralized Finance
+Therefore, the variance of ˆsci is:
+V ar(ˆsci) = sci(1 − sci)
+k
+7.2.3 Consistency of ˆsci
+As k → ∞, the variance V ar(ˆsci) =
+sci (1−sci )
+k → 0. Therefore, ˆsci is a consistent estimator of 1 − sci.
+7.3 Expectation, V ariance, and Consistency of New Credit (ˆsnci )
+For the new credit risk score, ˆsnci, we compute the expectation, variance, and consistency.
+Given:
+ˆsnci =
+∑n
+j=1 Yi,j
+n ,
+where Yi,j is a Bernoulli random variable such that
+Yi,j =
+
+
+
+1, if Li,j ≥ µ Li and ∆Di,j ≤ µ ∆Di,
+0, otherwise.
+In our model, we assume the following:
+Loan Amount Distribution ( Li,j): The loan amounts are modeled as a Pareto random variable wi th minimum value
+xm and shape parameter α . That is,
+P (Li,j ≥ u) =
+( xm
+u
+) α
+, for u ≥ xm.
+Setting u = µ Li (the mean loan amount threshold) gives
+P (Li,j ≥ µ Li) =
+( xm
+µ Li
+) α
+.
+The loan dates are assumed to be independently drawn from Uniform(0, 1). When sorted, consider three consecutive
+order statistics
+U(j−1), U (j), U (j+1),
+with spacings
+X = U(j) − U(j−1) and Y = U(j+1) − U(j).
+The joint density of (X, Y ) is
+fX,Y (x, y ) = n(n − 1)(1 − x − y)n−2, x > 0, y > 0, x + y < 1.
+Deﬁning
+∆Di,j = min{X, Y },
+we obtain
+P
+(
+∆Di,j ≤ z
+)
+= 1 − (1 − 2z)n, 0 ≤ z ≤ 1
+2 .
+16
+=============================
+On-Chain Credit Risk Score in Decentralized Finance
+Thus, for a threshold µ ∆Di (with 0 ≤ µ ∆Di ≤ 1
+2 ),
+P
+(
+∆Di,j ≤ µ ∆Di
+)
+= 1 −
+(
+1 − 2µ ∆Di
+) n
+.
+Assuming independence between Li,j and ∆Di,j, the probability of a “risky” event for each loan is
+snci = P (Li,j ≥ µ Li) × P
+(
+∆Di,j ≤ µ ∆Di
+)
+=
+( xm
+µ Li
+) α [
+1 −
+(
+1 − 2µ ∆Di
+) n]
+.
+7.3.1 Expectation of ˆsnci
+By linearity of expectation, the expectation of ˆsnci is
+E(ˆsnci) = E
+( ∑n
+j=1 Yi,j
+n
+)
+= 1
+n
+n∑
+j=1
+E(Yi,j ) = snci.
+Therefore, ˆsnci is an unbiased estimator of snci.
+7.3.2 V ariance of ˆsnci
+The variance of ˆsnci is given by
+V ar(ˆsnci) = V ar
+( ∑n
+j=1 Yi,j
+n
+)
+= 1
+n2
+n∑
+j=1
+V ar(Yi,j ).
+Since Yi,j ∼ Bernoulli(snci), it follows that V ar(Yi,j ) = snci(1 − snci), hence
+V ar(ˆsnci) = snci(1 − snci)
+n .
+7.3.3 Consistency of ˆsnci
+For consistency, we need to check if ˆsnci converges in probability to snci as n → ∞. Since
+E(ˆsnci) = snci,
+and
+V ar(ˆsnci) = snci(1 − snci )
+n → 0 as n → ∞,
+by the law of large numbers , ˆsnci is a consistent estimator of snci.
+7.4 Expectation, V ariance and Consistency of On-Chain Tran saction Score
+In this section, we analyze the on-chain transaction score ˆscti, which evaluates the transactional behavior of a wallet
+based on recent on-chain transactions. We assume that the tr ansaction amounts Ti,l follow a Pareto distribution, which
+is commonly used for modeling heavy-tailed data in ﬁnancial contexts, while the transaction weights ti,l are ﬁxed
+non-stochastic values that weight recent transactions mor e heavily.
+17
+=============================
+On-Chain Credit Risk Score in Decentralized Finance
+The Pareto distribution is a suitable model for transaction data, as it captures the presence of infrequent, high-value
+transactions within a large number of smaller transactions . We model the transaction amount Ti,l for the i-th wallet’s
+l-th transaction as:
+Ti,l ∼ Pareto(α, x min)
+where:
+• α > 1 is the shape parameter, controlling the "heaviness" of the d istribution tail,
+• xmin is the minimum transaction amount, such that Ti,l ≥ xmin.
+This distribution choice allows for tractable calculation s of expectation and variance while realistically modeling the
+likelihood of large transaction values, which are essentia l for assessing risk.
+7.4.1 Expectation of ˆscti
+The on-chain transaction score ˆscti is deﬁned as:
+ˆscti =
+∑
+l
+Ti,lti,l
+∑
+l
+|Ti,l|
+where Ti,l represents the transaction amount, and ti,l is a weight associated with the l-th transaction. Assuming
+Ti,l ∼ Pareto(α, x min), we calculate E[ˆscti] as follows.
+Let Ti,l denote the l-th transaction amount (credited or debited) for the i-th wallet. Deﬁne:
+• T as the transaction amount, with Ti,l being positive for credits and negative for debits.
+• t as the recency score is assumed to be uniformly distributed o ver [0, 1], i.e.,
+t ∼ Uniform(0, 1)
+• S as the sign variable:
+S =
+
+
+
++1, if credited
+−1, if debited
+with probability P (S = +1) = p and P (S = −1) = 1 − p.
+A transaction is given by:
+T = SA
+where A is the absolute transaction amount.
+Deﬁne:
+X = SAt,
+Y = A.
+18
+=============================
+On-Chain Credit Risk Score in Decentralized Finance
+We approximate the expectation of the ratio E[X/Y ] using a second-order Taylor expansion:
+g(X, Y ) = X
+Y .
+Expanding around (µ X , µ Y ):
+g(X, Y ) ≈ g(µ X , µ Y ) + (X − µ X )gX (µ X , µ Y ) + (Y − µ Y )gY (µ X , µ Y )
++ 1
+2
+[
+gxx(µ X , µ Y )(X − µ X )2 + 2gxy(µ X , µ Y )(X − µ X )(Y − µ Y ) + gyy(µ X , µ Y )(Y − µ Y )2]
+.
+Computing derivatives:
+gX = 1
+Y , g Y = − X
+Y 2 ,
+gXX = 0, g XY = − 1
+Y 2 , g Y Y = 2X
+Y 3 .
+Evaluating at (µ X , µ Y ):
+g(µ X , µ Y ) = µ X
+µ Y
+= µ Sµ t,
+gX (µ X , µ Y ) = 1
+µ Y
+= 1
+µ A
+,
+gY (µ X , µ Y ) = − µ X
+µ 2
+Y
+= − µ Sµ t
+µ A
+,
+gXY (µ X , µ Y ) = − 1
+µ 2
+A
+,
+gY Y (µ X , µ Y ) = 2µ X
+µ 3
+A
+= 2µ Sµ t
+µ 2
+A
+.
+Since E[X − µ X ] = 0 and E[Y − µ Y ] = 0 , the ﬁrst-order terms vanish. The second order correction i s:
+∆ = 1
+2
+[
+2(− 1
+µ 2
+A
+) Cov(X, Y ) + 2µ Sµ t
+µ 2
+A
+Var(Y )
+]
+.
+Simplifying:
+∆ = − Cov(X, Y )
+µ 2
+A
++ µ Sµ t Var(Y )
+µ 2
+A
+.
+Since:
+Var(Y ) = σ 2
+A,
+Cov(X, Y ) = µ Sµ tσ 2
+A,
+we get:
+∆ = − µ Sµ tσ 2
+A
+µ 2
+A
++ µ Sµ tσ 2
+A
+µ 2
+A
+= 0.
+Thus, the expectation simpliﬁes to:
+E[ˆsct] = µ Sµ t.
+19
+=============================
+On-Chain Credit Risk Score in Decentralized Finance
+where
+µ S = 2p − 1, with p = P (T > 0)
+and
+µ t = 0. 5
+7.4.2 V ariance of On-Chain Transaction Score Var(ˆscti )
+To compute the variance of the on-chain transaction score ˆscti, we use the second order approximation.
+Var(ˆscti ) ≈ g2
+X Var(X) + g2
+Y Var(Y ) + 2gXgY Cov(X, Y ). (18)
+From our earlier derivative calculations:
+gX = 1
+µ A
+, g Y = − µ Sµ t
+µ A
+.
+Var(X) = E[X 2] − (E[X])2. (19)
+Since X = SAt, we expand:
+E[X] = E[SAt] = E[S]E[A]E[t] = µ Sµ Aµ t,
+E[X 2] = E[S2A2t2] = E[S2]E[A2]E[t2].
+Since S is a binary variable, we have:
+E[S2] = 1 . (20)
+For A (which follows a Pareto distribution),
+E[A2] = αx 2
+min
+(α − 2) , for α > 2. (21)
+For the recency score t:
+E[t2] = Var(t) + (E[t])2 = σ 2
+t + µ 2
+t . (22)
+Thus,
+E[X 2] = E[A2]E[t2]. (23)
+20
+=============================
+On-Chain Credit Risk Score in Decentralized Finance
+Finally, we compute the variance:
+Var(X) = E[X 2] − (E[X])2
+=
+( αx 2
+min
+(α − 2) (σ 2
+t + µ 2
+t )
+)
+− µ 2
+Sµ 2
+Aµ 2
+t .
+Similarly, the variance of Y is given by:
+Var(Y ) = σ 2
+A = x2
+minα
+(α − 1)2(α − 2) , for α > 2. (24)
+The covariance term is given by:
+Cov(X, Y ) = µ Sµ tσ 2
+A. (25)
+Since µ S = 2p − 1, we substitute:
+µ 2
+S = (2p − 1)2. (26)
+Now, the full variance expression becomes:
+Var(ˆscti ) ≈ 1
+(
+α xmin
+α−1
+) 2
+[
+α x 2
+min
+α − 2
+(
+σ 2
+t + µ 2
+t
+)
+−
+(
+(2p − 1) µ t
+α x min
+α − 1
+) 2]
++
+
+
+ (2p − 1)2 µ 2
+t
+(
+α xmin
+α−1
+) 2 − 2(2p − 1)2 µ 2
+t
+(
+α xmin
+α−1
+) 2
+
+
+ α x 2
+min
+(α − 2)(α − 1)2 .
+Then the variance becomes
+Var(ˆscti ) ≈ 1
+µ 2
+A
+[ α x 2
+min
+α − 2
+(
+σ 2
+t + µ 2
+t
+)
+−
+(
+(2p − 1) µ t µ A
+) 2
+]
+− (2p − 1)2 µ 2
+t
+µ 2
+A
+α x 2
+min
+(α − 2)(α − 1)2 . (27)
+Let us simplify the ﬁrst term:
+1
+µ 2
+A
+α x 2
+min
+α − 2 = α x 2
+min
+µ 2
+A(α − 2) = α x 2
+min
+α2 x2
+min
+(α−1)2 (α − 2)
+= (α − 1)2
+α (α − 2) ,
+and note that
+1
+µ 2
+A
+(
+(2p − 1)µ t µ A
+) 2
+= (2p − 1)2 µ 2
+t .
+Thus, the ﬁrst term simpliﬁes to
+(α − 1)2
+α (α − 2)
+(
+σ 2
+t + µ 2
+t
+)
+− (2p − 1)2 µ 2
+t .
+Next, simplify the second term:
+1
+µ 2
+A
+α x 2
+min
+(α − 2)(α − 1)2 = 1
+α (α − 2) ,
+21
+=============================
+On-Chain Credit Risk Score in Decentralized Finance
+so that the second term becomes
+− (2p − 1)2 µ 2
+t
+α (α − 2) .
+Combining both parts, we obtain:
+Var(ˆscti) ≈ (α − 1)2
+α (α − 2)
+(
+σ 2
+t + µ 2
+t
+)
+− (2p − 1)2 µ 2
+t
+(
+1 + 1
+α (α − 2)
+)
+.
+Thus, combining both parts, we obtain the variance for a sing le transaction:
+Var(ˆscti ) ≈ (α − 1)2
+α (α − 2)
+[
+(σ 2
+t + µ 2
+t ) − (2p − 1)2 µ 2
+t
+]
+.
+Since ˆscti is computed from n independent transactions, by the properties of i.i.d. rand om variables, the variance of
+the estimator decreases as 1/n . Therefore, the ﬁnal corrected variance is
+Var(ˆscti ) ≈ 1
+n
+(α − 1)2
+α (α − 2)
+[
+(σ 2
+t + µ 2
+t ) − (2p − 1)2 µ 2
+t
+]
+.
+7.4.3 Consistency of ˆscti
+Recall that the variance of the on-chain transaction score i s given by
+Var(ˆscti ) ≈ 1
+n
+(α − 1)2
+α (α − 2)
+[
+(σ 2
+t + µ 2
+t ) − (2p − 1)2 µ 2
+t
+]
+.
+As n → ∞, the factor 1
+n drives the variance to zero:
+lim
+n→∞
+Var(ˆscti ) = 0 .
+This implies that the estimator ˆscti converges in probability to its expected value E[ˆscti] = (2 p − 1)µ t. Hence, ˆscti is
+a consistent estimator of the on-chain transaction score.
+7.5 Expectation,V ariance and Consistency of the Credit Uti lization Score:
+7.5.1 Derivation of the Expectation of the Credit Utilizati on Score
+Recall that the credit utilization score is deﬁned as
+ˆscui = Ni
+Di
+=
+∑n
+j=1
+(
+Lij −
+L2
+ij
+Yij
+)
+∑n
+j=1 Lij
+,
+with
+Yij = Cij × LT Vij,
+and we assume that conditionally
+Lij | Yij ∼ Uniform(0, Y ij).
+22
+=============================
+On-Chain Credit Risk Score in Decentralized Finance
+For a single loan, the conditional moments are
+E[Lij | Yij] = Yij
+2 , E[L2
+ij | Yij] = Y 2
+ij
+3 .
+Deﬁning
+Nij = Lij − L2
+ij
+Yij
+,
+we have
+E[Nij | Yij] = Yij
+2 − 1
+Yij
+· Y 2
+ij
+3 = Yij
+6 .
+Taking the unconditional expectation (via the law of iterat ed expectation) gives
+E[Nij] = E[Yij]
+6 , E[Lij] = E[Yij]
+2 .
+For a borrower with n independent loans, deﬁne
+Ni =
+n∑
+j=1
+Nij and Di =
+n∑
+j=1
+Lij.
+Then,
+E[Ni] = n E[Y ]
+6 , E[Di] = n E[Y ]
+2 .
+Thus, the ﬁrst order (plug-in) estimator for credit utiliza tion is
+E[Ni]
+E[Di] =
+n E[Y ]
+6
+n E[Y ]
+2
+= 1
+3 .
+Although conditionally
+Cov(Nij, L ij | Yij) = 0 ,
+the law of total covariance yields
+Cov(Nij, L ij) = Cov
+( Yij
+6 , Yij
+2
+)
+= 1
+12 Var(Yij).
+Assuming all Yij share the same variance Var(Y ), we have for n loans:
+Cov(Ni, D i) = n Var(Y )
+12 .
+Also, for a single loan,
+Var(Lij) = E[Y 2]
+3 − E[Y ]2
+4 ,
+so that
+Var(Di) = n
+( E[Y 2]
+3 − E[Y ]2
+4
+)
+.
+For a function g(Ni, D i) = Ni/D i, a second-order Taylor expansion about
+(µ X , µ Y ) = ( E[Ni], E[Di])
+23
+=============================
+On-Chain Credit Risk Score in Decentralized Finance
+gives
+E
+[ Ni
+Di
+]
+≈ E[Ni]
+E[Di] − Cov(Ni, D i)
+E[Di]2 + E[Ni] Var(Di)
+E[Di]3 .
+Substitute the expressions obtained above:
+E[Ni]
+E[Di] = 1
+3 .
+− Cov(Ni, D i)
+E[Di]2 = − n Var(Y )
+12(
+n E[Y ]
+2
+) 2 = − Var(Y )
+12 · 4
+n E[Y ]2 = − Var(Y )
+3 n E[Y ]2 .
+E[Ni] Var(Di)
+E[Di]3 =
+(
+n E[Y ]
+6
+)
+n
+(
+E[Y 2]
+3 − E[Y ]2
+4
+)
+(
+n E[Y ]
+2
+) 3 .
+Simplify as follows:
+Numerator = n2 E[Y ]
+6
+( E[Y 2]
+3 − E[Y ]2
+4
+)
+,
+Denominator = n3 E[Y ]3
+8 ,
+so that
+E[Ni] Var(Di)
+E[Di]3 = 8
+6 n E[Y ]2
+( E[Y 2]
+3 − E[Y ]2
+4
+)
+= 4
+3 n E[Y ]2
+( E[Y 2]
+3 − E[Y ]2
+4
+)
+.
+Combining the three terms, we obtain
+E[ˆscui] ≈ 1
+3 − Var(Y )
+3 n E[Y ]2 + 4
+3 n E[Y ]2
+( E[Y 2]
+3 − E[Y ]2
+4
+)
+.
+Noting that
+Var(Y ) = E[Y 2] − E[Y ]2,
+and combining the correction terms over a common denominato r, one obtains
+E[ˆscui] ≈ 1
+3 + E[Y 2]
+9 n E[Y ]2 .
+This completes the derivation of the expectation of the cred it utilization score using the delta method.
+7.5.2 Derivation of the V ariance of the Credit Utilization s ubscore
+Using the delta method for the function
+g(Ni, D i) = Ni
+Di
+,
+its ﬁrst-order Taylor expansion yields the approximate var iance
+24
+=============================
+On-Chain Credit Risk Score in Decentralized Finance
+Var
+( Ni
+Di
+)
+≈
+(
+∂g
+∂Ni
+⏐
+⏐
+⏐
+(µX ,µY )
+) 2
+Var(Ni) +
+(
+∂g
+∂Di
+⏐
+⏐
+⏐
+(µX ,µY )
+) 2
+Var(Di) (28)
++2 ∂g
+∂Ni
+⏐
+⏐
+⏐
+(µX ,µY )
+∂g
+∂Di
+⏐
+⏐
+⏐
+(µX ,µY )
+Cov(Ni, D i) (29)
+where
+∂g
+∂N i
+= 1
+Di
+, ∂g
+∂D i
+= − Ni
+D2
+i
+.
+Evaluated at (µ X , µ Y ), this becomes
+Var(ˆscui ) ≈ Var(Ni)
+µ 2
+Y
++ µ 2
+X Var(Di)
+µ 4
+Y
+− 2 µ X Cov(Ni, D i)
+µ 3
+Y
+.
+For a single loan, recall the following conditional calcula tions given L | Y ∼ Uniform(0, Y ):
+E[L | Y ] = Y
+2 , E[L2 | Y ] = Y 2
+3 , E[L3 | Y ] = Y 3
+4 , E[L4 | Y ] = Y 4
+5 ,
+E[N | Y ] = Y
+6 , with N = L − L2
+Y
+A direct calculation shows:
+E
+[
+N 2 | Y
+]
+= Y 2
+30 ,
+so that
+Var(N | Y ) = Y 2
+30 −
+( Y
+6
+) 2
+= Y 2
+180 .
+Unconditionally, using the law of total variance,
+Var(N ) = E
+[
+Var(N | Y )
+]
++ Var
+(
+E[N | Y ]
+)
+= E[Y 2]
+180 + Var(Y )
+36 .
+Similarly, for L we have
+Var(L) = E[Y 2]
+3 −
+( E[Y ]
+2
+) 2
+.
+For a borrower with n independent loans:
+µ X = E[Ni] = n E[Y ]
+6 , µ Y = E[Di] = n E[Y ]
+2 ,
+Var(Di) = n
+( E[Y 2]
+3 − E[Y ]2
+4
+)
+,
+Var(Ni) = n
+( E[Y 2]
+180 + Var(Y )
+36
+)
+,
+Cov(Ni, D i) = n Var(Y )
+12 .
+Thus, the delta method approximation for the variance of the credit utilization subscore becomes
+Var (ˆscui) ≈
+n
+(
+E[Y 2]
+180 + Var(Y )
+36
+)
+(
+n E[Y ]
+2
+) 2 +
+(
+n E[Y ]
+6
+) 2
+n
+(
+E[Y 2]
+3 − E[Y ]2
+4
+)
+(
+n E[Y ]
+2
+) 4 −
+2
+(
+n E[Y ]
+6
+)
+n Var(Y )
+12
+(
+n E[Y ]
+2
+) 3 .
+25
+=============================
+On-Chain Credit Risk Score in Decentralized Finance
+This expression can be further simpliﬁed if desired.
+In summary, we have derived the following approximate formu las using the delta method:
+E [ˆscui ] ≈ E[Ni]
+E[Di] − Cov(Ni, D i)
+E[Di]2 + E[Ni] Var(Di)
+E[Di]3 ,
+and
+Var (ˆscui) ≈ Var(Ni)
+E[Di]2 + E[Ni]2 Var(Di)
+E[Di]4 − 2 E[Ni] Cov( Ni, D i)
+E[Di]3 .
+These derivations assume that the loans are i.i.d. and that t he conditional distribution Lij | Yij is uniform on [0, Y ij].
+7.5.3 Consistency of credit utilization subscore
+To show that the estimator ˆscui is consistent, we need to verify that its variance vanishes a s n → ∞ and that it
+converges in probability to the true parameter.
+From the variance expression:
+Var (ˆscui) ≈
+n
+(
+E[Y 2]
+180 + Var(Y )
+36
+)
+(
+n E[Y ]
+2
+) 2 +
+(
+n E[Y ]
+6
+) 2
+n
+(
+E[Y 2]
+3 − E[Y ]2
+4
+)
+(
+n E[Y ]
+2
+) 4 −
+2
+(
+n E[Y ]
+6
+)
+n Var(Y )
+12
+(
+n E[Y ]
+2
+) 3 ,
+we analyze the asymptotic behavior as n → ∞ . Each term in the variance expression contains factors of 1
+n or higher
+negative powers of n. Speciﬁcally, the leading term behaves as:
+Var (ˆscui) = O
+( 1
+n
+)
+.
+Since Var (ˆscui) → 0 as n → ∞ , the estimator is asymptotically unbiased and its variance vanishes in the limit. By
+Chebyshev’s inequality,
+P (|ˆscui − scui| ≥ ǫ) ≤ Var(ˆscui )
+ǫ2 → 0 as n → ∞.
+This implies ˆscui
+p
+− →scui, meaning that ˆscui is a consistent estimator of scui.
+8 Asymptotic Normality of OCCR Score
+Our objective is to prove that the OCCR score is asymptotical ly normal, i.e.,
+√
+N (OCCR Score − µ )
+d
+− → N(0, σ 2), (30)
+where µ is the expected value and σ 2 is the variance of the OCCR score.
+We analyze the asymptotic properties of each component indi vidually.
+26
+=============================
+On-Chain Credit Risk Score in Decentralized Finance
+8.1 Historical Credit Risk subscore ( ˆshi)
+The historical credit risk subscore is deﬁned as
+ˆshi =
+∑n
+j=1 wi,j Xi,j
+∑n
+j=1 wi,j
+. (31)
+Under the assumption of i.i.d. loans, by the Central Limit Th eorem (CLT) we have:
+√
+n
+(
+ˆshi − shi
+) d
+− → N
+(
+0, shi(1 − shi) µ w2
+µ 2
+w
+)
+.
+In the desired format, the expectation and variance can be ex pressed as:
+E[ˆshi ] ≈ shi
+(
+1 + µ w2 − µ 2
+w
+n µ 2
+w
+)
+.
+Var(ˆshi ) ≈ 16 shi(1 − shi) E[L2
+i,j]
+9 n
+(
+E[Li,j]
+) 2 .
+8.2 Current Credit Risk subscore ( ˆsci)
+The current credit risk subscore is deﬁned as
+ˆsci = 1
+k
+k∑
+j=1
+Zi,j, with Zi,j ∼ Bernoulli(sci). (32)
+Then, by the CLT:
+E[ˆsci ] = sci,
+Var(ˆsci ) = sci (1 − sci)
+k .
+8.3 New Credit subscore ( ˆsnci)
+The new credit subscore is given by
+ˆsnci = 1
+n
+n∑
+j=1
+Yi,j, with Yi,j ∼ Bernoulli(snci). (33)
+Thus, we have
+E(ˆsnci) = snci,
+and since Var(Yi,j ) = snci(1 − snci), it follows that
+Var(ˆsnci) = snci(1 − snci)
+n .
+27
+=============================
+On-Chain Credit Risk Score in Decentralized Finance
+8.4 On-Chain Transaction subscore ( ˆscti)
+The on-chain transaction subscore is deﬁned as
+ˆscti =
+∑n
+l=1 Ti,lti,l
+∑n
+l=1|Ti,l| , (34)
+where Ti,l ∼ Pareto(α, x min). Assuming appropriate moment conditions and applying the C LT for weighted sums,
+we get an expectation of
+E[ˆscti ] = µ Sµ t,
+and the variance is given by
+Var(ˆscti ) ≈ 1
+n
+(α − 1)2
+α (α − 2)
+[
+(σ 2
+t + µ 2
+t ) − (2p − 1)2 µ 2
+t
+]
+.
+8.5 Credit Utilization subscore ( ˆscui)
+The credit utilization subscore is deﬁned as
+ˆscui =
+∑n
+j=1
+(
+1 − Li,j
+Ci,j ·LT Vi,j
+)
+Li,j
+∑n
+j=1 Li,j
+. (35)
+In the target format, the expectation and variance are appro ximated by
+E[ˆscui] ≈ 1
+3 + E[Y 2]
+9 n E[Y ]2 ,
+Var (ˆscui) ≈
+n
+(
+E[Y 2]
+180 + Var(Y )
+36
+)
+(
+n E[Y ]
+2
+) 2 +
+(
+n E[Y ]
+6
+) 2
+n
+(
+E[Y 2]
+3 − E[Y ]2
+4
+)
+(
+n E[Y ]
+2
+) 4 −
+2
+(
+n E[Y ]
+6
+)
+n Var(Y )
+12
+(
+n E[Y ]
+2
+) 3 .
+The overall OCCR Score is constructed as a weighted sum of the independent component subscores:
+OCCR Score =
+5∑
+k=1
+wk ˆsk, (36)
+with weights wk and component subscores ˆsk. By the continuous mapping theorem, since each ˆsk is asymptotically
+normal, the OCCR Score is also asymptotically normal:
+OCCR Score ∼ N
+( 5∑
+k=1
+wk µ k,
+5∑
+k=1
+w2
+k σ 2
+k
+)
+, (37)
+where for each component k we deﬁne:
+µ k = E[ˆsk], (38)
+σ 2
+k = Var(ˆsk). (39)
+28
+=============================
+On-Chain Credit Risk Score in Decentralized Finance
+In our case, the component subscores and weights are:
+ˆs1 = ˆshi, w 1 = 0. 35,
+ˆs2 = ˆsci, w 2 = 0. 25,
+ˆs3 = 1 − ˆscui, w 3 = 0. 15,
+ˆs4 = ˆscti, w 4 = −0. 15,
+ˆs5 = ˆsnci, w 5 = 0. 10.
+Thus, the overall expectation and variance of the OCCR Score are given by
+E[OCCR Score] =
+5∑
+k=1
+wk µ k and Var(OCCR Score) =
+5∑
+k=1
+w2
+k σ 2
+k. (40)
+Expectation of the OCCR Score
+Since the expectation operator is linear, we have:
+E[OCCR Score] = 0 . 35 E[ˆshi] + 0. 25 E[ˆsci] + 0. 15 E[1 − ˆscui]
+− 0. 15 E[ˆscti] + 0. 10 E[ˆsnci]
+≈ 0. 35 shi
+(
+1 + µ w2 − µ 2
+w
+n µ 2
+w
+)
++ 0. 25 sci
++ 0. 15
+(
+1 − 1
+3 − E[Y 2]
+9 n E[Y ]2
+)
+− 0. 15 (µ S · µ t) + 0. 10 snci. (41)
+Here, the overall OCCR expectation, µ OCCR, is given by:
+µ OCCR =
+5∑
+k=1
+wk µ k. (42)
+V ariance of the OCCR Score
+29
+=============================
+On-Chain Credit Risk Score in Decentralized Finance
+Assuming that the subscores are estimated independently, t he variance of the OCCR Score is the sum of the variances
+of the weighted components:
+Var(OCCR Score) = (0 . 35)2 Var(ˆshi ) + (0. 25)2 Var(ˆsci) + (0. 15)2 Var(1 − ˆscui)
++ (0. 15)2 Var(ˆscti ) + (0. 10)2 Var(ˆsnci)
+≈ (0. 35)2 · 16 shi(1 − shi) E[L2
+i,j]
+9 n
+(
+E[Li,j]
+) 2
++ (0. 25)2 · sci(1 − sci)
+k
++ (0. 15)2 · Var(ˆscui)
++ (0. 15)2 · 1
+n
+(α − 1)2
+α (α − 2)
+[
+(σ 2
+t + µ 2
+t ) − (2p − 1)2 µ 2
+t
+]
++ (0. 10)2 · snci(1 − snci )
+n . (43)
+Thus, the overall variance of the OCCR Score, σ 2
+OCCR, is given by:
+σ 2
+OCCR =
+5∑
+k=1
+w2
+k σ 2
+k. (44)
+9 Consistency of the OCCR Score
+Each individual estimator ˆshi, ˆsci, ˆscui , ˆscti, and ˆsnci is assumed to be consistent for its corresponding true param eter
+as n → ∞ (or k → ∞ where applicable). Therefore, the OCCR Score, being a weigh ted linear combination of these
+consistent estimators, is itself a consistent estimator fo r the weighted combination of the true parameters:
+0. 35 16 shi(1 − shi) E[L2
+i,j]
+9 n
+(
+E[Li,j]
+) 2 + 0. 25 sci
++ 0. 15
+
+
+ 1 − 2 − (pmin + pmax)
+2 −
+(2 − (pmin + pmax)) ∑
+j Var(Li,j)
+2
+( ∑
+j E[Li,j]
+) 2
+
+
+
+− 0. 15 (µ Sµ t) + 0. 10 snci. (45)
+Thus, as the sample size increases, the OCCR Score converges in probability to the true weighted combination of the
+subscores.
+30
+=============================
+On-Chain Credit Risk Score in Decentralized Finance
+References
+Sahu, K. and Kumar, R. (2024). “A secure decentralised ﬁnanc e framework.” Computer Fraud & Security , vol. 2024,
+no. 3.
+Moghe, M. S. and Johri, S. (n.d.). “The Role of Credit Scoring in Modern Banking–An Overview of Methodology &
+Implementation.”
+V oinov, V . G. and Nikulin, M. S. (2012). Unbiased estimators and their applications: volume 1: univ ariate case .
+Springer Science & Business Media, vol. 263.
+CreDA (2022). “What Is a Crypto Credit Score?” Medium, Apr. 4. [Online]. Available:
+https://creda-app.medium.com/what-is-a-crypto-credi t-score-a34228685a5f.
+Arnold, B. C. (2014). Pareto distribution. Wiley StatsRef: Statistics Reference Online, pp. 1–10. Wiley Online Library.
+CRED Protocol (n.d.). “CRED Protocol.” [Online]. Availabl e: https://www.credprotocol.com/.
+Fisher, R. A. (1925). “Theory of statistical estimation.” Mathematical Proceedings of the Cambridge Philosophical
+Society, vol. 22, no. 5, pp. 700–725. Cambridge University Press.
+Doerr, J. F., Kosse, A., Khan, A., Lewrick, U., Mojon, B., Nol ens, B., and Rice, T. (2021). “DeFi risks and the
+decentralisation illusion.” BIS Quarterly Review, vol. 21.
+Wolf, W ., Henry, A., Fadel, H. A., Quintuna, X., and Gay, J. (2 022). “Scoring Aave accounts for creditworthiness.”
+arXiv preprint arXiv:2207.07008.
+Packin, N. G. and Lev-Aretz, Y . (2024). “Decentralized cred it scoring: Black box 3.0.” American Business Law
+Journal, vol. 61, no. 2, pp. 91–111.
+Perez, D., Werner, S. M., Xu, J., and Livshits, B. (2021). “Li quidations: DeFi on a Knife-edge.” In Financial Cryptography and Data Security: 25th International Conference , FC 2021, Virtual Event, March 1–5, 2021, Revised
+Selected Papers, Part II, Springer, pp. 457–476.
+Block Analitica (n.d.). “Introducing Project Levon.” Medium, [Online]. Available:
+https://medium.com/block-analitica/introducing-proj ect-levon-e1444bd888d1.
+31

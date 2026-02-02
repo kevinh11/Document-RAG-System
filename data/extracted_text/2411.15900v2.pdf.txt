@@ -1,0 +1,2265 @@
+=============================
+arXiv:2411.15900v2 [q-bio.MN] 16 Jun 2025
+FINDING THERMODYNAMICALLY FAVORABLE PATHWAYS
+IN CHEMICAL REACTION NETWORKS USING FLOWS IN HYPERGRAPHS
+AND MIXED INTEGER LINEAR PROGRAMMING
+Adittya Pal 1 * Rolf Fagerberg 1 Jakob Lykke Andersen1 Christoph Flamm 2 Peter Dittrich 3 Daniel Merkle 1 4
+Abstract
+The search for pathways that optimize the formation of a particular target molecule in a reaction
+network is a key problem in many settings, including reactor systems. Chemical reaction networks are mathematically well represented as hypergraphs, modeling that facilitates the search for
+pathways by computational means. We propose to
+enrich an existing search method for pathways by
+including thermodynamic principles. In more detail, we give a mixed-integer linear programming
+(mixed ILP) formulation of the search problem
+into which we integrate chemical potentials and
+concentrations for individual molecules, enabling
+us to constrain the search to return pathways containing only thermodynamically favorable reactions. Moreover, if multiple possible pathways
+are found, we can rank these by objective functions based on thermodynamics. As an example
+of use, we apply the framework to a reaction network representing the HCN-formamide chemistry.
+Alternative pathways to the one currently hypothesized in the literature are queried and enumerated,
+including some that score better according to our
+chosen objective function.
+*First Author, primary contributor
+1Department of Mathematics and Computer Science, University of
+Southern Denmark, Campusvej 55, 5230 Odense M, Denmark
+2Department of Theoretical Chemistry, University of Vienna,
+W¨ahringer Straße 17, 1090 Wien, Austria
+3Department of Mathematics and Computer Science, Friedrich
+Schiller University Jena, F¨urstengraben, 07743, Jena, Germany
+4Faculty of Technology, Bielefeld University, Postfach 10 01 31,
+33501 Bielefeld, Germany.
+Correspondence to: Adittya Pal <adpal@imada.sdu.dk>.
+Preliminary work. Under review by the ACS Journal of Chemical Information and Computer Sciences. Copyright 2025 by the
+authors.
+1. Introduction
+Equilibrium thermodynamics has been often used to determine the spontaneity of an isolated chemical reaction.
+Specifically, from the Gibbs free energy one can find the
+driving forces behind a reaction and determine whether its
+occurrence is favorable or not. However, in practical scenarios, reactions are rarely encountered in isolation. Rather,
+they are components of larger interconnected networks,
+where the products of one reaction may be the reactants of
+numerous other reactions. Such networks are calledreaction
+networks. In this paper, an existing computational methodology for searching for pathways in reaction networks via flow
+queries is extended with the ability to include equilibrium
+thermodynamics among the search constraints.
+1.1. Context and Motivation
+Chemical reaction networks are recurrent in real-world scenarios: cellular metabolic processes, interactions among
+atmospheric constituents, environmental phenomena such
+as cycling of nutrients and pollutants, the human gut microbiome, and industrial chemical reactors. Modeling these
+networks is challenging due to the inherent complexities of
+such systems. One type of complexity arises from nonlinear
+dynamics, which appear in particular when transcending
+one-to-one reactions. Another type of complexity arises
+from the existence of parallel and alternative sequences
+of reactions, termed pathways, which may give the same
+overall effect but involve distinct yet intersecting sets of
+molecules. Such pathways in reaction networks are manifested in diverse contexts: metabolic pathways in organisms
+for cellular metabolic networks, nutrient cycles in the environment, and synthesis plans in chemical reaction networks.
+The exploration of reaction networks to synthesize
+molecules has primarily been done experimentally in the
+wet laboratory. However, this process is labor intensive,
+costly, and limits the pace of exploration. In silico modeling
+and exploration of reaction networks have the potential to
+speed up the process and guide manual efforts. The finer
+the physical details included in the modeling of the reaction
+networks, the more accurate the results can be expected to
+1
+=============================
+MILP to search for pathways in Reaction Networks
+be. The ultimate way of doing that would be to construct the
+complex free energy landscape for the full reaction network,
+which then, in principle, would allow for the full simulation
+of reactions, as these are ultimately guided by the laws of
+thermodynamics. However, we believe that this is currently
+past any modeling and computational capacities available. A
+first and more realistic step towards the goal is using chemical potentials to determine if a given reaction is favorable
+in thermodynamical terms, and then use only the favorable
+reactions in the exploration of the reaction networks.
+1.2. Previous Work
+Thermochemistry data have been used to suggest pathways
+in reaction networks through pathfinding algorithms and a
+linear combination of the lowest cost pathways in that network (McDermott et al., 2021). In thermodynamics-based
+metabolic flux analysis (Henry et al., 2007), the mass balance constraints of metabolic flux analysis are augmented
+by additional thermodynamic constraints to produce flux
+distributions and metabolite activity profiles free from thermodynamic infeasibilities. In (Schmiedl & Seifert, 2007),
+nonequilibrium thermodynamics was developed to explore
+reaction networks, employing a stochastic trajectory-based
+approach to define energy, entropy, and heat dissipation
+along reactions. Building upon stochastic thermodynamics,
+a nonequilibrium thermodynamic framework for open reaction networks has been formulated (Rao & Esposito, 2016),
+governed by deterministic rate equations with mass action
+kinetics and introducing a nonequilibrium Gibbs free energy
+quantifying the minimal work required to induce nonequilibrium states from an equilibrium state. This nonequilibrium Gibbs free energy is minimized as the open detailedbalanced network relaxes to an equilibrium state, aligning
+with the maximum entropy principle. Circuit theory has
+been applied to reaction networks (Avanzini et al., 2023) extending the chemical analogs of Kirchhoff’s laws to predict
+reaction currents within complex reaction networks. (Szederk´enyi & Hangos, 2011) utilizes linear programming to
+identify complex balanced realizations of mass action kinetics in reaction networks. (Szederk´enyi & Hangos, 2011;
+Johnston et al., 2011; Johnston, 2021) have introduced numerical procedures for determining weakly reversible reaction networks using integer linear programming (ILP),
+emphasizing the importance of ILPs in identifying specific
+network properties. Mixed integer linear programming has
+been employed to prune reaction networks using experimental data and to understand complex chemical systems
+in (Willis & von Stosch, 2016).
+Much of the work cited in the preceding paragraph primarily focuses on theoretical formulations, with few executable
+implementations. In contrast, MØD (mod, 2024; Andersen
+et al., 2016) is a software package developed to generate
+and analyze reaction networks. MØD models molecules
+using undirected graphs with attributes, hence with each
+atom explicitly represented, and reactions are modeled by
+rules for transforming molecule graphs. Reaction networks
+can automatically be generated from a set of rules and a
+set of starting molecules using the graph transformation
+engine of MØD. The outcome is a directed multihypergraph
+representing the reaction network. The pathways in such
+reaction networks can then be queried using integer hyperflows as a formal model (Andersen et al., 2019) and the
+reaction network can be queried using computational means
+for the presence of the specified pathway. This framework
+allows for a flexible, yet precise specification of pathways
+and a search for such pathways by computational means.
+However, the methodology (Andersen et al., 2019) currently
+does not incorporate any dynamics in the modeling of the
+reaction network.
+1.3. Our Contribution
+In this paper, we incorporate thermodynamic principles into
+the existing hyperflow model in MØD. In particular, we develop methods based on mixed integer linear programming
+(MILP) that allow thermodynamic constraints to be added
+to the specification of pathways when searching for these
+in the MØD framework. Our methods can return several
+alternative pathways, and these can be ranked on the basis
+of thermodynamic-based metrics.
+We note that returning multiple pathways can significantly
+increase the practical value of the investigations. Models
+of reaction networks and estimations of thermodynamic
+parameters are inherent simplifications of reality. Hence,
+any single pathway returned may turn out to be less desirable
+in the face of further details of the chemical situation. Hence,
+having a number of highly ranked pathways available from
+which the practitioner can choose is a more robust strategy.
+In our method, we need to assign chemical potentials to the
+molecules in the reaction network to calculate the Gibbs
+free energies for its reactions. In the current implementation,
+we use the semi-empirical method GFN2-xTB (Bannwarth
+et al., 2021), which provides a good balance between accuracy of the thermodynamic parameters and the ability to
+handle larger molecules. However, it can be replaced by
+any other method to assign chemical potentials if the user
+desires so. For generality we refer to the chosen method
+as a thermodynamic oracle. We note that using a thermodynamic oracle to calculate the chemical potentials of the
+molecules in an automated fashion has the added benefit of
+being applicable in rule-based generative systems where the
+chemical space is expanded on the fly and the molecules
+generated are unknown at the start.
+To the best of our knowledge, there currently does not exist
+a computational method for searching for pathways in reaction networks based on thermodynamic constraints that
+2
+=============================
+MILP to search for pathways in Reaction Networks
+combines MILP with the wide applicability and speed of
+semiempirical tight-binding methods. In Section 5, we give
+further details of the comparison of our work with existing
+frameworks.
+1.4. Paper Structure
+The remainder of this paper is organized into the following sections. In Section 2, we formulate our modeling of
+reaction networks and pathways. In Section 3, which constitutes the core part of the paper, we give the details of our
+approach. In Section 4, we demonstrate the usability of our
+method, by applying them on a reaction network involving
+hydrogen cyanide (HCN). In Section 5, we give the comparison mentioned above with some existing frameworks. In
+conclusion, we summarize the future directions of the work
+as a follow-up to the present. Some additional technical
+details and discussions are given in the Appendices 6.
+2. Definitions
+In this section, we present our model for reaction networks
+and pathways, namely directed hypergraphs and integer
+hyperflows, respectively. This section is based on (Andersen
+et al., 2019) which have used these concepts.
+2.1. Directed Hypergraphs
+A reaction network consists of a set of molecules V and
+a set of reactions E. Each reaction e ∈ E is generally a
+many-to-many mapping of molecules, which can be written
+as the formal sum:
+X
+v∈V
+s−
+vev − →
+X
+v∈V
+s+
+vev
+where s−
+ve and s+
+ve denote the stoichiometric coefficients,
+that is, the number of molecules of v that are used, respectively produced, by reaction e. The sum is over the entire set
+of molecules V in the reaction network, and for molecules
+v that do not participate in a particular reaction e, we have
+s−
+ve = s+
+ve = 0. Hence, a reaction network is formally well
+represented as a directed multi-hypergraph (V, E), where
+the set V of vertices represents molecules and the set E of
+directed multihyperedges represents reactions. A directed
+multi-hyperedge e ∈ E is an ordered pair (e−, e+) of multisets of vertices. The elements of e− model the reactants
+of the reaction, with each reactant v appearing s−
+ve times,
+and correspondingly e+ and s+
+ve model the products of the
+reaction (note that the use of + and − is swapped compared
+to the notation in (Andersen et al., 2019)). Figure 1 shows a
+hypergraph with eight vertices and eleven hyperedges. As
+examples, hyperedge e0 ≡ ({v0}, {v1}) represents the oneto-one reaction v0 → v1, hyperedge e3 ≡ ({v0, v1}, {v3})
+represents the many-to-one reaction v0 + v1 → v3, hyperedge e2 ≡ ({v2, v2}, {v1}) represents the many-to-one
+reaction 2v2 → v1, hyperedge e4 ≡ ({v3}, {v0, v1}) represent the one-to-many reaction v3 → v0 + v1, hyperedge e7 ≡ ({v3}, {v5, v5}) represent the one-to-many reaction v3 → 2v5, and hyperedge e9 ≡ ({v3, v4}, {v7, v8})
+represents the many-to-many reaction v3 + v4 → v7 + v8.
+On a related note, standard usage of the term ‘reaction’ implies the breaking and forming of chemical bonds. However,
+physical processes that do not alter the set of bonds in a
+molecule yet involve energy transformations, thereby affecting the molecule’s ability to participate in a reaction.
+For instance, some reactions occur only when a molecule is
+excited into a higher energy state, or certain molecules (such
+as phosphorus or sulfur) are in specific phases. Although
+such transitions are not conventionally termed ‘reactions,’
+they are elementary processes accompanied by a change in
+free energy. Consequently, in the rest of this paper we will
+use the term reaction to denote this broader set of relations
+between classes of molecules.
+2.2. Integer Hyperflows
+A pathway is a set of reactions that transform some available
+source molecules into desired target molecules. To model
+pathways, the concept of an integer hyperflow f in a hypergraph H = (V, E) was introduced (Andersen et al., 2019),
+which we now explain.
+A pathway is viewed as a vector fE ∈ N|E|
+0 , that is, an
+assignment of a non-negative integer to each edge in E,
+denoting how many times the corresponding reaction appears in the pathway. Furthermore, two vectors fin ∈ N|V |
+0
+and fout ∈ N|V |
+0 denote for each molecule in V the amount
+it is consumed as the source molecule and, respectively,
+produced as the target molecule, by the pathway.
+The net effect of a pathway on the number of molecules in
+the system is completely specified by fin and fout.
+S+ · fE − S− · fE = fout − fin (1)
+where S− is a |V | × |E| matrix with entries s−
+ve and S+ is
+a |V | × | E| matrix with entries s+
+ve. In hypergraph terminology, S− and S+ are the out-incidence matrix and the
+in-incidence matrix, respectively. 1 The matrices S− and
+S+ for the hypergraph in Figure 1 are shown in Figure 2.
+To unify the three vectors fE, fin, and fout into a single flow
+vector on hyperedges, (Andersen et al., 2019) introduced for
+each v ∈ V two so-called half-edges e+
+v = (∅, v) and e−
+v =
+(v, ∅). These represent the addition of v as source molecule
+1In other settings, S− and S+ are called the reactant stoichiometric matrix and the product stoichiometric matrix. A single
+stoichiometric matrix, defined as S = S+ − S−, is less expressive
+for modeling reaction networks, as the role of catalysts and autocatalytic molecules cannot be captured. In some contexts, fin and
+fout are called external compounds.
+3
+=============================
+MILP to search for pathways in Reaction Networks
+v2v0 v1
+v3 v4
+v6
+e0 e1
+e3 e4 e5 e6
+e8 e10
+e2
+e9e7
+v7 v8v5
+(a)
+v2v0 v1
+v3 v4
+v6
+1 0
+0 0 1 0
+0 1
+0
+00
+v7 v8v5
+1 2
+1 (b)
+v2v0 v1
+v3 v4
+v6
+1 0
+1 0 0 0
+1 0
+0
+00
+v7 v8v5
+2
+1
+(c)
+v2v0 v1
+v3 v4
+v6
+0 0
+0 0 1 0
+0 1
+1
+00
+v7 v8v5
+4
+1 (d)
+Figure 1. A directed hypergraph 1a, where circles are vertices and the squares are hyperedges. The other three subfigures 1b, 1c, and 1d
+show possible integer hyperflows in the hypergraph, each representing a pathway, where hyperedges with non-zero flow are drawn in
+bold. The inflow and the outflow are depicted as arrows in and out of the source and target vertices of the pathway. Hyperedges with
+multiple copies of a vertex as source or target are depicted with parallel arrows. See for instance e7, which has v5 twice as a target and
+thus represents the reaction v3 → 2v5.
+to the system and the removal of v as target molecule from
+the system, respectively. Setting
+E+ = {e+
+v | v ∈ V }
+E− = {e−
+v | v ∈ V }
+E = E ∪ E+ ∪ E−,
+the extended hypergraph isH = (V, E) and (Andersen et al.,
+2019) define an integer hyperflow to be a vector f ∈ N|E|
+0
+satisfying the flow conservation constraint
+∀v ∈ V :
+X
+e∈E
+s+
+vefe −
+X
+e∈E
+s−
+vefe = 0 (2)
+Here, s−
+ve is an entry in the |V | × |E| out-incidence matrix
+of H, s+
+ve is an entry in the |V | × |E| in-incidence matrix of
+H, and fe is an entry in f. The constraint in Equation (2) is
+easily seen to be equivalent to the constraint in Equation (1).
+A detailed discussion of how integer hyperflows relate to,
+and differ from, other similar concepts such as elementary
+modes, extreme pathways, and flux balance analysis can be
+found in Section 2.6 of (Andersen et al., 2019).
+In Figure 1, three possible hyperflows in a hypergraph are
+depicted. The unboxed integers are the flow values on the
+half-edges, while the boxed integers are the flow values for
+hyperedges in E. For clarity, only half-edges with non-zero
+flow values are shown.
+One key feature of integer hyperflows is that they give a
+flexible and generic way to specify pathways via constraints
+on the flow on half-edges. This may be as straightforward
+as specifying an overall reaction for the pathway by fixing
+the flow on the half-edges for the molecules in the source
+and target sets and setting the flow to zero for the rest of
+the half-edges. Or one may specify upper and lower limits
+for some half-edges and free values for others, for instance
+4
+=============================
+MILP to search for pathways in Reaction Networks
+
+
+e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 e10
+v0 1 1
+v1 1 1
+v2 2 1 1
+v3 1 1
+v4 1 1 1
+v5
+v6
+v7
+v8
+
+
+
+
+e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 e10
+v0 1 1
+v1 1 1 1
+v2 1
+v3 1
+v4 1
+v5 2
+v6 1 1
+v7 1
+v8 1
+
+
+Figure 2. A representation of the hypergraph from Figure 1 as an out-incidence matrix S− (left) and an in-incidence matrix S+ (right).
+Only non-zero entries are shown. Since the hypergraph has 9 vertices and 11 hyperedges, the matrices have dimensions 9 × 11.
+to ask if there is any way to produce at least some target
+molecules using any amount of source molecules, while at
+the same time allowing waste products.
+Then a search for pathways fulfilling the specification
+amounts to finding flow vectorsf obeying those constraints,
+in addition to the constraint in Equation (2). Since integer
+hyperflows are integer valued, it is natural to model the
+situation with an ILP and search for f using an ILP solver.
+This idea has been implemented as part of the software system MØD (mod, 2024). The result is a powerful and flexible
+tool for specifying and searching for pathways (integer hyperflows) in a given reaction network (hypergraph). The
+flexibility is further increased by the possibility of having
+flow values in the ILP objective function such that flow solutions minimizing side products can be found. The flow
+values on hyperedges can enter the specification and/or optimization, allowing for the search for solutions to minimize
+the use of a given reaction deemed particularly expensive to
+include in the pathway.
+3. Methods
+We aim to incorporate elements from thermodynamics to
+refine the existing search query for pathways in reaction
+networks. Analogous to typical thermodynamic problems,
+where pathways maximizing the work done by the flow of
+heat between the system and the reservoir are sought (such
+as the cycle of a heat engine), we seek pathways in our
+system to maximize the chemical work done (interpreted
+as maximizing the production of the target molecules) by
+directing the flow of molecules along specific reactions on
+the free energy landscape.
+Classical thermodynamics—contrary to the ‘dynamics’ in
+the name—is used to study systems at equilibrium, or near
+equilibrium, when the thermodynamic driving forces are in
+exact balance. In a closed system, the concentrations of the
+molecules in the system would be such that the chemical
+potentials of all the molecules in the reaction network would
+be the same. To achieve the required flow along the pathway
+returned by our method, one has to perturb the system from
+equilibrium by tweaking the molecular concentrations in
+the directions returned by the solution. In practical scenarios, this is done by supplying a steady inflow of the source
+molecules and removing the target molecules from the system to maintain a non-zero thermodynamic driving force
+along the pathway. For perturbations that are small enough,
+the equations from classical thermodynamics describing the
+equilibrium situation can still be used as a first-order approximation. The gradient of the chemical potential in general,
+or in our case, the difference in the chemical potentials of
+the target molecules and the source molecules in an elementary reaction serves as the thermodynamic force driving a
+reaction. In the linear regime, the flow for each reaction
+would be directly proportional to the thermodynamic forces
+driving the flow. The forces driving the flows in a reaction
+network might not remain linear functions of the difference
+in the chemical potentials farther from the equilibrium, resulting in non-linear dynamics. Therefore, in this work, we
+would restrict ourselves to analyzing the system perturbed,
+within acceptable limits, from the equilibrium, so that using equations from equilibrium thermodynamics does not
+introduce large errors into the calculations.
+3.1. Mathematical Formulation
+The first step to make the search more realistic is to assign
+the chemical potentials to the vertices and add constraints
+to allow only thermodynamically favorable reactions in the
+returned pathway. Chemical potentials are real-valued numbers. Hence, the inclusion of customized linear constraints
+and objective functions involving floating-point variables
+for the chemical potentials and concentrations of molecules
+requires us to extend the existing ILP model in MØD to one
+using MILP incorporating these variables. This is the key
+focus of the current work.
+MILP attempts to model the system with linear inequalities
+involving some variables (both integers and floats, hence
+mixed) that describe the system. An infeasible system of
+inequalities indicates that there is no solution to the problem
+under those specific constraints. When a feasible solution
+space exists, one often attempts to optimize the solution by
+maximizing (or minimizing) the value of some objective
+function. In Section 3.1.1, we develop the structure of the
+5
+=============================
+MILP to search for pathways in Reaction Networks
+MILP model using logical constraints using implications,
+followed by linearizing it so that it can be solved using a
+solver in Section 3.2.2.
+3.1.1. C ONSTRAINT -BASED MODEL
+Since we are extending the existing integer hyperflow formulation defined earlier, the base ILP formulation for modeling
+flow conservation in pathways in reaction networks is inherited from that work.
+∀v ∈ V :
+X
+e∈E
+s+
+vefe −
+X
+e∈E
+s−
+vefe = 0 (2)
+Any set of integer flow values on E induces some overall
+reaction, which corresponds to flow values on E+ ∪ E−
+that make Equation (2) hold. However, the set of available
+source molecules is often constrained by practical considerations such as cost, ease of availability, and purity. Similarly,
+for the flow to be of practical utility, we could be interested in flows which maximize the outflow of a particular
+molecule, produce minimum byproducts, and perhaps limit
+the use of particularly expensive reactions. Such conditions are modeled as constraints on the flow values fe, in
+particular for e in E+ and E−, but potentially also in E.
+These constraints constitute a structural specification of the
+pathway searched for:
+Structural specification constraints on fe for e ∈ E (3)
+To incorporate thermodynamics into the modeling, we assign a chemical potential for each vertex v, xG0
+v , under
+standard physical conditions, which are calculated using a
+thermodynamic oracle described later. The differences in
+the chemical potentials of the target set and the source set in
+a reaction e, x∆G
+e , serve as the thermodynamic force driving
+the reaction, dictating the direction of flow of matter along
+that hyperedge. In the linear regime, not far away from
+the equilibrium, the thermodynamic flow on a particular
+hyperedge is directly proportional to the thermodynamic
+force driving it. The difference in chemical potential for a
+reaction can be manipulated by altering the concentrations
+of the molecules involved. We choose to represent the log
+concentration of a molecule v by the variable xK
+v . The
+nudged difference in chemical potentials for a reaction e is
+represented as the variable x∆G
+e , after taking into account
+the effect of the log concentration xK
+v , of the molecules
+involved in the reaction e. We would like to have an assignment of variables xK
+v (within practical limits) such that the
+pathway consists of reactions with only negative differences
+in chemical potentials, in other words, thermodynamically
+favorable reactions.
+The flow fe through a hyperedge e must be positive:
+∀e ∈ E : 0 ≤ fe (4)
+Since the reactions are reversible, separate hyperedges are
+added for the forward and backward directions. Under specific physical conditions, thermodynamic forces dictate that
+either the forward or the backward direction of a reversible
+reaction is more likely. The direction of flow is in the direction in which the difference in the chemical potential of a
+hyperedge e, x∆G
+e , is negative. The following implication
+constraint ensures that the pathway returned by the MILP
+solver consists of thermodynamically favorable reactions:
+∀e ∈ E : fe > 0 = ⇒ x∆G
+e ≤ 0 (5)
+The difference in chemical potential, x∆G
+e under arbitrary
+log concentration values, xK
+v of the molecules participating
+in the reactione is calculated from the difference in chemical
+potential under standard conditions, xG0
+v , by the equations:
+∀e ≡ (e−, e+) ∈ E :
+x∆G
+e =
+ X
+v∈e+
+xG0
+v −
+X
+v∈e−
+xG0
+v
+!
++ RT ·
+ X
+v∈e+
+xK
+v −
+X
+v∈e−
+xK
+v
+!
+(6)
+The molecules on the left and right sides of an elementary
+reaction belong to e− and e+ respectively. R is the universal
+gas constant (in appropriate units) while T is the absolute
+temperate of the system. Therefore, RT is a constant for the
+system. The log concentration of the molecules, xK
+v , is allowed to vary within a range
+
+xK
+v
+
+min ≤ xK
+v ≤
+
+xK
+v
+
+max, set
+by practical and physical constraints detailed in Appendix
+B, to mimic the conditions inside a reactor.
+
+xK
+v
+
+min ≤ xK
+v ≤
+
+xK
+v
+
+max (7)
+Note that the dependence on the difference in the chemical potentials of a reaction e on the concentrations of the
+molecules involved is not linear.
+x∆G
+e = x∆G0
+e + RT ln
+Q
+v∈e+ conc(v)Q
+v∈e− conc(v)
+
+= x∆G0
+e + RT
+ln 10
+ 
+log
+ Y
+v∈e+
+conc(v)
+!
+− log
+ Y
+v∈e−
+conc(v)
+!!
+= x∆G0
+e + RT
+ln 10
+ X
+v∈e+
+log conc(v)
+−
+X
+v∈e−
+log conc(v)
+!
+where,
+x∆G0
+e =
+X
+v∈e+
+xG0
+v −
+X
+v∈e−
+xG0
+v
+6
+=============================
+MILP to search for pathways in Reaction Networks
+However, it can be represented as a linear expression, if the
+variable is chosen to be the log concentration of the corresponding molecule v, xK
+v ≡ log10 conc(v), in the linear
+program.
+3.1.2. O BJECTIVE FUNCTION
+Formulating the search for pathways in reaction networks as
+an MILP allows us to add an implication constraint to rule
+out pathways containing one or more individual reactions
+not favored by thermodynamics. However, it enables us
+to exploit another feature of MILPs, namely the objective
+function to quantify the likelihood of the pathway.
+We would like to formulate the search for pathways as an optimization problem aimed at maximizing the outflow of the
+target molecule(s). To maximize the intended objective, we
+attempt to maximize the net thermodynamic force driving
+the flow. Considering the net thermodynamic forces driving
+the flow to be the sum of the thermodynamic driving force
+for each individual reaction in the pathway, we choose as
+objective function the minimization of the cumulative sum
+of the difference in chemical potentials for each constituent
+reaction with a non-zero flow.
+max
+
+ X
+e: fe>0
+x∆G
+e
+
+ (8)
+This choice of the objective function (8) is a heuristic that
+fits well with the cost of perturbing the system so that the
+queried flow is effected with all reactions being thermodynamically driven in the required direction.
+The motivation behind choosing this particular objective
+function can also be argued for from the perspective of
+maximizing the probability of the pathway. We interpret the
+free energy difference to be the measure of the probability
+of the reaction as
+p(e) ∼ exp
+ 
+−x∆G
+e
+
+(9)
+Assuming individual reactions in the pathway as independent events, the probability that the sequence of reactions in
+the pathway occurs is given by
+p
+
+ ^
+e: fe>0
+e
+
+ =
+Y
+e:fe>0
+p(e)
+∼
+Y
+e: fe>0
+exp
+ 
+−x∆G
+e
+
+= exp
+
+−
+X
+e:fe>0
+x∆G
+e
+
+
+Since ∀(x, y) : x ≤ y ⇐ ⇒ exp(x) ≤ exp(y), maximizing the probability of the pathway is equivalent to minimizing the objective function (Equation (8)).
+3.1.3. T EMPORAL ORDERING OF MOLECULES
+The ILP formulation of the problem (Andersen et al., 2019)
+accounts for the conservation of the for each molecule, but
+not for temporal ordering of the reactions in the returned
+flow. In scenarios such as synthesis planning (Bradshaw
+et al., 2020; Fagerberg et al., 2018), we would like to interpret a pathway as a directed acyclic process that generates
+the target molecule(s). We therefore introduce constraints
+to enforce a partial temporal order on the found pathways.
+The ordering is implemented by introducing a supplementary integer variable tv for each vertex v that keeps track of
+their ordering in the pathway. The conditiontu < t v implies
+that the vertex u is visited by the flow before the vertex v.
+This is ensured by the following implication constraint:
+∀e ≡ (e−, e+) ∈ E :
+fe ≥ 1 = ⇒ tv ≥ tu + 1, (10)
+∀ pairs (u, v) such that u ∈ e−, v ∈ e+
+That is, the constraint ensures that reactants are assigned a
+lower order than products of a reaction with flow. We acknowledge that it can be too restrictive to enforce constraints
+to return pathways with an assigned temporal ordering of
+vertices because they would eliminate all pathways with
+cycles in them. Cycles are present whenever catalysts are
+used and in numerous metabolic networks. We merely suggest the possibility of adding such constraints as part of the
+larger MILP model. There might be other use cases where
+these temporal constraints should be disabled in the model.
+In these cases, the realizability question for pathways can
+be addressed using a separate, more robust tool using the
+computationally more involved formalism of Petri nets on
+top of the MILP solver. We refer the reader to a detailed
+study (Banke et al., 2023) for a more thorough treatment of
+this issue of realizability of pathways.
+3.2. Implementation
+The objective function (8) is a conditional sum: the value of
+the variable x∆G
+e is added to the objective function only if
+the corresponding hyperedge is used in the pathway. It needs
+to be converted into a simple linear sum of a set of MILP
+variables before the MILP solver can evaluate it. In addition,
+constraints (5) and (10) in the mathematical formulation
+of the problem have been specified as implications. They
+need to be linearized before fed into the MILP solver. This
+section describes these implementation details for the MILP
+model formulated in Section 3.1.1.
+3.2.1. I MPLEMENTING THE OBJECTIVE FUNCTION
+The objective function (8) minimizes the cumulative sum
+of the differences in chemical potentials along the pathway min
+P
+e: fe>0 x∆G
+e
+
+, rather than the simple sum of
+7
+=============================
+MILP to search for pathways in Reaction Networks
+Case of fe (15) (16) Implication for ze
+fe = 0 ze ≤ 0 M · ze ≥ 0 ze = 0
+fe = k > 0 ze ≤ k M · ze ≥ k z e = 1
+Table 1. The linear constraints in Equations(15) and (16) are equivalent to the bi-implication constraints in Equations (11) and (12).
+the differences in chemical potentials. For all reactions
+e, min
+ P
+e∈E x∆G
+e
+
+, in the reaction network. For each
+hyperedge e, a binary variable ze ∈ { 0, 1} is introduced,
+indicating whether that hyperedge is used in the pathway,
+by the following constraints:
+ze = 0 ⇐ ⇒ fe = 0 (11)
+ze = 1 ⇐ ⇒ fe > 0 (12)
+We define an additional variable x∆G
+e for each hyperedge,
+which is assigned by the following constraints:
+x∆G
+e = 0 ⇐ ⇒ ze = 0 (13)
+x∆G
+e = x∆G
+e ⇐ ⇒ ze = 1 (14)
+The objective function is defined as the sum of these
+|E| variables for all hyperedges in the hypergraph;
+min
+ P
+e∈E x∆G
+e
+
+. Hyperedges that are not utilized by the
+pathway have x∆G
+e = 0 and would not contribute to the
+value of the objective function, implementing the objective
+function as a linear expression.
+3.2.2. L INEARIZING THE CONSTRAINTS
+The bi-implication constraints, Equations (11) and (12), associating the boolean variables ze to the edges e are implemented using the big-M method (Cococcioni & Fiaschi,
+2020), where M > 0 is a large positive integer constant. 2
+∀e ∈ E :
+ze ≤ fe (15)
+M · ze ≥ fe (16)
+The expansion of how the added linear constraints in Equations (15) and (16) lead to the assignment of ze that satisfies
+the implication constraints in Equations (11) and (12) is
+shown in Table 1.
+The implication constraint in Equation (5) determines
+whether a hyperedge can be used in the flow depending
+on the differences in the chemical potentials for the hyper2The constant M has to be larger than the possible values of the
+variables in the MILP formulation which include the flows fe for
+the hyperedges and the chemical potentials xG0
+v for the vertices (in
+atomic units). In our current implementation M = 100 suffices.
+edges x∆G
+e . This is linearized as follows:
+∀e ∈ E :
+x∆G
+e + M · (ze − 1) ≤ 0 (17)
+The equivalence of the added linear constraints in Equation (17) with the implication constraint in Equation (5) is
+shown in Table 2.
+The bi-implication constraints in Equations (13) and (14)
+assign the variable x∆G
+e with the differences in the chemical potentials for the hyperedges for the evaluation of the
+objective function. Using the variables ze, we implement
+the constraints as
+∀e ∈ E :
+x∆G
+e − x∆G
+e ≤ M (1 − ze) (18)
+x∆G
+e − x∆G
+e ≥ −M (1 − ze) (19)
+x∆G
+e ≤ M · ze (20)
+x∆G
+e ≥ −M · ze (21)
+The expansion of how the added linear constraints in Equations (18), (19), (20), and (21) lead to the desired assignment of x∆G
+e satisfying the implication constraints in Equations (13) and (14) is shown in Table 3.
+The implication constraint in Equation (10) assigns the temporal ordering tv to each vertex v. It is implemented as a
+linear constraint as
+∀ pairs (u, v) | ∃ e ≡ (e−, e+) with u ∈ e−, v ∈ e+ :
+tv − tu − |V |(ze − 1) − 1 ≥ 0 (22)
+∀v ∈ V,
+0 ≤ tv ≤ |V | (23)
+The constraint in Equation (22) enforces the assignment
+tv > t u only if the corresponding hyperedge is used in the
+hyperflow. The size of the set of vertices in the hypergraph
+|V | is used instead of the large integer M in the constraint
+in Equation (22) and as an upper bound for the temporal
+ordering variable tv for each vertex v in the constraint in
+Equation (23). The number of constraints added to the
+MILP model to determine the topological sorting of the
+vertices is O
+ 
+|V |2
+.
+3.3. Implemented Model
+For an overview, the entire set of variables in the model is
+listed in Table 5 and constants in Table 4. The mixed integer
+linear program developed in the earlier sections and given
+to the MILP solver is summarized here.
+8
+=============================
+MILP to search for pathways in Reaction Networks
+Case of fe Implication for ze Case of x∆G
+e (5) satisfied? (17) satisfied?
+fe = 0 ze = 0 x∆G
+e > 0 True True
+fe = 0 ze = 0 x∆G
+e ≤ 0 True True
+fe > 0 ze = 1 x∆G
+e > 0 False False
+fe > 0 ze = 1 x∆G
+e ≤ 0 True True
+Table 2. The linear constraint in Equation (17) is equivalent to the implication constraint in Equation (5).
+Constraint on x∆G
+e by
+Case of ze Case of x∆G
+e (18) (19) (20) (21) Implication for x∆G
+e
+ze = 0 x∆G
+e > 0 ≤ 0 ≥ 0 = 0
+ze = 0 x∆G
+e ≤ 0 ≤ 0 ≥ 0 = 0
+ze = 1 x∆G
+e > 0 Cannot happen
+ze = 1 x∆G
+e ≤ 0 ≥ x∆G
+e ≤ x∆G
+e = x∆G
+e
+Table 3. The linear constraints of Equation (18), (19), (20), and (21) assign x∆G
+e according to the bi-implication constraints in Equations (13) and (14). Note that the third case cannot happen due to Equation (5), because x∆G
+e > 0 = ⇒ fe = 0 = ⇒ ze = 0.
+min
+ X
+e∈E
+x∆G
+e
+!
+(24)
+∀v ∈ V :
+X
+e∈E
+s+
+vefe −
+X
+e∈E
+s−
+vefe = 0 (2)
+Structural specification constraints on fe for e ∈ E (3)
+∀e ≡ (e−, e+) ∈ E :
+0 ≤ fe (4)
+0 ≥ x∆G
+e + M · (ze − 1) (17)
+x∆G
+e =
+ X
+v∈e+
+xG0
+v −
+X
+v∈e−
+xG0
+v
+!
++ RT ·
+ X
+v∈e+
+xK
+v −
+X
+v∈e−
+xK
+v
+!
+(6)
+M (1 − ze) ≥ x∆G
+e − x∆G
+e (18)
+−M (1 − ze) ≤ x∆G
+e − x∆G
+e (19)
+M · ze ≥ x∆G
+e (20)
+−M · ze ≤ x∆G
+e (21)
+∀(u, v)|u ∈ e−, v ∈ e+ :
+0 ≤ tv − tu − |V |(ze − 1) − 1 (15)
+∀v ∈ V :
+0 ≤ tv ≤ |V | (16)
+
+xK
+v
+
+min ≤ xK
+v ≤
+
+xK
+v
+
+max (7)
+The computational complexity of finding MILP solutions
+is in general NP-hard (Karp, 1972), and so is the restricted
+case of finding chemical pathways (Andersen et al., 2012).
+Despite this worst-case complexity, modern MILP solvers
+efficiently handle most practically relevant instances in reasonable time. From a practical perspective, it is often valuable to explore multiple optimal or near-optimal solutions—
+however, MILP solvers generally provide the optimal solution. Some solvers, e.g., IBM ILOG CPLEX, do provide
+a so-called solution pool facility for enumerating multiple
+solutions, but there is little user control over how it is populated, in particular how solutions are compared for equality.
+The thermodynamics module described in this contribution is implemented as an extension of the larger software package MØD (Andersen et al., 2016), available at
+http://mod.imada.sdu.dk/. The package offers
+the option of using multiple MILP solvers, currently IBM
+ILOG CPLEX, Gurobi, and Coin-OR CBC. For the results
+presented, we have used Coin-OR CBC (Forrest et al., 2024;
+Lougee-Heimer, 2003). MØD implements a MILP enumeration algorithm on top of the solver in use. A set of integer
+or binary variables to enumerate over can be specified. This
+enumeration in MØD proceeds as tree search algorithm
+on the domains of this set of variables, with calls to the
+MILP solver evaluating the feasibility of obtaining optimal
+solutions to the subproblems.
+In the MILP model presented, there are variables with a continuous domain to represent the concentrations and chemical potentials of the molecules. We do not consider minor
+changes in these variables to represent a new solution, as
+long as the underlying flow is unchanged. Hence, the enumeration is over the variables fe, ∀e ∈ E. The resulting
+output is a list of different integral flows, listed in the order
+of increasing value of the objective function (24).
+9
+=============================
+MILP to search for pathways in Reaction Networks
+Constant datatype description
+M integer a big integer used for linearizing the constraints
+(type promoted to float, if required)
+xG0
+v float chemical potential of a vertex v under standard physical
+conditions as assigned by the thermodynamic oracle
+x∆G0
+e float differences in chemical potential of in-vertices and out-vertices
+of a hyperedge e under standard physical conditions
+Table 4. Constants in the proposed MILP formulation. The constants M and xG0
+v are provided as input, while the constants x∆G0
+e are
+calculated based on the given xG0
+v .
+MILP variable datatype description
+fe integer flow variable for a hyperedge e, non-negative
+ze boolean indicator variable for a hyperedge e
+denoting if it is used in the flow
+x∆G
+e float differences in chemical potential of in-vertices
+and out-vertices of a hyperedge e
+after accounting for their concentrations
+x∆G
+e float copy of x∆G
+e used in the (linearized) objective function
+xK
+v float log concentration of a vertex v
+tv integer topological ordering number for vertex v, non-negative
+Table 5. Variables in the proposed MILP formulation.
+3.4. Thermodynamic Oracle
+Given a reaction network, we assign chemical potentials
+to the molecules using what we had earlier referred to
+as a ‘thermodynamic oracle’. Using quantum mechanical methods based on DFT as this ‘thermodynamic oracle’
+quickly becomes impractical as the number of electrons in
+the molecule (denoted by n) increases. Calculating the electron density in a molecule using DFT is an iterative process.
+Each step invokes gradient descent, which scales beyond
+O(n3) for classical DFT based methods for a single-point
+calculation because it involves matrix inversions. After the
+electron density for the molecule is optimized, it can be
+used to calculate the electronic contribution to the energy
+of a molecule. Machine-learned relations for potential assignment exist; (Zubatyuk et al., 2021) require optimized
+atomic coordinates to determine potentials, while (No ´e
+et al., 2020; Li & Jiang, 2021; Tavakoli et al., 2022; Rahaman & Gagliardi, 2020) utilize the connectivity of the
+molecular graph or even a string representation of it (Pinheiro et al., 2020). However, these machine-learned relations might not be well generalizable; they could perform
+poorly when molecules sufficiently different from those in
+the dataset are encountered (van Tilborg et al., 2022; Vijay et al., 2022; Vassilev-Galindo et al., 2021). Ideally,
+kinetic rate parameters would have to be incorporated into
+the search for pathways in a reaction network as integer
+flows because they dictate which reactions actually occur in
+the system and how fast. However, calculating activation
+free energies using DFT-based quantum mechanical methods to determine these kinetic parameters would demand
+more time and computational resources.
+As an alternative, this work adopts a compromise oracle
+based on equilibrium thermodynamics. This approximation
+has some theoretical basis as the Evans–Polanyi–Semenov
+principle states that within a class of reactions, the thermodynamics of the reaction acts as a proxy for the kinetics of
+the reaction. It allows us to substitute the energy barrier for
+a reaction with its free energy difference, resulting in the
+relation in Equation (9). Specifically, to balance accuracy,
+efficiency, generalizability, and running time, we employ
+a semi-empirical method, GFN2-xTB (Bannwarth et al.,
+2021), for potential assignment. Although this method compromises accuracy compared to DFT, the errors are acceptable to demonstrate the utility of the mathematical model on
+an example reaction network. We detail the thermodynamic
+oracle to assign chemical potentials to the molecules xG0
+v ,
+in the reaction network in Appendix A. An advantage of
+this modular approach is that it provides the user freedom to
+substitute the proposed thermodynamic oracle with another
+tool, for example, pretrained neural networks, mapping a
+molecule to its chemical potential (or even the reactions to
+their kinetic parameters) depending on the desired accuracies and available computational resources.
+10
+=============================
+MILP to search for pathways in Reaction Networks
+4. Results
+In this section, we demonstrate the method on a reaction network involving hydrogen cyanide, formamidic acid, and
+formamide, which has been studied in (Kua & Thrush,
+2016). The reaction network was generated using MØD
+by the expansion of the molecular space with the input
+molecules HCN, NH3, and H2O, by the recursive application of the graph transformation rules listed in Appendix
+C. In the graphs in Appendix C, individual molecules are
+represented as undirected labeled graphs (with atoms represented as vertices, labeled by the element symbol, and
+bonds are represented as edges, labeled by bond types).
+Stereoinformation is not represented. Molecular graphs
+also constitute the vertices of the hypergraph representing
+the reaction network. The graph transformation rules in
+Appendix C represent classes of reactions, i.e., reaction templates. The left-hand side of the rules is a subgraph, which
+may be substituted by the right-hand side subgraph, when a
+match has been found in a molecular graph present in the
+reaction network. This executes a reaction, thereby expanding the molecular space. Following (Kua & Thrush, 2016),
+the expansion was restricted to only generate molecules
+with a maximum of three carbon, three nitrogen, and three
+oxygen atoms. Moreover, only stable molecules (xG0
+v ≤ 0)
+were kept. The generated reaction network consists of 67
+vertices and 202 hyperedges, and is shown in Figure 6 for
+completeness. A list of all molecules and reactions in the
+reaction network can be found in the associated GitHub
+repository (dat, 2024). An estimate of the atomic coordinates of the molecules was deduced from their connectivity
+using Open Babel (Yoshikawa & Hutchison, 2019). Using
+xTB (Bannwarth et al., 2021), this geometry was then refined and used to calculate the chemical potentials under
+standard conditions with water as the solvent.
+The primary objective was to study the energetics of the
+condensation pathways of the smaller input molecules into
+larger oligomers, with implications for the prebiotic synthesis of amino acids, and to compare it with the pathways
+reported in (Kua & Thrush, 2016). Therefore, the MILP was
+set up to query the pathways with HCN, NH3, and H2O
+as the source molecules and the trimer of formamide (numbered 17 in (Kua & Thrush, 2016)) as the target molecule.
+The MILP formulated to search for pathways with the given
+input and output vertices had 336 variables. As a sanity check, the enumerated list of flow solutions returned
+by the solver included the pathway suggested in (Kua &
+Thrush, 2016), although not as the optimal solution when
+scored according to Equation (24). This is depicted in Figure 3. The sum of free energies of reactions in this pathway is −171.926 kJ mol−1, while the sum of free energies
+weighted by the number of times it is used in the pathway
+yields −399.835 kJ mol−1. This pathway uses four unique
+reactions and six different molecules. Two of them are used
+v0
+v1
+3
+e1
+v2
+2
+e2
+v3
+1
+e3
+v4
+1
+e4
+v5
+3
+3
+1
+(a) The conventional pathway from previous studies of the reaction
+network from (Kua & Thrush, 2016).
+vertex molecular structure in (Kua & Thrush, 2016)
+v0 HCN 1
+v1 H2O not numbered
+v2 HO NH 4
+v3 O NH2 5
+v4 O NH
+OH
+NH2 16
+v5 O NH
+OH
+NH
+OH
+NH2 17
+(b) List of molecules used in the pathway.
+vertex inFlow outFlow x∆G
+v xK
+v tv
+v0 3 0 −5.507 1 .00 0
+v1 3 0 −5.068 1 .00 0
+v2 0 0 −10.610 1 .00 1
+v3 0 0 −10.625 1 .00 2
+v4 0 0 −21.249 −3.00 5
+v5 0 1 −31.869 −3.00 8
+(c) Values assigned by the MILP solver the the variables for the
+vertices.
+hyperedge fe in(v) out( v) x∆G
+e
+e1 3 v0, v1 v2 −94.141
+e2 2 v2 v3 −39.628
+e3 1 v2, v3 v4 −8.524
+e4 1 v3, v4 v5 −29.632
+P
+e x∆G
+e = −171.926P
+e fe · x∆G
+e = −399.835
+(d) Values assigned by the MILP solver the the variables for the
+hyperedges.
+Figure 3. 3a: The pathway with the sum of free energies−171.926
+kJ mol−1 and Table 3b: the molecules used with the corresponding
+number in the earlier work (Kua & Thrush, 2016). Table 3c and
+Table 3d: The MILP solution with the x∆G
+v values are in atomic
+units (from xTB) while the x∆G
+e are in kJ mol−1. The xK
+v values
+are the dimensionless equivalent of log10
+[concentration]
+1 mol lit−1 .
+multiple times, making seven reactions in total (sum of flows
+assigned to the hyperedges).
+Although thermodynamics might provide insight into the
+equilibrium flows in the reaction network, it does not describe the path to that equilibrium. Each reaction has an
+associated barrier energy that must be overcome for the
+reaction to occur. Enumerating pathways using our imple11
+=============================
+MILP to search for pathways in Reaction Networks
+v0
+v1
+2
+e1
+v2
+1
+e5
+v6
+1
+e6
+v7
+1
+e7
+v5
+3
+3
+1
+(a) The best-scoring pathway in the considered reaction network.
+vertex molecular structure in (Kua & Thrush, 2016)
+v0 HCN 1
+v1 H2O not numbered
+v2 HO NH 4
+v6 HO N NH not present
+v7 HO N
+OH
+NH2 tautomer of 16
+v5 O NH
+OH
+NH
+OH
+NH2 17
+(b) List of molecules used in the pathway.
+vertex inFlow outFlow x∆G
+v xK
+v tv
+v0 3 0 −5.507 1 .00 0
+v1 3 0 −5.068 1 .00 0
+v2 0 0 −10.610 1 .00 1
+v6 0 0 −16.159 −3.00 2
+v7 0 0 −21.241 1 .00 3
+v5 0 1 −31.869 −3.00 5
+(c) Values assigned by the MILP solver the the variables for the
+vertices.
+hyperedge fe in(v) out( v) x∆G
+e
+e1 2 v0, v1 v2 −94.141
+e5 1 v0, v2 v6 −122.072
+e6 1 v1, v6 v7 −28.321
+e7 1 v2, v7 v5 −61.162
+P
+e x∆G
+e = −305.697P
+e fe · x∆G
+e = −399.837
+(d) Values assigned by the MILP solver the the variables for the
+hyperedges.
+Figure 4. 4a: The pathway with minimum sum of free energies
+(−305.697 kJ mol−1) returned as the optimal by our model and
+Table 4b: the molecules used with the corresponding number in
+the earlier work. Table 4c and Table 4d: MILP solution and the
+assignment of the MILP variables for the optimal pathway with
+the units same as in Figure 3.
+mentation of the MILP formulation of the problem provides
+the pathway in Figure 4 as one with the minimum value of
+the objective function (−305.697 kJ mol−1). This pathway
+utilizes six different molecules, four unique reactions, and
+five reactions in all to realize the pathway, fewer than the
+previously reported pathway. Since the difference in the
+chemical potential between the source and target molecules
+is fixed, choosing hyperedges with larger free energy differences would increase the value of the objective function.
+Using reactions with larger free energy differences to ‘cover’
+the net difference in the chemical potential, lead to fewer
+reactions being used in the pathway.
+The main source of difference in the objective function
+value in the two pathways is the chemical potential of the
+molecule v6 that is not present in the conventional pathway.
+The conventional pathway in (Kua & Thrush, 2016) is more
+symmetric and appealing due to the stepwise nucleophilic
+attack on the carbonyl C atom by the amine N atom of an
+adjacent v3 molecule that is repeated twice to generate v5.
+We observe that the log concentration variables are always
+assigned extremal values by the constraint in Equation (7).
+This is likely an artifact of using an MILP solver with an
+objective function for the problem. An MILP is a convex
+optimization problem in which minimizing the objective
+function (involving a subset of the MILP variables) results
+in a solution located at a vertex of the convex space defined
+by the constraints. The bounds for the variables are handcrafted and it might be more realistic to assign different
+bounds for the log concentration variable for each vertex.
+Alternatively, a better interpretation of the values assigned
+to the variables xK
+v may be the direction in which the equilibrium concentrations are perturbed to achieve the desired
+flow. For example, the concentration values in Table 4c can
+be interpreted as the concentrations ofv6 and v5 are reduced
+and those of v0, v1, v2, and v7 are increased to achieve a
+greater difference in the potentials for a net outflow of the
+molecule v5 given input molecules v0 and v1.
+rank P
+e fe
+P
+e ze |v| obj (24) P
+e fe · x∆G
+e
+0 5 4 6 −305.697 −399.837
+1 6 5 7 −306.697 −399.837
+2 6 5 7 −305.696 −399.836
+3 6 4 6 −211.556 −399.836
+4 6 4 6 −211.556 −399.836
+5 7 5 7 −211.555 −399.836
+6 6 4 6 −211.554 −399.836
+7 5 3 5 −211.554 −399.836
+8 7 5 7 −211.554 −399.836
+9 5 3 5 −211.554 −399.836
+10 6 4 6 −211.554 −399.836
+11 7 4 6 −171.927 −399.836
+12 7 4 6 −171.926 −399.835
+Table 6. All enumerated pathways to the target molecule in the
+network.
+An exhaustive search of the reaction space led to the identification of 13 distinct reaction pathways (sol, 2025), listed
+in Table 6 in the order of increasing objective function 24.
+The respective columns list the rank, the total number of
+reactions used, the number of unique reactions used, the
+number of molecules involved, the objective function(24)
+and the sum of the free energy differences of the reactions
+12
+=============================
+MILP to search for pathways in Reaction Networks
+weighted by the flows. Note that the last column gives the
+net free energy difference, which is path-independent and
+therefore the same for all the listed pathways. These pathways were enumerated in 866 seconds on an AMD® Ryzen
+5 PRO 4650U CPU (2.1 GHz) utilizing 8 threads.
+5. Discussion
+In this section, we give a detailed comparison of our methods with some existing frameworks. Thermodynamicsbased metabolic flux analysis (TMFA) (Henry et al., 2007)
+uses linear constraints, but despite similarities in parts of
+the thermodynamic modeling, the problem addressed is different, with some of the key differences being:
+• TMFA generates flux distributions without thermodynamically infeasible reactions, while our method
+searches for explicitly specified pathways without thermodynamically unfavorable reactions. The flux vector
+generated by TMFA is real-valued, as opposed to integral flows in the pathways determined by our method.
+A pathway involves an integer number of times that a
+reaction is used, which aligns well with integer flows.
+• TMFA uses a curated dataset of metabolites with chemical potentials determined by group contribution methods. In our case a semi-empirical method (GFN2-xTB)
+is used to assign chemical potentials to the molecules
+in the reaction network. However, it can be substituted
+by any suitable ‘oracle’ that maps a molecule to its
+Gibbs free energy of the user’s choice. This provides
+flexibility and a wider applicability to this method.
+• In this case, a ranking of the enumerated results is
+possible on the basis of thermodynamics-inspired metrics. Restricting the flow variables to integers allows
+us to enumerate solutions over the integral variables
+(i.e., generating not just a single solution but many).
+Additionally, a partial ordering of the vertices can be
+enforced in the returned integer hyperflow solutions, in
+order to guarantee their realizability as synthesis plans.
+We now turn to a comparison with some of the other existing
+frameworks. Formulating the problem as an MILP allows us
+to leverage the many algorithmic advances made in the field
+of MILP solvers. This may be one reason why we are able
+to analyze comparatively larger reaction networks than (Miangolarra & Castellana, 2023; Schmiedl & Seifert, 2007;
+Cant´u & Nicolis, 2006; Beasley & Planes, 2006; Planes &
+Beasley, 2008). A further difference from these works is
+that they utilize kinetic rate equations derived from the law
+of mass action (reactions under kinetic control), whereas
+our focus is on the differences in chemical potentials of the
+molecules in the reaction network near equilibrium (reactions under thermodynamics control). However, stochastic algorithms offer a computational alternative to analyze
+even larger reaction networks and query pathways to specific molecules, especially when reaction templates are not
+known for the classes of reactions of interest (Barter et al.,
+2023; Blau et al., 2021; Zichi et al., 2024).
+Weighted directed graphs have been utilized to model the
+thermodynamic phase space of a reaction network in (McDermott et al., 2021). (McDermott et al., 2021) uses a
+constant positive edge weight derived from the Gibbs free
+energy of the reaction, while we utilize the free energies
+themselves for a more direct analysis based on thermodynamics. Several cheminformatics tools and automated protocols to explore reaction networks computationally utilize
+reactive molecular dynamics simulations (Mart´ınez-N´u˜nez
+et al., 2021) or chemical heuristics (Liu et al., 2021; Dana
+et al., 2023; Young et al., 2021; Shebek et al., 2023). To the
+best of our knowledge, there does not exist any computational framework for explicitly specifying and searching for
+pathways in reaction networks while simultaneously incorporating thermodynamic constraints in the present form.
+6. Conclusion
+Thermodynamics emerged from efforts to analyze the operation of steam engines while maximizing their work. In a nice
+analogy, the search for pathways may be phrased as viewing
+reaction networks as chemical engines in which we want to
+maximize the output of some target molecule(s). Recognizing that thermodynamics, encapsulated by the Gibbs free
+energies of the reactions, play a pivotal role in determining
+the probability of a reaction, this work focuses on developing ways to integrate them into the search for pathways.
+Exploring pathways with favorable energy profiles involves
+challenging navigation of a large and complex energy landscape where the driving thermodynamic forces are influenced by the concentration ratios, inflows of the source
+molecules, and outflows of the target molecules. This work
+attempts to address part of that challenge. However, there
+might be several refinements, some of which we list here:
+1. The constraint enforcing that only reactions with negative free energies are allowed in the returned pathways (implemented through the constraint in Equation (5)) may be overly stringent. Under experimental
+conditions, the reactions observed to occur do not always align with those predicted to occur theoretically:
+the thermal decomposition of lithium carbonate is observed to occur in practice despite being predicted to
+be thermodynamically unfavorable using computed (or
+experimental) free energies for the reaction. However,
+reactions predicted to be thermodynamically favorable
+do not always occur in practice because they have a
+high energy barrier (like the allotropic conversion of
+13
+=============================
+MILP to search for pathways in Reaction Networks
+diamond into graphite). Therefore, there should be
+some flexibility in delineating the boundary between
+those reactions that are considered likely and included
+in the pathway and those that are not, to bring the
+model closer to reality. Such extensions of the current
+modeling should be fairly straightforward.
+2. The objective function minimizes the sum of the Gibbs
+free energies of the reactions in the pathway. However,
+this approach might favor a pathway with more extreme
+values for the free energies rather than one with more
+moderate free energy values. Therefore, it might be
+worthwhile to explore alternative objective functions,
+such as the min-max, in addition to the min-sum used
+here.
+3. The current formulation disregards the kinetics of individual reactions. However, the probability of a reaction
+occurring is determined to a substantial extent by the
+reaction barrier height, and not only by the concentration of the reactants and the products. As a result,
+our framework might include a reaction in the returned
+pathway with a favorable thermodynamic driving force
+but too high a reaction barrier, making it a slow and
+rate-limiting step for the entire pathway. On the other
+hand, coming up with a generic ‘kinetic oracle’ with
+wide applicability to estimate the barrier heights for
+diverse reactions poses a significant challenge. The
+transition states determining the barrier heights are
+saddle points on the potential energy surface, unlike reactants or products that are minima and can be located
+by gradient descent optimization methods.
+Hence, we do not claim this work to be the final in the quest
+to incorporate thermodynamics into the search for pathways
+in reaction networks. Still, we believe that it constitutes
+a valuable step forward, and we end by summarizing its
+virtues. We provide a systematic and thermodynamically
+informed approach to optimize the computational search for
+pathways in reaction networks.
+Modeling pathways as integer hyperflows gives results that
+can be interpreted in mechanistic terms, as each molecule is
+present in integral quantities. Formulating the problem as
+an MILP problem and utilizing an MILP solver allows us
+to obtain solutions with reasonable computational resources
+and time. It allows enumeration of pathways over the integral flow variables, facilitating a systematic exploration
+of pathways in the reaction network. Returning several
+solutions to pathway queries is an asset, as the answer becomes more robust to possible errors in the calculations of
+chemical potentials of the molecules and to other artifacts
+of the simplification of reality inherent in any modeling.
+Moreover, it offers alternatives to choose from if the optimal solution turns out to be unattainable under controlled
+industrial reactor or laboratory conditions.
+Finally, the application of our framework to a reaction network, in Section 4, based on real-life chemistry acts as a
+proof-of-concept and illustrates the computational feasibility and analytic potential of our methods.
+Acknowledgements
+This work was supported by generous funding from the
+European Union’s Horizon 2021 Research and Innovation
+program under Marie Sklodowska-Curie Grant Agreement
+No. 101072930 (TACsy — Training Alliance for Computational Systems Chemistry). The authors would also like to
+thank Dr. Maike Bergeler, BASF SE, Ludwigshafen, Germany, for suggesting the use of xTB software.
+References
+supplementary data repository on GitHub. https://github.com/
+AdittyaPal/thermodynamicsWithILP.git, 2024.
+MØD. http://mod.imada.sdu.dk, 2024.
+Open Babel Github repository. https://github.com/openbabel/
+openbabel, 2024.
+list of solutions returned by the solver. https://github.
+com/AdittyaPal/thermodynamicsWithILP/blob/
+5f7aed70fe8706bbe0ffc2efedd68316d44e0f42/
+listOfSolutions.pdf, 2025.
+Andersen, J., Flamm, C., Merkle, D., and Stadler, P. F. Maximizing output and
+recognizing autocatalysis in chemical reaction networks is NP-complete. J Syst
+Chem, 3(1), 01 2012. doi: 10.1186/1759-2208-3-1. URL https://doi.org/
+10.1186/1759-2208-3-1 .
+Andersen, J. L., Flamm, C., Merkle, D., and Stadler, P. F. A Software Package for
+Chemically Inspired Graph Transformation. In Graph Transformation, pp. 73–88,
+Cham, 2016. Springer International Publishing. URL https://doi.org/10.
+1007/978-3-319-40530-8_5 .
+Andersen, J. L., Flamm, C., Merkle, D., and Stadler, P. F. Chemical Transformation
+Motifs—Modelling Pathways as Integer Hyperflows. IEEE/ACM Trans. Comput.
+Biol. Bioinformatics, 16(2):510–523, April 2019. ISSN 1545-5963. doi: 10.1109/
+TCBB.2017.2781724. URL https://doi.org/10.1109/TCBB.2017.
+2781724.
+Avanzini, F., Freitas, N., and Esposito, M. Circuit theory for Chemical Reaction
+Networks. Phys. Rev. X, 13:021041, Jun 2023. doi: 10.1103/PhysRevX.13.021041.
+URL https://doi.org/10.1103/PhysRevX.13.021041.
+Banke, S., Fagerberg, R., Andersen, J. L., Flamm, C., Merkle, D., and Stadler, P. F.
+On the Realisability of Chemical Pathways, 2023. URL https://doi.org/
+10.1007/978-981-99-7074-2_32 .
+Bannwarth, C., Caldeweyher, E., Ehlert, S., Hansen, A., Pracht, P., Seibert, J., Spicher,
+S., and Grimme, S. Extended tight-binding quantum chemistry methods. WIREs
+Computational Molecular Science, 11(2):e1493, 2021. doi: 10.1002/wcms.1493.
+URL https://doi.org/10.1002/wcms.1493.
+Barter, D., Clark Spotte-Smith, E. W., Redkar, N. S., Khanwale, A., Dwaraknath,
+S., Persson, K. A., and Blau, S. M. Predictive stochastic analysis of massive
+filter-based electrochemical reaction networks. Digital Discovery, 2:123–137,
+2023. doi: 10.1039/D2DD00117A. URL http://dx.doi.org/10.1039/
+D2DD00117A.
+Beasley, J. E. and Planes, F. J. Recovering metabolic pathways via optimization. Bioinformatics, 23(1):92–98, 10 2006. ISSN 1367-4803.
+doi: 10.1093/bioinformatics/btl554. URL https://doi.org/10.1093/
+bioinformatics/btl554.
+Blau, S. M., Patel, H. D., Spotte-Smith, E. W. C., Xie, X., Dwaraknath, S., and
+Persson, K. A. A chemically consistent graph architecture for massive reaction
+networks applied to solid-electrolyte interphase formation. Chem. Sci., 12:4931–
+4939, 2021. doi: 10.1039/D0SC05647B. URL http://dx.doi.org/10.
+1039/D0SC05647B.
+14
+=============================
+MILP to search for pathways in Reaction Networks
+Bradshaw, J., Paige, B., Kusner, M. J., Segler, M. H. S., and Hern´andez-Lobato, J. M.
+Barking up the right tree: an approach to search over molecule synthesis DAGs,
+2020. URL https://arxiv.org/abs/2012.11522.
+Cant´u, A. G. and Nicolis, G. Toward a Thermodynamic Characterization of Chemical
+Reaction Networks. Journal of Non-Equilibrium Thermodynamics, 31(1):23–46,
+2006. doi: 10.1515/JNETDY .2006.003. URLhttps://doi.org/10.1515/
+JNETDY.2006.003.
+Cococcioni, M. and Fiaschi, L. The Big-M method with the numerical infinite M. M.
+Optim Lett, 15:2455–2468, September 2020. doi: 10.1007/s11590-020-01644-6.
+URL https://doi.org/10.1007/s11590-020-01644-6 .
+Dana, A. G., Johnson, M. S., Allen, J. W., et al. Automated reaction kinetics
+and network exploration (Arkane): A statistical mechanics, thermodynamics,
+transition state theory, and master equation software. International Journal
+of Chemical Kinetics , 55(6):300–323, 2023. doi: 10.1002/kin.21637. URL
+https://doi.org/10.1002/kin.21637.
+Fagerberg, R., Flamm, C., Kianian, R., Merkle, D., and Stadler, P. F. Finding the K best synthesis plans. J Cheminform , 10(19), April 2018.
+doi: 10.1186/s13321-018-0273-z. URL https://doi.org/10.1186/
+s13321-018-0273-z .
+Forrest, J., Ralphs, T., Vigerske, S., et al. coin-or/cbc: Release releases/2.10.12,
+August 2024. URL https://doi.org/10.5281/zenodo.13347261.
+Henry, C. S., Broadbelt, L. J., and Hatzimanikatis, V . Thermodynamics-Based
+Metabolic Flux Analysis. Biophysical Journal, 92(5):1792–1805, 2007. ISSN
+0006-3495. doi: 10.1529/biophysj.106.093138. URL https://doi.org/10.
+1529/biophysj.106.093138.
+Johnston, M. Analysis of mass-action systems by split network translation. J Math
+Chem, 60:195–218, November 2021. doi: 10.1007/s10910-021-01299-3. URL
+https://doi.org/10.1007/s10910-021-01299-3 .
+Johnston, M., Siegel, D., and Szederk ´enyi, G. A linear programming approach to
+weak reversibility and linear conjugacy of chemical reaction networks. J Math
+Chem, 50:274–288, September 2011. doi: 10.1007/s10910-011-9911-7. URL
+https://doi.org/10.1007/s10910-011-9911-7 .
+Karp, R. M. Reducibility among combinatorial problems. In Complexity of Computer
+Computations, pp. 85–103, NY , 1972. Plenum Press. URL https://doi.
+org/10.1007/978-1-4684-2001-2_9 .
+Kua, J. and Thrush, K. L. HCN, Formamidic Acid, and Formamide in Aqueous
+Solution: A Free-Energy Map. The Journal of Physical Chemistry B, 120(33):
+8175–8185, 2016. doi: 10.1021/acs.jpcb.6b01690. URL https://doi.org/
+10.1021/acs.jpcb.6b01690.
+Li, J. and Jiang, X. Mol-BERT: An Effective Molecular Representation with BERT for
+Molecular Property prediction. Wireless Communications and Mobile Computing,
+2021(1):7181815, 2021. doi: 10.1155/2021/7181815. URL https://doi.
+org/10.1155/2021/7181815.
+Liu, M., Grinberg Dana, A., Johnson, M. S., et al. Reaction Mechanism Generator
+v3.0: Advances in Automatic Mechanism Generation. Journal of Chemical Information and Modeling, 61(6):2686–2696, 2021. doi: 10.1021/acs.jcim.0c01480.
+URL https://doi.org/10.1021/acs.jcim.0c01480.
+Lougee-Heimer, R. The common optimization interface for operations research:
+Promoting open-source software in the operations research community. IBM J.
+Res. Dev., 47(1):57–66, January 2003. ISSN 0018-8646. doi: 10.1147/rd.471.0057.
+URL https://doi.org/10.1147/rd.471.0057.
+Mart´ınez-N´u˜nez, Emilio, Barnes, L., G., et al. AutoMeKin2021: An open-source
+program for automated reaction discovery. Journal of Computational Chemistry,
+42(28):2036–2048, 2021. doi: 10.1002/jcc.26734. URL https://doi.org/
+10.1002/jcc.26734.
+McDermott, M. J., Dwaraknath, S. S., and Persson, K. A. A graph-based network
+for predicting chemical reaction pathways in solid-state materials synthesis. Nat
+Commun, 12, April 2021. doi: 10.1038/s41467-021-23339-x. URL https:
+//doi.org/10.1038/s41467-021-23339-x .
+Miangolarra, A. and Castellana, M. On Non-ideal Chemical Reaction Networks and Phase Separation. J Stat Phys , 190(23), November 2023.
+doi: 10.1007/s10955-022-03037-8. URL https://doi.org/10.1007/
+s10955-022-03037-8 .
+No´e, F., Tkatchenko, A., M ¨uller, K.-R., and Clementi, C. Machine learning for molecular simulation. Annual Review of Physical Chemistry , 71
+(V olume 71, 2020):361–390, 2020. ISSN 1545-1593. doi: 10.1146/
+annurev-physchem-042018-052331. URL https://doi.org/10.1146/
+annurev-physchem-042018-052331 .
+Pinheiro, G. A., Mucelini, J., Soares, M. D., Prati, R. C., Da Silva, J. L. F., and Quiles,
+M. G. Machine learning prediction of nine molecular properties based on the
+SMILES representation of the QM9 quantum-chemistry dataset. The Journal of
+Physical Chemistry A, 124(47):9854–9866, 2020. doi: 10.1021/acs.jpca.0c05969.
+URL https://doi.org/10.1021/acs.jpca.0c05969.
+Planes, F. J. and Beasley, J. E. A critical examination of stoichiometric and pathfinding approaches to metabolic pathways. Briefings in Bioinformatics, 9(5):
+422–436, 04 2008. ISSN 1467-5463. doi: 10.1093/bib/bbn018. URL https:
+//doi.org/10.1093/bib/bbn018.
+Rahaman, O. and Gagliardi, A. Deep learning total energies and orbital energies of large organic molecules using hybridization of molecular fingerprints.
+Journal of Chemical Information and Modeling , 60(12):5971–5983, 2020.
+doi: 10.1021/acs.jcim.0c00687. URL https://doi.org/10.1021/acs.
+jcim.0c00687.
+Rao, R. and Esposito, M. Nonequilibrium Thermodynamics of Chemical Reaction
+Networks: Wisdom from Stochastic Thermodynamics. Phys. Rev. X, 6:041064,
+Dec 2016. doi: 10.1103/PhysRevX.6.041064. URL https://doi.org/10.
+1103/PhysRevX.6.041064.
+Rappe, A. K., Casewit, C. J., Colwell, K. S., Goddard, W. A. I., and Skiff, W. M.
+UFF, a full periodic table force field for molecular mechanics and molecular
+dynamics simulations. Journal of the American Chemical Society , 114(25):
+10024–10035, 1992. doi: 10.1021/ja00051a040. URL https://doi.org/
+10.1021/ja00051a040.
+Salvy, P., Fengos, G., Ataman, M., Pathier, T., Soh, K. C., and Hatzimanikatis, V .
+pyTFA and matTFA: a Python package and a Matlab toolbox for Thermodynamicsbased Flux Analysis. Bioinformatics, 35(1):167–169, 07 2018. ISSN 1367-4803.
+doi: 10.1093/bioinformatics/bty499. URL https://doi.org/10.1093/
+bioinformatics/bty499.
+Schmiedl, T. and Seifert, U. Stochastic thermodynamics of chemical reaction
+networks. The Journal of Chemical Physics , 126(4):044101, 01 2007. ISSN
+0021-9606. doi: 10.1063/1.2428297. URL https://doi.org/10.1063/
+1.2428297.
+Shebek, K. M., Strutz, J., Broadbelt, L. J., and Tyo, K. E. J. Pickaxe: a Python library
+for the prediction of novel metabolic reactions. BMC Bioinformatics, 24(106),
+March 2023. doi: 10.1186/s12859-023-05149-8. URL https://doi.org/
+10.1186/s12859-023-05149-8 .
+Szederk´enyi, G. and Hangos, K. Finding complex balanced and detailed balanced realizations of chemical reaction networks. J Math Chem, 49:1163–1179,
+March 2011. doi: 10.1007/s10910-011-9804-9. URL https://doi.org/
+10.1007/s10910-011-9804-9 .
+Tavakoli, M., Mood, A., Van Vranken, D., and Baldi, P. Quantum mechanics and
+machine learning synergies: Graph attention neural networks to predict chemical
+reactivity. Journal of Chemical Information and Modeling , 62(9):2121–2132,
+2022. doi: 10.1021/acs.jcim.1c01400. URL https://doi.org/10.1021/
+acs.jcim.1c01400.
+van Tilborg, D., Alenicheva, A., and Grisoni, F. Exposing the limitations of molecular machine learning with activity cliffs. Journal of Chemical Information
+and Modeling, 62(23):5938–5951, 2022. doi: 10.1021/acs.jcim.2c01073. URL
+https://doi.org/10.1021/acs.jcim.2c01073.
+Vassilev-Galindo, V ., Fonseca, G., Poltavsky, I., and Tkatchenko, A. Challenges for
+machine learning force fields in reproducing potential energy surfaces of flexible
+molecules. The Journal of Chemical Physics , 154(9):094119, 03 2021. ISSN
+0021-9606. doi: 10.1063/5.0038516. URL https://doi.org/10.1063/
+5.0038516.
+Vijay, S., Kastlunger, G., Chan, K., and Nørskov, J. K. Limits to scaling relations
+between adsorption energies? The Journal of Chemical Physics, 156(23):231102,
+06 2022. ISSN 0021-9606. doi: 10.1063/5.0096625. URL https://doi.
+org/10.1063/5.0096625.
+Willis, M. J. and von Stosch, M. Inference of chemical reaction networks using
+mixed integer linear programming. Computers & Chemical Engineering , 90:
+31–43, 2016. ISSN 0098-1354. doi: 10.1016/j.compchemeng.2016.04.019. URL
+https://doi.org/10.1016/j.compchemeng.2016.04.019.
+15
+=============================
+MILP to search for pathways in Reaction Networks
+Yoshikawa, N. and Hutchison, G. Fast, efficient fragment-based coordinate generation for Open Babel. J Cheminform , 11(49), August 2019.
+doi: 10.1186/s13321-019-0372-5. URL https://doi.org/10.1186/
+s13321-019-0372-5 .
+Young, T. A., Silcock, J. J., Sterling, A. J., and Duarte, F. autodE: Automated Calculation of Reaction Energy Profiles— Application to Organic and Organometallic
+Reactions. Angewandte Chemie International Edition, 60(8):4266–4274, 2021.
+doi: 10.1002/anie.202011941. URL https://doi.org/10.1002/anie.
+202011941.
+Zichi, L., Barter, D., Sivonxay, E., Spotte-Smith, E. W. C., Mohanakrishnan, R. S.,
+Chan, E. M., Persson, K. A., and Blau, S. M. RNMC: kinetic Monte Carlo
+implementations for complex reaction networks.Journal of Open Source Software,
+9(104):7244, 2024. doi: 10.21105/joss.07244. URL https://doi.org/10.
+21105/joss.07244.
+Zubatyuk, R., Smith, J. S., Nebgen, B. T., Tretiak, S., and Isayev, O. Teaching a
+neural network to attach and detach electrons from molecules. Nat Commun, 12,
+August 2021. doi: 10.1038/s41467-021-24904-0. URL https://doi.org/
+10.1038/s41467-021-24904-0 .
+A. On assigning the Chemical Potentials
+One of the main enhancements to the thermodynamic
+modeling of reaction networks in this work is a more
+robust, transparent, and generic method of assigning the
+chemical potentials under standard physical conditions for
+molecules, xG0
+v , compared to relying on thermodynamic
+databases such as ( https://pytfa.readthedocs.
+io/en/latest/thermoDB.html) using the group
+contribution method, to infer the change in free energy
+for reactions, xG0
+e , as done in (Salvy et al., 2018). Using quantum chemical methods to assign these chemical
+potentials quickly becomes computationally resource intensive because the time complexity scales as O(N3). The
+density functional theory (DFT) calculations involve diagonalization of the N × N Hamiltonian matrix. The memory
+requirement scales as O(N2) due to the number of twoelectron integrals that contribute to the energy of the system.
+Moreover, it is an iterative process which is repeated until
+an acceptable convergence criterion is reached.
+Efficient software design necessitates striking a balance
+among the components in this work: expanding the molecular space, assigning chemical potentials to the molecules
+in the space, and solving the formulated MILP for queried
+pathways in the network. If DFT calculations are used, the
+calculation of chemical potentials took a significantly longer
+time compared to the remaining two components. Alternative semi-empirical methods offered a faster yet reasonable
+accurate way to assign chemical potentials to molecules.
+Therefore, we used xTB (Bannwarth et al., 2021) to estimate
+the chemical potentials of the molecules in the expanded
+reaction network. In the rest of this Section, we describe
+how we estimate the chemical potentials for the molecules
+from their representations as graphs.
+The molecules in the expanded reaction network were modeled as graphs, where individual vertices represented atoms
+(labeled by the symbol of the corresponding element), while
+edges represented bonds. The adjacency matrix of this graph
+was utilized to determine the connectivity of that molecule.
+Given a connectivity matrix that satisfies the valences of
+each atom in the molecule, a three-dimensional embedding
+for the molecule was generated using VSEPR theory. The
+OBBuilder class from the Open Babel (Yoshikawa &
+Hutchison, 2019; ope, 2024) library was used to generate
+the three dimensional coordinates for the atoms utilizing a
+combination of VSEPR rules and commonly encountered
+fragments.
+The generated geometry of the molecule was refined using 1000 iterations of conjugate gradient descent or until
+the change in energy (in atomic units, calculated using the
+universal force field (Rappe et al., 1992)) between successive iterations is less than 10−4. Next, OBForceField::
+WeightedRotorSearch() was utilized to systematically perform a tree search for a low energy conformer of
+the molecule, by biasing the expansion of the search tree
+toward the current low energy conformer. At each iterative
+expansion step, 25 conformers were generated, and 100 conjugate descent steps are executed on each. This leads to the
+generation of conformers with successively lower energies
+over subsequent iterations. The conformer with the lowest
+energy identified at the end of this search process was further subjected to 250 iterations of conjugate descent or until
+the energy tolerance of 10−5 was reached. The energy of
+a conformer was estimated at each step using the universal
+force field (Rappe et al., 1992). The result of this search process, the configuration of the low-energy conformer, which
+contains the three dimensional Cartesian coordinate of each
+atom in the molecule, was written into a .xyz file.
+The .xyz coordinate file generated by OpenBabel serves as
+an input file for xTB. xTB performs an optimization of the
+geometry of the structure, employing an energy tolerance
+of 5 × 10−8 Eh and a gradient tolerance of 5 × 10−5 Eh
+bohr−1. This is followed by the calculation of the Hessian
+matrix for the optimized structure and the chemical potentials at 298.15 K using standard translational, rotational,
+vibrational, and electronic partition functions from statistical mechanics under the coupled rigid-rotor and harmonic
+oscillator approximations.
+B. On the range of the concentration variable
+In addition to the free energies for the molecules xG0
+v , assigned by the thermodynamic oracle, the limits on the log
+concentration values of the molecules
+
+xK
+v
+
+min and
+
+xK
+v
+
+max
+have to be assigned by the user. The upper limit for the
+concentrations is a physical limit bounded by the concentration of the pure substance. Concentration is expressed in
+units of moles per liter (mol L−1) for liquids and solutions,
+while in terms of partial pressures (in Pa) for gases. For
+liquids, the maximum possible concentration value of the
+reactant would be that of the pure liquid, which is physically
+16
+=============================
+MILP to search for pathways in Reaction Networks
+constrained by the following:
+1 mol of pure liquid ≡ M kg of pure liquid
+1 mol of pure liquid ≡ M
+ρ L of pure liquid
+Maximum concentration ≡ ρ
+M mol L−1
+For gases, the maximum concentration is imposed by the
+physical constraint that it has to remain (an ideal) gas following the equation of state P V = nRT so that the equations
+from the kinetic theory of gases might still be applied to
+it. The concentration of a gas under some given physical
+condition of pressure P and temperature T is
+n
+V = P
+RT
+As the pressure is increased, or the temperature is decreased
+to increase the concentration, the gas ceases to behave as an
+ideal gas and starts to exhibit properties of the vapor phase.
+A change in the physical state of the substance would have a
+free energy of phase reaction involved, and it can no longer
+be modeled only using the equations considered here.
+The lower limit of the reactants is imposed by practical
+constraints because there are limits to the dilution that can
+be achieved under laboratory conditions. For a solution,
+an infinite dilution would lead to no solute (reactant) being
+present, and hence the reaction would not occur. For gases,
+there are lower limits to the pressures that can be achieved in
+laboratory vacuum settings. Reactions occurring in the solid
+phase (or on surfaces) are governed by different physical
+equations and cannot be expressed by this framework. For
+all practical purposes, we can assume that the reactants are
+solutions or gases satisfying the condition of a well-stirred
+reactor.
+For this work, we have chosen the limits in the concentration variables as
+
+xK
+v
+
+min = −3 and
+
+xK
+v
+
+max = 1 . These
+correspond to physical values of the concentrations between
+10−3 mol lit −1 and 101 mol lit −1. Although minimolar
+concentrations can be achieved under laboratory conditions
+using standard fludic procedures, a concentration of tens of
+molars is often encountered for pure liquids (the concentration of pure water is 55.56 mol lit−1). Although the same
+ranges for the log concentration values are used here for
+all of the molecules in the reaction network, the user might
+choose to assign different ranges for different molecules to
+make the model more realistic.
+C. Graph Transformation rules used
+The graph transformation rules used and the expanded reaction network are listed in this appendix.
+C
+N
+X
+H
+C
+N
+X
+H
+(a) Rule 1: Addition of water or ammonia to hydrogen cyanide (nitrile
+group) where X ∈ {N, O} to form an imine.
+C
+Y
+X
+H
+C
+Y
+X
+H
+(b) Rule 2: Addition of water or ammonia to a double bond where
+X, Y ∈ {N, O} (in an imine or carbonyl group respectively).
+X
+C Y
+H
+X
+C Y
+H
+(c) Rule 3: 1,2 to 2,3 bond shift of the double bond to form tautomers
+where X, Y ∈ {N, O}.
+X
+C
+Y
+H
+Z
+C
+X
+C
+Y
+H
+Z
+C
+(d) Rule 4: Addition of two molecules involving six atoms, where
+X, Y, Z ∈ {N, O}, modeling an aldol like addition to carbonyls and
+imines.
+Figure 5. Graph transformation rules (or reaction templates) used
+to generate the reaction network 6 in which pathways were queried.
+The reverse of rules 5b, 5c and 5d was used, while the reverse of
+rule 5a was not used while expanding the hypergraph.
+CHN
+g0
+NH3
+g1
+H2O
+g2
+NH2 NH
+p0,0
+OH NH
+p0,1
+NH
+NH
+NH
+p0,2
+NHNH2
+N
+p0,3
+NH
+O
+NH
+p0,4
+NHOH
+N
+p0,5
+OH
+NH2NHNH
+p0,6
+OH
+NH2NH2 N
+p0,7
+O
+NH
+NH2
+NH2
+p0,8
+OH
+NNH2
+NH2
+p0,9
+OH
+NH2
+NH2
+p0,10
+NH2
+NH2
+NH2
+p0,11
+OH
+NH2ONH
+p0,12
+OH
+NH2OH N
+p0,13
+OH
+OH
+NH2
+p0,14
+ONH2
+p0,15
+O
+NH NH2
+NH2
+p0,16
+O
+NH OH
+NH2
+p0,17
+NH
+NONH
+p0,18
+NH
+NOH N
+p0,19
+NHONH2
+ONH
+p0,20
+NHOH NH
+ONH
+p0,21
+NH OH
+NH2O
+N
+p0,22
+NHONH2
+OH N
+p0,23
+NHOH NH
+OH N
+p0,24
+NH OH
+NH2
+O
+N
+p0,25
+NH
+OH
+OHNH
+p0,26
+NH O
+NH
+p0,27
+NHO N
+OH NH2
+p0,28
+NHO
+NH
+O
+NH2
+p0,29
+NH O
+NHOH
+NH
+p0,30
+N
+NH
+NH2
+p0,31
+N
+O
+NH2
+p0,32
+N
+OH
+NH
+p0,33
+O
+NH2
+NH
+NH2
+p0,34
+OH
+NH
+NH
+NH2
+p0,35
+O
+NH2
+O
+NH2
+p0,36
+OH
+NH
+O
+NH2
+p0,37
+OH
+NH
+OH
+NH
+p0,38
+O
+OH
+NH2NH2
+ONH
+p0,39
+OH
+OHNHNH2
+ONH
+p0,40
+OH
+NH2NOH N
+p0,41
+O
+OH
+NH2NH2
+OH N
+p0,42
+OH
+OHNHNH2
+OH N
+p0,43
+O
+NHNH2
+OH N
+p0,44
+OH
+NNH2
+OH N
+p0,45
+O
+OH
+NH2
+NH
+OH
+NH
+p0,46
+OH
+OHNH
+NH
+OH
+NH
+p0,47
+OHOH
+NH2
+NH
+NH2
+p0,48
+OHO
+NH2
+NH2
+NH2
+p0,49
+OH
+OHNHNH2
+NH2
+p0,50
+OH
+NH2OH NH
+ONH
+p0,51
+OH
+NH2OH
+NH2
+O N
+p0,52
+O
+NHOH
+NH2
+O
+NH2
+p0,53
+OHOH
+NH2
+O
+NH2
+p0,54
+OH
+NH2OH NH
+OH N
+p0,55
+O
+NH
+OH
+NH2
+OH
+NH
+p0,56
+OH
+OH
+NH2
+OHNH
+p0,57
+O
+NOH
+NH2 OH
+NH2
+p0,58
+ONH2
+N
+p0,59
+O
+O
+NH
+p0,60
+OOH
+N
+p0,61
+O OH
+p0,62
+O
+NH
+O
+p0,63
+r0
+r0
+r0
+r0
+r0
+r0
+r1, r5, r6
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r5, r6
+r5, r6
+r0
+r0
+r0
+r0
+r0
+r0
+r0
+r0
+r0
+r0
+r0
+r0
+r0
+r0
+r0
+r0
+r0
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1, r5, r6
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1, r5, r6
+r1
+r1
+r1
+r1
+r1, r5, r6
+r1
+r1, r5, r6
+r1
+r1
+r1
+r1
+r1, r5, r6
+r1
+r1
+r1
+r1
+r2
+r2
+r2
+r2
+r2
+r2
+r2
+r2
+r2
+r2
+r2
+r2
+r2
+r2
+r2
+r2
+r2
+r2
+r2
+r2
+r2
+r2
+r2
+r2
+r2
+r2
+r2
+r2
+r2
+r2
+r2
+r2
+r2
+r2
+r2
+r2
+r2
+r2
+r5, r6
+r5, r6
+r5, r6
+r5, r6
+r5, r6r5, r6
+r5, r6
+r5, r6
+r5, r6
+r5, r6
+r5, r6
+r5, r6
+r5, r6
+r5, r6
+r5, r6
+r3, r4
+r3, r4
+r1, r5, r6
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r1
+r3, r4
+r3, r4
+r3, r4r3, r4
+r3, r4
+r3, r4
+r3, r4
+r3, r4
+r3, r4
+r3, r4
+Figure 6. Hypergraph with |V | = 67 and |E| = 202, representing
+the reaction network considered in this work, provided here for the
+sake of completeness.
+17

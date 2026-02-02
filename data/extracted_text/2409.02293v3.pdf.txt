@@ -1,0 +1,892 @@
+=============================
+Supplementary Information for Types of Size-Dependent Melting in Fe Nanoclusters: a
+Molecular Dynamics Study
+Louis E. S. Hoffenberg, Alexander Khrabry, a) Yuri Barsukov,b) Igor D. Kaganovich, c) and
+David B. Graves d)
+Department of Chemical and Biological Engineering, Princeton University, Princeton,
+New Jersey 08540
+(Dated: 31 March 2025)
+a)Andlinger Center for Energy and the Environment, Princeton University, Princeton, New Jersey 08540
+b)Princeton Plasma Physics Laboratory, Princeton, New Jersey 08540
+c)Electronic mail: ikaganov@pppl.gov; Princeton Plasma Physics Laboratory, Princeton, New Jersey 08540
+d)Electronic mail: dgraves@princeton.edu
+1
+arXiv:2409.02293v3 [physics.atm-clus] 27 Mar 2025
+=============================
+FIG. 1. Plot comparing binding energies (BEs) from the EAM-FS classical MD potential with BEs from
+DFT calculations from several works ? ? ? ? ? . The EAM-FS potential yields BEs among those from the
+DFT literature.
+FIG. 2. Plot comparing binding energies (BEs) from the EAM-FS classical MD potential with BEs from
+PBE0 DFT calculations for Fe clusters. Bulk α-Fe and (110)α-Fe binding energies are given as dash-dot
+and dashed lines, respectively. The EAM-FS potential (green) yields BEs close to that of PBE0 (orange)
+for many cluster sizes.
+2
+=============================
+FIG. 3. Atomic abstraction energies for Fe clusters up to 19 atoms with the EAM-FS classical MD
+potential, experiments? , and PBE0 DFT calculations. The EAM-FS potential (gray) yields abstraction
+near or between that of PBE0 (green) and experiments (blue) for many cluster sizes.
+FIG. 4. Plot of vapor pressure and temperature data from MD vapor-liquid NVE coexistence simulations.
+Fitting with the Clausius-Clapeyron relation allows for calculation of boiling point ( Tb) and latent heat
+of boiling (∆ Hb), close to experimental values for Fe: 3135 K and 3 .5 × 102 kJ/mol. A snapshot of an
+MD coexistence simulation at 4000 K is shown in the bottom left.
+3
+=============================
+Size-dependent second-order-like phase transitions in Fe nanocluster melting from
+low-temperature structural isomerization
+Louis E. S. Hoffenberg, Alexander Khrabry, a) Yuri Barsukov,b) Igor D. Kaganovich, b) and
+David B. Graves c)
+Department of Chemical and Biological Engineering, Princeton University, Princeton,
+New Jersey 08540
+(Dated: March 31, 2025)
+In this work, the melting phase transitions ofFen nanoclusters with 10≤n≤100 atoms
+are investigated using classical many-body molecular dynamics simulations. For many
+cluster sizes, surface melting occurs at much lower temperatures than core melting. Surface
+and core melting points, and energetic melting points (temperatures of maximum heat
+capacity,Cv) are calculated for all cluster sizes. Melting properties are found to be strong
+functions of cluster structure. Cluster sizes with closed-shell structures always have firstorder-like phase transitions. Almost one-third of cluster sizes in the analyzed range exhibit
+second-order-like phase transitions due to the presence of multiple structural configurations
+close in energy. 1-shell clusters with one to a few more atoms than a neighboring closedshell structure have very low surface melting points and very high energetic melting points
+compared to their closed-shell counterparts. In clusters above 50 atoms with certain core
+structures, melting of the surface before the core was observed.
+a)Andlinger Center for Energy and the Environment, Princeton University, Princeton, New Jersey 08540
+b)Princeton Plasma Physics Laboratory, Princeton, New Jersey 08540
+c)Electronic mail: dgraves@princeton.edu
+1
+arXiv:2409.02293v3 [physics.atm-clus] 27 Mar 2025
+=============================
+I. INTRODUCTION
+Nanoparticles (NPs) – i.e., particulate material with characteristic dimensions under 100
+nm – have interesting properties that make them desirable for catalytic 1,2, optoelectronic 3, and
+biomedical4 applications, among many others. These properties can depend on many factors like
+nanoparticle size, composition, degree of crystallinity, and other structural elements. The phase of
+the NP can have a significant effect on properties since atoms in liquid particles have considerably
+more mobility than in solid form. For example, it has been proposed that carbon nanotube (CNT)
+growth on catalytic iron NPs depends in part on carbon precursor adsorption, surface diffusion,
+and dissolution into the NP 5,6 – all of which can be influenced by the NP phase 7. The transition
+between solid and liquid NP phases is therefore of potential importance in multiple applications.
+The melting points for NPs are known to differ from those of their corresponding bulk
+materials8–10. NP melting temperatures are lower than the bulk melting point due to larger
+surface-atom-to-volume-atom ratios 11. Surface atoms are bonded to fewer atoms than the inner
+atoms are, so smaller NPs require less energy to melt than larger ones. Their melting points scale
+according to the Gibbs-Thomson equation:
+Tm,NP =Tm,bulk
+(
+1−2 σsl
+∆Hmρsr
+)
+(1)
+whereσsl is the solid-liquid interfacial energy, ∆Hm is the bulk latent heat of the melting, ρis the
+bulk solid density, and r is the radius of the NP 12.
+It is also known that when the NP radius is below some threshold size range (i.e., approaching
+the nanocluster regime), melting points no longer follow the Gibbs-Thomson equation. Instead,
+melting temperatures can fluctuate strongly with cluster size, with the addition or subtraction of
+a single atom. Sometimes, the nanocluster melting points can exceed those of the bulk solid 13.
+This variation in melting points is attributed to interrelated geometric and electronic quantum
+size effects 14–16, collectively called magic number effects. Magic number clusters are nanoclusters with particularly stable structures due to either configurational symmetry that maximizes
+bonding between atoms (corresponding to geometric magic numbers) or electronic effects that
+stabilize certain cluster geometries (i.e., electronic magic numbers) 14–16. Magic numbers have
+been documented to affect melting behavior and the Gibbs free energies of formation for small
+metal clusters17,18.
+In larger systems and NPs, atoms are frequently approximated assurface or bulk. The transition
+regime between Gibbs-Thomson NP scaling and the nanocluster fluctuation regime is thought
+2
+=============================
+to occur when the cluster’s atoms can no longer fit the surface-bulk binary status 19. When
+clusters fall in this regime, there are fewer bulk atoms in general, and there are distinct types of
+surface atoms with different binding energies which determine cluster energetics. Because certain
+structures have perfectly closed atomic shells (geometric magic numbers)20, nanoclusters with more
+or fewer atoms have notably different binding energies per atom and therefore different melting
+temperatures15,16,21. Ion calorimetry measurements of Al nanoclusters have revealed that the
+transition between Gibbs-Thomson NP scaling and nanocluster variation of melting temperatures
+occurs between clusters of 150 and 342 atoms 22. Simulations of Ni nanoclusters observed the
+Gibbs-Thomson NP scaling in clusters as small as 90 atoms 23.
+The nanocluster size range, which is the focus of this work, is particularly interesting for some
+catalysis applications such as the catalytic growth of carbon nanotubes with Fe or Fe-containing
+alloys in floating catalyst chemical vapor deposition (FCCVD) 7,24. Fe nanoclusters of up to ∼100
+atoms (∼1.2 nm in diameter) are most relevant to the growth of single-wall CNTs (SWCNTs) 7.
+This work focuses on Fe nanoclusters. Despite interest in iron nanoparticles for the catalytic
+growth of CNTs, among other applications, the melting behavior of Fe nanoclusters has garnered
+few dedicated studies25–27. Furthermore, no study has analyzed the majority of the Fe nanocluster
+size range, let alone the relationship between cluster structure and mechanisms of the melting
+phase transition, where we distinguish between the melting of the surface, internal layers, and the
+core. Caloric curves describing the energetics of Fe cluster melting behavior in this work are used
+in the accompanying paper Khrabry et al. 28 to determine the free energies of cluster formation for
+kinetic modeling of nucleation and growth from condensing vapor.
+The process of melting in nanoclusters differs from bulk material melting and NP melting.
+Bulk melting is described by a sharp increase in atomic mobility of all atoms 29 and a steep rise
+in a caloric curve (a graph of cluster energy vs. temperature) at the melting point, indicating
+a first-order phase transition. NP melting, on the other hand, is often characterized by surface
+melting followed by melting of the NP core 8,30. For small nanoclusters, the process of ”melting“
+involves a dynamic coexistence between ordered and disordered phases, a phenomenon generally
+not seen in nanoparticles or bulk materials 31–33.
+Because NP and nanocluster melting generally occurs on length scales and time scales that
+are difficult to resolve experimentally, molecular simulation is often employed. Monte Carlo (MC)
+methods can efficiently sample configurational potential energy surfaces and construct caloric
+curves to describe cluster phase transitions 34–36. Molecular dynamics (MD) simulations construct
+3
+=============================
+time trajectories of atoms by directly integrating Newton’s equations of motion. These trajectories
+are crucial for understanding nanocluster melting mechanisms. Forces between atoms are calculated with an interatomic potential. Classical molecular dynamics uses models of the interatomic
+potential with parameters fit to some combination of experimental data and quantum mechanical
+calculations, such as those based on density functional theory (DFT).
+It is possible to use DFT to compute interatomic potentials at each time step in an MD simulation – sometimes referred to as Born-Oppenheimer MD (BOMD) or ab initio MD37. This method
+is more accurate but is considerably more computationally expensive (prohibitively expensive for
+clusters of tens of atoms). BOMD has been used to simulate the melting of palladium clusters 38
+and gallium clusters with changing electronic properties or competing stable solid phases 39–44.
+This study uses classical MD simulation because of its accessibility and computational feasibility. Moreover, classical MD lends itself more readily to subsequent analyses involving more
+complex processes relevant to CNT growth (e.g., surface adsorption/desorption, diffusion, carbon
+dissolution, and formation of graphitic carbon). Magic numbers in Fe have been studied in small
+nanoclusters with both experiments 45 and spin polarization DFT simulations to capture magnetic
+properties25,46–49. Although classical MD simulations do not capture detailed electronic magic
+number effects (e.g., Fe7 and Fe15), geometric magic numbers (e.g., Fe 13) and their properties can
+be extracted and may be relevant to other transition metal atoms apart from Fe.
+The paper is organized as follows. Section II details the MD simulation method and the
+associated nanocluster structural and thermodynamic analysis. Section III summarizes the results
+of the calculations of Fe nanocluster melting and phase transition characteristics. Section IV
+discusses the relationship between nanocluster size, structure, and melting behavior, and Section
+V gives concluding remarks.
+II. METHODS
+Molecular dynamics (MD) simulations were used to investigate cluster melting. In MD, discrete
+atoms are simulated in a periodic box and their motion is integrated forward in time, abiding by
+Newton’s equations of motion.
+Classical MD, which uses simple interatomic potentials, can access larger lengthscales and
+timescales than quantum mechanical methods. However, some long-time- and length-scale phenomena (e.g., vapor condensation, leading to nucleation and growth of large numbers of NPs)
+are still prohibitively expensive because MD must account for every atom’s movement. Despite
+4
+=============================
+these limitations, MD is still useful for gaining insights into atomic-scale phenomena such as the
+individual nanocluster phase transitions analyzed in this work, or Gibbs free energy calculations
+useful for kinetic modeling of homogeneous condensation in Khrabry et al 28.
+Cluster melting data was obtained with classical MD simulations using the open-source
+LAMMPS (Large Atomic/Molecular Massively Parallel Simulator) software 50 with an embedded atom method Finnis-Sinclair (EAM-FS) 51 many-body interatomic potential for Fe. The
+potential energy of a given atom i is given by
+Ei =Fα
+(∑
+j̸=i
+ραβ(rij)
+)
++ 1
+2
+∑
+j̸=i
+ϕαβ(rij), (2)
+where Fαis the embedding energy, a function of the (modeled) electron density, ραβ, contributed
+by neighboring atom j of element βat the site of atom i of element α. ϕαβis a simple pair
+potential between atoms i and j. The potential was parameterized to reproduce solid and liquid
+characteristics of Fe 52. Solid state binding energies agreed with those calculated using density
+functional theory (DFT) (supplementary material Fig.S1-3). Furthermore, the boiling point and
+latent heat of vaporization were validated using MD simulations of direct vapor-liquid co-existence
+(supplementary material Fig.S4).
+Global minimum energy configurations for Fen clusters for up to 100 atoms from Elliot et al. 53
+(obtained with basin-hopping energy minimization) were used as starting configurations for Fe cluster structure optimization. The EAM-FS potential used in this work had a different parametrization than the that used in Ref. 53. New minimum energy configurations for most of the cluster
+sizes were obtained using parallel tempering (PT) MD simulations, also called replica-exchange
+MD). In the PT simulations, 90 replicas of individual Fe n clusters were run concurrently in the
+canonical ensemble (NVT – constant number of atoms, N; volume, V; and temperature T) at 90
+different temperatures from 250 K to 2500 K in increments of 25 K. Simulations were initiated at
+the global minimum energy configurations and run for 21 ns (1 ns warm-up time and 20 ns where
+data was collected) with a 1 fs timestep. Every 100 timesteps, each replica is proposed to swap
+with the replica at the temperature above it with a Metropolis acceptance probability:
+Pacc =min
+[
+1, exp
+(( 1
+kBT1
+−1
+kBT2
+)
+(E1−E2)
+)]
+, (3)
+where kB is Boltzmann’s constant, andTi and Ei are the temperatures and energies of the lower
+(1) and next higher ( 2) temperature replica, respectively. The exchanges between replicas allow
+for good sampling of configurations that lie on opposing sides of an energy barrier, as each replica
+5
+=============================
+is able to achieve high temperatures to overcome these barriers. The replica trajectories (which
+traversed a wide range of temperatures) were reordered into isothermal trajectories at the 90 chosen
+temperatures. The lowest temperature trajectory should be a good sampling of the low-energy
+configurations of any given cluster size. For more than 2/3 of the cluster sizes, new lower energy
+configurations were obtained (after energy minimization in LAMMPS) from these low-temperature
+trajectories.
+At lower temperatures and larger cluster sizes, as well as at temperatures of large first-orderlike phase transitions, Pacc for certain replicas can decrease to values that preclude adequate
+traversal between temperatures. Excluding lower temperatures (if possible), decreasing the spacing
+between adjacent temperatures, or employing longer simulation times can compensate for this
+effect. PT simulations were used in part to obtain correct low-energy configurations for subsequent
+calculations and observations and in part to adequately sample cluster thermodynamic space to
+calculate caloric curves, heat capacities, and melting temperatures. Thermodynamic data for
+these calculations were collected every 10 timesteps, including kinetic and potential energy. Heat
+capacity was calculated from the fluctuations in potential energy 21,35:
+Cv
+nkB
+=⟨E2
+pot⟩−⟨Epot⟩2
+nk2
+BT 2 + 3
+2, (4)
+where⟨Epot⟩is the average potential energy of the cluster over the simulation time, T is temperature. The 3 /2 term is added as a kinetic contribution. Melting points, TCv, were defined
+as the temperature of maximum Cv for clusters with first-order-like phase transitions, and the
+temperature of steepest Cv slope for clusters with second-order-like phase transitions.
+Simple single-cluster isothermal MD simulations were also run for further mechanistic melting
+analysis. The simulations were initiated from the global minimum energy configurations obtained
+from the PT simulations and run in the NVT ensemble for 20 ns at 75 temperatures from 50 K
+to 3750 K in increments of 50 K, with atomic configurations collected every 1 ps. For all PT
+and simple NVT simulations in this work, the canonical stochastic Langevin dynamics (CSLD)
+thermostat54 was invoked every 100 timesteps. Atomic Lindemann indices:
+δi = 1
+n−1
+∑
+i̸=j
+√
+⟨r2
+ij⟩−⟨rij⟩2
+⟨rij⟩ , (5)
+and whole cluster Lindemann index:
+δc = 2
+n(n−1)
+∑
+i>j
+√
+⟨r2
+ij⟩−⟨rij⟩2
+⟨rij⟩ , (6)
+6
+=============================
+were calculated at each temperature to measure increases in atomic motion due to melting. A
+time average is represented by⟨⟩andrij is the pairwise distance between atoms of indices i andj.
+The atomic distance from the cluster center of mass (CoM), ri,CoM , was also calculated for each
+temperature to yield structural information about core melting.
+III. RESULTS
+Molecular dynamics simulations were performed for individual clusters with up to 100 atoms
+at temperatures spanning the melting transition. The definition of melting is ambiguous for
+nanoclusters, and melting can occur over a wide range of temperatures, with the surface often
+melting before the core. Moreover, due to the presence of many configurations that are close in
+energy and the dynamic-coexistence (isomerization) nature of nanocluster melting 31–33, a single
+unambiguous melting point temperature does not adequately describe the transition. This work
+attempts to demystify Fe cluster melting by analyzing cluster energetics and mechanisms of melting
+with cluster structure in mind.
+A. Structure evolution with cluster size
+As clusters increase in size, the structures of minimum energy configurations do not include
+the simple addition of 1 atom at a time to successive shells with similar cluster structures. Instead, several transitions in structure occur with increasing size. Fig.1 summarizes the evolution
+of the most stable cluster core structures determined from parallel tempering simulations. Undercoordinated surface atoms are made transparent to ease the viewing of internal core structures.
+Polyhedral template matching in Ovito 55 is used to help identify core atom structure with an
+RMSD of 0.32, a lenient threshold. Yellow, red, and purple atoms correspond to icosahedral (ico),
+hexagonal-close packed (hcp), and body-centered cubic (bcc) structures, respectively. While the
+structure assignments are loose, they give an idea of the relative coordination of an atom compared
+to a normal icosahedral structure: red atoms are overcoordinated (have more bonding partners),
+and purple atoms are even more so. Structures with bcc atoms at the edge of the cluster core
+tended to undergo structural shifts in larger subsequent cluster sizes.
+1-shell clusters (top row of Fig.1) start out with a single atom in the core surrounded by
+surface atoms (Fe 13). As more atoms are added, they are placed on the surface alone and undercoordinated (with dangling bonds—like Fe 14) or incorporated into an expanded surface structure
+7
+=============================
+Figure 1. Summary snapshots of global minimum energy structures obtained from parallel tempering
+simulations for 1-shell, simple 2-shell, and compound 2-shell and bulk structure clusters. Surface atoms
+in many snapshots are made transparent, core atoms are colored by structure type: icosahedral (yellow),
+hexagonal close-packed (red), or body-centered-cubic (purple). Structure identification coloring is used
+to guide the eye and should not be interpreted strongly.
+Fe 15−17. Eventually, enough atoms are present to subsume another atom into the core in a joinedcore structure (Fe 18−22). Atoms are added into the core one at a time, forming small icosahedra
+(Fe 26−30) and filling out the overlayers until the cluster subsumes another atom into its core.
+Simple 2-shell clusters (middle row of Fig.1) begin with a small planar ring and one inner
+core atom Fe 32 but only become stable with 2 inner core atoms surrounded by 5 inner-ring atoms
+(Fe 34). There is competition with icosahedral 1-shell structures for many sizes. Extra atoms are
+added to the surface until the ring can be expanded to 6 atoms (Fe 40). Non-planar core structures
+compete for stability with 6-atom inner-ring core structures like the anti-Mackay icosahedral Fe 48
+cluster. More atoms are added until the 6-atom ring-shell structure forms a Mackay-icosahedral
+trigonal-symmetric core (Fe 62), which remains stable for many cluster sizes, accumulating surface
+island atoms atom the same core structure (e.g., Fe 66).
+8
+=============================
+Compound 2-shell clusters (bottom row of Fig.1) become stable with 76 atoms, where 2
+axially connected 2-shell icosahedra form a tunnel-like structure ( Fe 78). With a few more atoms,
+this structure competes for stability with interpenetrating trigonal-symmetric Mackay-icosahedral
+cores (Fe 82), then forms hybrid structures with 1 trigonal-symmetric core attached to a double2-shell icosahedron core (Fe 97). These hybrid structures compete for stability with bulk-type bcc
+clusters (Fe 99). It is unclear if 3-shell icosahedral-type clusters are possibly preferable to the bcc
+clusters at larger sizes.
+B. Cluster energetics
+To quantify the melting behavior of iron clusters, caloric curves of total energy (eV/atom) vs.
+temperature (K) were obtained for each cluster size. Each data point corresponds to a stitchedtogether (reordered) parallel tempering (PT) MD trajectory at one cluster size and temperature
+(Fig.2). Temperature was determined from time-averaged cluster kinetic energies:
+TMD = 2Ekin
+nDOFkB
+, (7)
+wherenDOF is the number of kinetic degrees of freedom of the cluster, equal to 3n (not 3n−6, which
+would apply to rotationally and translationally fixed nonlinear clusters). The CSLD thermostat
+activates all degrees of freedom of the clusters, including translation and rotation.
+Caloric curves qualitatively differ by cluster size – a phenomenon that this work attempts
+to address. For instance, closed-shell clusters (e.g., Fe 13 and Fe19 in Fig.2 – many have perfect
+or interpenetrating icosahedral structures) exhibit phase transitions with large increases in total
+energy upon melting (latent heat) relative to neighboring clusters. Adding an atom to a closed-shell
+cluster causes minor differences in solid-state energy, but removing an atom from a closed-shell
+cluster drastically increases the cluster’s energy.
+For liquid clusters (right side of Fig.2), specific energy decreases with cluster size, n: En−1 >
+En >E n+1. A cluster with a higher n has more bonds per atom due to a smaller surface-to-volume
+ratio, leading to a lower specific energy. Accordingly, the difference in specific energy between
+adjacent sizes (spacing between curves) generally decreases with increasing n, as the difference
+in surface-to-volume ratios decreases with greater n. The trend is violated in the solid phase
+regime (left) for closed-shell magic number clusters, whose energy curves then cross their n+1
+neighbor cluster ( Fe 14 and Fe 20 in Fig.2) upon phase transition into the liquid phase regime
+(right), restoring the trend.
+9
+=============================
+Figure 2. MD caloric curves for selected clusters from Fe12-Fe20. Each point corresponds to an isothermal
+trajectory from parallel tempering simulations. The closed-shell clusters (Fe 13 in orange andFe 19 in light
+blue) have larger rises in energy in their transition from solid to liquid phase than their neighboring sizes
+due to comparably large latent heat of melting.
+Heat capacity curves were calculated from the PT simulations for each cluster size to aid in
+melting point determination. Individual Cv curves normalized by kB and n are given for closedshell cluster Fe 13, Fe 51, and nearly closed-shell cluster Fe 77 in Figs.3a-c. The Cv curves visually
+vary more starkly than the caloric curves, and this work attempts to investigate these differences.
+Most cluster sizes have Cv curves with notable peaks corresponding to the latent heat present in
+first-order-like phase transitions. Within the size range studied, larger clusters tended to have
+sharper Cv peaks at lower temperatures than smaller clusters. All closed-shells and most nearly
+closed-shell clusters (e.g. Fe 13 andFe 77 in Fig.3a,c) exhibit first-order-like phase-transition peaks
+in their Cv curves. The ’energetic’ melting temperature, TCv, is defined as the temperature of
+maximum heat capacity. This maximum heat capacity, max(Cv), can be thought of as a proxy for
+the latent heat of melting for the cluster, which will be discussed later on.
+Twenty-eight cluster sizes in the range studied do not show a pronounced peak inCv (e.g.,Fe 51
+10
+=============================
+Figure 3. Heat capacity curves for 3 selected cluster sizes: (a) Closed-shell Fe 13 has a first-order-like
+phase transition with a tall and wide peak at a high melting point. (b) Fe 51 has a second-order-like
+phase transition with no pronounced peak in its heat capacity curve. (c) Near-closed Fe 77 also has a
+first-order-like transition but with a narrower peak and a lower melting point. Undercoordinated surface
+atoms are transparent. Core atoms are colored with polyhedral template matching: yellow, red, purple,
+and green atoms correspond to icosahedral (ico), hexagonal-close packed (hcp), and body-centered cubic
+(bcc) structures, and face-centered cubic (fcc), respectively.
+in Fig.3c), having either a very small or non-existent latent heat of melting, indicating a secondorder-like phase transition. For these second-order-like melting clusters, a 2ndTCv is defined as the
+temperature of the maximum steepest ascent in Cv, labeled T2nd. This temperature corresponds
+to a maximum in the second derivative of the caloric curve
+(
+∂2E
+∂T2
+)
+v
+, the expected temperature of a
+second-order phase transition. Heat capacity curves for all cluster sizes from 10-100 atoms (with
+TCv and T2nd graphically labeled) can be found in the Cv-plots folder of the SI.
+At the temperatures near a phase transition region in a PT simulation with uniform temperature spacing, the acceptance probability, Pacc, of parallel tempering replica swaps is reduced for
+11
+=============================
+Figure 4. Acceptance ratio curves during parallel tempering MD simulations of (a) closed-shell Fe 13
+and (b) far-from-closed Fe 51 which features a dent in its Pacc at TCv defined from its heat capacity
+curve – and (c) near-closed Fe 77. Fe 13 and Fe 77 both show large Pacc dips at their phase transition
+temperatures.
+isomerizing clusters due to less overlap of energy distributions between temperature-adjacent replicas (assuming a constant increment of temperatures between replicas). Acceptance ratio curves for
+PT simulations are given forFe 13,Fe 51, andFe 77 in Fig.4a-c, and for all clusters in the Pacc-plots
+folder of the SI.
+In cluster sizes exhibiting first-order-like phase transitions, Pacc is reduced around TCv, where
+rapid cluster isomerization occurs. For cluster sizes exhibiting second-order-like phase transitions
+(e.g., Fe 51 in Fig.3b), the Pacc reduction occurs near T2nd (629 K for Fe 51), not TCv (1175 K for
+Fe 51), due to the low-temperature onset of interchange between structural isomers. Therefore, for
+second-order-like cluster sizes, TCv lacks meaning, as it does not indicate any part of melting.
+To show the evolution of Cv curves across small, medium, and large cluster sizes, multiple
+series of Cv curves are plotted for different size ranges in Figs.5a-c. While adjacent Cv curves
+12
+=============================
+Figure 5. Selected series of consecutiveCv curves including clusters with first- and second-order-like phase
+transitions for (a)Fe 23 -Fe 30 (structure snapshots for closed-shellFe 23,Fe 26 and far-from-closedFe 30),
+(b) Fe 33 - Fe 48 (structure snapshots for closed-shell Fe 48 and Fe 44), and (c) Fe 78 - Fe 86 (structure
+snapshots for closed-shell Fe 78 and far-from-closed Fe 86).
+can differ from each other at low temperatures, curves of adjacent cluster sizes converge at higher
+temperatures once all clusters are completely melted. The temperature of convergence upon
+melting is largest for smaller clusters (near 1600 K in Fig.5a), and decreases at larger cluster sizes
+to around 1200 K in Fig.5b-c. For single-shell clusters (10 ≤n≤31), highly stable closed-shell
+structures reside only a few atoms away from other closed-shell cluster sizes. Clusters with 13,
+19, 23, and 26 atoms are all closed-shell sizes, making most single-shell clusters nearly closed-shell
+and first-order-like in melting transition (with the exception of Fe 17 and Fe 22). Small 2-shell
+cluster sizes (31≤n≤50), predominantly have second-order-like phase transitions, except for a
+few clusters with closed shells, which have first-order-like phase transitions: Fe 34,Fe 40,Fe 44, and
+Fe 48. At large cluster sizes (n≥51), closed-shell clusters are generally sparse, with many clusters
+before and after having smaller first-order-like Cv peaks at similar temperatures (Fig.5c).
+13
+=============================
+In theCv curves ofFe 34 andFe 40, the first-order peaks occur at low temperatures (Fig.5b), and
+peak at a maximumCv lower than the liquid phaseCv. TCv forFe 34 andFe 40 were calculated using
+the above definition, but T2nd is defined as the temperature of their first-order peak’s maximum.
+These weak, low-temperature, first-order peaks inCv were noted inFrantz (2001) in Lennard-Jones
+Ar35 for many cluster sizes between 30 and 40. Their appearance was attributed to a restructuring
+in the minimum energy configurations from anti-Mackay to Mackay icosahedral overlayers. They
+also observed shallower and broader primary Cv peaks that appear to be second-order-like (apart
+from this weak, narrow, low-temperature, first-order peak). While second-order phase transitions
+are not mentioned, they reported that the Cv peak-broadening coincided with cluster sizes with
+high densities of configurations with close-lying energies.
+It should be noted that the minimum solid cluster heat capacity can fall below 3nkB, especially
+for small cluster sizes. The energy-absorbing degrees of freedom for nonlinear clusters with n
+atoms is given by 56:
+f =ntranslation +nrotation + 2(ndeformation) = 3 + 3 + 2(3n−6) = 6n−6, (8)
+where ntranslation, nrotation, and ndeformation are the number of modes of translation, rotation, and
+deformation, respectively. Therefore, the minimum normalized heat capacity is:
+Cv,min
+nkB
+= f
+2n = 6n−6
+2n = 3−3
+n. (9)
+As equation 9 suggests, the minimum heat capacity per atom for clusters asymptotically approaches 3 with increasing size.
+As mentioned, the max(Cv) can be a proxy for the latent heat of melting for the cluster. In an
+ideal case, one would integrateCv over the cluster’s melting range to obtain the value of the latent
+heat; however, it is impossible to systematically identify a cluster’s melting range, as Cv before
+and after melting are generally not constants. It is also likely that the melting ranges of different
+cluster sizes vary strongly, making max(Cv) only a qualitative indicator of a cluster’s latent heat
+of melting. Nonetheless, a low max( Cv) could be a litmus test for clusters with second-order-like
+phase transitions.
+The evolution of the strength of the first-order peaks can also be monitored with max( Cv), as
+closed-shell clusters have higher peaks than their neighboring sizes, which generally have higher
+maxima than clusters with second-order-like melting. Fig.6 compares TCv and max(Cv) as a
+function of cluster size, with closed-shell cluster size (orange points) and sizes with second-orderlike transitions (blue points) indicated.
+14
+=============================
+Figure 6. Dual plot of TCv (blue) and max(Cv/nkB) (orange) as a function of cluster size. Clusters with
+second-order-like melting reside at many sizes where max( Cv) is small.
+A high maximum in Cv (i.e. proximity to a closed-shell structure) has a relatively weak effect
+on TCv; many smaller closed-shell sizes have lower melting points than the few cluster sizes that
+follow (e.g., TCv for Fe 14-Fe 17 are higher than that of Fe 13). It is worth noting that many of the
+cluster sizes with the lowest max( Cv) have second-order-like phase transitions. Among adjacent
+clusters within the peaks in max(Cv) (between 50 and 86 atoms), clusters tend to build upon a basic
+structure (e.g., a trigonal-symmetric 2-shell structure) until a transition to a more accommodating
+structure is available (like the joined 2-shell icosahedra in Fe 78 – this structure first becomes
+preferable in Fe 75 at the left of the max( Cv) peak). The spaces between the max( Cv) peaks
+indicate the potential stability of multiple core configurations, in many cases inducing secondorder-like melting. The interplay between cluster structure and melting properties is discussed in
+the rest of the work.
+To understand the second-order-like melting process, trajectory files of NVT simulations at
+many temperatures and cluster sizes were examined to determine the lowest temperature at which
+isomerization between different structures occurred for a significant proportion of simulation time.
+Snapshots of global minimum energy configurations and structural isomers at temperatures where
+they appear for appreciable time are given in Fig.7. Clusters Fe 22 and Fe 35 exhibited second15
+=============================
+Figure 7. Snapshots of global minimum energy structures (above) and frequently visited isomers for
+several cluster sizes. Second-order-like and near-closed-shell Fe 22 (Fe 23 is closed-shell), second-order-like
+and near-closed-shell Fe 35 (Fe 34 is closed-shell and second-order-like), closed-shell Fe 48, and secondorder-likeFe 51 andFe 74. The second-order-like clusters exhibit isomerization between structures several
+hundred kelvin below TCv.
+order-like melting curves (Cv-plots folder in SI), with highTCvs of 1411 K and 1317 K, respectively.
+The upper left 3 structures in Fig.7 are snapshots of the global minimum configuration of Fe 22
+and two competing structural isomers (a 2-atom linear core structure and a 3-atom planar core
+structure) that begin frequent interchange at 700 K—less than half of the temperature of maximum
+Cv. Simulations at higher temperatures show a lack of preferred core structure. The Fe 35 cluster
+fluctuates between 3 isomers at 800 K, far below its TCv of 1317 K. The Fe 35 isomer cores (left
+to right) consist of a small tetrahedral core, a mostly-formed 5-atom ring structure with an extra
+atom to form a ring-tetrahedron amalgam, and the mostly-formed 5-atom ring structure alone,
+16
+=============================
+which is shared by the global minimum energy configuration. The closed-shell first-order melting
+Fe 48 cluster was investigated to compare with smaller second-order-like melters. Fe 48 exists in
+the midsize region of cluster space with many structures of similar energies. As such, it exhibits
+isomerization between an anti-Mackay icosahedral core (akin to its global minimum configuration)
+and a 6-atom ring core with 2 extra core atoms (upper right 3 structures in Fig.7). The interchange
+between these isomers does not begin until 700 K, and becomes frequent at 750 K, just under itsTCv
+of 769 K. Clusters with 51 and 74 atoms, which also have second-order-like melting behavior, also
+show frequent interchange between competing isomers (lower cluster snapshots in Fig.7).Fe 51 (left
+4 structures) has frequent interchange at 550 K between partially filled Mackay (akin to its global
+minimum structure) and anti-Mackay icosahedral cores. This isomerization occurs well under the
+cluster’sTCv of 1175 K. Fe 74, in simulations at 700 K, shifts between filled trigonal-symmetric
+Mackay cores with island growth (like its global minimum configuration) and a compact version of
+the double-2-shell icosahedral structure (seen in Fe 78). Larger 2-shell clusters exhibiting secondorder-like transitions don’t have as highTCv values as the smaller 2-shell clusters mentioned earlier.
+Still, the isomerization between these structures occurs over 200 K below its TCv of 933 K. All
+clusters analyzed with second-order-like melting behavior occur at sizes with 2 or more competing
+structures, and these clusters exhibit isomerization between competing isomers at temperatures
+well below TCv. Conversely, first-order-like cluster sizes do not show structural isomerization
+until temperatures near their Cv peak. This phenomenon suggests that restructurings between
+competing structures at lower temperatures induce second-order-like melting behavior. With a
+mapped-out potential energy landscape of a particular cluster size, one could therefore predict
+that a size with multiple isomers of similar energy separated by a small barrier will have secondorder-like melting transitions.
+C. Atomic mobility within clusters
+To investigate the mechanisms of cluster phase transitions, the cluster Lindemann index 29 (δc)
+was calculated from each NVT MD trajectory. δc is often used to quantify the melting of clusters
+because it measures changes in atomic mobility in a solid, rapidly increasing upon initiation of
+atom movement. The temperature at which δc increases sharply is defined as the cluster’s surface
+melting temperature, Tδc. Melting points derived from δc are often defined as the temperature
+where the index meets an arbitrary threshold, such as 0.1 or 0.2 35. Because no threshold is widely
+used in nanocluster systems, this work picks the temperature just below which δc rises notably.
+17
+=============================
+Figure 8. Scatter plot of TCv and Tδc for small cluster sizes. Near-closed shell clusters (blue) have lower
+surface melting temperatures Tδc than closed-shell clusters (orange).
+The Lindemann index metric is sensitive to quasi-ergodicity in MD simulations35, and some cluster
+sizes may be overestimatedTδc due to poor convergence (despite the long 20 ns simulation times).
+For 1-shell cluster sizes (n <31 atoms), closed-shell clusters have much higher Tδc than their
+immediate nearest neighbors (e.g., the surface of Fe 19 melts at 900 K, whereas Fe 20’s surface
+melts at 350 K – see Fig.11). Larger near-closed-shell clusters do not have significantly lower Tδc
+than their corresponding closed-shell sizes.
+The phenomenon for small clusters can be observed on the scatterplot of TCv and Tδc in Fig.8.
+Surface melting of clusters 1, 2, or 3 atoms away from closed-shell structures is several 100s of K
+lower than closed-shell surface melting. One can assume that clusters with one extra atom atop
+a closed shell have lower Tδc due to the undercoordinated atom having a lower barrier to surface
+diffusion. The highest potential energy on a single atom was recorded for each cluster size’s global
+minimum energy configuration (Epot,max) and compared to Tδc in Fig.9. For cluster sizes under 30
+atoms (1-shell clusters), a peak in Cv,max is a good indicator that a cluster size has a high Tδc and
+a trough in negative Epot,max (a peak in Epot,max) indicates a low Tδc. The absence of a trough
+in Tδc for Fe 18 may be explained by the fact that Fe 19 has a closed-shell structure, making the
+Fe 18 structure—which is the same structure as Fe 19 minus one atom—more robust despite its
+18
+=============================
+Figure 9. Tδc (gray),Cv,max (orange), and negative atomic Epot,max for minimum energy clusters with 30
+or fewer atoms. Peaks in surface melting point coincide with peaks in Cv,max (closed-shells). Troughs in
+surface melting point are predicted by the presence of a low negativeEpot,max (a highly undercoordinated
+surface atom).
+high maximum potential energy atom.
+For more detailed mechanistic information on atom position and mobility during melting,
+atomic Lindeman indices, δi, average atomic distance from cluster center-of-mass (CoM), ri,CoM ,
+and average potential energy of all atoms, were calculated from the NVT simulation trajectories at
+each temperature. Selected 2D projections of δi,ri,CoM , atomic potential energy, and temperature
+are shown for several cluster sizes in Figs.10a-d. In the top plots for Figs.10a-d, δi is plotted as
+a function of temperature and colored by atomic distance from the cluster CoM (purple is closer
+to the center, yellow is closer to the surface). In the bottom plots, atomic potential energy is a
+function of temperature, colored again by ri,CoM . Note that transparent points stacked on top of
+each other can appear darker despite the color of the markers being the same.
+19
+=============================
+Figure 10. Plots of atomic Lindemann indices, δi and atomic potential energy, colored by atomic distance
+from cluster CoM,ri,CoM , as a function of temperature (colored by δc orri,CoM ) for (a) closed-shellFe 13
+and (b) near-closedFe 14, and (c) closed shell Fe 78 and (d) near-closedFe 79. Surface melting, Tδc,TCv,
+and core melting, Tcore, are indicated on each plot.
+The use ofri,CoM and atomic potential energy allows for the visualization of the cluster shells and
+measurement of core melting (interlayer mixing). Using this value, the core melting temperature,
+Tcore, was defined as the temperature at which the closest atom to the center of mass begins to
+become mobile. For both Fe 13 and Fe 14 (Figs.10a-b), the cluster cores (the inner atom) become
+mobile at much higher temperatures than the surface atoms. Because Fe 14 is small and nearclosed, its extra surface atom becomes mobile at a low temperature of 160 K, but its core remains
+unmoved until 974 K, a higher temperature than it takes to melt both the surface and core of
+Fe 13! While not present in Fe 78 (Fig.10c), surface melting before the core was commonly observed
+for larger clusters, with differences between Tδc and Tcore of 100 K to several 100s of K. This is
+the case with Fe 79 (Fig.10d). Despite the surface melting before the core in Fe 79, its core melts
+20
+=============================
+Figure 11. Plot of melting temperatures TCv (blue), Tcore (gray), and Tδc (orange), as a function of
+cluster size. Closed-shell clusters are indicated with orange points, and sizes with second-order-like phase
+transitions have their T2nd plotted in blue below the TCv curve. Cluster structure regimes are denoted
+with colored fills in the body of the plot: 1-shell (yellow), Simple 2-shell (orange for ring-type cores and
+red for trigonal-symmetric Mackay cores), Compound 2-shell (purple), and bcc-dominant clusters are
+noted to lie at larger sizes. Cluster snapshots are placed in their given structure regimes.
+around the same temperature asFe 78 at 740 K. The mechanistic 2D projection plots for all cluster
+sizes examined are available in the delta-r-pe-plots folder in SI.
+All melting points ( TCv, Tδc, and Tcore) are plotted as a function of cluster size in Fig.11 to
+analyze the variation in melting properties over the whole size range studied. In general, Tδc <
+Tcore < TCv. This is expected, as surface melting occurs at lower or similar temperatures as core
+melting, and maximum fluctuations in potential energy are expected to occur upon dissociation
+of a core structure (at higher temperatures than the initiation of core atom movement, Tcore).
+Notably, most second-order-like cluster sizes show much higher TCv than neighboring atoms (e.g.,
+TCv forFe 49−53 is over 400 K above that of Fe 48 andFe 54 despite having similar core structures).
+21
+=============================
+The second-order-like melting clusters occur frequently in the building of the second shell, and
+during sizes where large structural transitions take place in the minimum energy configurations
+(Fe 49−53 and Fe 70−74). Fe 86−87 also exhibit second-order-like melting at the transition between
+two connected trigonal-symmetric Mackay cores (Fe 82) and double-2-shell-icosahedra with island
+growth (similar to Fe 97 in Fig.1).
+For 1-shell cluster sizes (n <31, yellow fill), TCv and Tδc have opposing peaks and troughs at
+closed-shell cluster sizes: i.e., TCv is smallest when Tδc is largest. Cluster sizes right after closedshells have largerTCv (as these clusters retain the stability of the closed-shell structure below) and
+smaller Tδc due to undercoordinated surface atoms having low barriers to diffusion (Fig.9). Tcore
+is relatively smooth in this region, aside from a strong dip at Fe 17, which has a low-temperature
+isomerization event between a trigonal-symmetric structure with an overcoordinated central atom,
+and an icosahedral structure with island growth.
+Ring-dominated simple 2-shell cluster sizes (31 ≤n≤50, orange fill) resist interpretation
+aside from high TCvs due to second-order-like melting (due to many competing isomers in the size
+range). Fe 44 and Fe 46−48 are exceptions in this range with stronger first-order-like transitions
+that explain their TCv. As mentioned earlier, Fe 34 and Fe 40 have weak first-order-like peaks at
+lower temperatures, so their TCvs high like the surrounding second-order-like cluster sizes, while
+these peaks are taken as their T2nds.
+Trigonal-symmetric Mackay core structures dominate in larger simple 2-shell clusters (50≤n≤
+71, red fill). The range consists of second-order-like transitions early and late in the size range,
+where anti-Mackay core structures (Fe 49) and double-2-shell icosahedra (Fe 78) compete with the
+conserved trigonal-symmetric core. Near the middle of the size range, TCv and Tcore are elevated
+due to the integrity of the trigonal-symmetric Makcay core. Fe 62−63 have depressed Tδc due to
+undercoordinated surface atoms.
+Compound 2-shell cluster sizes (72 ≤n≤100, purple fill) have two sub-regimes: one regime
+has double-2-shell icosahedra ( Fe 78) or joined-trigonal-symmetric Mackay cores ( Fe 82), and the
+other regime has large island growth atop the double-2-shell icosahedral structure, culminating
+with Fe 97 (see Fig.1). Fe 84 has a low Tδc due to a highly undercoordinated surface atom.
+Three larger cluster sizes,Fe 95 andFe 98−99, have global minimum structures with bcc structure.
+Longer 40 ns PT simulations were attempted for all clusters above 90 atoms, but only these 3
+cluster sizes crystallized to the bcc structure.
+22
+=============================
+IV. DISCUSSION
+The analyses in this work illustrate the complexity of nanocluster melting, even in the narrow
+size range of under 100 atoms ( < 1.2 nm). All cluster properties studied were sensitive functions
+of cluster size: the shape of the Cv curve, surface melting point (Tδc), core melting point (Tcore),
+and energetic melting point ( TCv – the temperature of maximum Cv). Melting of clusters with
+one shell (n≤30 atoms) differs qualitatively from melting of 2-shell clusters with different types
+of core structures (31≤n≤50, and 51≤n≤71), which differ still from melting in clusters with
+compound 2-shell structures (72 ≤n≤100+). Given the appearance of stable bcc chunks of Fe
+in the 90-atom range, the melting of these nanoclusters and larger likely compose a regime of their
+own, blending into nanoparticle behavior and Gibbs-Thomson melting point depression.
+A. Second-order-like phase transitions
+Clusters with sizes with two different core structures competing for stability showed reduced
+max(Cv) in their heat capacity curves, elevated temperatures of maximum Cv (TCv), and qualitatively distinct heat capacity curves akin to second-order phase transitions. Trajectories of the
+melting of these clusters showed isomerization between competing structures 100s of K below the
+TCv. In Frantz (2001) 35, the phenomenon of depressed max( Cv) was reported in medium-sized
+Lennard-Jones clusters for Ar31−38, where the primary peak in Cv is broadened and diminished,
+while a much sharper, lower-temperature peak arises, eventually rising above the original broad
+peak (the broad peak appears as a plateau into the liquid value of Cv). The Cv curves in that
+work appear to be second-order-like until the secondary low-temperature peak rises above the Cv
+of the liquid. The authors attribute the appearance of the small peaks at Ar31 to a restructuring
+in the minimum energy configurations from anti-Mackay to Mackay icosahedral overlayers. They
+note a high density of structural isomers of similar energy in this size range 57, observed in other
+studies using a Morse potential 58. It is unclear why the current work does not observe the sharp
+low-temperature peaks in Cv plots for sizes aside from Fe 34 and Fe 40.
+Second-order phase transitions in clusters have been reported experimentally and in simulation
+in cases where the system undergoes a semi-conducting to metallic transition or shift in magnetic
+moment59,60, neither of which are modeled in the classical MD potential in this work. For this
+reason, the second-order-like nature of the cluster phase transitions in this work must come only
+from geometric structural factors.
+23
+=============================
+B. 1-shell clusters: n< 31
+For nanoclusters under 30 atoms, melting begins with surface atoms swapping places with each
+other (Tδc < T < Tcore). Eventually, the cluster’s central atom(s) breaks free ( Tcore < T < TCv),
+and the cluster forms different structures with higher potential energies (liquid) and short lifetimes.
+At higher temperatures, the higher potential energy structures become longer-lived ( T > TCv),
+eventually pushing the cluster into the disordered liquid state.
+As expected from previous studies21, near-closed shell and closed-shell clusters maintain similar
+core melting temperatures (Tcore), but near-closed shell clusters have much lower surface melting
+points (Tδc) than neighboring closed-shells due to the presence of under-coordinated atoms on the
+cluster surface (Fig.9). It was shown that peaks in the potential energy of the least stable atom in
+the global minimum cluster configurations (which coincided with clusters with 1 more atom than
+a closed-shell size) conferred sharply reduced Tδc. Conversely, a peak in max(Cv) conferred sharp
+increases in Tδc.
+Interestingly, the TCv is elevated for clusters with 1 to a few more atoms than a closed-shell
+cluster. This was attributed to the retained stability from the closed shell core structure, which
+resisted melting at higher temperatures. The sizes after closed-shell clusters could store excess
+energy in the degrees of freedom of the extra surface atoms.
+C. Small 2-shell clusters: 31≤n≤50
+Clusters above 30 atoms enter a regime where a 2-shell structure is possible with a 5-atom ring
+and 1 central atom (similar to Fe 34 in Fig.1); however, this type of 2-shell structure competes
+with 1-shell structures with stable icosahedral cores. This competition is proposed to cause most
+clusters in this size range to melt in second-order-like fashion. Closed-shell Fe 44 and Fe 48 are
+exceptions to this trend, and have significantly lower TCv than neighboring sizes as a result. The
+top part of the size range enters a regime where larger 6-atom ring inner shell structures compete
+with 1-shell anti-Mackay and Mackay icosahedral cores.
+D. Large 2-shell clusters: 51≤n≤71
+While the lower end of this size range consists of many second-order-like melters, a consistently
+robust trigonal-symmetric Mackay icosahedral core structure gives many clusters a higher core
+24
+=============================
+melting temperature. This attribute yields similarity to nanoparticle melting in terms of surface
+melting before core melting (i.e., Tδc <T core). Clusters have a stable closed-shell core in common,
+with island structures accumulating on the surface with increasing size. The end of the size range
+begins to compete with 2-shell structures with multiple domains.
+E. Compound 2-shell and bulk-like clusters: 72≤n≤100
+Due to the large number of atoms required to add a new stable core domain, competing structures only overlap with 2 cluster sizes in this size range: Fe 86 and Fe 87, both of which have
+second-order-like melting as a result. Double-2-shell structures like Fe 78 and Fe 82 in Fig.1 compete with compound 2-shell clusters with Fe 78 cores and large island domains on top ( n >87).
+Due to the stable core structures and surface melting before core melting, clusters above Fe 87
+exhibit less variation in TCv,Tδc, and Tcore, and all exhibit first-order-like melting. Bcc-structured
+clusters are energetically favorable for some cluster sizes; however, the barriers to isomerization
+between compound 2-shell structures and bcc are high, which was an issue for minimum energy
+configuration determination (even with enhanced sampling from parallel tempering). Fluctuation
+between these structures either does not occur below the temperature of cluster melting or occurs
+on timescales larger than those practical with classical MD. The presence of these bcc clusters
+indicates a transition into larger nanoparticle melting point scaling (Gibbs-Thomson) outlined in
+the Introduction.
+F. Potential implications for catalysis
+The addition of one to two atoms in a cluster can cause strong variations in melting points of
+the surface (Tδc) and core (Tcore), as well as the ‘energetic’ melting point (TCv, temperature with
+maximum Cv). Size-dependent melting behavior may confer size-dependent activity in catalytic
+nanocluster systems at temperatures where some clusters are melted and others are not. Differences in surface and core melting can influence carbon adsorption, diffusion, and dissolution in
+CNT growth, leading to different growth rates or modes of CNT growth (tangential vs. perpendicular growth 7). Surface atom mobility ( T > Tδc) could accelerate the diffusion of C atoms on
+the NP surface, increasing the CNT growth rate. Core atom mobility ( T >Tcore), however, could
+increase the solubility of carbon in Fe, requiring more C to be fed to the NPs and thus slowing
+the CNT growth rate. An increase in potential energy (low TCv) associated with longer lifetimes
+25
+=============================
+of disordered isomers – with a disordered outer layer – may change both the adsorption energies
+and transport properties.
+V. CONCLUSION
+The melting of Fe nanoclusters up to 100 atoms ( < 1.2 nm) in size was investigated with
+classical molecular dynamics simulations.
+The key takeaways from this work are the following:
+• The addition of one to two atoms in a cluster can cause strong variations in melting points of
+the surface (Tδc) and core (Tcore), as well as the ‘energetic’ melting point (TCv, temperature
+with maximumCv). There may be implications for enhanced or suppressed catalytic activity
+through changes in species adsorption or transport on the cluster surface.
+• Second-order-like melting behavior, defined by the absence of a distinctive peak in the heat
+capacity curve, is observed for many cluster sizes where the most stable core structures are
+very close in energy. Due to the small number of atoms in atomic clusters, the barriers to
+transition between these structures are low, allowing for isomerization at low temperatures.
+These cluster sizes have high TCvs, low Tδcs, and low Tcores.
+• Second-order phase transitions in clusters have only previously been reported in systems with
+concurrent transitions in electronic or magnetic behavior 39,59 not modeled in the classical
+interatomic potential used in this work.
+• 1-shell clusters (n< 31) with closed shells have high surface melting temperaturesTδc, while
+clusters with 1 to a few more atoms than their neighboring closed-shell cluster have reduced
+Tδc and increased TCv due to the cluster’s closed-shell internal core.
+• Small 2-shell clusters (31≤n≤50) have notoriously high densities of structures with similar
+energies, leading to many second-order-like melting clusters.
+• Many larger 2-shell clusters (51≤n≤71) have a stable core structure, causing higher Tcore,
+and surface melting before core melting.
+• Compound 2-shell clusters (72≤n≤100) have multiple stable core domains, surface melting
+before core melting, and relatively few cluster sizes with second-order-like melting. Some
+26
+=============================
+cluster sizes (n = 95, 98, 99) prefer bcc core structures, trending towards Gibbs-Thomson
+nanoparticle melting point scaling.
+SUPPLEMENTARY MATERIALS
+Additional materials such as data used in method benchmarking can be found in SI.pdf.
+Heat capacity curves, parallel tempering acceptance ratio plots, Lindemann index curves, atomic
+Lindemann index vs. distance from CoM plots for all cluster sizes, and snapshots of minimum
+energy configurations for many cluster sizes can be found in the Cv-plots, Pacc-plots, lindplots, delta-r-pe-plots, min-structs folders, respectively.
+ACKNOWLEDGMENTS
+The support of Princeton University’s Andlinger Center for Energy and the Environment, and
+the Program in Plasma Science and Technology at the Princeton Plasma Physics Laboratory is
+gratefully acknowledged. In addition, this research utilized computing resources on the Princeton
+University Della and Stellar clusters. We also thank the anonymous reviewers for detailed questions and suggestions that helped to improve the paper.
+COI statement: The authors have no conflicts of interest to disclose.
+Data availability statement: The data are contained within the article and supplementary
+material.
+Author contribution statement:
+Louis E. S. Hoffenberg : conceptualization (equal); formal analysis (lead); writing – original draft preparation (lead). Alexander Khrabry : conceptualization (equal); formal analysis
+(supporting); review and editing (equal). Yuri Barsukov: conceptualization (equal); review
+and editing (equal). Igor D. Kaganovich : funding acquisition (supporting); conceptualization
+(equal); supervision (equal). David B. Graves : funding acquisition (lead); conceptualization
+(equal); review and editing (equal); supervision (equal).
+27
+=============================
+REFERENCES
+1F. Tao, Metal Nanoparticles for Catalysis: Advances and Applications (Royal Society of Chemistry, 2014).
+2T. Imaoka, H. Kitazawa, W.-J. Chun, S. Omura, K. Albrecht, and K. Yamamoto, “Magic Number
+Pt13 and Misshapen Pt12 Clusters: Which One is the Better Catalyst?” Journal of the American
+Chemical Society 135, 13089–13095 (2013), publisher: American Chemical Society.
+3A. Pescaglini and D. Iacopino, “Metal nanoparticle–semiconductor nanowire hybrid nanostructures for plasmon-enhanced optoelectronics and sensing,” Journal of Materials Chemistry C 3,
+11785–11800 (2015), publisher: Royal Society of Chemistry.
+4K. McNamara and S. A. M. Tofail, “Nanoparticles in biomedical applications,” Advances in
+Physics: X 2, 54–88 (2017).
+5A. Puretzky, D. Geohegan, S. Jesse, I. Ivanov, and G. Eres, “In situ measurements and modeling
+of carbon nanotube array growth kinetics during chemical vapor deposition,” Applied Physics
+A 81, 223–240 (2005).
+6S. Helveg, C. L´ opez-Cartes, J. Sehested, P. L. Hansen, B. S. Clausen, J. R. Rostrup-Nielsen,
+F. Abild-Pedersen, and J. K. Nørskov, “Atomic-scale imaging of carbon nanofibre growth,”
+Nature 427, 426–429 (2004), publisher: Nature Publishing Group.
+7H. Amara and C. Bichara, “Modeling the Growth of Single-Wall Carbon Nanotubes,” Topics in
+Current Chemistry 375, 55 (2017).
+8K. K. Nanda, “Size-dependent melting of nanoparticles: Hundred years of thermodynamic
+model,” Pramana 72, 617–628 (2009).
+9T. L. Beck, J. Jellinek, and R. S. Berry, “Rare gas clusters: Solids, liquids,
+slush, and magic numbers,” The Journal of Chemical Physics 87, 545–554 (1987),
+https://pubs.aip.org/aip/jcp/article-pdf/87/1/545/18964857/545 1 online.pdf.
+10J. Jellinek, T. L. Beck, and R. S. Berry, “Solid–liquid phase changes in simulated isoenergetic Ar13,” The Journal of Chemical Physics 84, 2783–2794 (1986),
+https://pubs.aip.org/aip/jcp/article-pdf/84/5/2783/18957240/2783 1 online.pdf.
+11P. Pawlow, “Ober die Abh¨ angigkeit des Schmelzpunktes von der Oberfl¨ achenenergie eines festen
+K¨ orpers (Zusatz.),” Zeitschrift f¨ ur Physikalische Chemie65U, 545–548 (1909), publisher: De
+Gruyter (O).
+12C. Jackson and G. B. Mckenna, “The melting behavior of organic materials confined in porous
+solids,” The Journal of Chemical Physics 93, 9002–9011 (1990), publisher: American Institute
+28
+=============================
+of Physics.
+13G. A. Breaux, R. C. Benirschke, T. Sugai, B. S. Kinnear, and M. F. Jarrold, “Hot and Solid
+Gallium Clusters: Too Small to Melt,” Physical Review Letters 91, 215508 (2003), publisher:
+American Physical Society.
+14M. Schmidt, R. Kusche, B. von Issendorff, and H. Haberland, “Irregular variations in the melting
+point of size-selected atomic clusters,” Nature393, 238–240 (1998), publisher: Nature Publishing
+Group.
+15A. Susan, A. Kibey, V. Kaware, and K. Joshi, “Correlation between the variation in observed
+melting temperatures and structural motifs of the global minima of gallium clusters: An ab
+initio study,” The Journal of Chemical Physics 138, 014303 (2013).
+16K. Joshi, S. Krishnamurty, and D. G. Kanhere, ““Magic Melters” Have Geometrical Origin,”
+Physical Review Letters 96, 135703 (2006), publisher: American Physical Society.
+17S. L. Girshick, P. Agarwal, and D. G. Truhlar, “Homogeneous nucleation with magic numbers:
+Aluminum,” The Journal of Chemical Physics 131, 134305 (2009).
+18Z. H. Li, D. Bhatt, N. E. Schultz, J. I. Siepmann, and D. G. Truhlar, “Free Energies of Formation
+of Metal Clusters and Nanoparticles from Molecular Simulations: Al n with n = 2–60,” The
+Journal of Physical Chemistry C 111, 16227–16242 (2007).
+19N. Gaston, “Cluster melting: new, limiting, and liminal phenomena,” Advances in Physics: X
+3, 1401487 (2018).
+20T. P. Martin, “Shells of atoms,” Physics Reports 273, 199–241 (1996).
+21A. Bagrets, R. Werner, F. Evers, G. Schneider, D. Schooss, and P. W¨ olfle, “Lowering of surface
+melting temperature in atomic clusters with a nearly closed shell structure,” Physical Review B
+81, 075435 (2010), publisher: American Physical Society.
+22A. Yalamanchali, K. L. Pyfer, and M. F. Jarrold, “Melting of Size-Selected Aluminum Clusters
+with 150–342 Atoms: The Transition to Thermodynamic Scaling,” The Journal of Physical
+Chemistry C 121, 10242–10248 (2017), publisher: American Chemical Society.
+23E. C. Neyts and A. Bogaerts, “Numerical Study of the Size-Dependent Melting Mechanisms of
+Nickel Nanoclusters,” The Journal of Physical Chemistry C 113, 2771–2776 (2009), publisher:
+American Chemical Society.
+24M. Sehrawat, M. Rani, S. Sharma, S. Bharadwaj, B. G. Falzon, and B. P. Singh, “Floating
+catalyst chemical vapour deposition (FCCVD) for direct spinning of CNT aerogel: A review,”
+Carbon 219, 118747 (2024).
+29
+=============================
+25E. Kim, A. Mohrland, P. F. Weck, T. Pang, K. R. Czerwinski, and D. Tom´ anek, “Magic numbers
+in small iron clusters: A first-principles study,” Chemical Physics Letters 613, 59–63 (2014).
+26H. T. Diep, S. Sawada, and S. Sugano, “Melting and magnetic ordering in transition-metal
+microclusters,” Physical Review B 39, 9252–9259 (1989), publisher: American Physical Society.
+27F. Ding, A. Ros´ en, and K. Bolton, “Size dependence of the coalescence and melting of iron clusters: A molecular-dynamics study,” Physical Review B 70, 075416 (2004), publisher: American
+Physical Society.
+28A. Khrabry, L. E. S. Hoffenberg, I. D. Kaganovich, Y. Barsukov, and D. B. Graves, “Gibbs free
+energies of fe clusters approximated by tolman correction for nucleation and growth modeling,”
+(2025).
+29F. Lindemann, “The calculation of molecular eigen-frequencies,” Physical Magazine11, 609–612
+(1910).
+30R. Huang, Y.-H. Wen, Z.-Z. Zhu, and S.-G. Sun, “Two-Stage Melting in Core–Shell Nanoparticles: An Atomic-Scale Perspective,” The Journal of Physical Chemistry C 116, 11837–11841
+(2012), publisher: American Chemical Society.
+31S. A. Rice, Evolution of Size Effects in Chemical Dynamics, Volume 70, Part 2 (John Wiley &
+Sons, 2009).
+32D. Schebarchov and S. C. Hendy, “Solid-liquid phase coexistence and structural transitions in
+palladium clusters,” Physical Review B73, 121402 (2006), publisher: American Physical Society.
+33A. Aguado, “Neither solid nor liquid,” Nature Materials 15, 931–933 (2016), publisher: Nature
+Publishing Group.
+34S. Srinivas and J. Jellinek, “Ab initio Monte Carlo Investigations of Small Lithium Clusters,”
+physica status solidi (b) 217, 311–322 (2000).
+35D. D. Frantz, “Magic number behavior for heat capacities of medium-sized classical LennardJones clusters,” The Journal of Chemical Physics 115, 6136–6157 (2001).
+36E. Yurtsever and F. Calvo, “Many-body effects on the melting and dynamics of small clusters,”
+Physical Review B 62, 9977–9980 (2000), publisher: American Physical Society.
+37R. Car and M. Parrinello, “Unified Approach for Molecular Dynamics and Density-Functional
+Theory,” Physical Review Letters 55, 2471–2474 (1985), publisher: American Physical Society.
+38A. Luna-Valenzuela, J. N. Pedroza-Montero, A. M. K¨ oster, P. Calaminici, L. E. G´ alvez-Gonz´ alez,
+and A. Posada-Amarillas, “Pd8 Cluster: Too Small to Melt? A BOMD Study,” The Journal of
+Physical Chemistry A 128, 572–580 (2024), publisher: American Chemical Society.
+30
+=============================
+39D. C. Wallace, “Melting of elements,” Proceedings of the Royal Society of London. Series A:
+Mathematical and Physical Sciences 433, 631–661 (1997), publisher: Royal Society.
+40G. A. Breaux, D. A. Hillman, C. M. Neal, R. C. Benirschke, and M. F. Jarrold, “Gallium Cluster
+“Magic Melters”,” Journal of the American Chemical Society 126, 8628–8629 (2004), publisher:
+American Chemical Society.
+41K. G. Steenbergen, D. Schebarchov, and N. Gaston, “Electronic effects on the melting of small
+gallium clusters,” The Journal of Chemical Physics 137, 144307 (2012).
+42K. G. Steenbergen and N. Gaston, “Geometrically induced melting variation in gallium clusters from first principles,” Physical Review B 88, 161402 (2013), publisher: American Physical
+Society.
+43K. G. Steenbergen and N. Gaston, “Quantum Size Effects in the Size–Temperature Phase Diagram of Gallium: Structural Characterization of Shape-Shifting Clusters,” Chemistry – A European Journal 21, 2862–2869 (2015).
+44K. G. Steenbergen and N. Gaston, “Two worlds collide: Image analysis methods for quantifying structural variation in cluster molecular dynamics,” The Journal of Chemical Physics 140,
+064102 (2014).
+45M. Sakurai, K. Watanabe, K. Sumiyama, and K. Suzuki, “Magic numbers in transition metal
+(Fe, Ti, Zr, Nb, and Ta) clusters observed by time-of-flight mass spectrometry,” The Journal of
+Chemical Physics 111, 235–238 (1999).
+46Q.-M. Ma, Z. Xie, J. Wang, Y. Liu, and Y.-C. Li, “Structures, binding energies and magnetic
+moments of small iron clusters: A study based on all-electron DFT,” Solid State Communications
+142, 114–119 (2007).
+47A. Akt¨ urk and A. Sebetci, “BH-DFTB/DFT calculations for iron clusters,” AIP Advances 6,
+055103 (2016).
+48K. Cervantes-Salguero and J. M. Seminario, “Structure and energetics of small iron clusters,”
+Journal of Molecular Modeling 18, 4043–4052 (2012).
+49S. Yu, S. Chen, W. Zhang, L. Yu, and Y. Yin, “Theoretical study of electronic structures and
+magnetic properties in iron clusters (n ≤8),” Chemical Physics Letters 446, 217–222 (2007).
+50A. P. Thompson, H. M. Aktulga, R. Berger, D. S. Bolintineanu, W. M. Brown, P. S. Crozier,
+P. J. in ’t Veld, A. Kohlmeyer, S. G. Moore, T. D. Nguyen, R. Shan, M. J. Stevens, J. Tranchida,
+C. Trott, and S. J. Plimpton, “LAMMPS - a flexible simulation tool for particle-based materials
+modeling at the atomic, meso, and continuum scales,” Comp. Phys. Comm. 271, 108171 (2022).
+31
+=============================
+51M. W. Finnis and J. E. Sinclair, “A simple empirical N-body potential for transition metals,”
+Philosophical Magazine A 50, 45–55 (1984).
+52M. I. Mendelev, S. Han, D. J. Srolovitz, G. J. Ackland, D. Y. Sun, and M. Asta, “Development of
+new interatomic potentials appropriate for crystalline and liquid iron,” Philosophical Magazine
+83, 3977–3994 (2003).
+53J. Elliott, Y. Shibuta, and D. Wales, “Global minima of transition metal clusters described by
+Finnis–Sinclair potentials: A comparison with semi-empirical molecular orbital theory,” Philosophical Magazine 89, 3311–3332 (2009).
+54G. Bussi and M. Parrinello, “Accurate sampling using langevin dynamics,” Phys. Rev. E 75,
+056707 (2007).
+55A. Stukowski, “Visualization and analysis of atomistic simulation data with OVITO-the Open
+Visualization Tool,” MODELLING AND SIMULATION IN MATERIALS SCIENCE AND ENGINEERING 18 (2010), 10.1088/0965-0393/18/1/015012.
+56C. Smith, “Quantum physics and the physics of large systems, part 1a physics,” University of
+Cambridge (2008).
+57J. P. K. Doye, M. A. Miller, and D. J. Wales, “Evolution of the potential energy surface
+with size for lennard-jones clusters,” The Journal of Chemical Physics 111, 8417–8428 (1999),
+https://pubs.aip.org/aip/jcp/article-pdf/111/18/8417/19025739/8417 1 online.pdf.
+58J. P. K. Doye, D. J. Wales, and R. S. Berry, “The effect of the range of the potential
+on the structures of clusters,” The Journal of Chemical Physics 103, 4234–4249 (1995),
+https://pubs.aip.org/aip/jcp/article-pdf/103/10/4234/19201977/4234 1 online.pdf.
+59G. A. Breaux, B. Cao, and M. F. Jarrold, “Second-Order Phase Transitions in Amorphous
+Gallium Clusters,” The Journal of Physical Chemistry B 109, 16575–16578 (2005), publisher:
+American Chemical Society.
+60D. Gerion, A. Hirt, I. M. L. Billas, A. Chˆ atelain, and W. A. de Heer, “Experimental specific heat
+of iron, cobalt, and nickel clusters studied in a molecular beam,” Phys. Rev. B 62, 7491–7501
+(2000).
+32

@@ -1,0 +1,1128 @@
+=============================
+Gears in Chemical Reaction Networks for Optimizing Energy Transduction Efficiency
+Massimo Bilancioni ∗ and Massimiliano Esposito †
+Complex Systems and Statistical Mechanics, Department of Physics and Materials Science,
+University of Luxembourg, 30 Avenue des Hauts-Fourneaux, L-4362 Esch-sur-Alzette, Luxembourg
+(Dated: July 24, 2025)
+Similarly to gear systems in vehicles, most chemical reaction networks (CRNs) involved in energy
+transduction have at their disposal multiple transduction pathways, each characterized by distinct
+efficiencies. We conceptualize these pathways as ‘chemical gears’ and demonstrate their role in refining the second law of thermodynamics. This allows us to determine the optimal efficiency of a
+CRN, and the gear enabling it, solely based on its topology and operating conditions, defined by
+the chemical potentials of its input and output species. By suitably tuning reaction kinetics, a CRN
+can be engineered to self-regulate its gear settings, maintaining optimal efficiency under varying
+external conditions. We demonstrate this principle in a biological context with a CRN where enzymes function as gear shifters, autonomously adapting the system to achieve near-optimal efficiency
+across changing environments. Additionally, we analyze the gear system of an artificial molecular
+motor, identifying numerous counterproductive gears and providing insights into its transduction
+capabilities and optimization.
+Significant progress has been made in analyzing open
+chemical reaction networks (CRNs) that transduce free
+energy as chemical machines. These machines work by
+coupling chemical reactions to generate, as a net effect,
+a set of effective reactions among the species in the environment (chemostats), which we name processes. CRNs
+enable the transfer of free energy from exergonic input
+processes to endergonic output processes. For this transfer to occur, some reactions must carry a flux, which
+places the machine out of equilibrium and leads to free
+energy dissipation.
+Examples of simple chemical machines include enzymes [1, 2], biological [3, 4] and artificial [5–9] molecular motors, and supramolecular systems [10–12]. More
+complex chemical machines include metabolic networks,
+which transduce free energy to sustain life: catabolic
+pathways break down energetic food molecules to synthesize ATP, which is then used by anabolic pathways to
+perform energy-demanding cellular tasks [2, 4, 13–15].
+In most human-made machines, such as cars or bicycles, adjustable gears are critical for efficient operation
+across a wide range of conditions. This raises the question: can chemical machines also have gears? A primary
+achievement of this paper is to show that CRNs can indeed have gears and to rigorously formalize this concept.
+We derive gears from elementary flux modes (EFMs) [16],
+a concept extensively used for analyzing metabolic pathways [17, 18]. Specifically, a gear is defined as an external
+EFM—an EFM that consumes or produces chemostatted
+species.
+Each gear is characterized by a transduction efficiency,
+which is defined as the free energy it generates in the
+chemostats via the output process divided by the free
+energy it consumes from the chemostats via the input
+process, see Eq. (3). Notably, this gear efficiency depends
+exclusively on the topology of the CRN and the chemical potentials of the chemostats. Our central finding is
+that these gears establish the maximum efficiency a CRN
+can achieve under specific operating conditions, Eq. (4),
+refining the limits imposed by the standard second law:
+The external conditions select a subset of gears available
+for transduction, and the gear with the highest efficiency
+sets the upper limit of the machine efficiency. Achieving
+this maximum efficiency requires adjusting the machine’s
+gearing, which is controlled by the CRN kinetics. Ideally,
+the flux should be concentrated on the most efficient gear
+across all operating conditions, but in practice, suboptimal gears often take on some of the flux.
+By refining the second law of thermodynamics using
+gears, our work significantly extends prior studies on the
+transduction efficiency of CRNs. Previous analytical results that did not rely on flux knowledge were restricted
+to tightly coupled or near-equilibrium CRNs [1–3, 19, 20].
+Our framework overcomes these limitations, enabling the
+study of far-from-equilibrium CRNs of any complexity.
+Gears provide a benchmark for assessing the efficiency
+of chemical machines across operating conditions. This
+benchmark can be used to evaluate the degree of optimality of metabolic networks in relation to metabolic switching—a widely observed phenomenon, as documented in
+experimental studies [21–27], where organisms adapt
+their type of metabolism to changing environmental conditions. To illustrate this point, we present a biologically inspired CRN designed to optimize transduction
+efficiency under varying conditions by self-adjusting its
+gears using enzymes’ regulation. We also explore the
+trade-off between power and efficiency.
+The gear framework can also be applied to molecular motors to gain deeper insights into their transduction
+mechanisms. This is particularly valuable given that current synthetic molecular motors operate with very low
+efficiencies [8, 12]. Using this approach, we characterize
+the gear system of the first autonomous chemically driven
+molecular motor [7, 8]. Our analysis reveals numerous
+arXiv:2405.17960v4 [q-bio.MN] 22 Jul 2025
+=============================
+2
+counterproductive gears, with 15 out of 20 gears hindering transduction. Furthermore, across operating conditions, we assess the motor’s ability to function in both
+forward and reverse transduction, determine the optimal
+efficiency in each case, and map the reaction pathways
+that must be prioritized to achieve it.
+RESULTS AND DISCUSSION
+Free Energy Transduction in Chemistry
+We consider an open well-stirred CRN that includes
+internal species X, external species Y that are maintained at constant concentrations in the environment
+(chemostatted species), and a set of reactions ρ. At
+steady state, when the concentration of the X species
+remains constant, we assume that the net effect of the
+CRN on the Y species can be described in terms of two
+processes a and b. Chemical processes are net (stochiometrically balanced) conversions among the Y species
+that can be realized through sequences of reactions that
+leave the X species unchanged; see SI Sect. II for more
+details. For example, in Fig. 1a, the two processes sufficient to describing the CRN’s activity are the unimolecular interconversions a : A+ ↔ A− and b : B+ ↔ B−.
+While we consider this simple case to illustrate the theory, each A+, A−, B+, and B− could represent a group
+of species rather than a single one in the general case.
+For example, if process a corresponds to AT P hydrolysis, then A+ would be AT P + H2O and A− would be
+ADP + Pi. The thermodynamically spontaneous direction for the two processes is the + → − direction which
+reduces the Gibbs free energy: ∆ aG = µA− − µA+ < 0
+for process a and ∆ bG = µB− − µB+ < 0 for process b.
+However, if these processes are coupled, meaning they are
+connected to the same CRN (as in Fig. 1b), free energy
+transduction becomes possible, allowing a process that
+naturally proceeds downhill to drive another process uphill. By convention, we assume that a represents the
+input (the driving process) and b the output (the driven
+process): Therefore, if Ii denotes the steady state rate at
+which process i occurs in the + → − direction, we have
+Ia > 0 and Ib < 0. The resulting entropy production
+rate can be written as (SI Sect. II)
+˙Σ = −Ia∆aG| {z }
+>0
+−Ib∆bG| {z }
+<0
+> 0, (1)
+where the first (resp. second) term is the input (resp.
+minus the output) flux of free energy, and the associated
+transduction efficiency is given by:
+0 < η = −Ib∆bG
+Ia∆aG < 1. (2)
+Before proceeding, we note that the findings in this paper also hold for stochastic CRN [28] and compartmentalized systems where each compartment is well-stirred.
+In the former case, observables’ averages are considered,
+whereas, in the latter, the same species in different compartments are treated as different species.
+Transduction Gears
+The notion of gears is derived from elementary flux
+modes (EFMs) [16–18]. An EFM corresponds to a sequence of reactions, each performed an integer number of
+times in the forward or backward direction, which satisfies the following two conditions: 1) upon completion, the
+sequence leaves the X species unchanged, and 2) upon
+the removal of any reaction, every sequence of the remaining reactions inevitably changes the X species; see SI
+Sect. III for more details. Given a network, its EFMs can
+be identified through dedicated algorithms [29]: For linear CRNs, they are equivalent to the closed paths of the
+corresponding graph; for nonlinear CRNs, they generalize this notion to hypergraphs. For example, the CRN
+in Fig. 1b has three EFMs that intuitively correspond to
+its different closed paths of reactions. They are ψα, ψβ
+and ψγ, depicted in Fig. 1c and given explicitly in SI Eq.
+(S4). One classifies EFMs as external if they have the
+net effect of producing or consuming the Y species and
+as internal if they do not. ψα, ψβ and ψγ are external
+since, for example, they all consume A+.
+Our central claim is that external EFMs constitute the
+gears of a CRN performing transduction. Consequently,
+we refer to CRNs with a single external EFM as singlegear CRNs, and those with multiple external EFMs as
+multi-gear CRNs. We now proceed to show why. The
+transduction performed by a single gear ψg (external
+EFM) is tightly coupled: The number of times that gear
+ψg implements process a and b, mg
+a and mg
+b, is topologically determined, and the associated gear efficiency is
+given by:
+ηg = −mg
+b∆bG
+mg
+a∆aG . (3)
+For the gears ψα, ψβ and ψγ in Fig. 1c, we have:
+mα
+a = 1, mα
+b = −2 and ηα = 2∆ bG/∆aG; mβ
+a = 1,
+mβ
+b = −1, and ηβ = ∆ bG/∆aG; and mγ
+a = 2, mγ
+b = 0
+and ηγ = 0. Gear ψγ is futile as it dissipates input but
+does not produce any output. We note that, depending
+on mg
+a, mg
+b, and the operating conditions defined by the
+ratio ∆bG/∆aG, ηg can be negative, bigger than one, or
+even infinite, when mg
+a = 0. We define transducing gears
+as those for which 0 < η g < 1, meaning they can individually transfer free energy from the input process to
+the output process. In contrast, non-transducing gears
+cannot perform transduction on their own. For instance,
+a gear with infinite efficiency (mg
+a = 0) engages only with
+the output and is thus driven in the way that dissipates
+=============================
+3
+a)
+b) c)
+d) e)
+x2
+x2 x2 x2
+CRN's Gears CRN 
+Chemical Transduction
+Second Law + Gears Second Law 
+Internal CRN
+1
+11/2
+1
+1
+(input)
+(output)
+Transduction Efficiency:
+(example)
+FIG. 1. Chemical reaction network (CRN) gears unveil the optimal transduction efficiency for any given
+network and under any external condition. a) Free energy transduction in a generic CRN between input process a
+and output process b. The chemostatted species are colored and the spontaneous direction of the processes is from + → − ,
+corresponding to negative Gibbs free energy changes ∆ aG, ∆bG < 0. Process a flows in its spontaneous direction, Ia > 0,
+enabling process b to flow against its spontaneous direction, Ib < 0. The efficiency of this transduction is the ratio between
+the output and the input flux of free energy. b) Example of a nonlinear multi-gear CRN. In the bottom right, a schematic
+representation of the CRN that highlights its structure. c) The three gears ψα, ψβ, and ψγ of the CRN (external EFMs).
+They correspond to the three possible closed paths of reactions and are provided explicitly in SI Eq. (S4). Some reactions must
+occur twice due to the dimerizations C ↔ C2 and D ↔ D2. Below, the corresponding gear’s efficiencies defined as the ratio
+between the # of times they produce the output b and the # of times they consume the input a, multiplied by ∆bG/∆aG. ψγ
+is a futile gear as it only consumes the input. d) + e) Upper bounds on the transduction efficiency as a function of the load
+(quantified by the ratio ∆ bG/∆aG), imagining that the concentration of [ B+] is increased. The second law for the full CRN
+only implies η < 1, whereas the second law refined at the gear level provides additional information: the maximum value for η
+is set by the gear with the highest efficiency ηg that is thermodynamically feasible, i.e., ηg < 1, Eq (4). At low [ B+], the best
+gear is ψα, but switches to the lighter ψβ as [B+] increases.
+output free energy. In SI VI, we demonstrate that the
+presence of non-transducing gears in the stationary flux
+always reduces the overall transduction efficiency η.
+Upper Bound on the Transduction Efficiency
+Prior to fine-tuning, the stationary flux in a transducing CRN can be a superposition of many gears and the
+second law in Eq. (2) provides only a broad constraint
+η < 1, irrespective of operating conditions, as illustrated
+=============================
+4
+in Fig. 1d. Our central result is that we can significantly
+improve this bound by leveraging the CRN’s topology.
+In particular, by refining the second law at the level of
+individual gears, we derive a tighter upper limit for η,
+which depends on the specific operating conditions:
+η ≤ max
+ηg<1
+ηg. (4)
+The right-hand side corresponds to the most efficient
+thermodynamically feasible gear, ηg < 1, which we term
+the optimal gear. The intuition behind this result is analogous to cycling: to maximize the distance traveled per
+pedal stroke, one must select the heaviest gear that the
+terrain allows—in this context, the terrain’s steepness is
+the analog of the ratio ∆ bG/∆aG. A direct implication
+of this inequality is that, for transduction to occur under
+the given operating conditions, the CRN must include at
+least one transducing gear ψg, i.e., 0 < η g < 1. Furthermore, equality is achieved only when all flux is concentrated on the optimal gear. In Fig. 1e, we illustrate this
+bound for the example CRN as a function of ∆ bG/∆aG.
+For small values of ∆ bG/∆aG, all gears are thermodynamically feasible and thus the heaviest gear, ψα, is the
+most efficient. However, under more challenging external
+conditions, when ∆bG/∆aG > 1/2, ψα becomes thermodynamically unfeasible and the “lighter” gear ψβ takes
+over as the most efficient.
+Notably, this upper bound exhibits a discontinuity: in
+the regime ∆ bG/∆aG > 1/2, no intermediate efficiency
+between ηα and ηβ can be achieved by a superposition
+of the corresponding gears. This feature highlights the
+discrete nature of efficiency optimization in CRNs.
+The proof of Eq. (4), given in SI Sect. VI, relies on the
+assumption that the second law is valid for each individual reaction ρ, i.e., the stationary flux Jρ and −∆ρG have
+the same sign. This assumption is well known for elementary reactions, but it also encompasses any nonelementary reactions resulting from a coarse-graining of multiple
+elementary reactions into a single emergent cycle (see SI
+Sect. IA) [30]. This includes, among many other effective reactions, any enzymatic reactions occurring in the
+cytosol [31]. An important finding along the proof is a
+special decomposition of the entropy production in terms
+of independent gears, where all flux-force contributions
+are positive (SI Sect. VB).
+We further note that reversing the direction of transduction, from b to a, simply inverts the definition of gear
+efficiencies in Eqs. (3) and (4):
+ηrev
+g = 1/ηg. (5)
+As a result, the gear hierarchy is reversed, with the highest gear in one direction becoming the lowest in the other.
+Moreover, each gear remains thermodynamically viable
+in only one direction—either forward or backward, but
+not both.
+Single-gear vs. Multi-gear CRNs
+We now compare the multi-gear CRN depicted in
+Fig. 1b with the single-gear CRNs corresponding to ψα
+and ψβ using Fig. 1e. Under constant operating conditions, the optimal gear will always be, by definition,
+more efficient than the multi-gear CRN: ηα in the left
+region (0 ≤ ∆bG/∆aG < 1/2) and ηβ in the right region
+(1/2 ≤ ∆bG/∆aG < 1). However, while for a singlegear CRN operating conditions rigidly fix the direction
+of transduction, this direction may be controlled through
+kinetics in a multi-gear CRN: For example, in the range
+1
+2 ≤ ∆bG/∆aG < 1, the full CRN can either transduce
+from a to b using ψβ, since ηβ < 1, or from b to a using ψα, since ηrev
+α < 1. When operating conditions vary,
+single-gear CRNs may exhibit suboptimal efficiency, as
+is the case for ηβ in the left region, or may only transduce within a limited range of parameters, as is the case
+for ηα, limited to the left region. In general, lighter
+gears experience the first scenario, while heavier gears
+are prone to the second, due to their narrower operative
+range. In contrast, a multi-gear CRN, if kinetically welltuned, can adapt to changes in the operating conditions.
+It can remain close to the optimal gear within a given
+region and transition to a different optimal gear in the
+region where the optimal gear changes. For instance, as
+∆bG/∆aG exceeds 1 /2, the multi-gear CRN can transition from ηα to ηβ, maintaining efficient transduction
+across a wider range of conditions. Multi-geared CRN
+are thus more versatile. This behavior is again analogous to cycling: while a single gear might work well on a
+flat surface with fixed steepness, it becomes inefficient on
+a path with varying inclines. In such cases, the flexibility
+provided by multiple gears is invaluable. Similarly, combining optimality and versatility in chemistry requires a
+multi-gear CRN capable of autonomously switching gears
+in response to environmental changes.
+Finally, let us note that while the analogy between
+CRNs and bike gears is highly useful, it is not perfect.
+CRNs generally operate as a weighted superposition of
+multiple gears. Only in a perfectly regulated CRN can
+gears switch discretely from one to another. In contrast,
+a bike typically operates with a single gear at a time.
+Only in poorly regulated gearing systems can the chain
+continuously jump between gears, creating an average
+effect that could be seen as a weak form of gear superposition. This distinction is not fundamental but arises
+from the fact that bike gearing systems are intentionally
+designed for energy transduction.
+Self-regulating Bio-CRN
+We propose a biologically inspired kinetic model of a
+CRN to explain how, with the help of enzymes, welltuned gear shifting can occur. The CRN, depicted in
+=============================
+5
+FIG. 2. A biologically-inspired CRN that optimizes efficiency by autonomously adjusting its gears through
+enzyme regulation. a) The CRN is composed of two subnetworks. The grey one couples two external processes: the
+conversion of substrateS into product P and ATP hydrolysis (H2O is omitted). The orange module is the regulatory subnetwork:
+S inhibits the reaction e1 and activates e2 through the enzymes E1 and E2. b) Schematic representation of the gears (external
+EFMs) ψ0, ψ1, and ψ2 with their corresponding transduction efficiencies; ψ0 is non-transducing.
+a) b) c)
+FIG. 3. Efficiency and power for the self-regulating CRN in Fig. 2. a) Efficiency of the CRN as a function of
+the concentration [ S], represented by the ratio ∆ AT P G/∆SP G, with ∆ AT P G = 20 , RT, for three values of the parameter q
+(q = 0.4, 0.45, and 0 .47, corresponding to the green, blue, and yellow curves, respectively). q is the value on the x-axis where
+[E1] = [ E2], interpreted as the effective switching point from gear ψ2 to ψ1. The black curve shows, for comparison, the
+efficiency of the CRN without regulation ([ E1] = [ E2] for all [ S]), while the dashed curve shows the optimal efficiency from
+Eq. (4). b) The output power P divided by Pmax for the previous q values. Pmax, shown in the inset, is the maximal power
+achievable under the given operating conditions with the constraint [ E1], [E2] ≤ L. It is realized by using all the enzymes
+available before ∆ AT P G/∆SP G < 1/2 and only all the E1 after. c) Parametric plot of output power versus efficiency as a
+function of substrate concentration [S]. The different curves correspond to different q values as in the other plots. The markers
+indicate 12 equally spaced values of ∆ AT P G/∆SP G in the range [0 .3, 0.9]. The vertical axis represents the efficiency rescaled
+by α = ∆AT P G/∆SP G.
+Fig. 2a, comprises two modules. 1) The grey subnetwork: This module couples the conversion S → P
+(∆SP G < 0), which proceeds through an intermediate X, to ATP synthesis (∆ AT P G < 0) and includes
+the three gears schematically shown in Fig. 2b. Among
+these, only ψ1 and ψ2 can transduce with efficiencies
+η1 = ∆AT P G/∆SP G and η2 = 2∆AT P G/∆SP G, respectively. 2) The orange subnetwork: This module enables
+regulation. Specifically, S inhibits the reaction e1 and activates e2 by inhibiting enzymes E1 and promoting E2.
+As a result, the presence of S favors gear ψ2 over ψ1:
+The higher the concentration of S, the greater ∆ SP G,
+making it more advantageous to use the heavier gear ψ2.
+To complete the model, we assume that the forward and
+backward reaction fluxes (above and below the arrows)
+obey mass-action law:
+r1 : E1 + S
+kr[E1][S]
+− − − − − −⇀↽− − − − − −
+kr[E∗
+1 ][ ¯S]
+E∗
+1 r2 : E∗
+2 + S
+kr[E∗
+2 ][S]
+− − − − − −⇀↽− − − − − −
+kr[E2][ ¯S]
+E2,
+e1 : E1 + S
+ke[E1][S]
+− − − − − −⇀↽− − − − − −
+ke[E1][X]
+X + E1,
+e2 : E2 + ADP + Pi + S
+ke[E2][S]
+− − − − − − − − − − − − − − −⇀↽− − − − − − − − − − − − − − −
+ke exp(∆AT P G)[E2][X]
+X + AT P + E2,
+d : ADP + Pi + X
+kd exp(∆SP G0)[X]
+− − − − − − − − − − − −⇀↽− − − − − − − − − − − − −
+kd exp(∆AT P G)[P]
+P +AT P . (6)
+Here, [ α] and µα denote the concentration and chemical potential of species α, with µα = µ0
+α + log([α]) for
+=============================
+6
+ideal-dilute solutions (measured in units of RT ). Furthermore, ∆ SP G0 = µ0
+S − µ0
+P , ∆ AT P G = 20 (RT ), and
+µ0
+S = µ0
+X. [ ¯S] is a parameter (with concentration dimension) defining the backward rates in the first two reactions. These rates satisfy the local detailed balance condition [32], ensuring thermodynamic consistency. We set
+the total enzymes concentrations equal, L = [E∗
+i ] + [Ei],
+and solve the system assuming that reaction d is much
+faster than reactions e1 and e2 (see SI Sect. VII for
+the calculations). In Fig. 3a, we plot the resulting efficiency η as a function of ∆ AT P G/∆SP G, varying [ S]
+while keeping all the other parameters fixed. The parameter q is the point on the x axis where gears ψ1
+and ψ2 are equally catalyzed (i.e., [ E1] = [E2]) and can
+be interpreted as the gear-shifting point. It depends on
+[ ¯S], and to preserve transduction in the second half of
+the plot, we require q < 1/2, ensuring that gear ψ2 is
+abandoned before it becomes unfeasible. From the three
+plotted values of q (q = 0 .4, 0.45, 0.47), we observe a
+qualitative trade-off: smaller q result in lower efficiencies before ∆ AT P G/∆SP G = 1/2, but higher efficiencies
+above this value. For comparison, the black curve shows
+the efficiency of an unregulated CRN, obtained by removing reactions r1 and r2 (i.e., setting kr = 0) and
+enforcing [E1] = [E2] under all conditions. This unregulated CRN exhibits suboptimal efficiency in the left region and fails to transduce in the right region, where
+gear ψ2 wastes AT P regenerating S. In Fig. 3b, we
+plot the ratio P/P max for the same q values, where Pmax
+is the maximum power achievable under the constraint
+[E1], [E2] ≤ L. This normalization addresses the wide
+range of power values observed as a function of operating conditions due to ∆ AT P G = 20 (RT ). Smaller q
+values result in lower output powers relative to the maximum before ∆ AT P G/∆SP G = 1 /2, but higher output
+powers above that value. Pmax, shown in the inset of
+the same figure, is a monotonically decreasing function
+that approaches zero as ∆ AT P G/∆SP G → 1: Maximum
+power is achieved by fully utilizing available enzymes before ∆ AT P G/∆SP G < 1/2, and exclusively using E1 afterwards, as gear ψ2 operates in reverse ( Je2 < 0). In
+Fig. 3c, we display a parametric plot of output power
+versus efficiency, swept by the substrate concentration
+[S]. This plot visually combines the findings of the previous two: smaller q values achieve higher P and η at
+low [S] but result in reduced P and η at high [ S]. For
+comparison, we also show the unregulated CRN, which
+shows lower performance.
+While this model focuses on substrate activation and
+inhibition of enzymes, it can be extended to include other
+types of regulation, such as product activation and inhibition by Pi or ADP, AT P.
+Gears of an Artificial Molecular Motor
+We now apply our gear perspective to the first synthesized autonomous, chemically-driven molecular motor, the [2]-catenane from Ref. [7, 8], operating clockwise
+and performing work against an external load. The simplified CRN describing its operation is shown in Fig. 4a
+(corresponding to Fig. 2 in [8]). It consists of six internal species ( X), each representing a conformational
+state of the motor: 1 D
+D, 2 D, 1 H
+D, 1 H
+H, 2 H, and 1 D
+H. The
+fuel F and waste W act as chemostatted external species
+(Y ). The vertical reactions correspond to mechanical
+motion and the cyclic sequence 1 D
+D → 2D → 1H
+D →
+1H
+H → 2H → 1D
+H → 1D
+D describes the clockwise rotation of the motor’s components (rings) relative to one
+another. This rotation is powered by the fuel-to-waste
+conversion, with ∆F W G = µW − µF < 0 (the input process), while work is extracted against an external load,
+with −∆loadG > 0 (the output process). Since the CRN
+forms a linear network, its EFMs correspond to all closed
+paths in the reaction graph. The 20 resulting EFMs,
+shown schematically in Fig. 4c, are all external and thus
+function as gears of the network. Among them, 15 are always non-transducing: ψa, ψb, ψc, ψd are futile, as they
+convert fuel to waste without inducing directional rotation; ψe, ψf , ψg, ψh, ψi, ψj exhibit a diverging gear efficiency, as they oppose the load without consuming fuel;
+and ψo, ψp, ψq, ψr, ψt dissipate both fuel and mechanical work, resulting in negative gear efficiencies. The only
+gears that can transduce are ψk, ψl, ψm, ψn, which involve one driving event (F → W ), and ψs, which involves
+two (2F → 2W ). Their gear efficiencies are given by:
+ηk, η l, η m, η n = ∆loadG
+∆F W G , η s = ∆loadG
+2∆F W G . (7)
+From Eq.(4), these gears determine the motor’s maximum efficiency as a function of operating conditions
+given by the ratio x = ∆loadG/∆F W G, which is depicted
+by full lines in Fig. 4b. In regions where these gears
+are no longer thermodynamically viable in the clockwise
+direction, the dotted lines denote the gear efficiencies for
+reversed transduction, Eq. (5), when the motor rotates
+counterclockwise and the load drives fuel regeneration.
+In each regime, the gear framework pinpoints the most
+efficient energy conversion pathways for both forward
+and reverse transduction. Flux can be directed toward
+these pathways by appropriately tuning the molecular
+motor’s controllable parameters—such as adjusting F
+and W concentrations, modifying chemical gating of
+fuelling and waste-forming reactions, altering shuttling
+rates, changing binding site affinities, and introducing
+power strokes [8]. Beyond identifying these pathways,
+our framework also delineates the range of operating
+conditions where both transduction directions remain
+thermodynamically viable. Specifically, for 1 < x < 2,
+the forward direction is feasible since ηs < 1, while the
+=============================
+7
+a) b)
+c)
+1 6
+2
+3
+4
+5
+9
+10
+7
+8
+load
+load
+FIG. 4. Gears of an autonomous chemically-driven molecular motor. a)CRN representing the motor ([2]-catenane) [8]
+and its six conformational states. A clockwise cyclic sequence of these states corresponds to a clockwise rotation of the motor’s
+components (rings) relative to one another. Chemostatted fuel ( F ) and waste ( W ) species drive this clockwise rotation and
+produce work against an external load (dashed arrows). c) Schematic representation of the 20 gears (external EFMs) of the
+CRN, each corresponding to a distinct closed path of the network. Among these, only ψk, ψl, ψm, ψn, and ψs can transduce
+fuel-to-waste conversion into work in the clockwise direction. b) Upper bound on the transduction efficiency (solid line) as a
+function of operating conditions. The dotted lines represent the gear efficiencies in reverse transduction—when the load drives
+fuel regeneration—in regions where the corresponding gears are not thermodynamically viable in the forward direction.
+=============================
+8
+reverse is supported by ηrev
+k , ηrev
+l , ηrev
+m , ηrev
+n < 1. In this
+regime, thermodynamics does not dictate the direction
+of operation; rather, the direction can be controlled by
+adjusting the motor’s kinetic parameters. Furthermore,
+a key insight from this analysis is that the optimal energy
+conversion pathways differ between forward and reverse
+transduction. In forward transduction (0 < x < 1),
+ψk, ψl, ψm, ψn outperform ψs, whereas in reverse
+transduction ( x > 2), the opposite holds. As discussed
+below Eq. (5), this shift arises from the inversion of the
+gear hierarchy when transduction is reversed and holds
+true beyond the specific CRN considered here.
+We have formalized the concept of transduction gears
+for CRNs, demonstrated how they can be used to identify
+the optimal operation of a CRN, and emphasized the role
+of enzymes as potential gear regulators. In this context,
+our work may enhance the understanding of metabolic
+switches, particularly regarding the extent to which they
+are driven by the need to maintain high thermodynamic
+efficiencies. Furthermore, this gear-based perspective
+could be instrumental in the design of artificial molecular
+motors by revealing their transduction possibilities and
+identifying the optimal gears under any regime. Looking
+ahead, we plan to extend this framework to encompass
+multi-process transduction.
+DATA AVAILABILITY
+All data needed to reproduce numerical results are reported in the Supplementary Information.
+CODE AVAILABILITY
+The code that generated the plots is available from the
+corresponding author upon request
+ACKNOWLEDGEMENTS
+We thank Francesco Avanzini for fruitful discussions. MB is funded by AFR PhD grant 15749869
+funded by Luxembourg National Research Fund
+(FNR) and ME by CORE project ChemComplex
+(Grant No. C21/MS/16356329), and by project INTER/FNRS/20/15074473 funded by F.R.S.-FNRS
+(Belgium) and FNR.
+AUTHOR CONTRIBUTIONS
+MB and ME contributed equally to all aspects of this
+work, including the conceptualization, design, analysis,
+and writing of the manuscript.
+COMPETING INTERESTS
+The authors declare that they have no competing interests.
+∗ massimo.bilancioni@uni.lu
+† massimiliano.esposito@uni.lu
+[1] T. L. Hill, in Free Energy Transduction in Biology (Academic Press, 1977).
+[2] A. Wachtel, R. Rao, and M. Esposito, Free-energy transduction in chemical reaction networks: From enzymes
+to metabolism, The Journal of Chemical Physics 157,
+024109 (2022).
+[3] F. J¨ ulicher, A. Ajdari, and J. Prost, Modeling molecular
+motors, Rev. Mod. Phys. 69, 1269 (1997).
+[4] A. I. Brown and D. A. Sivak, Theory of nonequilibrium
+free energy transduction by molecular machines, Chemical Reviews 120, 434 (2020).
+[5] S. Kassem, T. V. Leeuwen, A. S. Lubbe, M. R. Wilson,
+B. L. Feringa, and D. A. Leigh, Artificial molecular motors., Chemical Society reviews 46 9, 2592 (2017).
+[6] S. Erbas-Cakmak, S. D. P. Fielden, U. Karaca, D. A.
+Leigh, C. T. McTernan, D. J. Tetlow, and M. R. Wilson,
+Rotary and linear molecular motors driven by pulses of
+a chemical fuel, Science 358, 340 (2017).
+[7] M. R. Wilson, J. Sol` a, A. Carlone, S. M. Goldup, N. Lebrasseur, and D. A. Leigh, An autonomous chemically
+fuelled small-molecule motor, Nature 534, 235 (2016).
+[8] S. Amano, M. Esposito, E. Kreidt, D. A. Leigh, E. Penocchio, and B. M. W. Roberts, Insights from an information
+thermodynamics analysis of a synthetic molecular motor,
+Nature Chemistry 14, 530 (2022).
+[9] L. Zhang, Y. Qiu, W.-G. Liu, H. Chen, D. Shen, B. Song,
+K. Cai, H. Wu, Y. Jiao, Y. Feng, J. S. W. Seale, C. Pezzato, J. Tian, Y. Tan, X.-Y. Chen, Q.-H. Guo, C. L.
+Stern, D. Philp, R. D. Astumian, W. A. Goddard, and
+J. F. Stoddart, An electric molecular motor, Nature 613,
+280 (2023).
+[10] A. Credi, S. Silvi, and M. Venturi, Photochemically
+driven molecular devices and machines (Wiley Online Library, 2012).
+[11] S. Amano, S. Borsley, D. A. Leigh, and Z. Sun, Chemical
+engines: driving systems away from equilibrium through
+catalyst reaction cycles, Nature Nanotechnology16, 1057
+(2021).
+[12] S. Corra, M. T. Baki´ c, J. Groppi, M. Baroncini, S. Silvi,
+E. Penocchio, M. Esposito, and A. Credi, Kinetic and energetic insights into the dissipative non-equilibrium operation of an autonomous light-powered supramolecular
+pump, Nature Nanotechnology 17, 746 (2022).
+[13] M. Cox and D. Nelson, Lehninger Principles of Biochemistry (Wh Freeman, 2000).
+[14] V. J. G. . P. C. W. Voet, D., Fundamentals of Biochemistry: Life at the Molecular Level (Wiley, 2016).
+[15] X. Yang, M. Heinemann, J. Howard, G. Huber, S. IyerBiswas, G. L. Treut, M. Lynch, K. L. Montooth, D. J.
+Needleman, S. Pigolotti, J. Rodenfels, P. Ronceray,
+=============================
+S. Shankar, I. Tavassoly, S. Thutupalli, D. V. Titov,
+J. Wang, and P. J. Foster, Physical bioenergetics: Energy fluxes, budgets, and constraints in cells, Proceedings
+of the National Academy of Sciences 118, e2026786118
+(2021).
+[16] J. Zanghellini, D. E. Ruckerbauer, M. Hanscho, and
+C. Jungreuthmayer, Elementary flux modes in a nutshell:
+Properties, calculation and applications, Biotechnology
+Journal 8, 1009 (2013).
+[17] M. Yasemi and M. Jolicoeur, Modelling cell metabolism:
+A review on constraint-based steady-state and kinetic approaches, Processes 9, 322 (2021).
+[18] C. T. Trinh, A. Wlaschin, and F. Srienc, Elementary
+mode analysis: a useful metabolic pathway analysis tool
+for characterizing cellular metabolism, Applied Microbiology and Biotechnology 81, 813 (2009).
+[19] J. M. R. Parrondo and B. J. de Cisneros, Energetics of
+brownian motors: a review, Applied Physics A 75, 179
+(2002).
+[20] Y. Zhang and H. V. Westerhoff, Gear shifting in biological energy transduction, Entropy 25, 993 (2023).
+[21] F. Rojo, Carbon catabolite repression in Pseudomonas:
+optimizing metabolic versatility and interactions with
+the environment, FEMS Microbiology Reviews 34, 658
+(2010).
+[22] R. H. De Deken, The crabtree effect: A regulatory system
+in yeast, Microbiology 44, 149 (1966).
+[23] O. Frick and C. Wittmann, Characterization of the
+metabolic shift between oxidative and fermentative
+growth in saccharomyces cerevisiae by comparative 13c
+flux analysis, Microbial Cell Factories 4, 30 (2005).
+[24] A. I. Mahmoud, Metabolic switches during development
+and regeneration, Development 150, 202008 (2023).
+[25] H. Link, T. Fuhrer, L. Gerosa, N. Zamboni, and U. Sauer,
+Real-time metabolome profiling of the metabolic switch
+between starvation and growth, Nature Methods 12,
+1091–1097 (2015).
+[26] T. Koyama, M. J. Texada, K. A. Halberg, and K. Rewitz, Metabolism and growth adaptation to environmental conditions in drosophila, Cellular and Molecular Life
+Sciences 77, 4523 (2020).
+[27] R. Karimi, A. Cleven, F. Elbarbry, and H. Hoang,
+The impact of fasting on major metabolic pathways of
+macronutrients and pharmacokinetics steps of drugs, European Journal of Drug Metabolism and Pharmacokinetics 46, 25 (2021).
+[28] R. Rao and M. Esposito, Conservation laws and work
+fluctuation relations in chemical reaction networks, The
+Journal of Chemical Physics 149, 245101 (2018).
+[29] M. Terzer and J. Stelling, Large-scale computation of elementary flux modes with bit pattern trees, Bioinformatics 24, 2229 (2008).
+[30] F. Avanzini, N. Freitas, and M. Esposito, Circuit theory
+for chemical reaction networks, Phys. Rev. X 13, 021041
+(2023).
+[31] A. Wachtel, R. Rao, and M. Esposito, Thermodynamically consistent coarse graining of biocatalysts beyond
+Michaelis–Menten, New J. Phys. 20, 042002 (2018).
+[32] R. Rao and M. Esposito, Nonequilibrium thermodynamics of chemical reaction networks: Wisdom from stochastic thermodynamics, Phys. Rev. X 6, 041064 (2016).
+=============================
+Supplementary Information for “Gears in Chemical Reaction Networks: Optimizing
+Energy Transduction Efficiency”
+Massimo Bilancioni 1 and Massimiliano Esposito 1
+1Complex Systems and Statistical Mechanics, Department of Physics and Materials Science,
+University of Luxembourg, 30 Avenue des Hauts-Fourneaux, L-4362 Esch-sur-Alzette, Luxembourg
+Contents
+I. CRN cycles 1
+A. Internal, external, and emergent cycles 2
+B. Steady state flux and entropy production 2
+II. CRN Processes 3
+III. Elementary flux modes 3
+IV. CRN Gears 3
+A. Relation between external EFMs and emergent cycles 4
+V. Steady state flux and entropy production in terms of conformal gears 4
+A. Chemical current 4
+B. Entropy production 5
+VI. Proof of the upper bound on the transduction efficiency 6
+VII. Self-regulating CRN 7
+References 8
+I. CRN CYCLES
+We considered the setup of the paper: an open CRN with internal species X, external species Y and a set of
+reactions ρ. The concentrations of the X and Y species are respectively denoted by x andy and the stoichiometric
+matrices reduced to the X andY species are respectively denoted by SX and SY . For the CRN in Fig. S1a, we have:
+FIG. S1: a) Illustrative CRN reported from the main text: we detail the enumeration and forward direction of reactions. b)
+The three gear cycles of the CRN.
+=============================
+2
+S =
+
+
+1 2 3 4 5 6 7
+A− 0 +1 0 0 −1 0 0
+A+ 0 0 −1 0 +1 0 0
+B− 0 0 0 0 0 0 −1
+B+ 0 0 0 0 0 0 +1
+CA−+1 −1 0 0 0 0 0
+C 0 +1 0 −2 0 0 −1
+C2 0 0 0 +1 −1 0 0
+DA+ −1 0 +1 0 0 0 0
+D 0 0 −1 0 0 +2 +1
+D2 0 0 0 0 +1 −1 0
+
+
+
+
+
+SY
+
+
+
+SX
+. (S1)
+These matrices specify the dynamics of the X and Y species: ˙x = SXJ and ˙y = SYJ +IY , where J is the vector
+of the reaction fluxes and IY is the flux with which the Y species enter the CRN from the surrounding. Similarly, if
+v is a vector in the space of reactions whose entries vρdenote the number of times each reaction ρoccurs, the same
+matrices describe how v affects the species’ concentrations:
+∆x = SXv, ∆y = SYv. (S2)
+A CRN cycle is defined as a vector ψthat leaves the concentration of the internal species unchanged.
+SXψ= 0. (S3)
+For the previous CRN, ψα,ψβ,ψγin Fig. S1b, as well as any linear combinations of these vectors, are cycles.
+ψα=
+1
+2
+3
+4
+5
+6
+7
+
+
+0
+0
+0
+−1
+−1
+−1
++2
+
+
+, ψβ=
+1
+2
+3
+4
+5
+6
+7
+
+
++1
++1
++1
+0
+0
+0
++1
+
+
+, ψγ=
+1
+2
+3
+4
+5
+6
+7
+
+
++2
++2
++2
++1
++1
++1
+0
+
+
+. (S4)
+A. Internal, external, and emergent cycles
+An internal cycle is a cycle that has no net effect on the Y species, SYϕ= 0, while an external cycle acts as an
+effective reaction on the Y species: SYϕ̸= 0.
+Let us define a set of independent internal cycles {ϕi}. By definition, they satisfy Sϕi = 0 and their number is
+thusNi = dim(ker(S)). We also define an additional set of independent vectors {ϕϵ}that, together with{ϕi}, form
+a basis for the cycles of SX. We call them emergent cycles [1] and their number is Nϵ= dim(ker(SX))−dim(ker(S)).
+Emergent cycles are by construction external cycles as SYϕϵ̸= 0. The choice of both internal and emergent cycles is
+arbitrary. The CRN in Fig. S1a has only two emergent cycles that can be freely chosen as any pair among ψα,ψβ,
+ψγ, or two independent linear combinations of these.
+B. Steady state flux and entropy production
+From now on, we consider open CRNs in stationary conditions and all quantities are implicitly interpreted as
+steady state quantities. The steady state fluxes J of the open CRN, defined by 0 = ˙x = SXJ, are cycles which can
+be decomposed any CRN steady state flux J:
+J =
+∑
+i
+Jiϕi +
+∑
+ϵ
+Jϵϕϵ. (S5)
+As a result, the steady state entropy production can be expressed solely in terms of emergent cycles
+˙Σ =−J·∆G =−
+∑
+i
+Jiϕi·∆G−
+∑
+ϵ
+Jϵϕϵ·∆G =−
+∑
+ϵ
+Jϵ∆ ϵG≥0. (S6)
+=============================
+3
+Here, ∆G =µS is the vector that encodes the Gibbs free energy change of each reaction ρdefined in terms of µ, the
+vector of chemical potentials. Therefore, ∆ ϵG = ∆G·ϕϵis the Gibbs free energy change associated to the emergent
+cycle ϵwhich only depends on the chemical potentials of the Y species, since ∆ ϵG = µSϕϵ= µY SYϕϵ. Instead,
+the Gibbs free energy changes associated to internal cycles are zero because internal cycles do not affect any species
+concentration. For the CRN of Fig. S1, if we choose {ψβ,ψγ}as emergent cycles, one can write:
+J =Jβψβ+Jγψγ and ˙Σ =−Jβ∆ βG−Jγ∆ γG, (S7)
+with ∆ βG = (µA−−µA+) + (µB+−µB−) and ∆ γG = (µA−−µA+).
+II. CRN PROCESSES
+A chemical process is an effective reaction among the Y species that is stochiometrically balanced with respect to
+charge and atomic nuclei. In the paper, we make the following assumption concerning chemical processes: the net
+reaction arising from any cycle ψcan be decomposed in terms of only two processes pa andpb. Mathematically, for
+anyψ, there are mψ
+a and mψ
+b such that
+pψ= SYψ=mψ
+apa +mψ
+b pb. (S8)
+At steady state, given that ˙y = 0 and J is a cycle, the flux of Y entering the CRN can be decomposed as:
+IY =−SYJ =−Iapa−Ibpb, (S9)
+whereIa andIb represent the rates at which process a and b are produced in the system. As a result, the entropy
+production in the environment can be expressed as
+˙Σ = µY·IY =−IaµY·pa−IbµY·pb =−Ia ∆ aG−Ib ∆ bG> 0, (S10)
+where ∆ aG =µY·pa and ∆ bG =µY·pb are the Gibbs free energy changes associated to the two processes. For the
+CRN in Fig. S1,
+pa =
+A−
+A+
+B−
+B+
+
+
++1
+−1
+0
+0
+
+ and pb =
+A−
+A+
+B−
+B+
+
+
+0
+0
++1
+−1
+
+, (S11)
+with the associated Gibbs free energy changes ∆ aG =µA−−µA+ and ∆ bG =µB−−µB+.
+III. ELEMENTARY FLUX MODES
+An elementary flux mode (EFM) is a special kind of cycle that uses a minimal set of reactions. More precisely, a
+cycleψis an EFM if there is no other cycle ψ′such that supp(ψ′)⊂supp(ψ), where supp(v) denotes the support of
+a vector that is equal to the set of reactions for which vρ̸= 0. A direct consequence of support minimality is that, if
+ψis an EFM, supp(ψ) defines a unicyclic subnetwork, a network that has only one independent cycle. Indeed, if that
+were not the case, one could remove one reaction and create with the remaining subset a smaller cycle, thus violating
+this condition. As for cycles, they can be internal EFMs if they do not affect the Y species or external EFMs if they
+create an effective reaction on the Y species. The cycles ψα,ψβ, andψγ, in Eq. (S4), constitute the full set of EFMs
+of the CRN in Fig. S1.
+Algorithms have been developed to enumerate EFMs [2], but the complete enumeration of EFMs becomes computationally intensive for large metabolic CRNs [3], as their number grows exponentially with the size of the network.
+IV. CRN GEARS
+The gears ψg of an open CRN are its external EFMs. As a result of the assumption in Eq. (S8), the effect of a
+gear on the Y concentrations can be expressed in terms of two processes pa andpb:
+SYψg =mg
+apa +mg
+bpb. (S12)
+=============================
+4
+The Gibbs free energy change associated to each gear ψg is then
+∆ gG =µY·SYψg =mg
+aµY·pa +mg
+bµY·pb =mg
+a∆ aG +mg
+b∆ bG, (S13)
+and the ratio between the last two terms gives the efficiency of the gear defined in Eq. (3). The CRN in Fig. S1 has
+three gears: the external EFMs ψα,ψβandψγ; and their effect on the Y species can be written as:
+SYψα= 2pa−pb,
+SYψβ=pa−pb,
+SYψγ=pa.
+(S14)
+Since gears are external EFMs, it may be possible to design faster algorithms that target them directly, avoiding
+internal EFMs.
+A. Relation between external EFMs and emergent cycles
+Internal EFMs are vectors lying in ker(S) and therefore linear combinations of the internal cycles{ϕi}. The number
+of independent internal EFMs is≤than the number of internal cycles, equal toNi= dim(ker(S)) (see Sect. I). External
+EFMs lie instead in ker ( SX) and are generally linear combinations of both internal and emergent cycles. Since all
+EFMs together span ker(SX), the number of independent external EFMs is≥than the number of emergent cycles Nϵ
+= dim(ker(SX))−dim(ker(S)) (see Sect. I).
+V. STEADY STATE FLUX AND ENTROPY PRODUCTION IN TERMS OF CONFORMAL GEARS
+In this section, we first revisit a known mathematical result [4] that we then exploit to derive a thermodynamically
+meaningful decomposition for the entropy production. This decomposition will allow us to prove the upper bound on
+the transduction efficiency in Sect. VI. We start by introducing some essential mathematical definitions.
+Definition 1. A vector φis conformal to ϕif φρ̸= 0 =⇒sgn(φρ) = sgn(ϕρ) for any component ρ.
+Geometrically,φis conformal to ϕif it belongs to the same hyperoctant. Note that, due to zero components, this
+relation may not be reciprocal: φconf to ϕ̸=⇒ϕconf to φ.
+Definition 2. ϕ= ∑
+kφk is a conformal decomposition if all vectors φk are conformal to ϕ.
+One can think of it as a decomposition without cancelation: for any component ρ(i.e., a specific coordinate or
+entry in the vector representation), each term φkρ(theρ-th entry of vectorφk) is either zero or shares the same sign
+as ϕρ.
+A. Chemical current
+The main result is that any steady state current J flowing in the CRN can be decomposed in terms of conformal
+EFMs, i.e.
+J =
+∑
+c
+jcψc, (S15)
+where the vectors jcψc are conformal to J and linearly independent; see the proof below. This independence
+guarantees that the number of gears required to decompose any current is ≤dim(ker(SX)).However, we stress that
+the set of gears used varies with the specific J and that this decomposition may not be unique. When applied to the
+CRN of Fig. S1a, we find that any stationary current can be conformally decomposed using at most two gears; see
+Fig. (S2) for an example.
+The proof is readapted from [4] and proceeds by induction on the cardinality of supp(J), making use of the following
+lemma.
+Lemma 1. Given a cycle ψ∈ker(SX), one can always find a EFM conformal to it.
+=============================
+5
+FIG. S2: Decomposition of the chemical current J of CRN in Fig. 1b in terms of the conformal EFMs ψβ andψγ.
+Proof (Lemma). If ψis an EFM, the lemma is trivially true. Otherwise, we show that one can build a vector
+ψ′′∈ker(SX) conformal to ψthat has a smaller support. When ψis not an EFM, it is, by definition, not support
+minimal. Thus, there exists ψ′∈ker(SX) such that supp(ψ′)⊂supp(ψ). If±ψ′is conformal to ψ, then ψ′′=±ψ′.
+If not, ψ′′=ψ−λψ′where λ>0 is the highest value for which ψ′′is still conformal to ψ. By subtracting λψ′, we
+cancel a component of ψresulting in supp(ψ′′)⊂supp(ψ). Now, if ψ′′is a conformal EFM, the lemma is satisfied;
+otherwise, we can repeat the above procedure until the final vector is support minimal and thus a conformal EFM.
+Proof (Current’s conformal decomposition). SinceJ∈ker(SX), the lemma ensures the existence of a conformal EFM
+ψc. Through ψc, we can build a vector J∗conformal to J such that supp(J∗)⊂supp(J). It suffices to choose,
+in the expression J∗= J−j∗
+cψc, the maximum j∗
+c > 0 for which J∗is still conformal to J. Then, the induction
+hypothesis tells us that J∗admits a conformal decomposition in terms of linearly independent conformal EFMs:
+J∗= ∑
+c′jc′ψc′. Since supp(ψc)̸⊂supp(J∗), ψc is also independent of all the other ψc′. Therefore, the desired
+conformal decomposition for J follows:
+J =j∗
+cψc +J∗=j∗
+cψc +
+∑
+c′
+jc′ψc′. (S16)
+B. Entropy production
+Using Eq. (S15), we can now decompose the stationary entropy production in terms of conformal gears (external
+EFMs). We assume the local validity of the second law, i.e. ˙Σρ=−Jρ∆ ρG≥0 and −∆ ρG = 0 ⇐⇒Jρ= 0
+for any ρ(with finite reaction rates). −∆Gρis the Gibbs free energy change of reaction ρ. In mathematical terms,
+this assumption is equivalent to saying that J and−∆G are reciprocally conformal. Using Eq. (S15), the entropy
+production can be decomposed as
+˙Σ =−J·∆G =−
+∑
+c
+jcψc·∆G. (S17)
+By transitivity, each jcψc, in addition to being conformal to J, is also conformal to −∆G. Therefore, if we denote
+by ∆ cG =ψc·∆G the Gibbs free energy change associated to the conformal EFMs, it is:
+˙Σ =
+∑
+c
+˙Σc =−
+∑
+c
+jc∆ cG with ˙Σc =−jc∆ cG> 0 for every c. (S18)
+From this decomposition, we see that the conformal EFMs in Eq. (S15) are also gears since they need to be external:
+∆ cG̸= 0 is possible only if the EFMs alter the concentrations of the Y species (see Sect. IV). It is interesting to
+compare Eq. (S18) with the alternative entropy production decompositions in terms of reactions, ˙Σ =−∑
+ρJρ∆ ρG,
+and in terms of emergent cycles, Eq. (S6). When decomposed in terms of reactions, all terms−Jρ∆ ρG are individually
+nonnegative, but the Gibbs free energy changes ∆ρG can depend on the chemical potentialsµX of the internal species:
+For example, reaction 7 in Fig. S1a has ∆ 7G =µD−µC +µB+−µB−. Instead, the Gibbs free energy changes ∆ ϵG of
+emergent cycles depend only on µY , but the individual terms in Eq. (S6) are no longer guaranteed to be nonnegative.
+Our new decomposition, Eq. (S18), combines the advantages of the previous two: it ensures −jc∆ cG >0 for every
+conformal gear and ∆ cG =µY SYψc depends only on the external µY . However, we note that the set of emergent
+=============================
+6
+cycles in Eq. (S6) has dimension Nϵ= dim(ker(SX))−dim(ker(S)) (see Sect. IV A) and can be fixed once and for all.
+Instead, in Eq. (S18), the set of conformal gears is at most of dimension dim(ker( SX)) and varies with the specific J,
+which changes, for example, when the values of the chemical potentials µY change. Finally, we note that when the
+CRN reduced to the X species defines a linear network, Hill found in Ref. [5] an entropy production decomposition
+similar to Eq. (S18), but where all gears appear. In that case, the gears correspond to the graph closed paths, and
+their coefficients to the net rates at which these closed paths are run under stationary conditions.
+VI. PROOF OF THE UPPER BOUND ON THE TRANSDUCTION EFFICIENCY
+We prove that
+η≤ηmax
+(∆ bG
+∆ aG
+)
+= max
+ηg<1
+ηg. (S19)
+First of all, we rewrite the efficiency
+η= Ib∆ bG
+−Ia∆ aG (S20)
+in terms of the efficiencies of the conformal gears ηc and the associated currents jc. To this aim, we note that we can
+write the stationary rates at which the two processes occur as
+Ia/b =
+∑
+c
+jcmc
+a/b, (S21)
+where we recall that mc
+a/b are the one given by Eq. (S8) applied to gear c. Substituting Eq. (S21) into η, one obtains
+η=
+∑
+cjcmc
+b∆ bG
+−∑
+cjcmca∆ aG. (S22)
+Gears for which mc
+a = 0 have a detrimental effect on the transduction efficiency since they contribute solely to the
+numerator with the term jcmc
+b∆ bG, which is negative according to Eq. (S18). Thus, in the following, we restrict to
+the case where mc
+a̸= 0 for all gears and we define their forward direction as the one having mc
+a > 0. We can then
+rewrite Eq. (S22) as:
+η=
+∑
+cjcmc
+aηc∑
+cjcmca
+. (S23)
+Given that the Gibbs free energy change of each conformal gear is ∆ cG =mc
+a∆ aG +mc
+b∆ bG and that−jc∆ cG> 0
+from Eq. (S18), the relation between ηc and jc is:
+ηc < 1 ⇐⇒∆ cG< 0 ⇐⇒jc > 0,
+ηc > 1 ⇐⇒∆ cG> 0 ⇐⇒jc < 0. (S24)
+In words, whether ηc is thermodynamically feasible or not determines the sign of jc in a conformal decomposition.
+Starting from Eq. (S23), we divide the set of conformal gears into feasible and unfeasible, that is, {c}={c′}+{c′′}
+withηc′< 1 andηc′′≥1. From Eq. (S24), we havejc′> 0 andjc′′< 0, which implies that the coefficientsrc′=jc′mc′
+a
+and qc′′=−jc′′mc′′
+a are both nonnegative since mc
+a > 0. We can express the efficiency in Eq. (S23) as:
+η=
+∑
+c′rc′ηc′−∑
+c′′qc′′ηc′′
+∑
+c′rc′−∑
+c′′qc′′
+. (S25)
+We first show that everyqc′′̸= 0 negatively affects the efficiency compared to the case where the same qc′′is zero. To
+do this, we rewrite the efficiency as follows.
+η= C−qc′′ηc′′
+D−qc′′
+, (S26)
+=============================
+7
+where all the other terms have been reabsorbed into the constantsC andD. Both the numerator and the denominator
+are positive since the CRN is performing transduction. In addition, C < Dηc′′must hold to have η <1, which is
+enough to prove that η <C/D.Repeating this argument for all the conformal gears in {c′′}, one obtains:
+η≤
+∑
+c′rc′ηc′
+∑
+c′rc′
+. (S27)
+The RHS is simply a weighted average with positive coefficients and therefore it is
+η≤max ηc′, (S28)
+from which Eq. (S19) follows.
+VII. SELF-REGULATING CRN
+We report here the forward and backward reaction fluxes assigned to the model in Fig. 2 in the main text:
+r1 :E1 +S
+kr[E1][S]
+−−−−−−⇀↽−−−−−−
+kr[E∗
+1 ][ ¯S]
+E∗
+1 r2 :E∗
+2 +S
+kr[E∗
+2 ][S]
+−−−−−−⇀↽−−−−−−
+kr[E2][ ¯S]
+E2,
+e1 : E1 +S
+ke[E1][S]
+−−−−−−⇀↽−−−−−−
+ke[E1][X]
+X +E1,
+e2 : E2 +ADP +Pi +S
+ke[E2][S]
+−−−−−−−−−−−−−−−⇀↽−−−−−−−−−−−−−−−
+ke exp(∆ AT PG)[E2][X]
+X +ATP +E2,
+d : ADP +Pi +X
+kd exp(∆ SPG0)[X]
+−−−−−−−−−−−−⇀↽−−−−−−−−−−−−
+kd exp(∆ AT PG)[P]
+P+ATP. (S29)
+From the above rates and the total concentration of enzymes L = [E∗
+i ] + [Ei], it follows
+[E1] = [ ¯S]
+[ ¯S] + [S]L and [ E2] = [S]
+[ ¯S] + [S]L. (S30)
+We assumekd≫keL so that reaction d is much faster than e1 and e2. In this limit, we can effectively consider it to
+be at equilibrium:
+[X]≈e∆ AT PG−∆ SPG0
+[P ]. (S31)
+From the knowledge of [X], one can derive the reaction currents Je1 and Je2.
+Je1 =ke[E1]([S]−[X]) =K [ ¯S]
+[S] + [¯S](e∆ SPG−e∆ AT PG),
+Je2 =ke[E2]([S]−e∆ AT PG[X]) =K [S]
+[S] + [¯S](e∆ SPG−e2∆ AT PG),
+(S32)
+where K =ke[L][P ]e−∆ SPG0
+. The transduction efficiency is then:
+η= Je1 + 2Je2
+Je1 +Je2
+∆ ATPG
+∆ SPG = [ ¯S](e∆ SPG−e∆ AT PG) + 2[S](e∆ SPG−e2∆ AT PG)
+[ ¯S](e∆ SPG−e∆ AT PG) + [S](e∆ SPG−e2∆ AT PG)
+∆ ATPG
+∆ SPG , (S33)
+that can be rewritten as:
+η= e∆ SP ¯G(e∆ SPG−e∆ AT PG) + 2e∆ SPG(e∆ SPG−e2∆ AT PG)
+e∆ SP ¯G(e∆ SPG−e∆ AT PG) +e∆ SPG(e∆ SPG−e2∆ AT PG)
+∆ ATPG
+∆ SPG , (S34)
+where ∆ SP ¯G =µ0
+S + log[¯S]−µP . In Fig. 3a, the parameter q is the value at which [E1] = [E2] and [S] = [ ¯S]. Thus:
+q = ∆ ATPG
+∆ SP ¯G . (S35)
+=============================
+8
+Finally, the output power is given by:
+P = (Je1 + 2Je2) ∆ATPG =K
+( [ ¯S]
+[S] + [¯S](e∆ SPG−e∆ AT PG) + 2 [S]
+[S] + [¯S](e∆ SPG−e2∆ AT PG)
+)
+∆ ATPG, (S36)
+which can be rewritten as
+P =K
+(
+e∆ SP ¯G
+e∆ SP ¯G +e∆ SPG (e∆ SPG−e∆ AT PG) + 2 e∆ SPG
+e∆ SP ¯G +e∆ SPG (e∆ SPG−e2∆ AT PG)
+)
+∆ ATPG. (S37)
+Pmax mentioned in the text is given by:
+Pmax =
+{
+K∆ ATPG
+[
+(e∆ SPG−e∆ AT PG) + 2(e∆ SPG−e2∆ AT PG)
+]
+if ∆ ATPG/∆ SPG< 1
+2,
+K∆ ATPG (e∆ SPG−e∆ AT PG) if ∆ ATPG/∆ SPG≥1
+2
+. (S38)
+This is the maximum power that can be achieved with the constraint [ E1], [E2]≤L. It corresponds to using all the
+enzymes available before ∆ ATPG/∆ SPG< 1/2 and, after, only [E1] =L since gearψ2 works in the reverse direction,
+Je2 < 0, and thus is counterproductive. In the main text plots, we set K = 1.
+[1] M. Polettini and M. Esposito, The Journal of Chemical Physics 141, 024117 (2014), ISSN 0021-9606.
+[2] M. Terzer and J. Stelling, Bioinformatics 24, 2229 (2008), ISSN 1367-4803.
+[3] J. Zanghellini, D. E. Ruckerbauer, M. Hanscho, and C. Jungreuthmayer, Biotechnology Journal 8, 1009 (2013).
+[4] S. M¨ uller and G. Regensburger, Frontiers in Genetics 7 (2016), ISSN 1664-8021.
+[5] T. L. Hill, in Free Energy Transduction in Biology , edited by T. L. Hill (Academic Press, 1977), ISBN 978-0-12-348250-1.
+=============================

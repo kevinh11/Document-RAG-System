@@ -1,0 +1,1074 @@
+=============================
+IEEE/ACM TRANSACTIONS ON AUDIO, SPEECH AND LANGUAGE PROCESSING, VOL. XX, NO. XX, XX XXXX 1
+Leveraging Sound Source Trajectories for Universal
+Sound Separation
+Donghang Wu, Xihong Wu, and Tianshu Qu
+Abstract—Existing methods utilizing spatial information for
+sound source separation require prior knowledge of the direction
+of arrival (DOA) of the source or utilize estimated but imprecise
+localization results, which impairs the separation performance,
+especially when the sound sources are moving. In fact, sound
+source localization and separation are interconnected problems,
+that is, sound source localization facilitates sound separation
+while sound separation contributes to refined source localization.
+This paper proposes a method utilizing the mutual facilitation
+mechanism between sound source localization and separation for
+moving sources. The proposed method comprises three stages.
+The first stage is initial tracking, which tracks each sound
+source from the audio mixture based on the source signal
+envelope estimation. These tracking results may lack sufficient
+accuracy. The second stage involves mutual facilitation: Sound
+separation is conducted using preliminary sound source tracking
+results. Subsequently, sound source tracking is performed on the
+separated signals, thereby refining the tracking precision. The
+refined trajectories further improve separation performance. This
+mutual facilitation process can be iterated multiple times. In the
+third stage, a neural beamformer estimates precise single-channel
+separation results based on the refined tracking trajectories
+and multi-channel separation outputs. Simulation experiments
+conducted under reverberant conditions and with moving sound
+sources demonstrate that the proposed method can achieve more
+accurate separation based on refined tracking results.
+Index Terms—universal sound separation, sound source tracking, DOA
+I. I NTRODUCTION
+H
+UMANS are capable of accurately localizing a sound
+source and separating the sound in complex and noisy
+environments. This phenomenon is referred to as the ”cocktail party effect”. The task of separating the sound of each
+universal source from the audio mixture is called universal sound separation. In an actual sound separation system,
+the spatial information of the sound sources, especially the
+localization results, can further assist in sound separation.
+Exploring how to utilize spatial information for separation is
+a worthwhile research problem. Traditional sound separation
+algorithms that utilize spatial location information are mostly
+based on beamforming techniques, which suppress the signals
+from directions other than the target direction [1]. These
+methods often perform poorly under reverberant conditions.
+Additionally, they depend on the accurate estimation of the
+noise covariance matrix and rely on prior information about
+the target signal.
+Recently, deep neural networks have shown significant
+efficacy in sound separation tasks [2], [3], [4], [5]. Utilizing
+Tianshu Qu is with the National Key Laboratory of General Artificial Intelligence, School of Intelligence Science and Technology, Peking University,
+Beijing, China, e-mail: (qutianshu@pku.edu.cn)
+spatial information in sound separation with neural networks
+has been investigated. The typical approach involves cascading
+single-channel separation with beamforming techniques like
+minimum variance distortionless response (MVDR) beamformers [6], [7], [8], [9], [10]. These methods use the separation network to generate the masks of target sound and
+interfering sound on each channel, and the spatial covariance
+matrices are then calculated to generate the beamformer filters.
+These methods heavily rely on the performance of singlechannel separation and spatial information does not effectively
+aid in single-channel separation; when mask estimation of the
+target sound is inaccurate, the performance of the beamformer
+degrades significantly.
+Some methods use neural networks to estimate the weights
+of the filters of beamformers. Luo et al. proposed FasNet to
+estimate the weights of the spatial filters with multi-channel
+mixture signals [11]. Subsequently, the Transform-AverageConcatenate (TAC) mechanism is introduced in FasNet to
+avoid selecting a reference microphone [12]. However, the
+location information of the sound source has not been utilized
+to assist in the separation. In [13], an all-deep-learning MVDR
+framework is proposed to estimate every component in the
+calculation of an MVDR filter. Liu et al. utilizes the interchannel phase difference (IPD) to convert the DOA into
+direction features to direct the separation network [14]. This
+kind of method requires prior knowledge of the DOA of
+the sound source, and its performance significantly degrades
+when there is a large error in DOA estimation. Some neural
+beamformer methods do not need to know the sources’ DOA,
+but they require the sources to remain spatially static [15],
+[16].
+Another kind of method to utilize the spatial information
+is training the multi-channel separation networks end to end
+with feature extraction across the channel dimension. Lee et al.
+extends the Conv-Tasnet [5] and extracts the inter-channel features with 2-D TCN layers [17]. A triple-path method utilizing
+Squeeze-and-Excitation mechanism [18] across the channel
+dimension to learn the spatial features is introduced in [19]. In
+[20], the dual-path transformer method [21] is further extended
+to a triple-path attentive recurrent network in which the ARN
+module consisting of a RNN block, an attention block and
+a feedforward block is applied on the inter-channel, intrachunk and inter-chunk dimension. TF-GridNet is proposed
+using 2-D convolutional layers to extract spatial information,
+bidirectional Long Short-Term Memory networks (BLSTM)
+to extract intra-frame and sub-band information and multihead self-attention to extract full-band information in [22].
+SpatialNet is proposed in [23] which utilizes the convolutional
+arXiv:2409.04843v2 [eess.AS] 5 Apr 2025
+=============================
+IEEE/ACM TRANSACTIONS ON AUDIO, SPEECH AND LANGUAGE PROCESSING, VOL. XX, NO. XX, XX XXXX 2
+layers to extract spatial information followed by cross-band
+blocks and narrow-band blocks operated on T-F dimension
+and outperforms TF-GridNet with fewer parameters. The statespace model [24] is further introduced to enhance training and
+inference speed in [25]. However, such methods only exploit
+spatial information implicitly by leveraging the multi-channel
+information and do not effectively utilize the DOA information
+of the sound source. Besides, these methods are only validated
+under stationary sound source scenarios.
+In fact, humans can effectively utilize spatial information in
+complex environments to simultaneously localize and separate
+sound sources. The localization results can aid in sound source
+separation, and the separation results can also assist the localization. Localization and separation are mutually supportive
+processes. Some studies have explored how to leverage both
+localization and separation simultaneously. In [26], the spatial
+area is initially divided into several regions, the sound of
+sources in each region is separated, and the boundaries of these
+regions are iteratively refined through binary search based on
+the iterative separation results. However, this method relies on
+the assumption that the sound source is stationary throughout
+the temporal duration of the input audio segment. Some methods implement source separation through predefined spatial
+partitions (e.g., distance-based separation) to separate sources
+within designated zones [27], [28], [29], [30]. Such methods
+exhibit constrained precision in spatial information utilization. Furthermore, when moving sources traverse inter-region
+boundaries, these algorithms exhibit separation failures due to
+spatial ambiguity. Taherian et al. perform localization based
+on multi-channel separation and used the localization results
+to determine the number of sound sources in the current frame,
+making the subsequent continuous separation more precise
+[31]. But this method does not incorporate the localization
+results into the separation process. LaSNet is proposed in
+[32], which integrates localization and separation within a
+single network, using loss functions for both tasks to jointly
+optimize the network. This approach considers localization and
+separation as a multi-task-learning problem, leveraging only
+the shared information between the two tasks in the hidden
+layer space, without clearly defining the mechanism by which
+the two tasks assist each other. This method also requires the
+sources to remain stationary.
+Most of the sound separation methods for handling moving
+sound sources mostly rely on dynamically estimating the
+location of the sound source. Some methods estimate the
+location of the sources with the steered response power (SRP)
+methods on each frame first and track the sources based on the
+estimated locations. The dynamic locations are utilized as steer
+vectors and the sound is separated based on them [33], [34].
+The localization results may deteriorate under reverberant environments, which can significantly impact the separation performance. Besides, these methods do not leverage the relevant
+information between localization and separation. Munakata
+et al. jointly perform the sound separation and localization
+with an inference model with time-varying spatial covariance
+matrices (SCMs) and introduce the temporal smoothness of
+SCMs to the inference model [35]. However, this method relies
+on assumptions about the prior distribution of the data and the
+sound source separation and localization do not benefit from
+each other.
+Inspired by coarse-to-fine iterative refinement strategies in
+some monaural separation approaches [36], [37], in this paper,
+a method utilizing Mutual Facilitation mechanism between
+sound source Tracking and Separation (MFTS) is proposed.
+The proposed method consists of three stages: initial tracking,
+mutual facilitation and neural beamforming. In the initial
+tracking stage, we propose an envelope-based tracking method.
+We first estimate the envelope signal of each sound source,
+which can be viewed as simplified sound separation. These
+estimated envelope signals then assist the sound source tracking. The initial tracking trajectory can serve as a starting clue
+for mutual facilitation. During the mutual facilitation stage,
+the separated multi-channel signal for a source is first derived
+from the estimated coarse trajectory, which in turn generates a
+refined trajectory; these two steps iteratively refine each other
+through alternating updates. Finally, the neural beamforming
+stage utilizing the refined multi-channel separation result and
+trajectory achieves enhanced accuracy in the single-channel
+source separation.
+The rest of this paper is organized as follows. Section II
+introduces the problem formulation of the target sound extraction. Section III presents the proposed method, including the
+tracking and sound extraction modules, and shows how they
+collaborate. Section IV verifies the effectiveness of the method
+through simulation experiments. Finally, our conclusion is
+presented in Section V.
+II. U NIVERSAL SOUND SEPARATION
+In a reverberant environment, the M-channel signal mixture
+can be formulated as follows:
+ym(n) =
+CX
+c=0
+xcm(n) =
+CX
+c=0
+sc(n) ∗ hcm(n), (1)
+where ym(n) is the mixture signal of microphone m at time
+n, C is the number of the sources, xcm(n) is the signal at
+the microphone m from the c-th source, sc(n) is the signal
+of source c and hcm(n) is the time-varying room impulse
+responses (RIR) between source c and microphone m. The
+goal of universal sound separation is to separate the signal
+xcm of sound source c at reference channel m. The location
+of the sound sources is a clue that can effectively aid in sound
+separation. By providing the location or DOA of source c
+as the additional input, the sound of the target source c at
+microphone m can be extracted.
+The choice of reference microphone can also affect the performance of sound source separation. To eliminate the impact
+of reference microphone selection on separation performance
+for sources at different locations, we use First-Order Ambisonics (FOA) signals and the zeroth-order signal is selected
+as the separation target. The zeroth-order ambisonic signal
+is equivalent to the signal recorded by an omnidirectional
+microphone placed at the center of a spherical microphone
+array, thereby neutralizing the performance variations due to
+different source positions and reference microphone selections.
+Concurrently, by transforming the microphone array signals
+=============================
+IEEE/ACM TRANSACTIONS ON AUDIO, SPEECH AND LANGUAGE PROCESSING, VOL. XX, NO. XX, XX XXXX 3
+into the spherical harmonic domain, the algorithm achieves
+the decoupling of the spatial and frequency information and
+provides an elegant framework for spatial character exploitation [38].
+III. M ETHOD
+The overall schematic diagram of our proposed method is
+shown in Fig. 1. The proposed method can be divided into
+three stages. In the first stage, we perform initial tracking
+of all the sound sources based on the estimated envelope
+signal of each source. These initial trajectories might not
+be highly precise. In the second stage, a mutual facilitation
+process for source tracking and target sound extraction is
+performed. Specifically, the initial trajectory is used as a
+starting clue and input together with the mixture signals into
+the target source extraction network to extract the multichannel sound corresponding to the trajectory. The separation
+result is subsequently input to precise tracking network and a
+precise tracking result based on the cleaner signal is generated.
+After that, this precise trajectory is then used as a clue to derive
+a refined multi-channel separation result based on which a
+refined trajectory can be then derived. In the third stage, a
+neural-beamformer utilizes the refined separation and tracking
+results to produce the single-channel sound separation signal.
+Fig. 2 shows the schematic diagram of each stage. The training
+mechanisms for the above networks are described as follows.
+A. Initial tracking
+The initial tracking module takes mixture signals as input
+and outputs the trajectories of the sources. We first estimate
+the envelope signal of each sound source in the mixture.
+This envelope signal is then input to the tracking network
+along with the audio mixture signal. Concurrently, the tracking
+network’s output is multiplied by the envelope signal to
+compute the loss.
+1) Envelope estimator: The groundtruth envelope for the
+signal of the c-th source is derived through a max-pooling
+layer applied to the absolute value of the single-channel
+zeroth-order FOA signal. The max-pooling layer operates by
+extracting frame-wise peak values. The envelope of the cth source can be denoted as ˆEtrg
+c ∈ RT ×1, where T is the
+number of frames. The full-length envelope signal of the c-th
+source , which temporally aligns with the audio mixture, is
+obtained by linearly interpolating ˆEtrg
+c , which is denoted as
+Etrg
+c ∈ RN ×1, where N is the number of temporal samples
+of input audio signal. N = f s · L, where fs is the sampling
+rate (Hz) and L is the duration of the signal (second). The
+network used for estimating the envelopes in this study is
+SpatialNet [23], which is a network developed for sound
+separation. SpatialNet accepts multi-channel mixed signals as
+input and outputs single-channel separated signal for all sound
+sources. We select this network as the task of estimating the
+envelope of each sound source from the audio mixture can be
+considered as a simplified version of sound separation. The
+structure of SpatialNet for envelope estimation is shown in
+Fig. 3. The mixed signal is transformed to T-F domain by
+Short Time Fourier Transform (STFT), which is denoted as
+Y ∈ RF ×T ×2M , where M = 4 is the number of orders
+of the FOA and T is the number of frames and F is the
+number of frequency points. The T-F domain representation
+first undergoes a 1-D convolutional layer to extract interchannel features. It is subsequently processed by the Crossband block to capture frequency-band interaction features correlated with source locations. Within the Cross-band block, the
+input features sequentially pass through one frequency-domain
+group convolutional layer, one frequency-domain group of linear layers, and another frequency-domain group convolutional
+layer. The features are then passed through the Narrow-band
+block to extract intra-band temporal information. Following
+the method in [25], we employ Mamba to replace the original
+multi-head self-attention layer and the temporal convolutional
+layer in SpatialNet, thereby reducing computational load.
+Specifically, the features sequentially undergo two Mamba
+layers bracketed by linear layers. Finally, the features are
+processed through a linear projection layer, inverse STFT
+(iSTFT), and a max-pooling layer to obtain the estimated
+envelopes, ˆEest ∈ RC×T ×1, of C separated sources. The
+loss function for training the envelope estimation network is
+Normalized Mean Square Error (NMSE), which is denoted as:
+Lenv = NMSELoss(ˆEest, ˆEtrg)
+= 1
+C
+CX
+c=0
+(10 log10
+PT
+t=0( ˆEest
+c (t) − ˆEtrg
+c (t))2
+PT
+t=0( ˆEtrg
+c (t))2
+),
+(2)
+where ˆEtrg ∈ RC×T ×1 denotes the groundtruch envelopes for
+all the sources. Besides, utterance-level permutation invariant
+training (uPIT) is applied during training. The estimated
+envelope signals are also obtained by linearly interpolating
+ˆEest along the temporal dimension , which is denoted as
+Eest ∈ RC×N ×1.
+2) Initial tracking: After the envelope signal of the c-th
+source Eest
+c is estimated, it is concatenated with the audio
+mixture and input to the tracking network to track the c-th
+source. The network used is our previously proposed DCSAnet
+[39], whose architecture is illustrated in Fig. 4. A 1-D convolutional layer with learnable parameters is used to encode
+input signals followed by dilated convolutional layers [40].
+After that a multi-head self-attention layer is utilized to capture
+the global temporal information. Finally, a 1-D deconvolution
+decoder is used to convert the features of network to temporal
+domain. The output of the tracking network is denoted as
+trajest
+c ∈ RN ×3, where N is the number of temporal samples
+of the trajectory which is equal to the length of input audio
+signal. The 3-D vector at each temporal sample is supposed
+to be the XYZ coordinates of a unit vector pointing the the
+sound source.
+To mitigate the impact when the sound energy is low and to
+ensure more accurate tracking results when the sound source
+is active, we multiply the trajectory and the envelope signal
+and formulate a trajectory of intensity vectors, which we call
+it intensity trajectory , denoted as I trajc ∈ RN ×3. At each
+temporal sample n, the 3-D vector simultaneously represents
+the energy and direction of the sound source. The length of
+the vector indicates the energy of the sound source, while
+the direction of the vector points to the location of the sound
+=============================
+IEEE/ACM TRANSACTIONS ON AUDIO, SPEECH AND LANGUAGE PROCESSING, VOL. XX, NO. XX, XX XXXX 4
+Fig. 1. The overall system of proposed method.
+Fig. 2. The schematic diagram of each stage. (a) Stage 1: the initial tracking module. (b) Stage 2: the mutual facilitation module. (c) Stage 3: the neural
+beamforming module.
+source. This concept is similar to ACCDOA in Sound event localization and detection (SELD) tasks [41], [42], but there are
+some differences. In ACCDOA, the vector’s length indicates
+the estimated likelihood of the source’s presence. In contrast,
+in the proposed intensity trajectory, the vector’s length reflects
+the source’s energy. The loss function for training the tracking
+network consists of two parts: the intensity trajectory loss and
+the differential loss:
+Ltrack = α · Ltraj + β · Ldif f. (3)
+We choose α = β = 0.5 based on experiments. The intensity
+trajectory loss is defined as:
+Ltraj = MSELoss(I trajest
+c , I trajtrg
+c )
+= 1
+N
+NX
+n=0
+(Eest
+c (n) · traj est
+c (n) − Eest
+c (n) · traj trg
+c (n))2,
+(4)
+where trajtrg
+c ∈ RN ×3 is the XYZ coordinates of the
+unit vector pointing to the sound source at each temporal
+sample. The definition of differential loss is the same as [39],
+which minimizes the error between the estimated and the
+target trajectory’s average speed at different time scales. The
+differential of trajectory at time scale d and sample n is defined
+as:
+∆traj d,c(n) = trajc(n) − trajc(n − d). (5)
+The differential loss can be calculated as:
+Ldif f,d = MSELoss(∆trajest
+d,c, ∆trajtrg
+d,c )
+= 1
+N − d + 1
+N −d+1X
+n=0
+(∆traj est
+d,c (n) − ∆traj trg
+d,c (n))2,
+(6)
+Ldif f = 1
+D
+DX
+i=0
+Ldif f,2i , (7)
+where ∆trajest
+d,c and ∆trajest
+d,c respectively denote the differential of the estimated and target trajectories at time scale d.
+We choose D = 10, which is the same as [39].
+=============================
+IEEE/ACM TRANSACTIONS ON AUDIO, SPEECH AND LANGUAGE PROCESSING, VOL. XX, NO. XX, XX XXXX 5
+Fig. 3. The structure of modified SpatialNet for envelope estimation.
+B. Mutual facilitation
+The mutual facilitation module includes two networks: the
+target sound extraction network and the precise tracking network. We will first introduce the training of these two networks
+and then explain the mutual facilitation process during the test
+phase.
+1) Target sound extraction: The network used for target
+sound extraction in this study is also based on SpatialNet
+with Mamba [25]. In this paper, we modify SpatialNet to
+serve as the target sound extraction network. The T-F domain
+representation Y ∈ RF ×T ×2M of the audio mixture first
+undergoes a 1-D convolutional layer to obtain signal features
+Yf ∈ RF ×T ×H, where H is the size of hidden state.
+The intensity trajectory of the target sound source is also
+converted into frames by averaging the intensity trajectory in
+one frame, which can be denoted as I T rajc ∈ R1×T ×3.
+Then the framed intensity trajectory undergoes a different 1D convolution encoder to obtain trajectory features, which can
+be denoted as I T raj f c ∈ R1×T ×H. The signal feature and
+the trajectory feature are then multiplied together and fed into
+subsequent cross-band and narrow-band modules. Unlike the
+original SpatialNet, where the network’s output was the singlechannel signals for all sound sources, the modified SpatialNet
+now outputs the FOA multi-channel signal of the target sound
+source. The architecture of the modified SpatialNet is shown
+in Fig. 5.
+In order to establish the performance upper bound of the
+target sound extraction network, ensuring that its separation
+performance improves with the precision of the intensity
+trajectory, unlike the testing phase, during the training of the
+target sound extraction network, we do not use the output
+of the initial tracking module as the input. Instead, the
+groundtruth intensity trajectory I trajtrg
+c is utilized as input.
+Therefore, the training of the target sound extraction network
+is independent of the initial tracking module. The loss function
+for training the target sound extraction network is the negative
+signal-to-noise-ratio (SNR), which is the same as SpatialNet
+[23].
+2) Precise tracking: After training completion of the target
+sound extraction network, we utilize its multi-channel output
+signal to compute the single-channel envelope, concatenate the
+multi-channel signal and the calculated envelope signal along
+with the signal mixture and feed them into the precise tracking
+network. The precise tracking module is based on the cleaner
+separated signal thus can generate precise intensity trajectories.
+The network structure and loss function for precise tracking
+are the same as those for initial tracking, except that the
+number of the input channels of the 1-D convolutional layer is
+set to 2M +1 (M for extracted multi-channel target signal, M
+for the signal mixture and 1 for the estimated envelope signal
+of the target sound).
+Similar to the training procedure of the target sound extraction network, during training the precise tracking network, the
+output of the target sound extraction network when inputting
+the groundtruth intensity trajectory is utilized as input, which
+constitutes the optimal input attainable by the precise tracking
+network. The purpose of this approach is also to obtain the
+performance upper bound of precise tracking, ensuring that
+its tracking performance improves with the enhancement of
+separation performance.
+=============================
+IEEE/ACM TRANSACTIONS ON AUDIO, SPEECH AND LANGUAGE PROCESSING, VOL. XX, NO. XX, XX XXXX 6
+Fig. 4. The architecture of DCSAnet.
+3) Mutual facilitation: The mutual facilitation process in
+utilized in the testing phase. During testing, we first estimate
+the envelope signals of all the sound sources based on the
+signal mixture, select one of them, which is denoted as Eest
+c ∈
+RN ×1, and perform initial tracking based on the Eest
+c and
+signal mixture. The initial coarse intensity trajectory denoted
+as I trajinit,c is the starting clue of mutual facilitation.
+We feed it into the target sound extraction network and the
+separated multi-channel signal of the target source is extracted,
+which is denoted as Xsep1,c ∈ RN ×M . The Xsep1,c assists the
+precise tracking with Eest
+c as well as the audio mixture and
+then a precise intensity trajectory I trajprec1,c is generated.
+Based on this precise intensity trajectory, we can perform
+the next round of mutual facilitation, thus the refined multichannel signal Xsep2,c and intensity trajectory I trajprec2,c
+can be generated. It is worth mentioning that, we do not change
+the estimated envelope signal Eest
+c during this procedure, as
+the first extracted multi-channel target sound Xsep1,c may not
+be accurate enough, and the envelope signal calculated based
+on it can do harm to the following precise tracking. Besides,
+we also find that the initially estimated envelope signal proves
+sufficiently accurate, and updating it in later stages yields
+no performance benefits while increasing redundancy. This
+mutual facilitation process is performed for each sound source
+Fig. 5. The structure of modified SpatialNet for target sound extraction.
+based on the estimated envelopes.
+C. Neural beamforming
+The neural beamforming is the final stage of our proposed
+method, unlike the target sound extraction and precise tracking
+module, it is trained after the initial tracking and mutual
+facilitation.
+The neural beamformer is trained on the refined multichannel signal Xsep2,c and intensity trajectory I trajprec2,c,
+as well as the signal mixture to utilize the multi-channel
+information and generate a cleaner single-channel signal. In
+this paper, the zeroth-order signal of the FOA signal is selected
+as the signal of the reference channel. The network of the
+neural beamformer is also based on SpatialNet with Mamba.
+Its structure is shown in Fig. 6. The mixed signal and the
+multi-channel separated signal are transformed to T-F domain
+through STFT, and then they are concatenated along the
+channel dimension, which is denoted as Ycat ∈ RF ×T ×4M .
+The rest of the network structure of this neural beamformer
+is the same as that for target sound extraction, except that the
+number of input channels of the 1-D convolutional encoder
+for audio input is set to 4M (2M for extracted multi-channel
+target signal, 2M for signal mixture), and the number of output
+channels of the 1-D deconvolutional layer is reduced to 2 .
+The neural beamformer still multiplies the framed intensity
+trajectory and the time-frequency domain signal after the
+encoders. The loss function of training the neural beamformer
+follows the one of target sound extraction network.
+=============================
+IEEE/ACM TRANSACTIONS ON AUDIO, SPEECH AND LANGUAGE PROCESSING, VOL. XX, NO. XX, XX XXXX 7
+Fig. 6. The structure of modified SpatialNet for the neural beamformer.
+IV. E XPERIMENTS
+A. Experimental setup
+1) Dataset generation: Our approach is validated using
+a simulated dataset sourced from FSD18k [43]. The dataset
+comprises 42 hours of signals sampled at 16kHz for training, 4
+hours for validation and 4 hours for testing. Room dimensions
+are randomly selected from a range of (3 × 3 × 3)m3 to
+(10 × 10 × 6)m3, with reverberation times T 60 randomly
+assigned between 0.2s and 1.0s. The microphone array is configured as an Eigenmike microphone array with 32 channels
+[44]. The captured signals are then converted into FOA format.
+The method for generating trajectories of the sound sources
+is same as that outlined in [45]. Initially, two points are
+randomly selected within the room: a starting point p0 =
+(px0, py0, pz0) and an endpoint pN = (pxN , pyN , pzN ). Connecting these two points establishes the fundamental trajectory
+line. Subsequently, sinusoidal trajectories with random frequencies ω = (ωx, ωy, ωz) and amplitudes A = (Ax, Ay, Az)
+are added along each axis. The number of oscillation periods is
+constrained to not exceed 2. The position of the sound source
+at temporal sample n can be calculated as:
+pn = p0 + n
+N (pN − p0) + A · sin(ωn), (8)
+where N is the length of the trajectory. In this experiment,
+only the DOA of the sound sources in utilized for target sound
+extraction. We set the number of sound sources to 2. The RIRs
+is generated based on the Image Source Method [46] with
+the gpuRIR Python library [47]. Besides, additive Gaussian
+white sensor noise is added to audio mixtures with a uniformly
+sampled in the range of [20, 30] dB.
+2) Network configuration: The SpatialNet utilized consists
+of 8 blocks [23]. The hidden unit size in each block is 96.
+The kernel size of the 1-D convolutional encoders is 5. The
+kernel size of the frequency-dimension group convolution is
+3. The group numbers are 8. In Mamba, the dmodel parameter
+is set to 32, state is set to 16, dconv is set to 4, and expand
+is set to 2. The kernel size and stride for the max-pooling
+layer for calculating the envelope is 256 samples (16 ms) and
+128 samples (8 ms) respectively. The STFT window length is
+256 samples (16 ms), the hop size is 128 samples (8 ms), and
+the number of frequency bins is 129. Each network in this
+paper is trained with Adam optimizer [48] with learning rate
+of 5 · 10−4.
+3) Baselines: we compare our method with Fasnet-TAC
+[12], which is a neural beamformer, and Inter-channel ConvTasnet (IC Conv-Tasnet) [17]. The end-to-end networks of
+SpatialNet with the same architecture of the network in this
+paper is also utilized as baseline. We also compare the results
+obtained using the SpatialNet architecture to train a multichannel mapping network (MC-SpatialNet), which outputs the
+multi-channel signal of each source. From the multi-channel
+signals generated by MC-SpatialNet, we select the zero-th
+channel for comparison with final output of the proposed
+method. The code of proposed and baseline methods is available online 1.
+4) Metrics: The metrics utilized for evaluating the sound
+separation performance is SNR, signal to distortion ratio
+(SDR) and scale-invariant-signal-to-noise-ratio (SI-SNR). The
+performance of sound source tracking depends on the energy
+of the sound source; when the energy is low, the localization
+accuracy tends to deteriorate. On the other hand, the task of
+sound source separation focuses more on separating the source
+when it is active. Therefore, good localization results should
+aim for greater accuracy when the sound source is active, i.e.,
+when the energy of the source is high. Based on this, we
+propose an Energy-Weighted Root Mean Square Angular Error
+(EWRMSAE) as an enhancement of the traditional RMSAE.
+The EWRMSAE ( ◦) is defined as follows:
+EWRMSAE =vuut
+PN
+n=0(Etrg[n])2 · (AE(trajest[n], trajtrg[n]))2
+PN
+n=0(Etrg[n])2
+,
+(9)
+where AE(·) calculates the absolute value of the angular error
+between the estimated and target trajectory at each temporal
+sample n. EWRMSAE assigns more weights to angular errors
+when sources have higher energy, while the weights of the
+angular errors when sources have lower energy are less.
+B. Results
+Table I shows each method’s average performance for
+source separation on the test dataset. The method proposed
+in this paper achieves the best performance. Compared to the
+baseline methods, our approach explicitly tracks the sound
+sources and utilizes the tracking results to aid separation.
+1https://github.com/WuDH2000/MFTS
+=============================
+IEEE/ACM TRANSACTIONS ON AUDIO, SPEECH AND LANGUAGE PROCESSING, VOL. XX, NO. XX, XX XXXX 8
+TABLE I
+THE SEPARATION PERFORMANCE OF DIFFERENT METHODS .
+Method SNR SI-SNR SDR
+FasNet-TAC 10.81 10.03 11.71
+IC Conv-Tasnet 11.83 10.92 12.60
+SpatialNet 13.83 13.03 14.47
+MC-SpatialNet 12.51 11.64 13.17
+MFTS 15.35 14.48 15.83
+Fig. 7. SNR of different methods under different T60s.
+The improved separation results further enhance the precision
+of tracking, enabling the use of refined tracking results to
+facilitate better separation.
+To demonstrate the robustness of our proposed method, we
+compute the SNR values of all methods at different T60 values.
+Fig. 7 shows the results. It can be seen that our method maintains good performance under different reverberation times,
+and outperforms the baseline methods in all cases.
+To investigate the impact of the spatial separation between
+sources on sound separation performance, we concurrently
+evaluate the method performance under stationary source conditions and conduct a statistical analysis of separation performance across varying angular separation between two sources.
+The experimental configuration mirrors the moving source
+scenario except for fixed source positions. Fig. 8 illustrates the
+SNR value versus angular separation between sources. The 0◦
+angular separation between sound sources indicates that they
+are simultaneously active at different distances in the same
+direction. It can be seen that the proposed method remains
+functional in stationary sound source scenarios. The proposed
+method demonstrates superiority over all baseline approaches
+across various source angular separations, except when compared to SpatialNet. When the angular separation between
+two sources exceeds 30◦, the proposed approach begins to
+progressively outperform SpatialNet, with the performance gap
+widening as the angular separation increases, particularly beyond 90◦, demonstrating effective spatial information exploitation. The performance of the proposed method and SpatialNet
+are almost the same when the angular separation between
+sound sources is below 30◦, which can be attributed to the
+localization errors of the proposed method. When the angular
+Fig. 8. SNR of deep learning-based methods under different angular separation between sources.
+Fig. 9. SNR at every 24 ms interval of deep learning-based methods under
+different angular separation between sources.
+separation between two sound sources falls below 30◦ and the
+sources remain stationary, the localization errors inherent in
+the proposed method prevent effective differentiation between
+the two sources. However, this limitation becomes resolvable
+when sound sources exhibit movement. Even when the angular
+separation between sound sources falls below the localization
+precision threshold imposed by tracking errors, our framework
+compensates by leveraging temporal context from intervals
+with sufficient spatial separation. To validate this, we quantified the SNR value and the average angular separation
+over every 24-ms intervals under moving-source conditions,
+correlating separation performance with instantaneous angular
+separation between sources. Fig. 9 reveals that our method
+surpasses all baselines in short-term separation performance
+under moving source scenarios regardless of instantaneous
+angular separation, demonstrating the critical role of motioninduced temporal dynamics in resolving spatially ambiguous
+cases through temporal continuity constraints.
+C. Ablation study
+To demonstrate the effectiveness of each part of the proposed method, we perform the ablation study. The ablation
+study is conducted under scenarios of two moving sources.
+1) Initial tracking: We first check the effectiveness of the
+envelope estimation network. The proposed method based on
+=============================
+IEEE/ACM TRANSACTIONS ON AUDIO, SPEECH AND LANGUAGE PROCESSING, VOL. XX, NO. XX, XX XXXX 9
+TABLE II
+THE NMSE OF ENVELOPE ESTIMATION OF THE SPATIAL NET-BASED
+METHOD AND THE NMF- BASED METHOD .
+Method NMSE
+FastMNMF -3.36
+SpatialNet -19.10
+Fig. 10. The EWRMSAE ( ◦) under different T60s.
+SpatialNet is compared with the traditional signal processing
+method which uses FastMNMF for source separation followed
+by the envelope detector [49]. Table II shows the result. Table
+II demonstrates significant superiority of the SpatialNet-based
+method over traditional signal processing approaches.
+To illustrate the efficiency of sound source tracking based
+on envelope estimation, we compare the performance of initial
+tracking network (init-track) to the method directly tracking
+the sources from the audio mixture (mix-track). Both of these
+two approaches utilize the same network, except that mixtrack only takes the audio mixture as input, and outputs all
+the sources’ trajectories without utilizing the envelope. The
+loss function for training mix-track consists of MSE between
+the estimated trajectories and the differential loss. The uPIT
+[50] is used during training mix-track, which means that we
+perform the permutation on the entire trajectory and find the
+order of permutation with minimum value of the loss. Fig.
+10 shows the EWRMSAE for both init-track and mix-track
+under different T60s. It can be observed that tracking based
+on envelope estimation results in a lower EWRMSAE across
+different T60 values compared to tracking without envelope
+information.
+Additionally, we statistically analyze the envelope signal
+value and the angular error at every time sample, plotting the
+mean angular errors across different envelope signal magnitude
+ranges. Fig. 11 shows the results. It can be observed that
+when the sound source energy is low, init-track and mix-track
+demonstrate closely comparable error levels. This indicates
+that locating the sound source becomes challenging when
+its energy is low. Regardless of the weights assigned to
+moments of low energy, the network can hardly learn from
+these moments. Due to init-track assigning smaller weights to
+the trajectory loss for low-energy moments, the differential
+Fig. 11. The angular error ( ◦) at individual audio samples under different
+amplitudes of the envelope signals.
+TABLE III
+THE EWRMSAE ( ◦) OF TRAJECTORIES FROM DIFFERENT ROUNDS OF
+THE MUTUAL FACILITATION .
+Method EWRMSAE
+init-track 19.10
+MFTS-track-iter1 14.66
+MFTS-track-iter2 14.30
+MFTS-track-iter3 14.30
+loss carries a larger proportion in the overall loss. As a
+result, the network can learn more from the differential loss,
+which contains the motion information of the sound source.
+This allows the network to utilize contextual information to
+determine the position of the sound source at that moment.
+Thus the angular error of init-track is lower than mix-track. As
+the amplitude of the envelope signal increases, the advantage
+of init-track over mix-track becomes increasingly evident,
+which is because that init-track applies more weights to these
+high-energy moments than low-energy moments during one
+signal period thus the network can learn more from highenergy moments. Tracking the sound source based on sound
+source energy offers the greatest potential to improve the
+performance during periods of high sound source activity.
+2) Mutual facilitation: To show the efficacy of mutual
+facilitation mechanism, we perform the mutual facilitation
+three times and compare the results. Firstly, we compare the
+EWRMSAE values for initial tracking, the first time precise
+tracking, the second time precise tracking, and the third time
+precise tracking, represented as init-track, MFTS-track-iter1,
+MFTS-track-iter2, and MFTS-track-iter3, respectively. The
+result is shown in Table III. It can be observed that performing
+precise tracking on the results of multi-channel separation
+significantly improves sound source tracking performance.
+By extracting multi-channel signals based on this precise
+tracking and then do a further precise tracking, the tracking
+performance is further enhanced. Additionally, as shown in
+Table III, after two rounds of mutual facilitation, the tracking
+performance reaches its optimal value, eliminating the need
+for further mutual facilitation.
+=============================
+IEEE/ACM TRANSACTIONS ON AUDIO, SPEECH AND LANGUAGE PROCESSING, VOL. XX, NO. XX, XX XXXX 10
+TABLE IV
+THE SEPARATION PERFORMANCE FROM DIFFERENT ROUNDS OF THE
+MUTUAL FACILITATION AND FROM THE BASELINES .
+Method SNR SI-SNR SDR
+MC-SpatialNet 12.04 11.15 12.60
+Env-only 13.41 12.62 13.94
+MFTS-iter1 13.86 12.72 14.21
+MFTS-iter2 14.12 13.09 14.51
+MFTS-iter3 14.14 13.12 14.53
+TABLE V
+THE SEPARATION PERFORMANCE OF CHANNEL 0 BEFORE AND AFTER
+NEURAL BEAMFORMING .
+Method SNR SI-SNR SDR
+MFTS-WOBF 14.87 13.92 15.37
+MFTS 15.35 14.48 15.83
+Additionally, we compare the performance of target sound
+extraction based on the results of initial tracking, the first
+time precise tracking after one round of the mutual facilitation
+and the second time precise tracking after two rounds of the
+mutual facilitation. These three methods are represented as
+MFTS-iter1, MFTS-iter2, MFTS-iter3. The SpatialNet directly
+separates the multi-channel signals without trajectory inputs
+(MC-SpatialNet) is also compared. We also compare the
+method using only the magnitude of the intensity trajectory
+(Env-only), which is indeed the envelope signal estimation,
+against the approach utilizing complete intensity trajectories
+(both direction and magnitude), to validate the effectiveness
+of utilizing spatial information for the proposed method.
+The result is shown in Table IV. It can be observed that,
+compared to target sound extraction based on initial tracking,
+the separation performance based on the precise tracking is
+significantly enhanced and markedly superior to the baseline
+method. Moreover, it can be seen that after one round of
+mutual facilitation, the separation results obtained in the second round of mutual facilitation reach near the optimal value.
+This is because the precise tracking performance approaches
+its optimal value, and the improvement is not significant
+after the second round of mutual facilitation. The Env-only
+method demonstrates inferior performance compared to the
+full trajectory method, further validating the effectiveness of
+spatial information utilization for separation in our framework.
+By analyzing the results from Table III and Table IV, we
+choose to perform two rounds of mutual facilitation and select
+the separation and tracking results from the second round for
+the sake of effectiveness and computational simplicity.
+3) Neural beamforming: Table V shows the separation
+performance on the single-channel zero-th order signal, which
+is equivalent to the signal recorded by an omnidirectional
+microphone placed at the center of a spherical microphone
+array, for the multi-channel separated FOA signals obtained
+in the second round of mutual facilitation before neural
+beamforming (MFTS-WOBF, we select the zero-th order to
+TABLE VI
+THE NMSE ( DB) OF ENVELOPE ESTIMATION AND ACCURACY (%) OF
+SOURCE COUNT ESTIMATION UNDER DIFFERENT NUMBER OF SOURCES .
+Metrics 2 sources 3 sources
+NMSE -17.85 -13.11
+accuracy 92.22 84.06
+TABLE VII
+THE EWRMSAE ( ◦) UNDER DIFFERENT NUMBER OF SOURCES .
+Method 2 sources 3 sources
+init-track 19.50 27.34
+MFTS-track-iter1 15.09 21.86
+MFTS-track-iter2 14.58 21.14
+calculate metrics), as well as the separation performance after
+neural beamforming (MFTS). It can be observed that neural
+beamforming utilizes the separated multi-channel information
+to further enhance the separation results on the reference
+channel.
+D. Extension to an unknown number of sources
+As evident from the preceding descriptions, our method
+requires prior knowledge of the number of sound sources.
+This necessity arises from the envelope estimation network’s
+requirement. The envelope estimation network needs to predefine the number of sound sources to determine its number of
+output channels. The task of the envelope estimation network
+is essentially a coarse source separation - not separating
+source signals themselves, but rather separating the envelopes
+of source signals. Numerous existing methods have achieved
+source separation with an unknown number of sources, such
+as encoder-decoder attractor (EDA) [51], [52], recursion-based
+methods [53], and approaches constrained on the maximum
+number of sources [54]. Inspired by [54], We extend the
+envelope estimation network to handle an unknown number of
+sources under the premise of knowing the maximum number
+of sources Cmax. Both the network outputs and training labels
+have dimensions of Cmax × 1 × T . For cases where the actual
+source count C < C max, the training labels consist of C
+ground-truth source envelopes concatenated with Cmax − C
+all-zero tensor of dimension 1 × T . The network training loss
+for the c-th channel is defined as:
+Lenv,c =
+(
+NMSELoss(ˆEest
+c , ˆEtrg
+c ) c < C
+Linactive(ˆEest
+c , ˆEtrg
+c ) C ≤ c ≤ Cmax
+, (10)
+where Linactive is defined as the loss function when ˆEtrg
+c is
+an all-zero tensor:
+Linactive(ˆEest
+c , ˆEtrg
+c ) =10 log10(
+TX
+t=0
+( ˆEest
+c (t) − ˆEtrg
+c (t))2
++ τ
+TX
+t=0
+( ˆEmix(t))2),
+(11)
+=============================
+IEEE/ACM TRANSACTIONS ON AUDIO, SPEECH AND LANGUAGE PROCESSING, VOL. XX, NO. XX, XX XXXX 11
+TABLE VIII
+THE SEPARATION PERFORMANCE UNDER DIFFERENT NUMBER OF
+SOURCES .
+Method 2 sources 3 sources
+SNR SI-SNR SDR SNR SI-SNR SDR
+MFTS-iter1 12.24 11.20 12.80 7.56 6.03 8.00
+MFTS-iter2 12.66 11.82 13.30 8.22 6.70 8.48
+MFTS-WOBF 13.35 12.57 14.13 8.64 7.25 9.08
+MFTS 13.49 13.00 14.35 8.93 7.83 9.30
+where ˆEtrg
+c (t) ≡ 0, ˆEmix denotes the groundtruth envelope
+of the zero-th order of the audio mixture and τ equals to 0.01,
+which is the same as [54]. The uPIT is also utilized during
+training. During testing, if the maximum value of an output
+channel in the envelope estimation network falls below 0.25,
+we consider the corresponding channel to contain no active
+sound source.
+To validate the effectiveness of our method under an unknown number of sources, we conducted experiments under an
+unknown number of sources. The experimental setup mirrored
+the two-source scenario, except that the number of sources is
+randomly set to 2 or 3 and remained unknown to our method.
+Table VI presents the NMSE values from the envelope estimation network and the accuracy of source count estimation. The
+results demonstrate high estimation accuracy for both 2-source
+and 3-source scenarios. Table VII shows the source tracking
+performance across different number of sources and mutual
+facilitation rounds. Table VIII compares the multi-channel separation performance across various mutual facilitation rounds,
+as well as the single-channel separation results on the zero-th
+order signal before and after neural beamforming. While a performance degradation is observed under an unknown number
+of sources, our method still maintains sufficient effectiveness.
+V. C ONCLUSION
+In this paper, we propose a method that leverages the mutual
+facilitation mechanism between sound source separation and
+tracking to generate precise trajectories of moving sound
+sources for universal sound separation. Initially, we estimate
+the signal envelope of each source, which serves as the basis
+for tracking, and derive the trajectories of sources. Following
+this, target sound extraction is performed using the obtained
+trajectories, allowing for refined sound source tracking based
+on the separated signals. The improved tracking accuracy
+further enhances sound separation, creating a loop that can
+be repeated for increasingly accurate separation and trajectory
+results. Experimental results demonstrate that our proposed
+method outperforms baseline approaches, achieving superior
+performance based on the precise trajectories enabled by
+this mutual facilitation mechanism. This approach underscores
+the effectiveness of integrating sound source localization and
+separation to mutually enhance their respective performances.
+REFERENCES
+[1] N. Madhu and R. Martin, “A versatile framework for speaker separation
+using a model-based speaker localization approach,” IEEE Transactions
+on Audio, Speech, and Language Processing , vol. 19, no. 7, pp. 1900–
+1912, 2010.
+[2] M. Kolbæk, D. Yu, Z.-H. Tan, and J. Jensen, “Multitalker speech
+separation with utterance-level permutation invariant training of deep
+recurrent neural networks,” IEEE/ACM Transactions on Audio, Speech,
+and Language Processing , vol. 25, no. 10, pp. 1901–1913, 2017.
+[3] Y . Luo and N. Mesgarani, “Tasnet: time-domain audio separation
+network for real-time, single-channel speech separation,” in 2018 IEEE
+International Conference on Acoustics, Speech and Signal Processing
+(ICASSP). IEEE, 2018, pp. 696–700.
+[4] Y . Luo, Z. Chen, and T. Yoshioka, “Dual-path rnn: efficient long
+sequence modeling for time-domain single-channel speech separation,”
+in ICASSP 2020-2020 IEEE International Conference on Acoustics,
+Speech and Signal Processing (ICASSP) . IEEE, 2020, pp. 46–50.
+[5] Y . Luo and N. Mesgarani, “Conv-tasnet: Surpassing ideal time–
+frequency magnitude masking for speech separation,” IEEE/ACM transactions on audio, speech, and language processing , vol. 27, no. 8, pp.
+1256–1266, 2019.
+[6] H. Erdogan, J. R. Hershey, S. Watanabe, M. I. Mandel, and J. Le Roux,
+“Improved mvdr beamforming using single-channel mask prediction
+networks.” in Interspeech, 2016, pp. 1981–1985.
+[7] K. Qian, Y . Zhang, S. Chang, X. Yang, D. Florencio, and M. HasegawaJohnson, “Deep learning based speech beamforming,” in 2018 IEEE
+International Conference on Acoustics, Speech and Signal Processing
+(ICASSP). IEEE, 2018, pp. 5389–5393.
+[8] X. Zhang, Z.-Q. Wang, and D. Wang, “A speech enhancement algorithm
+by iterating single-and multi-microphone processing and its application
+to robust asr,” in 2017 IEEE International Conference on Acoustics,
+Speech and Signal Processing (ICASSP) . IEEE, 2017, pp. 276–280.
+[9] J. Heymann, L. Drude, and R. Haeb-Umbach, “Neural network based
+spectral mask estimation for acoustic beamforming,” in 2016 IEEE
+International Conference on Acoustics, Speech and Signal Processing
+(ICASSP). IEEE, 2016, pp. 196–200.
+[10] D. Markovic, A. Defossez, and A. Richard, “Implicit neural spatial
+filtering for multichannel source separation in the waveform domain,”
+arXiv preprint arXiv:2206.15423 , 2022.
+[11] Y . Luo, C. Han, N. Mesgarani, E. Ceolini, and S.-C. Liu, “Fasnet: Lowlatency adaptive beamforming for multi-microphone audio processing,”
+in 2019 IEEE automatic speech recognition and understanding workshop (ASRU). IEEE, 2019, pp. 260–267.
+[12] Y . Luo, Z. Chen, N. Mesgarani, and T. Yoshioka, “End-to-end microphone permutation and number invariant multi-channel speech separation,” in ICASSP 2020-2020 IEEE International Conference on
+Acoustics, Speech and Signal Processing (ICASSP) . IEEE, 2020, pp.
+6394–6398.
+[13] Z. Zhang, Y . Xu, M. Yu, S.-X. Zhang, L. Chen, and D. Yu, “Adl-mvdr:
+All deep learning mvdr beamformer for target speech separation,” in
+ICASSP 2021-2021 IEEE International Conference on Acoustics, Speech
+and Signal Processing (ICASSP) . IEEE, 2021, pp. 6089–6093.
+[14] D. Liu, D. Li, C. Ma, and X. Jia, “Robust spatial filtering network for
+separating speech in the direction of interest,” in 2023 8th International
+Conference on Signal and Image Processing (ICSIP) . IEEE, 2023, pp.
+491–495.
+[15] A. Li, W. Liu, C. Zheng, and X. Li, “Embedding and beamforming:
+All-neural causal beamformer for multichannel speech enhancement,” in
+ICASSP 2022-2022 IEEE International Conference on Acoustics, Speech
+and Signal Processing (ICASSP) . IEEE, 2022, pp. 6487–6491.
+[16] A. Li, G. Yu, C. Zheng, and X. Li, “Taylorbeamformer: Learning allneural beamformer for multi-channel speech enhancement from taylor’s
+approximation theory,” arXiv preprint arXiv:2203.07195 , 2022.
+[17] D. Lee, S. Kim, and J.-W. Choi, “Inter-channel conv-tasnet for multichannel speech enhancement,” arXiv preprint arXiv:2111.04312 , 2021.
+[18] J. Hu, L. Shen, and G. Sun, “Squeeze-and-excitation networks,” in
+Proceedings of the IEEE conference on computer vision and pattern
+recognition, 2018, pp. 7132–7141.
+[19] Z. Mu, X. Yang, X. Yang, and W. Zhu, “A multi-stage triple-path method
+for speech separation in noisy and reverberant environments,” inICASSP
+2023-2023 IEEE International Conference on Acoustics, Speech and
+Signal Processing (ICASSP) . IEEE, 2023, pp. 1–5.
+[20] A. Pandey, B. Xu, A. Kumar, J. Donley, P. Calamia, and D. Wang,
+“Tparn: Triple-path attentive recurrent network for time-domain multichannel speech enhancement,” inICASSP 2022-2022 IEEE International
+Conference on Acoustics, Speech and Signal Processing (ICASSP) .
+IEEE, 2022, pp. 6497–6501.
+[21] J. Chen, Q. Mao, and D. Liu, “Dual-path transformer network: Direct
+context-aware modeling for end-to-end monaural speech separation,”
+arXiv preprint arXiv:2007.13975 , 2020.
+=============================
+IEEE/ACM TRANSACTIONS ON AUDIO, SPEECH AND LANGUAGE PROCESSING, VOL. XX, NO. XX, XX XXXX 12
+[22] Z.-Q. Wang, S. Cornell, S. Choi, Y . Lee, B.-Y . Kim, and S. Watanabe,
+“Tf-gridnet: Making time-frequency domain models great again for
+monaural speaker separation,” in ICASSP 2023-2023 IEEE International
+Conference on Acoustics, Speech and Signal Processing (ICASSP) .
+IEEE, 2023, pp. 1–5.
+[23] C. Quan and X. Li, “Spatialnet: Extensively learning spatial information
+for multichannel joint speech separation, denoising and dereverberation,”
+IEEE/ACM Transactions on Audio, Speech, and Language Processing ,
+vol. 32, pp. 1310–1323, 2024.
+[24] A. Gu and T. Dao, “Mamba: Linear-time sequence modeling with
+selective state spaces,” arXiv preprint arXiv:2312.00752 , 2023.
+[25] C. Quan and X. Li, “Multichannel long-term streaming neural
+speech enhancement for static and moving speakers,” arXiv preprint
+arXiv:2403.07675, 2024.
+[26] T. Jenrungrot, V . Jayaram, S. Seitz, and I. Kemelmacher-Shlizerman,
+“The cone of silence: Speech separation by localization,” Advances
+in Neural Information Processing Systems , vol. 33, pp. 20 925–20 938,
+2020.
+[27] K. Patterson, K. Wilson, S. Wisdom, and J. R. Hershey, “Distance-based
+sound separation,” arXiv preprint arXiv:2207.00562 , 2022.
+[28] M. Strauss and O. K ¨op¨ukl¨u, “Efficient area-based and speaker-agnostic
+source separation,” in 2024 18th International Workshop on Acoustic
+Signal Enhancement (IWAENC) . IEEE, 2024, pp. 185–189.
+[29] T. Chen, M. Itani, S. E. Eskimez, T. Yoshioka, and S. Gollakota,
+“Hearable devices with sound bubbles,” Nature Electronics, pp. 1–12,
+2024.
+[30] R. Gu and Y . Luo, “Rezero: Region-customizable sound extraction,”
+IEEE/ACM Transactions on Audio, Speech, and Language Processing ,
+2024.
+[31] H. Taherian, A. Pandey, D. Wong, B. Xu, and D. Wang, “Leveraging
+sound localization to improve continuous speaker separation,” inICASSP
+2024-2024 IEEE International Conference on Acoustics, Speech and
+Signal Processing (ICASSP) . IEEE, 2024, pp. 621–625.
+[32] X. Yang, H. Zhang, Y . Lu, A. Ying, G. Ren, J. Wei, X. Wang, and
+W. Li, “Lasnet: An end-to-end network based on steering vector filter
+for sound source localization and separation,” Applied Acoustics , vol.
+212, p. 109562, 2023.
+[33] J. Nikunen, A. Diment, and T. Virtanen, “Separation of moving sound
+sources using multichannel nmf and acoustic tracking,” IEEE/ACM
+Transactions on Audio, Speech, and Language Processing, vol. 26, no. 2,
+pp. 281–295, 2017.
+[34] M. Taseska and E. A. Habets, “Blind source separation of moving
+sources using sparsity-based source detection and tracking,” IEEE/ACM
+Transactions on Audio, Speech, and Language Processing, vol. 26, no. 3,
+pp. 657–670, 2017.
+[35] H. Munakata, Y . Bando, R. Takeda, K. Komatani, and M. Onishi, “Joint
+separation and localization of moving sound sources based on neural
+full-rank spatial covariance analysis,” IEEE Signal Processing Letters ,
+vol. 30, pp. 384–388, 2023.
+[36] J. Liu, J. Xin, and Y . Qi, “A soft-constrained dynamic iterative method
+of blind source separation,” Multiscale Modeling & Simulation , vol. 7,
+no. 4, pp. 1795–1810, 2009.
+[37] N. Sturmel and L. Daudet, “Informed source separation using iterative
+reconstruction,” IEEE Transactions on Audio, Speech, and Language
+Processing, vol. 21, no. 1, pp. 178–185, 2012.
+[38] S. Moreau, J. Daniel, and S. Bertet, “3d sound field recording with
+higher order ambisonics–objective measurements and validation of a 4th
+order spherical microphone,” in 120th Convention of the AES , 2006, pp.
+20–23.
+[39] D. Wu, X. Wu, and T. Qu, “Exploiting motion information in sound
+source localization and tracking,” in Audio Engineering Society Convention 156, no. 10687, july 2024.
+[40] A. v. d. Oord, S. Dieleman, H. Zen, K. Simonyan, O. Vinyals, A. Graves,
+N. Kalchbrenner, A. Senior, and K. Kavukcuoglu, “Wavenet: A generative model for raw audio,” arXiv preprint arXiv:1609.03499 , 2016.
+[41] R. Scheibler, T. Komatsu, Y . Fujita, and M. Hentschel, “Sound event localization and detection with pre-trained audio spectrogram transformer
+and multichannel separation network,” omni (1ch), vol. 13, no. 4ch, p.
+5x13x497, 2022.
+[42] K. Shimada, Y . Koyama, N. Takahashi, S. Takahashi, and Y . Mitsufuji,
+“Accdoa: Activity-coupled cartesian direction of arrival representation
+for sound event localization and detection,” in ICASSP 2021-2021 IEEE
+international conference on acoustics, speech and signal processing
+(ICASSP). IEEE, 2021, pp. 915–919.
+[43] E. Fonseca, M. Plakal, D. P. Ellis, F. Font, X. Favory, and X. Serra,
+“Learning sound event classifiers from web audio with noisy labels,” in
+ICASSP 2019-2019 IEEE International Conference on Acoustics, Speech
+and Signal Processing (ICASSP) . IEEE, 2019, pp. 21–25.
+[44] E. Pfanzagl-Cardone, “Hoa—higher order ambisonics (eigenmike®),”
+in The Art and Science of 3D Audio Recording . Springer, 2023, pp.
+189–209.
+[45] D. Diaz-Guerra, A. Miguel, and J. R. Beltran, “Robust sound
+source tracking using srp-phat and 3d convolutional neural networks,”
+IEEE/ACM Transactions on Audio, Speech, and Language Processing ,
+vol. 29, pp. 300–311, 2020.
+[46] J. B. Allen and D. A. Berkley, “Image method for efficiently simulating
+small-room acoustics,”The Journal of the Acoustical Society of America,
+vol. 65, no. 4, pp. 943–950, 1979.
+[47] D. Diaz-Guerra, A. Miguel, and J. R. Beltran, “gpurir: A python
+library for room impulse response simulation with gpu acceleration,”
+Multimedia Tools and Applications , vol. 80, pp. 5653–5671, 2021.
+[48] D. P. Kingma and J. Ba, “Adam: A method for stochastic optimization,”
+arXiv preprint arXiv:1412.6980 , 2014.
+[49] K. Sekiguchi, A. A. Nugraha, Y . Bando, and K. Yoshii, “Fast multichannel source separation based on jointly diagonalizable spatial covariance
+matrices,” in 2019 27th European Signal Processing Conference (EUSIPCO). IEEE, 2019, pp. 1–5.
+[50] M. Kolbæk, D. Yu, Z.-H. Tan, and J. Jensen, “Multitalker speech
+separation with utterance-level permutation invariant training of deep
+recurrent neural networks,” IEEE/ACM Transactions on Audio, Speech,
+and Language Processing , vol. 25, no. 10, pp. 1901–1913, 2017.
+[51] S. R. Chetupalli and E. A. Habets, “Speech separation for an unknown
+number of speakers using transformers with encoder-decoder attractors.”
+in INTERSPEECH, 2022, pp. 5393–5397.
+[52] Y . Lee, S. Choi, B.-Y . Kim, Z.-Q. Wang, and S. Watanabe, “Boosting
+unknown-number speaker separation with transformer decoder-based
+attractor,” in ICASSP 2024-2024 IEEE International Conference on
+Acoustics, Speech and Signal Processing (ICASSP) . IEEE, 2024, pp.
+446–450.
+[53] K. Kinoshita, L. Drude, M. Delcroix, and T. Nakatani, “Listening to
+each speaker one by one with recurrent selective hearing networks,”
+in 2018 IEEE international conference on acoustics, speech and signal
+processing (ICASSP). IEEE, 2018, pp. 5064–5068.
+[54] M. Delcroix, J. B. V ´azquez, T. Ochiai, K. Kinoshita, Y . Ohishi, and
+S. Araki, “Soundbeam: Target sound extraction conditioned on soundclass labels and enrollment clues for increased performance and continuous learning,” IEEE/ACM Transactions on Audio, Speech, and Language
+Processing, vol. 31, pp. 121–136, 2022.

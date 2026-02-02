@@ -1,0 +1,2042 @@
+=============================
+arXiv:2412.18817v2 [cs.IT] 5 Mar 2025
+1
+Wireless Communication with Flexible Reﬂector:
+Joint Placement and Rotation Optimization for
+Coverage Enhancement
+Haiquan Lu, Zhi Y u, Y ong Zeng, Fellow, IEEE, Shaodan Ma, Senior Member , IEEE,
+Shi Jin, Fellow, IEEE, and Rui Zhang, Fellow, IEEE
+Abstract—Passive metal reﬂectors for communication enhancement have appealing advantages such as ultra low cost, zero
+energy expenditure, maintenance-free operation, long lif e span,
+and full compatibility with legacy wireless systems. To unl eash
+the full potential of passive reﬂectors for wireless commun ications, this paper proposes a new passive reﬂector architect ure,
+termed ﬂexible reﬂector (FR), for enabling the ﬂexible adjustment
+of beamforming direction via the FR placement and rotation
+optimization. We consider the multi-FR aided area coverage
+enhancement and aim to maximize the minimum expected receiv e
+power over all locations within the target coverage area, by
+jointly optimizing the placement positions and rotation an gles of
+multiple FRs. To gain useful insights, the special case of mo vable
+reﬂector (MR) with ﬁxed rotation is ﬁrst studied to maximize the
+expected receive power at a target location, where the optim al
+single-MR placement positions for electrically large and s mall
+reﬂectors are derived in closed-form, respectively. It is s hown
+that the reﬂector should be placed at the specular reﬂection
+point for electrically large reﬂector . While for area cover age
+enhancement, the optimal placement is obtained for the sing leMR case and a sequential placement algorithm is proposed for
+the multi-MR case. Moreover , for the general case of FR, join t
+placement and rotation design is considered for the single- /multiFR aided coverage enhancement, respectively. Numerical re sults
+are presented which demonstrate signiﬁcant performance ga ins
+of FRs over various benchmark schemes under different pract ical
+setups in terms of receive power enhancement.
+Index Terms—Flexible reﬂector (FR), passive reﬂection, coverage enhancement, joint placement and rotation design.
+I. I NTRODUCTION
+The evolution of mobile communication networks has witnessed the tremendous success of multi-antenna technology ,
+This work was supported in part by the Natural Science Founda tion for
+Distinguished Y oung Scholars of Jiangsu Province under Gra nt BK20240070,
+in part by the National Natural Science Foundation of China u nder Grant
+62071114, and in part by the Fundamental Research Funds for t he Central Universities under Grant 2242022k60004. ( Corresponding author: Yong
+Zeng.)
+Haiquan Lu, Zhi Y u, Y ong Zeng, and Shi Jin are with the Nationa l
+Mobile Communications Research Laboratory and Frontiers S cience Center
+for Mobile Information Communication and Security, Southe ast University,
+Nanjing 210096, China. Haiquan Lu and Y ong Zeng are also with the Purple
+Mountain Laboratories, Nanjing 211111, China (e-mail: hai q
+lu@163.com,
+{zhiyu, yong zeng, jinshi }@seu.edu.cn).
+Shaodan Ma is with the State Key Laboratory of Internet of Thi ngs for
+Smart City and the Department of Electrical and Computer Eng ineering,
+University of Macau, Macao SAR, China (e-mail: shaodanma@u m.edu.mo).
+Rui Zhang is with School of Science and Engineering, Shenzhe n Research
+Institute of Big Data, The Chinese University of Hong Kong, S henzhen,
+Guangdong 518172, China (e-mail: rzhang@cuhk.edu.cn). He is also with
+the Department of Electrical and Computer Engineering, Nat ional University
+of Singapore, Singapore 117583 (e-mail: elezhang@nus.edu .sg).
+such as multiple-input multiple-out (MIMO) widely used in
+the fourth-generation (4G) wireless networks and massive
+MIMO in the ﬁfth-generation (5G) wireless networks, due to
+their substantial spatial diversity and multiplexing gain s. For
+the forthcoming sixth-generation (6G) era, massive MIMO
+is expected to evolve towards extremely large-scale MIMO
+(XL-MIMO) via scaling up the antenna number by an order of magnitude [1]–[3], e.g., hundreds or even thousands
+of antennas at the base station (BS), so as to support the
+ambitious capabilities required by 6G [4]. Despite achievi ng
+the unprecedented improvement in the spatial resolution an d
+spectral efﬁciency, XL-MIMO also faces practical challeng es
+such as expensive hardware cost and high energy expenditure
+[1], [5]. To address such issues, there has been an upsurge
+of interest in exploiting various sparse array architectur es,
+including uniform sparse array [6]–[8] and non-uniform spa rse
+array, such as modular, nested, and co-prime arrays [9]–[11 ].
+Compared to the conventional compact array with neighborin g
+elements separated by half wavelength, sparse arrays can
+achieve a larger array aperture by conﬁguring the antenna
+spacing larger than half wavelength, without increasing th e
+number of antenna elements. This thus provides improved
+spatial resolution and degree-of-freedom (DoF) for enhanc ing
+both communication and sensing performances.
+Besides sparse array, there was extensive research on various cost-effective and energy-efﬁcient hardware architec tures
+for MIMO, such as analog beamforming, lens antenna array,
+and low-resolution analog-to-digital converter (ADC) [12 ].
+More recently, another promising approach, namely intelli gent
+reﬂecting surface (IRS) or reconﬁgurable intelligent surf ace
+(RIS) aided communication has been proposed [13]–[16].
+Speciﬁcally, without any active radio-frequency (RF) chai ns,
+IRS is a metasurface consisting of a large number of passive
+reﬂecting elements, which are capable of conﬁguring the
+wireless propagation environment proactively via adjusti ng
+their amplitude and/or phase shifts. However, the cost of
+IRS/RIS increases signiﬁcantly with its size or number of
+reﬂecting elements, especially for that operating at highe r
+frequency bands, which is still practically formidable for largescale deployment of IRS/RIS in wireless networks.
+To further reduce the hardware cost and energy expenditure, fully passive metal reﬂectors, usually made of copper ,
+aluminum or conductive coating, were also introduced and
+have gained increasing interest. Initially, the passive re ﬂector
+was proposed as an alternative of active satellite relays, d ue
+=============================
+2
+to its simpler operation and maintenance [17], [18]. In the
+ﬁeld of antenna design, different types of passive reﬂector s,
+such as plane, corner and parabolic reﬂectors, were utilize d to
+fabricate the reﬂector antenna, which has been widely appli ed
+to the radio astronomy, satellite tracking, and remote sens ing
+[19], [20]. Recently, passive metal reﬂectors were introdu ced
+in wireless communications, aiming at signal/coverage enhancement, channel rank/diversity improvement, interfer ence
+rejection, secure transmission, and so on. For example, to c ompensate for the severe penetration loss suffered by millime ter
+wave (mmWave) communications, passive metal reﬂectors
+were deployed to enhance the signal coverage in both indoor
+[21]–[24] and outdoor scenarios [24], [25]. Moreover, from the
+perspective of network planning, the deployment of passive
+reﬂectors helps to reduce the number of BSs required for
+area coverage, by jointly designing the placement position s of
+BSs and passive reﬂectors [26]. This thus signiﬁcantly redu ces
+the deployment cost and energy expenditure, as compared to
+conventional approaches such as increasing transmit power , the
+number of BSs, access points (APs), relays, and/or antennas
+[24]. Another appealing beneﬁt for deploying passive reﬂec tors
+is the MIMO channel rank/diversity improvement, thanks to
+the creation of additional strong multi-path components [2 6]–
+[28]. On the other hand, instead of facilitating the connect ivity
+between desired nodes, passive reﬂectors can also be deploy ed
+to physically block the interference from undesired nodes [ 29].
+Besides, customized wireless communication environment f or
+enhanced security and privacy can be achieved by placing the
+reﬂector to block the channel from the legitimate transmitt er
+to malicious users [22], [23].
+Note that compared to active BSs/APs or semi-passive IRSs,
+fully passive metal reﬂectors possess promising advantage s
+such as ultra low cost, zero energy expenditure, maintenanc efree operation, long life span, and full compatibility with
+legacy wireless systems [26], [28]. Moreover, passive reﬂe ctor is of high compatibility and efﬁcient scalability, whic h
+can be integrated into existing and future wireless network s
+transparently, without changing the network protocol. It i s
+also worth mentioning that the reﬂection wave of the metal
+reﬂector exhibits a beam shape [20], [30], and many efforts
+have been devoted to mathematically modeling the signal
+reﬂection by passive metal reﬂectors. Speciﬁcally, by ﬁxin g
+its normal vector, the scattered ﬁeld expression of a metal
+surface was derived in [30]. Furthermore, by taking into
+account the factors of metal reﬂector size, orientation and
+polarization, a more general reﬂection model was derived in
+closed-form, followed by experiment measurements to verif y
+its accuracy [28]. Nevertheless, passive reﬂector does not
+have adjustable electronic components, and is thus unable t o
+apply conventional active/passive beamforming to adjust t he
+reﬂection signal amplitude and/or direction.
+The aforementioned works mainly deploy the passive metal
+reﬂectors with ﬁxed placement and orientation. This implie s
+that once the metal reﬂector is deployed, the signal scatter ed
+ﬁeld is determined. Thus, anomalous reﬂection to any desire d
+direction cannot be achieved in general, unlike the case of
+IRS. To fully unleash the potential of passive reﬂector, in t his
+paper, we propose a new architecture for it, termed ﬂexible
+reﬂector (FR), where the placement position and rotation angle
+of metal reﬂector can be ﬂexibly adjusted to dynamically
+alter its beamforming direction. In contrast to multi-ante nna
+beamforming which is achieved by dynamically controlling
+the signal phase of each antenna element, or IRS reﬂective
+beamforming by controlling the phase shift of each reﬂectin g
+element, FR adjusts the placement position and/or rotation
+angle to manipulate the specular direction, i.e., the beamf orming direction. This thus enables a new paradigm of passive
+beamforming, without relying on RF chains, phase shifters
+or reﬂecting elements, nor complex signal processing. More over, the practical implementation of FR resembles existin g
+movable antennas (MAs) with position adjustment [31]–[34]
+as well as six-dimensional movable antennas (6DMAs) with
+both position and rotation adjustment [35]–[38]. Speciﬁca lly,
+by mounting the reﬂector on a motor-driven rotatable shaft,
+and integrating the entire component onto a sliding platfor m,
+the rotation angle and placement position can be ﬂexibly
+adjusted via the mechanical control [39], [40]. In this pape r,
+we consider a general multi-FR aided wireless communicatio n
+system, where one-dimensional (1D) movement and rotation
+of FR are considered to maximize the minimum expected
+received signal power across all locations in a given target
+area. The main contributions of this paper are summarized as
+follows:
+• Firstly, we introduce a multi-FR aided wireless communication system, where a ﬂexile adjustment of passive reﬂective beamforming direction is enabled by
+optimizing the placement position and rotation angle
+of each FR. By deriving the received signal power
+at any location in terms of each FR’s placement and
+rotation angle, we formulate an optimization problem
+to maximize the minimum expected receive power
+across all locations in a given area, subject to the
+practical placement constraint to avoid overlap and
+signal blockage, as well as the rotation constraint to
+ensure the effective reﬂection.
+• Secondly, to gain useful insights, we consider the
+special case of movable reﬂector (MR) without rotation. For the special scenario of single-MR aided
+single target location power enhancement, the optimal
+MR placement position is derived in closed-form for
+electrically large or small reﬂector, respectively. It is
+analytically shown that the MR should be placed at the
+specular reﬂection point for electrically large reﬂector,
+and passive beamforming direction adjustment is enabled via placement position optimization. Then, for
+the scenario of multi-MR aided single target location
+power enhancement, the placement positions of multiple MRs are jointly designed such that the receiver
+is located within their beamforming main lobes. Moreover, for area coverage enhancement with a single-MR,
+the minimum array factor across all locations is derived
+in closed-form, and its optimal placement is obtained
+accordingly. Subsequently, a sequential placement algorithm is proposed for the multi-MR case.
+• Thirdly, we consider the general case of FR with
+=============================
+3
+x
+y
+Tx t Rx r
+xz
+y
+cr
+1L
+mq
+FR 1 FR M
+FR m
+Target area 
+mZ( ) mZu( ) mZn
+( ) t m xa
+( ; ) r m xa r 
+Fig. 1. Wireless communication enhanced by multiple FRs.
+both placement position and rotation angle adjustments.
+Starting from the single-FR aided single target location
+power enhancement, we derive the optimal rotation
+angle for the FR with its placement position ﬁxed
+in closed-form. Then, for the case of multi-FR, the
+minimum distance between any two FRs to avoid
+overlap and signal blockage is derived. Next, the
+joint placement and rotation design is proposed for
+the single-/multi-FR aided area coverage enhancement
+scenarios. Finally, extensive numerical results are presented to demonstrate the signiﬁcant performance gains
+of FRs over various benchmark schemes under different
+practical setups.
+The rest of this paper is organized as follows. Section II
+introduces the system model and formulates the optimizatio n
+problem to maximize the minimum expected receive power
+across all locations in a given target area. Section III stud ies the special case of the single/multi-MR aided coverage
+enhancement. In Section IV, joint placement and rotation
+design is considered for the single-/multi-FR aided covera ge
+enhancement by extending MR to FR. Section V provides the
+numerical results and relevant discussions, and this paper is
+concluded in Section VI.
+Notations: Scalars are denoted by italic letters. V ectors
+and matrices are denoted by bold-face lower- and upper-case
+letters, respectively. CM× N represents the space of M × N
+complex-valued matrices. For a vector x, ∥x∥ denotes its
+Euclidean norm, and xT denotes its transpose. The symbol j
+denotes the imaginary unit of complex numbers, with j2 = − 1.
+For real number x, ⌊x⌋ and ⌈x⌉ denote the ﬂoor and ceiling
+operations, respectively. E (·) denotes the statistical expectation.
+II. S YSTEM MODEL AND PROBLEM FORMULATION
+As shown in Fig. 1, we consider a multi-metal plate reﬂector
+aided wireless communication system, where M FRs are
+deployed to assist in the communication from the transmitte r
+(Tx) to the receiver (Rx) at arbitrary location in a given tar get
+area A. The direct link from the Tx to the target area is
+assumed to be negligible due to blockage. Each reﬂector is
+assumed to have size L1 × L2, and is centered at the xaxis. The location of the Tx is t = [ xt, yt, 0]T . The target
+area A is assumed to be a rectangular area on the x-y plane,
+and its center is denoted as rc = [xc, yc, 0]T . The length and
+width of A are Dx and Dy, respectively. Thus, any location
+within A can be denoted as r = [ xr, yr, 0]T , with xr ∈
+[xc − Dx/2, xc + Dx/2] and yr ∈ [yc − Dy/2, yc + Dy/2].
+Moreover, the center location of reﬂector m is denoted as
+qm = [ xm, 0, 0]T , ∀m ∈ M , with M ≜ {1, · · ·, M}. Since
+the reﬂectors may move along the x-axis, the notation xm
+is used to denote the center location of reﬂector m. The
+distance between the Tx and the center of reﬂector m is
+dt (xm) = ∥qm − t∥, and that between the center of reﬂector
+m and any location r in A is dr (xm; r) = ∥r − qm∥.
+Let ωm denote the 1D rotation angle of reﬂector m, and the
+rotation matrix is given by [35], [41]
+R (ωm) =
+
+
+cos ωm − sin ωm 0
+sin ωm cos ωm 0
+0 0 1
+
+ . (1)
+Denote by u (ωm) the normalized direction vector along the
+edge of reﬂector m under given rotation angle ωm, and n (ωm)
+the corresponding normal direction vector, as illustrated in
+Fig. 1. Thus, we have
+u (ωm) = R (ωm) ex =
+
+
+cos ωm
+sin ωm
+0
+
+ , (2)
+n (ωm) = R (ωm) ey =
+
+
+− sin ωm
+cos ωm
+0
+
+ , (3)
+where ex = [1 , 0, 0]T and ey = [0 , 1, 0]T denote the unit
+vectors along the x- and y-axis, respectively. Let at (xm)
+denote the normalized incident vector from the Tx to reﬂecto r
+m, and ar (xm; r) denote the normalized reﬂection vector from
+reﬂector m to location r. Note that to enable the effective
+reﬂection, the Tx and Rx must lie on the same side of the
+reﬂector. This yields the following constraint,
+(
+aT
+t (xm) n (ωm)
+) (
+aT
+r (xm; r) n (ωm)
+)
+< 0. (4)
+The signals reﬂected by two or more times by any FR are
+assumed to be negligible due to the high path loss. The ratio o f
+the receive power Pr (xm, ωm; r) at location r to the transmit
+power Pt via reﬂector m is given by [20]
+Pr (xm, ωm; r)
+Pt
+= σ (xm, ωm; r) λ2
+4π(4πdt (xm) dr (xm; r))2 , (5)
+where λ denotes the signal wavelength, and σ (xm, ωm; r)
+denotes the radar cross section (RCS) of reﬂector m observed
+at location r, given by [28]
+σ (xm, ωm; r) = σmaxη (xm, ωm; r) ×
+sinc2 (
+π ¯L1∆ (xm, ωm; r)
+)
+, (6)
+where σmax ≜ 4πL2
+1L2
+2/λ2 denotes the maximum possible
+RCS value, η (xm, ωm; r) is a factor no greater than one,
+¯L1 ≜ L1/λ denotes the wavelength-normalized length of the
+reﬂector, ∆ (xm, ωm; r) ≜ (ar (xm; r) − at (xm))T u (ωm) is
+=============================
+4
+the projection of the deﬂection vector (ar (xm; r) − at (xm))
+along the edge of reﬂector m, and sinc (x) ≜ sin (x) /x. Moreover, the expected receive power at a small region centered a t
+location r is
+Pr (r) = E
+
+
+⏐
+⏐
+⏐
+⏐
+⏐
+M∑
+m=1
+√
+Pr (xm, ωm; r)ejϕ m
+⏐
+⏐
+⏐
+⏐
+⏐
+2
+
+=
+M∑
+m=1
+Pr (xm, ωm; r) = Ptλ2
+(4π)3
+M∑
+m=1
+f (xm, ωm; r),
+(7)
+where ϕm denotes the signal phase of the path via reﬂector m,
+with ϕm’s being independent and identically distributed, and
+f (xm, ωm; r) ≜ σ (xm,ω m;r)
+d2
+t (xm)d2
+r(xm;r) . It is worth mentioning that
+different from MA that moves antenna positions to obtain a
+favourable channel condition, adjusting the placement pos ition
+and rotation angle of each FR aims to manipulate the passive
+beamforming direction for the considered setup, thus achie ving
+a higher received power.
+We aim to maximize the minimum (worst-case) expected
+receive power over all locations in a given target area A,
+by jointly optimizing the placement positions {xm}M
+m=1 and
+rotation angles {ωm}M
+m=1 of the M FRs. The optimization
+problem can be formulated as (by discarding the constant
+terms)
+(P1) max
+{xm,ω m} M
+m=1
+min
+r∈A
+M∑
+m=1
+f (xm, ωm; r)
+s.t. |xm − xn| ≥ dmin
+m,n , ∀m, n ∈ M , m ̸= n,(
+aT
+t (xm) n (ωm)
+) (
+aT
+r (xm; r) n (ωm)
+)
+< 0, ∀m, r,
+(8)
+where dmin
+m,n denotes the minimum distance to avoid the overlap
+and signal blockage between FRs m and n. Problem (P1)
+is challenging to be directly solved due to the following
+two reasons. First, the objective function is the minimum
+power value across a continuous area, which is difﬁcult to be
+explicitly expressed in terms of the placement positions an d
+rotation angles of FRs. Second, problem (P1) is a non-convex
+optimization problem, due to the non-concave objective fun ction and non-convex constraints.
+III. M OVABLE REFLECTOR
+To gain useful insights for solving (P1), we ﬁrst study the
+special case of MRs, by considering their ﬁxed rotation angl es
+ωm = 0, ∀m.
+A. Single T arget Location Power Enhancement
+In this subsection, we consider the special case of single
+target location power enhancement, where the scenarios of
+single- and multi-MR are respectively studied.
+1) Single-MR Case: As illustrated in Fig. 2, a single-MR
+is deployed to assist in the communication from the Tx to Rx,
+where the reﬂector index is omitted for brevity. Besides, th e
+location r is omitted in the notations for the case of single
+target location. The distance between the Tx and the center
+of the reﬂector is dt (x) = ∥q − t∥ =
+√
+(x − xt)2 + y2
+t , and
+x
+y
+Tx t 
+Rx r
+xz
+y
+q
+tq rq
+tx x rx x -q t -r q 
+Fig. 2. Single target location power enhancement by a single -MR.
+that between the center of the reﬂector and Rx is dr (x) =
+∥r − q∥ =
+√
+(xr − x)2 + y2r . The normalized incident and
+reﬂection vectors are at (x) = q− t
+∥q− t∥ = 1
+dt(x) [x − xt, − yt, 0]T
+and ar (x) = r− q
+∥r− q∥ = 1
+dr(x) [xr − x, yr, 0]T , respectively.
+With the direction vector along the edge of the reﬂector
+u = [1 , 0, 0]T , we have ∆ (x) = ( ar (x) − at (x))T u =
+xr− x
+dr(x) − x− xt
+dt(x) . Besides, the factor η (x) is given by η (x) =
+y2
+r /d2
+r (x) [28]. In this case, the function f (x) is expressed as
+f (x) = σ (x)
+d2
+t (x) d2
+r (x) = σmax×
+y2
+r
+d2
+t (x) d4
+r (x)
+ 
+f1(x)
+sinc2
+(
+π ¯L1
+( xr − x
+dr (x) − x − xt
+dt (x)
+))
+  
+f2(x)
+. (9)
+Thus, problem (P1) is reduced to
+max
+x
+f (x) . (10)
+It is observed from (9) that the function f (x) consists of
+two terms f1 (x) and f2 (x), where f1 (x) accounts for the
+factor η (x) and the concatenated path loss from the Tx to
+Rx via the reﬂector, and f2 (x) can be interpreted as the
+array factor. Fig. 3 illustrates the values of f (x), f1 (x)
+and f2 (x) versus the placement position x, by considering
+¯L1 = 10 and ¯L1 = 0 .1, respectively. The locations of the
+Tx and Rx are t = [0 , − 50]T m, and r = [100 , − 150]T m,
+respectively. It is observed that for electrically large re ﬂector
+with ¯L1 = 10 , f2 (x) composed of the sinc function exhibits
+signiﬁcant variations as the placement position x changes,
+as compared to f1 (x). By contrast, for electrically small
+reﬂector with ¯L1 = 0 .1, the impact on f (x) by f1 (x) is
+more signiﬁcant than that by f2 (x). This is expected since
+the sinc function tends to be one when ¯L1 is very small.
+Proposition 1: When ¯L1 ≫ 1, the optimal solution to (10)
+is
+x⋆ = xt + yt
+yt + yr
+(xr − xt) . (11)
+Proof: Please refer to Appendix A.
+A closer look at Fig. 2 shows that sin θt = x− xt
+dt(x) and
+sin θr = xr− x
+dr(x) , where θt and θr denote the incident and
+reﬂection angles, respectively. By substituting (11) into sin θt
+=============================
+5
+0 20 40 60 80 100
+x (m)
+−200
+−175
+−150
+−125
+−100
+−75
+−50
+−25
+0
+V alue (dB)
+f1
+f2
+f
+(a) ¯L1 = 10
+0 20 40 60 80 100
+x (m)
+−100
+−80
+−60
+−40
+−20
+0
+V alue (dB)
+f1
+f2
+f
+(b) ¯L1 = 0.1
+Fig. 3. V alues of f (x), f1 (x) and f2 (x) versus the placement position
+x, where the red circle and red dashed line indicate the optima l placement
+positions obtained by the closed-form and numerical result , respectively.
+and sin θr, we have sin θt = sin θr = xr− xt√
+(xr− xt)2+(yt+yr)2 .
+This implies that for electrically large reﬂector, the reﬂe ctor
+should be placed at the specular reﬂection point with θr = θt.
+On the other hand, for electrically small reﬂector, the
+placement position variation has a negligible impact on f2 (x),
+which is expected since the reﬂector tends to be isotropic. I n
+this case, the placement position x is designed to maximize
+f1 (x). The problem can be equivalently formulated as
+min
+x
+(
+(x − xt)2 + y2
+t
+) (
+(xr − x)2 + y2
+r
+) 2
+. (12)
+Lemma 1: The optimal solution to (12) can be obtained by
+solving the following equation
+acx3 + bcx2 + ccx + dc = 0, (13)
+where ac = 3 , bc = − (5xt + 4xr), cc =
+(
+x2
+r + y2
+r
+)
++
+2
+(
+x2
+t + y2
+t
+)
++ 6 xrxt, and dc = −
+[(
+x2
+r + y2
+r
+)
+xt+
+2
+(
+x2
+t + y2
+t
+)
+xr
+]
+, respectively.
+Proof: Please refer to Appendix B.
+Since (13) is a cubic equation, it can be solved in closedform. Then, the optimal placement position corresponds to t he
+solution with the minimum objective function.
+It is observed from Fig. 3 that the optimal placement
+positions obtained by the closed-form well match with those
+obtained by numerical results for both electrically large a nd
+small reﬂectors. Moreover, in contrast to the electrically small
+reﬂector where only a slight performance variation is obser ved
+as the placement position changes, the reﬂector placement
+position optimization brings considerable performance ga in of
+several tens of dB for the electrically large reﬂector. Such a
+signiﬁcant gain motivates us to focus on the electrically la rge
+reﬂector in the following.
+2) Multi-MR Case: Next, we consider the case of single
+target location power enhancement assisted by multiple MRs .
+In this case, problem (P1) is reduced to
+max
+{xm} M
+m=1
+M∑
+m=1
+f (xm)
+s.t. |xm − xn| ≥ dmin
+m,n , ∀m, n ∈ M , m ̸= n,
+(14)
+where dmin
+m,n = L1 corresponds to the minimum distance to
+avoid the overlap of MRs.
+Before solving (14), we ﬁrst study the property of the
+function g (∆) ≜ sinc2 (πL∆). The null-to-null beam width
+can be obtained by letting πL∆ = ± π, which is given by
+2/L. The main lobe width is then deﬁned as half of the nullto-null beam width, i.e., the range of main lobe is
+[
+− 1
+2L , 1
+2L
+]
+,
+and G ≜ g
+( 1
+2L
+)
+≈ 0.4 is the value at the endpoint of
+the beamforming main lobe. Moreover, the value of g (∆)
+monotonically decreases within the main lobe as |∆|increases.
+Thus, for electrically large reﬂectors, the reﬂector shoul d be
+placed such that the corresponding |∆|is as small as possible.
+Motivated by the above discussions, the placement position s
+of reﬂectors are designed such that the Rx is located within
+their beamforming main lobes. Speciﬁcally, for f2 (x), the
+placement positions x corresponding to the boundary points
+of the beamforming main lobe can be obtained by letting
+xr− x
+dr(x) − x− xt
+dt(x) = ± 1
+2 ¯L1
+, and the solution can be found
+numerically, denoted as xbl and xbr, respectively. It is worth
+mentioning that the projection ∆ (x) will decrease as the
+reﬂector moves from the Tx to Rx. Thus, as x increases, the
+placement position will ﬁrst reach the right boundary point of
+the beamforming main lobe, and then the left boundary point
+of the beamforming main lobe, i.e., xbr < x bl. In particular,
+when the placement position is out of [xbr, xbl], the reﬂector
+contributes little to the receive power, and thus this case i s not
+considered here. To ensure that |∆ (xm)| of reﬂector m is as
+small as possible, the reﬂector m should be placed close to
+x⋆ given in (11). Thus, the actual number of reﬂectors to be
+deployed is
+˜M =
+⌊ x⋆ − xbr
+L1
+⌋
++
+⌊ xbl − x⋆
+L1
+⌋
++ 1, (15)
+and the placement position of reﬂector m, 1 ≤ m ≤ ˜M , is
+x⋆
+m = x⋆ −
+⌊ x⋆ − xbr
+L1
+⌋
+L1 + (m − 1) L1. (16)
+B. Area Coverage Enhancement
+In this subsection, we consider the case of area coverage
+enhancement.
+=============================
+6
+1) Single-MR Case: For the target area illustrated in
+Fig. 1, let rul = [ xc − Dx/2, yc + Dy/2]T , rll =
+[xc − Dx/2, yc − Dy/2]T , rur = [ xc + Dx/2, yc + Dy/2]T ,
+and rlr = [ xc + Dx/2, yc − Dy/2]T denote the upper left,
+lower left, upper right and lower right corners of A, respectively. In the case of single-MR aided area coverage
+enhancement, problem (P1) becomes
+max
+x
+min
+r∈A
+σmaxf1 (x; r) f2 (x; r) . (17)
+For any given reﬂector placement position x, let ∆max (x)
+and ∆min (x) denote the maximum and minimum projection
+values in the target area A, given by
+∆max (x) ≜ max
+r∈A
+xr − x
+√
+(xr − x)2 + y2r
+− x − xt√
+(x − xt)2 + y2
+t
+,
+(18)
+∆min (x) ≜ min
+r∈A
+xr − x√
+(xr − x)2 + y2r
+− x − xt√
+(x − xt)2 + y2
+t
+.
+(19)
+For electrically large reﬂector, problem (17) is approxima ted
+as
+max
+x
+min
+∆min(x)≤ ∆≤ ∆max(x)
+f2 (x; ∆) ≜ sinc2 (
+π ¯L1∆
+)
+. (20)
+The null points of f2 (x; ∆) can be obtained by letting
+π ¯L1∆ = ± zπ, z ∈ N +, i.e., ∆ = ± z/ ¯L1. For any given
+placement position x, if there exist one or more null points
+in the range [∆min (x) , ∆max (x)], the minimum value within
+the target area is zero. Otherwise, the minimum value in the
+target area occurs at ∆min (x) or ∆max (x). Thus, we have
+min
+∆min(x)≤ ∆≤ ∆max(x)
+sinc2 (
+π ¯L1∆
+)
+=
+
+
+
+
+
+0, if ∃z ∈ N +, s.t. ± z/ ¯L1 ∈ [∆min (x) , ∆max (x)] ,
+min
+{
+sinc2 (
+π ¯L1∆min (x)
+)
+, sinc2 (
+π ¯L1∆max (x)
+)}
+,
+otherwise.
+(21)
+With (21), the optimal solution to (20) can be effectively ob tained via the one-dimensional search. Furthermore, the se arch
+region can be reduced by noting that the specular reﬂection
+direction should point towards the target area. Speciﬁcall y,
+as the reﬂector moves towards the target area, the specular
+reﬂection direction ﬁrst points towards the lower left corn er of
+A, i.e., rll, and ﬁnally points towards the upper right corner,
+i.e., rur. The minimum and maximum placement positions
+are then determined by regarding the lower left and upper
+right corners as the single target location, respectively. With
+Proposition 1, we have
+xlower = xt + yt
+yt + yc − Dy
+2
+(
+xc − Dx
+2 − xt
+)
+, (22)
+xupper = xt + yt
+yt + yc + Dy
+2
+(
+xc + Dx
+2 − xt
+)
+. (23)
+Thus, the search region of the placement is reduced to
+[xlower, xupper]. The main procedures for solving problem (20)
+are summarized in Algorithm 1.
+Algorithm 1 Reﬂector Placement Position Optimization for
+(20)
+1: Initialization: Set the region of the reﬂector placement
+position x ∈ [xlower, xupper] based on (22) and (23).
+2: For any candidate placement position x, calculate the
+maximum projection value ∆max (x) and the minimum
+projection value ∆min (x) based on (18) and (19), respectively.
+3: Obtain the minimum value of sinc2 (
+π ¯L1∆
+)
+within A
+based on (21).
+4: Choose the x that gives the maximum value in (20) as the
+optimal placement position.
+2) Multi-MR Case: Furthermore, we consider the case of
+area coverage enhancement with multiple MRs. The receive
+power at any location r within A can be expressed as
+Pr (r) =
+M∑
+m=1
+Ptλ2
+(4π)3 σmaxf1 (xm; r)f2 (xm; r) . (24)
+For electrically large reﬂector, problem (P1) is approxima ted
+as
+max
+{xm} M
+m=1
+min
+r∈A
+M∑
+m=1
+f2 (xm; r)
+s.t. |xm − xn| ≥ L1, ∀m, n ∈ M , m ̸= n.
+(25)
+Even for the simpliﬁed problem (25), it is still difﬁcult to b e
+directly solved. To tackle this issue, we propose a sequenti al
+placement algorithm, where any location of the target area c an
+be covered by the beamforming main lobe of one reﬂector.
+Let x⋆
+m denote the optimized placement position of MR m,
+and rm,l and rm,r denote the locations corresponding to left
+and right endpoints of the beamforming main lobe with respec t
+to (w.r.t.) MR m, respectively, as illustrated in Fig. 11 in the
+appendix. For the proposed sequential placement algorithm ,
+the parameters are determined in the following order,
+r1,r → x⋆
+1 → r1,l (r2,r ) → x⋆
+2 → r2,l (r3,r ) → · · · . (26)
+Speciﬁcally, by choosing the upper right corner rur as the
+location corresponding to the right endpoint of the beamfor ming main lobe w.r.t. the ﬁrst MR, we have r1,r = rur. Then,
+for MR m, the placement position xm is designed such that
+∆ (xm; rm,r ) = 1
+2 ¯L1
+, i.e.,
+xm,r − xm√
+(xm,r − xm)2 + y2m,r
+− xm − xt√
+(xm − xt)2 + y2
+t
+= 1
+2 ¯L1
+, (27)
+where xm,r and ym,r denote the x- and y-coordinate of
+rm,r , respectively, and the solution, x⋆
+m, can be obtained
+numerically. With x⋆
+m, the projection of rll w.r.t. MR m, i.e.,
+∆ (x⋆
+m; rll), is obtained. When ∆ (x⋆
+m; rll) ∈
+[
+− 1
+2 ¯L1
+, 1
+2 ¯L1
+]
+,
+the lower left corner can be covered by the beamforming
+main lobe of MR m, and the sequential placement is ended.
+Otherwise, the next MR is then deployed. To this end, the
+location corresponding to the left endpoint of the beamform ing
+main lobe w.r.t. MR m needs to be determined, as shown in
+the following lemma.
+=============================
+7
+Algorithm 2 Sequential Placement Algorithm for Solving (25)
+1: Initialize r1,r = rur, and let m = 1.
+2: repeat
+3: For given rm,r , solve the equation (27), and denote the
+solution as x⋆
+m.
+4: For given x⋆
+m, solve the equation (29), and denote the
+solution as rm,l .
+5: rm+1,r = rm,l .
+6: Update m = m + 1.
+7: until rll is covered by the beamforming main lobe of one
+MR.
+Lemma 2: A location corresponding to the left endpoint of
+the beamforming main lobe w.r.t. MR m can be expressed as
+rm,l = [xm,l , ym,l ]T =
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[
+xr, yc + Dy
+2
+]T
+, if ∆ ( x⋆
+m; rul) < − 1
+2 ¯L1
+,
+[
+xc − Dx
+2 , yr
+]T
+, if ∆ ( x⋆
+m; rul) ≥ − 1
+2 ¯L1
+and
+∆ (x⋆
+m; rll) < − 1
+2 ¯L1
+,
+(28)
+where xr and yr are the values within (xc − Dx/2,
+xc + Dx/2) and (yc − Dy/2, yc + Dy/2), respectively, and
+∆ (x⋆
+m; rul) denotes the projection of the upper left corner
+rul w.r.t. MR m.
+Proof: Please refer to Appendix C.
+Furthermore, the unknown parameter in Lemma 2 can be
+obtained by solving the equation ∆ (x⋆
+m, rm,l ) = − 1
+2 ¯L1
+, i.e.,
+xm,l − x⋆
+m
+√
+(xm,l − x⋆
+m)2 + y2
+m,l
+− x⋆
+m − xt
+√
+(x⋆
+m − xt)2 + y2
+t
+= − 1
+2 ¯L1
+.
+(29)
+Subsequently, the (m + 1)-th MR is placed such that rm,l
+is covered by the right endpoint of the beamforming main
+lobe w.r.t. MR m + 1 , i.e., rm+1,r = rm,l . Similarly, the
+parameters x⋆
+m+1 and rm+1,l can be obtained. Note that when⏐
+⏐x⋆
+m+1 − x⋆
+m
+⏐
+⏐ ≥ L1, the placement strategy constitutes a
+feasible solution. Otherwise, one cannot ﬁnd a solution to
+ensure that any location of the target area is covered by the
+beamforming main lobe of one MR.
+Finally, the sequential placement is completed until the
+lower left corner rll is located within the beamforming main
+lobe of one reﬂector. The main procedures of the proposed sequential placement algorithm are summarized in Algorithm 2 .
+IV. F LEXIBLE REFLECTOR
+In this section, we study the general FR-aided coverage
+enhancement.
+A. Single T arget Location Power Enhancement
+1) Single-FR Case: For the single target location power
+enhancement by a single-FR, we have
+f (x, ω) = σ (x, ω)
+d2
+t (x) d2
+r (x) = σmax×
+η (x, ω)
+d2
+t (x) d2
+r (x)
+ 
+f1(x,ω )
+sinc2 (
+π ¯L1∆ (x, ω)
+)
+  
+f2(x,ω )
+, (30)
+and problem (P1) is reduced to
+max
+x,ω
+f (x, ω)
+s.t.
+(
+aT
+t (x) n (ω)
+) (
+aT
+r (x) n (ω)
+)
+< 0,
+(31)
+where the notation of location r is omitted.
+To tackle the non-convex problem (31), for any given placement position x, the rotation angle is optimized to maximize
+the following problem
+max
+ω
+sinc2 (
+π ¯L1∆ (x, ω)
+)
+s.t.
+(
+aT
+t (x) n (ω)
+) (
+aT
+r (x) n (ω)
+)
+< 0.
+(32)
+Then, by substituting the obtained solution, denoted as
+ω⋆ (x), into the objective function of (31), the placement
+position optimization yields the following problem
+max
+x
+f (x, ω⋆ (x)) . (33)
+Proposition 2: An optimal solution to problem (32) is
+ω⋆ (x) = arctan
+(
+−
+1
+dr(x) (xr − x) − 1
+dt(x) (x − xt)
+1
+dr(x) yr + 1
+dt(x) yt
+)
+.
+(34)
+Proof: Please refer to Appendix D.
+Note that after rotation by angle ω⋆ (x), the relationship
+between the new incident angle ˜θt and original incident angle
+θt is ˜θt = θt + ω⋆ (x), with cos(˜θt) = − aT
+t (x)(− n(ω ⋆ (x)))
+∥at(x)∥∥n(ω ⋆ (x))∥ =
+− aT
+t (x)ar(x)− 1
+∥ar(x)− at(x)∥ . Besides, the relationship between the new
+reﬂection angle ˜θr and original reﬂection angle θr is ˜θr = θr −
+ω⋆ (x), with cos(˜θr) = aT
+r (x)(− n(ω ⋆ (x)))
+∥ar(x)∥∥n(ω ⋆ (x))∥ = − aT
+t (x)ar(x)− 1
+∥ar(x)− at(x)∥ .
+Thus, we have cos(˜θt) = cos( ˜θr), i.e., simple rotation achieves
+the manipulation of specular direction pointing towards th e Rx.
+With the rotation angle (34), and after some manipulations,
+the objective function in (31) is reduced to
+f (x, ω⋆ (x)) = σmaxf1 (x, ω⋆ (x)) = σmax
+η (x, ω⋆ (x))
+d2
+t (x) d2
+r (x)
+= σmax
+cos2 (θr − ω⋆ (x))
+d2
+t (x) d2
+r (x) = σmax
+∥ar (x) − at (x)∥2
+4d2
+t (x) d2
+r (x) .
+(35)
+Thus, problem (33) can be equivalently expressed as
+max
+x
+∥ar (x) − at (x)∥2
+4d2
+t (x) d2
+r (x) . (36)
+Since the resulting objective function is a highly complicated function w.r.t. placement position x, the one-dimensional
+search is applied to efﬁciently obtain the optimal FR placem ent
+position x⋆
+FR.
+=============================
+8
+Algorithm 3 Multi-FR Design for Solving (37)
+1: Initialize Ω = ∅, x+
+1 = x−
+1 = x⋆
+FR, and let i = j = 1.
+2: while i ≤ ⌈ (M + 1) /2⌉
+3: Ω = Ω ∪ x+
+i .
+4: Calculate ω⋆ (
+x+
+i
+)
+based on (34).
+5: x+
+i+1 = x+
+i + d
+(
+x+
+i , ω⋆ (
+x+
+i
+))
+.
+6: Update i = i + 1.
+7: end while
+8: while j ≤ ⌈ (M + 1) /2⌉
+9: Ω = Ω ∪ x−
+j .
+10: Calculate ω⋆ (
+x−
+j
+)
+based on (34).
+11: x−
+j+1 = x−
+j − d
+(
+x−
+j , ω⋆ (
+x−
+j
+))
+.
+12: Update j = j + 1.
+13: end while
+14: Ω = Ω \ x⋆
+FR.
+15: Calculate the objective function values (35) of all candidate placement positions within Ω.
+16: Select the placement positions with M largest values as
+the optimized FR placement positions.
+2) Multi-FR Case: For multi-FR aided single target location power enhancement, problem (P1) is reduced to
+max
+{xm,ω m} M
+m=1
+M∑
+m=1
+f (xm, ωm)
+s.t. |xm − xn| ≥ dmin
+m,n , ∀m, n ∈ M , m ̸= n,(
+aT
+t (xm) n (ωm)
+) (
+aT
+r (xm) n (ωm)
+)
+< 0, ∀m, r.
+(37)
+To solve this problem, we ﬁrst analyze the minimum distance to avoid the signal blockage, given in the following
+lemma.
+Lemma 3: For any given placement position and rotation
+angle pair (x, ω), the minimum distance to avoid the signal
+blockage is
+d (x, ω) = max ( di (x, ω) , dr (x, ω)) , (38)
+where di (x, ω) ≜ L1
+2
+(
+cos ω − tan θt sin ω + 1
+cos θt
+)
+and
+dr (x, ω) ≜ L1
+2
+(
+cos ω + tan θr sin ω + 1
+cos θr
+)
+, respectively.
+Proof: Please refer to Appendix E.
+Then, the deployment of multi-FR will utilize the result
+given in Section IV -A1, i.e., FRs are placed close to x⋆
+FR,
+without giving rise to the signal blockage. Meanwhile, the
+rotation angle of each FR is adjusted such that the reﬂective
+beamforming points towards the Rx. Let Ω denote the set of
+candidate placement positions for the deployed FRs. The mai n
+procedures are summarized in Algorithm 3.
+B. Area Coverage Enhancement
+In this subsection, we consider the FR-aided area coverage
+enhancement.
+1) Single-FR Case: For the single-FR aided area coverage
+enhancement, problem (P1) becomes
+max
+x,ω
+min
+r∈A
+f (x, ω; r)
+s.t.
+(
+aT
+t (x) n (ω)
+) (
+aT
+r (x; r) n (ω)
+)
+< 0, ∀r.
+(39)
+Similar to Section III-B1, for any given placement position
+x and rotation angle ω, the maximum and minimum projection
+values within A are respectively deﬁned as
+∆max (x, ω) ≜ max
+r∈A
+(ar (x; r) − at (x))T u (ω) , (40)
+∆min (x, ω) ≜ min
+r∈A
+(ar (x; r) − at (x))T u (ω) . (41)
+In the following, we propose an efﬁcient rotation design.
+Speciﬁcally, for any given placement position x, the maximum
+and minimum projection values without rotation (i.e., ω = 0)
+can be obtained based on (18) and (19), respectively, with th e
+corresponding area locations denoted as rmax (x) and rmin (x),
+respectively. In order to balance the array factor within A,
+the rotation angle is designed such that ∆ (x, ω; rmax (x)) =
+− ∆ (x, ω; rmin (x)), i.e., the boundary points rmax (x) and
+rmin (x) enjoy the identical array factor. Thus, we have
+(ar (x; rmax (x)) + ar (x; rmin (x)) − 2at (x))T u (ω) = 0 .
+(42)
+Based on the result in Proposition 2, the rotation angle is gi ven
+by ω (x) = arctan
+(
+− [ar(x;rmax(x))+ar(x;rmin(x))− 2at(x)]1
+[ar(x;rmax(x))+ar(x;rmin(x))− 2at(x)]2
+)
+.
+Then, by substituting ω (x) into (40) and (41), the maximum
+and minimum projection values within A for given placement
+position x and rotation angle ω (x) can be obtained, denoted
+as ∆max (x, ω (x)) and ∆min (x, ω (x)), respectively.
+For electrically large FR, problem (39) is reduced to
+max
+x
+min
+∆min(x,ω (x))≤ ∆≤ ∆max(x,ω (x))
+f2 (x; ∆) . (43)
+The detail for solving (43) is similar to that for solving (20 ),
+which is omitted for brevity.
+2) Multi-FR Case: For the case of area coverage with
+electrically large multiple FRs, problem (P1) is reduced to
+max
+{xm,ω m} M
+m=1
+min
+r∈A
+M∑
+m=1
+f2 (xm, ωm; r)
+s.t. |xm − xn| ≥ dmin
+m,n , ∀m, n ∈ M , m ̸= n,(
+aT
+t (xm) n (ωm)
+) (
+aT
+r (xm; r) n (ωm)
+)
+< 0, ∀m, r.
+(44)
+Motivated by the multi-MR design in Section III-B2, we
+propose a sequential placement and rotation design. Let x⋆
+m
+and ω⋆
+m denote the optimized placement position and rotation
+angle of FR m, and rm,l and rm,r follow the same deﬁnitions
+as in Section III-B2. The parameters are then determined in
+the following order,
+r1,r → x⋆
+1 → ω⋆
+1 → r1,l (r2,r ) → x⋆
+2 → ω⋆
+2 → · · · . (45)
+Speciﬁcally, by letting r1,r = rur, the placement position
+of the ﬁrst FR is designed such that the concatenated path los s
+from the Tx to r1,r is minimized, i.e.,
+x⋆
+1 = arg min
+x
+fpl (x; r1,r ) ≜ d2
+t (x) d2
+r (x; r1,r ) . (46)
+Then, for FR m, when the placement position x⋆
+m is
+obtained, the rotation angle ωm is designed such that
+∆ (x⋆
+m, ωm; rm,r ) = 1
+2 ¯L1
+. (47)
+=============================
+9
+Algorithm 4 Sequential Placement and Rotation Algorithm
+for Solving (44)
+1: Initialize r1,r = rur, and let m = 1.
+2: Obtain the optimized placement position of FR 1 based
+on (46).
+3: repeat
+4: For given rm,r and x⋆
+m, solve the equation (47), and
+denote the solution as ω⋆
+m.
+5: For given x⋆
+m and ω⋆
+m, solve the equation (48), and
+denote the solution as rm,l .
+6: rm+1,r = rm,l .
+7: if m = 1
+8: x−
+m+1 = x⋆
+m − d (x⋆
+m, ω⋆
+m).
+9: x+
+m+1 = x⋆
+m + d (x⋆
+m, ω⋆
+m).
+10: else
+11: if x⋆
+m = x−
+m
+12: x−
+m+1 = x⋆
+m − d (x⋆
+m, ω⋆
+m).
+13: x+
+m+1 = x+
+m.
+14: else
+15: x−
+m+1 = x−
+m.
+16: x+
+m+1 = x⋆
+m + d (x⋆
+m, ω⋆
+m).
+17: end if
+18: end if
+19: if fpl
+(
+x−
+m+1; rm+1,r
+)
+≤ fpl
+(
+x+
+m+1; rm+1,r
+)
+20: x⋆
+m+1 = x−
+m+1.
+21: else
+22: x⋆
+m+1 = x+
+m+1.
+23: end if
+24: Update m = m + 1.
+25: until rll is covered by the beamforming main lobe of one
+FR.
+The solution to (47) can be obtained numerically and denoted
+as ω⋆
+m. Furthermore, one location corresponding to the left
+endpoint of the beamforming main lobe w.r.t. FR m can be
+determined by solving the following equation,
+∆ (x⋆
+m, ω⋆
+m; rm,l ) = − 1
+2 ¯L1
+. (48)
+Subsequently, the placement position of FR m + 1 is
+selected to reduce the concatenated path loss from the Tx
+to rm+1,r = rm,l , and its rotation angle is designed such
+that rm,l is covered by the right endpoint of the beamforming
+main lobe w.r.t. FR m + 1. Finally, the sequential placement
+and rotation design is ended until the lower left corner rll is
+covered by the beamforming main lobe of one FR. The main
+procedures are summarized in Algorithm 4.
+V. N UMERICAL RESULTS
+In this section, numerical results are provided to evaluate
+the proposed MR and FR designs. The carrier frequency is
+fc = 2.4 GHz. The length and width of the reﬂector are L1 =
+¯L1λ = 10 λ = 1 .25 m and L2 = ¯L2λ = 5 λ = 0 .625 m,
+respectively. Unless otherwise stated, the transmit power is
+Pt = 30 dBm.
+0 20 40 60 80 100
+x(m)
+−180
+−160
+−140
+−120
+−100
+−80
+−60
+R eceive power (dBm)
+Fig. 4. The receive power versus the placement position x for single-MR
+aided single target location power enhancement, where the p lacement position
+given in (11) is marked by the red circle.
+0 20 40 60 80 100
+x(m)
+−80
+−60
+−40
+−20
+0
+20
+40
+60
+80
+ω (degreee)
+−160
+−150
+−140
+−130
+−120
+−110
+−100
+−90
+−80
+−70
+R eceive power (dBm)
+Fig. 5. The receive power versus the placement position x and rotation angle
+ω for single-FR aided single target location power enhanceme nt, where the
+optimal placement position and rotation angle pair (x⋆ , ω⋆ ) is marked by the
+red circle.
+A. Single T arget Location
+Fig. 4 shows the receive power of the Rx versus the
+placement position x for MR, where the locations of the Tx
+and Rx are t = [0 , − 50]T m and r = [100 , − 150]T m,
+respectively. It is observed that the receive power exhibit s
+signiﬁcant variations as the placement position changes, a nd
+the performance gap between the maximum and minimum
+receive power is up to tens of dBm. This demonstrates the
+necessity of placement optimization for MR. It is also obser ved
+that when ¯L1 ≫ 1, the derived placement position in (11)
+gives a quite accurate approximation of the optimal placeme nt
+position to maximize the receive power at the Rx.
+Fig. 5 shows the receive power versus the placement position x and rotation angle ω for FR, where the receive power
+below − 160 dBm is truncated to − 160 dBm for convenience
+of presentation. It is observed that a signiﬁcant performan ce
+gain can be achieved by adjusting the placement position and
+rotation angle. Moreover, for the considered setup, differ ent
+from the MR that is placed at the specular reﬂection point,
+=============================
+10
+10 20 30 40 50 60 70 80 90 100
+Movable region ize (m)
+−115
+−110
+−105
+−100
+−95
+−90
+−85
+−80
+−75
+−70
+Receive power (dBm)
+FR
+FPRR
+MR
+FPR
+Fig. 6. The receive power versus the movable region size.
+the FR is preferable to deploy in the vicinity of x-coordinate
+of the Tx.
+Fig. 6 shows the receive power versus the movable region
+size. For comparison, the following two benchmark schemes
+are considered: 1) Fixed-position reﬂector (FPR): the reﬂe ctor
+placement position is ﬁxed at x = xt; 2) Fixed-position
+rotatable reﬂector (FPRR): the reﬂector is capable of adjus ting
+the rotation angle, while its placement position is ﬁxed at
+x = xt. The locations of the Tx and Rx are t = [0 , − 150]T
+m and r = [100 , − 60]T m, respectively. It is observed that
+the FR achieves the best performance, and the receive power
+for both the FR and MR improves as the movable region
+size increases. This is expected since the MR is of high
+probability to move to the specular point for a larger movabl e
+region size, and the FR is more likely to be close to the
+optimal placement position. By contrast, the receive power
+for both the FPR and FPRR remains unchanged as the region
+size increases, which is due to the fact that the FPR and
+FPRR cannot exploit the spatial design DoF of placement.
+Moreover, the FPRR yields a much higher receive power than
+FPR, thanks to the additional rotation angle adjustment. In
+particular, considerable performance gain is achieved by F PRR
+over the MR for a relatively small movable region size, which
+may provide a satisﬁed scheme for the case of the restricted
+movable region.
+As a further comparison, Fig. 7 shows the receive power
+versus the transmit power. For the cases of multi-MR and
+multi-FR, the number of reﬂectors is M = 5 . It is observed
+that multi-FR achieves a higher receive power than single-F R,
+and a similar result can be observed for the case of MR. This
+is due to the fact that more power is captured and reﬂected
+by multiple reﬂectors. It is also observed that compared to t he
+case of the single reﬂector, the performance gain of FR over
+MR is more signiﬁcant in the case of multiple reﬂectors. This
+is expected since the multi-FR is able to obtain the full arra y
+factor at multiple placement positions, by ﬂexibly adjusti ng
+the rotation angle.
+10 12 14 16 18 20 22 24 26 28 30
+T ransmit powe (dBm)
+−100
+−95
+−90
+−85
+−80
+−75
+−70
+−65
+R eceive powe (dBm)
+Multi -FR
+Multi-MR
+Single-FR
+Single-MR
+Fig. 7. The receive power versus the transmit power for multi -MR and multiFR aided single target location power enhancement.
+10 15 20 25 30 35 40
+The length of the target area, D
+x
+ (m)
+−140
+−130
+−120
+−110
+−100
+−90
+−80
+−70
+The minimum receive ower (dBm)
+FR
+MR
+FPRR
+FPR
+Fig. 8. The minimum receive power versus the length of the tar get area.
+B. Area Coverage Enhancement
+Fig. 8 shows the minimum receive power versus the length
+of the target area Dx by considering the single reﬂector, where
+the receive power below − 130 dBm is truncated to − 130 dBm
+for convenience of presentation. The center of the target ar ea
+is rc = [100 , − 75]T m, and its width is ﬁxed as Dy = 10 m.
+The location of the Tx is t = [0 , − 50]T m. The benchmark
+schemes of FPR and FPRR are considered, where the reﬂector
+is placed above the midpoint between the Tx and area center,
+i.e., x = (xt + xc) /2. It is observed that the minimum receive
+power of the FR outperforms those of other three schemes for
+a relatively small area length, thanks to its ﬂexible placem ent
+and rotation adjustment. Besides, the minimum receive powe r
+of FPR is always equal to zero (i.e., − 130 dBm), this is
+because its null-to-null beam cannot cover the whole target
+area. It is also observed that as Dx increases, the minimum
+receive power of FPRR, MR and FR decreases and eventually
+drops to zero successively. The above result indicates that the
+FR is able to increase the coverage area size as compared
+to other three schemes, by fully exploiting the spatial desi gn
+DoFs of placement and rotation.
+=============================
+11
+60 80 100 120 140
+x(m)
+−170
+−160
+−150
+−140
+−130
+y(m)
+0.4
+0.5
+0.6
+0.7
+0.8
+0.9
+1.0
+1.1
+1.2
+R eflection gain
+(a) Proposed scheme
+60 80 100 120 140
+x(m)
+−170
+−160
+−150
+−140
+−130
+y(m)
+0.0
+0.1
+0.2
+0.3
+0.4
+0.5
+0.6
+0.7
+0.8
+0.9
+1.0
+1.1
+R eflection gain
+(b) Benchmark scheme
+Fig. 9. Reﬂection gain at different Rx locations for multi-M R aided area
+coverage enhancement.
+Fig. 9 shows the reﬂection gain at different Rx locations
+for multi-MR aided area coverage enhancement, where the
+reﬂection gain at location r is deﬁned as ∑
+m f2 (xm; r). The
+center of the target area is rc = [100 , − 150]T m, and its length
+and width are Dx = 100 m and Dy = 50 m, respectively. For
+comparison, the benchmark scheme where the reﬂectors are
+equally placed within the range [xt, xc + Dx/2] is considered.
+Based on Algorithm 2, the number of required reﬂector is
+M = 7 . It is observed from Fig. 9(a) that for the proposed
+sequential placement scheme in Algorithm 2, any location
+of the target area enjoys a reﬂection gain larger than 0.4,
+which is value of the endpoint of the beamforming main
+lobe. This implies that with the proposed sequential placem ent
+algorithm, any location of the target area can be covered by t he
+beamforming main lobe of at least one reﬂector. By contrast,
+for the benchmark scheme, there exist many coverage holes
+with zero reﬂection gain, as can be seen in Fig. 9(b).
+Fig. 10 shows the cumulative distribution function (CDF)
+of the receive power within the target area for the case of
+multiple reﬂectors. The number of MRs and FRs required
+for coverage are 7 and 6, respectively. As a comparison, the
+benchmark scheme of multi-MR in Fig. 9 is considered. For
+−105 −100 −95 −90 −85 −80 −75 −70
+R eceive power (dBm)
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+CDF
+Multi-FR
+Multi-MR
+Multi-FR, benchmark scheme
+Multi-MR, benchmark scheme
+Fig. 10. The CDF of the receive power within the target area.
+the benchmark scheme of multi-FR, the FRs are equally placed
+within [xt, xc + Dx/2], and the rotation angles are designed
+similar to Algorithm 4. It is observed that the proposed mult iFR and multi-MR schemes are superior to their counterparts
+in the benchmark schemes, as expected. Moreover, FR in
+general yields a better area coverage performance compared
+to MR, even with a smaller number of reﬂectors, thanks to the
+additional design DoF of rotation.
+VI. C ONCLUSION
+This paper proposed a new paradigm of passive reﬂective
+beamforming enabled by FR, which enables a ﬂexible beamforming direction via both placement position and rotation
+angle adjustments. The minimum expected receive power
+over all locations within a given target area was maximized
+by jointly optimizing FRs’ placement positions and rotatio n
+angles. To gain useful insights, the special case of MR was
+ﬁrst considered by ﬁxing its rotation angle, where the singl eand multi-MR aided coverage enhancement were respectively
+studied. Moreover, the MR design was extended to the general
+case of the single- and multi-FR aided coverage enhancement .
+Numerical results showed that the proposed FR scheme signiﬁcantly outperforms benchmark schemes in terms of receiv e
+power enhancement. Despite the promising advantages and
+performance enhancement, there exist several challenges f or
+wireless communication with FR. For example, since joint
+placement position and rotation angle optimization relies on
+channel state information (CSI), the efﬁcient CSI acquisit ion
+method and the impact of CSI errors on system performance
+are worthwhile to investigate in the future. Besides, inter -user
+interference (IUI) mitigation for multi-user communicati on
+assisted by FR, and extensions of this work to the more general multi-path channels and MIMO communications deserve
+further studies.
+APPENDIX A
+PROOF OF PROPOSITION 1
+When L1 is much larger than the signal wavelength, the sinc
+function changes rapidly, as shown in Fig. 3(a). To this end, the
+=============================
+12
+optimization problem (10) can be approximated to maximize
+the array factor f2 (x), yielding the following problem
+max
+x
+sinc2
+(
+π ¯L1
+( xr − x
+∥r − q∥ − x − xt
+∥q − t∥
+))
+. (49)
+It is known that the function sinc (x) achieves the maximum
+value at x = 0. Thus, problem (49) can be maximized by letting xr− x
+∥r− q∥ − x− xt
+∥q− t∥ = 0. With q = [x, 0, 0]T , t = [xt, yt, 0]T
+and r = [xr, yr, 0]T , we have
+xr − x√
+(xr − x)2 + y2r
+− x − xt√
+(x − xt)2 + y2
+t
+= 0. (50)
+It can be seen that the solution x is within [xt, xr]. After some
+manipulations, we have
+yr
+xr − x = yt
+x − xt
+, (51)
+and the optimal placement is
+x⋆ = xt + yt
+yt + yr
+(xr − xt) . (52)
+This thus completes the proof of Proposition 1.
+APPENDIX B
+PROOF OF LEMMA 1
+Since the objective function of (12) is differentiable, the extreme points can be obtained by letting its ﬁrst-order deriv ative
+w.r.t. x equal to zero, which yields
+2
+(
+(xr − x)2 + y2
+r
+) (
+acx3 + bcx2 + ccx + dc
+)
+= 0, (53)
+where ac, bc, cc, and dc are given below (13). It is observed
+that (xr − x)2 + y2
+r > 0, and thus (53) is equivalent to (13).
+The proof of Lemma 1 is thus completed.
+APPENDIX C
+PROOF OF LEMMA 2
+Depending on the relationship between ∆ (x⋆
+m; rul) and
+− 1
+2 ¯L1
+, we have the following two cases.
+Case 1: ∆ (x⋆
+m; rul) < − 1
+2 ¯L1
+, i.e., the upper left corner
+rul is not covered by the beamforming main lobe of MR m,
+as illustrated in Fig. 11(a). Then, a location correspondin g to
+the left endpoint of the beamforming main lobe is chosen as
+[xr, yc + Dy/2]T , where xc − Dx/2 < x r < x c + Dx/2.
+Case 2: ∆ (x⋆
+m; rul) ≥ − 1
+2 ¯L1
+and ∆ (x⋆
+m; rll) < − 1
+2 ¯L1
+,
+i.e., the upper left corner rul is covered by the beamforming
+main lobe of MR m, as illustrated in Fig. 11(b). In this case, a
+location corresponding to the left endpoint of the beamform ing
+main lobe is chosen as [xc − Dx/2, yr]T , where yc − Dy/2 <
+yr < y c + Dy/2.
+By combining the above two cases, the proof of Lemma 2
+is thus completed.
+x
+y
+Tx t 
+xz
+y
+1L
+cr
+mq
+,m l r
+,m r r
+(a) ∆ (x⋆
+m; rul) < − 1
+2 ¯L1
+x
+y
+Tx t 
+xz
+y
+1L
+cr
+mq
+,m l r
+,m r r
+(b) ∆ (x⋆
+m; rul) ≥ − 1
+2 ¯L1
+and ∆ (x⋆
+m; rll) < − 1
+2 ¯L1
+Fig. 11. An illustration of the coverage area, where the yell ow part of the
+target area has been covered by the beamforming main lobes of the ﬁrst m
+MRs, and rm,l and rm,r denote the locations corresponding to left and right
+endpoints of the beamforming main lobe w.r.t. MR m, respectively.
+APPENDIX D
+PROOF OF PROPOSITION 2
+Since the objective function of problem (32) is maximized
+when ∆ (x, ω) = 0 , we show that for any given placement
+position x, there always exists a rotation angle satisfying the
+constraint of (32) such that ∆ (x, ω) = 0 . Speciﬁcally, to
+ensure that ∆ (x, ω) = 0 , we have
+[ar (x) − at (x)]1 cos ω + [ar (x) − at (x)]2 sin ω = 0, (54)
+where [ar (x) − at (x)]i denotes the i-th element of the deﬂection vector (ar (x) − at (x)). A solution to (54) can be
+obtained by letting
+
+
+
+
+
+
+
+cos ω = − [ar (x) − at (x)]2
+∥ar (x) − at (x)∥ ,
+sin ω = [ar (x) − at (x)]1
+∥ar (x) − at (x)∥ .
+(55)
+The rotation angle is then given by
+ω = arctan
+(
+− [ar (x) − at (x)]1
+[ar (x) − at (x)]2
+)
+, (56)
+i.e., (34).
+Moreover, with (56), the normal direction vector is
+n (ω) = − ar (x) − at (x)
+∥ar (x) − at (x)∥ . (57)
+=============================
+13
+x
+y
+Tx t 
+xz
+y
+tT
+rT
+rT
+Zq
+rq
+cq
+lcq
+lq e
+rcq
+(a) The minimum distance ensuring that the signal reﬂected b y any location
+of the FR can reach the Rx
+x
+y
+Rx r 
+x
+y
+tT rT
+q
+rq
+cq
+lcq
+lq
+e
+rcq
+tT
+Z
+z
+(b) The minimum distance ensuring that the signal from the Tx can reach
+any location of the FR
+Fig. 12. An illustration of the minimum distance to avoid the signal blockage
+between adjacent FRs.
+Thus, we have
+aT
+t (x) n (ω) = −
+(
+aT
+t (x) ar (x) − aT
+t (x) at (x)
+)
+∥ar (x) − at (x)∥
+= −
+(
+aT
+t (x) ar (x) − 1
+)
+∥ar (x) − at (x)∥ .
+(58)
+Since aT
+t (x) ar (x) < 1, we have aT
+t (x) n (ω) > 0. Similarly,
+aT
+r (x) n (ω) < 0. Then, the rotation angle given in (56)
+achieves ∆ (x, ω) = 0 , while satisfying the constraint of (32).
+The proof of Proposition 2 is thus completed.
+APPENDIX E
+PROOF OF LEMMA 3
+To avoid the signal blockage between adjacent FRs, the
+inter-FR distance should ensure that the signal from the Tx
+can reach any location of the FR, and the signal reﬂected
+by any location of the FR can reach the Rx. Speciﬁcally,
+we ﬁrst derive the minimum distance ensuring that the signal
+reﬂected by any location of the FR can reach the Rx. As
+illustrated in Fig. 12(a), for given FR with the placement
+position and rotation angle pair being (x, ω), the location of
+the right endpoint is denoted as qr. For the standard uniform
+plane wave (UPW) model, let e denote the intersection point
+between the x-axis and the signal arriving at the Rx via qr.
+Thus, to avoid the signal blockage, any location of another
+FR should locate above the straight line formed by qr and
+e. In particular, the minimum distance satisfying the above
+condition occurs when q′
+r − q′
+l is perpendicular to q′
+l − qr,
+as illustrated in Fig. 12(a). Thus, based on the geometric
+relationship, the minimum distance is given by dr (x, ω) =
+∥e − q∥ + ∥q′ − e∥ = L1
+2
+(
+cos ω + tan θr sin ω + 1
+cos θr
+)
+.
+On the other hand, as illustrated in Fig. 12(b), the minimum distance ensuring that the signal from the Tx can
+reach any location of the FR is similarly obtained, given by
+di (x, ω) = L1
+2
+(
+cos ω − tan θt sin ω + 1
+cos θt
+)
+. The details are
+omitted for brevity. Thus, to minimum distance to avoid the
+signal blockage is d (x, ω) = max ( di (x, ω) , dr (x, ω)). This
+thus completes the proof of Lemma 3.
+REFERENCES
+[1] H. Lu et al. , “A tutorial on near-ﬁeld XL-MIMO communications
+towards 6G,” IEEE Commun. Surv. Tuts. , vol. 26, no. 4, pp. 2213–2257,
+4th Quart. 2024.
+[2] E. Bj¨ ornson, L. Sanguinetti, H. Wymeersch, J. Hoydis, a nd T. L.
+Marzetta, “Massive MIMO is a reality – what is next?: Five pro mising
+research directions for antenna arrays,” Digit. Signal Process. , vol. 94,
+pp. 3–20, Nov. 2019.
+[3] Z. Wang, J. Zhang, H. Du, W. E. I. Sha, B. Ai, D. Niyato, and
+M. Debbah, “Extremely large-scale MIMO: Fundamentals, cha llenges,
+solutions, and future directions,” IEEE Wireless Commun., vol. 31, no. 3,
+pp. 117–124, Jun. 2024.
+[4] “Framework and overall objectives of the future develop ment of IMT
+for 2030 and beyond,” ITU-R, DRAFT NEW RECOMMENDA TION,
+Jun. 2023.
+[5] Y . Han, S. Jin, M. Matthaiou, T. Q. S. Quek, and C.-K. Wen, “ Towards
+extra large-scale MIMO: New channel properties and low-cos t designs,”
+IEEE Internet Things J. , vol. 10, no. 16, pp. 14 569–14 594, Aug. 2023.
+[6] H. Wang and Y . Zeng, “Can sparse arrays outperform colloc ated arrays
+for future wireless communications?” in Proc. IEEE GLOBECOM
+W orkshops (GC Wkshps), 2023, pp. 667–672.
+[7] H. Wang, C. Feng, Y . Zeng, S. Jin, C. Y uen, B. Clerckx, and R . Zhang,
+“Enhancing spatial multiplexing and interference suppres sion for nearand far-ﬁeld communications with sparse MIMO,” arXiv preprint
+arXiv:2408.01956, 2024.
+[8] H. Lu, Y . Zeng, S. Jin, and R. Zhang, “Group movable antenn a with
+ﬂexible sparsity: Joint array position and sparsity optimi zation,” IEEE
+Wireless Commun. Lett. , vol. 13, no. 12, pp. 3573–3577, Dec. 2024.
+[9] X. Li, H. Min, Y . Zeng, S. Jin, L. Dai, Y . Y uan, and R. Zhang, “Sparse
+MIMO for ISAC: New opportunities and challenges,” IEEE Wireless
+Commun., 2024.
+[10] P . Pal and P . P . V aidyanathan, “Nested arrays: A novel ap proach to
+array processing with enhanced degrees of freedom,” IEEE Trans. Signal
+Process., vol. 58, no. 8, pp. 4167–4181, Aug. 2010.
+[11] M. Wang and A. Nehorai, “Coarrays, MUSIC, and the Cram´ e r–Rao
+bound,” IEEE Trans. Signal Process. , vol. 65, no. 4, pp. 933–946, Feb.
+2017.
+[12] Y . Zeng, J. Chen, J. Xu, D. Wu, X. Xu, S. Jin, X. Gao, D. Gesb ert,
+S. Cui, and R. Zhang, “A tutorial on environment-aware commu nications
+via channel knowledge map for 6G,” IEEE Commun. Surv. Tuts., vol. 26,
+no. 3, pp. 1478–1519, 3rd Quart. 2024.
+[13] Q. Wu, S. Zhang, B. Zheng, C. Y ou, and R. Zhang, “Intellig ent
+reﬂecting surface-aided wireless communications: A tutor ial,” IEEE
+Trans. Commun., vol. 69, no. 5, pp. 3313–3351, May 2021.
+[14] M. Di Renzo, A. Zappone, M. Debbah, M.-S. Alouini, C. Y ue n,
+J. De Rosny, and S. Tretyakov, “Smart radio environments emp owered
+by reconﬁgurable intelligent surfaces: How it works, state of research,
+and the road ahead,” IEEE J. Sel. Areas Commun. , vol. 38, no. 11, pp.
+2450–2525, Nov. 2020.
+[15] H. Lu, Y . Zeng, S. Jin, and R. Zhang, “Aerial intelligent reﬂecting
+surface: Joint placement and passive beamforming design wi th 3D beam
+ﬂattening,” IEEE Trans. Wireless Commun. , vol. 20, no. 7, pp. 4128–
+4143, Jul. 2021.
+[16] W. Tang, M. Z. Chen, X. Chen, J. Y . Dai, Y . Han, M. Di Renzo,
+Y . Zeng, S. Jin, Q. Cheng, and T. J. Cui, “Wireless communicat ions with
+reconﬁgurable intelligent surface: Path loss modeling and experimental
+measurement,” IEEE Trans. Wireless Commun. , vol. 20, no. 1, pp. 421–
+439, 2020.
+[17] J. Ryerson, “Passive satellite communication,” Proc. IRE, vol. 48, no. 4,
+pp. 613–619, Apr. 1960.
+=============================
+14
+[18] C. C. Cutler, “Passive repeaters for satellite communi cation systems,”
+Feb. 1965, U.S. Patent 3 169 245.
+[19] Y . Rahmat-Samii and R. Haupt, “Reﬂector antenna develo pments: a
+perspective on the past, present and future,” IEEE Antennas Propag.
+Mag., vol. 57, no. 2, pp. 85–95, Apr. 2015.
+[20] C. A. Balanis, Antenna theory: Analysis and design . Hoboken, NJ,
+USA: Wiley, 2016.
+[21] Y . Huang, N. Yi, and X. Zhu, “Investigation of using pass ive repeaters
+for indoor radio coverage improvement,” in Proc. IEEE Int. Symp.
+Antennas Propag., vol. 2, Jun. 2004, pp. 1623–1626.
+[22] J. Chan, C. Zheng, and X. Zhou, “3D printing your wireles s coverage,”
+in Proc. ACM Int. W orkshop Hot Topics Wireless (HotWireless) , Sep.
+2015, pp. 1–5.
+[23] S. Han and K. G. Shin, “Enhancing wireless performance u sing reﬂectors,” in Proc. IEEE INFOCOM-IEEE Conf. Comput. Commun. , May
+2017, pp. 1–9.
+[24] W. Khawaja, O. Ozdemir, Y . Y apici, F. Erden, and I. Guven c, “Coverage
+enhancement for NLOS mmWave links using passive reﬂectors, ” IEEE
+Open J. Commun. Soc. , vol. 1, pp. 263–281, Jan. 2020.
+[25] S. H¨ ager, K. Heimann, S. B¨ ocker, and C. Wietfeld, “Hol istic enlightening of blackspots with passive tailorable reﬂecting surfac es for efﬁcient
+urban mmWave networks,” IEEE Access , vol. 11, pp. 39 318–39 332,
+Apr. 2023.
+[26] C. K. Anjinappa, F. Erden, and I. G¨ uvenc ¸, “Base statio n and passive
+reﬂectors placement for urban mmWave networks,” IEEE Trans. V eh.
+Technol., vol. 70, no. 4, pp. 3525–3539, Apr. 2021.
+[27] S. Singh, H. Tran, and T. Le, “Stabilizing terahertz MIM O channel
+capacity with controlled diffuse reﬂections,” in Proc. IEEE Int. Conf.
+Commun. (ICC) , May 2023, pp. 5824–5830.
+[28] Z. Y u, C. Feng, Y . Zeng, T. Li, and S. Jin, “Wireless commu nication using metal reﬂectors: Reﬂection modelling and experimental veriﬁcation,”
+in Proc. IEEE Int. Conf. Commun. (ICC) , May 2023, pp. 4701–4706.
+[29] J. L. D. L. T. Barreiro and F. L. E. Azpiroz, “Passive reﬂe ctor for a
+mobile communication device,” Aug. 2006, U.S. Patent 7 084 8 19.
+[30] ¨O. ¨Ozdogan, E. Bj¨ ornson, and E. G. Larsson, “Intelligent reﬂe cting
+surfaces: Physics, propagation, and pathloss modeling,” IEEE Wireless
+Commun. Lett. , vol. 9, no. 5, pp. 581–585, May 2020.
+[31] L. Zhu, W. Ma, and R. Zhang, “Movable antennas for wirele ss communication: Opportunities and challenges,” IEEE Commun. Mag. , vol. 62,
+no. 6, pp. 114–120, Jun. 2024.
+[32] ——, “Modeling and performance analysis for movable ant enna enabled
+wireless communications,” IEEE Trans. Wireless Commun. , vol. 23,
+no. 6, pp. 6234–6250, Jun. 2024.
+[33] W. Ma, L. Zhu, and R. Zhang, “MIMO capacity characteriza tion for
+movable antenna systems,” IEEE Trans. Wireless Commun. , vol. 23,
+no. 4, pp. 3392–3407, Apr. 2024.
+[34] L. Zhu et al. , “A tutorial on movable antennas for wireless networks,”
+IEEE Commun. Surv. Tuts. , 2025, doi: 10.1109/COMST.2025.3546373.
+[35] X. Shao, Q. Jiang, and R. Zhang, “6D movable antenna base d on
+user distribution: Modeling and optimization,” IEEE Trans. Wireless
+Commun., vol. 24, no. 1, pp. 355–370, Jan. 2025.
+[36] X. Shao, R. Zhang, Q. Jiang, and R. Schober, “6D movable a ntenna
+enhanced wireless network via discrete position and rotati on optimization,” IEEE J. Sel. Areas Commun. , vol. 43, no. 3, pp. 674–687, Mar.
+2025.
+[37] X. Shao and R. Zhang, “6DMA enhanced wireless network wi th ﬂexible
+antenna position and rotation: Opportunities and challeng es,” IEEE
+Commun. Mag. , 2024.
+[38] X. Shao, R. Zhang, Q. Jiang, J. Park, T. Q. Quek, and R. Sch ober, “Distributed channel estimation and optimization for 6D movabl e antenna:
+Unveiling directional sparsity,” IEEE J. Sel. Topics Signal Process. ,
+2025, doi: 10.1109/JSTSP .2025.3539085.
+[39] B. Ning, S. Y ang, Y . Wu, P . Wang, W. Mei, C. Y uen, and E. Bj¨ ornson,
+“Movable antenna-enhanced wireless communications: Gene ral architectures and implementation methods,” arXiv preprint arXiv:2407.15448 ,
+2024.
+[40] B. Zheng, Q. Wu, and R. Zhang, “Rotatable antenna enable d wireless communication: Modeling and optimization,” arXiv preprint
+arXiv:2501.02595, 2025.
+[41] J. Diebel et al. , “Representing attitude: Euler angles, unit quaternions,
+and rotation vectors,” Matrix, vol. 58, no. 15-16, pp. 1–35, Oct. 2006.

@@ -1,0 +1,2392 @@
+=============================
+TO BE PUBLISHED IN IEEE TRANSACTIONS ON WIRELESS COMMUNICATIONS (ACCEPTED) 1
+Please find the official IEEE published version of this article on IEEE Xplore [here] and cite as:
+K. R. R. Ranasinghe et al. , ”Joint Channel, Data, and Radar Parameter Estimation for AFDM Systems
+in Doubly-Dispersive Channels,” in IEEE Transactions on Wireless Communications, vol. 24, no. 2, pp.
+1602-1619, Feb. 2025, doi: 10.1109/TWC.2024.3510935.
+Joint Channel, Data and Radar Parameter Estimation
+for AFDM Systems in Doubly-Dispersive Channels
+Kuranage Roche Rayan Ranasinghe , Graduate Student Member , IEEE,
+Hyeon Seok Rou , Graduate Student Member , IEEE, Giuseppe Thadeu Freitas de Abreu , Senior Member , IEEE,
+Takumi Takahashi , Member , IEEE, and Kenta Ito , Graduate Student Member , IEEE
+Abstract—We propose new schemes for joint channel and
+data estimation (JCDE) and radar parameter estimation (RPE)
+in doubly-dispersive channels, such that integrated sensing and
+communications (ISAC) is enabled by user equipment (UE)
+independently performing JCDE, and base stations (BSs) performing RPE. The contributed JCDE and RPE schemes are
+designed for waveforms known to perform well in doublydispersive channels, under a unified model that captures the
+features of either legacy orthogonal frequency division multiplexing (OFDM), state-of-the-art (SotA) orthogonal time frequency
+space (OTFS), and next-generation affine frequency division
+multiplexing (AFDM) systems. The proposed JCDE algorithm
+is based on a Bayesian parametric bilinear Gaussian belief
+propagation (PBiGaBP) framework first proposed for OTFS and
+here shown to apply to all aforementioned waveforms, while the
+RPE scheme is based on a new probabilistic data association
+(PDA) approach incorporating a Bernoulli-Gaussian denoising,
+optimized via expectation maximization (EM). Simulation results
+demonstrate that JCDE in AFDM systems utilizing a single pilot
+per block significantly outperforms the SotA alternative even
+if the latter is granted a substantial power advantage. Similarly,
+the AFDM-based RPE scheme is found to outperform the OTFSbased approach, as well as the sparse Bayesian learning (SBL)
+technique, regardless of the waveform used.
+Index Terms —ISAC, AFDM, OTFS, JCDE, PBiGaBP, PDA,
+EM, RPE, Bayesian Inference.
+I. I NTRODUCTION
+T
+HE building blocks of communications and radar systems
+have been traditionally designed separately and assumed
+to utilize orthogonal resources. Integrated sensing and communications (ISAC) 1 [2]–[5], a recently-emerged technology
+seen by many as a key driver of future mobile communication
+systems, challenges that established concept by considering
+the simultaneous provision of radar and communications functionalities under the same architecture, having the advantages
+of more efficient use of resources, lower power consumption,
+Kuranage Roche Rayan Ranasinghe, Hyeon Seok Rou and Giuseppe
+Thadeu Freitas de Abreu are with the School of Computer Science and
+Engineering, Constructor University (previously Jacobs University Bremen),
+Campus Ring 1, 28759 Bremen, Germany (emails: [kranasinghe, hrou,
+gabreu]@constructor.university).
+Takumi Takahashi and Kenta Ito are with the Graduate School of Engineering, Osaka University, Suita 565-0871, Japan (emails: [takahashi@, kito@wcs.]comm.eng.osaka-u.ac.jp).
+Part of this work was presented at the 2024 IEEE 21st Consumer Communications & Networking Conference (CCNC) [1].
+1Also commonly referred to as joint communication and sensing (JCAS)
+or joint communications and radar (JCR).
+decreased hardware costs and the potential for wide market
+penetration [6]–[8]. While different perspectives on ISAC
+exists, each with a particular paradigm – e.g. co-existence
+of communications and radar systems [9] or dual-function
+approaches [10] – the focus of this manuscript is on enabling sensing functionalities under wireless communications
+systems, also referred to as communication-centric ISAC.
+Staying true to the integrative aspect of the proposition,
+earlier contributions to ISAC focused on schemes employing existing communications waveforms. In particular, many
+methods found in current literature seek to take advantage of
+certain features of channel estimation – especially in higher
+frequency bands where less scattering, higher resolution and
+domain-specific sparsity enable the estimation of individual
+channel paths – to incorporate radar-like functionalities, such
+as the estimation of radar parameters from echoes of the
+transmit signal [11]–[15].
+Examples of the latter are techniques based on the orthogonal frequency division multiplexing (OFDM) waveform
+[13], [14] which, however, indicated that the high inter-carrier
+interference (ICI) can be a bottleneck that reduces robustness
+to high Doppler shifts present in doubly-dispersive environments, leading to severe degradation of performance. This
+factor alone, introduced by the channel diagonals spreading
+into a decaying band [16], severely hinders the use of OFDM
+in high mobility scenarios [17], as envisioned for 6G systems.
+Another potential candidate for the ISAC paradigm is the
+orthogonal time frequency space (OTFS) waveform, which
+was originally proposed in [18] as a novel two-dimensional
+(2D) modulation scheme that embeds information directly on
+the delay-Doppler (DD) domain. Since the DD domain has a
+direct parallel to common radar processing framework, OTFS
+was quite popular at its inception, attracting much work that
+demonstrated its effectiveness for ISAC [11]–[15]. However,
+besides the significantly higher implementation complexity
+compared to OFDM, which is inherent to its 2D modulation
+approach, another limitation of OTFS is that it does not achieve
+the optimal diversity order in doubly-dispersive channels [19].
+In response to the above, affine frequency division multiplexing (AFDM) has recently emerged as a strong candidate
+for ISAC [20]–[23], gaining much attention thanks to its
+robust communications performance in high mobility scenarios
+and its ability to achieve optimal diversity order in doublyarXiv:2405.16945v4 [eess.SP] 7 Apr 2025
+=============================
+TO BE PUBLISHED IN IEEE TRANSACTIONS ON WIRELESS COMMUNICATIONS (ACCEPTED) 2
+dispersive channels. The key idea of AFDM is to employ the
+discrete affine Fourier transform (DAFT) to generate multiple
+orthogonal chirps that are then used to modulate the transmit
+signal. Since AFDM is otherwise similar to OFDM in structure, it does not suffer from the high modulation complexity
+of OTFS, and since the chirp parameters of AFDM can be
+optimized to match the maximum Doppler shift of the doublydispersive channel, a full DD representation of the channel
+can be achieved, giving the approach remarkable robustness
+to high mobility and/or frequency.
+It has been in fact demonstrated that AFDM has a superior
+bit error rate (BER) performance compared to OFDM, achieving also BERs comparable to OTFS while requiring lower
+overhead for channel estimation [22] as a result of the onedimensional (1D) null-guard band required, as opposed to that
+of OTFS, which is 2D. In turn, evidence that AFDM can be
+effectively utilized for ISAC has also been given, for instance
+in [21] where a simple matched-filter (MF) approach was
+suggested. Building on the latter, an improved AFDM-based
+monostatic ISAC system with inherent adaptation to selfinterference mitigation was also designed in [23], albeit at the
+expense of a significant increase in computational complexity
+due to the exhaustive maximum likelihood (ML) grid search
+required for the radar parameter estimation (RPE) procedure.
+One aspect of the ISAC concept that was often overlooked,
+and which recently has been addressed more frontally, however, is the impact of pilot overhead onto the overall approach,
+when designing the appropriate frame structure for optimum
+data decoding at a user equipment (UE) being served. It has
+been shown in [22], for instance, that a major advantage of
+AFDM over OFDM and OTFS is the lighter requirement in
+the number of pilots, which in turn can be taken advantage
+of by enabling the base station (BS) to perform RPE without
+expensive self-interference cancellation (SIC) techniques. The
+trend to reduce pilot overhead suggests, therefore, the adoption
+of joint channel and data estimation (JCDE) technology, which
+has been shown to be very effective in allowing efficient
+channel estimation with very few pilots 2 and under strenuous
+conditions [1], [24]–[29], significantly reduce the overhead of
+coherent wireless systems. One example of the latter is the
+Bayesian bilinear inference (BBI) JCDE scheme for OFDM
+systems proposed in [28], which was shown to have the ability
+of handling channel aging and to entirely remove the need
+of pilots in favor of adequate coding at an equivalent rate.
+Another is the work in [1], where a Bayesian parametric
+bilinear Gaussian belief propagation (PBiGaBP) JCDE scheme
+for OTFS systems was proposed, which was shown to asymptotically approach the idealized scheme where perfect channel
+state information (CSI) knowledge is available.
+In view of all the above, we propose in this paper a
+combined and generalized JCDE-enabled ISAC solution for
+systems utilizing signals known to cope well with doublydispersive channels, including OFDM, OTFS and AFDM.
+The proposed solution comprises two main contributions. The
+2The embedded channel estimation method proposed in [22] requires a
+single pilot, but surrounded by a null-guard interval, such that the fraction of
+the AFDM frame dedicated to payload is affected not just by the sole pilot
+but also the additional power that can be allocated to it.
+first is a new JCDE mechanism, designed with basis on the
+Bayesian PBiGaBP originally proposed for OTFS waveforms
+in [1], which is shown to function also for the other modulation
+schemes under the general doubly-dispersive channel model
+developed in [16]. Comparisons of the state-of-the-art (SotA)
+OTFS and the contributed AFDM methods against a genieaided linear Gaussian belief propagation (GaBP) benchmark
+scheme, in which perfect CSI is assumed, demonstrate that
+the proposed solution under AFDM achieves the same performance of the OTFS SotA, both of which also closely approach
+the idealistic benchmark, indicating that there is no penalty
+for the reduced modulation complexity advantage obtained
+when utilizing AFDM instead of OTFS, and that the proposed
+scheme is effective in reducing pilot overhead.
+The second contribution is a new RPE scheme based on
+the vectorized probabilistic data association (PDA) approach
+[25], [28] incorporating a Bernoulli-Gaussian denoiser tuned
+via expectation maximization (EM) [30] which quickly converges to the appropriate distribution parameters. Compared
+to the SotA alternative adapted from [31], which is designed
+around the sparse Bayesian learning (SBL) algorithm, the
+contributed method is shown to outperform the latter over
+any of the relevant waveforms, namely, OFDM, OTFS in
+[31] and AFDM. The technique also has an inherent and
+substantial computational cost advantage over ML-based SotA
+alternatives such as those in [22] and [23].
+The contributions of the article are summarized as follows:
+• By concisely summarizing the unified OFDM, OTFS and
+AFDM doubly-dispersive channel model from [16], such
+that message-passing receivers for such waveforms can
+be designed under a common structure, we propose in
+Section III a PBiGaBP-based scheme for JCDE, which
+applies to all the aforementioned waveforms.
+• We show that even if a single pilot per block is used, the
+proposed JCDE-AFDM system significantly outperforms
+both the OFDM and OTFS alternatives [1], as well as the
+AFDM method in [23], even when the latter is granted a
+substantial power advantage.
+• Finally, in Section IV-B, a novel PDA-based technique for
+RPE in doubly-dispersive channels is proposed, which
+in addition to enabling monostatic implementation for
+AFDM systems without requiring full-duplex (FD) technology, is shown to outperform the SotA of [31] for both
+OTFS and AFDM waveforms.
+II. S YSTEM MODEL
+We follow [23] and consider an ISAC scenario composed
+of a single-antenna 3 BS transmitting in downlink and taking
+advantage of first-order reflected (echo) signals to perform
+RPE in order to detect the ranges and velocities of objects
+(targets) in its surroundings, while the UE performs JCDE as
+3Both proposed algorithms can be extended straightforwardly to a singleinput multiple-output (SIMO) case, with some modifications due to spatial
+filtering/interference cancellation for which isotropic beamforming as done
+in [32] could be used. Generalization to the multiple-input multiple-output
+(MIMO) case is also possible, but requires the formulation and solution
+of a non-trivial transmit (TX) and receive (RX) beamforming optimization
+problem. Such contribution falls outside the scope of this article and will be
+offered in a follow-up work.
+=============================
+TO BE PUBLISHED IN IEEE TRANSACTIONS ON WIRELESS COMMUNICATIONS (ACCEPTED) 3
+Φp ≜ diag
+
+[
+ℓp terms
+z }| {
+e−j2πϕCP(ℓp), e−j2πϕCP(ℓp−1), . . . , e−j2πϕCP(2), e−j2πϕCP(1),
+N −ℓp ones
+z }| {
+1, 1, . . . ,1, 1]
+
+∈ CN ×N . (5)
+Ω ≜ diag
+
+[1, e−j2π/N , . . . , e−j2π(N −2)/N, e−j2π(N −1)/N]
+
+∈ CN ×N . (6)
+Path 0 (LoS)
+BS
+Path 1 (NLoS)
+<latexit sha1_base64="yu59Da6yvzDB5K1G6fAm3UpBjWM=">AAAB+nicdVDJSgNBEO1xN25Rj14ag+BBhh6NOrkFvXhUyCIkIfR0KrGxZ6G7Rg1jPsWLB0W8+iXe/Bs7i6CiDwoe71VRVS9IlDTI2IczNT0zOze/sJhbWl5ZXcuvb9RMnGoBVRGrWF8G3ICSEVRRooLLRAMPAwX14Pp06NdvQBsZRxXsJ9AKeS+SXSk4WqmdX28i3GFW4boHOGju0f12vsBcVmS+d0iZe3Bc9L2iJaWSf3DkU89lIxTIBOft/HuzE4s0hAiF4sY0PJZgK+MapVAwyDVTAwkX17wHDUsjHoJpZaPTB3THKh3ajbWtCOlI/T6R8dCYfhjYzpDjlfntDcW/vEaKXb+VyShJESIxXtRNFcWYDnOgHalBoOpbwoWW9lYqrrjmAm1aORvC16f0f1Lbd71Dl10UC+WTSRwLZItsk13ikWNSJmfknFSJILfkgTyRZ+feeXRenNdx65QzmdkkP+C8fQJQjZQL</latexit>
+Target 2
+<latexit sha1_base64="IJ0yIrCtHbR9fYYA8BjA5qE+/Xg=">AAACBnicdVBNSwMxEM36bf2qehQhWARPJatW661UBI8VrQptKdl02gaz2SWZFcvSkxf/ihcPinj1N3jz35jWCir6YODx3gwz84JYSYuMvXtj4xOTU9Mzs5m5+YXFpezyyrmNEiOgKiIVmcuAW1BSQxUlKriMDfAwUHARXB0O/ItrMFZG+gx7MTRC3tGyLQVHJzWz63WEG0yPRDeip7KjuaJn3HQAab/SLDezOZZne4UDdkBZvsD84pAwtlfc3qG+IwPkyAiVZvat3opEEoJGobi1NZ/F2Ei5QSkU9DP1xELMxRXvQM1RzUOwjXT4Rp9uOqVF25FxpZEO1e8TKQ+t7YWB6ww5du1vbyD+5dUSbBcbqdRxgqDF56J2oihGdJAJbUkDAlXPES6MdLdS0eWGC3TJZVwIX5/S/8n5dt4v5NnJbq5UHsUxQ9bIBtkiPtknJXJMKqRKBLkl9+SRPHl33oP37L18to55o5lV8gPe6wfp4JjG</latexit>
+Echo Signal Target
+PB
+<latexit sha1_base64="iwId2B8YrtfTh6PlAOpoo9VPgXM=">AAACBHicdVA9SwNBEN3z2/gVtbRZDILVsadRz04UwVLRqJCEsLeZJIt7e8funBiOFDb+FRsLRWz9EXb+Gzcxgoo+GHi8N8PMvChV0iJj797I6Nj4xOTUdGFmdm5+obi4dG6TzAioiEQl5jLiFpTUUEGJCi5TAzyOFFxEVwd9/+IajJWJPsNuCvWYt7VsScHRSY3iSg3hBvND0UnoqWxrrugZN21AutFrFEvMZ2UWBluU+Zs75TAoO7K7G25uhzTw2QAlMsRxo/hWayYii0GjUNzaasBSrOfcoBQKeoVaZiHl4oq3oeqo5jHYej54okfXnNKkrcS40kgH6veJnMfWduPIdcYcO/a31xf/8qoZtsJ6LnWaIWjxuaiVKYoJ7SdCm9KAQNV1hAsj3a1UdLjhAl1uBRfC16f0f3K+4QdbPjspl/b2h3FMkRWyStZJQHbIHjkix6RCBLkl9+SRPHl33oP37L18to54w5ll8gPe6weAq5gE</latexit>
+Echo Signal Target 2
+<latexit sha1_base64="Rmh2Bs6R0XLhuOFN1aC3T2Zspsk=">AAAB+nicdVDLSgNBEJz1GeMr0aOXwSB4CrNqNN5CvHiMkEQhCWF20hsHZx/M9Kphzad48aCIV7/Em3/jbIygogUNRVU33V1erKRBxt6dmdm5+YXF3FJ+eWV1bb1Q3GibKNECWiJSkb7wuAElQ2ihRAUXsQYeeArOvauTzD+/Bm1kFDZxFEMv4MNQ+lJwtFK/UOwi3GLa5HoISMeNfr1fKLEyO6wcs2PKyhXmVieEscPq3j51LclQIlM0+oW37iASSQAhCsWN6bgsxl7KNUqhYJzvJgZiLq74EDqWhjwA00snp4/pjlUG1I+0rRDpRP0+kfLAmFHg2c6A46X57WXiX14nQb/aS2UYJwih+FzkJ4piRLMc6EBqEKhGlnChpb2VikuuuUCbVt6G8PUp/Z+098pupczODkq1+jSOHNki22SXuOSI1MgpaZAWEeSG3JNH8uTcOQ/Os/Py2TrjTGc2yQ84rx+L1ZQx</latexit>
+Target PB
+<latexit sha1_base64="LCxx8RTvPYzuinw49Ena/Z7JiDM=">AAACBHicdVBNSwMxEM36bf2qevQSLIKnkoir9iaK4FHRqtCWkk2nbTCbXZJZsSw9ePGvePGgiFd/hDf/jalWUNEHA4/3ZpiZF6VaOWTsLRgZHRufmJyaLszMzs0vFBeXzlySWQlVmejEXkTCgVYGqqhQw0VqQcSRhvPocn/gn1+BdSoxp9hLoRGLjlFtJQV6qVlcqSNcY34guwk9UR0jND0VtgNI+7xZLLFyyHhla5uyMmM8DLc8qVR2Qs4p98oAJTLEUbP4Wm8lMovBoNTCuRpnKTZyYVFJDf1CPXOQCnkpOlDz1IgYXCP/eKJP17zSou3E+jJIP9TvE7mInevFke+MBXbdb28g/uXVMmzvNHJl0gzByM9F7UxTTOggEdpSFiTqnidCWuVvpbIrrJDocyv4EL4+pf+Ts40yD8vseLO0uzeMY4qskFWyTjjZJrvkkByRKpHkhtyRB/IY3Ab3wVPw/Nk6EgxnlskPBC/vcaKX+Q==</latexit>
+Echo Signal Target 1
+<latexit sha1_base64="NA1iHuj3Qyt0fSqXdvI+66qC2qQ=">AAAB/nicdVBNSwMxEM3W7/pVFU9egkXwtGTrFutNFMGjomuFdinZNG1Ds9klmRXLUvCvePGgiFd/hzf/jWmtoKIPBh7vzTAzL0qlMEDIu1OYmp6ZnZtfKC4uLa+sltbWr0ySacYDlshEX0fUcCkUD0CA5Nep5jSOJK9H/eORX7/h2ohEXcIg5WFMu0p0BKNgpVZpswn8FvIT1kvwhegqKnFwMmyVysQ9OCC+X8PErZJKxa9aQvYqtZqHPZeMUUYTnLVKb812wrKYK2CSGtPwSAphTjUIJvmw2MwMTynr0y5vWKpozE2Yj88f4h2rtHEn0bYU4LH6fSKnsTGDOLKdMYWe+e2NxL+8RgadWpgLlWbAFftc1MkkhgSPssBtoTkDObCEMi3srZj1qKYMbGJFG8LXp/h/clVxvapLzv3y4dEkjnm0hbbRLvLQPjpEp+gMBYihHN2jR/Tk3DkPzrPz8tlacCYzG+gHnNcPIpGVmw==</latexit>
+Echo Signal UE
+<latexit sha1_base64="rHQsCUdjryk9IFpO/R48i6NqSqM=">AAACBnicdVDLSgNBEJz1bXxFPYowGAQFWWZjgvEWFMFjBKNCEsLspBOHzD6Y6RXDkpMXf8WLB0W8+g3e/BsnD0FFCxqKqm66u/xYSYOMfTgTk1PTM7Nz85mFxaXllezq2oWJEi2gKiIV6SufG1AyhCpKVHAVa+CBr+DS7x4P/Msb0EZG4Tn2YmgEvBPKthQcrdTMbtYRbjGtnvTre5kR3znnugNI2W6/mc0x9/CQFQolytwiy+cLRUvYfr5U8qjnsiFyZIxKM/teb0UiCSBEobgxNY/F2Ei5RikU9DP1xEDMRZd3oGZpyAMwjXT4Rp9uW6VF25G2FSIdqt8nUh4Y0wt82xlwvDa/vYH4l1dLsF1qpDKME4RQjBa1E0UxooNMaEtqEKh6lnChpb2VimuuuUCbXMaG8PUp/Z9c5F2v6LKzQq58NI5jjmyQLbJDPHJAyuSUVEiVCHJHHsgTeXbunUfnxXkdtU4445l18gPO2yd+cJiB</latexit>
+UE (Target 0)
+<latexit sha1_base64="T5BnE8TKwiwyOvlcUVcS6vRpdCo=">AAAB+HicdVDLSgNBEJyNrxgfiXr0MhgET2FG3GhuQS8eIyQqJCHMTjpxyOyDmV4xLvkSLx4U8eqnePNvnGgEFS1oKKq66e4KEq0sMvbm5ebmFxaX8suFldW19WJpY/PcxqmR0JKxjs1lICxoFUELFWq4TAyIMNBwEYxOpv7FNRir4qiJ4wS6oRhGaqCkQCf1SsUOwg1mTWGGgJRPeqUyq/iM16qHlFUY475fdaRWO/I5p9wpU5TJDI1e6bXTj2UaQoRSC2vbnCXYzYRBJTVMCp3UQiLkSAyh7WgkQrDd7OPwCd11Sp8OYuMqQvqhfp/IRGjtOAxcZyjwyv72puJfXjvFwVE3U1GSIkTyc9Eg1RRjOk2B9pUBiXrsiJBGuVupvBJGSHRZFVwIX5/S/8n5foX7FXZ2UK4fz+LIk22yQ/YIJ4ekTk5Jg7SIJCm5Iw/k0bv17r0n7/mzNefNZrbID3gv7xu1k2Q=</latexit>
+Target 1
+Fig. 1. Illustration of an ISAC system with PB target echoes received by a
+single antenna 4BS, and PU resolvable paths seen at the UE.
+illustrated in Figure 1. As depicted in the figure, it is assumed
+that a total of PB target-originated echo signals reach the
+BS, which might be either from UE or other objects in the
+ambient. In turn, each UE is assumed to receive the signal
+transmitted by the BS scattered onto PU+1 paths, with pU = 0
+denoting the line-of-sight (LoS), without loss of generality
+(wlg), and the remaining PU ≤ PB paths being non-LoS
+(NLoS) components of the multi-path channel.
+For the sake of simplicity and again wlg, we shall hereafter
+attain to a single user, since the multi-user (MU) case has
+no impact onto the JCDE procedure performed independently
+at each user, and is transparent to the RPE algorithm, as
+long as the radar receiver has sufficient degrees-of-freedom
+(DoF) to resolve all PB echoed signals it receives. Also for
+simplicity, although we differentiate PB and PU in Figure 1,
+in the equations that follow, the number of paths/targets will
+be denoted by P , with the distinction between the two cases
+left to context.
+Finally, for the sake of enabling direct comparison with
+legacy (OFDM) and SotA (OTFS) approaches, it shall be
+assumed that the BS is capable of performing perfect SIC 5
+prior to RPE, to the advantage of the OFDM and OTFS
+approaches, since it has been shown [23] that SIC is more
+challenging and has higher computational complexity under
+those waveforms than under AFDM.
+4Although it is possible to achieve 360◦ coverage even in millimeter-wave
+(mmWave) bands with antenna arrays or omnidirectional antennas [33]–[35],
+for which Figure 1 would apply as is, this illustration is not meant to be
+restricted to any specific band nor should it be interpreted as exclusive to
+the omnidirectional scenario, but rather can also be envisioned for sectorized
+scenarios as well [11].
+5The problem of SIC mitigation for the purpose of RPE in AFDM has
+already been addressed in [23], and solutions for the related problems of
+interference cancellation in orthogonal chirp division multiplexing (OCDM),
+or more generally for in-band interference cancellation in single antenna
+systems have also been proposed e.g. in [36] and [37], respectively, which
+support the feasibility of the assumption.
+A. Generalized Doubly-Dispersive Channel Model
+Consider a general doubly-dispersive wireless channel
+model [16] characterized by 1 LoS and P NLoS propagation
+paths, with each p-th path comprising an uncorrelated complex
+fading gain hp ∈ C, a path delay τp ∈ [0, τmax] and a Doppler
+shift νp ∈ [−νmax, νmax], respectively. The delays and Doppler
+shifts of the doubly-dispersive channel are assumed to be
+bounded by a maximum delay τmax[s] and a maximum Doppler
+shift νmax[Hz], respectively, such that the time domain (TD)
+channel impulse response can be described by [38]
+h(t, τ) ≜
+PX
+p=0
+hp · ej2πνpt · δ(τ − τp), (1)
+where t and τ are the continuous time and delays, respectively.
+Leveraging equation (1), the input-output relationship of the
+channel in the TD can be obtained via the linear convolution
+of the transmit signal s(t) and channel impulse response as
+described in [38, eq. (10.69)], which added with noise yields
+r(t) = s(t) ∗ h(t, τ) + w(t) (2)
+≜
++∞Z
+−∞
+s(t − τ)
+ PX
+p=0
+hp · ej2πνpt · δ(τ − τp)
+
+dτ + w(t),
+where r(t) and w(t) are the received signal and additive white
+Gaussian noise (AWGN), respectively.
+Defining r[n] and s[n], with n ∈ {0, . . . , N − 1}, to be the
+sampled sequences of r(t) and s(t), respectively, with samples
+taken at a sufficiently high sampling rate fS ≜ 1
+TS
+[Hz], the
+following discrete equivalent of equation (2) can be obtained
+r[n] =
+∞X
+ℓ=0
+s[n−ℓ]
+ PX
+p=0
+hp·ej2π
+νp
+fS
+n·δ
+
+ℓ− τp
+TS
+
++w[n], (3)
+where ℓ is the normalized discrete delay index, and TS the
+delay resolution as well as the sampling interval, such that
+τ = ℓ · TS.
+Finally, defining the normalized digital Doppler shift and
+the normalized discrete delay of the p-th path respectively
+as fp ≜ N νp
+fS
+and ℓp ≜ τp
+TS
+, where the sampling rate fS is
+chosen sufficiently high (via oversampling [16] if necessary) 6
+to ensure that ℓp−⌊ τp
+TS
+⌉ ≈ 0, the discrete convolution described
+in equation (3) can be rewritten in terms of the circular
+convolution
+r =
+ PX
+p=0
+hp · Φp · Ωfp · Πℓp
+
+· s + w = H · s + w, (4)
+6The extension to incorporate normalized fractional delays if the chosen
+fS is insufficient to render the integer assumption of the normalized delays is
+trivial and can be done via the approach suggested in [39]. Subsequently, since
+the only difference would be a modification to Π, both proposed algorithms
+could still be utilized as they are with no changes.
+=============================
+TO BE PUBLISHED IN IEEE TRANSACTIONS ON WIRELESS COMMUNICATIONS (ACCEPTED) 4
+where the inclusion and posterior removal of a cyclic prefix
+(CP) of length NCP to the sequence s[n] is already taken into
+account [16].
+In equation (4), r ≜ [r[0], · · · , r[N − 1]] ∈ CN ×1 and
+s ≜ [s[0], · · · , s[N −1]] ∈ CN ×1 are the transmit and received
+signal sample vectors; w ∈ CN ×1 denotes AWGN; H ∈
+CN ×N is the effective channel matrix; Φp ∈ CN ×N described
+in equation (5) is a diagonal matrix which captures the effect
+of the CP onto the p-th channel path, where ϕCP(n) denotes
+a phase function on the sample index n ∈ { 0, · · · , N − 1}
+[16] depending on the specific waveform used; Ω ∈ CN ×N ,
+described in equation (6), is a diagonal matrix containing the
+N complex roots of one and Π ∈ {0, 1}N ×N is the forward
+cyclic shift matrix 7, with elements given by
+πi,j = δi,j+1 + δi,j−(N −1) where δij ≜
+(
+0 if i ̸= j,
+1 if i = j. (7)
+Notice that the channel H implicitly defined in (4) is a
+general representation of a doubly-dispersive channel [38],
+which shall be exploited in the sequel to formulate estimation
+and detection models over various waveforms.
+To that end, we consider the OFDM, OTFS and AFDM
+waveforms, which are known to perform well in doublydispersive channels. Since a thorough comparison of the different individual features of each of them has been done in [16],
+we limit ourselves here to briefly revise the models introduced
+thereby with the objective of obtaining a general mathematical
+formulation for the design of receivers/estimators for these
+waveforms under a common framework.
+B. OFDM Signal Model
+Let C ∈ CQ×1 denote an arbitrary complex constellation of
+cardinality Q and average energy ES, associated with a given
+digital modulation scheme. In OFDM, an input information
+vector x ∈ C N ×1 containing N symbols taken from C are
+modulated into the transmit signal
+sOFDM = FH
+N · x ∈ CN ×1, (8)
+where FN denotes the N-point normalized discrete Fourier
+transform (DFT) matrix.
+After undergoing the circular convolution with the doublydispersive channel, the corresponding OFDM receive signal
+can be written in a form similar to that of equation (4), namely
+rOFDM ≜ H · sOFDM + w ∈ CN ×1, (9)
+which can be demodulated into
+yOFDM = FN · rOFDM ∈ CN ×1. (10)
+From equations (9) and (10), one obtains a straightforward
+input-output relationship for OFDM modulation, namely
+yOFDM = GOFDM · x + ˜w ∈ CN ×1, (11)
+where ˜w ≜ FNw ∈ CN ×1 is an equivalent AWGN vector
+with the same statistics as w, while GOFDM is the effective
+OFDM channel, defined by
+7To clarify, the matrix Π is such that A · Πℓp , with ℓp ∈ N0, is a cyclic
+left-shifted version of the matrix A, such that the first ℓp columns of A are
+moved to the positions of the last ℓp columns. Notice also that Π0 is the
+N × N identity matrix, such that A · Π0 = A.
+GOFDM ≜
+PX
+p=0
+hp · FN · (Ωfp · Πℓp) · FH
+N , (12)
+with the CP phase matrices Φp appearing in equation (4)
+reduced to identity matrices [16]; i.e., ϕCP(n) = 0 in equation
+(5) since there is no phase offset in the CP of OFDM signals.
+C. OTFS Signal Model
+Consider an OTFS system in which an input information
+matrix X ∈ C K×M , containing K × M complex symbols
+taken from an arbitrary constellation C, is modulated into the
+transmit signal 8
+sOTFS ≜ vec(S) = (FH
+M ⊗ IK) · x ∈ CKM ×1, (13)
+where vec (·) denotes the vectorization of a matrix, obtained
+by stacking the columns; the symbol ⊗ denotes Kronecker
+product; and S is a TD symbol matrix obtained 9 from the
+inverse discrete Zak transform (IDZT) of X, i.e. [18]
+S = XFH
+M ∈ CK×M . (14)
+We highlight that the notation in equation (13) is in line
+with the strategy described e.g. in [40], whereby the OTFS
+signals are first vectorized and then appended with a CP of
+length NCP in order to eliminate inter-frame interference, in
+similarity with OFDM. Taking advantage of such similarity,
+and in order to allow for direct comparisons between the two
+waveforms, we shall hereafter set K × M = N.
+After transmission over the doubly-dispersive channel H,
+the OTFS receive signal can be modeled as
+rOTFS ≜ H · sOTFS + w ∈ CN ×1, (15)
+which is analogous to the OFDM model of equation (11).
+Unlike OFDM, however, the detection of the information
+symbols in x from rOTFS requires reversing the vectorization
+and the IDZT operations employed in the construction of
+sOTFS, resulting in a distinct effective channel.
+In particular, let R ≜ vec−1(rOTFS) ∈ CK×M , where
+vec−1(·) denotes the de-vectorization operation whereby a
+vector of size KM × 1 is reshaped into a matrix of size
+K ×M, and consider the corresponding discrete Zak transform
+(DZT)10
+Y = RFM ∈ CK×M . (16)
+The corresponding demodulated OTFS signal is given by
+yOTFS ≜ vec(Y) = (FM ⊗ IK) · rOTFS ∈ CN ×1, (17)
+which in turn can be rewritten in the form of the direct inputoutput relation
+yOTFS = GOTFS · x + ˜wOTFS ∈ CN ×1, (18)
+8For simplicity, we assume that all pulse-shaping operations utilize rectangular waveforms, such that the corresponding sample matrices can be reduced
+to identity matrices.
+9Equivalently,S can be obtained as the Heisenberg transform of the inverse
+symplectic finite Fourier transform (ISFFT) of X, i.e. S = FH
+KXFT with
+XFT ≜ FKXFH
+M ∈ CK×M .
+10Equivalently,Y can be obtained as the symplectic finite Fourier transform
+(SFFT) of the Wigner transform YFT ≜ FKR of the matrix R, which yields
+Y = FH
+KYFTFM ∈ CK×M .
+=============================
+TO BE PUBLISHED IN IEEE TRANSACTIONS ON WIRELESS COMMUNICATIONS (ACCEPTED) 5
+Φp ≜ diag
+
+[
+ℓp terms
+z }| {
+e−j2πc1(N2−2N ℓp), e−j2πc1(N2−2N (ℓp−1)), . . . , e−j2πc1(N2−2N ),
+N −ℓp ones
+z }| {
+1, 1, . . . ,1, 1]
+
+∈ CN ×N . (22)
+where ˜wOTFS ≜ (FM ⊗ IK) · w ∈ CN ×1 is an equivalent
+AWGN vector with the same statistics as w, while GOTFS ∈
+CN ×N is the effective OTFS channel in the DD domain,
+defined by
+GOTFS ≜
+PX
+p=0
+hp ·(FM ⊗IK) ·(Ωfp ·Πℓp) ·(FH
+M ⊗IK), (19)
+in which, similar to the OFDM waveform, the CP phase
+matrices Φp have been reduced to identity matrices [16].
+Comparing equations (12) and (19), one can appreciate how
+the channel modeling approach of [16] elucidates both the
+similarity in form, and the distinction in effect between the
+OFDM and OTFS waveforms in doubly-dispersive channels.
+D. AFDM Signal Model
+Finally, let us describe the input-output relationship of the
+AFDM waveform associated with a doubly-dispersive channel.
+Similarly to the above, letting x denote the information vector
+with symbols taken from the constellation C, the corresponding
+AFDM modulated transmit signal is given by its inverse
+discrete affine Fourier transform (IDAFT), i.e.
+sAFDM = (ΛH
+1 FH
+NΛH
+2 ) · x ∈ CN ×1, (20)
+with the matrices Λi defined as
+Λi ≜ diag
+ 
+1, · · · , e−j2πcin2
+, · · · , e−j2πci(N −1)2
+∈ CN ×N ,
+(21)
+where the constants c1 and c2 are chosen appropriately to
+match the maximum Doppler of the channel, and include
+the insertion of a chirp-periodic prefix (CPP) to mitigate the
+effects of multipath propagation [22].
+It was shown in [16] that after going through a doublydispersive channel, an AFDM modulated symbol vector as
+given in equation (20) with the inclusion of a CPP as described
+in [22], can be modeled similarly to equation (4), only with the
+CP matrix Φp of equation (5) replaced by the corresponding
+CPP matrix Φp as explicitly given in equation (22) ( i.e.,
+ϕCP(n) = c1(N 2 − 2N n) in equation (5)), such that the
+corresponding received signal is given by
+rAFDM ≜ H · sAFDM + w ∈ CN ×1. (23)
+Demodulating the signal in equation (23) yields
+yAFDM = (Λ2FNΛ1) · rAFDM ∈ CN ×1, (24)
+which in turn can be expressed as
+yAFDM = GAFDM · x + ˜wAFDM ∈ CN ×1, (25)
+where ˜wAFDM ≜ (Λ2FNΛ1) · w ∈ CN ×1 is an equivalent
+AWGN vector with the same statistics as w, and GAFDM ∈
+CN ×N in the effective AFDM channel matrix, given by
+GAFDM ≜
+PX
+p=0
+hp · (Λ2FNΛ1) · (Φp ·Ωfp ·Πℓp) · (ΛH
+1 FH
+NΛH
+2 ),
+(26)
+where we emphasize that Φp is as in equation (22).
+Once again, it is clear that equations (12), (19) and (26)
+have the same structure, as do the input-output relationships
+described by equations (11), (18) and (25), such that the JCDE
+and RPE techniques proposed in the sequel are applicable to
+OFDM, OTFS and AFDM waveforms alike.
+III. J OINT CHANNEL AND DATA ESTIMATION
+In this section, we introduce the proposed JCDE method for
+OFDM, OTFS and AFDM systems, under the general system
+model described in the previous section, and compare their
+relative performances. For the sake of convenience, we shall
+express the effective channels for the three waveforms given
+in equations (12), (19) and (26) in the form
+y =
+PX
+p=0
+hp · Γp · x + ˜w ∈ CN ×1, (27)
+where the matrices Γp captures the long-term delay-Doppler
+statistics of the channel, which are assumed to be known 11.
+From equation (27), it is evident that each received signal
+in y can be described by
+yn =
+PX
+p=0
+N −1X
+m=0
+hp · γp:n,m · xm + ˜wn, (28)
+where we slightly deviate from the notation employed earlier
+in equation (3) by denoting the m-th information symbol as
+xm instead of x[m], and accordingly the n-th receive signal
+sample by yn instead of y[n], for future convenience.
+A. JCDE via Parametric Bilinear Gaussian Belief Propagation
+We have first proposed the PBiGaBP framework for JCDE
+under OTFS signaling in [1]. Thanks to the generalized
+channel model described above, however, it is obvious that
+the same technique applies to OFDM and AFDM as well. We
+therefore proceed to succinctly describe the approach, referring
+the reader to [1] for further details.
+For starters, referring to Figure 2, it is initially assumed 12
+that in any of the three systems compared, a block ofB pilots13
+is embedded in the N × 1 symbol vector x.
+We shall also clarify that although the placement of pilots
+amidst payload (data) symbols can be optimized under various
+11According to [41]–[43], the delay and Doppler shifts can be assumed
+constant during multiple frame transmissions, enabling sporadic estimation of
+Γp, ∀p via RPE schemes utilizing pilots such as the method described in the
+latter part of Section IV-B. However, the addition of this procedure into the
+JCDE scheme transforms this into an RPE-aided JCDE method ( i.e., usercentric RPE) which while consolidating and combining the seperate aspects of
+ISAC, deserves further attention and will be addressed in a follow-up article.
+12Later we shall adopt the strategy proposed in [22] and consider, for the
+AFDM case, the alternative of utilizing only one pilot followed by a nullguard interval of length B − 1 among the N symbols in x, for the purpose
+of enabling the RPE scheme of Section IV-B.
+13We use the first column of the B × B Zadoff-Chu sequence [1] as our
+pilot column.
+=============================
+TO BE PUBLISHED IN IEEE TRANSACTIONS ON WIRELESS COMMUNICATIONS (ACCEPTED) 6
+criteria [44], in the context of our discussion where issues
+such as distortions due hardware imperfection [45], pilot
+contamination [46], and channel aging [28] are not considered,
+the location of pilots has no effect on the performance of the
+JCDE. Suffice it therefore, to consider the amount of power
+allocated to pilots, relative to that allocated to data symbols.
+With these issues addressed, the PBiGaBP framework for
+JCDE introduced here can be summarized as follows:
+• Soft interference cancellation (soft IC), which consists of
+removing the inter-symbol interference from y, by using
+temporary estimates ( soft replicas) of h and x generated in
+the previous iteration;
+Fig. 2. Illustration of pilot allocation schemes in OFDM, OTFS and AFDM.
+• Belief generation (BG), whereby the likelihood ( beliefs) of
+the estimates of h and x are obtained from y after soft IC
+and under scalar Gaussian approximation (SGA);
+• Soft replica generation (soft RG), whereby soft replicas are
+generated from the beliefs via conditional expectations.
+The signal processing operations corresponding to each of
+these steps are described below.
+1) Soft IC: Let us consider the i-th iteration of the algorithm,
+and denote the soft replicas of the m-th symbol and the p-th
+channel gain associated with the n-th receive signal yn, at the
+previous iteration respectively by ˆx(i−1)
+n,m and ˆh(i−1)
+n,p . Then, the
+mean-squared-errors (MSEs) of these estimates computed for
+the i-th iteration are given by
+ˆσ2(i)
+x:n,m ≜ Ex
+
+|x−ˆx(i−1)
+n,m |2
+= ES −|ˆx(i−1)
+n,m |2, ∀(n, m), (29a)
+ˆσ2(i)
+h:n,p ≜ Eh
+
+|h − ˆh(i−1)
+n,p |2
+= σ2
+h − |ˆh(i−1)
+n,p |2, ∀(n, p), (29b)
+where Ex refers to expectation over the all possible symbols
+x in the constellation C, while Eh refers to expectation over
+all possible outcomes of h ∼ CN (0, σ2
+h), respectively14.
+At a given i-th iteration, the objective of the soft IC step
+is to compute the symbol- and channel-centric replicas ˜y(i)
+x:m,n
+and ˜y(i)
+h:p,n and the corresponding variances ˜σ2(i)
+x:m,n and ˜σ2(i)
+h:p,n,
+using the soft estimates ˆx(i−1)
+n,m and ˆh(i−1)
+n,p and their variances
+ˆσ2(i−1)
+x:n,m and ˆσ2(i−1)
+h:n,p obtained in the previous iteration.
+14Although the average power of each channel path may be generally
+different, especially in sub-6GHz channels where the propagation lengths of
+different paths can vary from meters to kilometers, it is commonly assumed
+in high-frequency (mmWave and Terahertz) channels, where ranges are much
+shorter, that the gains of all paths follow the same distribution [21]–[23].
+In view of equation (28), we straightforwardly have
+˜y(i)
+x:m,n = yn −
+PX
+p=0
+N −1X
+q̸=m
+ˆh(i−1)
+n,p · γp:n,q · ˆx(i−1)
+n,q . (30)
+These soft IC receive signal replicas follow Gaussian probability density functions (PDFs), namely
+˜y(i)
+x:m,n ∼ pyn|xm(yn|xm) ∝ exp
+
+− |yn −˜γ(i)
+x:m,nxm|2
+˜σ2(i)
+x:m,n
+
+, (31)
+where y n is an auxiliary variable and ˜γ(i)
+x:m,n are the corresponding soft IC effective channel gains, defined as
+˜γ(i)
+x:m,n ≜
+PX
+p=0
+ˆh(i−1)
+n,p γp:n,m, (32)
+while ˜σ2(i)
+x:m,n are the soft IC conditional variances approximated by replacing the instantaneous values with the long-term
+statistics [47], [48] as
+˜σ2(i)
+x:m,n ≜ Ex,h
+
+|˜y(i)
+x:m,n − ˜γ(i)
+x:m,nxm|2
+≈
+PX
+p=0
+ˆσ2(i−1)
+h:n,p |ˆy(i)
+xm:n,p|2 +
+N −1X
+q̸=m
+ˆσ2(i−1)
+x:n,q |˜γ(i)
+x:q,n|2 + N0 + (33)
+PX
+p=0
+ˆσ2(i−1)
+h:n,p
+N −1X
+q̸=m
+ˆσ2(i−1)
+x:n,q |γp:n,q|2+ES
+PX
+p=0
+ˆσ2(i−1)
+h:n,p |γp:n,m|2,
+with ˆy(i)
+xm:n,p denoting the received signal estimate after cancellation of the m-th soft symbol estimate, which is given by
+ˆy(i)
+xm:n,p ≜
+N −1X
+q̸=m
+γp:n,q ˆx(i−1)
+n,q . (34)
+Similarly, the channel-centric replica can be computed as
+˜y(i)
+h:p,n = yn −
+PX
+q̸=p
+ˆh(i)
+n,q · ˆy(i)
+h:n,q, (35)
+with the corresponding variance given by
+˜σ2(i)
+h:p,n ≜
+PX
+q̸=p
+ˆσ2(i−1)
+h:n,q |ˆy(i)
+h:n,q|2+
+N −1X
+m=0
+ˆσ2(i−1)
+x:n,m |˜γ(i)
+hp:m,n|2+N0+ (36)
+PX
+q̸=p
+ˆσ2(i)
+h:n,q
+N −1X
+m=0
+ˆσ2(i)
+x:n,m|γq,nm|2+σ2
+h
+N −1X
+m=0
+ˆσ2(i)
+x:n,m|γp:n,m|2,
+where ˆy(i)
+h:n,p is the channel-centric soft channel estimate and
+˜γ(i)
+hp:m,n is the corresponding soft IC effective channel gain of
+the p-th path, respectively given by
+ˆy(i)
+h:n,p ≜
+N −1X
+m=0
+γp:n,mˆx(i−1)
+n,m and ˜γ(i)
+hp:m,n ≜
+PX
+q̸=p
+ˆh(i−1)
+n,q γq,nm.
+(37)
+=============================
+TO BE PUBLISHED IN IEEE TRANSACTIONS ON WIRELESS COMMUNICATIONS (ACCEPTED) 7
+2) Belief Generation: In order to generate the beliefs of
+all symbols, consider the effect of substituting equation (28)
+into (30) such that the SGA holds under the assumption that
+N × P is a sufficiently large number, and that the individual
+estimation errors in ˆh(i−1)
+n,p and ˆx(i−1)
+n,q are independent.
+Then, as a result of SGA, the belief corresponding to the mth symbol xm at the n-th factor node is obtained by combining
+the contributions of all signals in y, excluding yn, under the
+PDF
+px|xm(x|xm)=
+NY
+q̸=n
+pyq|xm(yq|xm) ∝ exp
+
+− |x−˜x(i)
+n,m|2
+˜σ2(i)
+˜x:n,m
+
+, (38)
+such that the desired beliefs and their variances are given by
+˜x(i)
+n,m≜ ˜σ2(i)
+˜x:n,m
+NX
+q̸=n
+˜γ∗(i)
+x:m,q ˜y(i)
+x:m,q
+˜σ2(i)
+x:m,q
+and ˜σ2(i)
+˜x:n,m≜
+ NX
+q̸=n
+|˜γ(i)
+x:m,q|2
+˜σ2(i)
+x:m,q
+−1
+.
+(39)
+Similarly, under SGA, the extrinsic beliefs of the channel
+gains can be shown to follow the approximate distribution
+ph|hp(h|hp) ∝ exp
+
+− |h − ˜h
+(i)
+n,p|2
+˜σ2(i)
+˜h:n,p
+
+, (40)
+with corresponding beliefs and variances given by
+˜h
+(i)
+n,p ≜ ˜σ2(i)
+˜h:n,p
+NX
+q̸=n
+ˆy∗(i)
+h:qp ˜y(i)
+h:p,q
+˜σ2(i)
+h:p,q
+and ˜σ2(i)
+˜h:n,p ≜
+ NX
+q̸=n
+|ˆy(i)
+h:qp|2
+˜σ2(i)
+h:p,q
+−1
+.
+(41)
+3) Soft RG: Finally, the soft replicas of xm and hp can be
+obtained from the conditional expectation given the extrinsic
+beliefs, again thanks to the SGA and under the assumption
+that the effective noise components in ˆx(i)
+n,m, ∀(n, m) and
+ˆh(i)
+n,p, ∀(n, p) are uncorrelated. In particular, we have
+ˆx(i)
+n,m =
+P
+x∈C
+x · px|x
+ 
+x|x; ˜x(i)
+n,m, ˜σ2(i)
+˜x:n,m
+
+· px(x)
+P
+x′∈C
+px|x′
+ 
+x|x′; ˜x(i)
+n,m, ˜σ2(i)
+˜x:n,m
+
+· px′(x′)
+, (42)
+ˆh(i)
+n,p =
+R
+h · ph|h
+ 
+h|h; ˜h(i)
+n,p, ˜σ2(i)
+˜h:n,p
+
+· ph(h)
+R
+ph|h′
+ 
+h|h′; ˜h(i)
+n,p, ˜σ2(i)
+˜h:n,p
+
+· ph′(h′)
+, (43)
+where px|x
+ 
+x|x; ˜x(i)
+n,m, ˜σ2(i)
+˜x:n,m
+
+and ph|h
+ 
+h|h; ˜h(i)
+n,p, ˜σ2(i)
+˜h:n,p
+
+are
+the likelihood functions of the data and channel beliefs given
+in equations (38) and (40), respectively, only with the notation extended to explicitly show the parameters (means and
+variances) computed above.
+In order to compute the beliefs ˆx(i)
+n,m with basis on equation
+(42), suffice it to notice that under the assumption that each
+element x of the data vector is independently drawn with
+equal probability out of the Q-points of the constellation C,
+the likelihood px(x) is a Multinomial distribution of the Qth order, such that for quadrature phase-shift keying (QPSK)
+modulation, we have
+ˆx(i)
+n,m = cx·
+
+tanh
+
+2cx
+ℜ{˜x(i)
+n,m}
+˜σ2(i)
+˜x:n,m
+
++jtanh
+
+2cx
+ℑ{˜x(i)
+n,m}
+˜σ2(i)
+˜x:n,m
+
+, (44)
+where cx ≜
+p
+ES/2 represents the magnitude of the real and
+imaginary components of the QPSK symbols.
+Algorithm 1 Proposed PBiGaBP-based JCDE Method
+Input: receive signal vector y, pilot symbol vector xp, delayDoppler matrices Γp, maximum number of iterations imax,
+total constellation energy ES, noise power N0, average channel
+power per path σ2
+h, and damping factors βx and βh.
+Output: decoded symbols xd and channel estimates ˆhp, ∀p.
+Initialization
+- Set iteration counter to i = 0 and amplitudes cx =
+p
+ES/2
+- Fix pilots to ˆx(i)
+n,m = [xp]m and set corresponding variances
+to ˆσ2(i)
+x:n,m = 0, ∀n, m ∈ M p
+- Set initial data estimates to ˆx(0)
+n,m = 0 and corresponding
+variances to ˆσ2(0)
+x:n,m = ES, ∀n, m ∈ M d
+- Set initial channel estimates to ˆh(0)
+n,p = 0 and corresponding
+variances to ˆσ2(0)
+h:n,p = σ2
+h, ∀n, p
+for i = 1 to imax do
+Channel Estimation: ∀n, p
+1: Compute the variables ˆy(i)
+h:n,p and ˜γ(i)
+hp:m,n from eq. (37).
+2: Compute soft signal ˜y(i)
+h:p,n from equation (35).
+3: Compute soft signal variance ˜σ2(i)
+h:p,n from equation (36).
+4: Compute extrinsic channel belief ˜h(i)
+n,p and its variance
+˜σ2(i)
+˜h:n,p from equation (41).
+5: Compute denoised and damped channel estimate ˆh(i)
+n,p
+from equations (47) and (49).
+6: Compute denoised and damped channel variance ˆσ2(i)
+h:n,p
+from equations (48) and (50).
+Data Estimation: ∀n, m
+7: Compute auxiliary variables ˜γ(i)
+x:m,n and ˆy(i)
+xm:n,p from eqs.
+(32) and (34), respectively.
+8: Compute soft signal ˜y(i)
+x:m,n from equation (30).
+9: Compute soft signal variance ˜σ2(i)
+x:m,n from equation (33).
+10: Compute extrinsic data belief ˜x(i)
+n,m and its variance ˜σ2(i)
+˜x:n,m
+from equation (39).
+11: Compute denoised and damped data estimates ˆx(i)
+n,m from
+equations (44) and (45).
+12: Compute denoised and damped data estimate variances
+σ2(i)
+x:n,m from equations (29a) and (46).
+end for
+After obtaining ˆx(i)
+n,m as per equation (44), the final output
+is computed by damping the result with a damping factor 0 <
+βx < 1 in order to improve convergence [49], yielding
+ˆx(i)
+n,m = βxˆx(i)
+n,m + (1 − βx)ˆx(i−1)
+n,m . (45)
+In turn, the corresponding variance ˆσ2(i)
+x:n,m is first updated
+following equation (29a), but with the updated symbol estimate, i.e., ˆσ2(i)
+x:n,m = ES − |ˆx(i)
+n,m|2, and then damped via
+ˆσ2(i)
+x:n,m = βxˆσ2(i)
+x:n,m + (1 − βx)ˆσ2(i−1)
+x:n,m . (46)
+Similarly to the above, in order to obtain the channel
+estimate belief, observe that the likelihood in equation (43)
+is a Gaussian-product distribution, with the mean of ph(h)
+equal to zero, which straightforwardly yields [50], [51]
+ˆh(i)
+n,p = σ2
+h˜h(i)
+n,p
+˜σ2(i)
+˜h:n,p + σ2
+h
+, (47)
+=============================
+TO BE PUBLISHED IN IEEE TRANSACTIONS ON WIRELESS COMMUNICATIONS (ACCEPTED) 8
+and
+ˆσ2(i)
+h:n,p =
+σ2
+h˜σ2(i)
+˜h:n,p
+˜σ2(i)
+˜h:n,p + σ2
+h
+, (48)
+which are then damped with a damping factor 0 < β h < 1 as
+ˆh(i)
+n,p = βhˆh(i)
+n,p + (1 − βh)ˆh(i−1)
+n,p , (49)
+and
+ˆσ2(i)
+h:n,p = βhˆσ2(i)
+h:n,p + (1 − βh)ˆσ2(i−1)
+h:n,p . (50)
+The proposed PBiGaBP-based JCDE algorithm is summarized as a pseudocode in Algorithm 1.
+Remark 1: Although the proposed PBiGaBP-based JCDE algorithm is designed based on the Bayes-optimal GaBP framework, to the best of our knowledge, there exists no asymptotic
+analysis of the large-system limit for iterative convergence
+analysis of Bayesian parametric bilinear inference algorithms.
+While semi-analytical methods have been proposed for the
+prediction of the number of iterations required for fixed-point
+convergence in large scale systems [29], [52], they cannot be
+used under correlated observations. Therefore, for the performance analysis detailed in Section III-C, rigorous numerical
+simulations are provided to demonstrate the superiority of the
+proposed technique.
+B. Complexity Analysis
+Since there are no high-complexity matrix inversions in the
+proposed PBiGaBP-based JCDE scheme detailed in Algorithm
+1, the order of complexity strictly depends on the scalar
+operations executed. Therefore, the computational complexity
+of the proposed method is O(N 2(P + 1)) per iteration, which
+is linear in terms of the operations performed, and of a much
+lower complexity than SotA methods based on linear minimum
+mean square error (LMMSE) filtering, which incur a cost of
+O(N 3) due to a computation of LMMSE filter involving a
+matrix inversion operation.
+The proposed method also has comparable complexity to
+the SotA parametric bilinear generalized approximate message
+passing (PBiGAMP) scheme given in [1], which also is of
+order O(N 2(P + 1)), but far outperforms the latter method
+in terms of performance, therefore offering an excellent
+performance-complexity tradeoff.
+C. Performance Analysis
+In this subsection, we evaluate the performance of the
+proposed PBiGaBP algorithm at the UE, under OFDM, OTFS
+and AFDM waveforms. To that end, we consider the scenario
+depicted in Figure 1 with 1 LoS path and 4 NLoS paths
+(i.e., P U = 4 ) seen at the UE; and assume a mmWave
+system15 operating at 70 GHz with a bandwidth of 20 MHz16
+and employing QPSK symbols. For the channel model, we
+consider a maximum normalized delay index of 20 and a
+maximum normalized digital Doppler shift index of 0.25 (i.e.,
+ℓmax ≜ τmaxfS = 20 and fmax ≜ N νmax
+fS
+= 0 .25), which
+15Although the proposed scheme can be used for arbitrary frequencies and
+bandwidths, our focus here is on mmWave systems due to the trend towards
+moving to higher frequencies in 6G and beyond [7].
+16With fS set to be equal to the bandwidth.
+allows for a maximum unambiguous range of 75 m and a
+maximum unambiguous velocity of 602 km/h, respectively.
+This allows for the random generation of the path delays
+τp using a uniform distribution across [0, τmax] and the use
+of Jakes Doppler spectrum [22] for the path Doppler shifts
+as νp = νmax cos(θp), where θp is uniformly distributed
+over [−π, π] at each Monte Carlo iteration. As for frame
+parameters, we consider K = B = 32 and M = 4 for
+OTFS, and in order to sustain a fair comparison, N = 128
+for OFDM 17 and AFDM. Finally, regarding the PBiGaBP
+algorithm, we set βx, βh = 0 .3, the maximum number of
+iterations imax = 40 , the constellation power ES = 1 and
+the average channel power per path σ2
+h = 1.
+First, using the Linear GaBP 18 as a baseline, we compare in
+Figure 3 the communications and channel estimation performances, in terms of BER and normalized mean square error
+(NMSE), respectively, achieved by PBiGaBP employed over
+OTFS, OFDM and AFDM waveforms. In this comparison,
+all systems employ an equal number Np of pilot symbols,
+although each system has its own structure (see Section II
+and Figure 2).
+The results show that PBiGaBP-based JCDE with AFDM
+and OTFS outperforms a system employing the same proposed
+technique but employing a legacy OFDM waveform, both in
+terms of BER and NMSE, with a slight advantage of AFDM
+over the OTFS alternative.
+We highlight that a comparison between the proposed JCDE
+algorithm and other techniques from related literature is not
+offered in Figure 3, as we are unaware of any alternative JCDE
+solution for AFDM systems. Therefore, Figure 4 compares the
+proposed PBiGaBP-based JCDE both in terms of BER and
+NMSE performance against the GaBP alternative to the MLbased AFDM channel estimation method from [23], where
+channel estimation is done solely based on the single pilot via
+GaBP with an accompanying GaBP-based data decoding.
+We emphasize, however, that the technique in [23] is not a
+JCDE scheme, being rather strictly pilot-based like traditional
+channel estimation, such that in comparison, the latter SotA
+method enjoys the advantage of not dealing with the additional
+burden of performing data detection, which the proposed
+algorithm does. In addition, as indicated in the legend of the
+figure, the comparison awards the SotA approach a power
+advantage by allowing the latter to employ pilot signals with
+higher power than those used in the proposed method.
+The results show that the proposed PBiGaBP-based JCDE
+scheme outperforms the traditional pilot-only GaBP-based
+method for the single pilot AFDM frame structure proposed in
+[23] and illustrated in Figure 2, even when the latter employs
+a pilot with 10 times as higher power, which is a consequence
+17While there exists a multitude of ways to distribute the time-frequency
+resources for OFDM systems [17], we choose to use the classic OFDM
+structure with symbols spread over the entire time period for applicability
+with the utilized doubly-dispersive channel structure.
+18Linear GaBP is a technique that uses GaBP for both channel estimation
+(under full knowledge of the frame) and data decoding (under full knowledge
+of the channel coefficients), combined with the use of an LMMSE filteringbased initialization for channel estimation. The approach provides a lower
+bound on the performance for the proposed method in exchange for a large
+computational cost.
+=============================
+TO BE PUBLISHED IN IEEE TRANSACTIONS ON WIRELESS COMMUNICATIONS (ACCEPTED) 9
+-8 -6 -4 -2 0 2 4 6 8 10
+SNR(dB)
+10!5
+10!4
+10!3
+10!2
+10!1
+100
+BER
+BERPerformance of QPSK-AFDMSystemwith JCDE
+(N=128;B=32;NP =32)
+PBiGaBP: OFDM(legacy)
+PBiGaBP: OTFS (SotA[1])
+PBiGaBP: AFDM(Prop.)
+Linear GaBP
+(a) BER Performance.
+-8 -6 -4 -2 0 2 4 6 8 10
+SNR(dB)
+10!3
+10!2
+10!1
+100
+NMSE
+NMSEPerformance of QPSK-AFDMSystemwith JCDE
+(N=128;B=32;NP =32)
+PBiGaBP: OFDM(legacy)
+PBiGaBP: OTFS (SotA[1])
+PBiGaBP: AFDM(Prop.)
+Linear GaBP
+(b) NMSE Performance.
+Fig. 3. Performance of OFDM, OTFS and AFDM at the UE via the proposed
+PBiGaBP algorithm compared to the SotA methods.
+of the fact that the proposed scheme takes advantage not only
+of the pilot, but also payload symbols ( i.e., soft pilots) to
+estimate the channel. The results also motivates us hereafter to
+no longer consider OFDM, as it is clear that it is outperformed
+by OTFS and AFDM in doubly-dispersive channels.
+IV. R ADAR PARAMETER ESTIMATION IN DOUBLY
+DISPERSIVE CHANNELS
+Having demonstrated the effectiveness of our proposed
+PBiGaBP-based JCDE scheme for AFDM, we next consider
+the radar parameter estimation problem 19, also referred to as
+19For the sake of simplicity, we concentrate here on the parameter estimation – as opposed to target acquisition/detection – part of the radar problem,
+such that the total number of targets is assumed to be known [53], and the
+target association problem is assumed to be solvable [54]. It is easy to perceive
+from the approach introduced, however, that an extension of the work here
+presented to joint detection and parameter estimation, such as performed in
+[53], is possible. That will, however, be pursued in a follow-up work.
+-6 -4 -2 0 2 4 6 8 10
+SNR(dB)
+10!4
+10!3
+10!2
+10!1
+100
+BER
+BERPerformance of single pilot QPSK-AFDMSystemwith JCDE
+(N=128;B=32;NP =1)
+GaBP: SNRP /B(SotA[23])
+GaBP: SNRP /2B(SotA[23])
+GaBP: SNRP /10B(SotA[23])
+PBiGaBP: SNRP /B(Prop.)
+Linear GaBP
+(a) BER Performance.
+-6 -4 -2 0 2 4 6 8 10
+SNR(dB)
+10!2
+10!1
+100
+NMSE
+NMSEPerformance of single pilot QPSK-AFDMSystemwith JCDE
+(N=128;B=32;NP =1)
+GaBP: SNRP /B(SotA[23])
+GaBP: SNRP /2B(SotA[23])
+GaBP: SNRP /10B(SotA[23])
+PBiGaBP: SNRP /B(Prop.)
+Linear GaBP
+(b) NMSE Performance.
+Fig. 4. Performance of the single pilot QPSK-AFDM system at the UE via
+the proposed PBiGaBP algorithm compared to the SotA methods.
+DD domain channel estimation problem [55]. To that end,
+a typical DD channel [31] is hereafter assumed, characterized by a maximum normalized delay spread max (ℓp) and
+a corresponding digital normalized Doppler spread max (fp),
+satisfying the relations max (ℓp) << N and max(fp) << N .
+Let us start by pointing out that the channel impulse
+response given in equation (1) can also be represented in the
+DD domain [16] as
+h(τ, ν) =
+PX
+p=0
+hpδ(τ − τp)δ(ν − νp), (51)
+which for a finite number P of paths, and under the aforementioned bounding assumption on delay and Doppler parameters,
+can be rewritten as
+h(τ, ν) =
+Kτ −1X
+k=0
+Dν −1X
+d=0
+hk,dδ(τ − τk)δ(ν − νd), (52)
+=============================
+TO BE PUBLISHED IN IEEE TRANSACTIONS ON WIRELESS COMMUNICATIONS (ACCEPTED) 10
+where Kτ and Dν are numbers large enough to define a
+sufficiently fine grid discretizing the region determined by the
+maximum delay and Doppler values.
+Notice that if the resolution of such a grid is sufficiently
+fine, the only non-zero terms of the sum in equation (52) are
+those where both τk ≈ τp and νd ≈ νp, which in turn implies
+that estimating these radar parameters amounts to estimating
+the P channel gains such that hk,d ̸= 0 . This suggests that
+the radar parameter estimation problem can be formulated as
+a canonical sparse signal recovery problem [56] as follows.
+First, rewriting the time-continuous model of equation (52)
+in terms of the sampled equivalent in matrix form yields
+¯H ≜
+Kτ −1X
+k=0
+Dν −1X
+d=0
+hk,d · Φk · Ωfd · Πℓk ∈ CN ×N , (53)
+where we highlight that the model described by equation (53)
+is identical to the equivalent channel implicitly defined in
+equation (4), only with the summation rewritten over the DD
+grid, as opposed to the channel paths.
+Then, the generalized receive signal model given in equation
+(27) can be rewritten as
+y=
+Kτ−1X
+k=0
+Dν −1X
+d=0
+Γk,d · x| {z }
+ek,d∈CN ×1
+·hk,d + ˜w = E ·h+ ˜w ∈ CN ×1, (54a)
+where we implicitly defined the vectors ek,d ≜ Γk,d · x, and
+explicitly identified the dictionary matrix E ∈ CN ×Kτ Dν , and
+sparse channel vector h ∈ CKτ Dν ×1, respectively defined as
+E ≜[e0,0, . . . ,e0,Dν−1, . . . ,eKτ−1,0, . . . ,eKτ−1,Dν−1], (54b)
+h ≜[h0,0, . . . , h0,Dν−1, . . . , hKτ−1,0, . . . , hKτ−1,Dν−1]T. (54c)
+In summary, the problem of estimating the set of radar
+parameters {τp, νp}, ∀p reduces to estimating the sparse channel vector h, with the delays and Doppler shifts obtained
+from the corresponding indices (k, d) where hk,d ̸= 0, given
+the received signal y and the dictionary matrix E. As a
+consequence of the approach, the assumption that P is known
+is relaxed into the assumption that the channel paths are
+orthogonal in the delay-Doppler grid, such that P can be
+unambiguously inferred from h. Finally, the method also
+implies the assumption that the transmit vector x is known
+at the radar receiver, which in turn translates to a number of
+possible scenarios [16], including those described below.
+Monostatic RPE : A first scenario is the classic monostatic
+case, in which the BS processes round-trip signals reflected
+by surrounding scatters (targets) in order to extract their
+distances and velocities. Here, a main practical challenge is
+the self-interference caused by signals transmitted by the BS
+at the same time when reflected signals return. The issue is
+often ignored in related literature on OFDM- and OTFS-based
+monostatic RPE [11], [21], implying a strong and not entirely
+practical assumption that self-interference is perfectly avoided
+by FD technologies. To emphasize this point, it has been
+shown that AFDM has an advantage over OFDM and OTFS as
+it allows for the concentration of a single pilot symbol within
+a transmission block 20, as illustrated in Figure 2, with the
+corresponding self-interference mitigated via a simple analog
+dechirping and filtering operation [23]. We will therefore focus
+on this case.
+User-centric RPE : In this case, the BS first transmits a
+pilot symbol vector used by the UE to perform RPE, and
+subsequently transmits data from which the UE proceeds to
+perform JCDE as described in Section III in order to track the
+channel and decode the information. Under the assumption
+that delay and Doppler shifts change at a rate slower than hp
+[57], the alternation of JCDE and RPE stages would enable
+the system to minimize the overhead associated with frequent
+pilot transmissions. Due to the lack of space, this scenario will
+not be further developed here, but we have shown in [28] that
+a well-designed JCDE algorithm is capable of tracking timevarying channels even without periodic pilot transmissions, as
+long as the BER of the system is maintained sufficiently low,
+e.g. via adequate channel coding. It is not difficult to envision
+that by combining the contribution of this article with the one
+in [28], the user-centric RPE scenario can be addressed.
+Bistatic RPE: This refers to the case when passive receivers
+– could be BSs or UEs – which are placed at different locations
+with respect to the actively transmitting BS perform RPE
+using the received signals from the active BS [58]–[61]. The
+scenario can be similar either to the latter user-centric case,
+if the passive receiver have no knowledge of the transmit
+vector x [61], or to the monostatic case, if x can be assumed
+known via pilot symbols, a preamble or a reference signal
+[58]–[60] to all the passive receivers. It is clear, therefore,
+that this scenario is a generalization of both, which is best
+addressed in a dedicated follow-up article, especially since the
+latter assumption – if BSs are considered – requires them to be
+interconnected via a fronthaul network, which in turn might
+be subjected to impairments such as delays, noise, capacity
+limitations etc.
+For the rest of this manuscript, wlg and due to space
+limitations, we will focus on monostatic RPE.
+A. Reference SotA Method: SBL via Expectation Maximization
+Before we introduce our contribution, let us briefly review
+an effective SotA channel estimation approach, which is here
+adapted to solve the RPE problem, and which will be used as a
+reference for performance assessment. The technique, which
+is based on the SBL framework, was proposed in [31] for
+OTFS systems, but can also be employed to AFDM thanks
+to the unified model of Section II and the resulting sparse
+linear representation of equation (54). To see this, recall that
+the SBL approach models the sparse channel vector h as a
+parameterized Gaussian distribution of the form
+f(h; Ξ) =
+Kτ Dν −1Y
+m=0
+1
+πξm
+exp
+
+− |hm|2
+ξm
+
+, (55)
+where ξm denotes the unknown hyperparameter corresponding
+to the m-th component of the vector h, collected into the
+matrix Ξ ≜ diag
+ 
+{ξm}Kτ Dν −1
+m=0
+
+∈ RKτ Dν ×Kτ Dν
++ .
+20Observe from equations (25) and (26) that unlike OFDM and OTFS,
+the AFDM receive signal occupies the entire time-frequency span even when
+a single entry in the transmit vector x is non-zero, such that concentrating
+piloting to a single symbol does not sacrifice the DoF of the estimator.
+=============================
+TO BE PUBLISHED IN IEEE TRANSACTIONS ON WIRELESS COMMUNICATIONS (ACCEPTED) 11
+Then, estimates ˆh of the sparse vector and its corresponding
+hyperparameter matrix ˆΞ are computed iteratively leveraging
+the EM method, which requires knowledge of the noise
+covariance matrix associated with the received signal model.
+For the case of OTFS, from the definition of ˜wOTFS given
+just after equation (18) and under the assumption of rectangular pulse-shaping, we readily have
+Rw ≜ E
+h
+˜wOTFS· ˜wH
+OTFS
+i
+= E
+h
+(FM ⊗IK)w
+
+·
+
+(FM ⊗IK)w
+Hi
+= (FM ⊗IK)·N0IN ·(FM ⊗IK)H = N0
+h
+FMFH
+M ⊗IKIH
+K
+i
+= N0
+h
+IM ⊗ IKIH
+K
+i
+= N0IN ∈ CN ×N . (56)
+Algorithm 2 SBL-based Radar Parameter Estimation [31]
+Input: Receive signal y, dictionary matrix E, noise covariance
+matrix Rw, and stopping criteria parameters ϵ and imax.
+Output: Sparse channel estimate vector ˆh.
+Initialization: Set counter to i = 0, and initial hyperparameters to ˆΞ(0) = IKτ Dν and ˆΞ(−1) = 0,
+while ||ˆΞ(i) − ˆΞ(i−1)||2
+F > ϵ and i < i max do
+1: i ← i + 1
+E-step: Compute aposteriori covariance and estimate vector
+2: Σ(i) =
+
+EHR−1
+w E + (ˆΞ(i−1))−1−1
+,
+3: ˆh
+(i)
+= Σ(i)EHR−1
+w y.
+M-step: Update the hyperparameters ˆΞ(i), with
+4: ˆξ(i)
+m = σ(i)
+m,m +
+ˆh(i)
+m
+2
+, ∀ m.
+end while
+In turn, taking into account the definition of ˜wAFDM given
+after equation (25), we have for the AFDM case
+Rw ≜ E
+h
+˜wAFDM · ˜wH
+AFDM
+i
+= E
+h
+(Λ2FNΛ1)w
+
+·
+
+(Λ2FNΛ1)w
+Hi
+= E
+h
+(Λ2FNΛ1)w
+
+·
+
+wH(Λ2FNΛ1)Hi
+= (Λ2FNΛ1)·N0IN ·(Λ2FNΛ1)H = N0IN ∈ CN ×N . (57)
+A pseudocode summary of the SBL-based RPE scheme is
+offered in Algorithm 2.
+B. Proposed Method: PDA-based Message Passing Estimator
+In this section, we propose a novel PDA-based RPE scheme
+designed under the assumption that the prior distributions of
+the elements ˆhm of the sparse channel vector estimates ˆh
+are of Bernoulli-Gaussian type. In other words, we model the
+unknown channel to be estimated at the i-th iteration of the
+proposed scheme as
+ˆh(i)
+m ∼ p hm(hm; θ(i)), (58)
+with
+p hm(hm; θ(i)) ≜(1−ρ(i))δ(hm)+ρ(i)CN
+ 
+hm; ¯h(i), ¯σ(i)
+, (59)
+where θ(i) ≜ [ρ(i), ¯h(i), ¯σ(i)] carries all three parameters of
+the distribution, namely, sparsity rate, mean and variance.
+As implied by the notation, the parameter vector θ(i) must
+be updated iteratively, which in similarity to the SBL approach
+of [31] can be accomplished via the EM algorithm. Unlike
+the aforementioned SotA method, however, the estimates of
+h in the proposed scheme are obtained via a message-passing
+algorithm, which is described in the sequel.
+For later convenience, we define the soft replica (i.e.,
+tentative estimate) of hm as
+ˆh(i)
+m
+	
+such that its MSE can
+be expressed as
+ˆσ2(i)
+h:m ≜ Ehm
+
+|hm − ˆh(i)
+m |2
+. (60)
+Following steps similar to those in Section III-A, we have
+1) Soft IC: The soft IC expression corresponding to an
+estimate of hm, is given by
+˜y(i)
+h:m = y−
+X
+q̸=m
+eqˆh(i)
+q =emhm+
+residual interference+noise component
+z }| {
+Kτ DνX
+q̸=m
+(eqhq −eqˆh(i)
+q )+ ˜w, (61)
+where em is the m-th column of the dictionary matrix E.
+It follows from the central limit theorem (CLT) that, under
+large-system conditions, the residual interference-plus-noise
+component can be approximated by a multivariate complex
+Gaussian variate. In other words, the vector Gaussian approximation (VGA) can be applied such that the conditional PDF
+of the beliefs ˜y(i)
+h:m, given hm, can be expressed as
+˜y(i)
+h:m∼ py|hm(y|hm) ∝exp
+h
+−
+ 
+y−emhm
+H
+Σ−1(i)
+m
+ 
+y−emhm
+i
+,(62)
+where y is an auxiliary variable, and the conditional covariance
+matrix Σ(i)
+m is given by
+Σ(i)
+m ≜ Eh, ˜w|ˆhm̸=hm
+ ˜y(i)
+h:m − emhm
+ ˜y(i)
+h:m − emhm
+H
+
+=
+Kτ DνX
+q̸=m
+ˆσ2(i)
+h:q eqeH
+q + N0IN , (63)
+with N0 denoting the noise power.
+2) Belief Generation: The beliefs associated with the estimate
+of the m-th channel entry hm can be obtained by combining
+the contributions of all soft IC beliefs ˜y(i)
+h:m, under the PDF
+ph|hm(h|hm) ∝ exp
+h
+− |h−˜h(i)
+m |2
+˜σ2(i)
+˜h:m
+i
+, (64)
+which yields
+˜h(i)
+m ≜ 1
+η(i)
+m
+eH
+mΣ−1(i)˜y(i)
+h:m and ˜σ2(i)
+˜h:m ≜ 1 − η(i)
+m ˆσ2(i)
+h:m
+η(i)
+m
+,
+(65a)
+where η(i)
+m is a normalization factor defined as
+η(i)
+m ≜ eH
+mΣ−1(i)em, (65b)
+and the common conditional covariance matrix 21 is given by
+Σ(i) ≜
+Kτ DνX
+m=1
+ˆσ2(i)
+h:memeH
+m + N0IN . (65c)
+21The matrix inversion lemma [25] is used in the derivation of equation
+(65) and by consequence (65b), such that the same inverse matrix Σ(i) can
+be used instead of Σ(i)
+m .
+=============================
+TO BE PUBLISHED IN IEEE TRANSACTIONS ON WIRELESS COMMUNICATIONS (ACCEPTED) 12
+3) Soft RG: Similarly to Section III, except that approximations hold under VGA as opposed to SGA, the soft replicas
+of hm can be inferred from the conditional expectation given
+the extrinsic beliefs and that the effective noise components
+in ˆh(i)
+m , ∀m are uncorrelated, which yields
+phm|h(hm|h; θ(i))=
+ph|hm(h|hm;˜h(i)
+m, ˜σ2(i)
+˜h:m) phm(hm; θ(i))
+R
+h′m
+ph|hm(h|h′m;˜h(i)
+m , ˜σ2(i)
+˜h:m) phm(h′m;θ(i))
+.
+(66)
+Next, leveraging the assumption that hm follows a
+Bernoulli-Gaussian distribution, and using the Gaussian-PDF
+multiplication rule [51], equation (66) can be rewritten as [62]
+phm|h(hm|h; θ(i))=(1 − ˆρ(i)
+m )δ(hm)+ ˆρ(i)
+m CN (hm; ˆh(i)
+m , ˆσ2(i)
+h:m),
+(67)
+where
+ˆρ(i)
+m ≜
+ 
+1−ρ(i)
+ρ(i)
+˜σ2(i)
+˜h:m+¯σ(i)
+˜σ2(i)
+˜h:m
+e
+− |˜h(i)
+m |2
+˜σ2(i)
+˜h:m
++ |˜h(i)
+m −¯h(i) |2
+˜σ2(i)
+˜h:m+¯σ(i)
++ 1
+!−1
+, (68)
+with
+ˆh(i)
+m ≜
+¯σ(i)˜h(i)
+m + ˜σ2(i)
+˜h:m
+¯h(i)
+˜σ2(i)
+˜h:m + ¯σ(i)
+and ˆσ2(i)
+h:m ≜
+¯σ(i)˜σ2(i)
+˜h:m
+˜σ2(i)
+˜h:m + ¯σ(i)
+. (69)
+Finally, adhering to the prior defined for the channel coefficient hp, we choose wlg, a denoiser without the mean
+parameter, namely, ¯h(i) = 0 in equation (59) and consequently,
+in equation (69) 22. From (67), the soft replica ˆh(i)
+m and its
+MSE ˆσ2(i)
+h:m can be in general obtained from the conditional
+expectation as23
+ˆh(i)
+m = ˜βh ˆρ(i)
+m ˆh(i)
+m + (1 − ˜βh)ˆh(i−1)
+m , (70a)
+ˆσ2(i)
+h:m = ˜βh
+
+(1−ˆρ(i)
+m )ˆρ(i)
+m |ˆh(i)
+m |2+ˆρ(i)
+m ˆσ2(i)
+h:m
+
++(1− ˜βh)
+
+ˆσ2(i−1)
+h:m
+
+.
+(70b)4) Parameter Update via EM: In order to update the parameter set θ of the Bernoulli-Gaussian distribution at each
+iteration, the EM algorithm is utilized. In particular, we
+employ EM as an iterative parameter tuning technique to
+obtain the parameter vector θ that maximizes the likelihood
+function py|θ(y|θ), where y is defined in equation (54a), with
+θ as given in equation (59).
+To this end, we follow [63] and first convert py|θ(y|θ) to a
+tractable form by utilizing latent variables, marginalizing over
+an arbitrary PDF ˆph(h) and using the log-likelihood function
+ln
+
+py|θ(y|θ)
+
+, reformulated to highlight the differential entropy and Kullback-Leibler (KL) divergence terms ψ(h) and
+DKL
+ 
+ˆph(h)||ph|y,θ(h|y, θ)
+
+, respectively, namely
+ln
+
+py|θ(y|θ)
+
+∝
+Z
+h
+h
+ˆph(h) ln ph,y,θ(h, y, θ) + ψ(h)
++DKL
+ 
+ˆph(h)||ph|y,θ(h|y, θ)
+i
+. (71)
+Next, let us define the auxiliary function
+J
+ 
+ˆph(h), θ
+
+≜
+Z
+h
+h
+ˆph(h) ln ph,y,θ(h, y, θ) + ψ(h)
+i
+. (72)
+22For completeness, the EM parameter update detailed in the consequent
+section will be derived for all the parameters.
+23Note the already incorporated damping procedure as also done in Section
+III to prevent convergence to local minima due to incorrect hard-decision
+replicas.
+Then, taking advantage of the non-negativity of the KL
+divergence, the following lower bound on the latter loglikelihood function, can be obtained as
+ln
+
+py|θ(y|θ)
+
+≥ J
+ 
+ˆph(h), θ
+
+. (73)
+The EM algorithm summarized above allows us to maximize the log-likelihood function in a cost-effective manner by
+alternating between the E-step minimizing KL divergence in
+equation (71) and the M-step maximizing the lower bound of
+the log-likelihood in equation (73), given by
+E-step: ˆph(h) = arg min
+ˆp′
+h(h)
+J
+ 
+ˆp′
+h(h), θ
+
+, (74a)
+M-step: θ = arg max
+θ′
+J
+ 
+ˆph(h), θ′
+. (74b)
+Regarding the E-step, notice that solving equation (74a)
+is equivalent to minimizing of ˆph(h) given a fixed θ, but
+equation (67) already computes the solution to this problem.
+In other words, the Bernoulli-Gaussian distribution in equation
+(67) is the closed-form solution of problem (74a).
+In turn, the focus of the M-step is to maximize θ for a given
+distribution ˆph(h). Using (67), the maximization problem in
+(74b) can be reformulated as
+θ = arg max
+θ′
+Eh|h
+n
+ln
+
+ph,y,θ(h, y, θ′)
+
+| h; θ(i)
+o
+, (75)
+and solved efficiently via a Lagrange method, yielding the
+update rules
+ρ(i) = 1
+Kτ Dν
+Kτ DνX
+m=1
+ˆρ(i)
+m , (76a)
+¯h(i) = 1
+Kτ Dν · ρ(i)
+Kτ DνX
+m=1
+ˆρ(i)
+m ˆh(i)
+m , (76b)
+¯σ(i) = 1
+Kτ Dν · ρ(i)
+Kτ DνX
+m=1
+ˆρ(i)
+m
+ˆh(i)
+m − ¯h(i)2
++ ˆσ2(i)
+h:m
+
+. (76c)
+A complete and compact description of the proposed PDAbased RPE scheme is given in the form of a pseudocode in
+Algorithm (3). Upon convergence of the above procedure, the
+estimate of the sparse vector h is known. Finally, the (i, j)
+indices of h can be used to obtain the corresponding delay
+and Doppler shifts, and hence the corresponding ranges and
+velocities of the objects in the vicinity.
+Remark 2: Due to the nature of the RPE formulation, a
+state evolution analysis [64], [65] is no longer possible since
+the equivalent observation matrix is not independent and
+identically distributed (i.i.d.) sub-Gaussian distributed and/or
+right-unitary invariant with a finite system size. In addition,
+in order to handle the quite strong correlation amongst the
+elements of the equivalent observation matrix, the proposed
+RPE algorithm is designed based on the PDA framework [66],
+which while robust against such observation correlations, does
+not guarantee Bayesian optimality in the large-system limit.
+If the algorithm was designed via a Bayes-optimal technique
+such as generalized approximate message passing (GAMP)
+[67] or expectation propagation (EP) [68], the Onsager correction term will behave in an unstable manner and the estimation
+performance will deteriorate significantly. Given the above,
+=============================
+TO BE PUBLISHED IN IEEE TRANSACTIONS ON WIRELESS COMMUNICATIONS (ACCEPTED) 13
+Algorithm 3 PDA-based Radar Parameter Estimation (Prop.)
+Input: Receive signal y, dictionary matrix E, noise power
+N0, number of paths P , average channel power per path σ2
+h,
+maximum number of iterations imax and damping factor ˜βh.
+Output: Estimates ˆτp and ˆνp extracted from the non-zero
+indices of the sparse channel estimate vector ˆh.
+Initialization: Set counter to i = 0 , set initial distribution
+parameters ρ(0) = P/(Kτ Dν) and ¯σ(0) = 1 /P , set average
+channel power per path σ2
+h = 1 /(Kτ Dν), and set initial
+estimates ˆh(0)
+m = 0 and ˆσ(0)
+h:m = σ2
+h, ∀m.
+for i = 1 to imax do ∀m
+1: Compute soft signal vectors ˜y(i)
+h:m from equation (61).
+2: Compute soft extrinsic channel beliefs ˜h(i)
+m and their
+variances ˜σ2(i)
+˜h:m from equation (65).
+3: Compute denoised sparsity rates ˆρ(i)
+m from eq. (68).
+4: Compute denoised channel estimates ˆh(i)
+m and their variances ˆσ2(i)
+h:m from equation (69).
+5: Compute damped channel estimates ˆh(i)
+m and variances
+ˆσ2(i)
+h:m from equation (70).
+6: Update distribution parameters ρ(i) and ¯σ(i) from eq. (76).
+end for
+Compute the estimates ˆτp and ˆνp corresponding to the indices
+m of the non-zero entries of ˆh in accordance to equation (54c).
+it is difficult to perform a theoretical convergence analysis;
+hence, we have verified the number of iterations required for
+convergence via a thorough numerical analysis as shown below
+(Figure 6).
+C. Complexity Analysis
+The computational complexity for both the proposed PDAbased RPE scheme detailed in Algorithm 3, and the SotA SBLbased RPE scheme given in Algorithm 2, are dominated by
+the matrix inversion on line 2 of both algorithms, required
+at every iteration of the corresponding algorithms, albeit of
+different sizes in each.
+While the SotA method has a computational complexity
+of order O((Kτ Dν)3), the complexity order of the proposed
+method is O(N 3). In most cases, since N ≈ Kτ · Dν, the
+overall computational complexity is very similar. It is also
+noteworthy that this translates to the proposed PDA-based RPE
+technique being almost completely independent of the grid size
+based on the values of Kτ and Dν, which means that much
+larger grids (even over multiple iterations as in [15]) for high
+accuracy can be used with the proposed method as opposed
+to the SotA which incurs a heavy computational burden due
+to the matrix inversion dependent on Kτ · Dν.
+Finally, we emphasize that in addition to the performance
+gain and the similar complexity of the proposed method, we
+also show that the proposed method converges much faster, as
+shown in Figure 6.
+D. Performance Assessment
+In order to evaluate the performance of the proposed PDAbased RPE algorithm, we consider the monostatic scenario
+depicted in Figure 1. Under such a scenario, and in light of
+the results of Figure 3 – as well as related literature, e.g. [11]
+-20 -10 0 10 20 30
+SNR(dB)
+10!4
+10!3
+10!2
+10!1
+100
+101
+Normalized Range RMSE: ([m]
+(OTFS, K=M=12, 1 target)
+Normalized RMSEof Range Estimate vs. SNR
+-20 -10 0 10 20 30
+SNR(dB)
+(AFDM, N=144, 1 target)
+FD-SBL(SotA) [31]
+FD-PDA(Proposed)
+FD-PDA(MFBound)
+Resolution Limit
+(a) Range Estimation Performance (FD system, single target).
+-20 -10 0 10 20 30
+SNR(dB)
+10!2
+10!1
+100
+101
+Normalized Velocity RMSE: ([m/s]
+(OTFS, K=M=12, 1 target)
+Normalized RMSEof Velocity Estimate vs. SNR
+-20 -10 0 10 20 30
+SNR(dB)
+(AFDM, N=144, 1 target)
+FD-SBL(SotA) [31]
+FD-PDA(Proposed)
+FD-PDA(MFBound)
+Resolution Limit
+(b) Velocity Estimation Performance (FD system, single target).
+Fig. 5. RMSE versus SNR 24performance of SotA SBL and proposed
+PDA monostatic RPE schemes over OTFS and AFDM waveforms in a FD
+(interference-free) scenario with a single LoS signal from a single target.
+– which demonstrate that OFDM is outperformed by OTFS
+and AFDM in doubly-dispersive channels, we consider hereafter only OTFS and AFDM systems.
+Our first set of results, shown in Figure 5, are obtained for
+a single LoS reflected signal, from a single target, positioned
+at 15 m and traveling at a velocity of 151 km/h towards the
+BS, with the remark that since both the SotA SBL and the
+proposed PDA RPE algorithms are based on the sparse model
+described by the set of equations (54), the estimation algorithm
+themselves have no hard restrictions on the number of paths
+or targets to be estimated, as long as the grid modeled by the
+dictionary matrix E in equation (54b) is fine enough to ensure
+a sufficient sparsity of the vector y in equation (54a).
+With that clarified, the motivation of assessing the performance of these algorithms under a single path/target case is
+to grant an advantage to the OTFS approach, where a larger
+number of targets only increases the weight of the assumption
+of no self-interference (not required in the AFDM case).
+The remaining system parameters for the results shown
+in Figure 5 are in line with those used when assessing
+JCDE schemes in Subsection III-C, namely, 70 GHz band,
+=============================
+TO BE PUBLISHED IN IEEE TRANSACTIONS ON WIRELESS COMMUNICATIONS (ACCEPTED) 14
+with bandwidth of 20 MHz, QPSK modulation, and maximum
+normalized delay and digital Doppler shift indices ℓmax = 20
+and fmax = 0.25, respectively. In order to reduce complexity,
+we reduce the system size to K = B = M = 12 for OTFS,
+and N = 144 for AFDM, which results in an unambiguous
+maximum range of 75 m and velocity of 535 km/h. Finally,
+the proposed PDA-based RPE algorithm employs a damping
+factor ˜βh = 0.5 and is run up to imax = 40 iterations, while
+the SBL scheme is run up to imax = 80 iterations, due to its
+slower convergence (see Figure 6).
+The performance metric adopted is the normalized RMSE,
+averaged over all targets and realizations, which is defined as
+Υ ≜ E
+h 1
+P + 1
+PX
+p=0
+||ˆϑp − ϑp||2
+2
+|ϑp|
+i
+, (77)
+where ϑp denotes a given radar parameter (range or velocity),
+ˆϑp its estimate, and the expectation is taken over the number
+of realizations of the algorithm.
+Finally, Figure 5 also includes plots of the resolution
+limit25 [15] and the MF bound [69], obtained by executing
+Algorithm 3 for a single iteration, initialized with the true
+radar parameter values. The results clearly indicate that the
+proposed PDA method outperforms the SotA SBL approach
+both for range and velocity estimation, both under OTFS and
+AFDM waveforms, with the proposed method reaching the
+MF bound in the case of range estimates. It is also found,
+moreover, that AFDM yields slightly better performance than
+OTFS, and that all algorithms reach the resolution bound under
+a sufficiently large SNR, indicating that both methods converge
+absolutely.
+In order to clarify that convergence is also not an issue at
+low SNR, we offer in Figure 6 plots of the range and velocity
+normalized RMSE. It can be seen from those results that the
+proposed PDA-based method is advantageous compared to the
+SotA SBL approach also in terms of convergence speed.
+Having established the overall advantage of AFDM over
+OTFS in FD scenarios, and of the proposed PDA-based
+RPE algorithm over the SBL-based SotA alternative, we
+finally confront the two critical issues left unaddressed in the
+performance assessment so far, namely, the impact of selfinterference and a larger number of targets to be estimated. To
+that end, we offer in Figure 7 plots equivalent to those shown
+in Figure 5, but this time exclusively for SIC-enabled AFDM
+systems, and in scenarios with multiple targets using only the
+single pilot and null-guard interval for RPE. Notice that this
+only requires minimal modification to equation (54) such that
+it becomes yp = Ep · h + ˜wp ∈ CB×1 with yp ∈ CB×1
+and Ep ∈ CB×Kτ Dν being the parts of the received signal
+y ∈ CN ×1 and dictionary matrix E ∈ CN ×Kτ Dν , respectively,
+corresponding to the single pilot and the null-guard interval
+xp ∈ CB×1 of the original transmit symbol vector x ∈ CN ×1.
+24While many formulations for the SNR exist in literature, including radarcentric metrics as used in [11], [15], we use the typical definition hinging
+on hp as used in [23], which already incorporates the effect of the radar
+cross-section parameter σrcs = 1 denoting that no power is lost due to the
+reflection.
+25In this case, the resolution limit defines how fine the search grid is; i.e.,
+it measures the estimation accuracy for the range and velocity if the estimate
+for ˆh, obtained as the output of the SotA and proposed algorithms, is perfect.
+10!2
+10!1
+100
+101
+([m]
+AlgorithmConvergence for Range and Velocity
+(SNR=0 dB, K=M=12 for OTFS, N=144 for AFDM)
+OTFS: FD-SBL(SotA) [31]
+OTFS: FD-PDA(Proposed)
+AFDM: FD-SBL(SotA) [31]
+AFDM: FD-PDA(Proposed)
+10 20 30 40 50 60 70 80
+Iteration
+10!1
+100
+101
+([m/s]
+Fig. 6. Convergence of SotA SBL and proposed PDA monostatic RPE
+schemes over OTFS and AFDM.
+-20 -10 0 10 20 30
+SNR(dB)
+10!4
+10!3
+10!2
+10!1
+100
+101
+Normalized Range RMSE: ([m]
+(AFDM, N=144, 1 target)
+Normalized RMSEof Range Estimate vs. SNRfor Pilot-only Sensing
+-20 -10 0 10 20 30
+SNR(dB)
+(AFDM, N=144, 2 targets)
+-20 -10 0 10 20 30
+SNR(dB)
+(AFDM, N=144, 4 targets)
+Pilot-only SBL(SotA) [31]
+Pilot-only PDA(Proposed)
+Pilot-only PDA(MFBound)
+Resolution Limit
+(a) Range Estimation Performance (SIC-enabled system, multiple
+targets).
+-20 -10 0 10 20 30
+SNR(dB)
+10!2
+10!1
+100
+101
+Normalized Velocity RMSE: ([m/s]
+(AFDM, N=144, 1 target)
+Normalized RMSEof Velocity Estimate vs. SNRfor Pilot-only Sensing
+-20 -10 0 10 20 30
+SNR(dB)
+(AFDM, N=144, 2 targets)
+-20 -10 0 10 20 30
+SNR(dB)
+(AFDM, N=144, 4 targets)
+Pilot-only SBL(SotA) [31]
+Pilot-only PDA(Proposed)
+Pilot-only PDA(MFBound)
+Resolution Limit
+(b) Velocity Estimation Performance (SIC-enabled system, multiple
+targets).
+Fig. 7. RMSE versus SNR performance of SotA SBL and proposed PDA
+monostatic RPE schemes over AFDM waveform, executed using only the
+single pilot and null-guard interval enabling SIC via a simple low-complexity
+analog dechirping and filtering [23], in a scenario with multiple targets.
+=============================
+TO BE PUBLISHED IN IEEE TRANSACTIONS ON WIRELESS COMMUNICATIONS (ACCEPTED) 15
+Consequently, both the SotA and proposed algorithms apply to
+monostatic RPE, such that the inherent self-interference from
+the LoS path can be cancelled via a simple low-complexity
+analog dechirping and filtering [23] as opposed to the costly
+solutions required for OFDM and OTFS systems.
+V. C ONCLUSION
+We offered two new ISAC-enabling contributions for the
+emerging AFDM waveform, namely, a PBiGaBP-based JCDE
+algorithm, which enables channel estimation with low pilot
+overhead, and a PDA-based RPE algorithm, which enables
+the BS to act as a monostatic radar, estimating the delay
+and Doppler parameters of multiple paths simultaneously.
+Using a generalized channel model under which OFDM, OTFS
+and AFDM can be directly compared, it was shown that
+the proposed algorithms outperform SotA alternatives and
+that AFDM is advantageous over OTFS and OFDM both
+for communications and sensing functionalities in doublydispersive channels.
+REFERENCES
+[1] K. Furuta, K. Ito, T. Takahashi, and S. Ibi, “Joint Channel and Data
+Estimation via Bayesian Parametric Bilinear Inference for OTFS Transmission,” in IEEE 20th Consum. Commun. Net. Conf. (CCNC) , 2024.
+[2] T. Wild et. al, “Joint Design of Communication and Sensing for Beyond
+5G and 6G Systems,” IEEE Access , vol. 9, 2021.
+[3] F. Liu et. al , “Integrated Sensing and Communications: Toward DualFunctional Wireless Networks for 6G and Beyond,” IEEE J. Sel. Areas
+Commun., vol. 40, no. 6, 2022.
+[4] C.-X. Wang et. al , “On the Road to 6G: Visions, Requirements, Key
+Technologies, and Testbeds,” IEEE Commun. Surveys Tuts. , vol. 25,
+no. 2, 2023.
+[5] N. Gonz ´alez-Prelcic et. al, “The Integrated Sensing and Communication
+Revolution for 6G: Vision, Techniques, and Applications,” Proc. IEEE,
+2024.
+[6] F. Liu, C. Masouros, A. P. Petropulu, H. Griffiths, and L. Hanzo, “Joint
+Radar and Communication Design: Applications, State-of-the-Art, and
+the Road Ahead,” IEEE Trans. Wireless Commun. , vol. 68, no. 6, 2020.
+[7] H. Wymeersch et. al, “Integration of Communication and Sensing in 6G:
+a Joint Industrial and Academic Perspective,” in IEEE 32nd Ann. Intern.
+Symp. on Pers., Indoor and Mobile Radio Comm. (PIMRC) , 2021.
+[8] Z. Wei et. al , “Integrated Sensing and Communication Signals Toward
+5G-A and 6G: A Survey,” IEEE Internet Things J. , vol. 10,no. 13, 2023.
+[9] L. Zheng et. al, “Radar and Communication Coexistence: An Overview:
+A Review of Recent Methods,”IEEE Sig. Proc. Mag., vol. 36, no. 5, 2019.
+[10] D. Tagliaferri et. al , “Integrated Sensing and Communication System
+via Dual-Domain Waveform Superposition,”IEEE Trans. Wireless Commun., 2023.
+[11] L. Gaudio, M. Kobayashi, G. Caire, and G. Colavolpe, “On the Effectiveness of OTFS for Joint Radar Parameter Estimation and Communication,” IEEE Trans. Wireless Commun. , vol. 19, no. 9, 2020.
+[12] S. K. Mohammed et. al , “OTFS—A Mathematical Foundation for
+Communication and Radar Sensing in the Delay-Doppler Domain,”
+IEEE BITS the Information Theory Magazine , vol. 2, no. 2, 2022.
+[13] Y . Geng, “A Novel Waveform Design for OFDM-Based Joint Sensing
+and Communication System,” in IEEE 3rd International Symposium on
+Joint Communications & Sensing (JC&S), Seefeld, Austria , 2023.
+[14] A. Gupta et. al , “An Affine Precoded Superimposed Pilot Based
+mmWave MIMO-OFDM ISAC System,” IEEE Open J. Commun. Soc. ,
+vol. 5, 2024.
+[15] K. Ranasinghe et. al , “Fast and Efficient Sequential Radar Parameter
+Estimation in MIMO-OTFS Systems,” in IEEE International Conference
+on Acoustics, Speech and Signal Processing (ICASSP) , 2024.
+[16] H. S. Rou et. al , “From OTFS to AFDM: A Comparative Study of
+Next-Generation Waveforms for ISAC in Doubly-Dispersive Channels
+[Special Issue on Sig. Proc. for the Integrated Sensing and Communications Revolution],” IEEE Sig. Proc. Mag. , vol. 41, no. 5, Nov. 2024.
+[17] L. Gaudio et. al , “OTFS vs. OFDM in the Presence of Sparsity: A Fair
+Comparison,” IEEE Trans. Wireless Commun. , vol. 21, no. 6, 2022.
+[18] R. Hadani et. al , “Orthogonal Time Frequency Space Modulation,” in
+IEEE Wireless Comm. and Networking Conference (WCNC) , 2017.
+[19] G. Surabhi et. al , “On the Diversity of Uncoded OTFS Modulation in
+Doubly-Dispersive Channels,” IEEE Trans. Wireless Commun. , vol. 18,
+no. 6, 2019.
+[20] A. Bemani, N. Ksairi, and M. Kountouris, “AFDM: A Full Diversity
+Next Generation Waveform for High Mobility Communications,” in
+IEEE International Conf. on Comm. Workshops (ICC Workshops) , 2021.
+[21] Y . Ni et. al , “An AFDM-Based Integrated Sensing and Communications,” in Intern. Symp. on Wireless Comm. Systems (ISWCS) , 2022.
+[22] A. Bemani, N. Ksairi, and M. Kountouris, “Affine Frequency Division
+Multiplexing for Next Generation Wireless Communications,” IEEE
+Trans. Wireless Commun. , vol. 22, no. 11, 2023.
+[23] ——, “Integrated Sensing and Communications with Affine Frequency
+Division Multiplexing,” IEEE Wireless Comm. Let. , vol. 13, no. 5, 2024.
+[24] K. Ito et. al , “Bilinear Gaussian Belief Propagation for Large MIMO
+Channel and Data Estimation,” in IEEE Global Comm. Conf. , 2020.
+[25] ——, “Bayesian Joint Channel and Data Estimation for Correlated Large
+MIMO with Non-orthogonal Pilots,” in IEEE Int. Conf. Comm. , 2021.
+[26] H. Iimori et. al, “Joint Activity and Channel Estimation for Extra-Large
+MIMO Systems,” IEEE Trans. Wireless Commun. , vol. 21, no. 9, 2022.
+[27] K. Ito et. al , “AoA Estimation-Aided Bayesian Receiver Design via
+Bilinear Inference for mmWave Massive MIMO,” in IEEE International
+Conference on Communications (ICC) , 2023.
+[28] T. Takahashi et. al , “Bayesian Bilinear Inference for Joint Channel
+Tracking and Data Detection in Millimeter-Wave MIMO Systems,”
+IEEE Trans. Wireless Commun. , vol. 23, no. 9, 2024.
+[29] M. Akrout, A. Housseini, F. Bellili, and A. Mezghani, “BiG-V AMP:
+The Bilinear Generalized Vector Approximate Message Algorithm,” in
+56th Asilomar Conference on Signals, Systems, and Computers , 2022.
+[30] J. Vila et. al, “Expectation-MaximizationBernoulli-GaussianApproximate
+Message Passing,” in 45th Asilomar Conf. on Sig., Sys. and Comp., 2011.
+[31] A. Mehrotra et. al, “Data-Aided CSI Estimation Using Affine-Precoded
+Superimposed Pilots in Orthogonal Time Frequency Space Modulated
+MIMO Systems,” IEEE Trans. Commun. , vol. 71, no. 8, 2023.
+[32] S. K. Dehkordi et. al , “Beam-Space MIMO Radar for Joint Communication and Sensing with OTFS Modulation,” IEEE Trans. Wireless
+Commun., vol. 22, no. 10, 2023.
+[33] W. Hong et. al , “Multibeam Antenna Technologies for 5G Wireless
+Communications,” IEEE Trans. Antennas Propag., vol. 65, no. 12, 2017.
+[34] C. Deng et. al , “Series-Fed Beam-Steerable Millimeter-Wave Antenna
+Design With Wide Spatial Coverage for 5G Mobile Terminals,” IEEE
+Trans. Antennas Propag. , vol. 68, no. 5, 2020.
+[35] O. Jo et. al, “Achieving 360◦ Coverage Dynamic and Switchable Beamforming Through Resource-Efficient Switchable Antennas for Future
+mmWave IoT Devices,” IEEE Trans. Ind. Electron., vol. 68, no. 9, 2021.
+[36] R. Bomfin et. al , “Low-Complexity Iterative Receiver for Orthogonal
+Chirp Division Multiplexing,”in IEEE W. C. and Net. Conf. Work. , 2019.
+[37] S. Khaledian et. al, “Inherent Self-Interference Cancellation for In-Band
+Full-Duplex Single-Antenna Systems,” IEEE Trans. Microw. Theory
+Tech., vol. 66, no. 6, 2018.
+[38] D. W. Bliss and S. Govindasamy, Dispersive and Doubly Dispersive
+Channels, Cambridge University Press, 2013.
+[39] Y . Wu et. al , “DFT-Spread Orthogonal Time Frequency Space System
+With Superimposed Pilots for Terahertz Integrated Sensing and Communication,” IEEE Trans. Wireless Commun. , vol. 22, no. 11, 2023.
+[40] P. Raviteja, K. T. Phan, Y . Hong, and E. Viterbo, “Interference Cancellation and Iterative Detection for Orthogonal Time Frequency Space
+Modulation,” IEEE Trans. Wireless Commun. , vol. 17, no. 10, 2018.
+[41] G. Matz, “On non-WSSUS wireless fading channels,” IEEE Trans.
+Wireless Commun., vol. 4, no. 5, 2018.
+[42] H. B. Mishra, “OTFS Channel Estimation and Data Detection Designs
+With Superimposed Pilots,” IEEE Trans. Wireless Commun. , vol. 21,
+no. 4, 2022.
+[43] X. Yang,“Sensing Aided Uplink Transmission in OTFS ISAC With Joint
+Parameter Association,” IEEE Trans. V eh. Technol., vol. 73, no. 6, 2024.
+[44] B. R. Hamilton et. al, “OFDM Pilot Design for Channel Estimation with
+Null Edge Subcarriers,”IEEETrans.WirelessComm.,vol. 10,no. 10,2011.
+[45] L. He et. al , “Pilot-Aided IQ Imbalance Compensation for OFDM
+Systems Operating Over Doubly Selective Channels,” IEEE Trans.
+Signal Process., vol. 59, no. 5, 2011.
+[46] F. Yang et. al , “Pilot Contamination in Massive MIMO Induced by
+Timing and Frequency Errors,” IEEE Trans. Wireless Commun. ,vol. 17,
+no. 7, 2018.
+[47] J. T. Parker and P. Schniter, “Parametric Bilinear Generalized Approximate Message Passing,” IEEE J. Sel. Topics Signal Process. ,vol. 10,
+no. 4, 2016.
+=============================
+TO BE PUBLISHED IN IEEE TRANSACTIONS ON WIRELESS COMMUNICATIONS (ACCEPTED) 16
+[48] K. Ito et. al, “Bilinear Gaussian Belief Propagation for Massive MIMO
+Detection With Non-Orthogonal Pilots,” IEEE Trans. Commun. , vol. 72,
+no. 2, 2024.
+[49] Q. Su and Y .-C. Wu, “On Convergence Conditions of Gaussian Belief
+Propagation,” IEEE Trans. Signal Process. , vol. 63, no. 5, 2015.
+[50] J. O. Smith, Spectral Audio Signal Processing , 2011.
+[51] J. T. Parker et. al , “Bilinear Generalized Approximate Message Passing—Part I: Derivation,” IEEE Trans. Sig. Process., vol. 62, no. 22, 2014.
+[52] Z. Yuan et. al , “Approximate message passing with unitary transformation for robust bilinear recovery,” IEEE Trans. Sig. Proc. , vol. 69, 2021.
+[53] L. Gaudio et. al, “Joint Radar Target Detection and Parameter Estimation
+with MIMO OTFS,” in IEEE Radar Conf. (RadarConf20) , 2020.
+[54] Y . Bar-Shalom, F. Daum, and J. Huang, “The Probabilistic Data Association Filter,” IEEE Control Systems Magazine , vol. 29, no. 6, 2009.
+[55] A. Fish et. al , “Delay-Doppler Channel Estimation in Almost Linear
+Complexity,” IEEE Trans. Inf. Theory , vol. 59, no. 11, 2013.
+[56] X. Gong and J. Zheng, “Two-Stage On-Grid Radar Parameter Estimation
+in OTFS based Dual-Function Radar-Communications,” in IEEE 24th
+Intern. Work. on Signal Proc. Adv. in Wireless Comm. (SPA WC) , 2023.
+[57] K. R. Murali and A. Chockalingam, “On OTFS Modulation for HighDoppler Fading Channels,” in Inf. Theory and App. Work. (ITA) , 2018.
+[58] O. Kanhere et. al , “Target Localization using Bistatic and Multistatic
+Radar with 5G NR Waveform,” in IEEE 93rd V ehicular Technology
+Conference (VTC2021-Spring), Helsinki, Finland , 2021.
+[59] L. Leyva et. al , “Two-stage estimation algorithm based on interleaved
+OFDM for a cooperative bistatic ISAC scenario,” inIEEE 95th V ehicular
+Technology Conference (VTC2022-Spring), Helsinki, Finland , 2022.
+[60] J. Zhu et. al, “AFDM-Based Bistatic Integrated Sensing and Communication in Static Scatterer Environments,” IEEE W. Commun. Lett. , 2024.
+[61] K. Ranasinghe et. al , “Blind Bistatic Radar Parameter Estimation for
+AFDM Systems in Doubly-Dispersive Channels,” arXiv:2407.05328,
+2024.
+[62] J. P. Vila et. al, “Expectation-Maximization Gaussian-Mixture Approximate Message Passing,” IEEE Trans. Sig. Process.,vol. 61,no. 19, 2013.
+[63] C. M. Bishop, Pattern Recognition and Machine Learning (Information
+Science and Statistics) , Berlin, Heidelberg: Springer-Verlag, 2006.
+[64] D. L. Donoho et. al , “Message passing algorithms for compressed
+sensing: I. motivation and construction,” IEEE Information Theory
+Workshop (ITW 2010, Cairo) , 2010.
+[65] H. Liu et. al , “Rigorous State Evolution Analysis for Approximate
+Message Passing With Side Information,” IEEE Trans. Inf. Theory ,
+vol. 69, no. 6, 2023.
+[66] T. Takahashi et. al , “Low-Complexity Large MIMO Detection via
+Layered Belief Propagation in Beam Domain,” IEEE Trans. Wireless
+Commun., vol. 21, no. 1, 2022.
+[67] S. Rangan, “Generalized approximate message passing for estimation
+with random linear mixing,” in IEEE Int. Symp. on Inf. Theory , 2011.
+[68] K. Takeuchi, “Rigorous Dynamics of Expectation-Propagation-Based
+Signal Recovery from Unitarily Invariant Measurements,” IEEE Trans.
+Inf. Theory , vol. 66, no. 1, 2020.
+[69] X. He et. al , “Auxiliary Variable-Aided Hybrid Message Passing for
+Joint Channel, Phase Noise Estimation and Detection for Multi-User
+MIMO Systems,” IEEE Open J. Commun. Soc. , vol. 4, 2023.
+.
+=============================
+TO BE PUBLISHED IN IEEE TRANSACTIONS ON WIRELESS COMMUNICATIONS (ACCEPTED) 17
+APPENDICES /ILLUSTRATIONS
+(30)
+(32)
+(37)
+(34)
+(37)
+(35)
+(33)
+(36)
+(39)
+(41)
+(39)
+(41)
+(47/49)
+(48/50)
+(44/45)
+(29a/46)
+Fig. 8. Diagram of the Proposed PBiGaBP-based JCDE in Algorithm 1.
+(61)
+(63)
+(65a)
+(76a)
+(69/70a)
+(76c)
+(65a)
+(65b)
+(69/70b)
+(68)
+Fig. 9. Diagram of the Proposed PDA-based RPE in Algorithm 3.
+=============================
+TO BE PUBLISHED IN IEEE TRANSACTIONS ON WIRELESS COMMUNICATIONS (ACCEPTED) 18
+Kuranage Roche Rayan Ranasinghe (Graduate
+Student Member, IEEE) obtained B.Sc. degrees in
+Electrical and Computer Engineering, as well as
+Robotics and Intelligent Systems (with a minor in
+Physics) from Constructor University (formerly Jacobs University Bremen) in 2023/2024, where he is
+currently pursuing a Ph.D. in Electrical Engineering.
+Within the fields of wireless communications and
+signal processing, his research interests encompass
+integrated sensing, communications and computing
+(ISCC), compressed sensing, Bayesian inference,
+belief propagation and optimization theory.
+Hyeon Seok Rou (Graduate Student Member, IEEE)
+has received the Ph.D. degree in Electrical Engineering in 2024 from Constructor University, Bremen, Germany, and the B.Sc. degree in Electrical
+and Computer Engineering (ECE) in 2021 from
+Jacobs University Bremen, Germany. He has received the Korea Institute of Science and Technology Europe Research Scholarship Award from The
+Korean Scientists and Engineers Association in the
+FRG (Verein Koreanischer Naturwissenschaftler und
+Ingenieure in der BRD e.V .) in 2022, and he was a
+visiting researcher at the Intelligent Communications Lab, Korea Advanced
+Institute of Science and Technology (KAIST) in 2023. His research interests
+include integrated sensing and communications (ISAC), signal processing
+in doubly-dispersive channels, high-mobility communication systems, multidimensional modulation, next-generation metasurfaces, B5G/6G V2X communication technologies, and quantum computing.
+Giuseppe Thadeu Freitas de Abreu (Senior Member, IEEE) received the B.Eng. degree in electrical engineering and the specialization Latu Sensu
+degree in telecommunications engineering from the
+Universidade Federal da Bahia (UFBa), Salvador,
+Bahia, Brazil in 1996 and 1997, respectively, and
+the M.Eng. and D.Eng. degrees in physics, electrical,
+and computer engineering from Yokohama National
+University, Japan, in March 2001 and March 2004,
+respectively. He was a postdoctoral fellow and later
+an adjunct professor (docent) in statistical signal
+processing and communications theory at the Department of Electrical and
+Information Engineering, University of Oulu, Finland from 2004 to 2006
+and from 2006 to 2011, respectively. Since 2011, he has been a professor
+of electrical engineering at Jacobs University, Bremen, Germany. From
+April 2015 to August 2018, he simultaneously held a full professorship
+at the Department of Computer and Electrical Engineering, Ritsumeikan
+University, Japan. His research interests include communications and signal
+processing, including communications theory, estimation theory, statistical
+modeling, wireless localization, cognitive radio, wireless security, MIMO
+systems, ultrawideband and millimeter wave communications, full-duplex and
+cognitive radio, compressive sensing, energy harvesting networks, random
+networks, connected vehicles networks, and many other topics. He received
+the Uenohara Award at Tokyo University in 2000 for his master’s thesis.
+He has been a co-recipient of the Best Paper Award at several international
+conferences. He was awarded prestigious JSPS, Heiwa Nakajima, and NICT
+Fellowships in 2010, 2013, and 2015, respectively. He served as an associate
+editor for the IEEE Transactions on Wireless Communications from 2009 to
+2014 and the IEEE Transactions on Communications from 2014 to 2017; and
+as an executive editor for IEEE Transactions on Wireless Communications
+from 2017 to 2021. He is currently serving as an editor to the IEEE Signal
+Processing Letters and the IEEE Communications Letters.
+Takumi Takahashi (Member, IEEE) received the
+B.E., M.E., and Ph.D. degrees in communication
+engineering from Osaka University, Osaka, Japan,
+in 2016, 2017, and 2019, respectively. From 2018 to
+2019, he was a Visiting Researcher at the Centre for
+Wireless Communications, University of Oulu, Finland. In 2019, he joined the Graduate School of Engineering, Osaka University, as an Assistant Professor. His current research interests include Bayesian
+inference, belief propagation, signal processing, and
+wireless communications. He received the 80th Best
+Paper Award from IEICE and the 2019 and 2023 Best Paper Awards from
+IEICE Communication Society. He was certified as an Exemplary Reviewer
+of IEEE Wireless Communications Letters in 2023.
+Kenta Ito (Graduate Student Member, IEEE) received the B.E. degree in electrical engineering from
+Toyama University, Japan, in 2019, and the M.E.
+degree in communication engineering from Osaka
+University, Japan, in 2021. He is currently pursuing
+the Ph.D. degree at the Graduate School of Engineering, Osaka University. His research interests include belief propagation, compressed sensing, signal
+processing, and wireless communications.

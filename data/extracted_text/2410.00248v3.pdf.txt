@@ -1,0 +1,1066 @@
+=============================
+STRENGTH IS BOUNDED LINEARLY BY BIRCH RANK
+BENJAMIN BAILY AND AMICHAI LAMPERT
+Abstract. Let f be a homogeneous polynomial over a field. For many fields,
+including number fields and function fields, we prove that the strength of f is
+bounded above by a constant multiple of the Birch rank of f. The constant depends
+only on the degree of f and the absolute transcendence degree of the field. This
+is the first linear bound obtained for forms of degree greater than three, partially
+resolving a conjecture of Adiprasito, Kazhdan and Ziegler.
+Our result has applications for the Hardy-Littlewood circle method. The circle
+method yields an asymptotic formula for counting integral zeros of (collections of)
+homogeneous polynomials, provided the Birch rank is sufficiently large – a natural
+geometric condition. Our main theorem implies that these formulas hold even if
+we only assume a similar lower bound on the strength of the (collection of) homogeneous polynomials – an arithmetic condition which is a priori weaker. This
+answers questions of Cook-Magyar [CM14] and Skinner [Ski97], and also yields a
+new proof of a seminal result of Schmidt [Sch85, Theorem II] as a consequence of
+Birch’s earlier work [Bir62].
+Over finite fields we obtain a quasi-linear bound for partition rank of tensors in
+terms of analytic rank, improving Moshkovitz-Zhu’s state of the art bound [MZ22].
+1. Introduction
+1.1. Background. Let K be a field and f ∈ K[x1, . . . , xn] a homogeneous polynomial of degree d. In 1962, Birch [Bir62] introduced the following notion of rank.
+Definition 1.1 (Birch rank). The Birch rank of f is
+Brk(f) = codimAn(x : ∇f(x) = 0).
+For K = Q, Birch obtained an asymptotic formula for the number of integer zeroes
+of f of bounded height, provided that Brk( f) is sufficiently large. We will call such a
+result a Birch-type result. Birch-type results have since been obtained in many other
+settings, including number fields [Ski97], function fields [Lee11], collections of forms of
+different degrees [BH17] and for solutions whose entries are all prime [CM14]. In the
+context of the Hardy-Littlewood circle method, or more generally when estimating
+exponential sums involving f, large Birch rank is a natural hypothesis as it allows
+good control of these sums.
+In 1985, Schmidt [Sch85] defined another notion of rank for polynomials.
+BB was supported by NSF grant DMS-2101075.
+AL was supported by NSF grant DMS-2402041.
+1
+arXiv:2410.00248v3 [math.NT] 2 Sep 2025
+=============================
+2 BENJAMIN BAILY AND AMICHAI LAMPERT
+Definition 1.2 (Strength). The strength of f is
+str(f) = min
+(
+s : f =
+sX
+i=1
+gihi
+)
+,
+where gi, hi ∈ K[x1, . . . , xn] are forms of degree less than d.
+Remark. Strength is sometimes known as Schmidt rank in the literature. The term
+‘strength’ was introduced by Ananyan and Hochster [AH20].
+If f = g1h1 + · · · + grhr, then {x : ∀i, gi(x) = hi(x) = 0 } ⊆ { x : ∇f(x) = 0 }, so
+Brk(f) ≤ 2 · str(f) is an easy consequence of Krull’s height theorem. The converse
+implication, however, is far from obvious and is the subject of this paper. Schmidt
+proved that when K = Q it is sufficient to assume only large strength in order to
+obtain an asymptotic formula for the number of integer solutions. We will call such
+a result a Schmidt-type result. We emphasize that Schmidt did not prove his result
+by showing that large strength implies large Birch rank, but instead by some ingenious alternative arguments. Because strength is defined via forms of lower degree,
+Schmidt’s result lends itself naturally to inductive arguments with consequences for
+the number of integer zeros of arbitrary forms.
+In the following decades, strength has found myriad applications ranging from
+additive combinatorics to commutative algebra. In 2009, motivated by the inverse
+conjecture for the Gowers norm, Green and Tao [GT09] proved that polynomials of
+high strength over finite fields have equidistributed values. Their result was extended
+and improved by many others, see e.g. [KL08; HS10; TZ12; Mil19; Jan20; BL23;
+CM23; LZ24b; MZ24a]. In 2020, Ananyan and Hochster [AH20] proved Stillman’s
+conjecture regarding the projective dimension of ideals in polynomial rings. Strength
+played a central role in their proof, as well as in subsequent related work, such as
+[ESS19; Dra19; BDE19; ESS21].
+In the original context of the Hardy-Littlewood circle method, however, Schmidt’s
+result has not been extended to other settings. The methods used in [Sch85] have
+proven difficult to adapt elsewhere, and the analogous Schmidt-type results are explicitly left open in the work of Skinner [Ski97] and Cook-Magyar [CM14].
+1.2. Results. Our main result bridges the gap between Birch-type results and Schmidttype results by showing that str(f) ≪d Brk(f) in all the extensions of Birch’s theorem
+mentioned above. This converts all of the Birch-type results above into Schmidt-type
+results, with the bound increasing by only a constant factor. As stated in the abstract,
+this answers questions raised by Skinner and Cook-Magyar, and recovers Schmidt’s
+seminal result as a consequence of Birch’s theorem. See section 2 for details.
+Bounds for strength in terms of Birch rank were obtained for cubics in [Der22],
+[AKZ21], and [CM22]; for quartics in [KP22]; and for arbitrary degree in [LZ24a],
+albeit only for some fields. More general results were obtained in [Bik+25] and
+[BDS24]. Adiprasito, Kazhdan and Ziegler conjectured in [AKZ21] that linear bounds
+hold for all degrees.
+=============================
+STRENGTH IS BOUNDED LINEARLY BY BIRCH RANK 3
+Conjecture 1.3. Suppose that char(K) = 0 or char(K) > d. Then
+str(f) ≪d Brk(f).
+So far, this conjecture has been proven only for d ≤ 3. Our main result partially
+resolves conjecture 1.3. To state it, we first define
+r = r(K) =
+(
+trdeg(K/Q) + 1 , char(K) = 0,
+max(trdeg(K/Fp), 1), char(K) = p > 0. .
+Our result is then as follows.
+Theorem 1.4. Suppose that char(K) = 0 or char(K) > d.
+(1) If K is infinite then str(f) ≤ C(d, K) · Brk(f), where
+C(d, K) = (2d−1 − 1)(d − 1)r+1
+ d
+⌊d/2⌋
+
+.
+(2) If K is finite then str(f) ≪d Brk(f) · log(Brk(f) + 1).
+Theorem 1.4 for finite fields complements the results of Moshkovitz-Zhu [MZ24a]
+to improve their current record bound for partition rank in terms of analytic rank for
+tensors. The relevant definitions are given in §2. We obtain the following.
+Theorem 1.5. Suppose F is a multi-linear map of degree d over a finite field. Then
+prk(F ) ≪d ark(F ) · log(ark(F ) + 1).
+Remark. Theorems 1.4 and 1.5 for finite fields were recently proved independently
+in [MZ24a] based on recent results in [CY24; MZ24b]. The results of [CY24; MZ24b]
+are obtained by a different method than ours and lead to slightly weaker bounds.
+Layout of the paper. In §2 we state our results for multi-linear forms in detail and
+describe some applications of theorem 1.4 for the Hardy-Littlewood circle method.
+In §3 we recall known results and use these to show that our results all follow from
+theorem 2.5. We then describe the structure of the proof of this theorem. In §4 we
+make some reductions regarding the fields we must consider, and establish results
+relating point counting to dimension - including an asymptotic characterization of
+geometric rank. In §5 we prove theorem 2.5 in positive characteristic and in §6 we
+prove theorem 2.5 in characteristic zero.
+Acknowledgements. The first author is grateful to Karen Smith for feedback on§4.
+The second author is grateful to Andrew Snowden for suggesting the Weil restriction
+argument of lemma 4.2 and to Guy Moshkovitz for valuable conversations.
+2. Multi-linear results and applications of theorem 1.4
+2.1. Multi-linear results. Let V be a finite-dimensional vector space over K and
+let F : V d → K be a multi-linear map, i.e. a tensor of degree d. The analogue of Birch
+rank in the multi-linear setting is geometric rank, which was defined by Kopparty,
+Moshkovitz and Zuiddam [KMZ20].
+=============================
+4 BENJAMIN BAILY AND AMICHAI LAMPERT
+Definition 2.1 (Geometric rank). The geometric rank of F is grk(F ) = codimV d−1 SF ,
+where
+SF =
+ 
+(x1, . . . , xd−1) ∈ V d−1 : F (x1, . . . , xd−1, ·) ≡ 0
+
+.
+There is also a multi-linear analogue of strength, called partition rank. This was
+introduced by Naslund in [Nas20].
+Definition 2.2 (Partition rank) . We say that F has partition rank one if there
+exists a subset ∅ ̸= I ⊊ [d] such that F (x1, . . . , xd) = G((xi)i∈I) · H((xj)j∈[d]\I), where
+G : V |I| → K and H : V d−|I| → K are nonzero multi-linear forms. In general, the
+partition rank of F is
+prk(F ) = min{r : F = F1 + . . . + Fr},
+where the Fi : V d → K are multi-linear forms of partition rank one.
+The multi-linear version of theorem 1.4 can then be stated as follows.
+Theorem 2.3. Let r = r(K) be as in theorem 1.4.
+(1) For infinite K we have
+prk(F ) ≤ (2d−1 − 1)(d − 1)rgrk(F ),
+(2) For finite K we have
+prk(F ) ≪d grk(F ) · log(grk(F ) + 1).
+Remark. Note that there is no restriction on the characteristic in the above theorem.
+All of our results will follow from a novel technical result relating geometric rank
+and another notion – analytic rank. For finite fields, analytic rank is an arithmetic
+version of geometric rank, introduced by Gowers and Wolf in [GW11]. We extend
+their definition to infinite fields.
+Definition 2.4 (Analytic rank).
+(1) For K = Fq, the analytic rank of F is
+ark(F ) = logq
+ q(d−1) dim V
+|SF (K)|
+
+.
+(2) For infinite K, the analytic rank is
+ark(F ) = codimV d−1 SF (K),
+where the closure is taken with respect to the Zariski topology.
+We now state our main technical result, which is of independent interest. Informally, we show that varieties defined by systems of multi-linear equations are full of
+rational points.
+Theorem 2.5.
+(1) For infinite K we have ark(F ) ≤ (d − 1)r · grk(F ), where r = r(K) is defined
+as in theorem 1.4.
+(2) For finite K we have ark(F ) ≤ (d − 1) · grk(F ).
+We will explain how this result implies theorems 1.4, 1.5 and 2.3 in §3.
+=============================
+STRENGTH IS BOUNDED LINEARLY BY BIRCH RANK 5
+2.2. Applications for the Hardy-Littlewood circle method. Let f = (f1, . . . , fs)
+be a collection of homogeneous forms of degree d in K[x1, . . . , xn]. All of the results
+we will discuss in this subsection apply also for systems of forms of varying degrees,
+but we stick to one fixed degree for clarity of exposition. We now need Birch rank for
+tuples of forms.
+Definition 2.6 (Birch rank for tuples). The Birch rank of f is
+Brk(f) = codimAn(x : rk(J(x)) < s),
+where J(x) is the matrix of partial derivatives.
+When K is a number field or a function field, we adopt Schmidt’s terminology
+from [Sch85] and say that f is a Hardy-Littlewood system, or HLS for short, when
+the number of common integer zeroes of f obeys the asymptotic formula predicted
+by the Hardy-Littlewood circle method.
+Example 2.7. Let K = Q. If f is an HLS, then
+{x ∈ [−P, P]n ∩ Zn : fi(x) = 0 for all 1 ≤ i ≤ s} = JSP n−ds + o(P n−ds),
+where J, S are the singular integral and singular series respectively. We note that
+JS > 0 whenever the vanishing locus of f contains a nonsingular rational point. For
+further details on the case K = Q see [Sch85, Section 3]; for the case of a general
+number field see [Ski97, Lemma 6].
+The following result was first proved by Birch forK = Q [Bir62] and then extended
+by Skinner to number fields [Ski97] and Lee to function fields [Lee11].
+Theorem 2.8 (Birch, Skinner, Lee). Let K be a number field or a function field Fq(t)
+with characteristic > d. If Brk(f) > s(s + 1)(d − 1)2d−1 then f is a HLS.
+Cook and Magyar [CM14] proved the striking result that for K = Q and d ≥ 2 a
+similar hypothesis implies an asymptotic for the number of integer solutions whose
+entries are all prime numbers, with an appropriately modified asymptotic formula
+(For d = 1 they require a different notion of rank, since for example the smooth
+linear form x1 has no zeros with all entries prime, no matter how large n is). When
+such a formula holds, we call f a prime HLS.
+Theorem 2.9 (Cook-Magyar). Let K = Q and d ≥ 2. There exists a constant α(d, s)
+such that if Brk(f) > α(d, s) then f is a prime HLS.
+We say that the above results are of Birch-type, since the hypothesis is a lower
+bound on the Birch rank.
+In a celebrated result [Sch85], Schmidt extended Birch’s original theorem to the
+setting where we assume only a lower bound on the strength of f . To state Schmidt’s
+result, we first define strength for tuples of forms.
+Definition 2.10 (Strength for tuples). The strength of f is
+str(f) = min {str(a1f1 + . . . + asfs) : a1, . . . , as ∈ K not all zero } ,
+where the zero form has strength zero.
+=============================
+6 BENJAMIN BAILY AND AMICHAI LAMPERT
+Schmidt’s result is as follows.
+Theorem 2.11 (Schmidt). Let K = Q. There exists a constant β = β(d) such that
+if str(f) ≥ βs2 then f is a HLS.
+Recalling the easy inequality Brk( f) ≤ 2str(f), we see that Schmidt’s theorem
+implies Birch’s theorem, albeit with a bound which has worse dependence on d. The
+true utility of Schmidt’s result, however, lies in the fact that forms not satisfying
+the hypotheses can by definition be decomposed into forms of lower degree. This
+inductive process allowed him to deduce results about asymptotic counts of integer
+zeroes for arbitrary systems of forms. As we mentioned earlier, Schmidt did not
+deduce his result from Birch’s theorem by showing that str( f) is bounded above
+by some function of Brk( f), but instead by a novel alternative argument. We call
+theorem 2.11 a Schmidt-type result, since the hypothesis is a lower bound on strength.
+Schmidt’s argument has proven difficult to adapt to other settings, and to our
+knowledge there are no further Schmidt-type results in the literature. Both Skinner [Ski97] and Cook-Magyar [CM14] speculate about the possibility of obtaining
+Schmidt-type results in their settings and discuss the challenges this would present.
+Theorem 1.4 directly implies that all of the Birch-type results above yield a Schmidttype result with a comparable bound. Before stating this, we need an extension for
+tuples of forms.
+Lemma 2.12. When K has characteristic zero we have
+str(f) ≤ Cs · (Brk(f) + s − 1),
+where C = C(d, K) is the constant of theorem 1.4.
+Proof. This follows by an argument which we learned from A. Polishchuk. First, note
+that
+{x ∈ K
+n
+: rk(J(x)) < s} =
+[
+a∈Ps−1
+K
+{x ∈ K
+n
+: ∇(a1f1 + . . . + asfs)(x) = 0}.
+Consequently, we have
+(1) min
+a∈Ps−1
+K
+Brk(a1f1 + . . . + asfs) ≤ Brk(f) + s − 1.
+Now, suppose the minimum is obtained for some 0 ̸= a ∈ K
+s
+and write η = Brk(a·f).
+We claim that there exists 0̸= b ∈ K s with Brk(b·f) ≤ sη. Theorem 1.4 and inequality
+(1) then imply
+str(b · f) ≤ C · sη ≤ Cs · (Brk(f) + s − 1),
+completing the proof. To prove the claim about the existence of such a b, let F be
+the subspace of sp K(f1, . . . , fs) spanned by the Galois conjugates of a · f . By Galois
+descent, this has a basis consisting of forms in spK(f1, . . . , fs). Let b · f be one of these
+basis elements. Since dim( F) ≤ s, we can write b · f =Ps
+i=1 βiσi(a · f) where βi ∈ K
+and the σi are field automorphisms. Clearly we have Brk( σi(a · f)) = Brk(a · f) = η
+for all 1 ≤ i ≤ s. Birch rank is subadditive, so we get Brk( b · f) ≤ sη as claimed. □
+=============================
+STRENGTH IS BOUNDED LINEARLY BY BIRCH RANK 7
+Now we can convert the above Birch-type results to Schmidt-type results. In particular, this yields a new proof of Schmidt’s theorem 2.11.
+Proposition 2.13. There exists a constant γ = γ(d) such that the following holds:
+(1) If K is a number field and str(f) > γ · s3 then f is a HLS.
+(2) Suppose that K = Q and d ≥ 2. If str(f) > γ · α(d, s) then f is a prime HLS,
+where α(d, s) is any constant such that theorem 2.9 holds.
+(3) Suppose that K = Fq(t) has characteristic > d and that s = 1. If str(f) > γ
+then f is a HLS.
+Proof. This follows immediately by combining theorems 2.8 and 2.9 with lemma 2.12.
+□
+Remark. Two remarks are in order here. The first is that we get a result over
+function fields only for a single form. This is due to the absence of a suitable analogue
+of lemma 2.12. The second is that the above proposition reproves Schmidt’s theorem
+2.11 but with a cubic dependence on s rather than quadratic. However, the quadratic
+dependence can also be recovered by using a refinement of Birch’s theorem due to
+Dietmann [Die14] and independently Schindler [Sch15]. We do not give a proof of
+this here, but the interested reader should have no difficulty filling in the details.
+3. Reduction to theorem 2.5 and proof sketch
+In this section we assume theorem 2.5 holds and use it to deduce our other results:
+theorems 1.4, 1.5 and 2.3. Then we discuss the plan of the proof of theorem 2.5.
+3.1. Proof of theorem 1.4. We begin by explaining how theorem 1.4 follows from
+its multi-linear analogue theorem 2.3. Suppose that V is a finite-dimensional vector
+space over K and that f ∈ SymdV. There is an associated symmetric multi-linear
+form ˜f : V d → K given by
+˜f(h1, . . . , hd) = ∇h1 . . .∇hdf(0),
+which satisfies ˜f(x, . . . , x) = d!f(x). It is not difficult to see that the strength of f
+and the partition rank of ˜f are closely related.
+Lemma 3.1 ([LZ24a, claim 3.2]). If K has characteristic zero or > d then
+str(f) ≤ prk( ˜f) ≤
+ d
+⌊d/2⌋
+
+str(f).
+We need the following key lemma.
+Lemma 3.2 ([KLP24], theorems 1.3 and A.1) .
+(1) Suppose that K is algebraically closed and that the characteristic of K does
+not divide d. Then
+Brk(f)
+2 ≤ str(f) ≤ (d − 1) · Brk(f).
+=============================
+8 BENJAMIN BAILY AND AMICHAI LAMPERT
+(2) Suppose that K is infinite and that F : V d → K is multi-linear. Then
+grk(F ) ≤ prk(F ) ≤ (2d−1 − 1) · ark(F )
+Proof of theorem 1.4 assuming theorem 2.3. Let str(f) denote the strength of f in
+K[x1, . . . , xn], where K is the algebraic closure of K. Similarly, let prk( ˜f) denote the
+partition rank of ˜f when considered as a multi-linear map over K. By lemmas 3.2
+and 3.1 we get
+grk( ˜f) ≤ prk( ˜f) ≤
+ d
+⌊d/2⌋
+
+· str(f) ≤ (d − 1)
+ d
+⌊d/2⌋
+
+· Brk(f).
+By theorem 2.3 and lemma 3.1 we have
+str(f) ≤ prk( ˜f) ≤ (2d−1 − 1)(d − 1)r+1
+ d
+⌊d/2⌋
+
+· Brk(f)
+when K is infinite and
+str(f) ≤ prk( ˜f) ≪d Brk(f) · log(Brk(f) + 1)
+when K is finite. □
+3.2. Proof of theorem 2.3. Suppose first that K = Fq is a finite field. For l ≥ 1
+we write Fl for the multi-linear map F ⊗ Fql : (V ⊗ Fql)d → Fql. Note the following
+simple inequality.
+Lemma 3.3 ([CM23], proof of corollary 1) . We have prk(F ) ≤ l · prk(Fl).
+The heavy lifting will be done by the following result of Moshkovitz and Zhu.
+Proposition 3.4 ([MZ24a], theorem 1.6 for ε = 1). There exists a constant C = C(d)
+such that the following holds: For any a ≥ 1, if ark(Fl) ≤ a and ql ≥ C(a + 1)d−2
+then prk(Fl) ≤ 2d−1a.
+Proof of theorem 2.3 for finite fields. Let r = grk( F ). Theorem 2.5 implies that
+ark(Fl) ≤ (d − 1)r for all l ≥ 1. Let
+l = ⌈log C + (d − 2) log ((d − 1)r + 1)⌉,
+where C = C(d) is the constant of proposition 3.4. Note that l ≪d log(r + 1). Our
+choice of l guarantees that ql ≥ 2l ≥ C[(d − 1)r + 1]d−2 so we may apply proposition
+3.4 with a = (d − 1)r to obtain
+prk(Fl) ≤ 2d−1(d − 1)r.
+Applying lemma 3.3 gives
+prk(F ) ≤ l · 2d−1(d − 1)r ≪d r log(r + 1).
+□
+The case of an infinite field is comparatively immediate.
+=============================
+STRENGTH IS BOUNDED LINEARLY BY BIRCH RANK 9
+Proof of theorem 2.3 for infinite fields. By theorem 2.5 and lemma 3.2, we have
+prk(F ) ≤ (2d−1 − 1) · ark(F ) ≤ (2d−1 − 1)(d − 1)r · grk(F ).
+□
+3.3. Proof of theorem 1.5. Again, K = Fq is finite and F : V d → K is a multilinear form. We need the following lemma.
+Lemma 3.5. We have grk(F ) ≪d ark(F ).
+Proof. The inequality ark( F ) ≥ grk(F ) · (1 − logq(d − 1)) was established in [CM22,
+Proposition 4.1] (they only state the case d = 3, but the proof is identical for arbitrary
+d). We deduce that for q ≥ (d − 1)2 we have grk(F ) ≤ 2 · ark(F ).
+To handle small fields, we use the inequality ark( Fl) ≤ ld−1 · ark(F ), proved in
+[CM23, Proof of corollary 1]. Choosing l = ⌈2 log(d − 1)⌉, we have ql ≥ 2l ≥ (d − 1)2
+so we obtain
+grk(F ) = grk(Fl) ≤ 2 · ark(Fl)
+≤ 2ld−1ark(F ) ≤ 2 · (2 log(d − 1) + 1)d−1 · ark(F ).
+□
+Proof of theorem 1.5. By lemma 3.5 and theorem 2.3 we have
+prk(F ) ≪d grk(F ) log(1 + grk(F )) ≪d ark(F ) log(1 + ark(F )).
+□
+Structure of the proof of theorem 2.5. We begin by applying Weil restriction to
+reduce to the case of purely transcendental extensions of either Q or Fq. By choosing
+a basis for V we may assume without loss of generality that F has coefficients in
+A, where A = Z[t1, . . . , ts] or A = Fq[t1, . . . , ts], respectively. The quotients of A by
+maximal ideals are finite fields, and we consider the reductions of F over these finite
+fields. We prove a characterization of geometric rank via the asymptotic count of
+singular points for these reductions.
+The chief novel technique in our proof lies in the next step. We employ a scaling
+inequality for zeroes of systems of multi-linear equations to deduce that many of these
+singular points have small height and therefore lift to genuine singular points of F .
+For finite fields, there is one final step consisting of estimating the size of the fibers
+of the “evaluation at zero” map, which sends singular points with coefficients in Fq[t]
+to singular points with coefficients in Fq.
+4. Weil restriction, dimension and Point Counting
+Definition 4.1. Let K be a field. Let DK,d denote the least positive integer such
+that for any finite dimensional vector space V over K and any multi-linear map
+G : V d−1 → V , we have
+(2) codim V d−1 ZG(K) ≤ DK,d · codimV d−1 ZG,
+where ZG = (G(x) = 0).
+=============================
+10 BENJAMIN BAILY AND AMICHAI LAMPERT
+The point of this section is to show how we can relate the constants DK,d, DL,d
+when L is an extension field or a residue field of K.
+4.1. Weil Restriction. Our first result deals with finite separable extensions.
+Lemma 4.2 (Weil restriction). Let L/K be a finite separable extension of infinite
+fields. Then DL,d ≤ DK,d.
+Proof. Let ℓ = [ L : K]. Let V be a finite-dimensional vector space over L and
+G : V d−1 → V a multi-linear form. Denote by VK the K-vector space (of dimension ℓ · dim V ) and by GK : V d−1
+K → VK the multi-linear form (over K) obtained by
+restricting scalars. By [BLR90], §7.6, Theorem 4, we have:
+(3) RL/K(ZG) ∼= ZGK .
+By [Ji+22], Corollary 3.8 we have ℓ · codimV d−1(ZG) = codim V d−1
+K
+(ZGK). By the
+definitions of Zariski closure and Weil restriction, we have ZGK(K) ⊂ RL/K(ZG(L)).
+Moreover, RL/K(ZG(L)) is closed in V d−1
+K ([BLR90], §7.6, Proposition 2), so
+ZGK(K) ⊂ RL/K(ZG(L)).
+Taking codimensions, we obtain the inequality
+(4) codim V d−1
+K
+ZGK(K) ≥ ℓ · codimV d−1 ZG(L).
+We may now apply eqs. (2) to (4) to obtain:
+codim ZG(L) ≤ codim ZGK(K)
+ℓ ≤ DK,d codim ZGK
+ℓ = DK,d codim ZG.
+□
+Next, we may reduce the proof of theorem 2.5 (1) to the case of purely transcendental extensions of Q or Fq.
+Proposition 4.3 (Reduction to Pure Transcendental Case) . Suppose theorem 2.5
+(1) holds for the fields K = Q, Fq(t) and their purely transcendental extensions, and
+suppose theorem 2.5 (2) holds. Then theorem 2.5 (1) holds.
+Proof. We consider three types of infinite field K:
+(i) A field of infinite transcendence degree over Q or Fq
+(ii) A field of finite transcendence degree over Q or Fq(t)
+(iii) An infinite field contained in Fp for some p.
+In case (i), the result is trivial (and also meaningless).
+For case (ii), let F be a d-tensor with coefficients in K. Let K ′ ⊆ K denote the
+subfield generated by the coefficients of F over the prime field of K. By construction, the parameter r satisfies r(K ′) ≤ r(K). Let V ′ be a K ′-vector space and let
+F ′ : (V ′)d → K ′ be such that F ′
+K ∼= F .
+Every finitely-generated extension of a perfect field admits a separating transcendence basis (see [Alb38], Theorem 3 or [Wae38], Lemma 1), so in particular, K ′ is isomorphic to a finite separable extension of the rational function fieldQ(t1, . . . , tr(K′)−1)
+=============================
+STRENGTH IS BOUNDED LINEARLY BY BIRCH RANK 11
+or Fq(t1, . . . , tr(K′)). By assumption, theorem 2.5 holds for Q(t1, . . . , tr(K′)−1) and
+Fq(t1, . . . , tr(K′)), so lemma 4.2 implies that theorem 2.5 holds for K ′. Consequently,
+we have
+ark(F ) ≤ ark(F ′) ≤ (d − 1)r(K′)grk(F ′) ≤ (d − 1)r(K)grk(F ′) = (d − 1)r(K)grk(F ).
+We will return to the proof of case (iii) after a brief interlude with necessary results.
+□
+Definition 4.4 (Complexity). Suppose an affine variety Z ⊆ AN is cut out (set
+theoretically) by polynomials P1, . . . , Pm. Then the complexity of Z is equal to
+max(N, m, deg(P1), . . . ,deg(Pm)).
+Lemma 4.5 ([Tao12], Lemma 1 or [LW54], Lemma 1). Let Z be an affine variety of
+complexity at most M defined over Fq. Then
+|Z(Fq)| ≪ M qdim Z.
+Remark. Lang and Weil ([LW54]) gave implied constants for the bounds in lemma 4.5
+and lemma 4.8) in terms of three parameters: dim Z, deg Z, N. As in [Tao12], we
+combine these three parameters into one parameter: complexity. While this new parameter is apparently less robust, since we do not care about the implied constants
+from these two results, definition 4.4 allows us to simplify the rest of our arguments
+in this section.
+As a consequence of lemma 4.5, we are able to prove case (iii) of proposition 4.3.
+End of proof of proposition 4.3. Fix a multi-linear form F over K ⊆ Fp. The coefficients of F lie in some finite subfield Fq for some q = pe. Let V ′ be an Fq-vector
+space and let F ′ : ( V ′)d → Fq be a multi-linear form such that F ′
+K ∼= F . Write
+K =S
+i>0 Fqei, where 1 = e1 < e 2 < . . . is an increasing sequence of positive integers.
+Applying lemma 4.5 to Z = SF (K), we obtain
+dim Z ≥ lim sup
+i→∞
+logqei |Z(Fqei)|,
+or equivalently
+(5) ark( F ) ≤ lim inf
+i→∞
+ark(F ′
+ei).
+By theorem 2.5 (2), the right-hand side of eq. (5) is bounded above by ( d − 1)grk(F ),
+proving the claim. □
+4.2. Reduction to Finite Fields and the Lang-Weil Bound.Kopparty, Moshkovitz,
+and Zuiddam proved the following result which connects the geometric rank of a dtensor over Q to the analytic ranks of a family of prime characteristic models.
+Proposition 4.6 ([KMZ20], Theorem 8.1). Let F : (Zn)d → Z be a d-tensor. Then
+we have
+lim inf
+p→∞
+ark(F ⊗Z Fp) = grk(F ⊗Z Q).
+=============================
+12 BENJAMIN BAILY AND AMICHAI LAMPERT
+For our purposes, we require an analogous result for ad-tensor F : (Fq[t]n)d → Fq[t].
+The remainder of this section will be devoted to the proof of the following proposition.
+Proposition 4.7. Let A = Fq[t], K = Fq(t) and let F : ( An)d → A be a d-tensor.
+We have
+(6) lim inf
+p∈max Spec A,|A/p|→∞
+ark(F ⊗A A/p) = grk(F ⊗A K).
+Lemma 4.8 ([Tao12], Theorem 2 or [LW54], Theorem 1) . Suppose Z is an affine
+variety of complexity at most M defined over Fq. Let c = c(Z) be the number of
+top-dimensional geometrically irreducible components of Z. Then
+|Z(Fq)| = (c + OM(q−1/2))qdim Z.
+We are now ready to begin the setup for proposition 4.7. Let A = Fq[t] for a finite
+field Fq. Let K = Fq(t) = Frac( A). A variety X/K can be viewed as the generic
+point of a finite type A-scheme X. In this subsection, we’ll build up results that will
+allow us to connect properties of X to properties of closed fibers of X over Spec(A).
+The next two propositions are standard results on constructible properties of schemes.
+Lemma 4.9 ([Sta], Tag 0559). Let X → Y be a morphism of schemes. Assume
+• Y is irreducible with generic point η,
+• Xη is geometrically irreducible,
+• X → Y is finite type.
+Then there exists a nonempty open V ⊆ Y such that XV → V has geometrically
+irreducible fibers.
+Lemma 4.10 ([Sta],Tag 0559). Let X → Y be a morphism of schemes. Assume that
+• Y is irreducible with generic point η,
+• dim Xη = d,
+• X → Y is finite type.
+Then there exists a non-empty open V ⊆ Y such that the fibers of XV → V are
+d-dimensional.
+Lemma 4.11. Let A = Fq[t], and set K := Fq(t). Let L/K be a finite extension
+and let B denote the integral closure of A in L. Then there are infinitely many pairs
+(p ∈ Spec A, q ∈ Spec B) such that q ∩ A = p and A/p → B/q is an isomorphism. In
+this construction, each p occurs in at most one pair.
+Proof. By lemma A.4, there is an infinite collection P of prime elements π ∈ A such
+that for each π, there is a field embedding απ : L → Kπ, where Kπ is the π-adic
+completion of K. Let π ∈ P . Since B is integral over A and A∧π is integrally closed
+in Kπ, we have απ(B) ⊆ A∧π.
+Consequently, we consider the ring map βπ : B
+απ
+− →A∧π → A/π. Let pe denote the
+inseparable degree of L/K. Since βπ extends the Frobenius iterate F e : A → A, the
+image of βπ contains (A/π)pe
+. As A/π is a finite field, we have that βπ is surjective,
+hence B/ker βπ ∼= A/π. As π ∈ ker βπ, the prime ideal ker βπ lies over ( π), so the
+infinite set {((π), ker βπ) : π ∈ P } satisfies the desired properties. □
+=============================
+STRENGTH IS BOUNDED LINEARLY BY BIRCH RANK 13
+Lemma 4.12. Let A = Fq[t], and set K := Fq(t). Let X be a finite-type Ascheme with generic fiber X. There are infinitely many primes p ∈ Spec A such
+that the irreducible components of the fiber Xp are geometrically irreducible and also
+dim Xp = dim X.
+Proof. Let L be a finite extension of K such that the irreducible components of
+X ×Spec K Spec L are geometrically irreducible. Let B denote the integral closure of
+A in L and let Y := X ×Spec A Spec B. Consider the map Y → Spec A. The fiber of
+Y over K is given by
+Y ×Spec AK ∼= X ×Spec A Spec(B ⊗A K) ∼= X ×Spec A Spec L.
+Consequently, we denote this fiber by XL.
+Applying lemma 4.9 once for each irreducible component ofXL, there is a nonempty
+open set U ⊆ Spec A such that the fibers of Y over each s ∈ U decompose into geometrically irreducible components. Moreover, by lemma 4.10, there exists a nonempty
+open set V ⊆ Spec A such that dim Xs = dim X for all s ∈ V .
+Apply lemma 4.11 to the extension K/L to obtain an infinite set Q of pairs {(p, q)}.
+Since A is integral and 1-dimensional, the complement of U ∩ V in Spec A is finite, so
+we may replace Q by an infinite subset Q′ ⊆ Q such that p ∈ U ∩ V for all (p, q) ∈ Q′.
+For each (p, q) ∈ Q′, factorize pB = qepJp for some ideal Jp ⊆ B coprime to q. The
+reduced fiber of Y over Spec A/p is given by
+(Yp)red = (Y ×Spec A Spec(A/p))red
+∼= (X ×Spec A(Spec B/qep ⊔ Spec B/Jp)red
+∼= (Xp)red ⊔ (X ×Spec A Spec B/Jp))red
+As p ∈ U, the irreducible components of Yp are geometrically irreducible. In particular, as ( Xp)red is a connected component of ( Yp)red, the irreducible components
+of ( Xp)red are geometrically irreducible, hence the same holds for Xp. Moreover, by
+assumption that p ∈ V , we have dim Xp = dim X. □
+Combining the above lemma with the two point-counting estimates, we have the
+following.
+Lemma 4.13. Let A = Fq[t], and set K := Fq(t). Let X be an affine, finite-type
+A-scheme with generic fiber X. Then we have
+lim sup
+p∈max Spec A,|A/p|→∞
+log | Xp(A/p)|
+log |A/p| = dim X.
+Proof. By lemma 4.10, we have dim Xp = dim X for all but finitely many primes p.
+As the complexity of Xp is upper-bounded by the complexity of X, by lemma 4.5 we
+have
+lim sup
+p∈max Spec A,|A/p|→∞
+log | Xp(A/p)|
+log |A/p| ≤ dim X.
+In other direction, lemma 4.12 implies that for infinitely many primes p ∈ Spec A,
+dim Xp = dim X and Xp has a top-dimensional geometrically irreducible component.
+=============================
+14 BENJAMIN BAILY AND AMICHAI LAMPERT
+By lemma 4.8 we have the following asymptotic, which completes our proof.
+log | Xp(|A/p|)|
+log |A/p| ≥ dim X + log(1 + OX(|A/p|−1/2))
+log |A/p| .
+□
+The proof of proposition 4.7 is an immediate consequence:
+Proof. Apply lemma 4.13 to SF to obtain
+lim sup
+|A/p|→∞
+log |SF ⊗AA/p(A/p)|
+log |A/p| = dim SF ⊗AK.
+Subtract both sides from n(d − 1) to conclude the result. □
+5. Proof of theorem 2.5 in positive characteristic
+Fix a d-tensor F over K = Fq(t). To bound the analytic rank of F in terms of the
+geometric rank, one proceeds as follows:
+(1) First, change bases so that F has coefficients in A = Fq[t]. The variety
+SF = (F (x, ·) ≡ 0) ⊆ An(d−1)
+A
+has generic fiber SF , giving an integral model for SF over A.
+(2) Using proposition 4.7, one shows that many fibers of SF over Spec A/p have
+many A/p-rational points.
+(3) Next, using a scaling result, one can promote some of these A/p-points of SF
+to A-points of small height.
+(4) Using Noether normalization, these A-points of small height give a lower
+bound on dim SF in terms of grk( F ), which in turn yields the upper bound
+ark(F ) ≤ (d − 1)grk(F ).
+(5) For finite fields, we extend to Fq(t), apply the above argument, and then
+bound the size of fibers of the map evaluating at t = 0.
+By induction on the transcendence degree, one can deduce a bound for Fq(t1, . . . , tr).
+We begin with a lemma, inspired by a covering argument in [Sch85], that will be
+crucial for step (3).
+Lemma 5.1 (Scaling). Let H, H ′ be finite abelian groups and G : H d−1 → H ′ a
+multi-linear map. Suppose φ : H → L is a group homomorphism and define
+N y(G) = |{x ∈ H d−1 : G(x) = 0, φ(xi) = yi}|
+for any y = (y1, . . . , yd−1) ∈ Ld−1. Then
+(7) N y(G) ≤ N 0(G).
+In particular, for any subgroup H0 ⊂ H, we have
+|{x ∈ H d−1 : G(x) = 0}| ≤ [H : H0]d−1 ·
+{x ∈ H d−1
+0 : G(x) = 0}
+ .
+=============================
+STRENGTH IS BOUNDED LINEARLY BY BIRCH RANK 15
+Proof. The statement about subgroups is deduced by taking φ to be the projection
+φ : H → H/H0 and then summing over all y ∈ (H/H0)d−1. We prove inequality (7)
+by induction on d. For the base case d = 2, there are two possibilities. If N y(G) = 0,
+then there is nothing to prove. Otherwise, there exists some x0 ∈ H with G(x0) = 0
+and φ(x0) = y. In this case,
+N y(G) = |x0 + {x ∈ H : G(x) = 0, φ(x) = 0}| = N 0(G).
+For general d > 2, we have
+N y(G) =
+X
+x∈H, φ (xd−1)=yd−1
+N (y1,...,yd−2)(G(·, x)) ≤
+X
+x∈H, φ (xd−1)=yd−1
+N 0(G(·, x))
+=
+X
+x′∈H d−2, φ (x′
+i)=0
+N yd−1(G(x′, ·)) ≤
+X
+x′∈H d−2, φ (x′
+i)=0
+N 0(G(x′, ·)) = N 0(G),
+where the first inequality follows from the inductive hypothesis and the second one
+from the base case d = 2. □
+5.1. Infinite Fields. We now define a quantity which refines the notion of analytic
+rank of a d-tensor over a rational function field.
+Definition 5.2. Let A = Fq[t1, . . . , tr] and let K = Fq(t1, . . . , tr). Let F : (An)d → A
+be a multi-linear form. Define G : (An)d−1 → HomA(An, A) by G(x) = F (x, ·). For
+R1, . . . , Rr ∈ Z+, let
+NR1,...,Rr(G) = |{x ∈ (An)d−1 : G(x) = 0, degti(x) < R i for all 1 ≤ i ≤ r.}|
+We then define the following invariant of F :
+γq(F ) = n(d − 1) − lim sup
+R1,...,Rr→∞
+logq NR1,...,Rr(G)
+R1 . . . Rr
+.
+Proposition 5.3. Let A, K, F and G be as in definition 5.2. Then
+γq(F ) ≤ (d − 1)rgrk(F ⊗A K).
+Before proving this proposition, we will show how it implies theorem 2.5 for rational
+function fields over Fq.
+Proof of theorem 2.5. Let K = Fq(t1, . . . , tr) for r ≥ 1. A standard application of
+Noether normalization (lemma A.1) gives us ark( F ) ≤ γq(F ) ≤ (d − 1)rgrk(F ). □
+Now, we return to the proof of proposition 5.3.
+Proof. Write c = grk(F ⊗A K). For the base case r = 1, we apply proposition 4.7 to F .
+Let p be a prime of A such that arkA/p(F ⊗A A/p) ≤ c+ε. Let Gp : (An)d−1 → (A/p)n
+denote the map obtained by reducing the coefficients of G modulo p. For any l > 0,
+let Hl ⊆ An denote the subgroup of vectors of polynomials of degree strictly less than
+l.
+Let e = deg p. By lifting each zero x ∈ ((A/p)n)d−1 of G ⊗A A/p to the unique
+representative x ∈ (He)d−1 of Gp, we get
+(8) Ne(Gp) ≥ qe(n(d−1)−c−ε).
+=============================
+16 BENJAMIN BAILY AND AMICHAI LAMPERT
+By lemma 5.1, for any 0 < σ < 1,
+(9) Ne(Gp) ≤ [He : Hσe]d−1N⌈σe⌉(Gp) = q(e−⌈σe⌉)n(d−1)N⌈σe⌉(Gp)
+Combining eq. (8) and eq. (9) yields
+N⌈σe⌉(Gp) ≥ q⌈σe⌉(n(d−1)− c+ε
+σ ).
+For any vector x with entries in A, let ∥x∥ denote the maximum degree of the entries
+of x. There exists a constant D depending on the coefficients of G such that
+∥G(x)∥ ≤ D + (d − 1)∥x∥.
+Consequently, when D + (d − 1)∥x∥ < e , we have Gp(x) = 0 ⇐ ⇒ G(x) = 0. It
+follows that for σ < 1
+d−1 and sufficiently large e, we have
+(10) N⌈σe⌉(G) ≥ q⌈σe⌉(n(d−1)− c+ε
+σ ).
+Taking ε ↘ 0 and σ ↗ 1
+d−1, we conclude that γq(F ) ≤ (d − 1)c as desired.
+Suppose instead r ≥ 2. By lemma 4.10, there exists a nonempty open subset
+U ⊆ Spec A such that grk( F ⊗A κ(p)) = c for every p ∈ U, where κ(p) = Frac(A/p)
+is the residue field at p. The principal prime ideals in A of the form ( α(tr)) form a
+dense subset of Spec A, so U contains infinitely many of these primes. In particular,
+let p be any such prime with grk(F ⊗A κ(p)) = c, and write e = deg p. As in the base
+case, let Gp : (An)d−1 → (A/p)n denote the map obtained by reducing the coefficients
+of G modulo p.
+By the induction hypothesis, we haveγqe(F ⊗AA/p) ≤ (d−1)r−1c. We may therefore
+choose R1, . . . , Rr−1 ∈ Z+ arbitrarily large with
+(11) NR1,...,Rr−1,e(Gp) ≥ qeR1...Rr−1(n(d−1)−(d−1)r−1c−ε).
+For l1, . . . , lr > 0, let Hl1,...,lr ⊂ An be the additive subgroup of vectors with entries whose degree in ti is less than li for all i. Applying lemma 5.1 to the function
+Gp : He → (A/p)n with 0 < σ < 1
+d−1 and arguing similarly to the base case, we obtain
+(12) NR1,...,Rr−1,⌈σe⌉(G) ≥ q
+⌈σe⌉R1...Rr−1
+
+n(d−1)− (d−1)r−1c+ε
+σ
+
+.
+Taking ε ↘ 0 and σ ↗ 1
+d−1 yields γq(F ) ≤ (d − 1)rc, as desired. □
+5.2. Finite fields.
+Lemma 5.4 (Fibers of evaluation at zero). Let F : (Fn
+q )d → Fq be a multi-linear map
+and let G : (Fq[t]n)d−1 → Fq[t]n be the multi-linear map given by G(x)i = FFq(t)(x, ei).
+Then for any integer R > 1 we have
+NR(G) ≤ |SF (Fq)| · NR−1(G),
+where SF = (F (x, ·) ≡ 0).
+=============================
+STRENGTH IS BOUNDED LINEARLY BY BIRCH RANK 17
+Proof. First note that x(0) ∈ SF (Fq) for any x ∈ (Fq[t]n)d−1 with G(x) = 0. For any
+a ∈ SF (Fq), let
+N a
+R = |{x ∈ SF (Fq[t]), deg(x) < R, x(0) = a}|.
+By lemma 5.1, we have N a
+R(G) ≤ N 0
+R(G) = NR−1(G). The equality follows from the
+bijection given by x 7→ x/t. Summing over a ∈ SF (Fq) yields
+NR(G) =
+X
+a∈SF (Fq)
+N a
+R(G) ≤
+X
+a∈SF (Fq)
+NR−1(G) = |SF (Fq)| · NR−1(G).
+□
+Proof of theorem 2.5 for finite fields. This follows from the fact that
+ark(F ) ≤ γq(FFq(t)) ≤ (d − 1)grk(F ).
+We prove this now. By lemma 5.4, for any R ≥ 1, we have
+(13) NR(G) = |N1(G)| ·
+R−1Y
+j=1
+Nj+1(G)
+Nj(G) ≤ |SF (Fq)|R.
+By proposition 5.3, we have γq(FFq(t)) ≤ (d − 1)grk(F ), so for any ε > 0, there exists
+R ∈ Z+ such that
+(14) NR(G) ≥ qR(n(d−1)−(d−1)grk(F )−ε).
+Combining eq. (14) and eq. (13) we obtain
+ark(F ) = logq(|SF (Fq)|) ≤ (d − 1)grk(F ) + ε
+for all ε > 0, proving the claim.
+□
+6. Proof of theorem 2.5 in characteristic zero
+In this section, F denotes a d-tensor over K = Q(t1, . . . , ts) for some s ≥ 0. Using
+the results of the previous section, we will derive the bound ark(F ) ≤ (d−1)s+1grk(F ).
+(1) First, change bases so that F has coefficients in A = Z[t1, . . . , ts]. The variety
+SF = (F (x, ·) ≡ 0) ⊆ An(d−1)
+A
+has generic fiber SF , giving an integral model for SF over A.
+(2) For s = 0, the argument is essentially the same as the case of Fq[t] in the
+previous section, so we assume s ≥ 1 for the remainder of this outline.
+(3) For all but finitely many primes p, the form F ⊗A A/p has the same geometric
+rank as F . By proposition 5.3, the variety SF ⊗AA/p has many rational points
+of small height. Similarly to the previous section, many of these points lift to
+A-points of SF .
+(4) By Noether normalization, the abundance of A-points proves the desired upper
+bound ark(F ) ≤ (d − 1)s+1grk(F ).
+We begin with a semigroup analogue of lemma 5.1.
+=============================
+18 BENJAMIN BAILY AND AMICHAI LAMPERT
+Lemma 6.1 (Scaling). Let B be an abelian group and let G : ( Zn)d−1 → B be a
+multi-linear map. For a positive integer R set
+NR(G) = |{x ∈ (Zn)d−1 : G(x) = 0, 0 ≤ xj < R ∀j ∈ [n(d − 1)]}|
+ZR(G) = |{x ∈ (Zn)d−1 : G(x) = 0, −R < x j < R ∀j ∈ [n(d − 1)]}|.
+Then for any positive integer L we have
+NLR(G) ≤ Ln(d−1)ZR(G).
+Proof. By induction on d.
+We begin with the base case d = 2. First note that for any b ∈ B the number of
+integer solutions to G(x) = b in [0, R)n is bounded above by ZR(G). This follows by
+subtracting a single solution from each of the others. Therefore
+NLR(G) =
+X
+0≤xi<LR
+1G(x)=0 =
+X
+ω∈{0,1,...,L−1}n
+X
+0≤xi<R
+1G(x+Rω)=0
+=
+X
+ω∈{0,1,...,L−1}n
+X
+0≤xi<R
+1G(x)=−G(Rω) ≤
+X
+ω∈{0,1,...,L−1}n
+ZR(G) = LnZR(G).
+For general d > 2, we have
+NLR(G) =
+X
+x∈Zn,0≤xi<LR
+NLR(G(x, ·)) ≤
+X
+x∈Zn,0≤xi<LR
+Ln(d−2)ZR(G(x, ·))
+= Ln(d−2)
+X
+y∈Zn(d−2),−R<yi<R
+NLR(G(·, y))
+≤ Ln(d−1)
+X
+y∈Zn(d−2),−R<yi<R
+ZR(G(·, y)) = Ln(d−1)ZR(G),
+where the first inequality follows from the inductive hypothesis and the second one
+from the base case d = 2. □
+Definition 6.2. Let A = Z[t1, . . . , ts] and let K = Q(t1, . . . , ts). Let F : (An)d → A
+be a d-tensor. Define G : ( An)d−1 → HomA(An, A) by G(x) = F (x, ·). Let A≥0 be
+the additive sub-semigroup of A in which the coefficients of all monomials are nonnegative. For x ∈ (An)d−1, let ∥x∥ ∈ Z≥0 denote the largest absolute value of any
+integer coefficient appearing in any term of x. For L, R1, . . . , Rs ∈ Z+, we define
+NL,R1,...,Rs(G) = |{x ∈ (An
+≥0)d−1 : G(x) = 0, ∥x∥ < L, degti(x) < R i for all 1 ≤ i ≤ s}|
+and similarly define
+ZL,R1,...,Rs(G) = |{x ∈ (An)d−1 : G(x) = 0, ∥x∥ < L, degti(x) < R i for all 1 ≤ i ≤ s}|.
+We then define the following invariants of F :
+γ0(F ) = n(d − 1) − lim sup
+L,R1,...,Rs→∞
+logL ZL,R1,...,Rs(G)
+R1 . . . Rs
+.
+=============================
+STRENGTH IS BOUNDED LINEARLY BY BIRCH RANK 19
+Additionally, let GL denote the map (An)d−1 G
+− →An → (A/L)n. We also define
+δ0(F ) = n(d − 1) − lim sup
+L,R1,...,Rs→∞
+logL NL,R1,...,Rs(GL)
+R1 . . . Rs
+.
+Note that this definition makes sense even if s = 0, as the empty product equals 1.
+Lemma 6.3. Let A, K, F, G be as in definition 6.2. Then γ0(F ) ≤ (d − 1)δ0(F ).
+Assuming this lemma, we are now able to prove theorem 2.5 for fields of characteristic zero.
+Proof. A standard application of Noether normalization (lemma A.2) shows that
+ark(F ) ≤ γ0(F ). By lemma 6.3, it suffices to prove that δ0(F ) ≤ (d − 1)sgrk(F ). For
+s = 0, this follows from [KMZ20], Theorem 8.1. For s ≥ 1, we note by lemma 4.10
+that for all but finitely many primes p ∈ Z, we have grk( F ⊗A κ(p)) = grk( A).
+Consequently, the bound δ0(F ) ≤ (d − 1)sgrk(F ) follows from proposition 5.3 for all
+s ≥ 1. □
+To conclude this section, we now prove lemma 6.3.
+Proof. Choose L, R1, . . . , Rs ∈ Z+ such that
+(15) NL,R1,...,Rs(GL) ≥ LR1...Rs(n(d−1)−δ0(F )−ε).
+Let R = R1 . . . Rs. The basis given by monomials yields an isomorphism
+Z[t1, . . . , ts]deg ti<Ri
+∼= ZR of abelian groups, which sends GL to a multi-linear map
+˜GL : (ZRn)d−1 → (A/L)n. Under this identification, ∥x∥ denotes the largest absolute
+value of any entry of the corresponding vector in ( ZRn)d−1. For 0 < σ < 1, eq. (15)
+together with lemma 6.1 gives us
+LR(n(d−1)−δ0(F )−ε) ≤ NL( ˜GL) ≤ ⌈L1−σ⌉Rn(d−1)Z⌈Lσ⌉( ˜GL) ≪d,n,R LR(1−σ)n(d−1)Z⌈Lσ⌉(GL).
+In particular, we have
+(16) Z⌈Lσ⌉(GL) ≫d,n,R L
+Rσ
+
+n(d−1)− δ0(F )+ε
+σ
+
+≫d,n,R ⌈Lσ⌉Rn(d−1)− δ0(F )+ε⃗ v
+σ .
+For any x ∈ (Z[t1, . . . , ts]n
+deg ti<Ri)d−1 satisfying ∥x∥ < ⌈Lσ⌉, we have
+∥G(x)∥ ≪ F Lσ(d−1). Therefore, for L sufficiently large, σ < 1
+d−1 and ∥x∥ < ⌈Lσ⌉,
+GL(x) = 0 mod L ⇐ ⇒ G(x) = 0.
+Consequently, eq. (16) yields
+γ0(F ) ≤ δ0(F ) + ε
+σ .
+Taking the limit ε ↘ 0 and σ ↗ 1
+d−1 completes the proof. □
+Appendix A.
+The results contained within this appendix are standard and similar to existing
+results. Nevertheless, we detail their proofs here for the sake of self-containedness
+and completeness.
+=============================
+20 BENJAMIN BAILY AND AMICHAI LAMPERT
+A.1. A Consequence of Noether Normalization.
+Lemma A.1 (Height point growth in positive characteristic) . Let A = Fq[t1, . . . , tr]
+and K = Fq(t1, . . . , tr). Suppose X ⊂ An is an affine variety defined over K.
+We define a height function on points of An by H(x) = (deg t1 x, . . . ,degtr x). For
+R1, . . . , Rr ∈ N, set
+X(R1, . . . , Rr) = {x ∈ X(A) : H(x)i < R i for all 1 ≤ i ≤ r}.
+Then
+dim(X) ≥ lim sup
+R1,...,Rr→∞
+logq |X(R1, . . . , Rr)|
+R1 . . . Rr
+.
+Proof. The key is that we have
+|Ab(R1, . . . , Rr)| = |A1(R1, . . . , Rr)|b = qbR1...Rr.
+By Noether normalization, there exists a finite map π : X → Ab for b = dim X. Since
+A is infinite, this map can be taken linear with coefficients in A. Consequently, there
+exists C > 0 such that
+π(X(R1, . . . , Rs)) ⊆ Ab(R1 + C, . . . , Rr + C).
+Taking cardinalities of both sides, we obtain
+|X(R1, . . . , Rr)| ≤ deg(π)qb(R1+C)...(Rr+C).
+Taking logq, dividing by R1 . . . Rr and then taking the limit R1, . . . , Rr → ∞ completes the proof. □
+Lemma A.2 (Height point growth in characteristic zero) . Let A = Z[t1, . . . , ts] and
+K = Q(t1, . . . , ts). Suppose X ⊂ An is an affine variety defined over K. We define
+a height function on points of An by H(x) = (L, degt1 x, . . . ,degts x), where L is the
+maximum of the absolute values of the coefficients in x. For L, R1, . . . , Rs ∈ N, set
+X(L, R1, . . . , Rs) = {x ∈ X(A) : H(x)0 < L, H(x)i < R i for all 1 ≤ i ≤ s}.
+Then
+dim(X) ≥ lim sup
+L,R1,...,Rs→∞
+logL(X(L, R1, . . . , Rs))
+R1 . . . Rs
+≥ a.
+Proof. The key is that
+|Ab(L, R1, . . . , Rs)| = |A1(L, R1, . . . , Rs)|b = (2L − 1)bR1...Rs ≤ (2L)bR1...Rs.
+By Noether normalization, there exists a finite map π : X → Ab for b = dim X. Since
+A is infinite, this map can be taken linear with coefficients in A. Consequently, there
+exists C > 0 such that
+π(X(L, R1, . . . , Rs)) ⊆ Ab(CL, R1 + C, . . . , Rs + C).
+Taking cardinalities of both sides, we obtain
+|X(L, R1, . . . , Rs)| ≤ deg(π)(2CL)b(R1+C)...(Rs+C).
+Taking logL, dividing by R1 . . . Rs and taking the limit L, R1, . . . , Rs → ∞ completes
+the proof. □
+=============================
+REFERENCES 21
+A.2. Embeddings into Local Fields. In [Cas76a], Cassels constructs embeddings
+from a finitely generated extension of Q into Qp for infinitely many primes p. For our
+purposes, we require a weaker result for finite extensions of Fq(t). These arguments
+are minor modifications of Cassels’s own.
+Lemma A.3. Let A = Fq[t]. Let G(X) ∈ A[X] be a non-constant function. Then G
+has a solution mod π for infinitely many prime elements π ∈ A.
+Proof. Cassels gives an elementary proof of this result in [Cas76b] for A = Z. The
+proof for Fq[t] is identical, with only one claim requiring special justification in this
+case.
+Claim. Let P be a finite set of primes in Fq[t] and suppose G(0) ̸= 0. Then there
+exists c divisible by all π ∈ P such that G(G(0)c) is not a unit multiple of G(0).
+To prove this claim, it suffices to take c = tnQ
+π∈P π for n ≫ 0. □
+Lemma A.4. Let A = Fq[t], K = Fq(t) and let L/K be a finite extension. Let e ≥ 0
+such that Lpe
+⊆ K sep. Then there are infinitely many primes π ∈ A which admit a
+field embedding απ : L → Kπ extending the Frobenius iterate F e : A → A.
+Proof. Start with the case that L/K is separable and write L = K(β) using the
+primitive element theorem. Suppose β satisfies minimal equation H(z) = Hszs +
+· · · + H0 over K. Clear denominators so that Hi ∈ A. Let P ′ denote the set of
+prime elements π ∈ A such that H(z) = 0 has a solution mod π. Remove from P ′ all
+primes which divide ( Hs∆(H)). By lemma A.3, the resulting set P is still infinite.
+Let π ∈ P . By the fact that
+∆H ̸≡ 0 mod π,
+it follows that H has a simple root mod π. By Hensel’s lemma, it follows that
+H has a root η ∈ A∧π. We then define απ(β) = η, which gives a well-defined
+embedding απ : L → Kπ extending the identity map A → A. In the case that
+L/K is inseparable, we apply the above argument to Lpe
+/K for some e such that
+Lpe
+⊆ K sep and precompose with F e : L → Lpe
+. □
+References
+[AH20] Tigran Ananyan and Melvin Hochster. “Small subalgebras of polynomial
+rings and Stillman’s conjecture”. In: J. Amer. Math. Soc. 33.1 (2020),
+pp. 291–309.
+[AKZ21] Karim Adiprasito, David Kazhdan, and Tamar Ziegler. “On the Schmidt
+and analytic ranks for trilinear forms”. In:arXiv e-prints, arXiv:2102.03659
+(Feb. 2021), arXiv:2102.03659.
+[Alb38] A. Adrian Albert. “Quadratic Null Forms Over a Function Field”. In: Annals of Mathematics 39.2 (1938), pp. 494–505. issn: 0003486X, 19398980.
+url: http://www.jstor.org/stable/1968799.
+[BDE19] Arthur Bik, Jan Draisma, and Rob H. Eggermont. “Polynomials and tensors of bounded strength”. In: Commun. Contemp. Math. 21.7 (2019).
+=============================
+22 REFERENCES
+[BDS24] Arthur Bik, Jan Draisma, and Andrew Snowden. “The geometry of polynomial representations in positive characteristic”. In:arXiv e-prints, arXiv:2406.07415
+(Nov. 2024), arXiv:2406.07415.
+[BH17] Tim Browning and Roger Heath-Brown. “Forms in many variables and
+differing degrees”. In: J. Eur. Math. Soc. (JEMS) 19.2 (2017), pp. 357–
+394. issn: 1435-9855,1435-9863. doi: 10 . 4171 / JEMS / 668. url: https :
+//doi.org/10.4171/JEMS/668.
+[Bik+25] Arthur Bik, Jan Draisma, Amichai Lampert, and Tamar Ziegler. “Strength
+and partition rank under limits and field extensions”. In: arXiv e-prints ,
+arXiv:2502.10007 (Feb. 2025), arXiv:2502.10007. doi: 10.48550/arXiv.
+2502.10007. arXiv: 2502.10007 [math.AG] .
+[Bir62] B. J. Birch. “Forms in Many Variables”. In: Proceedings of the Royal Society of London. Series A, Mathematical and Physical Sciences 265.1321
+(1962), pp. 245–263. issn: 00804630.
+[BL23] Abhishek Bhowmick and Shachar Lovett. “Bias vs Structure of Polynomials in Large Fields, and Applications in Information Theory”. In: IEEE
+Transactions on Information Theory 69.2 (2023), pp. 963–977.
+[BLR90] Siegfried Bosch, Werner L¨ utkebohmert, and Michel Raynaud. N´ eron Models. Vol. 21. Ergebnisse der Mathematik und ihrer Grenzgebiete (3). SpringerVerlag, 1990. isbn: 9783540505877.
+[Cas76a] J.W.S. Cassels. “An embedding theorem for fields”. In: Bulletin of the
+Australian Mathematical Society 14.2 (1976), pp. 193–198. doi: 10.1017/
+S000497270002503X.
+[Cas76b] J.W.S. Cassels. “An embedding theorem for fields: Addendum”. In: Bulletin of the Australian Mathematical Society 14.3 (1976), pp. 479–480. doi:
+10.1017/S0004972700025442.
+[CM14] Brian Cook and ´Akos Magyar. “Diophantine equations in the primes”.
+In: Inventiones mathematicae 198.3 (Dec. 1, 2014), pp. 701–737. doi: 10.
+1007/s00222-014-0508-1 . url: https://doi.org/10.1007/s00222014-0508-1.
+[CM22] Alex Cohen and Guy Moshkovitz. “Structure vs Randomness for Bilinear
+Maps”. In: Discrete Analysis (Oct. 2022). doi: 10.19086/da.38587.
+[CM23] Alex Cohen and Guy Moshkovitz. “Partition and analytic rank are equivalent over large fields”. In: Duke Math. J. 172.12 (2023), pp. 2433–2470.
+[CY24] Qiyuan Chen and Ke Ye. “Stability of ranks under field extensions”. In:
+arXiv e-prints, arXiv:2409.04034 (Sept. 2024), arXiv:2409.04034.
+[Der22] Harm Derksen. “The G-stable rank for tensors and the cap set problem”.
+In: Algebra & Number Theory 16.5 (2022), pp. 1071–1097.
+[Die14] Rainer Dietmann. “WEYL’S INEQUALITY AND SYSTEMS OF FORMS”.
+In: The Quarterly Journal of Mathematics 66.1 (May 2014), pp. 97–110.
+issn: 0033-5606. doi: 10.1093/qmath/hau014. eprint: https://academic.
+oup.com/qjmath/article- pdf/66/1/97/6985712/hau014.pdf . url:
+https://doi.org/10.1093/qmath/hau014.
+=============================
+REFERENCES 23
+[Dra19] Jan Draisma. “Topological Noetherianity of polynomial functors”. In: J.
+Amer. Math. Soc. 32.3 (2019), pp. 691–707.
+[ESS19] Daniel Erman, Steven V. Sam, and Andrew Snowden. “Big polynomial
+rings and Stillman’s conjecture”. In: Invent. Math. 218.2 (2019), pp. 413–
+439.
+[ESS21] Daniel Erman, Steven V. Sam, and Andrew Snowden. “Strength and Hartshorne’s
+conjecture in high degree”. In: Math. Z. 297.3-4 (2021), pp. 1467–1471.
+[GT09] Ben Green and Terence Tao. “The distribution of polynomials over finite
+fields, with applications to the Gowers norms”. In:Contrib. Discrete Math.
+4.2 (2009), pp. 1–36.
+[GW11] W. T. Gowers and J. Wolf. “Linear forms and higher-degree uniformity for
+functions on Fn
+p”. In: Geom. Funct. Anal. 21.1 (2011), pp. 36–69.
+[HS10] Elad Haramaty and Amir Shpilka. “On the structure of cubic and quartic polynomials”. In: Proceedings of the Forty-Second ACM Symposium on
+Theory of Computing. STOC ’10. Cambridge, Massachusetts, USA: Association for Computing Machinery, 2010, pp. 331–340. isbn: 9781450300506.
+doi: 10.1145/1806689.1806736.
+[Jan20] Oliver Janzer. “Polynomial bound for the partition rank vs the analytic
+rank of tensors”. In: Discrete Anal. (2020), Paper No. 7, 18.
+[Ji+22] Lena Ji, Shizhang Li, Patrick McFaddin, Drew Moore, and Matthew Stevenson. “Weil restriction for schemes and beyond”. In: Stacks Project Expository Collection . Ed. by Pieter Belmans, Wei Ho, and Aise JohanEditors
+de Jong. London Mathematical Society Lecture Note Series. Cambridge
+University Press, 2022, pp. 194–221.
+[KL08] Tali Kaufman and Shachar Lovett. “Worst case to average case reductions
+for polynomials”. In: 2008 49th Annual IEEE Symposium on Foundations
+of Computer Science . IEEE. 2008, pp. 166–175.
+[KLP24] David Kazhdan, Amichai Lampert, and Alexander Polishchuk. “Schmidt
+rank and singularities”. In: Ukrainian Math. J. 75.9 (2024), pp. 1420–1442.
+[KMZ20] Swastik Kopparty, Guy Moshkovitz, and Jeroen Zuiddam. “Geometric
+rank of tensors and subrank of matrix multiplication”. In:CoRR abs/2002.09472
+(2020). arXiv: 2002.09472.
+[KP22] David Kazhdan and Alexander Polishchuk. “Schmidt rank of quartics over
+perfect fields”. In: Israel Journal of Mathematics (2022), pp. 1–19.
+[Lee11] Siu-lun Alan Lee. Birch’s theorem in function fields . 2011. arXiv: 1109.
+4953 [math.NT]. url: https://arxiv.org/abs/1109.4953.
+[LW54] Serge Lang and Andr´ e Weil. “Number of Points of Varieties in Finite
+Fields”. In: American Journal of Mathematics 76.4 (1954), pp. 819–827.
+[LZ24a] Amichai Lampert and Tamar Ziegler. “On rank in algebraic closure”. In:
+Selecta Math. (N.S.) 30.1 (2024), Paper No. 15, 19.
+[LZ24b] Amichai Lampert and Tamar Ziegler. “Relative rank and regularization”.
+In: Forum of Mathematics, Sigma 12 (2024), e29. doi: 10 . 1017 / fms .
+2024.15.
+=============================
+24 REFERENCES
+[Mil19] Luka Mili´ cevi´ c. “Polynomial bound for partition rank in terms of analytic
+rank”. In: Geom. Funct. Anal. 29.5 (2019), pp. 1503–1530.
+[MZ22] Guy Moshkovitz and Daniel G. Zhu. “Quasi-linear relation between partition and analytic rank”. In: arXiv e-prints, arXiv:2211.05780 (Nov. 2022),
+arXiv:2211.05780. doi: 10.48550/arXiv.2211.05780. arXiv: 2211.05780
+[math.CO].
+[MZ24a] Guy Moshkovitz and Daniel G. Zhu. “Quasi-linear relation between partition and analytic rank”. In: arXiv e-prints, arXiv:2406.07415 (Nov. 2024),
+arXiv:2406.07415.
+[MZ24b] Guy Moshkovitz and Daniel G. Zhu. “Uniform stability of ranks”. In: arXiv
+e-prints, arXiv:2411.03412 (Nov. 2024), arXiv:2411.03412. doi: 10.48550/
+arXiv.2411.03412.
+[Nas20] Eric Naslund. “The partition rank of a tensor and k-right corners in Fn
+q ”.
+In: J. Combin. Theory Ser. A 174 (2020), pp. 105190, 25.
+[Sch15] Damaris Schindler. “A Variant of Weyl’s Inequality for Systems of Forms
+and Applications”. In: Advances in the Theory of Numbers: Proceedings of
+the Thirteenth Conference of the Canadian Number Theory Association .
+Ed. by Ay¸ se Alaca, S char24 aban Alaca, and Kenneth S. Williams. New York,
+NY: Springer New York, 2015, pp. 207–218. isbn: 978-1-4939-3201-6. doi:
+10.1007/978-1-4939-3201-6_9 . url: https://doi.org/10.1007/9781-4939-3201-6_9.
+[Sch85] Wolfgang M. Schmidt. “The density of integer points on homogeneous
+varieties”. In: Acta Math. 154.3-4 (1985), pp. 243–296.
+[Ski97] C. Skinner. “Forms over number fields and weak approximation”. In: Compositio Mathematica 106 (Mar. 1997), pp. 11–29.
+[Sta] The Stacks Project Authors. The Stacks Project . url: https://stacks.
+math.columbia.edu/tag/0559.
+[Tao12] Terence Tao. The Lang-Weil bound . 2012. url: https : / / terrytao .
+wordpress.com/2012/08/31/the-lang-weil-bound/ .
+[TZ12] Terence Tao and Tamar Ziegler. “The inverse conjecture for the Gowers
+norm over finite fields in low characteristic”. In: Annals of Combinatorics
+16.1 (2012), pp. 121–188.
+[Wae38] B. L. van der Waerden. “Zur algebraischen Geometrie. XIV. Schnittpunktszahlen von algebraischen Mannigfaltigkeiten”. In: Mathematische Annalen 115.1 (Dec. 1, 1938), pp. 619–642. doi: 10.1007/BF01448960. url:
+https://doi.org/10.1007/BF01448960.
+Department of Mathematics, University of Michigan, Ann Arbor, MI
+Email address : bbaily@umich.edu
+Department of Mathematics, University of Michigan, Ann Arbor, MI
+Email address : amichai@umich.edu

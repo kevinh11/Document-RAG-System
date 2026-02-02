@@ -1,0 +1,707 @@
+=============================
+A Structurally Coherent Spatial Phase Estimate
+Brian Knight1[0000−0001−8049−4749] and Naoki Saito1[0000−0001−5234−4719]
+Department of Mathematics, University of California, Davis, CA 95616 USA
+Abstract. The monogenic signal (MS) was introduced by Felsberg and
+Sommer [3], and independently by Larkin [7] under the name vortex operator. It is a two-dimensional (2D) analog of the well-known analytic
+signal, and allows for direct amplitude and phase demodulation of (amplitude and phase) modulated images so long as the signal is intrinsically
+one-dimensional (i1D). Felsberg’s PhD dissertation also introduced the
+structure multivector (SMV), a model allowing for intrinsically 2D (i2D)
+structure. While the monogenic signal has become a well-known tool in
+the image processing community, the SMV is little used, although even
+in the case of i1D signals it provides a more robust orientation estimation
+than the MS. We argue the SMV is more suitable in standard i1D image
+feature extraction due to the this improvement, and extend the steerable
+wavelet frames of Held et al. [4] to accommodate the additional features
+of the SMV. We then propose a novel quality map based on local orientation variance which values structurally coherent patches. This yields a
+multiscale phase estimate which performs well even when signal to noise
+ratio (SNR) is ≤ 1. The performance is evaluated on several synthetic
+phase estimation tasks as well as on a fine-scale fingerprint registration
+task related to the 2D phase demodulation problem.
+Keywords: Spatial phase · Phase Demodulation · Multiscale Methods
+· Monogenic Signal · Fingerprint Registration
+1 Introduction
+Many problems in imaging science rely on spatial phase measurements, e.g. 2D
+interferometry, interferometric SAR (InSAR), and require a preprocessing step
+to estimate the true spatial phase of an image or set of images [12]. Any improvement to this estimate will thus improve downstream analysis. A standard
+approach for estimating spatial phase of images is to use the phase of themonogenic signal [6] [13]. The first improvement to this estimate is to produce a
+multiscale monogenic phase estimate, see Kaseb et al. [5], for instance, which
+makes use of isotropic wavelets [4] [10], and provides a robust phase estimate in
+the presence of image corruption.The main contributions of this article
+are: 1) to employ the structure multivector (SMV) in place of the monogenic
+signal in order to extract a more robust feature set at any given scale; and2) to
+define a novel quality measure at each scale, based on the features of the SMV,
+in order to determine the optimal local feature set around a given point in an
+arXiv:2412.08070v2 [eess.IV] 4 Mar 2025
+=============================
+2 B. Knight, N. Saito
+image. We perform several experiments on synthetic images to showcase the application of the our multiscale phase estimation, and further solve a phase and
+amplitude demodulation problem in 2D to display the utility of this estimate.
+Additionally, we use our multiscale phase estimate in order to solve a fine-scale
+fingerprint registration problem as described in [1]. Lastly, we have provided a
+Julia module that includes the code needed to reproduce any figures and experiments shown in this paper, as well as standalone functions to perform our
+multiscale phase estimation: https://gitlab.com/briancknight/SSVM2025.
+The rest of the article is organized as follows. In Section 2 we discuss the
+standard signal model used to describe fringe patterns, and define the monogenic
+signal (MS), steerable wavelets, and the structure multivector (SMV). Section
+3 describes the novel multiscale phase estimate derived from the SMV features
+at each scale, and Section 4 concludes with numerical experiments showcasing
+the improved phase estimation as well as improved accuracy in 2D phase and
+amplitude demodulation tasks, including one used in fine-scale fingerprint registration. Section 5 provides a brief conclusion to the article. In the additional
+appendix, Appendix A provides more details in the construction of the structure
+multivector, and Appendix B provides an error analysis for the feature set of the
+SMV when the i2D signal model is violated.
+2 Signal Models
+2.1 The i1D Signal Model and the Monogenic Signal
+In 1D signal processing, a real-valued signal can be extended to a complex valued
+signal via the Hilbert transform, and this complex-valued extension can provide
+useful insight into the signal’s local amplitude and frequency. In 2D, the monogenic signal is a quaternion valued signal that extends the real-valued 2D signal
+via the Riesz transform,the appropriate 2D extension of the Hilbert transform.
+If our original signal obeys the signal model
+f (x) = A(x) cos(n(x) · x), x ∈ R2 (1)
+where A(x) ≥ 0is the local amplitude function, andn(x)is the local orientation,
+and φ(x) = n(x)·xis the local phase function, and we assumeA(x)varies slowly
+with respect to the cos(n(x) · x). We may also refer toA as the local energy,
+and the tuple(n(x), φ(x)) as the local structure.
+The monogenic signal is defined as the quaternionic signal
+fM (x) = f (x) + iR1f (x) + jR2f (x),
+where
+Rkf (x) =
+Z
+R2
+x′
+k
+2π∥x′∥
+3
+2
+f (x − x′)dx′
+1dx′
+2,
+is the Riesz transform for the xk direction in R2, and Rf (x) = iR1f (x) +
+jR2f (x) is the (total) Riezs transform. Larkin [7] showed that for signals of the
+=============================
+A Structurally Coherent Spatial Phase Estimate 3
+i1D model described above, the Riesz transform obeys the asymptotic Bedrosian
+Principle:
+R(A(x) cos(φ(x)) ≈ A(x)R(cos(φ(x))),
+and, further, that
+R(cos(φ(x))) ≈ n(x) sin(φ(x)),
+In the case ofφ(x) = 2 πωn · x for some unit vectorn and frequency ω, i.e., a
+plane wave, so long asˆA(u) = 0 for anyu such that|u| > ω, the Riesz transform
+performs the correct quadrature shift for phase estimation of i1D signals in two
+dimensions.
+To be clear, given a signalf of the form described in (1), the monogenic
+signal of f is given by
+fM (x) = A(x) (cos(φ(x)) + n(x) sin(φ(x))) ,
+thus we can recover the local amplitude, local orientation, and local phase via
+A(x) = |fM (x)|, n(x) = Rf (x)
+|Rf (x)| , φ (x) = arctan ( |Rf (x)|, f(x)) .
+This feature set is considered to be asplit of identity , in that it separates a
+signal into independent local features. Specifically, the local structure is invariant
+to scaling of the local energy, and the local energy is invariant to phase shifts
+in the local structure. This allows for useful image processing steps, such as
+equalization of brightness [4], or, as we discuss later, phase modulation and
+demodulation.
+Similarly, we can use local amplitude information in order to determine important features. This approach is particularly useful when the monogenic signal
+is paired with an isotropic wavelet decomposition [5], which we outline in the
+next section.
+2.2 Steerable W avelet F rames using Riesz T ransforms
+The Riesz transformR is isotropic, meaning that ifRθ is a 2D rotation matrix,
+then RRθf (x) = RθRf (x). It also commutes with shifts and dilations so that
+applying any one of these operations to the signalf can be done before or after
+computing the monogenic extension. As far as wavelet analysis is concerned, this
+allows us to construct monogenic wavelets simply by constructing a real isotropic
+wavelet and then computing its Riesz transform.
+Based on this property, Held et al. [4] construct steerable wavelet frames
+for nD signals which, for a given imagef ∈ R2M ×2M
+, yields the decomposition
+into M · K scales, where M is the number of dyadic scales, andK the number
+of subscales used for each dyadic scale. We denote the components of the decomposition by dj,s(x) for j = 1 , . . . K, s = M ′, . . . , M, where M ′ ≥ 1 is the
+=============================
+4 B. Knight, N. Saito
+smallest dyadic scale used (typicallyM ′ = 3), and an approximation component
+aM which contains any remaining low-frequency information. Naturally, we can
+extend each scale via the Riesz transform to obtain:
+(dj,s(x))M = Aj,s(x) [cos(φj,s(x)) + nj,s(x) sin(φj,s(x))]
+If K = 1, each dyadic scale is decomposed via complementary high and low
+pass filters. ForK > 1, the dyadic scale is decomposed intoK − 1 band-pass
+components, and a high and low frequency component. The specific construction
+can be found used in [4]. Figure 1a depicts the filters forK = 2, while Figure 1b
+shows the instantaneous amplitude and phase (IAP) representation of the high
+frequencyandband-passcomponentprovidedbythestructuremultivectorwhich
+we discuss in the next section.
+(a1)
+ (a2)
+ (a3)
+(a4)
+ (a5)
+ (a6)
+(b1)
+ (b2)
+ (b3)
+(b4)
+ (b5)
+ (b6)
+Fig.1: Left: Isotropic wavelet frames, (a1) low-pass h1,1, (a2) band-pass h1,2,
+(a3) high-pass h1,3. Applied to Barbara: (a4) low-pass, (a5) band-pass, (a6)
+high-pass. Right: IAP representation of isotropic wavelet scales, (b1)A1,2(x),
+(b2) Φ1,2(x), (b3) θ1,2(x), (b4) A1,3(x), (b5) Φ1,3(x), (b6) θ1,3(x)
+2.3 The i2D Signal Model and the Structure Multivector
+Two-dimensional signals can, of course, vary in two or more orientations in any
+given local patch, and further work has been done using hypercomplex signal
+processing that can deal with these cases. One extension, the structure multivector (SMV), was introduced along with the monogenic signal in the PhD
+dissertation of Felsberg [3]. It is designed to deal with signals of the form
+f (x) = f1(n(x) · x) + f2(n(x)⊥ · x), (2)
+These are intrinsically 2D (i2D) signals with two orientations in each local patch
+that are orthogonal to one another.
+ThefeaturesoftheSMVwillessentiallybethatoftwomonogenicsignals,and
+to accommodate these additional features the SMV lives in a larger dimensional
+=============================
+A Structurally Coherent Spatial Phase Estimate 5
+Cliffordalgebra,C ℓ3,0 whichsubsumesthequaternions.Thisalgebraisgenerated
+by the orthonormal basise1, e2, e3 satisfying the relationseiej + ejei = 2δij, and
+consists of 23 = 8 elements: 1, e1, e2, e3, e12, e23, e31, e123. In general we denote
+the product ei1 ei2 · · · ein := ei1i2···in. For more information on Clifford algebras
+and the construction of the SMV see [2], [3] and Appendix A. We only give here
+the minimum details needed to construct the SMV. We consider an image of the
+form f : R2 → e3R, f (x) = f (x, y)e3.
+The corresponding structure multivector (SMV) is given by
+MS(x) =
+
+f (x) + (h1
+2 ∗ f )(x)
+
++ e3
+
+(h2
+2 ∗ f )(x) + (h3
+2 ∗ f )(x)
+
+= M0 + M1e1 + M2e2 + M3e3 + M23e23 + M31e31 + M12e12. (3)
+The explicit definitions of these functions are given below, wherex = xe1 +
+ye2:
+M1 = x
+2π|x|3 ∗ f (x), M 2 = y
+2π|x|3 ∗ f (x), M 3 = f (x),
+M23 = 3(3x2y − y3)
+2π|x|5 ∗ f (x), M 31 = 3(3xy2 − x3)
+2π|x|5 ∗ f (x),
+M0 = −2(x2 − y2)
+2π|x|4 ∗ f (x), M 12 = −4xy
+2π|x|4 ∗ f (x).
+Here h1
+2 = R denotes the Riesz transform,h3
+2 is the composition ofh2
+2 and h1
+2,,
+where H 2
+2 (u) = (u2−v2)+2uve12
+u2 is the Fourier transform ofh2
+2. H 2
+2 responds only
+to even signals, and any two perpendicular vectorsn and n⊥ become antiparallel
+afteractionby H 2
+2,whichmeansthatanevensignalaccordingtothe(2)willyield
+a response toH 2
+2 whose argument is precisely twice that of the main orientation
+of n.
+Specifically, we can calculate the orientationn given a signal of the form
+f (x) = A cos(n · x) + B cos(n⊥ · x) directly from this response. To handle odd
+structures, we finally take the Riesz transform ofh2
+2 to yield h2
+3. The product
+of the Riesz response and the response of the third order harmonic estimates
+this same orientation, but is better suited for odd structures, hence the average
+of these two arguments provides a robust orientation estimate of the structure
+multivector, as given in Felsberg’s dissertation [3]:
+θe = 1
+4 arg
+
+(M0 + M12I2)2 + (M1 + M2I2)(M31 − M23I2)
+
+, (4)
+where I2 = e12 acts as the imaginary uniti.
+In[3]theauthorshowsthattheextendedsignalmodelprovidesamorerobust
+orientation estimate than that of the monogenic signal. This is further confirmed
+in [9]. In addition to these facts, we show that: 1) the feature set of the SMV
+is robust even to i2D signals which violate the orthogonality constraint; and 2)
+if one of the local i1D signal dominates the local energy, then we can estimate
+the corresponding orientation well even in the case of large deviation from this
+constraint. See Appendix B for details.
+=============================
+6 B. Knight, N. Saito
+With this orientation estimate it is then possible to construct a pair of local
+angular filters that decompose a signalf into two i1D signals, which then yields
+two local amplitudes, two local orientations, and two local phases that can be
+used for further processing. Again, see [3] or Appendix A for full details. The
+output of the local angular filtering is two complex i1D signals which we denote
+by F1(x) and F2(x).
+The full feature set of the SMV then is given by the local orientation estimate
+in (4) and:
+Ai(x) = |Fi(x)|, ϕ i(x) = arg |Fi(x)|, (5)
+for i = 1 , 2. At each location x, we choose the main signal by selecting the
+pair with the largest local amplitude. This selection is given by the dominance
+index d(x) = arg max 1,2{A1(x), A2(x)}, so that we have a major and minor IAP
+representation given by:
+A(x) = Ad(x)(x), Φ (x) = ϕd(x)(x), a (x) = A3−d(x)(x), ϕ (x) = ϕ3−d(x)(x).
+Here the capitalA and Φ denote the dominant, or major, local i1D signal. Figure 1b depicts the major IAP representation of two scales of Barbara.
+3 Multiscale Feature Estimation
+3.1 A Multiscale Phase Estimate Using the Structure Multivector
+Hereweextendthemultiscalephaseextractionalgorithmtousethefeaturesetof
+the structure multivector. Letf be the given signal and(f (k))K
+k=1 be the isotropic
+wavelet decomposition off, andA(k), Φ(k), a(k), and ϕ(k) for k = 1, . . . , Kdenote
+the major amplitude, major phase, minor amplitude, and minor phase off (k)
+respectively.
+If we let Q(x) ≥ 0 be a local quality function which may depend on any
+aspect of the local multiscale feature set (here provided by steerable wavelets
+and the SMV), we can define thelocal scale to be given by
+kQ(x) = arg max
+k
+{Q(k)(x)},
+where Q(k) is the quality function applied to the multiscale features at scalef (k).
+The corresponding localmultiscale features
+AQ(x) = AkQ(x)(x), Φ Q(x) = ΦkQ(x)(x), θ Q(x) = θkQ(x)(x),
+aQ(x) = akQ(x)(x), ϕ Q(x) = ϕkQ(x)(x).
+In [5] Q(k)(x) is defined to be the amplitude of the monogenic signal at that
+scale. The analog in this paper is the major amplitude of the SMV at each scale,
+which we call thelocal amplitude quality . The idea is to choose the scale with
+the maximum local energy; if the underlying signal in question is some sort of
+=============================
+A Structurally Coherent Spatial Phase Estimate 7
+well structured fringe pattern, such as an interferogram or fingerprint, this scale
+should correspond to the true spatial phase to be estimated and the multiscale
+feature set should be robust to noise or local signal corruption when the signal
+to noise ratio (SNR) is sufficiently well behaved.
+When the local SNR is close to 1, however, the scale with the dominant
+amplitude is likely to be the noise itself. Still, it may be assumed that the signal
+corruption does not contain coherent structural information, and so we submit
+that a local quality metric which makes use of the local structural information
+should enable good phase estimation even when SNR≤ 1.
+We propose applying local variance filterV to each θk with an appropriate
+window size, where lower local variance indicates a more coherent signal. Define
+the local orientation variance quality and corresponding local scale to be:
+Q(k)
+θ (x) = 1
+1 + Vwk (θk)(x) , k Qθ (x) = arg max
+k
+{Q(k)
+θ (x)}.
+We set the window sizewk to be twice the dyadic scale. We also consider the
+local product quality given by the product of the local amplitude quality and
+local orientation variance quality,Q(k)
+θ (x) · A(k)(x), as this utilizes both local
+energy and local structure information. Figure 2 compares the results of these
+three quality functions for the spatial phase estimate of a real fingerprint. We
+further compare phase estimation results of a plane wave signal and a parabolic
+chirp signal, which are shown alongside their respective spatial phases in Figure
+3. The details of our experiments are outlined further in Section 4.
+4 Experiments
+This section provides results of the proposed multiscale phase estimation algorithm applied to several standard phase estimation problems: 1) a baseline
+experiment on estimating the phase of plane waves of different frequences; 2)
+estimating the phase of a parabolic chirp, a standard signal with varying local frequency, which provides a more challenging multiscale phase estimation
+problem; 3) 2D phase demodulation; and 4) a practical example of phase demodulation as it applies to fine-scale fingerprint registration for the problem of
+fingerprint matching.
+4.1 Multiscale Phase Estimation Experiments
+Given a noisy plane wave of the formf (x) = cos( ω(n · x)) + ησ(x), whereησ(x)
+is a Gaussian random variable with mean zero and standard deviationσ, the
+goal is to estimate the true phase functionω(n · x) mod 2 π. In our experiment
+we discretize so that x[i, j] = [ −π + 2πi
+N , −π + 2πj
+N ], for i, j = 0 , N − 1, for
+N = 2 M, ω ranges between 23 and 2M −2, and n = [cos( π/4), sin(π/4)]T. We
+use the structural similary index measure (SSIM) [11] to compare the quality
+of the estimated phase to the ground truth. Figure 4 shows the quality of the
+estimated phase for 0 ≤ σ ≤ 1.5. Because the true amplitude of the noiseless
+=============================
+8 B. Knight, N. Saito
+Fig.2: Top row: noisy fingerprint and decomposition into 4 scales. Second row:
+multiscale phase computed viaQ(k)
+θ (x), local orientation variance quality of each
+scale. Third row: the multiscale phase computed viaA(k)(x), local amplitude of
+each scale. Fourth row: the multiscale phase of the productQ(k)
+θ (x) · A(k)(x),
+product quality at each scale
+signal is 1 everywhere,σ can be thought of as the recipricol of SNR, henceσ = 1
+is the point at which the Gaussian noise begins to dominate the underlying
+plane wave structure. The amplitude-based multiscale phase of the monogenic
+signal and SMV perform well untilσ surpasses 0.75, beyond which the estimate
+is unusable. In contrast, the estimate from the local orientation variance quality
+and the estimate given by the product of the amplitude and local orientation
+variance quality provide high-quality phase estimates well beyond this point.
+Additionally, we test our phase estimation procedure on aparabolic chirp. The
+appeal of this signal is that the spatial frequency varies locally, and so it is a
+more challenging phase estimation task. Estimating the phase of such a signal
+is actually a known strength of the monogenic signal [5]. We demonstrate again
+that in the presence of signal corruption the monogenic signal fails quickly, but
+our multiscale approach finds the coherent local structure reliably. Furthermore,
+because the monogenic signal (SMV) handles locally varying frequency well, we
+=============================
+A Structurally Coherent Spatial Phase Estimate 9
+(a)
+ (b)
+ (c)
+ (d)
+Fig.3: Example of a (a) noisy plane wave and (b) the true underlying phase, and
+(c) a parabolic chirp signal along with (d) its true phase
+posit using an “overcomplete” set of features can improve phase estimation. We
+use a set of features which includes the low-pass component at each dyadic scale.
+(a)
+ (b)
+Fig.4: phase estimation of noisy plane wave (a) comparison of MS phase vs.
+SMV phase (b) comparison of four multiscale phase estimates
+Figure 5 shows the results of the multiscale estimate and the overcomplete
+multiscale estimate for varying SNR.
+4.2 Phase Demodulation with Multiscale Major Phase
+The multiscale major phase estimate given by the the multiscale SMV representation of a signalf motivates further experiments in phase demodulation. In two
+dimensions, the phase demodulation problem can be stated as follows: Given the
+carrier wave c(x) = A cos(ωcn · x + ϕc), and a messagem(x) where ˆm(u) = 0
+for |u| ≥ ωc, the phase modulated (PM) signal is given by:
+cP M(x) = cos( ωcn · x + ϕc + m(x)). (6)
+Typically the message is also sinusoidal in structure. For a baseline phase demodulation task, we attempt to recover a sinusoidal message after phase modulation and noise corruption. In this case, motivated by the phase estimation
+=============================
+10 B. Knight, N. Saito
+(a)
+ (b)
+Fig.5:Phaseestimationofnoisyparabolicchirp(a)comparisonoffourmultiscale
+phase estimates (b) comparison of same multiscale estimation procecures with
+an overcomplete set of scales
+of the parabolic chirp, we use the overcomplete feature set when computing the
+multiscale phase to more accurately capture the overlapping frequency bands
+resulting from the phase modulation. After estimating the modulated phase,˜Φ,
+it is unwrapped to produce ˜Φu. If successful, the message should be well estimated by either± ˜Φu − ωcn · x. The± here is due to sign ambiguity in the phase
+demodulation problem; for sythetic experiments the ground truth message allows us to choose the proper sign. Figure 6 shows the noisy phase modulated
+message, the ground truth message, and recovered messages via an amplitude
+based mulstiscale phase estimate versus the proposed product method. Again
+our tests conclude the product quality map allows for accurate phase estimation
+even when SNR is large.
+4.3 Application to Deformable Fingerprint Registration
+In 2018 Cui et al [1] proposed a method for fine-scale fingerprint registration
+via phase demodulation. The method is as follows, given a fixed and moving
+image, ff and fm, which have already been coarsely registered, we consider
+ff to be the carrier wave andfm to be a phase-modulated signal, where the
+message represents the unknown displacement vector field. LetT (x) represent
+this displacement vector field betweenff (x)and fm(x)such thatff (x+T (x)) =
+fm(x). Let x′ = x + T (x). Compute ϕf and ϕm, the (wrapped) spatial phase of
+the fixed and moving image respectively, and let∆ϕ = ϕf − ϕm. Then ∆ϕu, the
+unwrapped phase differences, combined with local frequency information can be
+used to compute a spatial displacement at each coordinate, which enable the finescaledeformableregistrationstep.Moreexplicitly,welet ff (x) = cos( ϕu
+f (x))and
+fm(x) = cos( ϕu
+m(x)) and assume that nearx = x0 we have the estimateϕ(x) =
+2πωn · x. Then fm(x) = ff (x′) = cos(2 πωn · x + 2πωn · T (x)) and ∆ϕu(x) =
+2πωn · T (x), so we recovern · T (x) = ∆ϕu(x)
+2πω , which gives the magnitude of the
+projection of T (x) along the local orientationn = [cos(θ) sin(θ)]T. If we restrict
+=============================
+A Structurally Coherent Spatial Phase Estimate 11
+(a1)
+ (a2)
+(a3)
+ (a4)
+ (b)
+Fig.6: Phase demodulation results: (a1) noisy phase modulated message,σ =
+0.75, (a2) ground truth message, (a3) recovered via MS SMV amplitude quality,
+(a4) recovered via MS SMV product quality (b) comparison of MS SMV phase
+estimate using the amplitude quality (square markers) versus product quality (x
+markers)
+our displacement along this direction, then, we have
+dx(x) = ∆ϕu(x)
+2πω cos(θ), d y(x) = ∆ϕu(x)
+2πω sin(θ). (7)
+When we have estimates of the local phase, orientation, and frequency, this
+becomes
+dx(x) = ∆ϕu(x)
+2πω(x) cos(θ(x)), d y(x) = ∆ϕu(x)
+2πω(x) sin(θ(x)). (8)
+Global phase unwrapping algorithms typically have several major discontinuities
+which provide unreliable frequency information. In our experiments we compute
+a local frequency estimateω(x) by differentiation of a windowed phase unwrapping of ∆ϕ(x). The phase and orientation values used are those provided by
+our multiscale method. Figure 7 gives an example of the fine-scale registration
+produced by this method (all images from FVC2004 DB1-B [8]).
+Table 1: Correlation Values before and after fine-scale registration for various
+noise levels.
+Type AffineFine-scale Difference
+σ = 0.0 0.76 0.83 0.070
+σ = 0.1 0.72 0.80 0.076
+σ = 0.2 0.62 0.71 0.086
+σ = 0.3 0.51 0.60 0.091
+σ = 0.4 0.41 0.50 0.085
+σ = 0.5 0.33 0.40 0.070
+=============================
+12 B. Knight, N. Saito
+(a1)
+ (a2)
+ (a3)
+(a4)
+ (a5)
+ (a6)
+(b1)
+ (b2)
+ (b3)
+(b4)
+ (b5)
+ (b6)
+Fig.7: (a1) fixed image, (a2) moving image, (a3) registered image, (a4) difference
+of multiscale phases, (a5)|fm(x) − ff (x)| (a6) |fr(x) − ff (x)|. (b1) fixed image,
+(b2) moving image (b3) registered image, (b4) difference of multiscale phases,
+(b5) |fm(x) − ff (x)| (b6) |fr(x) − ff (x)|. The overlaid numbers indicate the
+correlation coefficient with respect to the fixed image.
+Table 1 expresses the quality of the fingerprint match after successful rigid
+registration of fingerprints, and then after the additional fine-scale deformable
+registration is applied. Because we are interested only in the performance of
+the fine-scale registration algorithm, we add noise only after successful rigid
+registration. We find that even at large noise levels we are able to estimate
+accurate fine-scale registration in well structured areas of the fingerprints.
+5 Conclusion
+We have argued that the Structure Multivector is a robust method for estimating
+the local energy and structure of fringe and interference patterns, and further
+define a local quality metric which rewards areas of coherent local structure. The
+result is a robust spatial phase estimation algorithm which allows for accurate
+spatial phase estimation even as noise begins to dominate the signal. We have
+demonstrated this with several synthetic examples and in a practical setting of
+fine-scale fingerprint registration.
+Acknowledgments. ThisresearchwaspartiallysupportedbytheUSNationalScience
+Foundation grantsDMS-1912747 and CCF-1934568 as well as the US Office of Naval
+Research grant N00014-20-1-2381.
+Disclosure of Interests. The authors have no competing interests to declare that
+are relevant to the content of this article.
+=============================
+A Structurally Coherent Spatial Phase Estimate 13
+References
+1. Cui, Z., Feng, J., Li, S., Lu, J., Zhou, J.: 2-d phase demodulation for deformable
+fingerprint registration. IEEE Transactions on Information Forensics and Security
+13(12), 3153–3165 (2018). https://doi.org/10.1109/TIFS.2018.2841849
+2. Delanghe, R.: Clifford Analysis: History and Perspective. Computational Methods and Function Theory 1(1), 107–153 (Sep 2001). https://doi.org/10.1007/
+BF03320981
+3. Felsberg, M.: Low-Level Image Processing with the Structure Multivector. Ph.D.
+thesis, University of Kiel, Kiel (2002)
+4. Held, S.e.a.: Steerable wavelet frames based on the Riesz transform. Journal of
+the Optical Society of America A19(3) (Mar 2010). https://doi.org/10.1109/TIP.
+2009.2036713
+5. Kaseb, M., Mercère, G., Biermé, H., Brémand, F., Carré, P.: Phase estimation of
+a 2D fringe pattern using a monogenic-based multiscale analysis. Journal of the
+Optical Society of America A36(11), C143 (Nov 2019). https://doi.org/10.1364/
+JOSAA.36.00C143
+6. Kulkarni, R., Rastogi, P.: Two-step phase shifting interferometry based on orientation selective monogenic filtering. Optics Communications450, 208–215 (2019).
+https://doi.org/https://doi.org/10.1016/j.optcom.2019.05.069
+7. Larkin, K.e.a.: Natural demodulation of two-dimensional fringe patterns. i. general
+background of the spiral phase quadrature transform. Journal of the Optical Society of America A18(8) (Aug 2001). https://doi.org/10.1364/JOSAA.36.00C143
+8. Maio, D., Maltoni, D., Cappelli, R., Wayman, J.L., Jain, A.K.: Fvc2004: Third
+fingerprint verification competition. In: Zhang, D., Jain, A.K. (eds.) Biometric
+Authentication. pp. 1–7. Springer Berlin Heidelberg, Berlin, Heidelberg (2004)
+9. Marchant, R., Jackway, P.: A sinusoidal image model derived from the circular
+harmonic vector. Journal of Mathematical Imaging and Vision57 (02 2017). https:
+//doi.org/10.1007/s10851-016-0671-7
+10. Unser, M., Chenouard, N.: A unifying parametric framework for 2d steerable
+wavelet transforms. SIAM Journal on Imaging Sciences 6(1), 102–135 (2013).
+https://doi.org/10.1137/120866014
+11. Wang, Z., Bovik, A., Sheikh, H., Simoncelli, E.: Image quality assessment: from
+error visibility to structural similarity. IEEE Transactions on Image Processing
+13(4), 600–612 (2004). https://doi.org/10.1109/TIP.2003.819861
+12. Zhao, C., Dong, Y., Wu, W., Tian, B., Zhou, J., Zhang, P., Gao, S., Yu, Y., Huang,
+L.: A modification to phase estimation for distributed scatterers in InSAR data
+stacks. Remote Sensing15(3) (2023). https://doi.org/10.3390/rs15030613
+13. Zhao, L., Li, Q., Li, B.: SAR target recognition via monogenic signal and Gaussian
+process model. Mathematical Problems in Engineering2022(1), 3086486 (2022).
+https://doi.org/https://doi.org/10.1155/2022/3086486
+=============================
+14 B. Knight, N. Saito
+A Construction of the SMV
+Two-dimensional signals can, of course, vary in two or more orientations in any
+given local patch, and further work has been done using hypercomplex signal
+processing that can deal with these cases. One extension, the structure multivector (SMV), was introduced along with the monogenic signal in the PhD
+dissertation of Felsberg [3]. It is designed to deal with signals of the form
+f (x) = f1(n(x) · x) + f2(n(x)⊥ · x), (9)
+These are intrinsically 2D (i2D) signals with two orientations in each local patch
+that are orthogonal to one another.
+ThefeaturesoftheSMVwillessentiallybethatoftwomonogenicsignals,and
+to accommodate these additional features the SMV lives in a larger dimensional
+Clifford algebra, Cℓ3,0 which subsumes the quaternions. For more information
+on Clifford algebras see [2], [3]. In general we denote the productei1 ei2 · · · ein :=
+ei1i2···in.
+We consider an image of the formf : R2 → e3R,
+f (xe1 + ye2) = f (x, y)e3.
+Note f = f e3 = e3f.
+The corresponding structure multivector (SMV) is given by
+MS(x) =
+
+f (x) + (h1
+2 ∗ f )(x)
+
++ e3
+
+(h2
+2 ∗ f )(x) + (h3
+2 ∗ f )(x)
+
+= M0 + M1e1 + M2e2 + M3e3 + M23e23 + M31e31 + M12e12
+The explicit definitions of these functions are given below, wherex = xe1 +
+ye2:
+M1 = x
+2π|x|3 ∗ f (x), M 2 = y
+2π|x|3 ∗ f (x), M 3 = f (x),
+M23 = 3(3x2y − y3)
+2π|x|5 ∗ f (x), M 31 = 3(3xy2 − x3)
+2π|x|5 ∗ f (x),
+M0 = −2(x2 − y2)
+2π|x|4 ∗ f (x), M 12 = −4xy
+2π|x|4 ∗ f (x).
+The Fourier transforms of the operatorshk
+2 are given below:
+H 1
+2 (u) = u
+|u| I −1
+2 = −ue2 + ve1
+|u|
+H 2
+2 (u) = e1ue1u
+u2 = (u2 − v2) + 2uve12
+u2
+H 3
+2 (u) = ue1ue1u
+|u|3 I −1
+2 = (3uv2 − u3)e23 − (3u2v − v3)e31
+|u|3 ,
+=============================
+A Structurally Coherent Spatial Phase Estimate 15
+where I2 = e12 and I −1
+2 = e21 as e12e21 = 1 by definition. I2 acts an imaginary
+unit here, as I 2
+2 = −1. Note h1
+2 is simply the Riesz transform, and h3
+2 is the
+composition of h2
+2 and the Riesz transform, so the crux of this extension is
+in understanding H 2
+2. First, it responds only to even signals. Second, any two
+perpendicular vectorsn and n⊥ are antiparallel after action byH 2
+2, which means
+that an even signal according to the (9) will yield a response to H 2
+2 whose
+argument is precisely twice that of the main orientation ofn.
+Specifically, we can calculate the orientationn given a signal of the form
+f (x) = A cos(n · x) + B cos(n⊥ · x) directly from this response. To handle odd
+structures, we finally take the Riesz transform ofh2
+2 to yield h2
+3. The product
+of the Riesz response and the response of the third order harmonic estimates
+this same orientation, but is better suited for odd structures, hence the average
+of these two arguments provides a robust orientation estimate of the structure
+multivector, as given in Felsberg’s dissertation [3]:
+θe = 1
+4 arg
+
+(M0 + M12I2)2 + (M1 + M2I2)(M31 − M23I2)
+
+. (10)
+In [3] he shows that the extended signal model provides a more robust orientation estimator than that of the monogenic signal. This is further confirmed
+in [9]. In addition to these facts, we show that: 1) the feature set of the SMV
+is robust even to i2D signals which violate the orthogonality constraint; and 2)
+if one of the local i1D signal dominates the local energy, then we can estimate
+the corresponding orientation well even in the case of large deviation from this
+constraint. See Appendix B for details.
+Withthisorientationestimateitisthenpossibletoconstructapairofangular
+filters that decompose a signalf into two i1D signals, which will then yield two
+local amplitudes, two local orientations, and two local phases that can be used
+for further processing.
+Explicitly, these filters are given by:
+W1f = M3 + cos(2θe)M0 + sin(2θe)M12
+2
+W2f = M3 − cos(2θe)M0 − sin(2θe)M12
+2
+and their Riesz transforms, projected onto−e2:
+W3f = 3(cos(θe)M1 + sin(θ2)M2) + cos(3θe)M31 − sin(3θe)M23
+4 I2
+W4f = 3(− sin(θe)M1 + cos(θ2)M2) + sin(3θe)M31 + cos(3θe)M23
+4 I2.
+Then our two complex i1D signals are given by
+F1(x) = W1f + W3f, F 2(x) = W2f + W4f
+Recall our orientationθe is a function of the spatial variablex and is implicit
+in the above signals; see Eq. (4) (or Eq. (10)).
+=============================
+16 B. Knight, N. Saito
+The full feature set of the SMV then is given by this local orientation estimate
+and:
+Ai(x) = |Fi(x)|, ϕ i(x) = arg |Fi(x)|,
+for i = 1 , 2. At each location x, we choose the main signal by selecting the
+pair with the largest local amplitude. This selection is given by the dominance
+index d(x) = arg max 1,2{A1(x), A2(x)}, so that we have a major and minor IAP
+representation given by:
+A(x) = Ad(x), Φ (x) = ϕd(x),
+a(x) = A3−d(x), ϕ (x) = ϕ3−d(x).
+Here the capitalA and Φ denote the dominant, or major, local i1D signal.
+B Orientation Estimation with the SMV
+Our signal model (2) (also (9)) assumes the sum of two orthogonal sinusoidal
+modes, and we would like to know how this orientation estimate behaves if they
+are not perfectly orthogonal. We will restrict ourselves to the case where they
+have equal frequency so that they are inseparable even in the multiscale phase
+model.
+Suppose n = cos(θ)e1 + sin(θ)e2, n⊥
+ϵ = sin(θ + ϵ)e1 − cos(θ + ϵ)e2, and
+f (x) = A cos(n · x) + B cos(n⊥
+ϵ ).
+We have the following:
+M1 + M2I2 = A(e1n) sin(n · x) + Be1n⊥
+ϵ sin(n⊥
+ϵ · x)
+M0 + M12I2 = A(e1n)2 cos(n · x) + B(e1n⊥
+ϵ )2 cos(n⊥
+ϵ · x)
+M31 − M23I2 = A(e1n)3 sin(n · x) + B(e1n⊥
+ϵ )3 sin(n⊥
+ϵ · x),
+where
+e1n⊥
+ϵ = −I2 exp(θI2) exp(ϵI2)
+= −I2 exp(ϵI2)(e1n)
+(e1n⊥
+ϵ )2 = − exp(2θI2) exp(2ϵI2)
+= − exp(2ϵI2)(e1n)2
+(e1n⊥
+ϵ )3 = I2 exp(3θI2) exp(3ϵI2)
+= I2 exp(3ϵI2)(e1n)3.
+Analyzing the even response first, we have
+(M0 + M12I2)2 = (e1n)4
+[A2 cos2(n · x) + B2 exp(4ϵI2) cos2(n⊥
+ϵ · x)
++ 2AB exp(2ϵI2) cos(n · x) cos(n⊥
+ϵ · x)].
+=============================
+A Structurally Coherent Spatial Phase Estimate 17
+For the product of odd responses we have:
+(M1 + M2I2)(M31 − M23I2) = ( e1n)4[A2 sin2(n · x)
++ B2 exp(4ϵI2) sin2(n⊥
+ϵ · x) + AB(exp(3ϵI2)
++ exp(ϵI2)) sin(n · x) sin(n⊥
+ϵ · x)].
+In general for any real numbera we have:exp(ai) + exp(3ai) = 2 exp(2 ai) cos(a),
+our odd response becomes
+(M1 + M2I2)(M31 − M23I2) = ( e1n)4[A2 + B2 exp(4ϵI2)
++ 2AB exp(2ϵI2)[cos(n · x) cos(n⊥
+ϵ · x)+
+cos(ϵ) sin(n · x) sin(n⊥
+ϵ · x)]].
+Therefore, letting M = cos( n · x) cos(n⊥
+ϵ · x) + cos( ϵ) sin(n · x) sin(n⊥
+ϵ · x) for
+brevity, our estimate is give by:
+Θ(ϵ) = θ + 1
+4 arg[A2 + B2 exp(4ϵI2) + 2AB exp(2ϵI2) · M ]
+= θ + 1
+4 tan−1
+ B2 sin(4ϵ) + 2AB sin(2ϵ) · M
+A2 + B2 cos(4ϵ) + 2AB cos(2ϵ) · M
+
+.
+We see that asB
+A → 0 it follows thatΘ(ϵ) → θ.
+Additionally, in the caseA = B, the argument in the artan function becomes
+sin(4ϵ) + 2 sin(2ϵ) · M
+1 + cos(4ϵ) + 2 cos(2ϵ) · M = 2 sin(2ϵ)[cos(2ϵ) + M ]
+2 cos(2ϵ)[cos(2ϵ) + M ]
+= tan(2ϵ).
+Thus
+Θ(ϵ) = θ + ϵ
+2 .
+for |ϵ| < π/ 4.

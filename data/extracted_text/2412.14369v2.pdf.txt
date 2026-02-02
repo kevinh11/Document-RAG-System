@@ -1,0 +1,851 @@
+=============================
+arXiv:2412.14369v2 [eess.SP] 7 Apr 2025
+1
+Uncertainty Awareness in Wireless Communications
+and Sensing
+Shixiong Wang, Wei Dai, Jianyong Sun, Zongben Xu, and Geoffr ey Y e Li, Fellow, IEEE
+Abstract—Wireless communications and sensing (WCS) establish the backbone of modern information exchange and
+environment perception. Typical applications range from m obile
+networks and the Internet of Things to radar and sensor grids .
+Despite transformative capabilities, wireless systems of ten face
+diverse uncertainties in design and operation, such as mode ling
+errors due to incomplete physical knowledge, statistical e rrors
+arising from data scarcity, measurement errors caused by se nsor
+imperfections, computational errors owing to resource lim itation,
+and unpredictability of environmental evolution. Once ign ored,
+these uncertainties can lead to severe outcomes, e.g., perf ormance
+degradation, system untrustworthiness, inefﬁcient resou rce utilization, and security vulnerabilities. As such, this arti cle reviews
+mature and emerging architectural, computational, and ope rational countermeasures, encompassing uncertainty-aware designs
+of signals and systems (e.g., diversity, adaptivity, modul arity), as
+well as uncertainty-aware modeling and computational fram eworks (e.g., risk-informed optimization, robust signal pr ocessing,
+and trustworthy machine learning). Trade-offs to employ th ese
+methods, e.g., robustness vs optimality, are also highligh ted.
+I. I NTRODUCTION
+T
+HE 20th and 21st centuries have witnessed the advent,
+development, and maturation of wireless systems that
+play key roles in communications and sensing. Representati ve
+examples include cellular networks, satellite systems, Bl uetooth meshes, wireless ﬁdelity (Wi-Fi) systems, the Intern et of
+Things (IoT), autonomous swarms, radar, and sensor network s,
+to name a few. These wireless systems have greatly revolutionized human society by enabling the intelligent acquisi tion
+and exchange of information, for example, high-speed data
+transfer, ubiquitous connectivity, environmental understanding,
+medical microwave imaging, and remote healthcare. The incorporation of advanced analysis and processing technique s,
+such as artiﬁcial intelligence and machine learning, furth er
+pushes the boundaries of wireless communications and sensing, enabling automated and high-quality data analytics, a nd
+supporting sensible and efﬁcient decision-making [1].
+Although signiﬁcant functions and capabilities have been
+shown, wireless systems often face numerous modeling, experimental, computational, operational, and environment al uncertainties that threaten their trustworthiness, efﬁcien cy, and
+security. Here, uncertainties refer to discrepancies betw een
+S. Wang, W. Dai, and G. Li are with the Department of Electrica l
+and Electronic Engineering, Imperial College London, Lond on SW7 2AZ,
+United Kingdom (E-mail: s.wang@u.nus.edu; wei.dai1@impe rial.ac.uk; geoffrey.li@imperial.ac.uk); J. Sun and Z. Xu are with the Schoo l of Mathematics
+and Statistics, Xi’an Jiaotong University, Xi’an 710049, C hina. (E-mail:
+jy.sun@xjtu.edu.cn; zbxu@xjtu.edu.cn). ( Corresponding Author: S. W ang.)
+This work is supported by the UK Department for Science, Inno vation
+and Technology under the Future Open Networks Research Chal lenge project
+TUDOR (Towards Ubiquitous 3D Open Resilient Network).
+our knowledge and the underlying truths. These uncertainti es
+can arise from diverse sources, for instance, channel model ing errors, sensor measurement errors, algorithmic trunca tion
+errors, network interferences and attacks, and environmen tal
+evolutions and ﬂuctuations, respectively. In the design an d
+operation of wireless systems, if uncertainties are ignore d,
+the consequences can be severe in the sense of conspicuous
+performance degradation, system untrustworthiness, inef ﬁcient
+resource utilization, and security vulnerabilities. To be speciﬁc, for example, wireless signals inevitably undergo non stationary random channel fading (e.g., time-varying Rayl eigh
+or Rician), hardware imperfections (e.g., nonlinearities in
+power ampliﬁers, in-phase–quadrature imbalances, and pha se
+noises), and interferences from other devices (e.g., co-ch annel,
+jamming, and network attacks), which can cause unpredictab le
+variations in signal quality and uncontrollable errors in s ignal
+detection, estimation, and analysis, if these uncertainti es are
+not sufﬁciently handled. For another example, when externa l
+environments evolve or ﬂuctuate, the performance of employ ed
+signal processing and machine learning methods for communications and sensing may seriously degrade, if the adaptat ion
+or robustiﬁcation of these methods is not addressed. Theref ore,
+uncertainty awareness comprises a critical aspect of intel ligent
+transmission and processing; see [2, Fig. 10].
+To enhance and ensure the trustworthiness, efﬁciency, and
+security of wireless systems, great efforts have been made
+in the design and operation processes by both academia and
+industry. Aiming to illuminate the path to uncertainty-awa re
+(UA) transmission and processing, this article reviews mat ure
+and emerging architectural, computational, and operation al
+mitigation strategies in response to different types of unc ertainties in wireless communications and sensing. We categorize
+the existing and developing UA treatments into two primary
+streams. The ﬁrst stream works on reforms of UA wireless
+signals and systems, considering the following key factors :
+• Redundancy, Diversity, and Margin;
+• Feedback and Adaptivity;
+• Anomaly Detection and Handling;
+• Modularization;
+• Decentralization;
+• and Prediction and Prescription.
+These solutions emphasize modifying signal characteristi cs
+(e.g., structures, parameters), system architectures, an d operational strategies to enhance uncertainty awareness. The se cond
+stream focuses on enriching UA modeling and computational
+frameworks, emphasizing the following aspects:
+• Uncertainty Quantiﬁcation;
+=============================
+2
+• UA Optimization;
+• Adaptive and Robust Signal Processing;
+• and Trustworthy Machine Learning.
+These solutions are particularly useful when a wireless com munication or sensing problem can be formulated as an
+optimization, signal processing, or machine learning mode l.
+However, advanced system characteristics, such as adaptiv ity and robustness, always come with additional prices, e.g .,
+higher design expenses, resource idling for overengineeri ng,
+loss of performance optimality under ideal conditions, and
+extra computational burdens. Hence, in practice, balances
+among conﬂicting system features must be carefully planned .
+To this end, we also summarize potential trade-offs in UA
+wireless systems engineering.
+This article is organized as follows. Section II identiﬁes
+diverse sources of uncertainties in wireless communicatio ns
+and sensing, and highlights the necessity of uncertainty aw areness. Section III outlines architectural, computational, and
+operational approaches to address these uncertainties. Tr adeoffs in UA wireless engineering are discussed in Section IV,
+while concrete examples of uncertainty awareness are given
+in Section V. Conclusions in Section VI complete the article .
+II. S OURCES OF UNCERTAINTIES AND NECESSITY OF
+UNCERTAINTY AWARENESS
+Uncertainties arise when our knowledge deviates from the
+underlying truths, for example, discrepancies between mod eling assumptions and physical mechanisms, between observations and actual values, between found local optimality and
+unknown global optimality, and between limited history dat a
+and population distribution. The more complex and dynamic
+a system, model, process, or population is, the more uncertainties may appear. Based on their origins, uncertainties in
+wireless systems can be exempliﬁed as follows, along with
+the potential consequences if not properly handled.
+Channel Uncertainties: Channel uncertainties can be caused
+by modeling errors (e.g., mismatched modeling assumptions ),
+moving objects, environmental evolutions and ﬂuctuations , and
+estimation errors due to data scarcity and limited computin g
+resources. Ignoring channel uncertainties may lead to seve re
+repercussions, such as dead zones in mobile networks, weak
+connectivity, reduced or unstable signal-to-noise ratio ( SNR),
+inter-symbol interference, frequency offsets (i.e., Dopp ler),
+and inefﬁcient resource utilization (e.g., high spectrum a nd
+power consumption with limited performance gains).
+Noises, Interferences, and Attacks : In wireless systems design and operation, thermal noises, quantization noises, p hase
+noises, co-channel interference, adjacent-channel inter ference,
+inter-system (e.g., between Bluetooth and Zigbee) interfe rence, self-interference (e.g., in full-duplex systems), j amming,
+eavesdropping, spooﬁng, etc., are common. If unaddressed,
+these impairments can cause serious consequences, such as
+connectivity loss, SNR deterioration, increased bit-erro r rates,
+reduced target detection probability, privacy and conﬁdentiality
+leakage, systemic disruption, and dropped sensing accurac y.
+Hardware Imperfections : Despite great advances in design
+and manufacturing, hardware devices are unavoidably subje ct
+to imperfections and non-idealities that can signiﬁcantly impact system performance. Aging and environmental variatio ns
+are typical non-anthropogenic driving forces for hardware
+imperfections. Representatives include power ampliﬁer no nlinearities, in-phase-–quadrature (I/Q) imbalances, phase n oises,
+array calibration errors, limited resolutions of converte rs, clock
+drifts, etc. Severe issues resulting from hardware imperfe ctions
+encompass constellation shift and distortion, SNR reducti on,
+system disruption, sensing inaccuracy, etc.
+Deployment and Conﬁguration Uncertainties : Uncertainties
+in deployment arise when real-world devices and components
+do not exactly reach the positions for which they are planned ;
+e.g., placement errors of base stations and access points,
+deployment errors of sensor nodes, array calibration error s,
+and swarm formation errors (e.g., in highly-maneuvering un manned aerial vehicle networks). Uncertainties in conﬁguration arise when operating values of parameters or inputs
+do not exactly match their optimal values, for example,
+suboptimal or improper resource allocation of spectra and
+power. Deployment and conﬁguration uncertainties can lead to
+signiﬁcant and widespread outcomes, such as coverage gaps,
+interference, signal degradation, suboptimal or poor qual ity
+of service, inefﬁcient resource management, and inaccurat e
+environmental measurements (e.g., low resolution in multi target direction-of-arrival estimation).
+Timing Errors: Timing errors occur when synchronization
+between devices (e.g., between transmitters and receivers ) is
+inaccurate. Such errors can arise from factors like clock dr ifts
+in oscillators, clock skews between different devices or sy stems, and time-quantization errors. If not properly addres sed,
+timing errors can lead to severe cascading effects, for exam ple,
+inter-symbol interference, inter-carrier interference ( e.g., in
+orthogonal frequency-division multiplexing), synchroni zation
+failures in time-division multiple access (TDMA) or distributed networks, and poor sensing quality in time-differ enceof-arrival (TDoA) and time-of-arrival (ToA) methods.
+V ariability of Network T opology: Wireless systems are inherently dynamic, with frequently changing network topologie s
+due to, e.g., node mobility, node availability (i.e., joini ng and
+quitting), and networking protocols. The variability of ne twork
+topology poses signiﬁcant challenges in maintaining stabl e,
+efﬁcient, and reliable communication connections, furthe r
+leading to deﬁcient service quality, such as message latenc y
+and dropout. Moreover, the variability can greatly impact t he
+accuracy of networked sensing systems because, for example ,
+the nominal topology assumed in signal processing algorith ms
+may deviate from the underlying actual one.
+V ariability of Available Resources : Resource allocation for
+wireless communications and sensing focuses on optimizing
+the utilization of critical resources in time, space, spect rum,
+power, and computing. However, in real-world operations,
+accessible resources may be inexactly known. For example,
+devices relying on solar, wind, or radio energy harvesting c an
+face power variability due to environmental factors such as
+weather or disasters. For another example, in spectra-shar ing
+systems, such as cognitive radio and integrated sensing and
+communications (ISAC), the accessibility of spectral reso urces
+is highly variable due to, e.g., spectrum sensing inaccurac ies,
+=============================
+3
+primary user activities, interference from coexisting fun ctions,
+and environmental conditions. For the third example, insuf ﬁcient computing power and memory can lead to delays and
+denial-of-service in executing signal processing and mach ine
+learning tasks. The variability of available resources may cause
+signiﬁcant performance degradation in wireless systems, i ncluding decreased data throughput, increased latency, uns table
+connection, lower reliability (e.g., frequent system disr uption),
+deteriorated detection and estimation accuracy, etc.
+Environmental Uncertainties : Environmental uncertainties
+mean that the operating environment of a system is not
+completely known to model designers, algorithm developers ,
+and decision makers, due to the inherent variability, uncon trollability, and unpredictability of environments. Environm ental
+uncertainties act as causing factors of many other uncertai nties, such as channel uncertainties, noises and interferen ces,
+variability of network topology, and variability of availa ble
+resources. Rain, snow, humidity and temperature ﬂuctuatio ns,
+natural disasters, solar activities, space radiations, in dustrial
+electromagnetic interference (e.g., when machines start) , vehicle moving, and human activities (e.g., gatherings, scatte rings)
+are typical reasons for environmental uncertainties.
+Algorithmic and Computational Errors : Algorithmic and
+computational errors can originate from model surrogate
+errors (e.g., sample-average approximation of mathematic al
+expectation), local optimality in optimization (e.g., alt ernating
+direction method of multipliers), empirical (thus subopti mal)
+speciﬁcations of initial and termination conditions of ite rative
+algorithms, numerical errors (e.g., in rounding, truncati on, matrix inversion, quantization, discretization), and compu tational
+resource constraints (e.g., incomplete or delayed computa tions). These errors can lead to critical issues, such as unreliable predictions and decisions, inaccurate communica tion
+and sensing, system instabilities, safety risks, and insuf ﬁcient
+management of power and spectral resources, to name a few;
+speciﬁc examples include localization and positioning err ors,
+sub-optimality in resource allocation, etc. In the era of in telligent transmission and processing, as wireless systems evol ve
+to incorporate advanced technologies like machine learnin g
+and edge computing, the risks associated with algorithmic a nd
+computational errors become progressively critical.
+Data Scarcity: The availability of sufﬁcient and high-quality
+data is essential for optimal performance in tasks such as
+system modeling, parameter (e.g., channel) estimation, an d
+decision-making (e.g., pattern recognition). The scarcit y of
+data can result from inherent system limitations (e.g., spa rse
+sensor deployments and limited sampling rates), environme ntal
+constraints (e.g., harsh or dynamic environments), privac y and
+security concerns (e.g., data restriction), data aging, or high
+cost of data acquisition. If data scarcity is not addressed, it
+can lead to a range of severe consequences that undermine the
+effectiveness of wireless systems, including inaccurate c hannel
+estimation, unreliable signal detection and estimation (e .g., in
+target positioning and tracking), insufﬁcient model calib ration,
+limited generalization ability of decisions (e.g., in data -driven
+machine learning), and inadequate identiﬁcation and count er
+ability against cyberattacks.
+In summary, neglecting uncertainties in wireless systems
+can cause signiﬁcant losses of trustworthiness in terms of f our
+critical aspects:
+1) Reliability: The ability to meet performance targets despite given uncertainties. For example, high reliability c an
+mean that the likelihood of failure is below a speciﬁed
+threshold. In wireless communications, minimizing the
+outage probability is a typical example of achieving
+system reliability [3].
+2) Resilience: The ability to return to normal states or recover expected functionality after disruptions. In wirele ss
+communications, an excellent example is as follows: a
+base station can hand over connections to neighboring
+stations when it fails or is overloaded.
+3) Adaptivity: The ability to maintain performance by adjusting decisions, behaviors, conﬁgurations, or functionalit ies
+in response to changes in environments or conditions. In
+wireless communications, adaptive precoding and combining using real-time channel state information is a
+representative example [4], [5].
+4) Robustness: The ability to sustain performance by tolerating uncertainties; that is, the performance or output
+is insensitive to perturbations in parameter or input.
+In wireless communications and sensing, robust Capon
+beamforming against pointing errors and array calibration
+errors is a notable example [6], [7].
+Therefore, UA wireless systems engineering seeks to ensure
+the trustworthiness of wireless systems, including reliab ility,
+resilience, adaptivity, and robustness.
+The demonstrated types of uncertainties and their corresponding hazards commonly arise, either individually or
+concurrently, in diverse wireless systems, such as IoT, wir eless
+sensor networks (WSNs), mobile ad hoc networks (MANETs),
+and vehicular ad hoc networks (V ANETs); see [8]–[10]. In
+practice, different uncertainties are often independentl y addressed. Although the taxonomy and examples above cover a
+broad range of wireless engineering, they are not necessari ly
+exhaustive. Researchers and practitioners should be aware of
+other types of uncertainties.
+III. T ECHNICAL TREATMENTS AGAINST UNCERTAINTIES
+This section summarizes representative strategies to comb at
+uncertainties in wireless systems. As per the characterist ics
+of these approaches, we group them into two categories: UA
+designs of signals and systems, and UA modeling and computational frameworks. Some of these methods are invented
+from the perspective of systems structuring and design, whi le
+others are from that of systems control and operation.
+A. UA Designs of Signals and Systems
+In wireless communications and sensing, signal characteristics (e.g., structures, parameters), system architectu res, and
+operational strategies play a key role in uncertainty aware ness.
+This subsection discusses the efforts in this direction.
+1) Redundancy, Diversity, and Margin: Redundancy and
+diversity are two speciﬁc approaches of overengineering,
+where a system or solution is designed in a more complex
+=============================
+4
+and resource-consuming way than minimally required. Redundancy means adding homogeneous components or parallel
+systems to maintain functionality in case one fails, while
+diversity involves using heterogeneous components or meth ods
+to mitigate the risk of common-mode failures. In cellular
+networks, deploying dense homogeneous base stations and em ploying intelligent reﬂective surfaces can mitigate dead- zone
+and shadowing effects. In wireless sensing, applying infor mation fusion on heterogeneous sensor grids can reduce target
+detection, positioning, and tracking errors under various types
+of interference such as jamming. Channel coding methods,
+e.g., Hamming codes, are excellent examples of redundancy.
+Temporal diversity such as interleaving, spatial diversit y such
+as multi-input multi-output (MIMO), and frequency diversi ty
+such as orthogonal frequency-division multiplexing (OFDM )
+are remarkable examples of diversity. Redundancy and diversity schemes can also be jointly used. For example, time
+redundancy (i.e., cyclic preﬁxes) in OFDM further enhances
+the reliability of information transmission. On the other h and,
+margin entails introducing buffering regions to the design of
+signals, systems, methods, etc., to suppress uncertaintie s. Unlike redundancy and diversity, margin does not necessarily add
+complexities, although it consumes additional time, spect ral,
+or power resources as well. When transmit power is ﬁxed,
+lower-order modulation schemes, e.g., quadrature phase sh ift
+keying (QPSK), have larger I/Q margins than higher-order
+quadrature amplitude modulation (QAM) to combat noises
+and interference. Guard intervals in the time domain and
+guard bands in the frequency domain can add margins (i.e.,
+buffers) to account for channel uncertainties. As illustra ted,
+redundancy, diversity, and margin in signals and systems ar e
+natural ways to ensure reliability, resilience, and robust ness.
+2) Feedback and Adaptivity: Adaptivity means that a system or method can monitor its running environment or conditions, learn from shifts in the environment or changes in the
+conditions, and adjust its structure or operation in a real- time
+manner. Feedback is a key component of the adaptivity loop
+since it informs performance or environmental changes and
+guides subsequent adjustments. In wireless communication s,
+adaptive modulation and coding leveraging channel feedbac k,
+and cognitive radio for real-time spectral sensing and allo cation, are two typical examples. In wireless sensing, adapti ve
+beamforming for target tracking exempliﬁes the power of
+adaptivity and feedback; to be speciﬁc, the beamformer can
+steer the main lobe toward the real-time location of the
+target. Fast adaptation to evolving channel states (e.g., d ue
+to changing environments) is also a trending consideration
+in emerging machine-learning (ML) techniques for wireless
+communications and signal processing [5].
+3) Anomaly Detection and Handling: Anomaly detection
+and handling is a mainstream approach to addressing uncertainties in the operation of a system, algorithm, or process .
+Speciﬁc examples include the following: a) error detection and
+correction codes in channel coding; b) error monitoring (us ing
+pilots) and reduction in signal detection, through techniq ues
+such as channel equalization and Doppler compensation (if
+large errors occur); c) intrusion detection and access cont rol
+(e.g., intruder quarantining) in wireless networks; d) abn ormal
+sensor detection and data imputation in sensor grids. Feedb ack
+and adaptivity represent a special case of anomaly detectio n
+and handling. Unlike feedback and adaptivity, anomaly dete ction and handling do not necessarily involve a feedback loop to
+dynamically inﬂuence the sources of errors. Instead, they m ay
+simply provide remedial solutions, such as robust methods [ 7],
+[8], [11], to mitigate or tolerate these faults.
+4) Modularization: Modularization entails breaking down a
+complex system into structurally smaller, functionally in dependent, and operationally more manageable self-contained mo dules. This approach can isolate issues and failures to speci ﬁc
+modules, so it becomes easier to locate and ﬁx problems. In
+addition, replacing damaged individual parts is operation ally
+more convenient. Moreover, modularized systems are ﬂexible for topological reconﬁguration and upgrading. Therefo re,
+modularization can naturally beneﬁt the improvement of the
+system’s ﬂexibility, scalability, and resilience. Under t he modularization scheme, reliability, adaptivity, and robustn ess can
+also be enhanced in the sense that UA technical treatments fo r
+an individual module are more manageable than those for the
+whole system. In this sense, a highly integrated informatio n
+transmission and processing (ITP) system is not necessaril y
+preferable over its modularized counterpart; the former re fers
+to an ML-based black-box ITP system, while the latter means
+a canonical communications system [2, Figs. 2, 5].
+5) Decentralization: Decentralization means distributing
+the computing power and data storage of a network over
+multiple independent nodes, rather than relying on a single
+central node. Decentralization can improve the network’s r eliability, resilience, and robustness against failures and a ttacks
+because disruptions at a subgroup of nodes may not necessari ly
+obliterate the functionality of the entire network. Moreov er,
+decentralization can enhance the network’s scalability be cause
+joining or exiting nodes may not signiﬁcantly impact the
+workload and strategy of a single member. In centralized
+networks, however, the central coordinator or controller i s
+highly inﬂuenced by topological variability. Edge computi ng
+and federated learning are typical examples of decentraliz ation
+in wireless communications. In wireless sensing, decentra lization can be exempliﬁed by distributed sensor networks. To su m
+up, in terms of reliability, resilience, adaptivity, and ro bustness,
+the decentralized system architecture is beneﬁcial compar ed to
+its centralized counterpart.
+6) Prediction and Prescription: Prediction and prescription
+is a strategy to forecast future events or behaviors and take
+proactive actions in advance to prevent or reduce adverse
+impacts. This strategy helps to maintain smooth functional ity
+and reduce disruptions of a system or method, thus improving
+its reliability and robustness. For example, in ISAC system s,
+the incorporation of sensing functions enables base statio ns
+to forecast the positions of users, and therefore, generate
+predictive beams for smoother and robust quality of communications services. For another example, machine learni ng
+in network management can predict the trafﬁc patterns in
+cellular networks (e.g., user demand spikes and trafﬁc dens ity
+in speciﬁc cells) using historical data, and therefore, ena ble
+proactive load balancing for better user experience in the
+future. For the third example, machine learning models (e.g .,
+=============================
+5
+TABLE I
+UNCERTAINTY -AWARE OPTIMIZATIONS
+Name Formulation Remarks
+Original Optimization
+min
+x∈X
+f (x, ξ)
+s.t. g(x, ξ) ≤ 0
+x: decision, X : domain, ξ: parameter,
+f : cost function (mostly nonnegative),
+g: constraint function (possibly multi-output).
+Robust Optimization
+min
+x∈X
+max
+ξ∈Ξ
+f (x, ξ)
+s.t. max
+ξ∈Ξ
+g(x, ξ) ≤ 0
+Ξ: uncertainty set of ξ.
+Philosophy: minimize worst-case cost (i.e., avoid signiﬁcant
+performance degradation) & guarantee worst-case feasibility.
+Stochastic Optimization
+min
+x∈X
+Eξ∼Pξ f (x, ξ)
+s.t. Eξ∼Pξ g(x, ξ) ≤ 0
+E: expectation operator.
+Philosophy: minimize expected cost & guarantee expected feasibility.
+Sample-Average Approx. (SAA)
+Using Samples {ξ1, ξ2, . . . , ξn} :
+min
+x∈X
+1
+n
+∑n
+i=1 f (x, ξi)
+s.t. 1
+n
+∑n
+i=1 g(x, ξi) ≤ 0.
+Chance-Constrained
+Optimization
+min
+x∈X
+Eξ∼Pξ f (x, ξ)
+s.t. Prξ∼Pξ [g(x, ξ) ≤ 0] ≥ α
+Prξ[·]: probability of argument event induced by random vector ξ.
+Philosophy: require the probability of feasibility to be no less than
+a pre-speciﬁed level α (e.g., 0. 95).
+Mean-V ariance
+Optimization
+min
+x∈X
+Eξ∼Pξ f (x, ξ) + λ 1Dξ∼Pξ f (x, ξ)
+s.t. Eξ∼Pξ g(x, ξ) + λ 2Dξ∼Pξ g(x, ξ) ≤ 0
+D: variance operator, λ 1, λ 2: trade-off parameters.
+Philosophy: minimize variances for smaller variability (i .e., higher
+robustness).
+Mean-V aR
+Optimization
+min
+x∈X
+Eξ∼Pξ f (x, ξ) + λ VaRα[f (x, ξ)]
+s.t. considerations of g(x, ξ) under Pξ
+V alue-at-Risk (V aR):VaRα[h(η)] := inf
+s: Pr η∼Pη [h(η)≤s]≥α
+s.
+Philosophy: minimize V aR for smaller variability (higher r obustness).
+Considerations of g(x, ξ) under Pξ can be mean, variance, V aR,
+probability (i.e., chance-constraint), etc.
+Distributionally Robust
+Optimization
+min
+x∈X
+max
+P∈U
+Eξ∼Pf (x, ξ)
+s.t. max
+P∈U
+Eξ∼Pg(x, ξ) ≤ 0
+Philosophy: Pξ is not exactly known (e.g., SAA), but included in U .
+U := {P : d(P, ¯P) ≤ ǫ}: uncertainty set for Pξ, a ball centered at ¯P.
+¯P: a reference distribution, serving as an estimate of Pξ.
+recurrent neural networks, long short-term memory network s)
+can predict future channel conditions based on historical
+channel state information, and therefore, empower proacti ve
+resource allocation (e.g., adaptive modulation and coding ,
+beamforming) for smoother and robust quality of communications and sensing service in the time ahead.
+B. UA Modeling and Computational Frameworks
+When a wireless communication or sensing problem can be
+formulated as an optimization, signal processing, or machi ne
+learning model, existing analytical and computational fra meworks in these domains become particularly applicable. Thi s
+subsection discusses the efforts in this direction.
+1) Uncertainty Quantiﬁcation: Let ξ denote a quantity of
+interest that takes values on real or complex coordinate spa ces;
+for example, locations of users, channel matrices, channel
+noise powers, budgets of transmit power, and predicted futu re
+loads of base stations or access points. From the perspectiv e
+of mathematical modeling and algorithmic computation, the
+initiative step of uncertainty awareness in ξ is to quantify uncertainties. Most prevalent treatments in this regard incl ude the
+following: a) region analysis, e.g., specifying the practi cally
+smallest region Ξ on which ξ tasks its values; b) probability
+method, e.g., modeling ξ as a random vector or matrix that
+has distribution Pξ. Note that Ξ and Pξ can also be speciﬁc
+to extra conditions such as time, space, and frequency; that
+is, Ξ and Pξ can be time-, position-, and frequency-selective.
+Other less-trending uncertainty-quantiﬁcation approach es encompass fuzzy logic, Dempster–Shafer evidence theory, etc .
+After quantifying uncertainties, handling methods such as
+UA optimization, adaptive and robust signal processing, an d
+trustworthy machine learning are the next consideration.
+2) UA Optimization: Numerous communications and sensing problems can be formulated as an optimization model
+[12]; see Original Optimization in Table I. For example, x can
+be a symbol vector in signal detection, a direction-of-arri val
+(DoA) vector in multi-target sensing, a beamformer vector i n
+beamforming, a power control vector in resource allocation , a
+position vector in base-station and sensor deployment, and so
+on; ξ can denote power budgets, array steering vectors, channel matrices, constellation points, and reﬂection coefﬁci ents of
+relays or intelligent surfaces, among others.
+Adaptive Optimization : When the value of ξ is not exactly
+known, solving Original Optimization is not practically accessible. In this case, a natural way is to estimate its real-tim e
+value and solve the problem repeatedly whenever the value of
+ξ is updated. The estimation of ξ can be based on collecting
+more data, incorporating more expert knowledge, etc. In
+wireless communications, a typical example is to reﬁne the
+channel state information frequently using new-coming pil ots.
+In wireless sensing, DoA tracking is a representative insta nce
+to account for dynamic targets. In the practice of wireless
+engineering, the primary challenge, however, is to obtain t he
+real-time information of ξ in a satisfactorily accurate manner.
+Robust Optimization : When the real-time value of ξ is
+difﬁcult to be accurately estimated, another popular techn ical
+treatment is to study Robust Counterpart [7], [8], [13]; see
+Table I. To clarify, for all possible values of ξ, the cost
+of decision x is no larger than maxξ∈Ξ f (x, ξ), and the
+feasibility of x is always ensured. Note that f and g may
+only depend on part of ξ; e.g., f (x, ξ1) and g(x, ξ2) where
+ξ1 ∈ Ξ1, ξ2 ∈ Ξ2, and ξ := [ξ1; ξ2]. Note also that adaptivity
+and robustness principles can be jointly used in practice [7 ]
+because adaptive estimation can be inexact as well.
+Stochastic Optimization : Stochastic optimization, instead of
+considering only the domain Ξ, takes into account distribution
+Pξ of ξ and studies expectations of random quantities f (x, ξ)
+and g(x, ξ); see Table I. Chance-Constrained Optimization
+=============================
+6
+(CCO), in contrast, requires the probability of feasibilit y to
+be no less than a pre-speciﬁed level 0 ≤ α ≤ 1 [3],
+[6], [14]; see Table I. In wireless communications, studyin g
+outage probability is a particularization of CCO; see, e.g. ,
+[3]. Since f and g may only depend on part of ξ, the
+expectation operator E or the probability operator Pr can be
+accordingly dropped if no uncertainty is present. In additi on to
+CCO, other variants of stochastic optimization include MeanV ariance Optimization and Mean-V aR Optimization [14]; see
+Table I. The value-at-risk (V aR) of a random quantity h(η),
+induced by a deterministic function h and another random
+quantity η, at conﬁdence level α , is the lower α -quantile
+of h(η). Minimizing V aR of f (x, ξ) implies reducing its
+variability (i.e., increasing robustness) because cost fu nction f
+is nonnegative in most wireless design and operation proble ms;
+cf. minimizing variance in mean-variance optimization. Y e t
+another variant of stochastic optimization takes into acco unt
+conditional V aR (CV aR) as a risk measure where CV aR is
+the mean of tail values larger than V aR of h(η) [14]: i.e.,
+CVaRα[h(η)] := E
+{
+h(η)
+⏐
+⏐h(η) ≥ VaRα[h(η)]
+}
+. Minimizing
+the CV aR of f (x, ξ) can also reduce its variability, which,
+however, brings additional technical beneﬁts than minimiz ing
+V aR, for example, capturing tail risk. In real-world applic ations, if we only have access to n samples {ξ1, ξ2, . . . , ξn}
+drawn from Pξ, rather than the full knowledge Pξ itself, the
+stochastic-optimization counterpart can be estimated usi ng the
+sample-average approximation (SAA). Stochastic-optimization
+variants based on other Pξ-involved quantities, such as chanceconstraint, variance, V aR, and CV aR, can be approximated
+using samples similarly.
+Distributionally Robust Optimization : In stochastic optimization and its variants, we have assumed that the distribu tion
+Pξ of ξ is exactly known. In practice, however, this assumption
+can be highly untenable, and only a prior guess ¯P of Pξ is
+available. For example, ¯P can be the empirical distribution
+constructed using samples {ξ1, ξ2, . . . , ξn}. As a result, we
+can consider an uncertainty set U for distribution Pξ and
+formulate Distributionally Robust Counterpart [11], [14]; see
+Table I. The uncertainty set U is usually constructed using
+a distributional ball where d is a similarity measure between
+two distributions P and ¯P, and ǫ ≥ 0 is the radius. Intuitively,
+although we do not exactly know Pξ, we assume that Pξ is
+included in U; the more trustable the prior ¯P is, that is, the
+closer ¯P is to true distribution Pξ, the smaller the value of ǫ
+should be. The distributionally robust counterpart for oth er
+Pξ-involved quantities, such as chance-constraint, varianc e,
+V aR, CV aR, etc., can be similarly obtained, for instance,
+minP∈U Prξ∼P[g(x, ξ) ≤ 0] ≥ α .
+Objective Deliberation : As illustrated by UA optimization
+techniques, such as stochastic optimization and its varian ts,
+as well as (distributionally) robust optimization, the key to
+uncertainty awareness is to modify the objective and constr aint
+functions. To this end, uncertainty awareness can also be
+pursued from the very beginning of an optimization task,
+that is, to deliberate the design of objective and constrain t
+functions. For example, in regression analysis, we can repl ace
+the mean-squared-error cost function with the Huber cost
+function to achieve robustness against outliers [15]. In wi reless
+communications and sensing, the Huber cost is particularly
+useful in outlier-aware signal processing and machine lear ning
+for, e.g., wireless signal estimation.
+3) Adaptive and Robust Signal Processing: Typical roles
+of signal processing in wireless communications and sensin g
+include data compression (e.g., source coding and decoding ,
+rate-distortion analysis), modulation and demodulation, channel estimation and equalization, error detection and corre ction
+(e.g., channel coding and decoding), spectrum analysis (e. g.,
+in cognitive radio), transmit beamforming (e.g., for resou rce
+allocation), receive beamforming and spatial ﬁltering (e. g.,
+for waveform, power, or DoA estimation), time synchronization, frequency alignment, noise and interference suppres sion
+(e.g., digital ﬁltering), signal detection and estimation (e.g.,
+in MIMO), waveform design, pattern recognition and target
+detection, information fusion (e.g., in sensor network), u ser
+behavior and station load forecasting, and target localiza tion
+and tracking, among many others. A signal-processing proce ss
+can be seen as a computational system or method with explicit
+input and output. As such, general UA principles in systems
+design can be used to improve the reliability, resilience, a daptivity, and robustness of a signal processing approach; spe cifically, these principles include the following: a) redunda ncy,
+diversity, and margin; b) feedback and adaptivity; c) anoma ly
+detection and handling; d) modularization; e) decentraliz ation;
+and f) prediction and prescription. When a signal processing problem is cast into an optimization formulation, UA
+optimization methods can also be considered; these methods
+encompass a) adaptive optimization, b) robust optimizatio n,
+c) stochastic optimization and its variants, d) distributi onally
+robust optimization, and e) objective deliberation. For co ncrete
+examples, see, e.g., [4], [7], [11], [15], [16].
+4) Trustworthy Machine Learning: Typical roles of machine learning in wireless communications and sensing can
+be largely covered by optimization and signal processing;
+for example, resource allocation, dynamic network management, beamforming, modulation, coding, signal detection a nd
+estimation, user behavior and station load prediction, tar get
+positioning and tracking, and channel estimation, compres sion,
+and feedback. The main difference is that machine learning
+heavily depends on historical observation data rather than
+physical mechanism modeling [1]. The beneﬁt of this datadriven nature is to free scientists and engineers from frustrating modeling of a complex and dynamic physical process,
+real-world phenomenon, or data-generating mechanism. The
+drawback arises, nevertheless, when the data set is scarce
+(e.g., due to the fast variability of wireless environments ) and
+the computational resources are limited (e.g., in IoT devic es);
+the less data and computational resources that we have, the
+less trustable a machine learning method is. Trustworthine ss
+in machine learning for wireless communications and sensin g
+includes, but is beyond, reliability, resilience, adaptiv ity, and
+robustness; cf. [2, Fig. 10]. In this sense, general UA princ iples
+in systems design, optimization, and signal processing can be
+resorted to for trustworthy machine learning, such as redun dancy, diversity, modularization, decentralization, pre diction
+and prescription, adaptivity, robustness, objective deli beration,
+etc. Other trustworthiness considerations encompass expl ain=============================
+7
+ability (e.g., transparency, fairness) and sustainabilit y (e.g.,
+power efﬁciency, ethics), which, however, require additio nal
+technical elaborations and exceed the scope of this article .
+Ad hoc technical treatments are also widely reported for
+trustworthy machine learning to accommodate uncertain fac tors; see, e.g., [17]. Typical examples include the followi ng.
+• Data Engineering: to transform and augment data set.
+Excellent examples encompass noise injection, synonym
+replacement and paraphrasing of texts, rotating and ﬂipping of images, cropping and splitting of audios, artifact
+interference in wireless engineering, etc.
+• Hypothesis Engineering: to choose a suitable hypothesis
+space to avoid overﬁtting. For example, for Gaussiandistributed data, linear models are optimal and therefore
+sufﬁcient. The employment of highly-nonlinear neural
+networks, on the contrary, tends to overﬁt the data. In this
+sense, tailoring a suitable function space (e.g., a neutral
+network architecture) for a speciﬁc problem is crucial.
+• Algorithm Engineering: to opt for a suitable computational approach and control its execution. For example,
+adaptive learning (e.g., few-shot, transfer, continual), adversarial training, regularization, ensemble learning (e .g.,
+bagging, boosting), dropout in neural network training,
+and tricks in stochastic gradient descent (e.g., momentum,
+gradient clipping, and early stopping) are typical choices .
+The three techniques above, however, can also be incorporat ed
+into signal processing methods, e.g., [18] for noise inject ion.
+IV. P RICES OF UNCERTAINTY AWARENESS
+The law of “no free lunch” is philosophically and technically applicable to the systems engineering of almost all
+real-world designs, productions, and applications. Uncer tainty
+awareness in wireless communications and sensing is no exception. Addressing uncertainties such as noise, interfer ence,
+hardware imperfections, dynamic environments, data scarc ity,
+and computational errors often requires balancing conﬂict ing
+performance metrics. To be speciﬁc, optimizing for reliabi lity,
+resilience, adaptability, and robustness often comes at th e
+expense of other critical factors like computational compl exity,
+resource efﬁciency, or nominal optimality. For example, so me
+typical trade-offs can be highlighted as follows:
+• Robustness vs Efﬁciency : Robust strategies that prioritize robustness to uncertainties, such as redundancy,
+diversity, and margin through employing conservative
+resource allocations, spectra spread, guard times, errorcorrection mechanisms, etc., often sacriﬁce resource efﬁciency because extra resources, which may remain idle,
+are occupied.
+• Robustness vs Complexity : By introducing overengineering techniques (e.g., redundancy and diversity) and complicated optimization formulations (e.g., Table I), the
+structural and computational complexities of the system,
+model, or method are largely increased; see [13], [14].
+• Robustness vs Optimality : Robustness against uncertainties loses nominal optimality under ideal or near-ideal
+conditions. To be speciﬁc, when signiﬁcant uncertainties
+do not actually occur in practice since they are random,
+the optimality cannot be reached by a robust solution
+because it pursues optimality under the worst case, not
+under the nominal situation.
+• Modularization vs Integration : To isolate faults and facilitate maintenance, we prefer the modularization scheme.
+Y et, for the purposes of resource sharing and overall
+optimality, e.g., in ISAC and ML-based ITP systems, we
+may resort to integration.
+• Centralization vs Decentralization : Centralized systems
+enable efﬁcient global optimality of resource use and
+node interaction, but are prone to central-node failure
+and network attacks. Decentralized systems enhance robustness and scalability by distributing data storage and
+computation, but may face node-coordination challenges
+and suboptimal global performance.
+V. E XAMPLES OF UNCERTAINTY HANDLING
+In Subsection III-A, concrete examples of UA designs of
+signals and systems are provided. This section presents add itional examples that leverage UA modeling and computationa l
+frameworks in Subsection III-B.
+Fast Adaptations for Wireless Communications : In wireless
+communications, channel conditions vary over time due to
+environmental ﬂuctuations and user mobility. Consequentl y,
+the entire wireless transmission process must adapt to real time channel conditions, including channel estimation, tr ansmit precoding, receive combining, and resource allocation ,
+among others [4], [5]. Two immediate challenges arise: ﬁrst ,
+acquiring sufﬁcient new pilot data to estimate updated chan nel state information; second, ensuring adequate computin g
+power for adaptive operations. However, in practice, both
+pilot data and computing resources are limited, especially
+for highly dynamic channels and resource-constrained edge
+devices. Hence, computationally-lightweight and data-ef ﬁcient
+methods in wireless transmission must be developed to handl e
+channel evolution. In signal processing for wireless commu nications, typical examples include adaptive modulation a nd
+coding, adaptive beamforming, and adaptive receivers, amo ng
+others [4]. In machine learning for wireless communication s,
+few-shot learning has emerged as a promising approach. By
+leveraging meta-learning techniques, multi-task learnin g, and
+domain knowledge, few-shot learning enables computationand data-efﬁcient wireless solutions such as channel estim ation, precoding, and signal detection [5].
+Robust Adaptive Beamforming : Adaptive beamforming
+plays a key role in wireless communications and sensing
+to enhance signal-to-interference-plus-noise ratios (SI NRs);
+Capon beamforming is a typical approach in this domain,
+which is formulated as minw wH ˆRw, s.t. ˆaHw = 1, where ˆR
+denotes the estimated covariance matrix of array snapshots , w
+a beamformer, and ˆa the assumed steering vector of the signal
+of interest [7]. In practice, ˆR and ˆa can be inaccurate. As such,
+robust Capon beamforming is formulated as
+min
+w
+max
+R∈UR
+wHRw
+min
+a∈Ua
+wHaaHw ≥ 1, (1)
+=============================
+8
+to optimize the worst-case performance and ensure worstcase feasibility [7], where UR and Ua are the uncertainty sets
+(i.e., uncertainty quantiﬁcations) of R and a, respectively;
+for example, UR := {R : ∥R − ˆR∥F ≤ ǫ1} and Ua :=
+{a : ∥a − ˆa∥2 ≤ ǫ2} for some uncertainty levels ǫ1, ǫ 2 ≥ 0
+where ∥·∥F and ∥·∥2 denote the matrix Frobenius norm and the
+vector 2-norm, respectively. A chance-constraint alternative
+is proposed in [6], where Pra∼Pa[wHaaHw ≥ 1] ≥ α is
+employed with an uncertainty-quantiﬁcation distribution Pa
+and a pre-speciﬁed level α . It is reported that such UA formulations can greatly enhance beamforming performance when
+uncertainties are present in the estimated snapshot covari ance
+ˆR and assumed steering vector ˆa [6], [7]. However, this
+beneﬁt comes with extra prices, such as computational burde n,
+because solving (1) requires additional efforts [7]. To sum
+up, through this example, the concepts of uncertainty quant iﬁcation, robust optimization, chance-constrained optimiz ation,
+and robustness-complexity trade-off have been illustrate d.
+Distributionally Robust Localization : Wireless localization
+is a fundamental technique in IoT and WSNs. A wireless localization problem can be formulated as minr Er0∼ˆPr0
+[g(r, r0)],
+where r is an estimated location of a target, r0 is the actual
+but unknown location of this target, g is a cost function such
+as the mean-squared error, and ˆPr0 is an assumed uncertaintyquantiﬁcation distribution of r0 [11]. In practice, the assumed
+distribution ˆPr0 can be inaccurate. As such, the distributionally
+robust localization problem can be formulated as
+min
+r
+max
+Pr0 ∈U
+Er0∼Pr0 [g(r, r0)], (2)
+where U := {Pr0 : d(Pr0 , ˆPr0) ≤ ǫ} is the uncertainty set
+(i.e., uncertainty quantiﬁcation) of Pr0 , d is a metric between
+distributions, and ǫ ≥ 0 is the uncertainty level. It is reported
+that such a UA formulation can signiﬁcantly reduce localiza tion errors when distributional uncertainties are present in the
+assumed distribution ˆPr0 [11]. However, if the assumed ˆPr0 is
+accurate, solving (2) may sacriﬁce the performance optimal ity
+because the solution to the robust counterpart (2) does not
+necessarily solve the original problem minr Er0∼ˆPr0
+[g(r, r0)],
+leading to a conﬂict between robustness and optimality [11,
+Fig. 5]. In summary, through this example, the concepts of
+uncertainty quantiﬁcation, distributionally robust opti mization,
+and robustness-optimality trade-off have been illustrate d.
+In real-world systems such as IoT, WSNs, MANETs, and
+V ANETs, the demonstrated uncertainties and countermeasur es
+are applicable because signal detection, precoding and bea mforming, and localization are key enabling techniques.
+VI. C ONCLUSIONS
+This article focuses on uncertainty awareness in wireless
+communications and sensing. First, the sources and complications of uncertainties are identiﬁed, for example, th e
+reliability, resilience, adaptivity, and robustness issu es resulting from channel uncertainties, interferences, cyberatta cks,
+hardware imperfections, dynamic environments, data scarc ity,
+and computational errors. Second, existing and developing UA
+technical treatments are highlighted, including UA design s of
+signals and systems (i.e., redundancy, diversity, and marg in,
+feedback and adaptivity, anomaly detection and handling,
+modularization, decentralization, and prediction and pre scription), as well as UA modeling and computational frameworks
+(i.e., uncertainty quantiﬁcation, UA optimization, adapt ive and
+robust signal processing, and trustworthy machine learnin g).
+Third, trade-offs that balance conﬂicting performance met rics
+in using UA strategies are exempliﬁed, encompassing robust ness vs efﬁciency, robustness vs complexity, robustness vs
+optimality, modularization vs integration, and centraliz ation vs
+decentralization, among others. Fourth, motivating examp les
+of how to apply these UA strategies are provided. Through
+the above efforts, we deliver the following message to the
+community: uncertainty awareness is an enabling and pivota l
+aspect of intelligent transmission and processing.
+REFERENCES
+[1] J. Wang, C. Jiang, H. Zhang, Y . Ren, K.-C. Chen, and L. Hanz o,
+“Thirty years of machine learning: The road to pareto-optim al wireless
+networks,” IEEE Commun. Surveys Tuts. , vol. 22, no. 3, pp. 1472–1514,
+2020.
+[2] S. Wang and G. Y . Li, “Machine learning in communications : A road
+to intelligent transmission and processing,” Commun. of Huawei Res. ,
+vol. 7, pp. 2–20, November 2024.
+[3] G. Classen, A. M. Koster, D. Coudert, and N. Nepomuceno, “ Chanceconstrained optimization of reliable ﬁxed broadband wirel ess networks,”
+INFORMS J. on Comput. , vol. 26, no. 4, pp. 893–909, 2014.
+[4] M. Ibnkahla, Adaptive Signal Processing in Wireless Communications .
+CRC Press, 2009.
+[5] O. Wang, H. He, S. Zhou, Z. Ding, S. Jin, K. B. Letaief, and G . Y .
+Li, “Fast adaptation for deep learning-based wireless comm unications,”
+arXiv preprint arXiv:2409.04302 , 2024.
+[6] S. A. V orobyov, H. Chen, and A. B. Gershman, “On the relati onship
+between robust minimum variance beamformers with probabil istic and
+worst-case distortionless response constraints,” IEEE Trans. on Signal
+Process., vol. 56, no. 11, pp. 5719–5724, 2008.
+[7] Y . Huang, H. Fu, S. A. V orobyov, and Z. Luo, “Robust adapti ve beamforming via worst-case SINR maximization with nonconvex un certainty
+sets,” IEEE Trans. on Signal Process. , vol. 71, pp. 218–232, 2023.
+[8] W. Y e and F. Ordonez, “Robust optimization models for ene rgy-limited
+wireless sensor networks under distance uncertainty,” IEEE Trans. on
+Wireless Commun., vol. 7, no. 6, pp. 2161–2169, 2008.
+[9] Y . Li, Y . Zhuang, X. Hu, Z. Gao, J. Hu, L. Chen, Z. He, L. Pei, K. Chen,
+M. Wang et al., “Toward location-enabled IoT (LE-IoT): IoT positioning
+techniques, error sources, and error mitigation,” IEEE Internet Things
+J., vol. 8, no. 6, pp. 4035–4062, 2020.
+[10] A. Cika, “On the modeling of mobile ad hoc networks,” Ph. D. dissertation, University of Oxford, 2020.
+[11] N. A. Jagadeesan and B. Krishnamachari, “Distribution ally robust radio
+frequency localization,” IEEE Trans. Signal Inf. Process. Netw. , vol. 5,
+no. 2, pp. 390–403, 2018.
+[12] Y .-F. Liu, T.-H. Chang, M. Hong, Z. Wu, A. M.-C. So, E. A. J orswieck,
+and W. Y u, “A survey of recent advances in optimization metho ds for
+wireless communications,” IEEE J. Select. Areas Commun. , 2024.
+[13] A. Ben-Tal, A. Nemirovski, and L. El Ghaoui, Robust Optimization .
+Princeton University Press, 2009.
+[14] D. Kuhn, S. Shaﬁee, and W. Wiesemann, “Distributionall y robust
+optimization,” Acta Numerica , 2024.
+[15] A. M. Zoubir, V . Koivunen, Y . Chakhchoukh, and M. Muma, “ Robust
+estimation in signal processing: A tutorial-style treatme nt of fundamental
+concepts,” IEEE Signal Process. Mag. , vol. 29, no. 4, pp. 61–80, 2012.
+[16] F. Dietrich, Robust Signal Processing for Wireless Communications .
+Springer Science & Business Media, 2007.
+[17] J. Gawlikowski, C. R. N. Tassi, M. Ali, J. Lee, M. Humt, J. Feng,
+A. Kruspe, R. Triebel, P . Jung, R. Roscheret al., “A survey of uncertainty
+in deep neural networks,” Artif. Intell. Rev. , vol. 56, pp. 1513–1589,
+2023.
+[18] Y . Pan, F. Duan, F. Chapeau-Blondeau, and D. Abbott, “No ise enhancement in robust estimation of location,” IEEE Trans. on Signal Process. ,
+vol. 66, no. 8, pp. 1953–1966, 2018.

@@ -1,0 +1,1254 @@
+=============================
+Combinatorial Potential of Random Equations with
+Mixture Models: Modeling and Simulation
+—
+Original Research Article
+Wolfgang Hoegele 1
+1 Munich University of Applied Sciences HM
+Department of Computer Science and Mathematics
+Lothstraße 64, 80335 M¨ unchen, Germany
+corresponding mail: wolfgang.hoegele@hm.edu
+July 31, 2025
+This manuscript is published and can be cited by
+W. Hoegele, Combinatorial potential of random equations with mixture models: Modeling and simulation,
+Mathematics and Computers in Simulation, 239, pp. 696-715 (2026),
+https://doi.org/10.1016/j.matcom.2025.07.033.
+This manuscript appears also on ArXiv.org
+arXiv:2403.20152 [stat.CO],
+https://doi.org/10.48550/arXiv.2403.20152
+Abstract
+The goal of this paper is to demonstrate the general modeling and practical simulation of random equations with mixture model parameter random variables. Random equations, understood as stationary
+(non–dynamical) equations with parameters as random variables, have a long history and a broad range
+of applications. The specific novelty of this explorative study lies on the demonstration of the combinatorial complexity of these equations and their solutions with mixture model parameters. In a Bayesian
+argumentation framework, we derive a likelihood function and posterior density of approximate solutions while avoiding significant restrictions about the type of nonlinearity of the equation or mixture
+models, and demonstrate their numerically efficient implementation for the applied researcher. In the results section, we are specifically focusing on expressive example simulations showcasing the combinatorial
+potential of random linear equation systems and nonlinear systems of random conic section equations.
+Introductory applications to portfolio optimization, stochastic control and random matrix theory are
+provided in order to show the wide applicability of the presented methodology.
+Keywords: random equations, likelihood, nonlinear equations, portfolio optimization, stochastic control,
+random matrix theory
+arXiv:2403.20152v6 [stat.CO] 29 Jul 2025
+=============================
+Contents
+1 Introduction 3
+2 Methods 4
+2.1 General Nomenclature . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
+2.2 General Derivation of the Likelihood Function and Posterior Density . . . . . . . . . . . . 5
+2.3 Combinatorial Investigation with Dirac Distributions . . . . . . . . . . . . . . . . . . . . . 6
+2.4 Random Linear Equation Systems . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 8
+2.5 Interpretations and Extensions . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 9
+2.5.1 Equation with no Separable Parameter Random Variable . . . . . . . . . . . . . . 9
+2.5.2 Optimization Problems . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 9
+2.5.3 Utilization of the Prior . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 9
+2.6 Numerical Remarks . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 10
+3 Simulation Results 11
+3.1 Demonstration of Solving Random Linear Equation Systems . . . . . . . . . . . . . . . . . 11
+3.2 Demonstration of Solving Random Conic Section Equations . . . . . . . . . . . . . . . . . 14
+3.3 Application to Portfolio Optimization . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 16
+3.4 Application to Control Engineering . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 20
+3.5 Application to Random Matrix Theory . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 21
+4 Discussion 24
+5 Conclusion 25
+About the Author
+Dr. H¨ ogele is a Professor of Applied Mathematics and Computational Science at the Department of
+Computer Science and Mathematics at the Munich University of Applied Sciences HM, Germany. His
+research interests are mathematical and stochastic modeling, simulation and analysis of complex systems
+in applied mathematics with specific applications to radiotherapy, imaging, optical metrology and signal
+processing.
+=============================
+1 Introduction
+In this explorative study, we are investigating (nonlinear) random equations with parameter random
+variables which are described by mixture model densities and demonstrate (i) how they can be modeled
+and (ii) how their probabilistic solution space can be efficiently calculated/simulated. The novel focus lies
+on the demonstration of the combinatorial potential contained in such random equations and we provide
+several expressive examples in order to illustrate this. In the following, we provide a broader context to
+this work.
+Finding solutions of nonlinear equation systems (if they exist) is in general a difficult task. Typical approaches are the reformulation for iterative methods, e.g. such as fixed–point equations with a contracting
+term, approximate numerical solutions based on Newton’s method and many more [Kelley(1993)]. This
+task is even further complicated if some parameters contain uncertainties described by random variables,
+since solutions (if they exist) will in general depend on the probability densities of these parameters.
+This leads to the field of Random Equations (RE), understood as stationary (non–dynamical) equations with parameters as random variables, which have a long history and a broad range of applications,
+such as in algebra (questions of roots of random algebraic equations) [Kac(1943), Wschebor(2008)],
+econometrics [Heckman et al.(1978), Masten et al.(2018)], parameter fitting of linear mixed–effects models in statistical software [Bates et al.(2015)] or inverse metrology problems such as phase retrieval
+utilizing quadratic equations [Chen et al.(2016), Wang et al.(2018)]. General results about the solution theory are going back to the 1960’s and have been published for random (operator) equations
+[Bharucha-Reid(1993), Bharucha-Reid(1972)]. Although REs have a wide applicability, there is no general consolidated research field about REs but typically specific investigations for a restricted research
+field with major constraints about the type of equations or probability densities.
+A large body of current research in a related field covers stochastic dynamical systems by stochastic
+differential equations (SDEs) and their, not so popular but related, random differential equations (RDEs)
+[Jornet(2023), Jornet(2023b), Jornet(2024)]. In the latter, only parameters of the differential equation
+are described by random variables and no stochastic calculus (as for SDEs) is needed. Often RDEs are
+described by terms such as differential equations with uncertainties [Pulch et al.(2024)], underlining the
+fact of missing a uniquely utilized label. We will follow the mindset of REs as the stationary (non–
+dynamical) analog of RDEs, i.e. the equations investigated contain parameter probability densities on
+which the solutions are depending on. In this context, solving REs can also be interpreted as finding the
+distribution of stationary points for RDEs.
+Mixture models are broadly applied in many research fields for describing given observations, which
+result from an overlay of several sub–populations. A typical task is to determine the distributions of
+the sub–populations with the widely applied Expectation Maximization algorithms [Gelman et al.(2013),
+pp.519-544]. In the perspective of the author it is not a standard application to actively construct
+mixture models in order to describe general properties of a problem definition (not based on observations
+but problem inherent). In this study, we explore the consequences of such constructed mixture models
+in random equations.
+In order to explore the solution space of REs with mixture model parameters, we are focusing on approximate solutions, i.e. we will introduce a very weak form of solution based only on a likelihood
+argumentation. This allows straightforward formulations without significant restrictions about the type
+of nonlinear equation system and parameter densities.
+The style of this presentation is as follows: We present a general argumentation framework without requiring specific types of (nonlinear) equation systems, mixture model component types and their number,
+and dimensions. It is regarded as a main strength of this presentation that we focus on a broad applicability and an inclusive language for the applied researcher unfamiliar with REs. In the perspective of
+the author, a practical modeling approach for general REs along those lines is missing in the literature
+in order to understand the underlying complexity utilizing mixture model random variables. The closest
+presentations are by the author in the field of computer vision, utilizing mixture models in order to resolve
+object pose fitting problems for the case of unknown correspondences of object features [Hoegele(2024)],
+and in the field of semi-supervised error-in-variables regression in statistics, utilizing mixture models in
+order to work with only partially paired data [Hoegele(2025)].
+The Bayesian perspective in this study gets visible in two ways: a) We are actively constructing probability
+density functions, e.g. as mixture models, and do not consider them as a result of a stochastic process or
+3
+=============================
+observations, b) We are applying Bayes’ theorem to the constructed likelihood function with a (possibly
+non– or weakly informative) prior density in order to interpret the visual simulation result as posterior
+densities.
+The main presentation in the methods section follows this argumentation: i) Definition of REs with the
+parameters as random variables in Subsection 2.1, ii) Presentation of the formal calculation of the likelihood function and posterior density of the approximate solutions of the RE system in Subsection 2.2 (and
+2.5.3), iii) Investigating its combinatorial implications in Subsection 2.3, iv) Introducing extensions to the
+general derivations in Subsection 2.5, and v) Providing numerical remarks for an efficient implementation
+in Subsection 2.6.
+In the results section, we introduce a practical perspective on this type of modeling by providing expressive
+simulation examples for random linear equation systems (Subsection 3.1), for nonlinear equations with
+random conic sections (Subsection 3.2), for a portfolio optimization analysis (Subsection 3.3), for a control
+engineering problem (Subsection 3.4) as well as for an application in random matrix theory (Subsection
+3.5).
+2 Methods
+2.1 General Nomenclature
+Probability density functions of random variables are denoted by A ∼ fA or B ∼ fB. We assume
+bounded and Lebesgue integrable density functions fA ∈ L1(RK) or fB ∈ L1(RR), which contains
+broadly applied standard cases such as multivariate normal or uniform distributions. Note, also Dirac
+distributions δ as a limit of such density functions in the line of technical argumentation are considered,
+but measure theoretic discussions are not focus of this work and it will be referred to literature for such
+a standard treatment [Bharucha-Reid(1972)].
+In the context of this work, we define a random equation or random equation system by
+M(x; A) = B . (1)
+with M : Rn × RK → RR a nonlinear real vector-valued function (containing R components Mr :
+Rn × RK → R, r = 1, .., R), A ∼ fA the random variable vector of the parameters of the left hand side
+with K entries and B ∼ fB the random variable vector on the right hand side with R entries. In this
+work, we assume A and B to be independent random variables. The vector x ∈ Rn is the unknown
+solution of the equation system. In this definition x is not explicitly introduced as a random variable,
+however, the probabilistic solution x depends on the parameter random variables and this, consequently,
+makes x a random variable in the Bayesian interpretation of this work. The choice of considering two
+separate random variable vectors A and B is due to its beneficial argumentation in Subsection 2.2 and
+extensions to avoid this are presented in Subsection 2.5.1.
+The main technical restriction on M is that the composite function fB(M(x; ·)) fA(·) ∈ L1(RK) remains
+Lebesgue integrable for all x ∈ Rn, in order to be able to apply the law of total probability for density
+functions in the general derivation in Subsection 2.2. This is regarded as a very weak constraint for
+practical applications such as presented in the results Section 3 considering fB(M(x; ·)) being bounded
+and fA Lebesgue integrable.
+Nonlinearity of M in x is understood as a general label, i.e. either it is linear (i.e. additivity and
+homogeneity with respect to x is fulfilled) or strictly nonlinear (at least one property is not fulfilled).
+This means, we are not excluding linear equations (as we will demonstrate insightful examples in the
+results Section 3 also for linear equation systems), but only mark that linearity is neither guaranteed nor
+necessary in the derivations of this work.
+We will utilize the phrases solution or solution space of a random equation only in an approximate sense,
+and not as specific (wide– or strict–sense) solutions which are a well studied subject [Bharucha-Reid(1972)].
+This means, we regard the problem completely in the likelihood perspective of estimation theory, i.e.
+which x fulfill the Equation (1) most likely. This is a much weaker perspective on the solution space,
+since it allows solutions in a stricter sense [Bharucha-Reid(1972)] but also approximate solutions in one
+framework. The benefit is that this allows straightforward argumentations in Subsection 2.2, on the other
+hand, we are not able to distinguish between approximate solutions and solutions in a stricter sense. In
+4
+=============================
+the perspective of an applied researcher, we regard these approximate solutions as a sufficient approach
+for many practical applications, and provide example investigations based on this understanding in the
+numerical results Section 3.
+In the scope of this work, we mainly utilize random variables with mixture model densities composed
+of separated/disjoint components in order to provide combinatorial insights when applied to random
+equations (but overlaps of mixture model components are explicitly not excluded). This can be interpreted
+as to find approximate solutions for many combinatorial different random equations simultaneously, i.e.
+working with multi–valued parameters. Such equations might occur in situations where parameters of the
+equations itself are estimated and/or measured with significant uncertainties or deliberately one wants to
+allow several possibilities simultaneously for parameters as part of the problem definition. In this respect,
+similarities of such modeling approaches can be observed in the construction of Dirac combs (and related
+expressions) in information theory in discretization strategies [Strichartz(2003), pp. 125-126].
+2.2 General Derivation of the Likelihood Function and Posterior Density
+We reformulate Equation (1) by focusing on the difference random variableM(x; A)−B for the definition
+of a likelihood function L. We interpret this as follows: Find the approximate solutions x that makes
+the value 0 for the difference random variable most likely.
+L(0 | x) = fM (x;A)−B(0)
+(law of total probability) =
+Z
+RK
+fM (x;s)−B(0) · fA(s) ds
+(shifted B) =
+Z
+RK
+fB(M(x; s)) · fA(s) ds
+This is a closed form representation of the likelihood function. Utilizing the law of total probability for
+probability densities, fM (x;s)−B is a conditional density with the condition A = s.
+If we further assume that all entries of the random variable vector B, i.e. Br for r = 1 , .., R, are
+stochastically independent, we get
+=
+Z
+RK
+ RY
+r=1
+fBr(Mr(x; s))
+!
+· fA(s) ds . (2)
+Next, if we further assume that all entries of the random variable vector A, i.e. Ai for i = 1, .., K, are
+stochastically independent, we get
+=
+Z
+RK
+ RY
+r=1
+fBr(Mr(x; s))
+!
+·
+ KY
+i=1
+fAi(si)
+!
+ds . (3)
+At this point it is important to note, that this is the formula on which the practical calculation of the
+approximate solutions x will be based on, also for the case with mixture model densities (see for more on
+this in the Numerical Remarks in Subsection 2.6). The further derivations by inserting mixture models
+densities directly into this formula (especially in Subsection 2.3) will demonstrate the combinatorial
+complexity that is contained in these equations, which helps in the theoretical interpretation of the
+results.
+By applying the standard definition of the posterior applying Bayes’ theorem, we get
+π(x | 0) ∝ L(0 | x) · π(x) ,
+with the prior density function π of the random variable X. Note, essentially non– or weakly informative
+priors (such as π(x) = const. on a finite, but large or problem specific domain) will be utilized (more
+about this in Subsection 2.5.3) in order to not influence the solution process by subjective information.
+5
+=============================
+In consequence, the posterior density function can be calculated to (by neglecting positive normalization
+constants)
+π(x | 0) ∝
+
+
+Z
+RK
+ RY
+r=1
+fBr(Mr(x; s))
+!
+·
+ KY
+i=1
+fAi(si)
+!
+ds
+
+ · π(x) . (4)
+Main part of this simulation study is to investigate the solutions of Equation (4) for different types of
+equation systems and density functions of the random variables. The importance of introducing the
+posterior density based on the likelihood function is as follows: The shape of the intensity map of
+the likelihood function does not tell directly about the contained uncertainties about the approximate
+solution. In order to achieve this, we need to transfer such likelihood intensity maps to true probability
+densities such as the posterior, since this allows us to calculate probabilities, for example, in the form
+of credibility regions. Although this is only a standard step in Bayesian argumentation, it is essential in
+order to assess the quality of the solutions found directly in the intensity maps. Further, in the Results
+Subsections 3.1 and 3.3 we demonstrate the application of nontrivial priors.
+By utilizing, mixture models for the parameter random variable vectors A and B, we attempt to find
+a suitable x which solves the stochastically modeled equation systems with multiple modes in their
+densities. If we describe the mixture models by
+Ai ∼
+LA,iX
+j=1
+vj · fAi,j , B r ∼
+LB,rX
+j=1
+wj · fBr,j
+with given mixture model component weights
+LA,iP
+j=1
+vj = 1 and
+LB,rP
+j=1
+wj = 1 for vj, wj > 0 (typically, we will
+use in this work vj = 1
+LA,i
+and wj = 1
+LB,r
+since we are mainly interested in combinatorial investigations)
+and mixture model component densities fAi,j for each random variable Ai and fBr,j for each random
+variable Br, the formula of the Likelihood results in
+L(0 | x) =
+Z
+RK
+
+
+RY
+r=1
+
+
+LB,rX
+j=1
+wj · fBr,j(Mr(x; s))
+
+
+
+ ·
+
+
+KY
+i=1
+
+
+LA,iX
+j=1
+vj · fAi,j(si)
+
+
+
+ ds . (5)
+In this compact written form with two products over sums lies the essential enabler of high combinatorial
+power investigated in this study, which will be further demonstrated in Subsection 2.3. The relevance of
+this presentation will be that no calculation of all possible realizations of combinations of parameters of
+the equation systems is needed, since this is taken care of by working directly with the mixture model
+densities.
+Remark: The deeper understanding of the occurrence of the high combinatorial power lies in the understanding that the expression on the left hand side of Equation (6) with R · (V − 1) additions and R − 1
+multiplications leads after the expansion to
+RY
+r=1
+ VX
+v=1
+αr,v
+!
+=
+X
+q ∈Q
+RY
+r=1
+αr,qr (6)
+with the sum over # Q := V R combinations of the index tuples q := (v1, .., vR) ∈ Q and vr ∈ { 1, .., V }
+with V R − 1 additions and V R · (R − 1) multiplications. For example, having moderate numbers, such as
+V = 6 and R = 10, this leads to V R = 60466176 combinations of the αr,v considered in the compact left
+hand side expression. It is an essential observation that in Equation (5) such expressions appear twice.
+2.3 Combinatorial Investigation with Dirac Distributions
+In the following we want to theoretically investigate the combinatorial complexity contained in these
+equations when using mixture model random vectors. Assuming there are no uncertainties in the equation
+system, we can identify this by Ai ∼ δai and Br ∼ δbr as Dirac distributions [Bharucha-Reid(1972)].
+6
+=============================
+Please note, in this context we will chose the weakly informative prior π(x) =const. on a large enough
+domain. We get
+π(x | 0) ∝
+RY
+r=1
+fBr(Mr(x; a))
+by neglecting the constant prior and applying the sifting property of the Dirac distribution. This directly
+implies that the only non–zero probability density is at
+Mr(x; a) = br ∀r = 1, .., R ,
+which is exactly the deterministic version of the equation system. An interesting theoretical extension
+can be demonstrated if the random variables are composed of mixtures of Dirac distributions
+Ai ∼ 1
+LA,i
+LA,iX
+j=1
+δai,j , B r ∼ 1
+LB,r
+LB,rX
+j=1
+δbr,j .
+Then we get for the posterior distribution in a first step (again neglecting the constant prior)
+π(x | 0) ∝
+Z
+RK
+ RY
+r=1
+fBr(Mr(x; s))
+!
+·
+
+
+KY
+i=1
+
+ 1
+LA,i
+LA,iX
+j=1
+δai,j(si)
+
+
+
+ ds .
+The product of the sum corresponding to A inside the integral takes care of all combinations # P :=
+KQ
+i=1
+LA,i of these discrete options ap := (a1,p1 , . . . , aK,pK) ∈ P and pi ∈ {1, . . . , LA,i} of the entries of A.
+By expanding the product inside the integral to a large sum, applying the sifting property of the Dirac
+distribution to each integral and neglecting positive constants, we get
+π(x | 0) ∝
+X
+p ∈P
+ RY
+r=1
+fBr(Mr(x; ap))
+!
+,
+with ap representing one of the # P combinations of the discrete values ai,j in each entry of a. In a
+second step, inserting the definition of fBr we get
+=
+X
+p ∈P
+
+
+RY
+r=1
+
+ 1
+LB,r
+LB,rX
+j=1
+δbr,j(Mr(x; ap))
+
+
+
+ ,
+which can further be interpreted (by neglecting positive constants)
+∝
+X
+p ∈P
+
+
+RY
+r=1
+LB,rX
+j=1
+δbr,j(Mr(x; ap))
+
+ =
+X
+p ∈P
+X
+q ∈Q
+RY
+r=1
+δbr,qr (Mr(x; ap)) , (7)
+with all #Q :=
+RQ
+r=1
+LB,r combinations of the index tuples bq := (b1,q1 , .., bR,qR) ∈ Q and qr ∈ {1, .., LB,r },
+with bq representing one of the # Q combinations of the discrete values br,j in each entry of b. Non–zero
+probability densities are only at
+M(x; ap) = bq ∀ p ∈ P, q ∈ Q .
+This means we are looking for solutions x of #P ·#Q =
+ KQ
+i=1
+LA,i
+
+·
+ RQ
+r=1
+LB,r
+
+discrete equation systems
+containing all possible permutations of the discrete Dirac components. For demonstration purposes, if
+we have R = 2 equations and LA = 3 discrete values for all ai ∈ R8 and LB = 5 for Br, we get
+LK
+A · LR
+B = 38 · 52 = 164025 different equation systems.
+7
+=============================
+For a deeper understanding, we will introduce a restriction of this general problem description by separating the parameter vector A into a partition Ar (r = 1, .., R) where only parameters Ar ∈ RKr appear
+in equation r (such as for linear equation systems, as presented in Subsection 2.4), i.e.
+M(x; Ar) = Br ∀r = 1, .., R .
+This represents a restriction, since now random variables Ai cannot appear simultaneously in different
+equations. This partitioning does not change the mutual stochastic independency of all Ai (i = 1, .., K).
+Further we assume the same equation type for each equation, i.e. Mr = M. This leads now to the
+total number K =
+RP
+r=1
+Kr and, in consequence, to
+RQ
+r=1
+ KrQ
+i=1
+LA,r,i
+
+· LB,r different discrete equation
+systems. It has to be noted that (if for each given i ∈ { 1, .., Kr} redundancy of the mixture model
+components in the random variables Ar,i for all r = 1, .., R is excluded) this large number of equation
+systems contain
+RP
+r=1
+ KrQ
+i=1
+LA,r,i
+
+· LB,r different equations (considering only the modes of the densities of
+Ar,i for all r = 1, . . . , R). For demonstration purposes, if we have R = 2 equations and LA = 3 discrete
+values for all ar,i ∈ R4 and LB = 5 for Br modeled by these Dirac distributions, we would get again
+(LK
+A · LB)R = (34 · 5)2 = 164025 different equation systems (containing R · (LK
+A · LB) = 2 · 34 · 5 = 810
+different equations) that x ∈ R4 would need to solve.
+This investigation is helpful in a theoretical perspective: First, we see the combinatorial extent of equation
+systems that are simultaneously solved, and this is all captured by a single definition of Equation (1)
+only by using mixture model densities. Second, although a simultaneous solution of all such deterministic
+equation systems seems practically only possible in very specific settings, this changes if we are not using
+Dirac distributions but extended mixture model component densities, e.g. Gaussian Mixture Models in
+the context of the most likely solutions. Then the posterior with highest density values shows the values
+x that fulfill all of the combinations of these equation systems at best. Third, Equation (7) essentially
+resembles the logic behind what the likelihood function calculates and how using more mixture model
+components with less equations can be compared to less mixture model components with more equations.
+Essentially, the likelihood function shows the sum over all mixture model component permutations of the
+individual equation system likelihoods .
+2.4 Random Linear Equation Systems
+Although we have derived the likelihood and posterior for general nonlinear random equation systems,
+it is instructive to investigate random linear equation systems and we can identify them directly when
+introducing the definition M(x; Ar) = AT
+r · x for r = 1, .., R and this can be summarized to
+A · x = B
+with A of size R×n with AT
+r in its rows and B with R entries Br, i.e. all parameters are random variables.
+Such systems are widely applied and under current investigation for specific solution properties, such as
+nonnegativity of the solution vector x [Landmann et al.(2020)]. The posterior for this model specification
+is in the notation of this work ( K = R · n)
+π(x | 0) ∝
+
+
+Z
+RR·n
+ RY
+r=1
+fBr(s T
+r · x)
+!
+·
+ KY
+i=1
+fAi(si)
+!
+ds
+
+ · π(x) , (8)
+with a linear index i going through the entries of matrix A. Utilizing this framework with mixture model
+random variables, one can determine solutions x in the posterior that fulfill all combinations of equation
+systems at best. This will be further investigated in the simulation results in Subsection 3.1. As a
+reminder, by defining Ai ∼ δai and Br ∼ N (br, σ2), i.e. both not mixture models, and neglecting positive
+constants, we get
+L(0 | x) ∝
+RY
+r=1
+e
+1
+2 σ2 (aT
+r ·x−br)
+2
+= e
+1
+2 σ2
+RP
+r=1
+(aT
+r ·x−br)
+2
+, (9)
+which maximum is identical to the classical least squares solution.
+8
+=============================
+2.5 Interpretations and Extensions
+2.5.1 Equation with no Separable Parameter Random V ariable
+In applications where Equation (1) cannot be formulated, since there is no separable B, but the equation
+is defined implicitly with respect to the parameters only by parameters A, i.e.
+M(x; A) = 0 ,
+we propose to utilize the same argumentation as before by introducing artificial mono–modal random
+variables Br with the mode 0 in the entries of B and with standard deviation ε. Utilizing this approach,
+the technical derivations of Equation (3), stay the same and afterwards ε can tend to 0 to find best
+approximate solutions (avoiding the interpretation of Br ∼ δ leading to fBr(Mr(x; s)) = δ(Mr(x; s)) for
+arbitrary (possibly nonlinear) functions Mr in Equation (3)).
+2.5.2 Optimization Problems
+If the starting point is an optimization problem with mixture model parameter random variables A ∈ RK
+argminx F (x; A) ,
+with F a partially differentiable functional Rn → R needed to be minimized, one can map this to the
+previous presentation by the necessary condition
+∇x F (x; A) = 0 ⇔ ∂
+∂xr
+F (x; A) = 0 ∀r = 1, .., n ,
+by interpretation of Mr(x; A) := ∂
+∂xr
+F (x; A) and the interpretation of Subsection 2.5.1. In order to
+further achieve a sufficient condition for optimization, the Hessian matrix HF (x; A) can be calculated
+for an appropriate functional F , which is a random matrix, containing mixture model densities in each
+entry. By investigating the eigenvalue distribution (as typically done in random matrix theory , e.g. see
+Subsection 3.5) one can find probabilistic statements about definiteness of the random Hessian matrix
+and, in consequence, about the existence of local maxima, minima or saddle points. Practical applications
+can be optimal decision making under uncertainties, such as minimizing robustly the costs of a product
+including (e.g. mixture model) uncertainties about the component prices.
+2.5.3 Utilization of the Prior
+As previously introduced, we only utilize a weakly informative prior π(x) = const. since we are not
+interested in finding best solutions that fit essentially a predefined prior, but want to learn solutions
+from the equation system. We want to introduce classes of priors that realize hard constraints about the
+solution space, which can be regarded as part of the problem definition without emphasizing subjective
+information.
+First, we want to point out that all classical hard and soft constraints about the solution space can be
+realized by priors, for example, problems where the domain of the solution space is restricted, such as
+Mr(x; A) = Br ∀r = 1, .., R s.t. ∥x − w∥ < C ,
+allowing only solutions in a circle with centerw and radius C, by introducing a prior [Hoegele et al.(2013)]
+π(x) :=
+ 1
+C2 π ∥x − w∥ < C
+0 else .
+Second, if the solution space itself is discrete, for example, x on a finite grid then this can be realized by
+constructing the prior itself as a mixture model. For example, an integer grid
+Mr(x; A) = Br ∀r = 1, .., R s.t. x ∈ {−C, .., C}n ,
+can be realized by a prior with
+π(x) := 1
+(2 C + 1)n
+PX
+p=1
+δ(x − wp) ,
+9
+=============================
+with wp all P permutations for all entries from the finite set {−C, .., C}. Of course, not only the Dirac
+distributions δ can be utilized, but also finite approximations. This shows the use of the Bayesian
+framework for discrete equation systems containing all combinations of parameters on a finite set as well
+as a discrete solution space.
+2.6 Numerical Remarks
+Although, the combinatorial possibilities underlying the solution of random equation systems with mixture models might be very high, practically the numerical solution is not scaling in runtime, since utilizing
+Equation (5), one always needs to evaluate the same integral. The increase in computational cost results
+only from the evaluation of a mixture model density with more components compared to a mixture model
+density with less, which is small. This has the practical consequence, that even high combinatorial possibilities contained in the random equation are straightforwardly handled as demonstrated in the results
+section.
+Further, for high–dimensional equations classical integration algorithms might be computationally expensive. As one way around this, one can use Monte Carlo integration, by sampling N realizations sn ∈ RK
+from the density function fA (which is further simplified for independent entries Ai, since only each fAi
+needs to be sampled). The integration in the likelihood function of Equation (3) can be reduced to
+L(0 | x) ≈ 1
+N
+NX
+n=1
+ RY
+r=1
+fBr(Mr(x; sn))
+!
+. (10)
+A major speed-up occurs if the problem is defined as it is typically done in our simulations (except in
+the portfolio example in Subsection 3.3 and the control engineering in Subsection 3.4) and discussed
+already in Subsection 2.3: We further assume the K-dimensional random vector A to be constructed
+from parameter subvectors Ar (=partitions) with Kr entries (i.e. K = R · Kr) each appearing exclusively
+in the corresponding equation r = 1 , .., R. The advantage is that we then need only to sample these
+subvectors Ar with sr,n ∈ RKr and the overall integral of a product in Equation (3) can be rearranged to
+a product over indepedent integrals which can be calculated by Monte Carlo integration with Nr samples
+each by the approximation
+L(0 | x) ≈
+RY
+r=1
+ 
+1
+Nr
+NrX
+n=1
+fBr(Mr(x; sr,n))
+!
+.
+For the simulations in the results section we utilized latin hypercube sampling for the samples sn leading
+to a very fast and efficient calculation. It is worth mentioning that also other numerical strategies not
+based on Monte Carlo integration can be used to evaluate the integral in Equation (3). Depending on K
+(the dimensionality of the integral) and the shape of the integrand, other standard approaches, such as
+adaptive quadrature rules can be utilized efficiently.
+The only expensive evaluation in this formula is obviously fBr which can be avoided if the argument
+Mr(x; sn) is not in the (practical) support region offBr > 0, which accelerates the evaluation significantly.
+This can be regarded as the “pinhole” which resembles the equation sign in each random equation.
+For a more systematic investigation of computational trade–offs we are following this argumentation: In
+Equation (10) we can see that the number of evaluations of fBr(Mr(x; ·)) need to minimized. In the
+following we assume that we have the same number of mixture model components for all Ai and Br,
+denoted by L, and the dimension of A is K. If we assume that for every mixture model component
+a fixed number of evaluations S is needed to sample it well, we get K · L · S evaluations (note, one
+sample with dimension K already samples for all R equations). Further, we have seen that the number
+of equation system combinations in this setup is LR+K.
+We again assume now that the number of Ais, namely K, is constructed by K = R · Kr, with Kr the
+constant number of Ai in each equation r = 1, .., R (such as in linear equation systems). One question
+that is of interest is: If we want to investigate a given number T of equation system combinations,
+what is a good selection for L (number of mixture model components) and R (number of equations
+in the equation system) to reduce the overall evaluations? By setting LR+K = LR (Kr+1) = T , we
+get (for T, L > 1) R = ln(T )
+(Kr+1) ln( L) and get the total number of evaluations depending on L with
+10
+=============================
+K · L · S = R · Kr · L · S = Kr L S ln(T )
+(Kr+1) ln( L). If we further ignore constant scaling factors of the desired
+evaluation T, S, Kr, we get a qualitative behavior of L
+ln(L) which has always the discrete minimum at
+L = 3 and a comparably slow increase for L > 3. It is remarkable that the position of this minimum at
+L = 3 is independent of all the other problem specific constants (in this argumentation framework). This
+suggests that using L = 3 is a reasonable choice but the evaluation times do not strongly increase, for
+example, for L = 2 (+5.6%), L = 4 (+5.6%), L = 5 (+13.7%) or L = 6 (+22.6%), except for L ≫ 3, such
+as for L = 15 (+102.8%) essentially doubling the evaluation time. This leads to a rule of thumb of keeping
+L ≤ 10 allowing some degree of freedom for modeling the equation systems for efficient evaluations.
+3 Simulation Results
+The purpose of the results section is to visualize the presented likelihood functions and/or posterior densities (utilizing appropriate priors) by numerical examples in order to improve understanding, meaning and
+application of the derived formulas. Specifically, we want to demonstrate that the underlying combinations of the modes of the mixture models with practically disjoint components can be handled efficiently
+by the presented calculation of the likelihood functions. Please be aware that while the intensity maps of
+the likelihood functions and posterior densities contain limited information in terms of absolute values,
+their values are useful for relative comparison within each simulation scenario.
+The results section is organized as follows: In Subsection 3.1 examples for random linear equation systems
+are presented in order to allow the reader to establish an intuitive connection between deterministic and
+random equations in this framework. In Subsection 3.2 this intuition is extended to nonlinear system
+of equations and extreme numbers of mixture model component combinations in order to evaluate the
+combinatorial potential. In Subsections 3.3, 3.4 and 3.5 it is demonstrated with small simulation examples
+how this type of modeling can be efficiently utilized for three different application fields. Besides the
+topical structure of the results section we state observations #1–9 appearing in the simulation examples
+in order to point to relevant aspects for this type of modeling and simulation.
+3.1 Demonstration of Solving Random Linear Equation Systems
+For a first demonstration of a random equation system, we are investigating a single random linear
+equation
+A1 x1 + A2 x2 = B (11)
+with independent mixture model random variables A1, A2, B. This obviously is an underdetermined
+system, which would lead to an infinite number of solutions for the deterministic equation. The corresponding likelihood function for the solution x is given by
+L(0 | x) ∝
+Z
+R2
+fB(s1 x1 + s2 x2) · fA1(s1) · fA2(s2) ds .
+For simplicity, we define every random variable in this equation as Gaussian Mixture Models (GMMs)
+which are composed of separated Gaussians components in order to allow simultaneously different possibilities for the parameters. In Figure 1 the likelihood function (=solution space) for example equations
+with L = 2 Gaussian components (left) and with L = 4 Gaussian components (right) are presented.
+As red dotted lines, the solutions of all combinatorial possibilities of the modes of the Gaussians are
+presented and the likelihood function as intensity map. One can clearly see that the likelihood function is
+aligning very well to the exact mode solutions. The overall highest intensities of these likelihood functions
+represent the solutions x that fulfill the equation system with all parameter mixture models at best.
+Next, we want to explicitly show the solution space of a simple 2 × 2 linear equation system A · x = B
+A1,1 x1 + A1,2 x2 = B1
+A2,1 x1 + A2,2 x2 = B2
+with independent mixture model random variables Ai,j and Bi (i, j ∈ { 1, 2}) (note, we utilize double
+indexing as typical for matrices, but in the general theory the Ai,j can be regarded as a linear index
+11
+=============================
+Figure 1: Illustration of the solution space of a single random linear equation by showing the exact
+solutions for all 2 3 = 8 (left) and 4 3 = 64 (right) combinations of the modes of the Gaussian mixture
+model parameter densities (red dotted lines) as well as the likelihood function as intensity map.
+running from A1, .., A4 as, for example, in Equation (8)). We are again utilizing a GMM with L = 2
+components. This corresponds inherently to 2 6 = 64 different combinations of mono–modal stochastically
+blurred linear equations. In Figure 2 the exact solutions for all 64 combinations of the modes of the
+Gaussians are presented as red dots as well as the likelihood function in an intensity map. It can be
+directly seen that these likelihood functions capture the solutions of all mode combinations as well as
+the additional uncertainties from the Gaussian components. For the generation of Figure 2 (left) (two
+equations) and Figure 1 (right) (single equation) we utilized the same Gaussian components but for the
+2 × 2 case separated into two independent equations for the corresponding parameter random variables.
+One can see that this makes a significant difference for the likelihood function with much more distinct
+maxima in the 2 × 2 case. The reason comes from the meaning of the equation systems: In the single
+equation case, we see the likelihood of the combination of all underdetermined solutions (straight lines)
+and in the 2 ×2 case we see the likelihood of all combinations of intersection points, which already utilizes
+the information of intersection.
+Observation #1: There are different possibilities to model the same approximate solutions of random
+equation systems with mixture models by adapting the number of equations and the mixture model components accordingly. In such scenarios the corresponding likelihood functions are significantly different
+but with high intensity regions at the same positions.
+In Figure 2 (right) we demonstrate the use of a prior on a finite grid of Gaussians and present the
+corresponding posterior density as discussed in Subsection 2.5.3 showing a clear approximate solution on
+that grid.
+In Figure 3 analog results with Gaussian mixture models with L = 3 Gaussians for each random variable,
+resulting in 3 6 =729 equations systems containing 2 · 33 = 54 different equations, are presented. This
+shows the combinatorial increase by just adding one Gaussian to each Gaussian mixture model. Four
+simulation examples of the same random equation system but with increasing standard deviations of the
+Gaussians are presented.
+Observation #2: The position of the highest densities varies significantly and not in a predictable way
+depending on the standard deviations of the mixture model components. This shows the difficulty to
+estimate approximate solutions and to find appropriate problem–specific mixture models.
+Finally, we investigate the 3 × 3 linear system
+A1,1 x1 + A1,2 x2 + A1,3 x3 = B1
+A2,1 x1 + A2,2 x2 + A2,3 x3 = B2
+A3,1 x1 + A3,2 x2 + A3,3 x3 = B3
+with independent mixture model random variablesAi,j and Bi (i, j ∈ {1, 2, 3}). We utilize L = 4 Gaussian
+components for each mixture model with σ = 0.12 leading to 4 12 approx. 1 .67 107 (approx. 16 .7 million)
+different 3×3 equation systems (containing 3·44 = 768 different equations). The corresponding likelihood
+function is in R3 and, in consequence, in Figure 4 slices of the highest likelihood values for constant x3
+12
+=============================
+Figure 2: Illustration of the solution space of a 2 ×2 random linear equation system by showing the exact
+solutions for all 64 combinations of the modes of the Gaussian mixture model parameter densities (red
+points). Left and right show the same random equation system with the same standard deviation of the
+Gaussians σ = 0.1. Left: The likelihood function as intensity map. Right: The posterior density with a
+prior describing a Gaussian grid.
+Figure 3: Illustration of the solution space of a 2 ×2 random linear equation system by showing the exact
+solutions for all 729 equation systems (red points) as well as the likelihood function as intensity map.
+Presented is the same random equation system but with increased standard deviations of the individual
+Gaussians σ = 0.05 (top left) σ = 0.1 (top right), σ = 0.2 (bottom left) and σ = 0.4 (bottom right).
+13
+=============================
+are presented to gain an impression of the complexity of the inherent solution space for this 3×3 equation
+system.
+Figure 4: Illustration of the solution space of a 3 × 3 random linear equation system by showing the
+likelihood function as intensity map. Since x ∈ R3 the likelihood function is presented in slices of highest
+intensities with constant x3. Each mixture random variable consists of L = 4 Gaussian components. The
+color scale is constant for all intensity maps in order to allow comparisons.
+Observation #3: Although the mathematical description of a random equation system might have a
+very low complexity (e.g. 3 × 3 linear equation system), the solution space can contain highly complex
+structures due to the high combinatorial potential contained in the utilized mixture models.
+3.2 Demonstration of Solving Random Conic Section Equations
+In this subsection we are presenting nonlinear, implicitly defined functions M by the investigation of the
+equations of the conic sections
+A1 · x2
+1 + A2 · x1 · x2 + A3 · x2
+2 + A4 · x1 + A5 · x2 = B
+with independent mixture model random variables Aj and B (j ∈ { 1, 2, 3, 4, 5}). This time we assume
+Gaussian and Uniform mixture models in order to present also that the derived formulas and the efficient
+evaluation are not dependent on the specific type of density function. In Figure 5 three examples are
+presented with L = 2 components of the Gaussians leading to 2 6 = 64 mode combinations of conic
+sections. In top right and bottom left GMMs are utilized with a doubling of the standard deviation
+from top right to bottom left. On the bottom right, a uniform mixture model is utilized with the same
+standard deviation for each component as for the Gaussians in bottom left, showing a clearly different
+shape than the likelihood function based on Gaussians.
+Observation #4: The position of highest intensity values of the likelihood varies significantly for different
+types of mixture model components. This shows the nontrivial dependency of the solution space on the
+mixture model density type.
+In order to demonstrate the combinatorial power of this approach we are investigating larger equation
+systems consisting of R conic section equations
+Ar,1 · x2
+1 + Ar,2 · x1 · x2 + Ar,3 · x2
+2 + Ar,4 · x1 + Ar,5 · x2 = Br ∀r = 1, .., R
+14
+=============================
+Figure 5: Illustration of the solution space of a random conic section equation by showing the conic
+sections as well as the likelihood function as intensity map. Top left: The implicitly defined conic
+sections of the exact modes of the mixture models (red lines). There are L = 2 components utilized in
+each parameter mixture model and the components are essentially the same with differences described as
+follows: Top right: Gaussian components with σ = 0.3. Bottom left: Gaussian components with σ = 0.6.
+Bottom right: Uniform components with σ = 0.6.
+15
+=============================
+with independent mixture model random variables Ar,j and Br (r ∈ { 1, .., R}, j ∈ { 1, 2, 3, 4, 5}) and
+R ∈ {3, 20} (note, for simplicity, we utilize a double indexing of Ar,j again although in the general theory
+a linear index running form A1, .., AR·5 is used). Intersections of conic sections are still part of ongoing
+research [Chomicki et al.(2023)]. First, we consider the case of three equations ( R = 3): By assuming
+for all mixture models L = 4 components of these 18 random variables, we get 4 18 ≈ 6.8719 · 1010
+(approximately 69 billion) nonlinear equation systems which correspond to different intersections of 3
+conic sections (containing 3 · 46 = 12288 different conic sections) that are considered in finding the best
+solution x. In Figure 6 the result of the corresponding likelihood function is presented on a 512 ×512 grid,
+clearly indicating the area of high likelihood, which corresponds to the points of most intersections for the
+given parameter combinations of the conic sections. The calculation time on a standard working laptop
+with a 1.8Ghz single core utilizing a standard Matlab code took approximately 90 seconds. By repeating
+the simulation with differently drawn Monte Carlo random numbers, the differences are only on a minor
+noise level and the structure of the likelihood function is the same. Moreover, as roughly demonstrated
+in Figure 6 (bottom row), the variation of standard deviations of Gaussians components can be utilized
+in a search routine to find with singular (bottom left) or clusters (bottom right) of approximate solutions
+if the width of the Gaussian components itself are not inherent and only auxiliary descriptions of the
+problem. The logic would be like this: The more one zooms into specific areas of the solution space, the
+smaller the standard deviations have to be.
+Observation #5: By utilizing varying standard deviations of mixture model components in an iterative scheme, one can computationally introduce a general optimization search strategy for approximate
+equation solutions, which can distinguish between singular and clusters of approximate solutions.
+In Figure 7 we are presenting the most extreme combinatorial simulation of this study by further extending
+the random equation systems to R = 20 conic section equations with L = 6 components of each of the
+120 mixture model random variables leading to 6 120 ≈ 2.4 · 1093 different configurations of intersections
+of 20 conic sections (a number larger than the number of estimated particles in the visible universe
+[Vopson(2021)]), containing 20·66 = 933120 different conic sections. The computation took approximately
+1160 seconds. Again, the differences of reruns are only on a minor noise level with overall the same
+appearance of the likelihood function.
+Observation #6: Utilizing Monte Carlo integration (Equation (10)) is a numerical efficient way to calculate approximate solutions even for equation systems with an extremely high number of combinations.
+This is based neither on a specifically simple equation type nor on specific mixture model types.
+3.3 Application to Portfolio Optimization
+In this application, we want to demonstrate the practical use of the presented methodology, for example,
+with a straightforward analysis in portfolio optimization. We are assuming to have possible asset returns
+for n assets A1, .., An as well as the weights to allocate those assets x1, .., xn with x1, .., xn > 0 and
+nP
+i=1
+xi = 1, leading to the random variable of possible total returns of the portfolio
+nX
+i=1
+xi Ai = xT A s.t. x1, .., xn > 0 ∧
+nX
+i=1
+xi = 1 .
+Each random variable Ai contains different possible returns, such as for Ai > 0 for profits and Ai < 0
+for losses. In the context of this work, every asset return is a mixture model with several separated
+realization possibilities (and certain deviations from it described by each mixture model component).
+This can lead to a large number of possible combinations of asset returns.
+Further, the random variable of the variance of the total returns for a specific asset allocation can be
+described by the covariance matrix multiplied by the weights x with
+xT (A − E[A]) (A − E[A])T x ,
+with E[A] the expectation value vector of the assets. Please note, this is the random variable of the
+variance of a specific asset allocation and not the variance itself, which would be the expectation value
+of this random variable.
+A main approach in portfolio optimization is to find the weights x in order to maximize the asset return
+as well as to reduce the variation (reducing the risk). For example, in the Mean–Variance framework
+16
+=============================
+Figure 6: Illustration of the solution space of R = 3 random conic section equations by showing the likelihood function as intensity map. For the calculation of this result roughly 69 billion different intersections
+of 3 conic sections are considered on a 512 × 512 intensity map. Top: intensity map on a large scale and
+standard deviation σ = 0.1 of each Gaussian component. Bottom: zoom in two central regions with high
+intensities at (1 , 0) (left) and (0 , 65) (right) with a reduction of the standard deviation to σ = 0.001 of
+each Gaussian component, showing different types of local structures.
+17
+=============================
+Figure 7: Illustration of the solution space of R = 20 random conic section equations by showing the
+likelihood function as intensity map. For the calculation of this result roughly 2 .4 · 1093 different intersections of 20 conic sections are considered on two 512 × 512 intensity maps with standard deviation of
+each Gaussian component of σ = 0.2 (left) and a zoom into the maximum intensity area ( −0.4, 0.5) with
+σ = 0.02 (right).
+[Zhang et al.(2018)] this can be achieved by an optimization problem with a risk adjustment factorλ ∈ R+
+argmaxx xT A − λ
+2 · xT (A − E[A]) (A − E[A])T x
+s.t. x1, .., xn > 0 ∧
+nX
+i=1
+xi = 1 .
+Please note, the classical approach would be to minimize the expectation value of this expression [Zhang et al.(2018)].
+An alternative approach presented here is to work with the full densities in order to account better for
+all the potential outcomes of this objective function as will be demonstrated in the following. First, we
+apply the equality constraint by
+argmaxy yT A − λ
+2 · yT (A − E[A]) (A − E[A])T y
+s.t. y1, .., yn−1 > 0 ∧
+n−1X
+i=1
+yi < 1 ,
+with y := ( x1, . . . , xn−1, 1 −
+n−1P
+i=1
+xi)T . This reduces the number of degrees of freedom by one and
+replaces the equality constraint by an inequality constraint. By rearranging, this is again a quadratic
+polynomial in ( x1, . . . , xn−1). Second, the necessary condition (along the lines of Subsection 2.5.2) for
+this maximization is that the gradient with respect to y of this objective function is zero, which is a
+random linear equation system with constraints containing Ln
+A different mode combinations (assuming
+LA mixture model components for each random variable Ai). For demonstration purposes, we assume
+a simplified setup: We have just n = 3 assets with E[A] = µ = (0.2, 0.1, 0.3)T and compared to these
+expected returns large mixture model deviations, and each asset return is composed of 6 Gaussian mixture
+model components (leading to 6 3 = 216 different mode combinations). This leads to the optimization
+problem for the degrees of freedom x = (x1, x2)T (and the definition x3 := 1 − x1 − x2)
+argmaxx A3 − λ
+2 (A3 − µ3)2 + xT
+ (A1 − A3) − λ (A3 − µ3) ((A1 − µ1) − (A3 − µ3))
+(A2 − A3) − λ (A3 − µ3) ((A2 − µ2) − (A3 − µ3))
+
+− λ
+2 · xT
+
+(A1 − µ1) − (A3 − µ3)
+(A2 − µ2) − (A3 − µ3)
+
+·
+
+(A1 − µ1) − (A3 − µ3)
+(A2 − µ2) − (A3 − µ3)
+T
+x
+s.t. x1, x2 > 0 ∧ x1 + x2 < 1 .
+18
+=============================
+The corresponding necessary condition is the system of random linear equations
+ (A1 − A3) − λ (A3 − µ3) ((A1 − µ1) − (A3 − µ3))
+(A2 − A3) − λ (A3 − µ3) ((A2 − µ2) − (A3 − µ3))
+
+− λ ·
+
+(A1 − µ1) − (A3 − µ3)
+(A2 − µ2) − (A3 − µ3)
+
+·
+
+(A1 − µ1) − (A3 − µ3)
+(A2 − µ2) − (A3 − µ3)
+T
+x = 0
+s.t. x1, x2 > 0 ∧ x1 + x2 < 1 .
+The constraints about the feasibility region of x1, x2 can be realized according to the presentation in
+Subsection 2.5.3 by utilizing a suitable prior density.
+In the following, we are investigating this simplified random linear equation system by an experimental
+simulation. In Figure 8 two scenarios with only a slight change of the risk adjustment factor from λ = 1.9
+(top row) to λ = 2 .0 (bottom row) are presented. It shows the non–continuous nature of this type of
+portfolio optimization in the posterior density (switching discontinuously from the asset combination of
+A1 and A2 for λ = 1.9 to the combination of A2 and A3 for λ = 2.0). Please note, such effects would
+not be visible if we would only have taken the expectation value of these equations and solve it, which
+is a deterministic linear equation system showing no discontinuities in the solution space with respect
+to λ. For a more detailed portfolio optimization, investigations of the random Hessian matrix would be
+Figure 8: Illustration of the portfolio optimization for two scenarios of two slightly different risk adjustment factors λ = 1 .9 (top row) to λ = 2 .0 (bottom row). In each plot there is presented: Top left:
+The three mixture model densities of each asset. Right: the posterior density showing the approximate
+satisfaction of the necessary condition of portfolio optimization as the maximum in this map presented
+as magenta circle. Bottom left: The resulting return density according to the observed maximum.
+necessary to distinguish between maxima, minima and saddle points of the total return for asymmetric
+individual asset returns for a large number of possible assets, which is not part of this application example.
+Observation #7: Random equation systems with mixture models can be used for optimization problems
+with significant combinatorial components as part of the problem definition, such as the efficient analysis
+in portfolio management, especially for a large number of non–trivial asset returns with large deviations
+and high combinatorial potentials.
+19
+=============================
+3.4 Application to Control Engineering
+In this subsection, we want to demonstrate the application of random equation systems to control engineering. Besides a long relation between system descriptions with random variables in control theory
+[˚Astr¨ om(1970)], there is sophisticated current research on the general embedding of control problems in
+the space of random variables [Bensoussan et al.(2019)]. We want to demonstrate the use of mixture
+models in this context in a simplified example setup for a control problem defined by a difference state
+equation in discrete time, open to a broad readership. We will illustrate the control task by an example
+of a chemical heating process accompanying the general formulation. The simplified setup is as follows:
+There is a current state Si of a system at time index i = 1, .., n (with S1 the initial state) (in the example,
+this could be the temperature of a chemical). Further, the system has a target state it should reach,
+denoted by Starget (in the example, this could be the target temperature of the chemical). As last input
+to the problem definition, the update of the state at time i is described by
+∆Si = G(ui) + H(Si) ,
+with G the (possibly nonlinear) function that translates the control action ui at time index i to the
+state update (in the example, this could be the adjustable electrical current ui in a cooling device that
+leads to a reduction of the temperature in the chemical the higher the current). Further H represents
+the (possibly nonlinear) inherent update function of the system that dynamically changes the next state
+depending on the current state Si (in the example, this could be internal heating of the chemical due to
+a chemical process depending on the temperature Si). This leads to a control engineering problem if the
+total updates (control action and inherent update) should reach the target state Starget, i.e. leading to
+the control loop (with a given initial state S1)
+(solve for ui based on control deviation) Starget − Si = G(ui) + H(Si) (12)
+(update state Si → Si+1 ) Si+1 = Si + G(ui) + H(Si) , (13)
+for i = 1, .., n − 1. In this control loop first, the best control action needs to be decided in order to meet
+the target state Starget (Equation (12)) (in the example, to which value the electrical current ui should
+be adjusted in the cooling device) and then the system state is updated to Si+1 following this action
+(Equation (13)) (in the example, for one time step the external cooling and internal chemical heating is
+applied). In a deterministic setup in only one time step the perfect action u1 could be decided to meet
+the target Starget. We want to demonstrate, that this is more elaborate in a random variable framework.
+In the context of this work, the application of random equation systems might be useful if there is
+only probabilistic knowledge about a) the initial state of the system S1, or b) the target state Starget,
+or c) the parameters of the transfer functions G and H. This is of special interest, if there are several
+distinct options for these variables (described by multi–modal mixture model densities) and still a singular
+decision about the action ui must be taken at each time step. Then the first Equation (12) is a random
+equation system with mixture models and we are interested in calculating the best action based on the
+posterior density of ui where the prior of ui may contain the information about the possible action space
+as described in Subsection 2.5.3. For this purpose, we reformulate Equation (12) to
+G(ui) + H(Si) + Si = Starget .
+We reiterate the fact that with this formula, the control problem can have several target states by defining
+Starget as a mixture model and the control loop is working on to meet all those possible target states
+simultaneously. In order to meet the notation of the rest of the paper, we rewrite this to
+Gr(x, Ap) + Hr(As, Ap) + As,r = Br ∀ r = 1, .., R ,
+which is a random equation system with K = R equations. Note, we subdivide the vector A in a)
+Ap, which contains the random variables which are parameters of G and H, and b) in the actual states
+As = Si, that we want to alter by this control task.
+In the following simulation study, we are utilizing a simple example for such a control engineering task.
+By defining K = R = n = LA = LB = 2 (leading to four modes of the target state Starget) and the
+deterministic linear functions (i.e. there is no Ap)
+G(x) :=
+ 1 γ
+γ 1
+
+· x , H(As) :=
+ −α β
+−β −α
+
+· As
+20
+=============================
+we get the random equation system
+x1 + γ x2 + (1 − α) As,1 + β As,2 = Br,1
+γ x1 + x2 − β As,1 + (1 − α) As,2 = Br,2 ,
+for finding the best action x and the corresponding update equations
+Anext
+s,1 := x1 + γ x2 + (1 − α) As,1 + β As,2 (14)
+Anext
+s,2 := γ x1 + x2 − β As,1 + (1 − α) As,2 . (15)
+If we start in the first iteration with a Gaussian mixture model forAs,1 and As,2 with LA = 2 components,
+then we get in the second iteration (by the application of the first update with a decided action in
+Equations (14) and (15)) at L2
+A Gaussian components. Along this line of argumentation, the number
+of mixture model components grows quadratically from iteration to iteration. On the other hand, by
+selecting action x as the maximum of this multi–modal posterior, we work against the internal dynamic
+of the system H(A) in order to approximate the (possibly multi–modal) target state Starget as much as
+possible. As stated, in this example we have LR
+B = 4 different mono–modal combinations for the target
+state. In Figure 9 a simulation example is presented with γ = 0.2, α = 0.4, β = 0.3 for four iterations (top
+to bottom). In the top row we start with LA = 2 Gaussian mixture model components which leads to 16
+peaks in the posterior for the solution of the equation system in the first iteration. This number comes
+from the fact that one has LK
+A · LB = 8 options to select x1 + γ x2 in the first equation to achieve a high
+likelihood and the same amount for γ x1 + x2 in the second equation, leading to 2 · 8 = 16 combinations
+for (x1, x2). In the last plot (fourth iteration) we already have 16 2 = 256 Gaussian components in each
+mixture model density of As,1 and As,2. Due to the squaring of Gaussian components from iteration to
+iteration the densities have the potential to be more volatile (note, at iteration 5 we already have 65536
+mixture model components in As,1 and As,2), but due to α, β ∈ [0, 1] we see a contraction of the overall
+standard deviation by a strong overlapping of Gaussian components, approximating the four target states
+in Starget with a convergence to four possible actions as seen in the posterior plot on the right. Of course,
+there is no need to calculate this quadratically growing number of mixture model components explicitly,
+since a) one can simply work with an overall approximation to the state densities in this loop and b)
+although the number of components is growing fast, they are converging which makes the large number
+of parameter combinations less distinguishable as presented in Figure 9 (bottom row).
+Observation #8: Random equation systems with mixture models can be beneficially utilized in iterative
+schemes and optimizing for different targets simultaneously, for example in control problems. This shows
+the potential to model time–discrete dynamic processes with several simultaneous states.
+3.5 Application to Random Matrix Theory
+Random matrix theory proved to be a very useful approach investigating physical properties of quantum
+systems [Livan et al.(2018)] or performing statistical analysis [Debashis et al.(2014)]. A very important
+task in this theory is to calculate the eigenvalues of a random matrix [Bharucha-Reid(1972)], i.e. a matrix
+that contains random variables, such as for a real and symmetric 3 × 3 matrix
+M :=
+
+
+A11 A12 A13
+A12 A22 A23
+A13 A23 A33
+
+
+which leads to the characteristic polynomial p(x) := det(M − x I) of the eigenvalue problem
+p(x) = − x3 + (A11 + A22 + A33) · x2
+− (A11A22 + A11A33 + A22A33 − A2
+12 − A2
+13 − A2
+23) · x
++ (A11A22A33 + 2A12A23A13 − A2
+13A22 − A11A2
+23 − A2
+12A33) .
+In order to find the eigenvalues, the roots of this polynomial have to be determined, i.e. p(x) = 0 (again,
+we will utilize the argumentation framework as described in Subsection 2.5.1). In general, for a real
+symmetric n × n matrix with LA mixture model components in each matrix entry there are L
+n(n+1)
+2
+A
+different combinations of mono–modal random matrices. This already leads for LA = 6 and n = 15 to
+21
+=============================
+Figure 9: Illustration of the control engineering problem for four iterations (iteration 1 (top) to 4 (bottom)). In each row, there is presented: The mixture model density of A1 (top left) and A2 (bottom left)
+as blue lines with additionally the two target states as dashed magenta line. Right: the posterior density
+of the random equation system showing the best action x for the next iteration as the maximum position
+with a magenta circle. The logic of the plots is as follows: Applying the maximum of the posterior in iteration 1 leads to the mixture models A1 and A2 of iteration 2 after applying the update. This is repeated
+until iteration 4 where it can be observed that the 4 target states are approximated simultaneously.
+22
+=============================
+6120 ≈ 2.4 · 1093 different mono–modal random matrix configurations (the same number as for the last
+example of intersections of conic sections in Subsection 3.2).
+For numerical simplicity we want to present simulation results for the 3×3 case and utilize LA = 6 leading
+to L3·4/2
+A = 6 6 = 46656 different mono–modal random matrices with their corresponding eigenvalue
+densities. One typical question in random matrix theory could be what the spectral density is in the
+case for a specific set of mixture model components for Aij leading to this combinatorial setup of random
+matrices. For example, this can help to determine the definiteness of a specific combinatorial matrix
+family. Such questions can be approximated in a direct fashion with the concepts presented, and in Figure
+10 we utilize for all entries the same Gaussian mixture models for the 3 × 3 case (with arbitrarily chosen
+mode positions at {−2, 0.2, 0.4, 0.6, 0.8, 2}) but different component standard deviations σ ∈ [0.3, 0.6]
+(top) and σ ∈ [0.006, 0.012] (bottom). Although in the top row we already see concentrations and peaks
+of the eigenvalue density due to the multi–modal structure of the random variables, a much more detailed
+structure gets visible by reducing the individual component widths indicating a more discrete nature of
+the spectral density. In this example, we only want to demonstrate that such calculations can be done
+efficiently with the framework presented and are not focusing on specific applications of mixture models in
+random matrix theory. An interesting question that might arise in random matrix theory in this context
+could be: How can Wigner’s semicircle law be approximated by such a composition of mixture model
+random variables in a random matrix?
+Observation #9: The utilization of this argumentation and efficient computation framework may lead to
+new applications and research questions in neighboring research fields, such as in random matrix theory.
+Figure 10: Illustration of the combinatorial eigenvalue problem for two mixture model component standard deviation ranges ( σ ∈ [0.3, 0.6] (top) and σ ∈ [0.006, 0.012] (bottom)). In each row, there is
+presented: Top: The histogram of the samples of all the identical matrix entry mixture model random
+variables. Bottom: The posterior density of the eigenvalues (utilizing a constant prior).
+23
+=============================
+4 Discussion
+We demonstrated the combinatorial potential of nonlinear random equation systems with mixture models
+in a Bayesian argumentation framework and presented simplified examples how such equations can be
+utilized in different areas of application. We see this approach in the tradition of dealing with combinatorial complexity by compact formulations such as, for example, utilized for the kernel trick of machine
+learning with high dimensional feature spaces [Sch¨ olkopf et al.(1998)]. The perspective of this presentation is to allow a broad applicability by general derivations (no significant constraints about the type of
+equations and probability densities) as well as a straightforward argumentation, numerical considerations
+and expressive simulation experiments for the applied researcher. We consider this practical perspective
+to be the main character of this presentation, which should inspire further applications in the future.
+Since we took a straightforward modeling approach, questions of more complicated dependency structures of random variables are not specifically addressed. Of course, the derivation of the likelihood and
+Monte Carlo integration in Equation (10) can also be performed for stochastically dependent entries of
+the parameter vector A, although this could strongly decrease the numerical efficiency. In this context,
+working with random equations can be regarded as part of the very broad field of uncertainty quantification which gained a lot of attention in the recent years [Sullivan(2015)]. The specific perspective
+of uncertainty quantification could be: Finding best solutions of (nonlinear) equation systems, which
+parameters contain uncertainties understood as limited knowledge about their values, and investigating
+how these solutions depend on different parametrizations of these uncertainties.
+The type of mixture models utilized in this presentation is unusual, since in most applications mixture
+models do not occur (or even are constructed) with disjoint components. Although we do not assume
+disjoint mixture model components in this work, we certainly have at least well separated modes of such
+densities in mind when discussing the combinatorial complexity. Certainly, the presented derivations are
+also valid for highly overlapping mixture model components, but for such a case different applications
+would be the focus.
+The presented examples have the goal to show in simple, well–arranged simulations several important
+characteristics for this type of modeling which are summed up by observations #1–9. These observations
+show that even minor changes in modeling of REs with mixture models may lead to major changes in
+the solution space and capture how this leads to unexpected effects, specifically in example applications
+containing optimization, iteration schemes or random matrix analysis.
+In this work, we demonstrate and illustrate the likelihood function and posterior density in simulation
+studies and are not focusing on the calculation of point estimates based on the likelihood or posterior, such
+as Maximum Likelihood (ML), Maximum A Posteriori (MAP) or the expectation value of the posterior
+by Minimum Mean Squared Error (MMSE) [Hoegele et al.(2013)]. As we demonstrate in the results
+section the calculation of these best estimates for x could be difficult, since the extrema of the resulting
+function are not necessarily distinct or unique (challenging for ML and MAP) and the domain of non–
+zero posterior density could be large while containing small scale structures (challenging for MMSE).
+This results directly from the application of mixture models and is inherent to the investigated random
+equations. Even further, an attractive approach can be to work with the full probabilistic solution space
+represented by the posterior density and utilize it directly in further investigations, without calculating
+point estimates.
+We are optimistic that this broad presentation will prove practically useful across many fields, as demonstrated by the introductory application examples in Subsections 3.3, 3.4, and 3.5. From our perspective,
+any application involving an intractable combinatorial component and seeking approximate solutions to
+equations or optimization problems should generally be adaptable to the framework we have presented.
+Consequently, we anticipate numerous future applications building upon this work.
+Although we are not experienced in quantum computing, we see a certain potential of the use of mixture model random variables in order to calculate superpositions of states in a simple way. Similar to
+quantum computing, we see a major opportunity to calculate expressions with inherently high combinatorial components. In this respect, the similarities and differences of quantum linear equation systems
+[Dervovic et al.(2018)] compared to the random linear equation systems with mixture models may help
+to establish a connection between these two fields.
+In total, the presented derivations and simulations should be regarded as an introductory presentation
+for this new type of equations based on REs with mixture models and future work for specific application
+areas is encouraged.
+24
+=============================
+5 Conclusion
+We have demonstrated how nonlinear equation systems with uncertainties and high combinatorial complexity in the parameters can be modeled and approximately solved by simulations. This task is introduced by solving random equations with mixture models with (practically) disjoint components. Approximate solutions can be efficiently calculated by a general derivation of the likelihood function with
+no significant constraints about the type of equation and probability densities. Utilizing a Bayesian
+framework, we calculate the posterior of the solution, which might lead to new insights in many different
+practical applications. We have presented numerical example results for random linear equation systems,
+systems of random conic section equations, as well as applications to portfolio optimization, stochastic
+control and random matrix theory. These example results show the wide applicability of the methodology
+presented in this study as well as its efficient computation.
+Acknowldegments
+Many thanks for the discussions and advices to Associate Professor Dr. Michael A. Hoegele at the
+Department of Mathematics, Los Andes University, Bogot´ a, Colombia.
+References
+[Kelley(1993)] Kelley, C.T., ”Iterative methods for linear and nonlinear equations”, Frontiers in applied
+mathematics, Society for Industrial and Applied Mathematics, 1995. ISBN: 0898713528
+[Kac(1943)] Kac, M., ”On the average number of real roots of a random algebraic equation,” Bulletin of
+the American Mathematical Society, Bull. Amer. Math. Soc. 49(4), 314-320, (April 1943)
+[Wschebor(2008)] Wschebor, M. (2008). Systems of Random Equations. A Review of Some Recent Results. In: Sidoravicius, V., Vares, M.E. (eds) In and Out of Equilibrium 2. Progress in Probability,
+vol 60. Birkh¨ auser Basel. https://doi.org/10.1007/978-3-7643-8786-0
+[Heckman et al.(1978)] Heckman, James J. “Dummy Endogenous Variables in a Simultaneous Equation
+System.” Econometrica 46, no. 4 (1978): 931–59. https://doi.org/10.2307/1909757.
+[Masten et al.(2018)] Masten, M. A., Random Coefficients on Endogenous Variables in Simultaneous
+Equations Models, The Review of Economic Studies, Volume 85, Issue 2, April 2018, Pages 1193–1250,
+https://doi.org/10.1093/restud/rdx047
+[Bates et al.(2015)] Bates, D., M¨ achler, M., Bolker, B., Walker, S. (2015). Fitting Linear Mixed-Effects
+Models Using lme4. Journal of Statistical Software, 67(1), 1-48. https://doi.org/10.18637/jss.v067.i01
+[Chen et al.(2016)] Chen, Y. and Cand` es, E.J. (2017), Solving Random Quadratic Systems of Equations Is Nearly as Easy as Solving Linear Systems. Comm. Pure Appl. Math., 70: 822-883, 2016.
+https://doi.org/10.1002/cpa.21638
+[Wang et al.(2018)] Wang, G., Giannakis, G. B. and Eldar, Y. C., ”Solving Systems of Random Quadratic
+Equations via Truncated Amplitude Flow,” in IEEE Transactions on Information Theory, vol. 64, no.
+2, pp. 773-794, Feb. 2018, doi: 10.1109/TIT.2017.2756858.
+[Bharucha-Reid(1993)] Bharucha-Reid, A. T. ”On the theory of random equations.” Proc. Sympos. Appl.
+Math. Vol. 16. 1964.
+[Bharucha-Reid(1972)] Bharucha-Reid, A. T. ”Chapter 3 Random Equations: Basic Concepts and Methods of Solution.” Mathematics in Science and Engineering, Elsevier, Volume 96, 1972, Pages 98-133,
+doi: https://doi.org/10.1016/S0076-5392(08)60806-1
+[Jornet(2023)] Jornet, M., Theory and methods for random differential equations: a survey. SeMA 80,
+549–579 (2023). https://doi.org/10.1007/s40324-022-00314-0
+[Jornet(2023b)] Jornet, M., On the random fractional Bateman equations. Applied Mathematics and
+Computation, Volume 457 (2023). https://doi.org/10.1016/j.amc.2023.128197
+25
+=============================
+[Jornet(2024)] Jornet, M., Generalized polynomial chaos expansions for the random fractional Bateman equations. Applied Mathematics and Computation, Volume 479 (2024).
+https://doi.org/10.1016/j.amc.2024.128873
+[Pulch et al.(2024)] Pulch, R., S` ete, O. The Helmholtz Equation with Uncertainties in the Wavenumber.
+J Sci Comput 98, 60 (2024). https://doi.org/10.1007/s10915-024-02450-3
+[Gelman et al.(2013)] Gelman, A., Carlin, J.B., Stern, H.S., Dunson, D.B., Vehtari, A., Rubin, D.B.
+(2013). Bayesian Data Analysis (3rd ed.). Chapman and Hall/CRC. https://doi.org/10.1201/b16018
+[Hoegele(2024)] Hoegele, W. A Stochastic-Geometrical Framework for Object Pose Estimation
+Based on Mixture Models Avoiding the Correspondence Problem. J Math Imaging Vis (2024).
+https://doi.org/10.1007/s10851-024-01200-2
+[Hoegele(2025)] Hoegele, W., Brockhaus S., Errors-in-variables model fitting for partially unpaired data utilizing mixture models. Statistics 59(2), 247–275 (2025).
+https://doi.org/10.1080/02331888.2024.2432564
+[Strichartz(2003)] Strichartz, R. S., A Guide to Distribution Theory and Fourier Transforms, World
+Scientific, 2003. ISBN: 978-981-238-430-0
+[Landmann et al.(2020)] Landmann, S., Engel, A., On non-negative solutions to large systems
+of random linear equations, Physica A, 2020-08, Vol.552, p.122544, Article 122544 , 2020.
+https://doi.org/10.1016/j.physa.2019.122544
+[Hoegele et al.(2013)] Hoegele, W., Loeschel, R., Dobler, B., Koelbl, O., Zygmanski, P., ”Bayesian
+Estimation Applied to Stochastic Localization with Constraints due to Interfaces and Boundaries”, Mathematical Problems in Engineering, vol. 2013, Article ID 960421, 17 pages, 2013.
+https://doi.org/10.1155/2013/960421
+[Chomicki et al.(2023)] Chomicki, C., Breuils, S., Biri, V., Nozick, V. (2024). Intersection of Conic Sections Using Geometric Algebra. In: Sheng, B., Bi, L., Kim, J., Magnenat-Thalmann, N., Thalmann,
+D. (eds) Advances in Computer Graphics. CGI 2023. Lecture Notes in Computer Science, vol 14498.
+Springer, Cham. https://doi.org/10.1007/978-3-031-50078-7
+[Vopson(2021)] Vopson, M. M., Estimation of the information contained in the visible matter of the
+universe. AIP Advances 1 October 2021; 11 (10): 105317. https://doi.org/10.1063/5.0064475
+[Zhang et al.(2018)] Zhang, Y., Li, X., Guo, S. Portfolio selection problems with Markowitz’s
+mean–variance framework: a review of literature. Fuzzy Optim Decis Making 17, 125–158 (2018).
+doi: 10.1007/s10700-017-9266-z
+[˚Astr¨ om(1970)]˚Astr¨ om, K. J., Introduction to stochastic control theory. Academic Press, 1970. (Mathematics in science and engineering).
+[Bensoussan et al.(2019)] Bensoussan, A., Sheung Chi Phillip Yam, Control problem on space of random
+variables and master equation, ESAIM: COCV 25 10 (2019), DOI: 10.1051/cocv/2018034
+[Livan et al.(2018)] Livan, G., Novaes, M., Vivo, P., Introduction to Random Matrices: Theory and Practice, 2018, SpringerBriefs in Mathematical Physics, doi: https://doi.org/10.1007/978-3-319-70885-0
+[Debashis et al.(2014)] Paul, D., Aue, A., Random matrix theory in statistics: A review, Journal of Statistical Planning and Inference, Volume 150, Pages 1-29, 2014. doi:
+https://doi.org/10.1016/j.jspi.2013.09.005.
+[Sch¨ olkopf et al.(1998)] Sch¨ olkopf, B., Smola A. and M¨ uller, K., Nonlinear Component Analysis as a
+Kernel Eigenvalue Problem, in Neural Computation, vol. 10, no. 5, pp. 1299-1319, 1 July 1998, doi:
+10.1162/089976698300017467.
+[Sullivan(2015)] Sullivan, T.J., Introduction to Uncertainty Quantification, Springer International Publishing, 2015. DOI: 10.1007/978-3-319-23395-6
+[Dervovic et al.(2018)] Dervovic, D., Herbster, M., Mountney, P, Severini, S., Usher, N., Wossnig, L.,
+Quantum linear systems algorithms: a primer, arXiv:1802.08227 [quant-ph], 2018
+26

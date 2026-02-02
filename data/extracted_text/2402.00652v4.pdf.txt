@@ -1,0 +1,1057 @@
+=============================
+Robust Construction of Polycube Segmentations via Dual Loops
+Maxim Snoep, Bettina Speckmann, and Kevin Verbeek
+TU Eindhoven, The Netherlands
+(a) Dual loops
+ (b) Polycube
+ (c) Polycube segmentation
+Figure 1: The dual approach for the construction of polycube segmentations.
+Abstract
+Polycube segmentations for 3D models effectively support a wide variety of applications such as seamless texture mapping,
+spline fitting, structured multi-block grid generation, and hexahedral mesh construction. However, the automated construction
+of valid polycube segmentations suffers from robustness issues: state-of-the-art methods are not guaranteed to find a valid solution. In this paper we presentDualCube: an iterative algorithm which is guaranteed to return a valid polycube segmentation for
+3D models of any genus. Our algorithm is based on a dual representation of polycubes. Starting from an initial simple polycube
+of the correct genus, together with the corresponding dual loop structure and polycube segmentation, we iteratively refine the
+polycube, loop structure, and segmentation, while maintaining the correctness of the solution. DualCube is robust by construction: at any point during the iterative process the current segmentation is valid. Its iterative nature furthermore facilitates a
+seamless trade-off between quality and complexity of the solution. DualCube can be implemented using comparatively simple
+algorithmic building blocks; our experimental evaluation establishes that the quality of our polycube segmentations is on par
+with, or exceeding, the state-of-the-art.
+1. Introduction
+Polycubes, or orthogonal polyhedra with axis-aligned quadrilateral
+faces, enable efficient approaches to various challenging geometric problems. Polycube maps are bijective mappings from general
+shapes to polycubes. They allow for the transfer of efficient solutions computed on polycubes to those general shapes. As such,
+polycube maps are used to solve texture mapping [THCM04],
+spline fitting [WHL ∗07], multi-block grid generation [BBG ∗09],
+and hexahedral meshing [PCS∗22].
+Formally, a polycube map f is a continuous function from a
+polycube Q of genus g to a closed 2-dimensional surface M with
+the same genus. The edges of Q mapped onto M define a segmentation of patches, where each patch corresponds to face of Q.
+This segmentation is called apolycube segmentation(see Figure 1).
+Each patch has a correspondinglabel {+X, −X, +Y, −Y, +Z, −Z},
+indicating the direction of the normal vector of the mapped face.
+The construction of a valid polycube segmentation is a common
+prerequisite for generating high-quality polycube maps. However,
+current methods fail to ensure the validity of the segmentation.
+Copyright © 2025 The Authors.
+arXiv:2402.00652v4 [cs.GR] 12 Jun 2025
+=============================
+2 of 16 Maxim Snoep, Bettina Speckmann, and Kevin Verbeek / Robust Construction of Polycube Segmentations via Dual Loops
+Since their introduction in 2004 [THCM04], numerous methods
+have been proposed for constructing polycube maps. The quality of
+a polycube map is determined by two competing factors: the complexity of the polycube and the distortion of the mapping. Methods that construct polycube maps must balance these conflicting
+factors. The state-of-the-art achieves a good trade-off between low
+distortion and low complexity [GSZ11, LVS∗13, DPM∗22].
+A common approach for constructing polycube maps is to first
+construct a polycube segmentation. Developing a polycube segmentation into a full (surface or volume) polycube map can be done
+via various established methods [GSZ11, PRR ∗22]. Most current
+approaches construct a polycube segmentation directly [DPM∗22,
+FBL16, GSZ11, HZ16, HZL17, LVS∗13, ZLL∗17], we call this the
+primal approach. These construction methods suffer from various
+robustness issues [MPBL23, PRR∗22, SR15, ZLW∗19]. The methods incorrectly identify invalid segmentations as valid, and viceversa, since they can not guarantee that the constructed polycube
+segmentations are valid.
+The methods rely on a characterization of orthogonal polyhedra [EM10], used for checking whether a segmentation corresponds to a valid polycube. This characterization [EM10], and its
+extensions [HLW ∗24, ZLW∗19] are neither necessary nor sufficient [MPBL23, Sok16]. As a result, the primal methods unnecessarily restrict their solution space or generate invalid solutions.
+We recently introduced a complete characterization of polycubes
+of arbitrary genus via dual loops [SSV25] by extending work of
+Biedl and Genc [BG04] and Baumeister and Kobelt [BK23]. Currently, no algorithm exists that utilizes the dual characterization of
+polycubes and the accompanying loop structure to construct highquality polycube segmentations.
+In this paper we describe DualCube: an iterative robust algorithm to construct polycube segmentations based on our characterization of polycubes via their dual loop structure [SSV25]. This
+characterization is complete, but characterizes a specific subset of
+polycubes: those with strictly quadrilateral faces. As such this characterization cannot be used directly with the primal methods, since
+they construct polycube segmentations with arbitrarily complex
+patches. Note that we can turn quad-only polycube segmentations
+into arbitrarily-complex polycube segmentations by simply ignoring the so-called flat edges, edges between two patches with the
+same label.
+The iterative nature of our algorithm allows us to explicitly control the trade-off between the complexity of the polycube and the
+distortion of the mapping, see Figure 2. First, we embed a simple loop structure that corresponds to a polycube that has the same
+genus as the input surface M. Then we iteratively add or remove
+loops to refine or simplify the loop structure in a way that preserves
+validity. The embedded loop structure can be transformed into a
+polycube segmentation through a primalization step.
+We review related work in Section 2. We discuss the necessary mathematical background, including the dual representation
+of polycubes, in Section 3. We describe our algorithm, including all
+technical details, in Section 4. We evaluate DualCube experimentally and showcase the results in Section 5. Finally, we conclude
+with avenues for future work in Section 6.
+Figure 2: Iterative construction of a polycube segmentation, akin
+to the development of an egg to a guppy to an adult fish.
+2. Related Work
+In 2004 [THCM04] introduced polycube maps as an extension of
+cube maps. Since polycube maps proved to be an effective tool
+to solve challenging problems such as hexahedral meshing, many
+methods have been proposed to automate their construction. The
+first methods by [THCM04] and [WHL ∗08] constructed polycube
+maps from manually constructed polycubes. The first fully automatic construction methods had significant drawbacks, as they produced polycubes that were either very coarse [LJFW08] or very
+detailed [HWFQ09].
+The most prominent methods for polycube map construction are
+based on the deformation approach by [GSZ11] which was later improved or extended by many [CLS16, DPM∗22, FXBH16, FBL16,
+GLYL20,HJS∗14,LVS∗13,MCBC22,YFL19,YZWL14,ZLW ∗19].
+The deformation-based approaches find an initial polycube segmentation in various ways, none of which guarantees that the segmentation corresponds to a valid polycube. Then, the input shape
+is gradually deformed until the surface faces are oriented toward
+their assigned target label. The initial polycube labeling may be adjusted during the deformation process. These methods use the characterization of orthogonal polyhedra by [EM10], which is neither
+sufficient nor necessary for valid polycubes [MPBL23, SR15].
+Another set of methods is based on voxelization [WYZ ∗11,
+YFL19, YZWL14]. In general, a polycube map can be obtained
+by projecting a voxelized version of M back onto M. Although
+voxelizing M yields a valid polycube, the projection cannot be
+done robustly and may fail to preserve the topology. In addition,
+voxelization often leads to overly complex polycubes, which is not
+desirable for most downstream applications.
+Finally, since polycube maps are popular for solving the hexahedral meshing problem, some methods focus on optimizing specifically for hexahedral meshing. These methods transform the input
+surfaces into more manageable shapes that result in higher quality hexahedral meshes by introducing cuts or deforming the input
+surface [FXBH16,GLYL20,MCBC22]. While these techniques are
+effective for interior volumetric meshing, such as hexahedral meshing, they may heavily distort the original surface or apply topological simplifications such as the cutting of handles. These modifications may preserve the volume but alter the original surface. In
+contrast, exterior volumetric meshing applications, such as multiblock grid generation, impose stricter constraints: the output must
+remain topologically and geometrically consistent with the input.
+Copyright © 2025 The Authors.
+=============================
+Maxim Snoep, Bettina Speckmann, and Kevin Verbeek / Robust Construction of Polycube Segmentations via Dual Loops 3 of 16
+A different line of work started by Biedl and Genc [BG04,BG09]
+and Baumeister and Kobbelt [BK23] takes adual approach, characterizing polycubes through their dual structures consisting of loops
+traversing the quadrilateral faces of a polycube. We recently introduced a complete characterization of polycubes of arbitrary genus
+via these dual loops [SSV25]. In the same paper, we briefly outlined a proof-of-concept algorithm that first constructs a valid dual
+structure, which is then primalized into a guaranteed valid polycube segmentation, inspired by the dual approach used for quad
+meshing [CBK12]. However, our prior work focused on theoretical foundations and did not include technical details, algorithmic
+analysis, and experimental evaluation against the state-of-the-art.
+3. Polycubes via Dual Loops
+Our algorithm builds on our characterization [SSV25] of polycubes via dual loops: loops that correspond to axis-aligned strips of
+quadrilateral faces. In the following we review the necessary mathematical background and the salient parts of our characterization.
+A quadrilateral mesh (quad mesh) consists of vertices, edges,
+and quadrilateral faces. Each vertex is adjacent to at least one edge.
+Each edge is adjacent to one or two faces. Each face consists of four
+vertices and four edges. A quad mesh isclosed if each edge is adjacent to exactly two faces. A quad mesh is orientable if a consistent
+circular ordering of vertices can be assigned to each face, such that
+edge-adjacent faces have opposite vertex orders along their common edge. A quad mesh isconnected if every vertex can be reached
+from any other vertex by traversing edges. We can now define a
+polycube (see Definition 1 and Figure 3).
+Definition 1 A polycube Q is a closed, connected, orientable quad
+mesh with vertices V (Q) such that:
+1. Each vertex v ∈ V (Q) has a position p(v) in Z3,
+2. Each vertex has degree at least 3,
+3. Positions of adjacent vertices differ in exactly one coordinate,
+4. Edges incident to the same vertex cannot overlap.
+Each polycube defines three partial orders on its vertices, corresponding to the three principal axes (X, Y , and Z). The partial order
+for the X-axis is defined as follows: for two vertices v and w, we
+say that v ≤X w if the x-coordinate of v is less than or equal to the
+x-coordinate of w, and there is an edge betweenv and w. The partial
+orders for the Y -axis and Z-axis are defined similarly.
+Definition 2 Two polycubes Q1 and Q2 are order-equivalent if
+there exists an isomorphism f : V (Q1) → V (Q2) between the quad
+meshes of Q1 and Q2 such that, for all v,w ∈ V (Q1) and ∆ ∈
+{X,Y,Z}, we have that v ≤∆ w if and only if f (v) ≤∆ f (w).
+Figure 3: The variety of polycubes that satisfy Definition 1. Note
+that polycubes are in principle allowed to globally self-intersect.
+X
+Y
+Z
+Figure 4: A polycube and its oriented X-, Y -, and Z-loops.
+3.1. Dual structure
+Polycubes exhibit a dual loop structure, where each loop represents
+a strip of quadrilateral faces whose center points share a single coordinate [BG04]; see Figure 4. This structure forms a system of
+intersecting loops. The places where two loops intersect are called
+loop intersections. The parts of a loop bounded by two intersection
+points (but containing no intersection points) are called loop segments. The areas bounded by loop segments are calledloop regions.
+Note that each loop region of a polycube corresponds to exactly one
+corner of the polycube.
+If you consider the normals of the quadrilateral faces of a single
+loop, they always correspond to exactly two axes ( {X,Y,Z}). As
+such, the loops can be labeled as either an X-, Y -, or Z-loop as
+follows: an X-loop traverses faces with normals aligned to Y - and
+Z-axes. The Y - and Z-loops are similarly defined.
+Furthermore, each loop is oriented with a defined positive and
+negative side. Crossing a loop on the polycube from its negative
+to positive side corresponds to an increase in coordinates on the
+polycube vertices. Crossing in the opposite direction results in a
+decrease. In our figures, we use the colors purple, lighter purple,
+orange, lighter orange, green, and lighter green for +X, −X, +Y ,
+−Y , +Z, and −Z, respectively. See Figure 4.
+We can use the full set of X-loops of an oriented loop structure
+to partition the underlying space (surface or polycube) into regions.
+We refer to these regions as X-zones. We can use these zones to
+capture the global structure of the polycube (with regard to the Xaxis) in a directed graph. Specifically, the X-graph has a vertex for
+each X-zone, and a directed edge (u,v) for every X-loop with u and
+v corresponding to the X-zones on the negative and positive side of
+the loop, respectively. We can define zones and graph for Y and Z
+similarly. The X-, Y -, and Z-graph are also called the level graphs.
+3.2. Characterization
+Consider a loop structure embedded on some arbitrary surface (not
+necessarily a polycube). In the remainder of this paper we implicitly assume that each loop in a loop structure is both oriented (defining negative and positive sides) and labeled with either X, Y , or Z,
+unless stated otherwise. There exists a complete set of rules that
+characterize which of these loop structures correspond to polycube
+loop structures; those that are dual to a polycube.
+Definition 3 A loop structure is a polycube loop structure if:
+1. No three loops intersect at a single point.
+2. Each loop region is bounded by at least three loop segments.
+3. Within each loop region boundary, no two loop segments have
+the same axis label and side label.
+Copyright © 2025 The Authors.
+=============================
+4 of 16 Maxim Snoep, Bettina Speckmann, and Kevin Verbeek / Robust Construction of Polycube Segmentations via Dual Loops
+4. Each loop region has the topology of a disk.
+5. The level graphs are acyclic.
+We previously proved the following theorem:
+Theorem 1 (Snoep, Speckmann, and Verbeek [SSV25])
+For every polycube Q there exists a polycube loop structure L that
+forms the dual of Q. Furthermore, given a polycube loop structure
+L, there exists exactly one polycube Q (up to order-equivalence)
+that corresponds to L.
+3.3. Valid modifications
+Our dual characterization of polycubes [SSV25] supports two basic
+valid operations that locally transform one valid structure into another: loop addition and loop removal. See Figure 5. These operations are sufficient for constructing many, but not all, polycube configurations. It remains unclear whether they suffice for reachability between all genus-zero polycube configurations [SSV25]. For
+higher-genus cases, counterexamples exist: for example, adding or
+removing a single loop cannot change the orientation of a hole,
+making configurations with differing hole orientations unreachable
+from one another using only (single) loop additions and removals.
+Loop addition. Loop addition involves inserting a new loop into
+an existing structure such that the modified configuration remains
+a valid polycube loop structure. To do this, the authors define three
+directed graphs that encode permissible transitions between loop
+segments based on local constraints of Definition 3.
+Given a loop structureL, a base graphGL is constructed with one
+vertex per loop segment and edges between segments that share a
+loop region. From this, three filtered graphs GX
+V , GY
+V , and GZ
+V are
+derived, corresponding to candidate loops with labels X, Y , or Z,
+respectively. Each filtered graph retains only the edges whose insertion into the loop structure results in valid loop regions, according
+to Conditions 1–4 of Definition 3. A candidate loop is considered
+valid if and only if it forms a non-trivial, simple (visits a loop region at most once), directed cycle in its corresponding graph GV
+∆,
+where ∆ ∈ {X,Y,Z}. In [SSV25] we show that such loop additions
+do not introduce cycles in the level graphs, thus also preserving
+Condition 5.
+Loop removal. Loop removal is the inverse operation, in which
+an existing loop λ is removed from the loop structure. Let λ be an
+X-loop, its removal merges each pair of loop regions separated by
+loop λ. Conditions 1–4 of Definition 3 can be verified locally at all
+loop regions adjacent to λ. To ensure that Condition 5 is preserved,
+the resulting X-graph must be checked for cycles.
+Figure 5: Loop additions (left to right) in the dual of a polycube.
+Loop removals can be seen as the reverse of addition (right to left).
+4. Algorithm
+In this section we present DualCube: our algorithm for computing
+polycube segmentations of triangulated 3D models. We first give a
+general overview, before we dive deeper into the technical details
+for modifying the polycube loop structure, constructing the polycube segmentation from a polycube loop structure, and optimizing
+the polycube loop structure.
+The input to DualCube is a 3D model represented as a triangulated surface mesh M = (V,T ), where V is the set of vertices and
+T is the set of triangular faces, each defined by a triplet (vi,v j,vk)
+of vertices. The edges of M are implicitly defined by the faces.
+We assume that M is a well-formed, orientable, manifold surface
+of arbitrary genus that bounds a single volume. Additionally, M is
+embedded in R3, meaning that every vertexv ∈ V has an associated
+position p(v) = (x(v),y(v),z(v)) ∈ R3, and each triangle t ∈ T has
+a corresponding normal vector n(t).
+Our goal is to compute apolycube segmentation S(M) = (C, P)
+of M. Here, C is a set of points on M representing corners, and
+P is a collection of paths embedded on M connecting these corners. These paths do not intersect each other and partition M into
+patches, forming quadrilateral subsurfaces. The corners and paths
+do not necessarily consist of the elements (vertices and edges) of
+M, but must lie on the surface defined by M. In general, a corner
+can be positioned anywhere on a face ofM and a path can traverse
+the interior of faces of M. Each patch has an assigned label corresponding to one of the six (signed) principal axes:±X/±Y /±Z. A
+segmentation S qualifies as a polycube segmentation if there exists
+a polycube Q whose vertices, edges, and faces correspond one-toone with the corners, paths, and patches ofS. Furthermore, the label
+of each patch must correspond to the normal vector of its associated
+polycube face.
+Our algorithm does not compute a polycube segmentation directly, but instead focuses on computing a valid (polycube) loop
+structure L. The loops of L are directly embedded on the surface
+mesh M. By ensuring thatL satisfies the properties of Definition 3,
+we can guarantee that we can compute a polycube segmentation
+from L at any step. DualCube now proceeds as follows. First, we
+initialize a loop structure of minimum complexity on M. For a
+model of genus zero, this is simply a loop structure consisting of
+three loops (one for each axis label), which corresponds to a single
+cube as polycube. For models of higher genus, this initialization
+is more involved (see Section 4.3 for more details). Next, we alter the loop structure by adding or removing loops. In Section 4.1
+we explain in detail how to find good loops that improve the quality of the polycube segmentation, and at the same time preserve
+the characterization of a polycube loop structure stated in Definition 3. Once we have obtained a good loop structure, we compute a
+corresponding polycube segmentation by placing a corner in every
+loop region, and connecting the corners of adjacent loop regions via
+non-intersecting paths on M. We refer to this process asprimalization and discuss this step in more detail in Section 4.2. To obtain
+the best loop structure L, we actually maintain a collection of loop
+structures, and we utilize a type of evolutionary algorithm to optimize the quality of the corresponding polycube segmentations (see
+Section 4.3 for details).
+Copyright © 2025 The Authors.
+=============================
+Maxim Snoep, Bettina Speckmann, and Kevin Verbeek / Robust Construction of Polycube Segmentations via Dual Loops 5 of 16
+Note that DualCube does not need to compute the polycube that
+corresponds to the polycube segmentation. However, for illustration purposes we frequently show a possible polycube next to the
+polycube segmentation that our algorithm computes. We construct
+these polycube examples using a simple heuristic which does not
+attempt to optimize the exact geometric representation; we omit
+further details which can, however, be found in our publicly available code, see Section 5.
+To find the best loop structure via our evolutionary algorithm, we
+need to define a measure of quality for the resulting polycube segmentation. There is no universal standard for measuring the quality
+of a polycube segmentation, as different downstream applications
+have different requirements. Polycube maps are commonly used
+in hexahedral meshing, spline fitting, and structured multi-block
+grid generation, each prioritizing different aspects such as minimal
+distortion or fewer patches in the segmentation. In general, prior
+work aims to to balance complexity, often tied to the number of
+vertices in the corresponding polycube, and distortion, which captures how well the polycube map transforms the original surface
+into the polycube. Following the terminology introduced by Livesu
+et al. [LVS ∗13], we consider a segmentation to be of high quality if it defines a valid polycube topology and achieves a favorable
+trade-off between fidelity and compactness.
+Fidelity captures the alignment between the segmentation and the
+input geometry. We measure this via the angular deviation between the normal of each triangle and the axis associated with
+its assigned label, consistent with the measure used by Dumery
+et al. [DPM∗22].
+Compactness reflects the structural simplicity of the segmentation. We measure the compactness of a polycube segmentation
+via the number of loops in its loop structure.
+While Livesu et al. [LVS ∗13] also identify path monotonicity as
+a desirable property, we do not explicitly optimize for it. Our primalization step results in favorable paths by design, making the
+addition of a third objective term unnecessary. We opt to retain the
+simplicity of a two-term formulation focused on fidelity and compactness. In Section 4.3 we discuss which exact metrics we use and
+how we handle the resulting multi-objective optimization problem.
+4.1. Adding loops
+In this section we describe how we can compute a suitable loop ℓ
+to add to an existing loop structure L. Without loss of generality
+we can assume that ℓ has axis label X. To add a suitable loop, we
+need to consider two main aspects: (1) the alignment of the loop,
+to ensure that the resulting patches in the polycube segmentation
+will also align well; and (2) the validity of the loop, to ensure that
+the resulting loop structure L ∪ {ℓ} is also a polycube loop structure. Before we discuss these aspects in detail, we first consider the
+representation of loops in L embedded on M.
+Representation. Technically speaking, it is possible to represent
+any possible loop ℓ on M as a function f : S1 → M. However,
+the continuous search space makes it computationally difficult and
+expensive to find suitable loops. Instead, we would like to use a
+discretization of M to restrict the set of possible loops. A natural
+choice would be to restrict loops to the vertices and edges of M.
+(a)
+ (b)
+ (c)
+Figure 6: A triangular mesh M (a) and its edge graph G (b). We
+compute loops on the edge graph, which results in loops crossing
+the edges of M transversally (c).
+However, using this approach, two different loops cannot use the
+same edge of M. If we would allow two loops to share the same
+edge, then this could result in ambiguous overlaps between loops
+and degenerate loop regions. As a result, we may be unable to find
+any valid loop due to this restriction, making it overly restrictive.
+Instead, we want to use a representation of loops that allows us
+to always add another loop to the loop structure. To that end, we
+represent a loop ℓ by the sequence of edges of M that are crossed
+transversely by ℓ. Now, if two different loops cross the same edge
+e of M, we can easily separate them along e when needed (assuming that we know the order of the loops along e). Specifically, a
+loop is then represented by a sequence [e0, . . . ,en] of edges of M,
+where e0 = en and where ei and ei+1 share a triangle on M for
+0 ≤ i < n. Additionally, for each edge e of M, we keep track of
+the set of loops that cross e and in which order. Using this combinatorial representation of the loops, we can easily realize the loops
+geometrically without introducing overlaps or degenerate loop regions, and it is always possible to add another loop (see Figure 6).
+To make it easy to work with this representation of loops, we
+construct the edge graph G of M. In the edge graph G, every node
+represents an edge of M, and there is a directed edge (both directions) between two nodes if the corresponding edges share a triangle in M (see Figure 6). We also assign a position to the nodes in
+G: if e = (u,v) is an edge of M (and hence a node in G), then we
+define p(e) = ( p(u) + p(v))/2. Now, every loop ℓ using the representation chosen above simply corresponds to a path in G.
+Alignment. A good alignment of the final polycube segmentation can be achieved by creating a polycube map with small distortion. If we consider a loopℓ with axis label X, then this corresponds
+to an X-loop on a polycube Q. Recall that all points on an X-loop
+have the same x-coordinate. Equivalently, all points on an X-loop
+lie in a single plane perpendicular to the X-axis. Thus, to achieve
+good alignment, the loop ℓ should have similar properties.
+Now consider a point p on loop ℓ. Let d(p) be the tangent vector
+at p in the direction of traversal of ℓ, and let n(p) be the normal
+vector at p with respect to M. If ℓ were an X-loop on a polycube,
+then both d(p) and n(p) would be perpendicular to the X-axis. The
+cross product d(p) × n(p) would align with the X-axis. Therefore,
+for a good loopℓ with axis labelX, we would like the angle between
+d(p) × n(p) and the X-axis to be small for all points p on ℓ.
+Copyright © 2025 The Authors.
+=============================
+6 of 16 Maxim Snoep, Bettina Speckmann, and Kevin Verbeek / Robust Construction of Polycube Segmentations via Dual Loops
+We now formulate the problem of finding a good loopℓ on M as
+a shortest path problem on the edge graphG. To that end, we assign
+a weight function wX to the edges of G. For an edge (e,e′) of G, let
+d(e,e′) = p(e′) − p(e) and let n(e,e′) be the normal vector of the
+shared triangle of e and e′ on M. We definewX as follows.
+wX (e,e′) = angle(d(e,e′) × n(e,e′), − →X )α
+Here, the function angle(·, ·) measures the angle between two vectors in radians, and − →X is the unit vector in positive X direction.
+Furthermore, α > 1 is the strictness factor, on which we elaborate
+further below. Observe that this weight function is not symmetric,
+that is, wX (e,e′) ̸= wX (e′,e). This is necessary to enforce the loop
+to follow a specific orientation (clockwise), and to traverse fully
+around the surface mesh M. We can define weight functions wY
+and wZ for the other axis labels analogously.
+We can now compute a loop ℓ by choosing a starting node e in
+G, and then computing the shortest non-empty path from e to itself
+in G using the weight function wX . To enforce the loop to traverse
+fully around M, we need to make sure that misaligned edges are
+sufficiently penalized, otherwise the loop would return instantly.
+This can be achieved by setting α sufficiently high.
+Validity. Not all loops are valid, that is, adding an arbitrary loop
+ℓ to L may not result in a valid polycube loop structure. The validity of a loop depends on its topological structure. The topological
+structure of a loop ℓ is defined by the sequence of loop regions ofL
+visited by ℓ. In Section 3 we discussed our approach from [SSV25]
+to enumerate all valid loops.
+We compute a valid loop ℓ in G as follows. First, we use the
+graphs GX
+V , GY
+V , and GZ
+V from [SSV25] to find a topological structure that corresponds to a valid loop. This topological structure then
+determines the sequence of loop regions in L that must be visited
+by ℓ. However, there may be an exponential number of valid topological structures. We therefore restrict our search to the following
+set of topological structures. Specifically, given a starting region
+Re (which contains the starting edge e), we consider the following
+simple cycles. For all other regions R′ ̸= Re, find the simple cycles
+that travel from Re to R′ and then return to Re, while visiting as few
+loop regions as possible. This strategy results in at most as many
+valid topological structures as there are loop regions in L.
+We can then compute an actual embedding of the loop for a given
+topological structure as follows. For each pair of consecutive regions Ri and Ri+1 in the sequence, we remove all directed edges
+in G that connect Ri to any region other than Ri+1. This restricted
+version of G ensures that any computed path conforms to the desired topological structure. Finally, within this constrained graph,
+we compute the most aligned loop ℓ that matches the chosen structure. By construction, this loop is guaranteed to be valid.
+4.2. Primalization
+In this section we describe how we perform the primalization
+step, that is, how we compute the polycube segmentation S(M) =
+(C, P) from the polycube loop structure L. The primalization step
+consists of two main aspects: (1) placing a corner in each loop region R of L, and (2) computing (non-intersecting) paths between
+corners of adjacent loop regions.
+Figure 7: Polycube corners should align with vertices having similar face normals.
+Corner placement. Before placing corners in loop regions, we
+first ensure that each loop region contains at least one vertex. To
+this end, we refine the mesh M into M′ using constrained Delaunay triangulation, inserting a vertex into every loop region that does
+not already contain one. To determine the best vertex v ∈ M′ for
+placing a corner, we apply two criteria: (1) The local neighborhood
+of v in M′ should be as similar as possible to the local neighborhood of the corresponding corner in the polycube Q (see Figure 7);
+(2) Corners that belong to the same zone should be placed on vertices with similar coordinates. Specifically, if two corners belong
+to the same X-zone, then they should be placed on vertices in M′
+with a similar x-coordinate (see Figure 8).
+We satisfy these two criteria using a two-step process. First, for
+every loop region R, we compute a candidate set C(R) of vertices
+based on the first criterion. Next, we choose the best vertices from
+each candidate set that optimize the second criterion.
+For the first step, consider a loop region R and let c be the
+corresponding corner of the polycube Q. The corner c is incident to a number of faces in Q that are perpendicular to one of
+the (signed) principal axes: −X, +X, −Y, +Y, −Z, +Z. Let L(c) be
+the set of face types of all faces incident to c in Q. Now consider a triangle t of M′ in R. We can also assign a label among
+{−X, +X, −Y, +Y, −Z, +Z} to t based on which principal direction is closest to the normal n(t). Then, for each vertex v, we can
+similarly define L(v) as the set of all labels of triangles incident to
+v on M′. We now define the similaritysc(v) of v with respect to c:
+sc(v) = |L(v) ∩ L(c)| − |L(v) \ L(c)|
+The candidate set C(R) simply consists of all vertices v in R that
+achieve the highest similarity score sc(v) over all vertices in R.
+For the second step, we need to consider the zones to which the
+loop regions belong. Let ζx be an X-zone and let R1, . . . ,Rk be the
+loop regions that belong to ζx. We first compute the smallest interval I(ζx) = [x−,x+] such that there exists a vertex v ∈ C (Ri) with
+x(v) ∈ I for all i ∈ [1,k]. We can compute this interval efficiently by
+Figure 8: Polycube corners in the same zone share a coordinate.
+Copyright © 2025 The Authors.
+=============================
+Maxim Snoep, Bettina Speckmann, and Kevin Verbeek / Robust Construction of Polycube Segmentations via Dual Loops 7 of 16
+first sorting the candidate vertices of the respective loop regions on
+x-coordinate, and then maintaining a valid interval using two pointers, as we move the left endpoint of the interval over all possible
+x-coordinates in increasing order. Let m(ζx) be the midpoint of the
+interval I(ζx).
+Now again consider a single loop regionR. This loop region must
+be part of exactly oneX-zone ζx, oneY -zone ζy, and oneZ-zone ζz.
+To choose the vertex v on which to place the corner of R, we simply pick the vertex v ∈ C(R) that minimizes the Euclidean distance
+between p(v) and p∗ = (m(ζx),m(ζy),m(ζz)).
+Paths. The next step is to compute non-intersecting paths connecting the corners of adjacent loop regions. We compute these
+paths incrementally (one after the other), which is both efficient and
+results in high-quality paths. To give these paths enough freedom
+to route between corners, we allow them to route on both the edge
+graph of M′ and on the vertices and edges of M′ itself. Specifically, we construct a graph G+ from M′, where every node of G+
+corresponds to either a vertex or edge ofM′, and where two nodes
+of G+ are connected by an edge if one of the following holds: (1)
+the two corresponding vertices are connected by an edge in M′,
+(2) the two corresponding edges share a triangle in M′, or (3) the
+corresponding vertex/edge pair shares a triangle in M′.
+We compute the paths (roughly) in order from shortest to longest,
+where we use the Euclidean distance between corners as a proxy
+for the length of the path between them. Consider computing the
+path P between the two corners at v and v′ or R and R′, respectively. Similar to the corner placement, we have two main quality
+criteria: (1) the local neighborhood around P should be as similar
+as possible to the local neighborhood of the corresponding edge in
+polycube Q, and (2) the length of P should be as short as possible. The second criterion can easily be achieved by turningG+ into
+a weighted graph, where the weight of an edge is determined by
+the Euclidean distance between its endpoints (note that every node
+in G+ has a position in R3). To ensure that P crosses only the loop
+segment between R and R′, we exclude all edges fromG+ that cross
+another loop segment. Similarly, to avoid intersecting with already
+computed paths, we exclude the edges of other paths as well. We
+can then compute P via a shortest-path algorithm.
+To also incorporate the first quality criterion, we adapt the
+weights of the edges of G+ based on the orientation of the incident triangles on M′. If we consider the edge of the polycube Q
+Figure 9: Patch boundaries should follow mesh edges where adjacent face normals resemble those along the polycube edge.
+that corresponds to P, then the normals of the incident faces left
+and right from the edge are constant in Q and align with one of the
+principal axes (see Figure 9). Let these normals be nl and nr, respectively. Similarly, for a directed edge e of G+, we consider the
+triangles tl and tr to the left and right ofe, respectively. Note that, if
+e is not an edge of M′, then e lies on a single triangle t of M′, and
+we definetl = tr = t. We define alignment penaltiesal(e) and ar(e)
+for the left and right side of an edge e, respectively, where al(e) is
+defined as:
+al(e) =
+(
+1 if θ ≤ 0.955
+(1 + θ − 0.955)2 otherwise
+with θ = angle(nl,n(tl))
+Note that the alignment penalty is 1 (no penalty) if the angle between nl and n(tl) is smaller than cos −1(1/
+√
+3) ≈ 0.955 radians.
+This is the largest angle between a normal vector and its most similar principal direction. The penalty ar(e) is defined analogously.
+We now adapt the weight of e by multiplying its current weight
+(Euclidean distance) by (al(e) +ar(e))/2.
+We can now compute a path P between two adjacent corners by
+finding the shortest path inG+ with the given weights. Afterwards,
+we add the edges of P to the underlying mesh M′, and update M′
+and G+ accordingly. We repeat this process until all paths have
+been computed, after which we obtain a valid polycube segmentation. Note that it is straightforward to assign labels (±X/ ±Y / ±Z)
+to the triangles/patches of M′ given the placement of the corners,
+the paths, and the loop structure, see Figure 10.
+Figure 10: Primalization of the polycube loop structure to a polycube segmentation. Notice the placement of the corners and paths.
+Copyright © 2025 The Authors.
+=============================
+8 of 16 Maxim Snoep, Bettina Speckmann, and Kevin Verbeek / Robust Construction of Polycube Segmentations via Dual Loops
+(a)
+ (b)
+ (c)
+ (d)
+ (e)
+Figure 11: Minimal-complexity polycube configurations for higher genus shapes.
+4.3. Loop structure optimization
+In this section we describe our evolutionary algorithm for finding
+a good polycube loop structure. We first describe how to initialize
+a valid polycube loop structure, then we establish the optimization
+function for polycube loop structure, and finally we discuss the details of our evolutionary algorithm.
+Initialization. For genus-zero models, the initial polycube loop
+structure should correspond to a single cube. This requires exactly
+one X-loop, one Y -loop, and one Z-loop. Using the approach from
+Section 4.1, we can add these loops in any order. Although their
+topological structures are fixed, we can still vary the starting loop
+region for each. To obtain a good starting configuration, we generate 100 candidate solutions as follows: randomly choose an order
+for the X, Y , and Z loops. For each loop, sample a random edge as
+the starting point. The first loop can be any valid loop. The second
+must intersect the first loop twice. The third must intersect both the
+first and second loops twice, in alternating fashion. This guarantees
+a valid initial loop structure. Among the 100 samples, we initialize
+with the one that yields the best polycube segmentation according
+to the criteria in Section 4.
+For models with higher genus, initialization becomes significantly more challenging. Unlike the genus-zero case, which always starts with a single cube, higher-genus shapes admit many
+distinct minimal-complexity polycube configurations. This is because each handle introduces degrees of freedom in its orientation.
+For example, a polycube torus can be oriented in three different
+ways, see Figure 11(a,b,c). A genus-2 surface has two independent
+holes, each of which can be oriented separately, further increasing the number of valid configurations, see Figure 11(d,e). There
+is currently no robust method to automatically determine an optimal initial polycube or to embed the corresponding loops on the
+surface. To address this, we initialize the loop structures manually.
+The user selects starting edges on the mesh, and for each selected
+edge, the method from Section 4.1 computes a valid loop. By iteratively adding such loops, the user builds a minimal-complexity
+polycube loop structure. This process is relatively straightforward
+for users familiar with the appearance of higher-genus polycube
+structures on the surface. For genus up to 5, this manual initialization typically takes less than 10 minutes. For significantly higher
+genus, however, manual initialization becomes more difficult. Automating this process remains an open problem for future work.
+Optimization function. As already discussed at the start of Section 4, we consider two optimization criteria: fidelity and compactness. The compactness C(L) of a loop structure L is simply measured by the number of loops. To compute the fidelity, we first need
+to primalize the loop structure L. Then, for each triangle t in the
+resulting mesh M′, we consider its normal n(t) and the vector l(t)
+that corresponds to the label given to t by the polycube segmentation. Let f (t) be the alignment between n(t) and l(t) computed
+using the dot product:
+f (t) = n(t) · l(t)
+Observe that the dot product measures the cosine of the angle between n(t) and l(t). As such, f (t) is a value between −1 and 1,
+where 1 indicates perfect alignment.
+To compute the total fidelity F(S(M′)) of a polycube segmentation S(M′), we simply use an area-weighted sum:
+F(S(M′)) = 1
+area(M′) ∑
+t∈M′
+f (t) ∗ area(t)
+Observe that the value for fidelity is always between −1 and 1.
+(a) β = 0
+ (b) β = 0.001
+(c) β = 0.01
+ (d) β = 0.1
+Figure 12: Influence of β on compactness of resulting polycube.
+Copyright © 2025 The Authors.
+=============================
+Maxim Snoep, Bettina Speckmann, and Kevin Verbeek / Robust Construction of Polycube Segmentations via Dual Loops 9 of 16
+Since we have two optimization criteria, we essentially obtain
+a multi-objective optimization problem. To solve this problem, we
+use linear scalarization to turn this problem into a single-objective
+optimization (maximization) problem. Specifically, we define the
+quality of a solution as
+quality(L, S(M′)) = F(S(M′)) − β ∗C(L),
+where β is a parameter that controls the trade-off between compactness and fidelity. This optimization function can be interpreted as
+follows. For every additional loop in the loop structure, the total fidelity score should increase by at least β. The parameter β can then
+also be used to control the compactness of the resulting polycube,
+see Figure 12.
+Evolutionary algorithm. We optimize the polycube loop structure using an evolutionary algorithm with mutation and selection
+only (no crossover). The algorithm maintains a population ofµ loop
+structures, initialized as described before. In each generation,λ offspring are produced by mutating randomly selected parents.
+For each offspring, we draw a random value in[0,1]; if it exceeds
+τ, we apply an addition mutation, otherwise a removal mutation. In
+the addition mutation, we samplenx,ny,nz ∈ [δmin, δmax] and insert
+the corresponding number of X-, Y -, and Z-loops at random positions (Section 4.1). Note that for this we must compute the GX
+V ,
+GY
+V , GZ
+V graphs first. Then for each loop to be added, we first compute a set of valid topological structures, and grab a random valid
+topological structure to be embedded on M. In the removal mutation, we sample nr ∈ [δ′
+min, δ′max] and delete that many valid loops
+(Section 3). All mutations preserve validity.
+The next generation consists of the top ⌈µ/2⌉ offspring and
+⌊µ/2⌋ parents, selected by the optimization criteria explained
+above. The process terminates afterχ generations without improvement, returning the best solution found.
+We use µ = 10, λ = 30, τ = 0.5, δmin = 0, δmax = 2, δ′
+min = 1,
+δ′max = 1, and χ = 10, which we found to yield satisfactory results
+across a range of input meshes.
+4.4. Analysis
+We analyze the computational complexity of our method using n′
+to denote the number of vertices in the refined mesh M′. Since
+M′ is a refinement of a triangular mesh, the number of faces and
+edges is O(n′). The edge graph G also has O(n′) elements, as it
+contains a constant number of elements per element in M′. Let l,
+s, r, and z denote the number of loops, loop segments, loop regions,
+and zones, respectively. Note that, if we have r loop regions, then
+we can have at most 6r loop segments. Furthermore, if we have 6r
+loop segments, then we can have at most 6 r loops. Lastly, if we
+have r loop regions, then we have at most 3r zones.
+Loop addition. To add a loop, we construct graph GL with s
+vertices and at most 6s edges. We filterGL to obtain the valid graphs
+GX
+V , GY
+V , and GZ
+V in O(s) time. We run r modified Dijkstra runs
+on GX
+V , GY
+V , or GZ
+V to find at most r simple cycles in O(rs logs).
+We embed one of the loops on M′ with one Dijkstra run on edge
+graph G, which takes O(n′ logn′) time. Thus, each addition costs
+O(rs logs + n′ logn′) time, or O(r2 logr + n′ logn′) time.
+Algorithm 1: DualCube
+Input: Input triangle mesh M = (V,T )
+Output: Polycube segmentation S(M)
+1 P ← initialize population of µ loop structures on M
+2 best ← max(P)
+3 no_improvement ← 0
+4 while no_improvement < χ do
+5 O ← ∅
+6 for i ← 1 to λ do
+7 L ← random element from P
+8 if random value ∈ [0,1] > τ then
+9 nX ,nY ,nZ ← random integers in [δmin, δmax]
+10 Add nX X-loops, nY Y -loops, and nZ Z-loops to L
+11 else
+12 nr ← random integer in [δ′
+min, δ′
+max]
+13 Remove nr loops from L
+14 Add L to O
+15 P ← { top ⌊µ/2⌋ of P } ∪ { top ⌈µ/2⌉ of O }
+16 no_improvement ← no_improvement + 1
+17 best’← max(P)
+18 if best’> best then
+19 best ← best’
+20 no_improvement ← 0
+Loop removal. Loop removal checks Conditions 1–4 in O(s)
+time. Condition 5 is checked via its level graph with z nodes and l
+edges. We detect cycles in these graphs using DFS inO(z +l) time.
+Thus, each removal costs O(s + z + l) time, or O(r) time.
+Primalization. Constrained Delaunay refinement on M′ takes
+O(n′ logn′) time. Assigning naive labels to faces and computing local label sets for vertices takes O(n′). We compute label similarity
+in O(n′) time and sort the vertices by similarity inO(n′ logn′) time.
+For each zone, we sort candidates three times by x, y, and z coordinates in O(n′ logn′) time. For each loop region, we choose the best
+candidate in O(n′) time. For each loop segment, we compute a path
+via Dijkstra on M′ in O(sn′ logn′) time. Thus, primalization costs
+O(sn′ logn′) time, or O(rn′ logn′) time. Fidelity and compactness
+can be calculated in O(n′ + l) time, or O(n′ + r) time.
+Automatic initialization involves constructing µ initial loop
+structures using 3 loop additions in O(r2 logr + n′ logn′) time. In
+each iteration, each offspring requires at most 3δmax loop additions,
+δ′max loop removals, and a primalization step. Thus, the cost per individual per iteration is O(δmax(r2 logr + n′ logn′) +δ′maxr).
+Expressing this in terms of the input mesh vertex countn, we observe that n′ ≤ n + r (each loop region introduces at most one new
+vertex). Furthermore, the number of loop regions r corresponds to
+the number of polycube corners in the final solution. It is fair to
+assume that the resulting polycube contains significantly fewer corners than the number of vertices in the input mesh M, i.e., r ≪ n.
+Under these assumptions, we get that the runtimes simplify to:
+initialization per individual O(n2 logn)
+per iteration per individual O(δmax(n2 logn) +δ′
+maxn)
+Copyright © 2025 The Authors.
+=============================
+10 of 16 Maxim Snoep, Bettina Speckmann, and Kevin Verbeek / Robust Construction of Polycube Segmentations via Dual Loops
+5. Results
+We implemented DualCube as described in Section 4. The code
+is available at github.com/tue-alga/DualCube. We evaluate DualCube across three aspects: direct quality of polycube segmentations, quality of the resulting hexahedral meshes, and a stress test
+on challenging inputs.
+Our dataset (github.com/tue-alga/meshes/tree/v1.0.1) consists of
+a diverse set of 3D models collected from online sources categorized by both geometric style and topological complexity. Geometrically, we distinguish between smooth and CAD models. Smooth
+models typically represent organic shapes, such as animals or humans, and are widely used in computer graphics applications like
+animation and game development. In contrast, CAD models depict
+mechanical components characterized by sharp edges and flat surfaces, commonly found in engineering contexts such as aerospace
+or automotive design. We also separate models based on genus, as
+our method currently requires manual initialization for inputs with
+genus g > 0. For a fair overview, results for higher-genus inputs are
+reported separately.
+1. Smooth (g = 0, n = 22): airplane1, airplane2, amogus,
+armadillo, bimba, blub, bone, bumpysphere, bunny,
+buste, cat, chineselion, dino2, ghost, goathead,
+homer, igea, koala, moai, sphinx, spot, venus
+2. Smooth (g > 0, n = 6): bottle1, bottle2, bumpytorus,
+cup1, dtorus, teapot
+3. CAD (g = 0, n = 42): B0, B11, B12, B14, B15, B16, B17,
+B18, B19, B2, B20, B21, B23, B25, B27, B28, B30, B34,
+B35, B36, B38, B39, B40, B41, B43, B46, B48, B49, B5,
+B50, B57, B59, B60, B61, B68, B7, B70, B71, B75, B8, B9,
+fandisk
+4. CAD (g > 0, n = 14): B1, B3, B10, B13, B32, B33, B51, B62,
+B65, B66, B73, block, rocker, rod
+We compare DualCube against two publicly available
+polycube segmentation algorithms: PolyCut [LVS∗13] and
+EvoCube [DPM∗22]. Table 1 reports segmentation quality in
+terms of fidelity and compactness, two commonly used metrics
+in polycube evaluation. However, as these metrics do not always
+predict downstream performance, we additionally measure the
+quality of hexahedral meshes generated by a polycube-based
+hexahedral meshing pipeline (RobustPolycube [PRR ∗22]) using
+as input the polycube segmentations generated by the three
+methods. These results are presented in Table 2. Figure 13
+shows an overview of our results, and Figure 14 shows sideby-side visual comparisons of polycube segmentations and
+resulting hexahedral meshes generated via the three different
+methods. To further test robustness, we evaluate all methods
+on the Nightmare of Polycubes dataset (github.com/LIHPCComputational-Geometry/nightmare_of_polycubes), which is
+designed to expose failure cases in polycube methods. Results on
+these nightmares are shown in Figure 15.
+For PolyCut, EvoCube, and RobustPolycube we used default parameters; for our method we used α = 10, β = 0.001, µ = 10,
+λ = 30, τ = 0.5, δmin = 0, δmax = 2, δ′
+min = 1, δ′max = 1, and χ = 10.
+It is important to note that EvoCube is a randomized algorithm, as
+is our own. Therefore, different runs may yield different results.
+fidelity compactness
+PolyCut 0,911 29,1
+Smooth (g = 0) 0,843 37,8
+Smooth (g > 0) 0,840 67,0
+CAD (g = 0) 0,943 21,6
+CAD (g > 0) 0,943 27,0
+EvoCube 0,884 98,7
+Smooth (g = 0) 0,796 296,5
+Smooth (g > 0) 0,847 67,6
+CAD (g = 0) 0,916 20,1
+CAD (g > 0) 0,943 29,1
+DualCube 0,907 28,6
+Smooth (g = 0) 0,836 38,0
+Smooth (g > 0) 0,848 55,3
+CAD (g = 0) 0,941 20,3
+CAD (g > 0) 0,942 27,1
+Table 1: Evaluation and comparison of polycube segmentations.
+5.1. Polycube segmentation quality
+We evaluate and compare the polycube segmentations of the three
+methods in terms of fidelity and compactness, as reported in Table 1. Fidelity is measured by the dot product between each triangle’s normal and the normal of its assigned axis-aligned polycube
+face, averaged over all triangle faces of the resulting polycube segmentation [DPM ∗22]. Compactness is quantified by counting the
+number of corners in the segmentation [DPM ∗22], defined as vertices incident to more than two distinct labels.
+While DualCube explicitly optimizes for both fidelity and compactness, potentially biasing the comparison, both PolyCut and
+EvoCube also target similar objectives, either directly or through
+related proxy terms. We are unable to verify validity of results produced by PolyCut or EvoCube. Our method guarantees valid polycube segmentations by construction.
+5.2. Hexahedral meshing
+We compare hexahedral meshes generated by the polycube-based
+hexahedral meshing pipeline RobustPolycube [PRR ∗22], using as
+input the polycube segmentations generated by the three methods:
+PolyCut, EvoCube, and our DualCube, see Table 2. We evaluate the
+meshes by measuring cell quality via scaled Jacobian [PCS ∗22],
+regularity via vertex irregularity [PCS ∗22], and similarity via the
+Hausdorff distance [GLYL20,FXBH16,HJS∗14]. Furthermore, we
+report on the number of failure cases, instances where the pipeline
+cannot process the given segmentation (typically due to an invalid
+polycube segmentation). These failure cases are not penalized in
+the average quality metrics; instead, all evaluations are computed
+over the subset of successful outputs. For reproducibility, we briefly
+explain how these metrics are computed.
+Copyright © 2025 The Authors.
+=============================
+Maxim Snoep, Bettina Speckmann, and Kevin Verbeek / Robust Construction of Polycube Segmentations via Dual Loops 11 of 16
+fail SJ min SJavg %irr HD
+PolyCut 7 0,042 0,913 0,032 2,212
+Smooth (g = 0) 1 -0,041 0,911 0,026 2,009
+Smooth (g > 0) 4 0,017 0,883 0,027 1,249
+CAD (g = 0) 2 0,063 0,908 0,036 2,421
+CAD (g > 0) 0 0,112 0,937 0,030 2,058
+EvoCube 3 0,025 0,908 0,035 2,534
+Smooth (g = 0) 0 -0,081 0,909 0,036 3,037
+Smooth (g > 0) 1 0,046 0,904 0,023 1,450
+CAD (g = 0) 2 0,048 0,899 0,038 2,511
+CAD (g > 0) 0 0,117 0,933 0,030 2,197
+DualCube 0 0,076 0,919 0,031 2,200
+Smooth (g = 0) 0 0,059 0,911 0,030 1,921
+Smooth (g > 0) 0 0,079 0,913 0,019 1,485
+CAD (g = 0) 0 0,073 0,917 0,034 2,522
+CAD (g > 0) 0 0,111 0,941 0,027 1,977
+Table 2: Evaluation and comparison of resulting hex-meshes.
+The Scaled Jacobian (SJ) of a hexahedral cell h that is part of a
+hexahedral mesh H is the minimum of the Jacobian determinants
+at each vertex of h, normalized by the lengths of the three adjacent
+edges (e1, e2, and e3):
+SJ(h) = min
+v∈h
+ det J(v)
+|e1| · |e2| · |e3|
+
+We report on the minimum and average SJ across all cells in H.
+Hexahedral meshes with cells with SJ(h) < 0 (inverted or degenerate cells) are typically unusable for simulation.
+We measure mesh irregularity (%irr) via the percentage of irregular vertices. A vertex of a hexahedral mesh is regular if it is adjacent to 2 or 4 hexahedral cells (on the boundary), or 8 hexahedral
+cells (in the interior), and irregular otherwise. Similarity between
+the input model M and the surface of hexahedral mesh H is measured using the symmetric Hausdorff distance HD. We normalize
+the Hausdorff distance by dividing it by the length of the diagonal
+of the axis-aligned bounding box ofM. We multiply the Hausdorff
+distance by 100 for a concise presentation of the results.
+5.3. Nightmare of polycubes
+We evaluated all three methods also on the notoriously difficult
+input models from the Nightmare of Polycubes dataset; see Figure 15. The nightmares contain input models for which PolyCut and
+EvoCube either do not return a solution or an invalid polycube segmentation. The hexahedral meshing pipeline [PRR ∗22] appears to
+handle some of these invalid polycube segmentations well. Specifically, we observe that collapsing patches (for examplescrew and
+torus_step by PolyCut and EvoCube) result in low-quality hexmeshes. However, polycubes with locally overlapping edges (for
+example 8connected by PolyCut and EvoCube) result in highquality hex-meshes.
+Our method expects a watertight model bounding a single volume, and thus, we cannot handle24connected. Furthermore, for
+higher genus inputs we require manual initialization. For this reason, we do not handle the complex higher genus inputs: twist,
+knot, and helix7 (not shown). For the other models, we return
+strictly valid polycube segmentations. For screw, torus_step,
+tray_step (not shown), and helix, the quality of the resulting hexahedral meshes is higher than those based on PolyCut and
+EvoCube. For encrusted the quality of the hex-mesh is similar, and in addition, our polycube has no locally overlapping edges.
+For 7connected (not shown), 8connected, and twins (not
+shown), our method returns a valid polycube segmentation, however, the quality of the resulting hex-mesh is not high. Currently
+our method routes loops only across faces. Hence, we cannot adequately capture edges with a dihedral angle approaching 0 degrees.
+To remedy this shortcoming in the future, we plan to extend our
+method to allow loops routed directly along edges instead of only
+across faces.
+5.4. Discussion
+For most models, all three methods (PolyCut, EvoCube, and our
+approach, DualCube) completed within a few minutes, followed
+by hexahedral mesh generation via the RobustPolycube pipeline in
+an additional few minutes. The most time-consuming case was the
+rocker model, where PolyCut required 80 minutes, DualCube
+25 minutes, and EvoCube 10 minutes. All experiments were performed on a standard laptop (Intel i7-11th Gen, 32 GB RAM).
+Quantitative results can be found in Table 1 and 2. The resulting polycube segmentations from PolyCut and our method (DualCube) are of mostly similar quality. The polycube segmentations by
+EvoCube have a slightly lower fidelity, and a higher compactness.
+The hex-meshing pipeline failed for some results of PolyCut (7)
+and EvoCube (3). The hex-meshing pipeline always succeeded with
+our polycube segmentations, likely due to our polycube segmentations to be valid by definition. Furthermore, the hexahedral meshes
+resulting from our polycube segmentations often are of higher quality than those constructed via the other methods in terms of the
+Scaled Jacobian, irregularity, and similarity (measured through the
+Hausdorff distance).
+Qualitative results can be seen in Figure 13 and 14. The hexahedral meshes are visualized using HexaLab [BTP ∗19], with the
+hex quality color setting showing the Scaled Jacobian of the cells.
+For models that contain features well-aligned with the principal
+axes, all three methods result in similar polycube segmentations,
+and as a result, similar hexahedral meshes. On the contrary, our
+algorithm sometimes fails to capture features well that are not
+aligned with any of the principal directions, such as the horns of
+goathead. Small features, such as the hands and toes of armdillo and homer, require specific loops to be captured well.
+The screw_head model shows a case where the solutions produced by PolyCut and EvoCube lead to poor hexahedral meshes,
+most likely due to invalid topology. Our method produces a polycube segmentation with a valid corresponding polycube. While the
+resulting hexahedral mesh is slightly improved compared to the
+others, it is not optimal.
+Copyright © 2025 The Authors.
+=============================
+12 of 16 Maxim Snoep, Bettina Speckmann, and Kevin Verbeek / Robust Construction of Polycube Segmentations via Dual Loops
+(a) rod
+ (b) block
+(c) amogus
+ (d) homer
+(e) cat
+ (f) bumpytorus
+(g) airplane2
+ (h) goathead
+(i) B48
+ (j) B33
+(k) B61
+ (l) bottle1
+Figure 13: Showcase of results generated by DualCube, illustrating the transformation from loop structure to polycube segmentation and
+corresponding polycube.
+Copyright © 2025 The Authors.
+=============================
+Maxim Snoep, Bettina Speckmann, and Kevin Verbeek / Robust Construction of Polycube Segmentations via Dual Loops 13 of 16
+PolyCut EvoCube DualCube
+(a) blub
+ SJmin = −0,99 SJavg = 0,85 HD = 4,31
+ SJmin = 0,03 SJavg = 0,84 HD = 9,03
+ SJmin = 0,07 SJavg = 0,87 HD = 2,21
+(b) bunny
+ SJmin = 0,13 SJavg = 0,92 HD = 1,33
+ SJmin = 0,07 SJavg = 0,93 HD = 1,34
+ SJmin = 0,08 SJavg = 0,92 HD = 1,16
+(c) igea
+ SJmin = 0,08 SJavg = 0,94 HD = 0,80
+ SJmin = −0,76 SJavg = 0,93 HD = 2,35
+ SJmin = 0,05 SJavg = 0,94 HD = 0,72
+(d) armadillo
+ no solution
+ SJmin = −0,88 SJavg = 0,87 HD = 2,25
+ SJmin = 0,02 SJavg = 0,84 HD = 3,15
+(e) rocker
+ SJmin = 0,05 SJavg = 0,91 HD = 2,01
+ SJmin = 0,01 SJavg = 0,92 HD = 0,97
+ SJmin = 0,06 SJavg = 0,91 HD = 1,25
+(f) spot
+ SJmin = 0,01 SJavg = 0,94 HD = 1,38
+ SJmin = 0,03 SJavg = 0,95 HD = 1,60
+ SJmin = 0,05 SJavg = 0,94 HD = 1,32
+Figure 14: Comparison of the three methods PolyCut [LVS∗13], EvoCube [DPM∗22], and our method DualCube. We show the input mesh,
+and polycube segmentation and resulting hexahedral meshes per method. We include values for SJmin, SJavg, and HD per hexahedral mesh.
+Copyright © 2025 The Authors.
+=============================
+14 of 16 Maxim Snoep, Bettina Speckmann, and Kevin Verbeek / Robust Construction of Polycube Segmentations via Dual Loops
+PolyCut EvoCube DualCube
+(a) screw
+ SJmin = −1,00 SJavg = 0,91 HD = 51,1
+ SJmin = −0,99 SJavg = 0,92 HD = 55,2
+ SJmin = 0,01 SJavg = 0,96 HD = 20,0
+(b) torus_step
+ SJmin = 0,06 SJavg = 0,96 HD = 38,7
+ SJmin = 0,06 SJavg = 0,95 HD = 62,1
+ SJmin = 0,33 SJavg = 0,96 HD = 25,1
+(c) helix
+ no solution
+ SJmin = −0,97 SJavg = 0,93 HD = 39,1
+ SJmin = 0,03 SJavg = 0,94 HD = 8,99
+(d) encrusted
+ SJmin = 0,02 SJavg = 0,98 HD = 17,0
+ SJmin = −0,68 SJavg = 0,97 HD = 32,1
+ SJmin = 0,10 SJavg = 0,98 HD = 16,8
+(e) 8connected
+ SJmin = 0,04 SJavg = 0,98 HD = 14,7
+ SJmin = −0,92 SJavg = 0,97 HD = 53,5
+ SJmin = 0,04 SJavg = 0,90 HD = 44,0
+(f) Not handling:
+ 24connected
+ twist
+ knot
+Figure 15: Comparison of the three methods PolyCut [LVS ∗13], EvoCube [DPM ∗22], and our method DualCube on the nightmares. We
+show the input mesh, and polycube segmentation and resulting hexahedral meshes per method. We include the values for SJ min, SJavg, and
+HD per hexahedral mesh.
+Copyright © 2025 The Authors.
+=============================
+Maxim Snoep, Bettina Speckmann, and Kevin Verbeek / Robust Construction of Polycube Segmentations via Dual Loops 15 of 16
+6. Conclusion
+We presented DualCube: an iterative algorithm for constructing
+polycube segmentations of 3D models. The algorithm is guaranteed to produce valid solutions, even for inputs with higher
+genus. Our method leverages a recent dual characterization of polycubes [SSV25] to initialize a simple, valid polycube of the appropriate genus and iteratively refine it alongside its dual loop structure. Throughout the refinement process, the validity of the solution
+is maintained. Our experiments demonstrate that the final polycube
+segmentations match or exceed the quality of state-of-the-art approaches.
+A key limitation of our method is the need for a manual initialization on high-genus inputs. While we believe that a fully automated initialization is possible, but we do not yet have a solution.
+Our current loop computations are based on alignment with the
+principal axes, which generally yields high-quality results. However, this approach has two notable limitations. First, the loop computation (and resulting polycube segmentation) is sensitive to the
+input mesh’s orientation. Although this sensitivity could be mitigated by re-orienting the mesh using methods such as Principal
+Component Analysis (PCA), some downstream applications require a fixed global orientation, making such re-orientation impractical. Second, some input meshes may benefit from loops that
+deviate slightly from strict axis alignment. For example, features
+that are not well aligned with any principal axis, even after reorientation, may be more effectively captured using loops that
+adapt to local rather than global directions. A natural extension of
+our method is to incorporate more expressive direction fields into
+the loop computation process.
+Lastly, our work focuses solely on generating the polycube
+segmentation. The downstream applications may require the accompanying polycube with additional constraints, such as nonintersecting geometry, integer vertex coordinates, or fixed edge
+lengths. We do not have a solution for these constraints yet, though
+we think the dual structure gives us the additional information
+needed to construct polycubes with these added constraints.
+References
+[BBG∗09] B OELENS O., B ADCOCK K., G ÖRTZ S., M ORTON S., F RITZ
+W., K ARMAN S., M ICHAL T., L AMAR J.: F-16xl geometry and computational grids used in cranked-arrow wing aerodynamics project international. Journal of Aircraft 46 (2009). doi:10.2514/1.34852.
+1
+[BG04] B IEDL T., G ENC B.: When can a graph form an orthogonal polyhedron? In Proceedings of the 16th Canadian Conference
+on Computational Geometry (CCCG) (2004). URL: www.cccg.ca/
+proceedings/2004/15.pdf. 2, 3
+[BG09] B IEDL T., GENC B.: Cauchy’s theorem for orthogonal polyhedra
+of genus 0. In Proceedings of the 17th European Symposium on Algorithms (ESA) (2009). doi:10.1007/978-3-642-04128-0_7 . 3
+[BK23] B AUMEISTER M., K OBBELT L.: How close is a quad mesh to a
+polycube? Computational Geometry 111 (2023). doi:10.1016/j.
+comgeo.2022.101978. 2, 3
+[BTP∗19] B RACCI M., T ARINI M., P IETRONI N., L IVESU M.,
+CIGNONI P.: Hexalab.net: An online viewer for hexahedral meshes.
+Computer-Aided Design 110 (2019). doi:10.1016/j.cad.2018.
+12.003. 11
+[CBK12] C AMPEN M., B OMMES D., K OBBELT L.: Dual loops meshing:
+quality quad layouts on manifolds. ACM Transactions on Graphics 31,
+4 (2012). doi:10.1145/2185520.2185606. 3
+[CLS16] C HERCHI G., L IVESU M., S CATENI R.: Polycube simplification for coarse layouts of surfaces and volumes. Computer Graphics
+Forum 35, 5 (2016). doi:10.1111/cgf.12959. 2
+[DPM∗22] D UMERY C., P ROTAIS F., M ESTRALLET S., B OURCIER C.,
+LEDOUX F.: Evocube: A genetic labelling framework for polycubemaps. Computer Graphics Forum 41, 6 (2022). doi:10.1111/cgf.
+14649. 2, 5, 10, 13, 14
+[EM10] E PPSTEIN D., M UMFORD E.: Steinitz theorems for orthogonal polyhedra. In Proceedings of the 26th Annual Symposium on
+Computational Geometry (SoCG) (2010). doi:10.1145/1810959.
+1811030. 2
+[FBL16] F U X.-M., B AI C.-Y., L IU Y.: Efficient volumetric polycubemap construction. Computer Graphics Forum 35, 7 (2016). doi:10.
+1111/cgf.13007. 2
+[FXBH16] F ANG X., X U W., B AO H., H UANG J.: All-hex meshing
+using closed-form induced polycube. ACM Transactions on Graphics
+35, 4 (2016). doi:10.1145/2897824.2925957. 2, 10
+[GLYL20] G UO H.-X., L IU X., Y AN D.-M., L IU Y.: Cut-enhanced
+polycube-maps for feature-aware all-hex meshing. ACM Transactions
+on Graphics 39, 4 (2020). doi:10.1145/3386569.3392378. 2,
+10
+[GSZ11] G REGSON J., S HEFFER A., Z HANG E.: All-hex mesh generation via volumetric polycube deformation. Computer Graphics Forum
+30, 5 (2011). doi:10.1111/j.1467-8659.2011.02015.x. 2
+[HJS∗14] H UANG J., J IANG T., S HI Z., T ONG Y., BAO H., D ESBRUN
+M.: l1-based construction of polycube maps from complex shapes.ACM
+Transactions on Graphics 33, 3 (2014). doi:10.1145/2602141. 2,
+10
+[HLW∗24] H E L., L EI N., W ANG Z., W ANG C., Z HENG X., L UO Z.:
+Expanding the solvable space of polycube-map via validity-enhanced
+construction. In Proceedings of the 2024 SIAM International Meshing
+Roundtable (IMR) (2024). doi:10.1137/1.9781611978001.4.
+2
+[HWFQ09] H E Y., W ANG H., F U C.-W., Q IN H.: A divide-andconquer approach for automatic polycube map construction. Computers
+& Graphics 33, 3 (2009). doi:10.1016/j.cag.2009.03.024. 2
+[HZ16] H U K., Z HANG Y. J.: Centroidal voronoi tessellation based polycube construction for adaptive all-hexahedral mesh generation. Computer Methods in Applied Mechanics and Engineering 305(2016). doi:
+10.1016/j.cma.2016.03.021. 2
+[HZL17] H U K., Z HANG Y. J., L IAO T.: Surface segmentation for polycube construction based on generalized centroidal voronoi tessellation.
+Computer Methods in Applied Mechanics and Engineering 316 (2017).
+doi:10.1016/j.cma.2016.07.005. 2
+[LJFW08] L IN J., J IN X., F AN Z., W ANG C. C. L.: Automatic
+polycube-maps. In Proceedings of the 5th International Conference on
+Geometric Modeling and Processing (GMP) (2008). doi:10.1007/
+978-3-540-79246-8_1 . 2
+[LVS∗13] L IVESU M., V INING N., S HEFFER A., G REGSON J.,
+SCATENI R.: Polycut: monotone graph-cuts for polycube base-complex
+construction. ACM Transactions on Graphics 32 , 6 (2013). doi:
+10.1145/2508363.2508388. 2, 5, 10, 13, 14
+[MCBC22] M ANDAD M., C HEN R., B OMMES D., C AMPEN M.: Intrinsic mixed-integer polycubes for hexahedral meshing. Computer
+Aided Geometric Design 94 (2022). doi:10.1016/j.cagd.2022.
+102078. 2
+[MPBL23] M ESTRALLET S., P ROTAIS F., B OURCIER C., L EDOUX F.:
+Limits and prospects of polycube labelings. In Research notes of the
+2023 SIAM International Meshing Roundtable (IMR) (2023). URL:
+cea.hal.science/cea-04169841/. 2
+Copyright © 2025 The Authors.
+=============================
+16 of 16 Maxim Snoep, Bettina Speckmann, and Kevin Verbeek / Robust Construction of Polycube Segmentations via Dual Loops
+[PCS∗22] P IETRONI N., C AMPEN M., S HEFFER A., C HERCHI G.,
+BOMMES D., G AO X., S CATENI R., L EDOUX F., R EMACLE J.,
+LIVESU M.: Hex-mesh generation and processing: A survey. ACM
+Transactions on Graphics 42 , 2 (2022). doi:10.1145/3554920.
+1, 10
+[PRR∗22] P ROTAIS F., R EBEROL M., R AY N., C ORMAN E., L EDOUX
+F., S OKOLOV D.: Robust quantization for polycube maps. ComputerAided Design 150 (2022). doi:10.1016/j.cad.2022.103321.
+2, 10, 11
+[Sok16] S OKOLOV D.: Modélisation géométrique. Habilitation à diriger
+des recherches, Université de Lorraine, 2016. URL: inria.hal.
+science/tel-03180395. 2
+[SR15] S OKOLOV D., R AY N.: Fixing normal constraints for generation of polycubes. research report, LORIA, 2015. URL: inria.hal.
+science/hal-01211408. 2
+[SSV25] S NOEP M., S PECKMANN B., V ERBEEK K.: Polycubes via
+dual loops. In Proceedings of the 2025 SIAM International Meshing
+Roundtable (IMR) (2025). doi:10.1137/1.9781611978575.7.
+2, 3, 4, 6, 15
+[THCM04] T ARINI M., H ORMANN K., C IGNONI P., M ONTANI C.:
+Polycube-maps. ACM Transactions on Graphics 23 , 3 (2004). doi:
+10.1145/1015706.1015810. 1, 2
+[WHL∗07] W ANG H., H E Y., LI X., G U X., Q IN H.: Polycube splines.
+In Proceedings of the 2007 ACM Symposium on Solid and Physical Modeling (SPM) (2007). doi:10.1145/1236246.1236281. 1
+[WHL∗08] W ANG H., H E Y., L I X., G U X., Q IN H.: Polycube
+splines. Computer-Aided Design 40 , 6 (2008). doi:10.1016/j.
+cad.2008.01.012. 2
+[WYZ∗11] W AN S., Y IN Z., Z HANG K., Z HANG H., L I X.: A
+topology-preserving optimization algorithm for polycube mapping.
+Computers & Graphics 35, 3 (2011). doi:10.1016/j.cag.2011.
+03.018. 2
+[YFL19] Y ANG Y., F U X.-M., L IU L.: Computing surface polycubemaps by constrained voxelization. Computer Graphics Forum 38 , 7
+(2019). doi:10.1111/cgf.13838. 2
+[YZWL14] Y U W., Z HANG K., W AN S., L I X.: Optimizing polycube
+domain construction for hexahedral remeshing. Computer-Aided Design
+46 (2014). doi:10.1016/j.cad.2013.08.018. 2
+[ZLL∗17] Z HAO H., L EI N., L I X., Z ENG P., X U K., G U X.: Robust edge-preserved surface mesh polycube deformation. InProceedings
+of the 25th Pacific Conference on Computer Graphics and Applications
+(PG) (2017). doi:10.2312/pg.20171319. 2
+[ZLW∗19] Z HAO H., L I X., W ANG W., WANG X., W ANG S., L EI N.,
+GU X.: Polycube shape space. Computer Graphics Forum 38, 7 (2019).
+doi:10.1111/cgf.13839. 2
+Copyright © 2025 The Authors.

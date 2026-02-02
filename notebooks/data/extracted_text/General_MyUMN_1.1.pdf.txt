@@ -1,0 +1,179 @@
+ 
+Kode IT-MyUMN-SSS-01 
+  
+ 
+ 
+ 
+Standar : Versi : 1.1 Tanggal  Revisi : 26-08-2017 
+PanduanPengguna Tgl. Berlaku : Agustus 2017 Keterangan : Update Modul Pengecekan Nilai Mahasiswa 
+Pengguna Utama: Mahasiswa UMN 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Student Self Service 
+MY UMN 
+Universitas Multimedia Nusantara  
+  
+ 
+ 
+Modul Self Service  MY UMN 
+ 
+ 1 
+Berikut ini adalah penjelasan modul  Self Service  MY UMN  yang digunakan dalam perkuliahan 
+sehari-hari (modul dijelaskan sesuai dengan urutan menu). Untuk menu-menu lainnya dapat dicoba 
+masing-masing. 
+1. Modul Pendaftaran Wisuda 
+Modul ini digunakan ketika mahasiswa akan melakukan pendaftaran wisuda dengan syarat yang 
+telah ditentukan dan dapat diakses melalui menu. 
+ 
+Gambar 1. Pendaftaran Wisuda 
+2. Modul Student Information 
+Modul ini digunakan untuk melihat beberapa informasi seperti kehadiran, keuangan, nilai, dan 
+biodata mahasiswa. 
+2.1. View Student Attendance 
+Men ini digunakan untuk melihat kehadiran mahasiswa dan dapat diakses melalui menu: Student 
+Information > View Student Attendance. 
+
+ 
+ 
+Modul Self Service  MY UMN 
+ 
+ 2 
+ 
+Gambar 2. Informasi kehadiran mahasiswa 
+2.2. View Student Finance 
+Menu ini digunakan untuk melihat informasi keuangan mahasiswa dan dapat diakses melalui menu 
+Student Information > View Student Finance. 
+
+ 
+ 
+Modul Self Service  MY UMN 
+ 
+ 3 
+ 
+Gambar 3. Informasi keuangan mahasiswa bagian 1 
+ 
+Gambar 4. Informasi keuangan mahasiswa bagian 2 
+
+ 
+ 
+Modul Self Service  MY UMN 
+ 
+ 4 
+2.3. View Student Grades 
+Menu ini digunakan untuk melihat nilai mahasiswa dan dapat diakses melalui menu Student 
+Information > View Student Grades. 
+ 
+Gambar 5. Informasi nilai mahasiswa 
+2.4. View Student Information 
+Menu ini digunakan untuk melihat biodata mahasiswa dan dapat diakses melalui menu Student 
+Information > View Student Information. 
+
+ 
+ 
+Modul Self Service  MY UMN 
+ 
+ 5 
+ 
+Gambar 6. Informasi biodata mahasiswa 
+3. Modul Evaluation 
+Modul ini digunakan untuk mengamati kinerja  dosen dan fasilitas yang diberikan oleh UMN. 
+Biasanya modul ini diisi menjelang UTS dan UAS setiap semesternya. Jika ev aluasi ini tidak diisi, 
+mahasiswa tidak akan dapat melihat nilai ujiannya. 
+3.1. Facilities Evaluation 
+Menu ini digunakan untuk mengevaluasi berbagai fasilitas dan pelayanan yang diberikan oleh UMN 
+dan dapat diakses melalui menu Evaluation > Facilities Evaluation. 
+ 
+Gambar 7. Halaman evaluasi fasilitas 
+ 
+
+ 
+ 
+Modul Self Service  MY UMN 
+ 
+ 6 
+3.2. Instructor Evaluation 
+Menu ini digunakan untuk mengevaluasi kinerja dosen dalam memberikan pengajaran dan dapat 
+diakses melalui menu Evaluation > Instructor Evaluation. 
+ 
+Gambar 8. Halaman evaluasi dosen 
+4. Modul Self Service 
+Modul ini digunakan untuk mengecek berbagai transaksi perkuliahan seperti jadwal, KRS, dll. 
+4.1. Enrollment 
+Menu ini biasa digunakan untuk melihat transaksi yang berhubungan dengan KRS. 
+4.1.1. Enrollment Shopping Cart 
+Halaman ini adalah halaman yang digunakan untuk melakukan pengisian KRS. Dalam prosesnya, 
+halaman ini dibuat sedemikian rupa sehingga memudahkan mahasiswa dalam memilih mata kuliah.  
+Menu ini diakses melalui Self Service > Enrollment > Enrollment Shopping Cart. 
+ 
+Gambar 9. Halaman shopping cart 
+ 
+ 
+
+ 
+ 
+Modul Self Service  MY UMN 
+ 
+ 7 
+4.1.2. SKKM Points 
+Menu ini digunakan untuk mengecek poin yang telah dikumpulkan beserta dengan persentase 
+akumulasinya. Halaman ini dapat diakses melalui Self Service > Enrollment > SKKM Poinsts. 
+ 
+Gambar 10. Halaman SKKM 
+4.1.3. View My Exam 
+Menu ini digunakan untuk melihat jadwal ujian. Jika halaman ini tidak muncul, biasanya  ada 
+kendala pada bagian keuangan sehingga halaman ini diblok.  Menu ini dapat diakses melalui Self 
+Service > Enrollment > View My Exam. 
+ 
+Gambar 11. Halaman View My Exam 
+ 
+ 
+
+ 
+ 
+Modul Self Service  MY UMN 
+ 
+ 8 
+4.1.4. Enrollment Dates 
+Menu ini digunakan untuk melihat tanggal KRS dan jumlah SKS yang dapat digunakan. Halaman 
+ini dapat diakses melalui Self Service > Enrollment > Enrollment Dates. 
+ 
+Gambar 12. Halaman Enrollment Dates 
+4.1.5. My Weekly Schedule 
+Digunakan untuk melihat jadwal kuliah sehari -hari. Tanggal perkuliahan dapat dipilih per minggu 
+pada bagian atas. Selain itu, terdapat pilihan untuk memunculkan nama matakuliah, dosen, dan 
+pilihan lainnya pada bagian bawah. Setelah pilihan ditentukan, klik tombol Refresh. Menu ini dapat 
+diakses melalui Self Service > Enrollment > My Weekly Schedule. 
+ 
+Gambar 13. Halaman My Weekly Schedule 
+
+ 
+ 
+Modul Self Service  MY UMN 
+ 
+ 9 
+4.1.6. Enrollment Add Classes 
+Halaman ini adalah halaman kelanjutan yang juga digunakan untuk melakukan pengisian KRS. 
+Menu ini dapat diakses melalui Self Service > Enrollment > Enrollment Add Classes. 
+ 
+Gambar 14. Halaman Enrollment Add Classes 
+4.2.  Academic Records 
+Modul ini digunakan untuk melihat history seluruh mata kuliah dan pembimbing akademik. 
+ 
+Gambar 16. Halaman My Course History 
+
+ 
+ 
+Modul Self Service  MY UMN 
+ 
+ 10 
+ 
+Gambar 17. Halaman My Advisors 
+

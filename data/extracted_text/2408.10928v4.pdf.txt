@@ -1,0 +1,1410 @@
+=============================
+arXiv:2408.10928v4 [math.RA] 4 Jul 2025
+A CONTRAMODULE GENERALIZATION OF NEEMAN’S
+FLAT AND PROJECTIVE MODULE THEOREM
+LEONID POSITSELSKI
+Abstract. This paper builds on top of [34]. We consider a complete, separated
+topological ring R with a countable base of neighborhoods of zero consisting of
+open two-sided ideals. The main result is that the homotopy category of projective
+left R-contramodules is equivalent to the derived category of the exact category
+of flat left R-contramodules, and also to the homotopy category of flat cotorsion
+left R-contramodules. In other words, a complex of flat R-contramodules is contraacyclic (in the sense of Becker) if and only if it is an acyclic complex with flat
+R-contramodules of cocycles, and if and only if it is coacyclic as a complex in the
+exact category of flat R-contramodules. These are contramodule generalizations of
+theorems of Neeman and of Bazzoni, Cort´ es-Izurdiaga, and Estrada.
+Contents
+Introduction 1
+1. Accessible Subcategories 7
+2. Contraderived Categories 8
+3. Topological Rings 11
+4. Countably Presentable Contramodules 15
+5. Acyclic Complexes of Flat Contramodules are Contraacyclic 16
+6. Contraacyclic Complexes of Flat Contramodules are Acyclic 19
+7. Cotorsion Pairs 22
+8. Cotorsion Pair with Complexes of Cotorsion Contramodules 24
+9. Coderived Category of Flat Contramodules 26
+10. Contraderived Category of Cotorsion Contramodules 28
+11. Five Constructions of the Contraderived Category 31
+References 32
+Introduction
+The flat and projective periodicity theorem of Benson and Goodearl [6, Theorem 2.5] claims that, in the context of modules over an arbitrary ring R, if 0 − →
+F − →P − →F − →0 is a short exact sequence with a flat module F and a projective
+module P , then the module F is actually projective. This result was rediscovered by
+Neeman [26, Remark 2.15], who proved the following much stronger claims.
+1
+=============================
+Let F • be a complex of flat left R-modules. Then the following three conditions
+are equivalent:
+(i) for every complex of projective left R-modules P •, any morphism of complexes
+of R-modules P • − →F • is homotopic to zero;
+(ii) F • is an acyclic complex of R-modules with flat R-modules of cocycles;
+(iii) F • is a directed colimit of contractible complexes of projective leftR-modules.
+See [26, Theorem 8.6].
+A further development came in the paper by Bazzoni, Cort´ es-Izurdiaga, and
+Estrada [2], where the cotorsion periodicity theorem [2, Theorem 1.2(2), Proposition 4.8(2), or Theorem 5.1(2)] was proved. It claims that if 0 − →M − →C − →
+M − →0 is a short exact sequence of R-modules and the R-module C is cotorsion,
+then the R-module M is cotorsion, too. As a corollary, it was essentially shown in [2,
+Theorem 5.3] that the following two conditions on a complex of flat left R-modules
+F • are equivalent to (i–iii):
+(iv) for every complex of cotorsion left R-modules C •, any morphism of complexes
+of R-modules F • − →C • is homotopic to zero;
+(v) for every complex of flat cotorsion left R-modules G•, any morphism of complexes of R-modules F • − →G• is homotopic to zero.
+The aim of this paper is to prove the following generalization of the theorems
+of Neeman and of Bazzoni, Cort´ es-Izurdiaga, and Estrada. Let R be a complete,
+separated topological ring with a countable base of neighborhoods of zero consisting
+of open two-sided ideals. Let F• be a complex of flat left R-contramodules. Then the
+following six conditions are equivalent:
+(ic) for every complex of projective left R-contamodules P•, any morphism of
+complexes of R-contramodules P• − →F• is homotopic to zero;
+(iic) F• is an acyclic complex of R-contramodules with flat R-contramodules of
+cocycles;
+(iiic) F• can be obtained from contractible complexes of flat R-contramodules using
+extensions and directed colimits;
+(ivc) F• is an ℵ1-directed colimit of total complexes of short exact sequences of
+complexes of countably presentable flat R-contramodules;
+(vc) for every complex of cotorsion left R-contramodules C•, any morphism of
+complexes of R-contramodules F• − →C• is homotopic to zero;
+(vic) for every complex of flat cotorsion left R-contramodules G•, any morphism
+of complexes of R-contramodules F• − →G• is homotopic to zero.
+The equivalence of the three conditions (iic) ⇐ ⇒(iiic) ⇐ ⇒(ivc) was established in
+the paper [34, Theorem 13.2]. The aim of the present paper is to prove the equivalence
+of the four conditions (i c) ⇐ ⇒(iic) ⇐ ⇒(vc) ⇐ ⇒(vic).
+The study of arbitrary (unbounded) complexes of projective modules goes back to
+Jørgensen’s paper [19]. The terminology “contraderived category” was introduced by
+the present author in [27, 28], inspired by Keller’s terminology “coderived category”
+2
+=============================
+in [21] (see also [22]). The contemporary point of view on the topic came with Becker’s
+paper [4, Proposition 1.3.6]. Let us spell out some definitions.
+Let B be an abelian (or exact) category with enough projective objects. A complex
+B• in B is said to be contraacyclic (in the sense of Becker) if, for every complex of
+projective objects P • in B, any morphism of complexes P • − → B• is homotopic
+to zero. The triangulated Verdier quotient category Dbctr(B) = Hot(B)/Acbctr(B)
+of the homotopy category Hot(B) of complexes in B by the thick subcategory of
+contraaacyclic complexes Acbctr(B) ⊂ Hot(B) is called the ( Becker) contraderived
+category of the abelian/exact category B.
+Dually, let A be an exact category with enough injective objects. A complex A• in A
+is said to be coacyclic (in the sense of Becker) if, for every complex of injective objects
+J • in A, any morphism of complexes A• − →J • is homotopic to zero. The quotient
+category Dbco(A) = Hot(A)/Acbco(A) of the homotopy category Hot(A) by the thick
+subcategory of coacyclic complexes Acbco(A) ⊂ Hot(A) is called the (Becker) coderived
+category of the exact category A. We refer to [32, Section 7] and [40, Remark 9.2] for
+a general discussion of the history and philosophy of the coderived and contraderived
+categories. In the context of the present paper, the discussion in [36, Section 7] is
+relevant.
+Generally speaking, for the abelian category R–Mod of modules over a ring R,
+the coderived category Dbco(R–Mod) is quite different from the contraderived category Dbctr(R–Mod). For the abelian category of R-contramodules R–Contra, the
+construction of the coderived category does not even make sense, as there are no
+nonzero injective objects in R–Contra in general. However, the coderived category
+of the exact category of flat R-modules agrees with the derived and contraderived
+categories of the same exact category [36, Sections 7.4 and 7.6]. In this paper we
+generalize these results to the exact category R–Contraflat of flat contramodules over
+a complete, separated topological ring with a countable base of neighborhoods of zero
+consisting of open two-sided ideals.
+For the abelian category of R-modules B = R–Mod, the contraderived category is equivalent to the homotopy category of complexes of projective objects,
+Hot(R–Modproj) ≃ Dbctr(R–Mod) [26, Proposition 8.1]. The equivalence of two conditions (i) and (ii) above (which is a part of [26, Theorem 8.6]) can be restated
+by saying that a complex of flat R-modules is contraacyclic if and only if it is
+acyclic as a complex in the exact category of flat R-modules R–Modflat. Besides,
+it is obvious that a complex in the exact category R–Modflat is contraacyclic if and
+only if it is contraacyclic as a complex in R–Mod, because the projective objects
+of R–Modflat coincide with those of R–Mod. It follows that the contraderived category of R-modules is equivalent to the derived category of the exact category of flat
+R-modules, Hot(R–Modproj) ≃ D(R–Modflat) = Dbctr(R–Modflat) ≃ Dbctr(R–Mod).
+On the other hand, the injective objects of the exact category R–Modflat are the
+flat cotorsion R-modules. So the equivalence of two conditions (ii) and (v) above
+(which follows immediately from [2, Theorem 5.3]) can be restated by saying that
+3
+=============================
+the classes of acyclic and coacyclic complexes in the exact category R–Modflat coincide. It also follows from [2, Theorem 5.3] that the coderived category of the exact
+category R–Modflat is equivalent to the homotopy category of complexes of flat cotorsion R-modules, Hot(R–Modcot
+flat) ≃ Dbco(R–Modflat). Thus we have Hot(R–Modproj) ≃
+Dbctr(R–Modflat) = D(R–Modflat) = Dbco(R–Modflat) ≃ Hot(R–Modcot
+flat).
+For the abelian category ofR-contramodules B = R–Contra, the contraderived category is also equivalent to the homotopy category of complexes of projective objects,
+Hot(R–Contraproj) ≃ Dbctr(R–Contra). This is a quite general result, valid for any
+locally presentable abelian category B with enough projective objects (which means,
+in particular, for the category of left contramodules over any complete, separated
+topological ring R with a base of neighborhoods of zero formed by open right ideals)
+[40, Corollary 7.4]. When R has a countable base of neighborhoods of zero consisting
+of open two-sided ideals, the results of the present paper allow us to say more.
+The equivalence of two conditions (i c) and (ii c) above (which is claimed in our
+Theorem 11.1) can be restated by saying that a complex of flat R-contramodules is
+contraacyclic if and only if it is acyclic as a complex in the exact category of flat
+R-contramodules R–Contraflat. Similarly to the module case, it is obvious that a
+complex in the exact category R–Contraflat is contraacyclic if and only if it is contraacyclic as a complex in R–Contra, because the projective objects in R–Contraflat and
+R–Contra coincide. It follows that the contraderived category of R-contramodules
+is equivalent to the derived category of the exact category of flat contramodules,
+Hot(R–Contraproj) ≃ D(R–Contraflat) = Dbctr(R–Contraflat) ≃ Dbctr(R–Contra).
+The equivalence of two conditions (ii c) and (vi c) above (which is another assertion of our Theorem 11.1) can be restated by saying that a complex of flat
+R-contramodules is coacyclic in R–Contraflat if and only if it is acyclic in this exact
+category. Furthermore, according to our Corollary 9.2, the coderived category of the
+exact category R–Contraflat is equivalent to the homotopy category of complexes of
+flat cotorsion R-contramodules, Hot(R–Contracot
+flat) ≃ Dbco(R–Contraflat). So we have
+Hot(R–Contraproj) ≃ Dbctr(R–Contraflat) = D(R–Contraflat) = Dbco(R–Contraflat) ≃
+Hot(R–Contracot
+flat), just as in the module case.
+We refer to the paper [43] for a discussion of another generalization of the results
+of Neeman’s paper [26] and the paper of Bazzoni, Cort´ es-Izurdiaga, and Estrada [2],
+from modules to curved DG-modules. In the present paper, we discuss contramodule
+generalizations of [26, Theorem 8.6] and [2, Theorem 5.3].
+Let us explain the connection with the Benson–Goodearl periodity theorem. Let
+0 − → F − → P − → F − →0 be a short exact sequence of modules with a flat
+R-module F and a projective R-module P . Splicing copies of this short exact sequence
+on top of each other in both the positive and negative cohomological directions, we
+obtain an unbounded acyclic complex of projectiveR-modules P • with flat R-modules
+of cocycles. So the complex F • = P • satisfies (ii), and consequently it also satisfies (i).
+Thus the identity morphism of complexes P • − →F • must be homotopic to zero.
+Hence the complex P • is contractible, and it follows that its modules of cocycles are
+projective. This is the argument of [26, Remark 2.15].
+4
+=============================
+Conversely, given an acyclic complex of projective R-modules with flat R-modules
+of cocycles, one can chop it up into short exact sequence pieces, shift them to one and
+the same cohomological degree, and take the countable direct sum. This produces
+a short exact sequence of the form 0 − →F − →P − →F − →0. This argument
+shows that the Benson–Goodearl periodicity theorem is essentially equivalent to the
+assertion that in any acyclic complex of projective modules with flat modules of
+cocycles, the modules of cocycles are actually projective [10, proof of Proposition 7.6],
+[13, Propositions 1 and 2], [2, Proposition 2.4].
+Similarly, one can start with the equivalence of two conditions (i c) and (ii c) and
+deduce the following version of flat and projective periodicity theorem for contramodules. If 0 − →F − →P − →F − →0 is a short exact sequence of R-contramodules
+with a flat contramodule F and a projective contramodule P, then the contramodule
+F is actually projective. A direct argument deducing this assertion from the Benson–
+Goodearl periodicity theorem for modules was spelled out in [34, Proposition 12.1].
+The equivalence of two conditions (ic) and (iic), proved in Theorem 11.1 in the present
+paper, is a much stronger result.
+Analogous arguments are applicable to the cotorsion periodicity of Bazzoni, Cort´ esIzurdiaga, and Estrada. The cotorsion periodicity theorem for R-modules, stated
+above in this introduction, is essentially equivalent to the assertion that in any acyclic
+complex of cotorsion R-modules, the R-modules of cocycles are actually cotorsion [2,
+Theorem 1.2(2), Proposition 4.8(2), and Theorem 5.1(2)]. Similarly, the cotorsion
+periodicity theorem for R-contramodules claims that if 0 − →M − →C − →M − →
+0 is a short exact sequence of R-contramodules with a cotorsion contramodule C,
+then M is also a cotorsion contramodule [34, Theorem 12.3]. This theorem can be
+restated by saying that in any acyclic complex of cotorsion R-contramodules C•, the
+contramodules of cocycles are cotorsion [34, Corollary 12.4].
+We refer to the introduction to the paper [3] and to the preprint [36, Sections 7.8
+and 7.10] for a further discussion of periodicity theorems. Before we finish this
+introduction, let us say a few words about contramodules.
+Contramodules are modules with infinite summation operations. Contramodule
+categories, dual-analogous to the categories of comodules, or torsion modules, or
+discrete, or smooth modules, can be assigned to various algebraic structures [30]. In
+most cases, the category of contramodules is abelian. In particular, to any complete,
+separated topological ring R with a base of neighborhoods of zero formed by open
+right ideals, one assigns the abelian category of left R-contramodules R–Contra.
+The categories of topological modules are usually not abelian; and indeed, contramodules are not topological modules. The R-contramodules are R-modules endowed
+with infinite summation operations with the coefficient families converging to zero
+in the topology of R [30, Section 2.1], [38, Sections 1.2 and 5], [39, Section 6].
+There is a naturally induced topology on a left R-contramodule, but it need not be
+even separated. So R-contramodules are nontopological modules over a topological
+ring R, forming an abelian category (in fact, a locally presentable abelian category
+with enough projective objects; cf. [40, Sections 6–7]).
+5
+=============================
+When the topological ring R has a countable base of neighborhoods of zero, the
+contramodule theory simplifies quite a bit. In particular, all left R-contramodules
+are complete (though they still need not be separated) in their induced topologies. Furthermore, there is a well-behaved full subcategory of flat R-contramodules
+R–Contraflat ⊂ R–Contra. Flat left R-contramodules are separated and complete in
+their induced topologies. The full subcategory R–Contraflat is resolving and closed under directed colimits in R–Contra. Moreover, the directed colimits are exact functors
+in R–Contraflat [38, Sections 6–7] (but not in R–Contra [38, Examples 4.4]).
+When R has a countable base of neighborhoods of zero consisting of open two-sided
+ideals, flat R-contramodules can be described as certain projective systems of flat
+modules over the discrete quotient rings of R. The latter fact, however, plays almost
+no role in the present paper, where we study complexes of flat R-contramodules
+using ℵ1-accessibility and ℵ1-presentability results for contramodule categories that
+were obtained in the paper [34] (which was, in turn, based on the paper [35]). The
+description of flat R-contramodules in terms of systems of flat modules over discrete
+quotient rings of R was used in [34].
+We also consider the exact category of cotorsion R-contramodules R–Contracot.
+According to [36, Theorem 7.17 and Corollary 7.21], for any associative ring R,
+the inclusion of exact/abelian categories R–Modcot − → R–Mod (where R–Modcot
+is the full subcategory of cotorsion left R-modules) induces equivalences of their derived and contraderived categoriesD(R–Modcot) ≃ D(R–Mod) and Dbctr(R–Modcot) ≃
+Dbctr(R–Mod). For a complete, separated topological ring R with a countable base
+of neighborhoods of zero consisting of two-sided ideals, it was shown in [34, Corollary 12.8] that the inclusion of exact/abelian categories R–Contracot − →R–Contra
+induces an equivalence of the derived categories D(R–Contracot) ≃ D(R–Contra). In
+this paper we show that the same inclusion induces an equivalence of the contraderived categories Dbctr(R–Contracot) ≃ Dbctr(R–Contra).
+Geometrically, flat contramodules over a commutative topological ring with a
+countable topology base of open ideals can be identified with flat pro-quasi-coherent
+pro-sheaves on an ind-affine ℵ0-ind-scheme [5, Section 7.11.3], [31, Examples 3.8], [34,
+Example 8.9]. This constitutes a geometric motivation for the present work.
+This paper consists roughly of two parts. Sections 1–4 present the preliminary material, and then in Sections 5–6 we prove contramodule versions of results related to
+the flat/projective periodicity theorem of Benson–Goodearl and Neeman. Section 7
+spells out additional preliminaries for the second part, and then in Sections 8–10 contramodule versions of results related to the cotorsion periodicity theorem of Bazzoni,
+Cort´ es-Izurdiaga, and Estrada are proved. The final Section 11 summarizes the results obtained in Sections 5–6 and 8–10.
+Acknowledgement. I am grateful to Jan ˇSt ’ov´ ıˇ cek for helpful discussions. The
+author is supported by the GA ˇCR project 23-05148S and the Czech Academy of
+Sciences (RVO 67985840).
+6
+=============================
+1. Accessible Subcategories
+We use the book [1] as a general reference source on accessible and locally presentable categories. In particular, we refer to [1, Definition 1.4, Theorem 1.5, Corollary 1.5, Definition 1.13(1), and Remark 1.21] for a discussion of κ-directed colimits
+(indexed by κ-directed posets) vs. κ-filtered colimits (indexed by κ-filtered small categories). Here κ is a regular cardinal.
+Let K be a category with κ-directed (equivalently, κ-filtered) colimits. An object S ∈ K is said to be κ-presentable if the functor Hom K(S, −): K − → Sets
+from K to the category of sets Sets preserves κ-directed colimits. When the category K is (pre)additive, an object S ∈ K is κ-presentable if and only if the functor Hom K(S, −): K − →Ab from K to the category of abelian groups Ab preserves
+κ-directed colimits.
+The category K is said to be κ-accessible [1, Definition 2.1] if there exists a set of
+κ-presentable objects S ⊂ K such that every object of K is a κ-directed colimit of
+objects from S. If this is the case, then the κ-presentable objects of K are precisely
+all the retracts (direct summands) of the objects from S. The category K is said to
+be locally κ-presentable [1, Definition 1.17 and Theorem 1.20] if K is κ-accessible and
+all colimits exists in K.
+In the case of the countable cardinal κ = ℵ0, the ℵ0-presentable objects are known
+as finitely presentable [1, Definition 1.1], the ℵ0-accessible categories are called finitely
+accessible [1, Remark 2.2(1)], and the locally ℵ0-presentable categories are known as
+locally finitely presentable [1, Definition 1.9 and Theorem 1.11]. In the case of the
+cardinal κ = ℵ1, we will call the ℵ1-presentable objects countably presentable.
+Given a category K with κ-directed colimits and a class of objects T ⊂ K, we denote
+by lim− →(κ) T ⊂ K the class of all colimits of κ-directed diagrams of objects from T in K.
+Generally speaking, the class of objects lim− →(κ) lim− →(κ) T may differ from lim− →(κ) T [37,
+Examples 3.5 and 3.8], but under the assumptions of the following proposition they
+coincide.
+Proposition 1.1. Let K be a κ-accessible category and T be a set of (some)
+κ-presentable objects in K. Then the full subcategory lim− →(κ) T ⊂ K is closed under κ-directed colimits in K. The category L = lim− →(κ) T is κ-accessible, and the
+κ-presentable objects of L are precisely all the retracts of the objects from T. An
+object L ∈ K belongs to lim− →(κ) T if and only if, for every κ-presentable object S ∈ K,
+every morphism S − →L in K factorizes through an object from T.
+Proof. This well-known result goes back, at least, to [24, Proposition 2.1], [11, Section 4.1], and [23, Proposition 5.11] (notice that what we call finitely accessible categories were called “locally finitely presented categories” in [11, 23]). The nontrivial
+part is the “if” implication in the last assertion; all the other assertions follow easily.
+See [35, Proposition 1.2] for some details. □
+7
+=============================
+Let α be an ordinal and K be a category. An α-indexed chain (of objects and
+morphisms) in K is a commutative diagram ( Ki → Kj)0≤i<j<α in K indexed by the
+directed poset α.
+Given an additive/abelian category K, we denote by Com(K) the additive/abelian
+category of (unbounded) complexes in K.
+Proposition 1.2. Let κ be an uncountable regular cardinal and λ < κ be a smaller
+infinite cardinal.
+(a) Let K be an additive category with κ-directed colimits. Then all complexes of
+κ-presentable objects in K are κ-presentable as objects of the category of complexes
+Com(K).
+(b) Let K be a κ-accessible additive category where the colimits of λ-indexed chains
+exist. Then the category Com(K) of complexes in K is κ-accessible. The κ-presentable
+objects of Com(K) are precisely all the complexes of κ-presentable objects in K.
+Proof. Part (a) holds because κ-directed colimits commute with countable limits in
+the category Sets or Ab, cf. [34, Lemma 1.1]. Part (b) is a particular case of [35,
+Theorem 6.2]; cf. [35, proof of Corollary 10.4]. □
+2. Contraderived Categories
+We refer to the survey paper [8] for general background on exact categories in the
+sense of Quillen. The Yoneda Ext groups in an exact category K can be defined, e. g.,
+as Ext n
+K(X, Y ) = HomD(K)(X, Y [n]) for all X, Y ∈ K and n ≥ 0. Here D(K) denotes
+the derived category of K.
+Let K be an exact category, and let F, C ⊂ K be two classes of objects. One denotes
+by F⊥1 ⊂ K the class of all objects X ∈ K such that Ext 1
+K(F, X) = 0 for all F ∈ F.
+Dually, the notation ⊥1C ⊂ K stands for the class of all objects Y ∈ K such that
+Ext1
+K(Y, C) = 0 for all C ∈ C. Similarly, F⊥≥1 ⊂ K is the class of all objects X ∈ K
+such that Ext n
+K(F, X) = 0 for all n ≥ 1 and F ∈ F, while ⊥≥1C ⊂ K is the class of all
+objects Y ∈ K such that Ext n
+K(Y, C) = 0 for all n ≥ 1 and C ∈ C.
+Given an exact category K, any full subcategory E ⊂ K closed under extensions in
+K can be endowed with an exact category structure in which the (admissible) short
+exact sequences in E are the short exact sequences in K with the terms belonging
+to E. We will say that the exact structure on E is inherited from the exact structure
+on K.
+A full subcategory F ⊂ K is said to be self-generating if for every admissible
+epimorphism K − →F in K with F ∈ F there exists a morphism G − →K in K
+with G ∈ F such that the composition G − →K − →F is an admissible epimorphism
+G − → F in K. A full subcategory F ⊂ K is said to be generating if for every
+object K ∈ K there exists an object G ∈ F together with an admissible epimorphism
+G − →K in K. Clearly, any generating full subcategory is self-generating.
+A full subcategory F ⊂ K is said to be self-resolving if it is self-generating and
+closed under extensions and kernels of admissible epimorphisms. We will say that
+8
+=============================
+a full subcategory F ⊂ K is resolving if it is generating and closed under extensions
+and kernels of admissible epimorphisms. Clearly, any resolving full subcategory is
+self-resolving.
+Lemma 2.1. Let K be an exact category and F ⊂ K be a self-generating full subcategory closed under kernels of admissible epimorphisms. Then one has F⊥1 = F⊥≥1 ⊂ K.
+Proof. The argument from [46, Lemma 6.17] applies. See [3, Lemma 1.3] for some
+additional details. □
+Let K be a category with directed colimits and α be an ordinal. An α-indexed
+chain (Ki → Kj)0≤i<j<α in K is said to be smooth if Kj = lim− →i<j Ki for every limit
+ordinal j < α .
+A smooth chain (Fi → Fj)0≤i<j<α in an abelian category K with infinite coproducts
+is said to be an α-indexed filtration (of the object F = lim− →i<α Fi) if F0 = 0 and the
+morphism Fi → Fi+1 is a monomorphism for all 0 ≤ i < i + 1 < α . If this is the
+case, then the object F = lim− →i<α Fi is said to be filtered by the objects Si = Fi+1/Fi,
+0 ≤ i < i + 1 < α . In an alternative terminology, one says that F is a transfinitely
+iterated extension (in the sense of the directed colimit ) of the objects Si.
+Given a class of objects S ⊂ K, we denote by Fil(S) ⊂ K the class of all objects
+filtered by (objects isomorphic to) the objects from S. A class of objects F ⊂ K is
+said to be deconstructible if there exists a set of objects S ⊂ K such that F = Fil(S).
+The following result is known classically as the Eklof lemma [12, Lemma 1].
+Lemma 2.2. Let K be an abelian category with infinite coproducts. Then, for any
+class of objects C ⊂ K, the class of objects ⊥1C ⊂ K is closed under transfinitely
+iterated extensions in K. In other words, Fil(⊥1C) ⊂ ⊥1C.
+Proof. In the stated generality, a proof can be found in [38, Lemma 4.5]; see also [40,
+Proposition 1.3] and [42, Lemma 7.5]. □
+The following lemma is well known and easy.
+Lemma 2.3. Let B be an abelian category, A ∈ B be an object, and n ∈ Z be an
+integer. Denote by D•
+n,n+1(A) the contractible two-term complex · · · − →0 − →A
+id
+− →
+A − →0 − → · · · concentrated in the cohomological degrees n and n + 1. Then, for
+any complex B• in B and all integers i ≥ 0 there is a natural isomorphism of abelian
+groups
+Exti
+Com(B)(D•
+n,n+1(A), B•) ≃ Exti
+B(A, Bn).
+Proof. See, e. g., [15, Lemma 3.1(5)] or [33, Lemma 1.8]. □
+Given an additive category B, we denote by Hot(B) the triangulated category of
+(unbounded) complexes in B with morphisms up to cochain homotopy. The notation
+B•[i], i ∈ Z stands for the cohomological degree shift of a complex B•; so (B•[i])n =
+Bn+i for all n ∈ Z. The following lemma is well known.
+9
+=============================
+Lemma 2.4. Let B be an abelian category, and let A• and B• be two complexes in B.
+Assume that Ext1
+B(An, Bn) = 0 for all n ∈ Z. Then there is a natural isomorphism
+of abelian groups
+Ext1
+Com(B)(A•, B•) ≃ HomHot(B)(A•, B•[1]).
+Proof. See, e. g., [15, Lemma 2.1], [3, Lemma 1.6] or [33, Lemma 1.9]. □
+Let B be an abelian (or exact) category with enough projective objects. A complex
+B• in B is said to be contraacyclic (in the sense of Becker [4, Proposition 1.3.6(1)])
+if, for every complex of projective objects P • in B, the complex of abelian groups
+Hom•
+B(P •, B•) is acyclic. The full subcategory of contraacyclic complexes is denoted
+by Acbctr(B) ⊂ Hot(B) or (depending on context) Acbctr(B) ⊂ Com(B). The triangulated Verdier quotient category
+Dbctr(B) = Hot(B)/Acbctr(B)
+is called the ( Becker) contraderived category of B.
+We are interested in (termwise admissible) short exact sequences 0 − →K • − →
+L• − →M • − →0 of complexes in B. Any such short exact sequence can be viewed
+as a bicomplex with three rows in B. Then one can consider its total complex, which
+we will denote by Tot(K • → L• → M •).
+Lemma 2.5. Let B be an exact category with enough projective objects. Then
+(a) for any short exact sequence 0 − →K • − →L• − →M • − →0 of complexes in
+B, the total complex Tot(K • → L• → M •) is contraacyclic;
+(b) assuming that infinite products exists in B, the class of all contraacyclic complexes is closed under infinite products.
+Proof. These observations seem to go back to [28, Section 3.5] and [22, Proposition 4.3]. Part (b) is obvious. In part (a), the point is that, for every complex
+of projective objects P • ∈ B, the short sequence of complexes of abelian groups
+0 − →Hom•
+B(P •, K•) − →Hom•
+B(P •, L•) − →Hom•
+B(P •, M •) − →0 is exact. The
+total complex of any short exact sequence of complexes of abelian groups is exact.
+For a generalization, see Lemma 7.5 below. □
+Lemma 2.6. Let B be an abelian category with enough projective objects. Then any
+contraacyclic complex in B is acyclic.
+Proof. This is the dual assertion to [31, Lemma A.2] or a particular case of [29,
+Lemma B.7.3(b)]. It is not known whether the assertion of this lemma holds for
+exact categories in general; see [29, Remark B.7.4] for a discussion. □
+A complex in an exact category E is said to be absolutely acyclic [27, Section 2.1],
+[28, Section 3.3], [29, Appendix A] if it belongs to the minimal thick subcategory of
+Hot(E) containing the total complexes of (termwise admissible) short exact sequences
+of complexes in E. Equivalently, a complex in E is absolutely acyclic if and only if it
+belongs to the minimal full subcategory of Com(E) containing contractible complexes
+and closed under extensions and direct summands [41, Proposition 8.12].
+10
+=============================
+It is clear from Lemma 2.5(a) that all absolutely acyclic complexes in B are contraacyclic.
+An exact category E is said to have homological dimension ≤ d (where d ≥ −1 is
+an integer) if Ext d+1
+E (X, Y ) = 0 for all X, Y ∈ E.
+Lemma 2.7. In an exact category of finite homological dimension, all acyclic complexes are absolutely acyclic.
+Proof. This is [27, Remark 2.1]. For additional information, see [34, Proposition 6.2].
+□
+Let us denote by Bproj ⊂ B the full subcategory of projective objects in an
+abelian/exact category B.
+Theorem 2.8. For any locally presentable abelian category B with enough projective
+objects, the inclusion of additive/abelian categories Bproj − →B induces a triangulated
+equivalence
+Hot(Bproj) ≃ Dbctr(B).
+Proof. This is [40, Corollary 7.4]. A far-reaching generalization can be found in [41,
+Corollary 6.14]. See also Theorem 7.2 below. □
+Our final lemma in this section is standard and easy, but helpful to keep in mind.
+Lemma 2.9. Let H be a triangulated category, X ⊂ H be a thick subcategory, and
+F ⊂ H be a full triangulated subcategory. Assume that for every object H ∈ H there
+exists an object F ∈ F together with a morphism F − →H whose cone belongs to X.
+Then the inclusion functor F − →H induces a triangulated equivalence of the Verdier
+quotient categories
+F/(X ∩ F) ≃ H/X.
+Proof. This is [20, Proposition 10.2.7(ii)] or [28, Lemma 1.6(a)]. □
+3. Topological Rings
+The definition of a contramodule over a topological ring goes back to [27, Remark A.3]. We refer to [30, Section 2.1], [38, Sections 1.2 and 5], and [34, Sections 7–8] for further details and references in connection with the definitions and
+assertions presented below in this section. The pedagogical exposition in [39, Sections 6–7] is particularly recommended.
+Let A be a topological abelian group with a base of neighborhoods of zero formed
+by open subgroups. The completion of A is defined as the abelian group A =
+lim← −U ⊂A A/U, where U ranges over the open subgroups of A. The abelian group A
+is endowed with the topology of projective limit of the discrete abelian groups A/U.
+There is a natural morphism of topological abelian groups λA : A − →A called the
+11
+=============================
+completion map. The topological abelian group A is called separated if the completion map λA is injective, and complete if the map λA is surjective. The topological
+abelian group A = lim← −U ⊂A A/U is always separated and complete.
+Given an abelian group A and a set X, we denote by A[X] = A(X) = L
+x∈X A the
+direct sum of copies of the group A indexed by the set X. The elements of A[X] are
+interpreted as finite formal linear combitations P
+x∈X axx of elements of X with the
+coefficients ax ∈ A. So one has ax = 0 for all but a finite subset of indices x.
+Given a complete, separated topological abelian group A and a set X, we put
+A[[X]] = lim← −U⊂A(A/U)[X]. Here U ranges over the all the open subgroups of A. The
+elements of A[[X]] are interpreted as infinite formal linear combinations P
+x∈X axx
+of elements of X with zero-convergent families of coefficients ax ∈ A. Here the zeroconvergence condition means that, for every open subgroup U ⊂ A, one has ax ∈ U
+for all but a finite subset of indices x ∈ X.
+For any map of setsf : X − →Y , the induced map A[[f]]: A[[X]] − →A[[Y ]] takes a
+formal linear combination P
+x∈X axx to the formal linear combination P
+y∈Y byy with
+the coefficients defined by the rule by = Pf (x)=y
+x∈X ax. Here the infinite summation sign
+in the latter formula denotes the limit of finite partial sums in the topology of A. So
+the assignment X 7− →A[[X]] is a functor Sets − →Ab, but we will mostly consider
+it as a functor Sets − →Sets.
+Now let R be a complete, separated topological ring with a base of neighborhoods of
+zero formed by open right ideals. Then the functorR[[−]]: Sets − →Sets has a natural
+structure of a monad on the category of sets (in the sense of [25, Chapter VI]). For any
+set X, the monad unit ϵR,X : X − →R[[X]] is the map taking every element x ∈ X
+to the formal linear combination P
+y∈X ryy with rx = 1 and ry = 0 for y ̸= x. The
+monad multiplication ϕR,X : R[[R[[X]]]] − →R[[X]] is the “opening of parentheses”
+map assigning a formal linear combination to a formal linear combination of formal
+linear combinations. In order to open the parentheses, one needs to compute pairwise
+products of elements of the ring R and certain infinite sums of elements of R, which
+are understood as the limits of finite partial sums in the topology ofR. The conditions
+imposed on R (including, in particular, the requirement of a topology base of open
+right ideals) guarantee the convergence.
+In the general category-theoretic terminology, one usually speaks about “algebras
+over monads”, but in our context we prefer to call them modules over monads. A left
+R-contramodule is defined as a module over the monadX 7− →R[[X]] on the category
+of sets. In other words, a left R-contramodule P is a set endowed with aleft contraaction map πP : R[[P]] − →P satisfying the followingcontraassociativity and contraunitality axioms. Firstly, the “opening of parentheses” mapϕR,P : R[[R[[P]]]] − →R[[P]]
+and the map R[[πP]]: R[[R[[P]]]] − →R[[P]] induced by the map πP must have equal
+compositions with the contraaction map πP,
+R[[R[[P]]]] ⇒ R[[P]] − →P.
+12
+=============================
+Secondly, the composition of the map ϵR,P : P − →R[[P]] with the map πP : R[[P]]
+− →P must be equal to the identity map id P,
+P − →R[[P]] − →P.
+In particular, given a discrete ring R, the similar (but simpler) construction produces a monad structure on the functor X 7− →R[X]: Sets − →Sets. Modules over
+this monad on Sets are the same things as the usual left R-modules. Now we have
+two monads on Sets associated with a topological ring R satisfying the conditions
+above: the monad X 7− →R[[X]] (depending on the topology on R) and the monad
+X 7− →R[X] (defined irrespectively of any topology on R). The inclusion of the set
+of all finite formal linear combinations into the set of zero-convergent infinite ones is
+a natural injective map R[X] − →R[[X]]. Given a left R-contramodule structure on
+a set P, the composition R[P] − →R[[P]] − →P endows P with its underlying left
+R-module structure. In other words, the finite aspects of the contramodule infinite
+summation operations define a module structure.
+The category of left R-contramodules R–Contra is abelian with exact functors of
+infinite products. The forgetful functor R–Contra − →R–Mod from the category of
+left R-contramodules to the category of left R-modules is exact and preserves infinite
+products. We will denote the Hom and Ext groups computed in the abelian category
+R–Contra by HomR(P, Q) and Ext R,∗(P, Q).
+Furthermore, for any set X the contraaction map πR[[X]] = ϕR,X : R[[R[[X]]]] − →
+R[[X]] defines a left R-contramodule structure on the set R[[X]]. The resulting left
+R-contramodule R[[X]] is called the free R-contramodule spanned by the set X. For
+any left R-contramodule P, the group of all R-contramodule morphisms R[[X]] − →
+P is naturally bijective to the group of all maps X − →P,
+HomR(R[[X]], P) ≃ HomSets(X, P).
+It follows easily that there are enough projective objects in the abelian category
+R–Contra. The projective objects of R–Contra are precisely all the direct summands
+of free R-contramodules. In particular, the free left R-contramodule with one generator R = R[[{∗}]] is a projective generator of R–Contra. The abelian category
+R–Contra is locally κ-presentable, where κ is any cardinal greater than the cardinality of a base of neighborhoods of zero in R.
+A right R-module N is said to be discrete if the action map N × R − →N is continuous in the given topology of R and the discrete topology of N. The full subcategory
+of discrete right R-modules Discr–R ⊂ Mod–R is closed under subobjects, quotients,
+and infinite direct sums in the category of right R-modules Mod–R. The category
+Discr–R is a Grothendieck abelian category.
+The contratensor product N ⊙R P of a discrete right R-module N and a left
+R-contramodule P is an abelian group constructed as the cokernel of (the difference of) the natural pair of maps
+N ⊗Z R[[P]] ⇒ N ⊗Z P.
+13
+=============================
+In this pair of parallel abelian group maps, the first map N ⊗Z R[[P]] − →N ⊗Z P is
+the map N ⊗Z πP induced by the contraaction map πP : R[[P]] − →P. The second
+map N ⊗Z R[[P]] − →N ⊗Z P is the composition N ⊗Z R[[P]] − →N[P] − →N ⊗Z P
+of the map N ⊗Z R[[P]] − →N[P] induced by the discrete right action of R in N with
+a natural surjective map N[P] − →N ⊗Z P. Here the map N ⊗Z R[[P]] − →N[P]
+is defined by the rule n ⊗ P
+p∈P rpp 7− →P
+p∈P(nrp)p for all n ∈ N and P
+p∈P rpp ∈
+R[[P]]. The sum in the right-hand side is finite, because the family of elements rp is
+zero-convergent in R, while the right action of R in N is discrete; so nrp = 0 in N for
+all but a finite subset of elements p ∈ P. A natural surjective map A[B] − →A ⊗Z B
+is defined in the obvious way for any abelian groups A and B.
+The contratensor product functor ⊙R : Discr–R × R–Contra − →Ab is right exact and preserves coproducts (in other words, preserves all colimits) in both of its
+arguments. For any set X and any discrete right R-module N, there is a natural
+isomorphism of abelian groups
+N ⊙R R[[X]] ≃ N[X] = N(X).
+A left R-contramodule F is called flat if the contratensor product functor − ⊙R F:
+Discr–R − → Ab is exact. It follows that the class of all flat R-contramodules is
+preserved by the directed colimits in R–Contra (because the directed colimits are
+exact in Ab), and all the projective R-contramodules are flat. We will denote the full
+subcategory of flat left R-contramodules by R–Contraflat ⊂ R–Contra.
+Given a closed subgroup A ⊂ R and a left R-contramodule P, we denote by
+A ⋌ P ⊂ P the image of the composition A[[P]] − →R[[P]] − →P of the obvious
+inclusion A[[P]] ,→ R[[P]] with the contraaction map πP : R[[P]] − →P. For any
+closed left ideal J ⊂ R and any left R-contramodule P, the subgroup J ⋌ P is a
+subcontramodule in P. For any open right ideal I ⊂ R and any left R-contramodule
+P, there is a natural isomorphism of abelian groups
+(R/I) ⊙R P ≃ P/(I ⋌ P).
+For any closed right ideal J ⊂ R and any set X, one has
+J ⋌ R[[X]] = J[[X]] ⊂ R[[X]].
+In particular, for an open right ideal I ⊂ R, one has
+(R/I) ⊙R R[[X]] ≃ R[[X]]/I[[X]] ≃ (R/I)[X].
+For an open two-sided ideal I ⊂ R and any left R-contramodule P, the quotient
+contramodule P/(I ⋌ P) is a module over the discrete quotient ring R = R/I of R.
+This is the unique maximal quotient contramodule of P whose left R-contramodule
+structure comes from an R-module structure. Over a complete, separated topological
+ring R with a base of neighborhoods of zero formed by open two-sided ideals, a left
+R-contramodule F is flat if and only if the left R/I-module F/(I ⋌ F) is flat for every
+open two-sided ideal I ⊂ R.
+14
+=============================
+4. Countably Presentable Contramodules
+The exposition in this section is based on [38, Section 6] and [34, Sections 8–10].
+In the case of a topological ring with a base of neighborhoods of zero formed by
+two-sided ideals, [29, Section E.1] is a relevant reference.
+Let R be a complete, separated topological ring with a base of neighborhoods
+of zero formed by open right ideals. Given a left R-contramodule P, consider the
+natural map
+λR,P : P − − →lim← −I⊂R P/(I ⋌ P).
+Here I ranges over all the open right ideals inR. A contramodule P is called separated
+if the map λR,P is injective (equivalently, this means that T
+I⊂R(I ⋌ P) = 0 in P).
+A contramodule P is called complete if the map λR,P is surjective.
+Lemma 4.1. Let R be a complete, separated topological ring with a countable base
+of neighborhoods of zero consisting of open right ideals. Then
+(a) all left R-contramodules are complete (but not necessarily separated);
+(b) all flat left R-contramodules are separated.
+Proof. This is [34, Lemmas 8.1 and 8.3]. □
+Lemma 4.2. Let R be a complete, separated topological ring with a countable base
+of neighborhoods of zero consisting of open right ideals. Then the full subcategory of
+flat left R-contramodules R–Contraflat is resolving in the abelian category R–Contra.
+Proof. This is [34, Lemma 8.4(a)]. □
+In particular, it follows from Lemma 4.2 that the full subcategory R–Contraflat
+inherits an exact category structure from the abelian exact structure on R–Contra.
+We will consider R–Contraflat as an exact category with this exact category structure.
+Recall that the full subcategory R–Contraflat is preserved by the directed colimits in
+R–Contra.
+Lemma 4.3. Let R be a complete, separated topological ring with a countable base
+of neighborhoods of zero consisting of open right ideals. In this context:
+(a) For any discrete right R-module N, the contratensor product functor N ⊙R − :
+R–Contra − →Ab restricted to the full subcategory R–Contraflat ⊂ R–Contra is exact
+on R–Contraflat. In particular, for any open right ideal I ⊂ R, the reduction functor
+F 7− →F/(I ⋌ I) is exact on R–Contraflat.
+(b) The directed colimit functors are exact in R–Contraflat (but not in R–Contra).
+Proof. Part (a) is [34, Lemma 8.4(b)]. Part (b) is [34, Lemma 8.8]. □
+Lemma 4.4. Let R be a complete, separated topological ring, and let R ⊃ I1 ⊃
+I2 ⊃ I3 ⊃ · · · be a countable base of neighborhoods of zero in R consisting of
+open two-sided ideals In, n ≥ 1. Denote by Rn = R/In the corresponding discrete
+quotient rings. Then the rule assigning to a flat left R-contramodule F the collection
+of Rn-modules Fn = F/(In ⋌ F) is an equivalence between the category of flat left
+R-contramodules R–Contraflat and the category of the following sets of data:
+15
+=============================
+(1) for every n ≥ 1, a flat left Rn-module Fn is given;
+(2) for every n ≥ 1, an isomorphism of left Rn-modules Fn ≃ Rn ⊗Rn+1 Fn+1 is
+given.
+Proof. This is [34, Lemma 8.6(b)]. □
+Proposition 4.5. Let κ be a regular cardinal, and let R be a complete, separated
+topological ring with a base of neighborhoods of zero of cardinality smaller than κ,
+consisting of open right ideals. Then the abelian category of left R-contramodules
+R–Contra is locally κ-presentable. The κ-presentable objects of R–Contra are precisely all the cokernels of morphisms of free R-contramodules spanned by sets of
+cardinality smaller than κ.
+Proof. This is [34, Proposition 9.1(a)]. □
+Assuming that the topological ring R has a countable base of neighborhoods of
+zero consisting of open right ideals, we will say that a left R-contramodule P is
+countably generated if P is a quotient contramodule of a free contramodule R[[X]]
+spanned by a countable set X. This is equivalent to P being an ℵ1-generated object
+of R–Contra in the sense of [1, Definition 1.67].
+Proposition 4.6. Let R be a complete, separated topological ring, and let R ⊃ I1 ⊃
+I2 ⊃ I3 ⊃ · · · be a countable base of neighborhoods of zero in R consisting of open
+two-sided ideals In, n ≥ 1. Denote by Rn = R/In the corresponding discrete quotient
+rings. Then the category R–Contraflat of flat left R-contramodules is ℵ1-accessible.
+Furthermore,
+(a) a flat left R-contramodule is ℵ1-presentable as an object of R–Contraflat if and
+only if it is ℵ1-presentable as an object of R–Contra;
+(b) a flat left R-contramodule F is ℵ1-presentable if and only if the Rn-module
+Fn = F/(In ⋌ F) is countably presentable for every n ≥ 1.
+Proof. This is [34, Lemmas 9.4 and 9.5, and Theorem 10.1]. □
+Proposition 4.7. Let R be a complete, separated topological ring with a countable
+base of neighborhoods of zero consisting of open two-sided ideals. Then any countably
+presentable flat R-contramodule has projective dimension ≤ 1 in the abelian category
+R–Contra.
+Proof. This is [34, Corollary 9.7]. □
+5. Acyclic Complexes of Flat Contramodules are Contraacyclic
+Let R be a complete, separated topological ring with a countable base of neighborhoods of zero consisting of open right ideals. We will say that a complex of
+flat left R-contramodules F• is pure acyclic if it is acyclic in the exact category
+R–Contraflat [34, Section 11]. Equivalently, a complex of flat R-contramodules F•
+is pure acyclic if and only if F• is acyclic in the abelian category R–Contra and
+16
+=============================
+the R-contramodules of cocycles of F• are flat. Let us denote the full subcategory of pure acyclic complexes of flat left R-contramodules by Ac(R–Contraflat) ⊂
+Com(R–Contraflat) ⊂ Com(R–Contra).
+The aim of this section is to prove the following theorem.
+Theorem 5.1. Let R be a complete, separated topological ring with a countable
+base of neighborhoods of zero consisting of open two-sided ideals. Then, for any
+complex of projective left R-contramodules P• and any pure acyclic complex of flat
+left R-contramodules F•, any morphism of complexes P• − →F• is homotopic to zero.
+In other words, any pure acyclic complex of flat R-contramodules is contraacyclic (as
+a complex in R–Contra, or equivalently, in R–Contraflat).
+We start with collecting some results from [40] and [34] on which the proof of
+Theorem 5.1 is based.
+Proposition 5.2. Let κ be a regular cardinal and B be an abelian category with
+infinite coproducts and a κ-presentable projective generator P (these conditions imply
+that the category B is locally κ-presentable). Denote by S the set of all (representatives
+of isomorphism classes of) bounded below complexes in B whose terms are coproducts
+of less then κ copies of P . Then any complex of projective objects in B is a direct
+summand of a complex filtered by complexes from S.
+Proof. Notice, first of all, that any projective object in B is a direct summand of a
+coproduct of copies of P ; hence any complex of projective objects in B is a direct
+summand of a complex whose components are coproducts of copies of P . For the
+purposes of this paper, we are really interested in the case κ = ℵ1. When κ = ℵ0,
+the category B is the module category B ≃ R–Mod, where R is (the opposite ring
+to) the endomorphism ring of the small projective generator P ∈ B. This case
+is covered by [44, Proposition 4.3] (cf. [26, Construction 4.3]). In the case of an
+uncountable regular cardinal κ, the desired assertion was established in [40, second
+proof of Proposition 7.2]. □
+Proposition 5.3. Let R be a complete, separated topological ring with a countable base of neighborhoods of zero consisting of open two-sided ideals. Then the
+category Ac(R–Contraflat) of pure acyclic complexes of flat left R-contramodules is
+ℵ1-accessible. A pure acyclic complex of flat R-contramodules H• is ℵ1-presentable
+as an object of Ac(R–Contraflat) if and only if all the R-contramodules Hn, n ∈ Z,
+are countably presentable.
+Proof. This is [34, Corollary 11.4]. □
+Proof of Theorem 5.1. By Lemma 2.4, we have
+HomHot(R–Contra)(P•, F•) ≃ Ext1
+Com(R–Contra)(P•, F•[−1]).
+Proposition 5.2 for B = R–Contra, κ = ℵ1, and P = R = R[{∗}] ∈ R–Contra
+tells us that P• is a direct summand of a complex filtered by complexes of free
+R-contramodules with (at most) countable sets of generators. In view of Lemma 2.2,
+17
+=============================
+the question reduces to the case when P• is a complex of free R-contramodules with
+countable sets of generators.
+Then, by Propositions 1.2(a) and 4.5, the complex P• is a countably presentable
+object of the category K = Com(R–Contra). On the other hand, by Proposition 5.3,
+the complex F• is an ℵ1-directed colimit of pure acyclic complexes of countably presentable flat R-contramodules. Notice that the full subcategory of pure acyclic complexes of flat R-contamodules is closed under directed colimits in Com(R–Contra) by
+Lemma 4.3(b); so the directed colimits in this full subcategory agree with the ones
+in Com(R–Contra). Consequently, any morphism of complexes P• − →F• factorizes
+through some pure acyclic complex of countably presentable flatR-contramodules H•.
+It remains to recall that the homological dimension of the exact category of countably presentable flat R-contramodules does not exceed 1 by Proposition 4.7. By
+Lemma 2.7, it follows that the complex H• is absolutely acyclic in the exact category
+of countably presentable flat R-contramodules, and consequently also in R–Contraflat
+and in R–Contra. By Lemma 2.5(a), any morphism of complexes P• − → H• is
+homotopic to zero. □
+Remark 5.4. Theorem 5.1 is a contramodule generalization of the similar assertion
+in Neeman’s paper [26, Theorem 8.6], which is the module version. Our proof of
+Theorem 5.1 is inspired by, but independent of the proof of the related assertion
+in [26].
+Alternatively, it is possible to deduce our Theorem 5.1 from Neeman’s result. To
+this end, one argues as follows. Let R ⊃ I1 ⊃ I2 ⊃ I3 ⊃ · · · be a countable base
+of neighborhoods of zero in R consisting of open two-sided ideals In, n ≥ 1 (as in
+Lemma 4.4 and Proposition 4.6). Put Rn = R/In.
+Then, by Lemma 4.4, for any flat left R-contramodules P and F, there is a natural
+isomorphism of abelian groups
+HomR(P, F) ≃ lim← −n≥1 HomRn(P/In ⋌ P, F/In ⋌ F),
+where the transition maps in the projective system are induced by the functors
+Rn ⊗Rn+1 − : Rn+1–Mod − →Rn–Mod. When the R-contramodule P is projective,
+the Rn-modules P/In ⋌ P are projective, too, and it follows that any Rn-module
+map P/In ⋌ P − →F/In ⋌ F can be lifted to an Rn+1-module map P/In+1 ⋌ P − →
+F/In+1 ⋌ F. So the transition maps in the projective system are surjective.
+Now, for any complex of projective left R-contramodules P• and any complex of
+flat left R-contramodules F•, we have a natural isomorphism of complexes of abelian
+groups
+HomR,•(P•, F•) ≃ lim← −n≥1 Hom•
+Rn(P•/In ⋌ P•, F•/In ⋌ F•),
+where the transition maps are surjective in every degree. Whenever the complex
+of flat R-contramodules F• is pure acyclic, so are the complexes of flat Rn-modules
+F/In ⋌ F (by Lemma 4.3(a)), so the complexes Hom •
+Rn(P•/In ⋌ P•, F•/In ⋌ F•)
+are acyclic by [26, Theorem 8.6]. It remains to point out that the projective limit
+of a sequence (indexed by the positive integers) of termwise surjective maps of
+18
+=============================
+acyclic complexes of abelian groups is an acyclic complex again. Thus the complex
+HomR,•(P•, F•) is acyclic whenever the complex F• is pure acyclic.
+6. Contraacyclic Complexes of Flat Contramodules are Acyclic
+The aim of this section is to prove the following theorem, which provides the
+converse implication to Theorem 5.1.
+Theorem 6.1. Let R be a complete, separated topological ring with a countable
+base of neighborhoods of zero consisting of open two-sided ideals. Let F• be a complex of flat left R-contramodules. Assume that, for every complex of projective left
+R-contramodules P•, all morphisms of complexes P• − →F• are homotopic to zero.
+Then F• is a pure acyclic complex. In other words, any contraacyclic complex of flat
+R-contramodules is pure acyclic.
+Once again, we need to collect some results from [38] and [34] on which the proof
+of Theorem 6.1 is based, and also prove some auxiliary lemmas. Let us start with
+the following definition.
+A left R-contramodule C is said to be cotorsion [38, Definition 7.3] if one has
+ExtR,1(F, C) = 0 for every flat left R-contramodule F. We denote the full subcategory
+of cotorsion left R-contramodules by R–Contracot ⊂ R–Contra. The following lemma
+may help the reader to feel more comfortable.
+Lemma 6.2. Let R be a complete, separated topological ring with a countable base of
+neighborhoods of zero consisting of open right ideals. Then one has ExtR,n(F, C) = 0
+for any flat left R-contramodule F, any cotorsion left R-contramodule C, and all
+n ≥ 1.
+Proof. Compare Lemma 4.2 with Lemma 2.1. □
+Proposition 6.3. Let R be a complete, separated topological ring with a countable base of neighborhoods of zero consisting of open right ideals. Then every left
+R-contramodule M can be included into a short exact sequence 0 − →M − →C − →
+G − →0 in R–Contra with a cotorsion R-contramodule C and a flat R-contramodule G.
+Proof. This is a part of [38, Corollary 7.8] (see the terminology in [38, Section 3] or
+in Section 7 below). □
+Lemma 6.4. Let R be a complete, separated topological ring with a countable base of
+neighborhoods of zero consisting of open right ideals. Let G be a left R-contramodule
+that is a quotient contramodule of a cotorsion R-contramodule. Then one has
+ExtR,1(H, G) = 0 for every flat left R-contramodule H of projective dimension 1.
+Proof. Let 0 − →M − →C − →G − →0 be a short exact sequence in R–Contra
+with a cotorsion R-contramodule C. Then we have a long exact sequence of abelian
+groups · · · − → ExtR,1(H, C) − →ExtR,1(H, G) − →ExtR,2(H, M) − → · · ·, implying
+the desired Ext R,1 vanishing. □
+19
+=============================
+Corollary 6.5. Let R be a complete, separated topological ring with a countable
+base of neighborhoods of zero consisting of open right ideals. Let G• be a complex of left R-contramodules whose terms are quotient contramodules of cotorsion
+R-contramodules. Let 0 − →P• − →Q• − →H• − →0 be a short exact sequence of
+complexes of left R-contramodules such that H• is a complex of flat R-contramodules
+of projective dimension at most 1. Denote by T• = Tot(P• → Q• → H•) the related
+total complex. Then every morphism of complexes T• − →G• is homotopic to zero.
+Proof. In view of Lemma 6.4, we have a short exact sequence of complexes of abelian
+groups 0 − →HomR,•(H•, G•) − →HomR,•(Q•, G•) − →HomR,•(P•, G•) − →0. So
+the dual argument to the proof of Lemma 2.5(a) applies, proving that the complex
+of abelian groups Hom R,•(T•, G•) is acyclic. □
+Corollary 6.6. Let R be a complete, separated topological ring with a countable base
+of neighborhoods of zero consisting of open right ideals. Then every complex of flat
+left R-contramodules F• can be included into a short exact sequence 0 − →F• − →
+C• − →G• − →0 in Com(R–Contra) with a contractible complex of flat cotorsion
+R-contramodules C• and a complex of flat R-contramodules G•.
+Proof. This is a corollary of Proposition 6.3. For every cohomological degree n ∈ Z,
+choose a short exact sequence 0 − →Fn − →C
+n
+− →G
+n
+− →0 in R–Contra with a
+cotorsion R-contramodule C
+n
+and a flat R-contramodule G
+n
+. By Lemma 4.2, the
+R-contramodules C
+n
+are flat as extensions of flat R-contramodules Fn and G
+n
+.
+Let C• be the direct sum of contractible two-term complexes 0 − →C
+n id
+− →C
+n
+− →
+0 with the cohomological grading defined by the rule that Cn = C
+n
+⊕ C
+n+1
+. Let
+F• − →C• be the morphism of complexes whose components are the monomorphisms
+Fn − → C
+n
+and the compositions Fn − → Fn+1 − → C
+n+1
+. Then F• − → C• is a
+(termwise) monomorphism of complexes of R-contramodules. Let G• be the cokernel
+complex. Then there are short exact sequences of R-contramodules 0 − →C
+n+1
+− →
+Gn − →G
+n
+− →0. Once again, Lemma 4.2 tells us that the R-contramodules Gn are
+flat as extensions of flat R-contramodules. □
+Proposition 6.7. Let R be a complete, separated topological ring with a countable
+base of neighborhoods of zero consisting of open two-sided ideals. Then the category
+Com(R–Contraflat) of complexes of flat left R-contramodules is ℵ1-accessible. A complex of flat R-contramodules H• is ℵ1-presentable as an object of Com(R–Contraflat)
+if and only if all the R-contramodules Hn, n ∈ Z, are countably presentable.
+Proof. This is [34, Proposition 10.2]. The assertion follows from Propositions 4.6(a)
+and 1.2(b) (with κ = ℵ1 and λ = ℵ0). □
+Proof of Theorem 6.1. Taking P• = R[[{∗}]] to be the one-term complex corresponding to the freeR-contramodule with one generator R[[{∗}]] = R, one can immediately
+see that any complex F• satisfying the assumption of the theorem is acyclic in the
+abelian category R–Contra. Our task is to prove that the complex F• is pure acyclic,
+i. e., acyclic in the exact category R–Contraflat.
+20
+=============================
+Let F• be a complex of flat left R-contramodules. Using Corollary 6.6, we can
+find a short exact sequence of complexes of R-contramodules 0 − →F• − →C• − →
+G• − →0, where C• is a contractible complex of flat cotorsion R-contramodules and
+G• is a complex of flat R-contramodules. Then the complex C•, being a contractible
+complex of flat contramodules, is both pure acyclic and contraacyclic.
+Since the class of all acyclic complexes in an exact category is closed under kernels
+of termwise admissible epimorphisms and cokernels of termwise admissible monomorphisms, the complex F• is pure acyclic if and only if the complex G• is pure acyclic.
+On the other hand, in view of Lemma 2.5(a), the complex F• is contraacyclic if and
+only if the complex G• is contraacyclic. So we can consider G• instead of F• and
+assume that G• is contraacyclic. Our aim is to prove that G• is pure acyclic. What
+we have achieved here is that we know additionally that all the terms of the complex
+G• are quotient contramodules of cotorsion contramodules.
+By Proposition 6.7, we have anℵ1-accessible category K = Com(R–Contraflat). Furthermore, the ℵ1-presentable objects of K are precisely all the complexes of countably
+presentable flat R-contramodules. The full subcategory of pure acyclic complexes of
+flat R-contramodules is closed under directed colimits in K by Lemma 4.3(b). Denote
+by T ⊂ K the set of all (representatives of isomorphism classes of) pure acyclic complexes of countably presentable flatR-contramodules. Then all the objects from T are
+ℵ1-presentable in K. By Proposition 5.3, the full subcategory lim− →(ℵ1) T ⊂ K coincides
+with the full subcategory of pure acyclic complexes of flat R-contramodules. The
+complex G• is an object of K. Now Proposition 1.1 tells us that, in order to prove
+that G• belongs to lim− →(ℵ1) T, it suffices to check that, for every complex of countably presentable flat R-contramodules H•, any morphism of complexes H• − →G•
+factorizes through a complex from T.
+It is easy to represent H• as a quotient complex of a complex of (countably generated) projective R-contramodules Q•. So we have a short exact sequence of complexes
+of R-contramodules 0 − →P• − →Q• − →H• − →0. By Proposition 4.7, P• is also
+a complex of projective R-contramodules (in fact, of countably generated projective
+R-contramodules, by [34, Lemma 11.1]). Put T• = Tot(P• → Q• → H•). Then the
+complex of abelian groups HomR,•(T•, G•) is acyclic by Corollary 6.5. The complexes
+of abelian groups Hom R,•(P•, G•) and HomR,•(Q•, G•) are acyclic, since the complex
+G• is contraacyclic in R–Contra by assumption. Thus the complex of abelian groups
+HomR,•(H•, G•) is acyclic, too.
+We have shown that every morphism of complexes f : H• − →G• is homotopic to
+zero. Thus the morphism f factorizes through the cone of the identity endomorphism
+of the complex H•. The latter cone is a contractible (hence pure acyclic) complex of
+countably presentable flat left R-contramodules. So it belongs to T. □
+21
+=============================
+7. Cotorsion Pairs
+This section continues the discussion of category-theoretic background that was
+started in Section 2. Given an exact category K, a pair of classes of objects ( F, C) in
+K is said to be a cotorsion pair if C = F⊥1 and F = ⊥1C.
+For any class of objects S ⊂ K, the pair of classes C = S⊥1 and F = ⊥1C is a
+cotorsion pair in K. The cotorsion pair ( F, C) is said to be generated by the class of
+objects S.
+Dually to the definition in Section 2, a class of objects C ⊂ K is said to be cogenerating if for every object K ∈ K there exists an object C ∈ C together with an
+admissible monomorphism K − →C in K.
+Let (F, C) be a cotorsion pair in K such that the class F is generating and the class
+C is cogenerating in K. Then the cotorsion pair ( F, C) is said to be hereditary if any
+one of the following equivalent conditions holds:
+(1) the class F is closed under kernels of admissible epimorphisms in K;
+(2) the class C is closed under cokernels of admissible monomorphisms in K;
+(3) Ext 2
+K(F, C) = 0 for all F ∈ F and C ∈ C;
+(4) Ext n
+K(F, C) = 0 for all F ∈ F, C ∈ C, and n ≥ 1.
+The nontrivial implications are (1) =⇒ (4) and (2) =⇒ (4); they hold by Lemma 2.1
+and its dual version.
+A cotorsion pair ( F, C) is K is said to be complete if for every object K ∈ K there
+exist (admissible) short exact sequences
+0 − − →C ′ − − →F − − →K − − →0,(1)
+0 − − →K − − →C − − →F ′ − − →0 (2)
+in K with objects F , F ′ ∈ F and C, C ′ ∈ C. The short exact sequence (1) is said to
+be a special precover sequence. The short exact sequence (2) is said to be a special
+preenvelope sequence.
+The following result is known classically as the Eklof–Trlifaj theorem [12, Theorems 2 and 10]. Here, given a class of objects F ⊂ K, we denote by F⊕ ⊂ K the class of
+all direct summands of the objects from F. The notation Fil(S) ⊂ K was introduced
+in Section 2.
+Theorem 7.1. Let B be a locally presentable abelian category and S ⊂ B be a set of
+objects. Consider the cotorsion pair (F, C) in B generated by S. In this context:
+(a) if the class F is generating in B and the class C is cogenerating in B, then the
+cotorsion pair (F, C) is complete;
+(b) if the class Fil(S) is generating in B, then F = Fil(S)⊕.
+Proof. Part (a) is [38, Corollary 3.6]. Part (b) is [38, Theorem 4.8(a,d)]. See also [40,
+Theorems 3.3 and 3.4]. □
+The following result is closely related to Theorem 2.8.
+Theorem 7.2. Let B be a locally presentable abelian category with enough projective
+objects. Then the pair of classes of complexes of projective objects F = Com(Bproj)
+22
+=============================
+and contraacyclic complexes C = Acbctr(B) is a hereditary complete cotorsion pair
+(F, C) in the abelian category of complexes Com(B).
+Proof. This is [40, Theorem 7.3]. For a generalization, see [41, Theorem 6.16]. □
+Let (F, C) be a complete cotorsion pair in K and E ⊂ K be a full subcategory closed
+under extensions. We will say that the cotorsion pair ( F, C) restricts to a complete
+cotorsion pair in E if the pair of classes E ∩ F and E ∩ C is a complete cotorsion pair
+in (the inherited exact structure on) E.
+Lemma 7.3. Let K be an exact category and E ⊂ K be a full subcategory closed
+under extensions. Let (F, C) be a complete cotorsion pair in K. In this setting:
+(a) if E is closed under kernels of admissible epimorphisms in K and F ⊂ E, then
+the cotorsion pair (F, C) in K restricts to a complete cotorsion pair (F, E ∩ C) in E;
+(b) if E is closed under cokernels of admissible monomorphisms in K and C ⊂ E,
+then the cotorsion pair (F, C) in K restricts to a complete cotorsion pair (E ∩ F, C)
+in E.
+Furthermore, in both cases the restricted cotorsion pair (E ∩ F, E ∩ C) in E is
+hereditary whenever the cotorsion pair (F, C) in K is hereditary.
+Proof. This is [33, Lemmas 1.5 and 1.6]. □
+An exact category E is said to have exact directed colimits if all directed colimits
+exist in E and preserve (admissible) short exact sequences. The following important proposition goes back to [45, proofs of Lemma 5.2 and Proposition 5.3], [18,
+Propositions 3.1 and 3.2], and [2, proofs of Lemma 4.6 and Theorem 4.7].
+Proposition 7.4. Let E be an exact category with exact directed colimits and A ⊂ E
+be a full subcategory closed under extensions and cokernels of admissible monomorphisms in E. Then A is closed under transfinitely iterated extensions if and only if
+A is closed under directed colimits in E.
+Proof. This is [42, Proposition 8.1]. □
+In the following lemma, the class of objects F = ⊥1C ⊂ K is viewed as a full
+subcategory of K endowed with the exact structure inherited from K.
+Lemma 7.5. Let K be an exact category and C ⊂ K be a full subcategory. Put
+F = ⊥1C ⊂ K. Let C • be a complex in C. In this context:
+(a) For any (termwise admissible) short exact sequence 0 − → F • − → G• − →
+H • − →0 of complexes in F, the short sequence of complexes of abelian groups 0 − →
+Hom•
+K(H •, C•) − →Hom•
+K(G•, C•) − →Hom•
+K(F •, C•) − →0 is exact.
+(b) For any absolutely acyclic complex A• in F, any morphism of complexes A• − →
+C • is homotopic to zero.
+Proof. This is a generalization of the dual version of Lemma 2.5(a). Part (a) is
+obvious; and to prove part (b), one can observe that acyclicity of the complex of
+abelian groups Hom •
+K(A•, C•) follows from part (a). □
+23
+=============================
+In the next lemma, both the classes F and C ⊂ K are viewed as full subcategories
+endowed with the exact structures inherited from K.
+Lemma 7.6. Let K be an exact category and (F, C) be a cotorsion pair in K. Let F •
+be an acyclic complex in the exact category F and C • be an acyclic complex in the
+exact category C. Then, viewing both F • and C • as complexes in K, any morphism
+of complexes F • − →C • is homotopic to zero.
+Proof. This is [15, Lemma 3.9] or [29, Lemma B.1.8]. □
+8. Cotorsion Pair with Complexes of Cotorsion Contramodules
+The aim of this section is to prove a contramodule version of the theorem of
+Bazzoni, Cort´ es-Izurdiaga, and Estrada [2, Theorem 5.3]. The argument in [2] is
+based on cotorsion periodicity together with [15, Corollary 4.10]. The proof of the
+latter uses considerations of deconstructibility in the category of complexes.
+Such deconstructibility results have been established in full generality for
+Grothendieck abelian categories [44, Section 4], which does not cover our context. (Indeed, the directed colimits in R–Contra are not exact, while R–Contraflat is
+not an abelian category.) Our proof in this section does not use that much knowledge
+about deconstructibility, but is based on accessibility considerations instead.
+We start with the following proposition going back to [7, Lemma 1 and Proposition 2]. The definition of a deconstructible class was given in Section 2.
+Proposition 8.1. Let R be a complete, separated topological ring with a countable
+base of neighborhoods of zero consisting of open right ideals. Then the class of all flat
+left R-contramodules R–Contraflat is deconstructible in R–Contra.
+Proof. This is [38, Corollary 7.6]; see also [37, Corollary 13.9] for a generalization. □
+Let R be a complete, separated topological ring with a countable base of neighborhoods of zero consisting of open right ideals. The notation Ac(R–Contraflat) was
+introduced in Section 5, and the notation R–Contracot in Section 6.
+By [38, Corollary 7.8], the pair of classes F = R–Contraflat and C = R–Contracot is
+a complete cotorsion pair ( F, C) in the abelian category B = R–Contra (cf. Proposition 6.3). By Lemma 4.2 or Lemma 6.2, this cotorsion pair is also hereditary. In the
+case of modules over an associative ring R, these results go back to [12, Theorems 2
+and 10] and [7, Proposition 2 and Theorem 3].
+The following Theorem 8.3 is our contramodule generalization of [2, Theorem 5.3]
+(see also [9, Theorem 3.3] or [29, Lemma 5.1.1(b)] for a quasi-coherent sheaf version).
+In order to prove it, we need more restrictive assumptions.
+Remark 8.2. Before formulating the theorem, let us say a few words about relevant references. In the paper of Bazzoni, Cort´ es-Izurdiaga, and Estrada [2], the
+assertion of [2, Theorem 5.3] is deduced from the cotorsion periodicity theorem [2,
+24
+=============================
+Theorem 5.1(2)] and a result of Gillespie [15, Corollary 4.10]. In the context of quasicoherent sheaves, the assertion of [29, Lemma 5.1.1(b)] is likewise deduced from the
+cotorsion periodicity theorem for quasi-coherent sheaves. Both of these results for
+quasi-coherent sheaves were first stated by Christensen, Estrada, and Thompson [9,
+Theorem 3.3], but the proof contained a gap. In fact, the argument in [9, first
+paragraph of the proof of Lemma 3.2] is erroneous. Another proof of the cotorsion
+periodicity for quasi-coherent sheaves appeared in the paper [42, Theorem 10.2 and
+Corollary 10.4] by the present author and ˇSt ’ov´ ıˇ cek, while the error in [9] was subsequently corrected by Estrada, Gillespie, and Odaba¸ si in [14, Theorem 6.3(2) and
+Remark 6.7]. See [42, Remark 10.3] for a discussion.
+Theorem 8.3. Let R be a complete, separated topological ring with a countable base
+of neighborhoods of zero consisting of open two-sided ideals. Then the pair of classes
+of pure acyclic complexes of flat contramodules F = Ac(R–Contraflat) and arbitrary
+complexes of cotorsion contramodules C = Com(R–Contracot) is a hereditary complete
+cotorsion pair (F, C) in the abelian category of complexes of left R-contramodules
+B = Com(R–Contra).
+Proof. By Proposition 8.1, there exists a set of flat left R-contramodules S0 ⊂
+R–Contraflat such that R–Contraflat = Fil(S0). Denote by S ⊂ Com(R–Contra) the set
+of all contractible two-term complexes of (flat) left R-contramodules
+· · · − − →0 − − →S
+id
+− − →S − − →0 − − → · · ·
+(situated in arbitrary cohomological degrees) with S ∈ S0. Then all contractible
+two-term complexes of flat left R-contamodules, and in particular, all contractible
+two-term complexes of projective left R-contramodules belong to Fil(S). By [38,
+Lemma 4.6(d)], we have Fil(Fil(S)) = Fil(S); hence the class Fil(S) is closed under
+coproducts in B. So all contractible complexes of projective left R-contramodules
+belong to Fil(S). It follows easily that the class Fil(S) is generating in B.
+Let ( F′, C′) denote the cotorsion pair generated by S in B. By Lemmas 2.2
+and 2.3 (for i = 1), we have C′ ⊂ Com(R–Contracot). Conversely, by Lemma 2.4,
+Com(R–Contracot) ⊂ C′. We have shown that C′ = Com(R–Contracot) = C.
+The construction from the proof of Corollary 6.6 (based on Proposition 6.3) shows
+that any complex of R-contramodules can be embedded as a subcomplex into a complex of cotorsion R-contramodules. So the class C′ is cogenerating in Com(R–Contra).
+Therefore, both parts of Theorem 7.1 are applicable, and we can conclude that (F′, C′)
+is a complete cotorsion pair in B with F′ = Fil(S).
+Since the class of flat R-contramodules R–Contraflat is closed under extensions and
+directed colimits in R–Contra (see Section 3 and Lemma 4.2), it is also closed under
+transfinitely iterated extensions. Therefore, we have F′ ⊂ Com(R–Contraflat). Since
+the class of acyclic complexes in any exact category is closed under extensions, and
+the directed colimit functors are exact in R–Contraflat by Lemma 4.3(b), it follows
+that, moreover, F′ ⊂ Ac(R–Contraflat).
+Let us show that the full subcategory F′ is closed under directed colimits in
+Com(R–Contraflat). Indeed, in order to prove that F′ is closed under cokernels of
+25
+=============================
+admissible monomorphisms in Com(R–Contraflat), consider a short exact sequence
+0 − → F• − → G• − → H• − → 0 in Com(R–Contraflat). Then, for any complex
+C• ∈ Com(R–Contracot), we have a short exact sequence of complexes of abelian
+groups 0 − → HomR,•(H•, C•) − → HomR,•(G•, C•) − → HomR,•(F•, C•) − → 0 by
+Lemma 7.5(a). Therefore, if the complexes Hom R,•(G•, C•) and Hom R,•(F•, C•) are
+acyclic, then so is the complex Hom R,•(H•, C•). In view of Lemma 2.4, this means
+that one has H• ∈ F′ = ⊥1C whenever F• ∈ F′ and G• ∈ F′. On the other
+hand, the full subcategory F′ is closed under transfinitely iterated extensions in
+B = Com(R–Contra), hence also in Com(R–Contraflat), by Lemma 2.2. Applying
+Proposition 7.4, we come to the desired conclusion that F′ is closed under directed
+colimits in Com(R–Contraflat).
+By Proposition 5.3, all the complexes belonging to Ac(R–Contraflat) are directed
+colimits of pure acyclic complexes of countably presentable flat R-contramodules.
+By Proposition 4.7 and Lemma 2.7, all pure acyclic complexes of countably presentable flat R-contramodules are absolutely acyclic as complexes in R–Contraflat.
+By Lemmas 7.5(b) and 2.4, all absolutely acyclic complexes in R–Contraflat belong to F′ = ⊥1C. Thus all pure acyclic complexes of countably presentable flat
+R-contramodules belong to F′. Using the result of the previous paragraph, we can
+conclude that Ac(R–Contraflat) ⊂ F′. We have shown that F′ = Ac(R–Contraflat) = F.
+So we have constructed the desired complete cotorsion pair ( F, C) in B. It remains to observe that the cotorsion pair ( F, C) is hereditary, because the class C is
+closed under cokernels of admissible monomorphisms in B. This follows from the fact
+that the class R–Contracot is closed under cokernels of admissible monomorphisms in
+R–Contra (see the remarks preceding this theorem). □
+Corollary 8.4. Let R be a complete, separated topological ring with a countable base
+of neighborhoods of zero consisting of open two-sided ideals. Let F• be a complex of
+flat left R-contramodules. Then F• is a pure acyclic complex if and only if, for every
+complex of cotorsion left R-contramodules C•, all morphisms of complexes F• − →C•
+are homotopic to zero.
+Proof. Follows from Theorem 8.3 in view of Lemma 2.4. □
+9. Coderived Category of Flat Contramodules
+We start with spelling out the definition dual to the one in Section 2. Let E be
+an exact category with enough injective objects. A complex A• in E is said to be
+coacyclic (in the sense of Becker [4, Proposition 1.3.6(2)]) if, for every complex of
+injective objects J • in E, the complex of abelian groups Hom •
+E(A•, J •) is acyclic.
+The full subcategory of coacyclic complexes is denoted by Acbco(E) ⊂ Hot(E) or
+Acbco(E) ⊂ Com(E). The triangulated Verdier quotient category
+Dbco(E) = Hot(E)/Acbco(E)
+is called the ( Becker) coderived category of E.
+26
+=============================
+In this section, we are interested in the exact category of flat R-contramodules E =
+R–Contraflat. Consider the hereditary complete cotorsion pair F = R–Contraflat and
+C = R–Contracot in the ambient abelian categoryB = R–Contra (as per the discussion
+in Section 8). Let us introduce the notation R–Contracot
+flat for the intersection of the
+two full subcategories
+R–Contracot
+flat = R–Contraflat ∩ R–Contracot ⊂ R–Contra.
+By Lemma 7.3(a), the cotorsion pair ( F, C) in B restricts to a hereditary complete
+cotorsion pair ( R–Contraflat, R–Contracot
+flat) in the exact subcategory R–Contraflat =
+E ⊂ B. In other words, this means that there are enough injective objects in the exact
+category R–Contraflat, and these are precisely all the flat cotorsion R-contramodules.
+Corollary 9.1. Let R be a complete, separated topological ring with a countable base
+of neighborhoods of zero consisting of open two-sided ideals. Let F• be a complex of
+flat left R-contramodules. Then F• is a pure acyclic complex if and only if, for
+every complex of flat cotorsion left R-contramodules G•, all morphisms of complexes
+F• − →G• are homotopic to zero. In other words, a complex is coacyclic in the exact
+category R–Contraflat if and only if it is acyclic in R–Contraflat.
+Proof. Consider the abelian category B = Com(R–Contra) and the hereditary complete cotorsion pair F = Ac(R–Contraflat) and C = Com(R–Contracot) in B, as per
+Theorem 8.3. By Lemma 7.3(a), the cotorsion pair ( F, C) in B restricts to a hereditary complete cotorsion pair (F, E ∩ C) in the exact subcategory Com(R–Contraflat) =
+E ⊂ B. Now E ∩ C = Com(R–Contracot
+flat) is the full subcategory of all complexes of
+flat cotorsion R-contramodules. So we have F = ⊥1(E ∩ C) in the exact category E.
+In view of Lemma 2.4, the assertion of the corollary follows. □
+Corollary 9.2. Let R be a complete, separated topological ring with a countable
+base of neighborhoods of zero consisting of open two-sided ideals. Then the inclusion of additive/exact categories R–Contracot
+flat − →R–Contraflat induces a triangulated
+equivalence
+Hot(R–Contracot
+flat) ≃ Dbco(R–Contraflat) = D(R–Contraflat).
+Proof. Corollary 9.1 tells us that Dbco(R–Contraflat) = D(R–Contraflat). It follows immediately from the definitions that the functor Hot(R–Contracot
+flat) − →
+Dbco(R–Contraflat) is fully faithful. In other to prove that it is a triangulated
+equivalence, it remains to construct for every complex of flat R-contramodules
+F• a complex of flat cotorsion R-contramodules G• together with a morphism of
+complexes F• − →G• with a pure acyclic cone.
+For this purpose, we use Theorem 8.3. As explained in the proof of Corollary 9.1,
+the theorem implies that the pair of classes Ac(R–Contraflat) and Com(R–Contracot
+flat)
+is a hereditary complete cotorsion pair in Com(R–Contraflat). Consider a special
+preenvelope sequence (2) from Section 7 for the object F• ∈ Com(R–Contraflat) with
+respect to this complete cotorsion pair. We get a short exact sequence of complexes
+of flat R-contramodules 0 − →F• − →G• − →H• − →0 with G• ∈ Com(R–Contracot
+flat)
+and H• ∈ Ac(R–Contraflat). Since the total complex Tot( F• → G• → H•) is pure
+27
+=============================
+acyclic, it follows that the cone of the morphism of complexes F• − →G• also belongs
+to Ac(R–Contraflat). □
+10. Contraderived Category of Cotorsion Contramodules
+The aim of this section is to prove a contramodule generalization of [36, Corollary 7.21]. The argument in [36, Section 7.7] for the existence of the relevant cotorsion pair uses considerations of deconstructibility in the category of complexes.
+As in Section 8 above, our proof in this section partly substitutes information about
+deconstructibility by an accessibility argument.
+Let R be a complete, separated topological ring with a countable base of neighborhoods of zero consisting of open right ideals. We are interested in the exact
+category of cotorsion R-contramodules E = R–Contracot (with the exact structure
+inherited from the abelian exact structure on R–Contra). Consider the hereditary
+complete cotorsion pair F = R–Contraflat and C = R–Contracot in the abelian category B = R–Contra. By Lemma 7.3(b), the cotorsion pair ( F, C) in B restricts to a
+hereditary complete cotorsion pair ( R–Contracot
+flat, R–Contracot) in the exact category
+R–Contracot = E ⊂ B. In other words, this means that there are enough projective
+objects in the exact category R–Contracot, and these are precisely all the flat cotorsion
+R-contramodules.
+In the following theorem, which is our contramodule generalization of a construction of complete cotorsion pair from [36, proof of Theorem 7.19], we need more
+restrictive assumptions. (See also [29, Lemma 5.1.9(b)] for a quasi-coherent sheaf
+version, and [16, Proposition 3.2, Theorem 5.5, and Section 5.3] or [17, Lemma 4.9]
+for an abstract approach covering Grothendieck categories.)
+Theorem 10.1. Let R be a complete, separated topological ring with a countable
+base of neighborhoods of zero consisting of open two-sided ideals. Then the pair of
+classes of arbitrary complexes of flat contramodules F = Com(R–Contraflat) and complexes of cotorsion contramodules contraacyclic as complexes in R–Contra, i. e., C =
+Com(R–Contracot) ∩ Acbctr(R–Contra), is a hereditary complete cotorsion pair (F, C)
+in the abelian category of complexes of left R-contramodules B = Com(R–Contra).
+Proof. The argument bears some similarity to the proof of Theorem 8.3. By Proposition 8.1, there exists a set of flat R-contramodules S0 ⊂ R–Contraflat such that
+R–Contraflat = Fil(S0). Denote by S1 ⊂ Com(R–Contra) the set of all contractible
+two-term complexes of (flat) R-contramodules
+· · · − − →0 − − →S
+id
+− − →S − − →0 − − → · · ·
+(situated in arbitrary cohomological degrees) with S ∈ S0. Let S2 ⊂ Com(R–Contra)
+be the set of (representatives of the isomorphism classes of) all complexes of countably presentable flat R-contramodules. By Proposition 6.7, all the complexes of flat
+R-contramodules are directed colimits of complexes from S2. Put S = S1 ∪ S2. As
+28
+=============================
+explained in the proof of Theorem 8.3, the class Fil(S) (and even Fil(S1)) is generating
+in B.
+Let (F′, C′) denote the cotorsion pair generated by S in B. By Lemmas 2.2 and 2.3
+(for i = 1), we have C′ ⊂ Com(R–Contracot). Conversely, by Lemma 2.4, all contractible complexes of cotorsion left R-contramodules belong to C′.
+The construction from the proof of Corollary 6.6 (based on Proposition 6.3) shows
+that any complex of R-contramodules can be embedded as a subcomplex into a
+contractible complex of cotorsion R-contramodules. So the class C′ is cogenerating
+in Com(R–Contra). Therefore, both parts of Theorem 7.1 are applicable, and we have
+shown that ( F′, C′) is a complete cotorsion pair in B with F′ = Fil(S). Similarly to
+the proof of Theorem 8.3, it follows that F′ ⊂ Com(R–Contraflat).
+Continuing to argue similarly to the proof of Theorem 8.3, one shows that the full
+subcategory F′ is closed under directed colimits inCom(R–Contraflat). Therefore, F′ =
+Com(R–Contraflat) = F (since S2 ⊂ F′). In particular, all the complexes of projective
+left R-contramodules belong to F′. By the definition and in view of Lemma 2.4, it
+follows that C′ ⊂ Acbctr(R–Contra).
+Conversely, let C• be a complex of cotorsion R-contramodules that is contraacyclic
+as a complex in R–Contra. Let F• be a complex of flat left R-contramodules. Let us
+show that Ext1
+B(F•, C•) = 0. To this end, we will need to recall yet another complete
+cotorsion pair.
+According to Theorem 7.2, the pair of classes (Com(R–Contraproj), Acbctr(R–Contra))
+is a hereditary complete cotorsion pair in Com(R–Contra). By Lemma 7.3(a), this cotorsion pair restricts to a hereditary complete cotorsion pair in the exact subcategory
+Com(R–Contraflat) ⊂ Com(R–Contra) formed by the pair of classesCom(R–Contraproj)
+and Com(R–Contraflat) ∩ Acbctr(R–Contra). According to Theorems 5.1 and 6.1, we
+have Com(R–Contraflat) ∩ Acbctr(R–Contra) = Ac(R–Contraflat). We have shown that
+the pair of classes ( Com(R–Contraproj), Ac(R–Contraflat)) is a hereditary complete
+cotorsion pair in Com(R–Contraflat).
+For our purposes, we need either a special precover sequence (1), or a special
+preenvelope sequence (2) for the complex F• with respect to this cotorsion pair in
+Com(R–Contraflat). Both are equally suitable. For example, let 0 − →H• − →P• − →
+F• − → 0 be a special precover sequence; so P• ∈ Com(R–Contraproj) and H• ∈
+Ac(R–Contraflat). Since F• ∈ Com(R–Contraflat) and C• ∈ Com(R–Contracot), we
+have a short exact sequence of complexes of abelian groups 0 − →HomR,•(F•, C•) − →
+HomR,•(P•, C•) − →HomR,•(H•, C•) − →0.
+Now the complex Hom R,•(P•, C•) is acyclic since C• ∈ Acbctr(R–Contra). Furthermore, the complex C• is acyclic in R–Contra by Lemma 2.6, hence it is also
+acyclic in R–Contracot by the cotorsion periodicity theorem for contramodules [34,
+Corollary 12.4]. As the complex H• is acyclic in R–Contraflat, it follows by virtue
+of Lemma 7.6 that the complex Hom R,•(H•, C•) is acyclic. Therefore, the complex
+HomR,•(F•, C•) is acyclic, too. Applying Lemma 2.4, we conclude that Ext1
+B(F•, C•) =
+0. Thus C′ = Com(R–Contracot) ∩ Acbctr(R–Contra) = C.
+29
+=============================
+We have obtained the desired complete cotorsion pair ( F, C) in Com(R–Contra),
+and it only remains to show that it is hereditary. Indeed, the class F is closed under
+kernels of admissible epimorphisms in B by Lemma 4.2. □
+Corollary 10.2. Let R be a complete, separated topological ring with a countable
+base of neighborhoods of zero consisting of open two-sided ideals. Let C• be a complex
+of cotorsion left R-contramodules. Then the following two conditions are equivalent:
+(1) for every complex of projective left R-contramodules P•, any morphism of
+complexes P• − →C• is homotopic to zero;
+(2) for every complex of flat cotorsion left R-contramodules G•, any morphism
+of complexes G• − →C• is homotopic to zero.
+In other words, C• is contraacyclic as a complex in R–Contra if and only if C• is
+contraacyclic as a complex in R–Contracot.
+Proof. Consider the abelian category B = Com(R–Contra) and the hereditary
+complete cotorsion pair F = Com(R–Contraflat) and C = Com(R–Contracot) ∩
+Acbctr(R–Contra) in B, as per Theorem 10.1. By Lemma 7.3(b), the cotorsion pair
+(F, C) in B restricts to a hereditary complete cotorsion pair ( E ∩ F, C) in the exact
+subcategory Com(R–Contracot) = E ⊂ B. Now E ∩ F = Com(R–Contracot
+flat) is the
+full subcategory of all complexes of flat cotorsion R-contramodules. So we have
+C = (E ∩ F)⊥1 in the exact category E. In view of Lemma 2.4, the assertion of the
+corollary follows. □
+Corollary 10.3. Let R be a complete, separated topological ring with a countable
+base of neighborhoods of zero consisting of open two-sided ideals. Then the inclusion of additive/exact categories R–Contracot
+flat − →R–Contracot induces a triangulated
+equivalence
+Hot(R–Contracot
+flat) ≃ Dbctr(R–Contracot).
+Proof. Corollary 10.2 tells us that Acbctr(R–Contracot) = Com(R–Contracot) ∩
+Acbctr(R–Contra). It follows immediately from the definitions that the functor
+Hot(R–Contracot
+flat) − →Dbctr(R–Contracot) is fully faithful. In order to prove that it
+is a triangulated equivalence, it remains to construct for every complex of cotorsion
+R-contramodules C• a complex of flat cotorsion R-contramodules G• together with
+a morphism of complexes G• − →C• with a contraacyclic cone.
+For this purpose, we use Theorem 10.1. As explained in the proof of Corollary 10.2,
+the theorem implies that the pair of classesCom(R–Contracot
+flat) and Acbctr(R–Contracot)
+is a hereditary complete cotorsion pair in Com(R–Contracot). Consider a special
+precover sequence (1) for the object C• ∈ Com(R–Contracot) with respect to this
+complete cotorsion pair. We get a short exact sequence of complexes of cotorsion
+R-contramodules 0 − →B• − →G• − →C• − →0 with G• ∈ Com(R–Contracot
+flat) and
+B• ∈ Acbctr(R–Contracot). Since the total complex Tot( B• → G• → C•) is contraacyclic in R–Contracot by Lemma 2.5(a), it follows that the cone of the morphism of
+complexes G• − →C• also belongs to Acbctr(R–Contracot). □
+30
+=============================
+11. Five Constructions of the Contraderived Category
+Now we can formulate the theorem promised in the introduction, summarizing our
+results generalizing Neeman’s theorem [26, Theorem 8.6] and the related implications
+of the theorem of Bazzoni, Cort´ es-Izurdiaga, and Estrada [2, Theorem 5.3].
+Theorem 11.1. Let R be a complete, separated topological ring with acountable base
+of neighborhoods of zero consisting of open two-sided ideals. Let F• be a complex of
+flat left R-contramodules. Then the following six conditions are equivalent:
+(ic) for every complex of projective left R-contamodules P•, any morphism of
+complexes of R-contramodules P• − →F• is homotopic to zero;
+(iic) F• is an acyclic complex of R-contramodules with flat R-contramodules of
+cocycles;
+(iiic) F• can be obtained from contractible complexes of flat R-contramodules using
+extensions and directed colimits;
+(ivc) F• is an ℵ1-directed colimit of total complexes of short exact sequences of
+complexes of countably presentable flat R-contramodules;
+(vc) for every complex of cotorsion left R-contramodules C•, any morphism of
+complexes of R-contramodules F• − →C• is homotopic to zero;
+(vic) for every complex of flat cotorsion left R-contramodules G•, any morphism
+of complexes of R-contramodules F• − →G• is homotopic to zero.
+Proof. The implication (ii c) =⇒ (ic) is Theorem 5.1.
+The implication (i c) =⇒ (iic) is Theorem 6.1.
+The equivalences (iic) ⇐ ⇒(iiic) ⇐ ⇒(ivc) are provided by [34, Theorem 13.2].
+The equivalence (iic) ⇐ ⇒(vc) is Corollary 8.4.
+The equivalence (iic) ⇐ ⇒(vic) is Corollary 9.1. □
+Finally, we deduce a corollary about an equivalence of the “flat”, “projective”, “flat
+cotorsion”, “Verdier quotient by contraacyclic”, and “Verdier quotient of cotorsion
+by contraacyclic” constructions of the contraderived category Dbctr(R–Contra). It
+should be compared with [43, Theorems 4.12, 4.13, and 5.7].
+Corollary 11.2. Let R be a complete, separated topological ring with a countable
+base of neighborhoods of zero consisting of open two-sided ideals. Then the inclusions
+of additive/exact/abelian categories R–Contraproj − →R–Contraflat − →R–Contra induce equivalences of triangulated categories
+Hot(R–Contraproj) ≃ D(R–Contraflat) = Dbctr(R–Contraflat) ≃ Dbctr(R–Contra).
+Furthermore, the inclusions of additive/exact/abelian categories R–Contracot
+flat − →
+R–Contraflat and R–Contracot
+flat − → R–Contracot − → R–Contra induce equivalences
+of triangulated categories
+Hot(R–Contracot
+flat) ≃ Dbco(R–Contraflat) = D(R–Contraflat)
+and
+Hot(R–Contracot
+flat) ≃ Dbctr(R–Contracot) ≃ Dbctr(R–Contra).
+31
+=============================
+Proof. The functor Hot(R–Contraproj) − →Dbctr(R–Contra) is a triangulated equivalence by Theorem 2.8. In fact, Theorem 2.8 provides more information than it
+explicitly says. For every complex of left R-contramodules M•, there exists a complex of projective left R-contramodules P• together with a morphism of complexes
+P• − →M• with a contraacyclic cone.
+The assertion that the functor D(R–Contraproj) − →D(R–Contraflat) is a triangulated equivalence is a corollary of Theorem 11.1 (i c) ⇔ (iic). We apply Lemma 2.9.
+Consider a complex of flat left R-contramodules F•. Then, as a particular case of
+the previous paragraph, there exists a complex of projective left R-contramodules
+P• together with a morphism of complexes P• − →F• with a contraacyclic cone.
+The cone, being a contraacyclic complex of flat R-contramodules, is consequently an
+acyclic complex in the exact category R–Contraflat. So P• − →F• is an isomorphism
+in D(R–Contraflat). Furthermore, every complex of projective R-contramodules that
+is acyclic in R–Contraflat is contractible, again by Theorem 11.1 (ic) ⇔ (iic) or by [34,
+Proposition 12.1]. The desired conclusion follows.
+One has Dbctr(R–Contraflat) = D(R–Contraflat) = Dbco(R–Contraflat) by Theorem 11.1 (i c) ⇔ (iic) ⇔ (vic). The triangulated equivalence Hot(R–Contracot
+flat) ≃
+D(R–Contraflat) is the result of Corollary 9.2. The triangulated equivalence
+Hot(R–Contracot
+flat) ≃ Dbctr(R–Contracot) is the result of Corollary 10.3.
+Finally, the triangulated functor Dbctr(R–Contracot) − →Dbctr(R–Contra) induced
+by the inclusion of exact/abelian categories R–Contracot − →R–Contra is well-defined
+by Corollary 10.2. This functor is a triangulated equivalence, since both the composition Hot(R–Contracot
+flat) − →Dbctr(R–Contraflat) − →Dbctr(R–Contra) and the functor
+Hot(R–Contracot
+flat) − →Dbctr(R–Contracot) are triangulated equivalences. □
+Question 11.3. It would be very interesting to extend the result of Theorem 11.1
+(or some parts of it) to complete, separated topological rings R with a countable
+base of neighborhoods of zero consisting of open right ideals. Is such a generalization
+true? See [34, Questions 9.8, 11.2, and 13.3] for further discussion.
+References
+[1] J. Ad´ amek, J. Rosick´ y. Locally presentable and accessible categories. London Math. Society
+Lecture Note Series 189, Cambridge University Press, 1994.
+[2] S. Bazzoni, M. Cort´ es-Izurdiaga, S. Estrada. Periodic modules and acyclic complexes.Algebras
+and Represent. Theory 23, #5, p. 1861–1883, 2020. arXiv:1704.06672 [math.RA]
+[3] S. Bazzoni, M. Hrbek, L. Positselski. Fp-projective periodicity. Journ. of Pure and Appl. Algebra
+228, #3, article ID 107497, 24 pp., 2024. arXiv:2212.02300 [math.CT]
+[4] H. Becker. Models for singularity categories. Advances in Math. 254, p. 187–232, 2014.
+arXiv:1205.4473 [math.CT]
+[5] A. Beilinson, V. Drinfeld. Quantization of Hitchin’s integrable system and Hecke eigensheaves.
+February 2000. Available from http://www.math.utexas.edu/~benzvi/Langlands.html or
+http://math.uchicago.edu/~drinfeld/langlands.html
+[6] D. J. Benson, K. R. Goodearl. Periodic flat modules, and flat modules for finite groups. Pacific
+Journ. of Math. 196, #1, p. 45–67, 2000.
+32
+=============================
+[7] L. Bican, R. El Bashir, E. Enochs. All modules have flat covers. Bulletin of the London Math.
+Society 33, #4, p. 385–390, 2001.
+[8] T. B¨ uhler. Exact categories. Expositiones Math. 28, #1, p. 1–69, 2010. arXiv:0811.1480
+[math.HO]
+[9] L. W. Christensen, S. Estrada, P. Thompson. The stable category of Gorenstein flat sheaves
+on a noetherian scheme. Proc. of the Amer. Math. Soc. 149, #2, p. 525–538, 2021.
+arXiv:1904.07661 [math.AC]
+[10] L. W. Christensen, H. Holm. The direct limit closure of perfect complexes. Journ. of Pure and
+Appl. Algebra 219, #3, p. 449–463, 2015. arXiv:1301.0731 [math.RA]
+[11] W. Crawley-Boevey. Locally finitely presented additive categories. Communicat. in Algebra 22,
+#5, p. 1641–1674, 1994.
+[12] P. C. Eklof, J. Trlifaj. How to make Ext vanish. Bull. of the London Math. Soc. 33, #1,
+p. 41–51, 2001.
+[13] S. Estrada, X. Fu, A. Iacob. Totally acyclic complexes. Journ. of Algebra 470, p. 300–319,
+2017. arXiv:1603.03850 [math.AC]
+[14] S. Estrada, J. Gillespie, S. Odaba¸ si. K-flatness in Grothendieck categories: application to quasicoherent sheaves. Collectanea Math. 76, #2, p. 435–454, 2025. arXiv:2306.04816 [math.AG]
+[15] J. Gillespie. The flat model structure on Ch(R). Trans. of the Amer. Math. Soc. 356, #8,
+p. 3369–3390, 2004.
+[16] J. Gillespie. Cotorsion pairs and degreewise homological model structures. Homology, Homotopy, and Appl. 10, #1, p. 283–304, 2008.
+[17] J. Gillespie. Models for mock homotopy categories of projectives. Homology, Homotopy, and
+Appl. 18, #1, p. 247–263, 2016. arXiv:1412.4082 [math.AT]
+[18] J. Gillespie. On Ding injective, Ding projective and Ding flat modules and complexes. Rocky
+Mountain Journ. of Math. 47, #8, p. 2641–2673, 2017. arXiv:1512.05999 [math.AC]
+[19] P. Jørgensen. The homotopy category of complexes of projective modules. Advances in Math.
+193, #1, p. 223–232, 2005. arXiv:math.RA/0312088
+[20] M. Kashiwara, P. Schapira. Categories and sheaves. Grundlehren der mathematischen Wissenschaften, 332, Springer, 2006.
+[21] B. Keller. Koszul duality and coderived categories (after K. Lef` evre). October 2003. Available
+from http://webusers.imj-prg.fr/~bernhard.keller/publ/index.html
+[22] B. Keller, W. Lowen, P. Nicol´ as. On the (non)vanishing of some “derived” categories of curved
+dg algebras. Journ. of Pure and Appl. Algebra 214, #7, p. 1271–1284, 2010. arXiv:0905.3845
+[math.KT]
+[23] H. Krause. Functors on locally finitely presented additive categories. Colloquium Math. 75, #1,
+p. 105–132, 1998.
+[24] H. Lenzing. Homological transfer from finitely presented to infinite modules. Abelian group
+theory (Honolulu, Hawaii) , Lecture Notes in Math. 1006, Springer, Berlin, 1983, p. 734–761.
+[25] S. Mac Lane. Categories for the working mathematician. Second edition. Graduate Texts in
+Mathematics, 5. Springer-Verlag, New York, 1998.
+[26] A. Neeman. The homotopy category of flat modules, and Grothendieck duality. Inventiones
+Math. 174, #2, p. 255–308, 2008.
+[27] L. Positselski. Homological algebra of semimodules and semicontramodules: Semi-infinite
+homological algebra of associative algebraic structures. Appendix C in collaboration with
+D. Rumynin; Appendix D in collaboration with S. Arkhipov. Monografie Matematyczne vol. 70,
+Birkh¨ auser/Springer Basel, 2010. xxiv+349 pp.arXiv:0708.3398 [math.CT]
+[28] L. Positselski. Two kinds of derived categories, Koszul duality, and comodule-contramodule
+correspondence. Memoirs of the American Math. Society 212, #996, 2011. vi+133 pp.
+arXiv:0905.2621 [math.CT]
+[29] L. Positselski. Contraherent cosheaves on schemes. Electronic preprint arXiv:1209.2995v23
+[math.CT].
+33
+=============================
+[30] L. Positselski. Contramodules. Confluentes Math. 13, #2, p. 93–182, 2021. arXiv:1503.00991
+[math.CT]
+[31] L. Positselski. Semi-infinite algebraic geometry of quasi-coherent sheaves on ind-schemes:
+Quasi-coherent torsion sheaves, the semiderived category, and the semitensor product.
+Birkh¨ auser/Springer Nature, Cham, Switzerland, 2023. xix+216 pp. arXiv:2104.05517
+[math.AG]
+[32] L. Positselski. Differential graded Koszul duality: An introductory survey. Bulletin of the London Math. Society 55, #4, p. 1551–1640, 2023. arXiv:2207.07063 [math.CT]
+[33] L. Positselski. Local, colocal, and antilocal properties of modules and complexes over commutative rings. Journ. of Algebra 646, p. 100–155, 2024. arXiv:2212.10163 [math.AC]
+[34] L. Positselski. Flat comodules and contramodules as directed colimits, and cotorsion periodicity. Journ. of Homotopy and Related Struct. 19, #4, p. 635–678, 2024. arXiv:2306.02734
+[math.RA]
+[35] L. Positselski. Notes on limits of accessible categories. Cahiers de topol. et g´ eom. diff´ er.
+cat´ egoriquesLXV, #4, p. 390–437, 2024. arXiv:2310.16773 [math.CT]
+[36] L. Positselski. Philosophy of contraherent cosheaves. Electronic preprint arXiv:2311.14179
+[math.AG].
+[37] L. Positselski, P. Pˇ r´ ıhoda, J. Trlifaj. Closure properties of lim− →C. Journ. of Algebra 606, p. 30–
+103, 2022. arXiv:2110.13105 [math.RA]
+[38] L. Positselski, J. Rosick´ y. Covers, envelopes, and cotorsion theories in locally presentable
+abelian categories and contramodule categories. Journ. of Algebra 483, p. 83–128, 2017.
+arXiv:1512.08119 [math.CT]
+[39] L. Positselski, J. ˇSt ’ov´ ıˇ cek. The tilting-cotilting correspondence.Internat. Math. Research Notices 2021, #1, p. 189–274, 2021. arXiv:1710.02230 [math.CT]
+[40] L. Positselski, J. ˇSt ’ov´ ıˇ cek. Derived, coderived, and contraderived categories of locally presentable abelian categories. Journ. of Pure and Appl. Algebra 226, #4, article ID 106883,
+2022, 39 pp. arXiv:2101.10797 [math.CT]
+[41] L. Positselski, J. ˇSt ’ov´ ıˇ cek. Coderived and contraderived categories of locally presentable abelian
+DG-categories. Math. Zeitschrift 308, #1, article no. 14, 2024, 70 pp. arXiv:2210.08237
+[math.CT]
+[42] L. Positselski, J. ˇSt ’ov´ ıˇ cek. Flat quasi-coherent sheaves as directed colimits, and quasicoherent cotorsion periodicity. Algebras and Represent. Theory 27, #6, p. 2267–2293, 2024.
+arXiv:2212.09639 [math.AG]
+[43] L. Positselski, J. ˇSt ’ov´ ıˇ cek. Contraderived categories of CDG-modules. Electronic preprint
+arXiv:2401.07021 [math.RA] .
+[44] J. ˇSt ’ov´ ıˇ cek. Deconstructibility and the Hill Lemma in Grothendieck categories.Forum Math.
+25, #1, p. 193–219, 2013. arXiv:1005.3251 [math.CT]
+[45] J. ˇSt ’ov´ ıˇ cek. On purity and applications to coderived and singularity categories. Electronic
+preprint arXiv:1412.1615 [math.CT] .
+[46] J. ˇSt ’ov´ ıˇ cek. Exact model categories, approximation theory, and cohomology of quasi-coherent
+sheaves. Advances in representation theory of algebras, p. 297–367, EMS Ser. Congr. Rep., Eur.
+Math. Soc., Z¨ urich, 2013.arXiv:1301.5206 [math.CT]
+Institute of Mathematics, Czech Academy of Sciences, ˇZitn´a 25, 115 67 Praha 1,
+Czech Republic
+Email address : positselski@math.cas.cz
+34

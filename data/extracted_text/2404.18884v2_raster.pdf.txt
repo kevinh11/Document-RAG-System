@@ -1,0 +1,1464 @@
+=============================
+arXiv:2404.18884v2 [econ.TH] 27 Feb 2025
+
+Reputation and Risk in Regimes
+
+Daniel Luo*
+
+March 3, 2025
+
+Abstract
+
+How valuable is reputation to a regime seeking to deter uprisings? I show the answer
+depends almost entirely on players’ strategic uncertainty over other players actions.
+Without higher-order uncertainty, reputational effects are overshadowed by stage-game
+strategic complementarities: any payoff attainable in the complete-information repeated game remains attainable in the corresponding reputation game. However, when
+agents face globalized uncertainty over their payoffs, the regime’s value for reputation
+rises sharply. In particular, the regime can leverage globalized strategic uncertainty to
+successful develop a reputation and secure their Stackelberg payoff in all pure equilibria of the reputation game, even as that same globalized strategic uncertainty forces
+them to their minimax payoff in the associated complete-information repeated game.
+Moreover, the globalized reputation game selects a unique pooling Markov equilibria
+among the continuum of Markov equilibria present in the complete-information game,
+refining predictions about equilibrium play. To establish these results, I develop new
+tools for analyzing non-normalized discounted repeated games with endogenous exit,
+where commitment actions vary with the regime’s patience.
+
+Keywords: Repeated Global Games, Reputation, Regime Change, Endogenous Exit.
+JEL Codes: C73, D74, 114.
+
+“Department of Economics, Massachusetts Institute of Technology. daniel57Qmit.edu.
+
+A previous version of this paper was circulated under “Reputation in Repeated Global Games of Regime
+Change.” Much of this paper was written when I was an undergraduate at Northwestern University. I thank
+George-Marios Angeletos, Alvaro Sandroni, Nina Fliegel, Drew Fudenberg, Eric Gao, Andrew Koh, Andrew
+Komo, Stephen Morris, Alessandro Pavan, Harry Pei, Udayan Vaidya, Alex Wolitzky, Muhamet Yildiz, and
+Alison Zhao for helpful feedback regarding this project. I also thank conference participants at Stonybrook
+and the Carroll Round for comments. This research was partially supported by the NSF Graduate Research
+Fellowship and the Northwestern University Baker program in undergraduate research. All opinions and
+remaining errors are my own.
+
+=============================
+1 Introduction
+
+“Am I going to die? AM I? ... Am I going out like Stan Chera?”
+- Donald Trump, after being diagnosed with Covid-19.
+
+For many autocrats, the fear of death looms large. Driven both by the prospect of permanent removal from their lucrative positions and by the horrific ways in which their predecessors in spirit have met their ends — Mussolini in Italy, Ceausescu in Romania, and Gadafh
+in Libya, among others — autocrats often take excessively cruel postures against dissent in
+order to stave off violent revolutions. Such violence is often costly both to the populace
+(as the recipients) and the regime (via sanctions, losses in credibility, and logistical costs),
+and thus prima facie should not be observed along the equilibrium path. Despite this observation, such cruelty is ubiquitous. One potential way to attempt to resolve this empirical
+puzzle with economic theory is to model repression as a costly signal, which may convey
+that (unsuccessful) dissent will be met with intense crackdowns, forestalling regime change.
+Such signaling may deter revolt by convincing would-be revolutionaries that failure would
+be dealt with harshly, driving down the expected size and success rate of revolta4
+
+However, the above logic, while colloquially compelling, is necessarily incomplete. First,
+so long as no regime actively enjoys punishing dissidents, signaling about preferences alone
+is insufficient to resolve lack-of-commitment problems and convince agents they will be punished in equilibriu 2} Second, whenever the regime cannot stave off the entire populace
+unanimously revolting, there always exists an equilibrium where everyone attacks and the
+regime is defeated, regardless of regime signaling incentives, Finally, since the regime always
+faces some probability of exit from the game (i.e. a nonzero probability of successful revolution), their effective discount rate (normalized by the exit probability) may be bounded away
+from 1, and hence even as they become arbitrarily patient they may not be incentivized to
+undertake costly actions today to secure future rewards tomorrow.
+
+In this paper, I analyze a minimal model of repeated regime change with exit which
+completes the above signaling intuition while delivering new economic insights. Formally, I
+study a repeated coordination game where a continuum of short-lived agents (the citizenry)
+
+decide whether or not to take a risky action (revolution) that succeeds if and only if the
+
+‘There is some empirical evidence such cost-benefit analysis is first order in driving protest size:
+(2022) write “Variation in turnout may reflect changes in the perceived benefits of the public
+good,” and call for more formal models to understand the dynamics of protest (including variations in their
+size).
+
+“Importantly, this is because the regime only punishes if the attack is unsuccessful; hence, in the static
+game levying punishment must always be a dominated strategy as long as it is costly for the regime.
+
+3See (1990) and |Milgrom and Roberts (1990) the “largest” rationalizable strategy in the regime
+
+change game remains an equilibrium regardless of the cost of failure.
+
+=============================
+mass of agents attacking is larger than some exogenous fundamental (the strength of the
+regime). While they make these decisions, a long-run agent (the regime) can choose to set
+the cost of failed coordination (i.e. punishments to dissidents) at some cost to themselves. If
+a revolution is ever successful, then the game ends, and the regime secures 0 payoff forever,
+while survival allows all players to live to (potentially) fight another day.
+
+This framework allows me to flexibly analyze several distinct informational environments
+by varying the strategic uncertainty that agents face about each other, the strength of the
+regime, and the regime’s preferences. First, I follow the approach of
+and in modeling signaling incentives by endowing the
+
+long-run player with a commitment type who always takes the same action, and allow a
+rational regime to imitate this commitment type as a way to signal they will take harsh
+actions in the future. Second, I follow the approach of and
+in endowing agents in the supermodular regime change game with
+private, idiosyncratic signals about the strength of the regime, instead of supposing it is
+common knowledge. I interpret these private signals as ideological disagreements among the
+citizenry as to the stability of the regime, which in turns causes higher-order uncertainty
+about the size of the revolution. Regime change is thus potentially thwarted by two different forces: persistent uncertainty about the cruelty of the regime, and transient, strategic
+uncertainty about the total proportion of fellow citizens who are engaging in the uprising.
+
+I show that, perhaps surprisingly, both channels of uncertainty are necessary to accomodate the unique prediction that the regime chooses to enact cruel punishments in order
+to deter revolution. Without globalized strategic uncertainty, I show not only that the feasible payoff set in the complete information game where the regime’s rationality is known
+is exactly the same as in the incomplete information game where the regime faces reputational incentives, but that the payoff set has an “anything goes” feature: it converges to
+(0, co) as the regime’s discount rate approaches 1. Moreover, each equilibrium payoff can be
+attained in Markov strategies which condition only on the (common) posterior belief about
+the regime’s type (Proposition [3)), defanging standard selection techniques in applied theory.
+Similarly, if the regime’s type is known but short-run players face idiosyncratic uncertainty
+about the exogenous fundamental, a folk theorem in pure strategies also holds, with the
+payoff set converging to |0,0o), though Markov strategies in this case select for the stage
+game Nash equilibrium: all agents always attack, the regime never punish dissidents, and
+regime change occur (almost) immediately (Proposition [4]. These negative results hold for
+all regime discount rates and agent information structures.
+
+The main result in this paper — Theorem|[I]— shows that combining reputational incentives
+
+for the regime with strategic uncertainty for the dissidents both guarantees the regime a high
+
+=============================
+payoff in pure strategies and admits a unique pure (Markovian) equillbetendt wherein the
+regime always punishes as-if they were the commitment type. Importantly, our result holds
+in the patient limit (i.e. the standard reputation limit in (1989), as
+idiosyncratic and aggregate uncertainty about the fundamental vanishes (i.e. the selection
+limit in -_ Consequently, I view Theorem [I] as making two
+distinct contributions. First, it provides a justification for selecting the government-preferred
+Markov perfect equilibrium in the complete information, perfectly coordinated game by
+jointly perturbing the regime’s type and the agents’ information. Second, it highlights the
+minimal modeling assumptions necessary to formally capture standard “deterrence” intuition
+for harsh punishment against dissent in repeated games with exit.
+
+Theorem [I]must overcome a few important technical hurdles which render standard selection arguments from the reputation or global games literature infeasible. First, since the rate
+at which the game ends depends on the regime’s action (in contrast to canonical reputation
+models), the regime’s Stackelberg action varies with the discount rate, and thus characterizing whether the regime benefits from commitment in the patient limit can be difficult. ‘To
+resolve this issue, Proposition [2] establishes the existence of a strongman effect: more patient
+regimes care about the future more, and thus are crueler, which may be of independent
+interest when understanding variation in autocratic behavior. Methodologically, it is proven
+via a a novel comparative statics technique for discounted payoff streams which cross 0 at
+most once from below. Second, so long as there is a positive probability of exit, payoffs
+normalized by the discount rate (as is standard in the canonical repeated games literature),
+are vacuous in our setting — all discounted payoff streams converge to 0 in the patient limit.
+Consequently, to build a nontrivial theory of payoffs, the results of this paper are all written
+for non-normalized payoff streams, even though this implies the regime’s lack of commitment
+problem may be first order even in the patient Limit I resolve this problem by leveraging
+the symmetry of the underlying global game to show the optimal commitment posture is
+endogenously chosen in such a way that the implied dynamic enforcement constraint must
+still always be satisfied in the patient limit (Lemma [3]. These results may be of interest
+to the development of more general political economy models with exit, as they clarify abstractly the distortions exit can have on players’ strategic considerations in the repeated
+
+game’). Consequently, I view these results as an independent contribution of this paper.
+
+*Throughout the paper I focus on pure-strategy Nash equilibrium. For the permissive equilibrium results
+— Propositions[3] and [4] this is without loss of generality. However, this may not be true for the main positive
+result; understanding the payoff set with mixed strategies is a promising diretion for future research, and is
+partially discussed in Proposition [5]
+
+°This is never a problem in normalized repeated games, since the principal gains at most units of
+future consumption deviating, and hence any nonzero punishment enforces actions today as 6 > 1.
+
+°Indeed, the political science literature has explicitly written that exit can affect the efficiency of equilibria
+
+=============================
+The remainder of this paper is organized as follows. I first review the related literature.
+Section 2 introduces the formal model, and establishes some preliminary observations. Section 3 analyzes the sets of feasible payoffs when either there is no global games structure
+or reputational incentives. Finally, Section 4 presents the main results and some relevant
+corollaries. Section 5 discusses variations and potential directions for future work. All proofs
+
+are in Appendix A. Appendix B contains supplementary material.
+
+Related Literature. My modeling choices draw from and contribute to several distinct
+
+strands of literature. First, the idea reputation formation can benefit a long-lived player
+
+by signaling they will play a commitment action was first formalized and introduced b
+
+(1989 endl iilerorn and Baberts (1982) for the chain-store came [Fudeabers and Levind
+and |Fudenberg and Levine (1992) generalized this idea to arbitrary stage games and
+arbitrary monitoring structures, using concentration results in Bayesian learning.
+and show a stylized form_of exit can lead_to “reputational failure”
+
+2004) consider the sustain2021)) show that in
+
+complete information games, unique payoff selection need not imply unique equilibrium se
+results even if the long-lived player lives forever.
+
+ability of reputation in incomplete monitoring games, while
+
+lection: there may be a continuum of behaviors associated with a unique Stackelberg payoff.
+In contrast, reputation is a strictly asymptotic phenomenon in my model, and I obtain a
+unique equilibrium prediction. Finally, the observation exit probabilities and future patience
+can impact a model in distinct ways even if they behave the same way in the long-run
+
+player’s discounted payoff was also pointed out by [Pei (2024 and |Pei
+
+and community enforcement models, respectively, though in his framework player’s records
+
+in reputation
+
+are endogenous and exit is exogenous, while the opposite is true in my model. Consequently,
+the driving forces behind our selection results are distinct.
+second, I draw from the literature on global games, first pioneered by
+1993) for investment games snd{Morsis and Shin for regime change games. |Frankel et_al.
+2003)) generalize the selection criteria for arbitrary supermodular games and give conditions for the selection of the risk-dominant equilibrium. A review of the early literature can
+be found in (2003). show in the static game that regime
+
+interference in short-run player coordination frictions (via “signal-jamming”) may lead to
+
+equilibrium multiplicity, while Inostroza_ and Pava (2024 show that if the regime has commitment, their ability to design additional information may select a unique rationalizable
+strategy. Further afield, |Boleslavsky et_alj (2021)) study the effect of regime commitment
+in the patient limit: |Acemoglu and Robinsonl (2006) writes “These considerations make politically powerful
+
+eroups fear losing power...even when such change will benefit society as a whole.”
+
+=============================
+to information on a global regime change game,
+sndMorris and Sharlmobs (2023}) studies how to flexibly change agent payoffs from success
+to maximize the probability of successful revolution, snalMorris and Shadimetn| study
+endogenous responses of revolutionaries in response to distinct repression structures. Finally,
+show multiplicity may arise if the regime has signaling incentives when
+they take their action, while (2021\) show uniqueness can prevail if
+
+the regime’s action is unobserved.
+
+Global games have also been applied to dynamic supermodular games, though often
+standard methods are insufficient to select for a unique equilibrium.
+| ae ee study the consequences of multiplicity in a dynamic model
+of regime change with a persistent fundamental. Importantly, multiplicity in these papers
+are driven by endogenous learning due to the persistent fundamental; while in my model the
+
+state is independently drawn in each period and multiplicity results from endogenous learning
+
+about the regime’s persistent type. leverages the exit structure of a dynamic
+symmetric investment game to obtain some unique predictions.
+study a dynamic supermodular game and show how recursive variations on standard
+methods can select for the unique Markov perfect equilibria in the globalized informational
+environment; in particular, their results highlight that Markov selection in dynamic global
+games may be a natural desiderata.
+
+The closest paper to mine is , Which is the only other paper to study a
+dynamic global game where a policymaker faces reputational incentives. In this model, agents
+observe signals about a persistent state, and thus the learning dynamics about the exogenous
+fundamental imply reputational effects overwhelm coordination effects, and no agent attacks
+in the unique equilibrium (and so the regime never needs to take a costly action). Conversely,
+in my model the state is transient, and thus the interaction between coordination affects and
+reputational effects are more subtle: some agents may attack, but the regime on-path will
+have to incur costly punishments. Moreover, in his model the regime undertakes a costly
+action to defend against the attack, while in mine the regime takes a costly action after the
+attack has been deterred. ‘The stark behavioral differences in our models highlight the subtle
+economic interaction between the dynamic incentives for the regime and agent stage-game
+complementarities. Importantly, because the regime never attacks in the model of
+bor) I see my framework — where costs are levied only if the regime survives — as a more
+natural way to model situations where costly regime actions are observed on path (i.e. the
+
+autocrat’s problem in the motivating example).
+
+=============================
+2 Model
+
+2.1 The Stage Game
+
+There exist a single long-run player 1 (the “regime”) and a continuum of short-run players
+2; (the “population”). Before any player acts, nature draws a state 6 € R from a full-support
+distribution Py, with mean p and variance T < oo. Each short-run player 2; observes a private
+signal 7; = 6+ ¢e;, where ¢ > O is a parameter determining the strength of correlation of
+the noise, and €; ~ F. is some idiosyncratic noise drawn i.i.d. across players. I impose the
+
+following assumptions on the information structure.
+Assumption 1 (Informational Assumptions). The following hold.
+
+(1) F. and Py admit strictly positive, bounded continuous densities; F. is symmetric around
+
+Q, and Po is symmetric around pL € (5, 1).
+
+(2) The first-order conditional distribution Fo(-\x) has strictly positive density and is de
+creasing in its second argument.
+
+(3) The second-order conditional distribution F),(-|x) has strictly positive density and is
+
+decreasing in its second argument.
+
+That F. is symmetric can be interpreted as a requirement that players’ private signals are
+unbiased white noise. Similarly, that Py is symmetric around its mean p can be interpreted
+as the common belief agents’ hold after observing a public, unbiased signal about some fixed
+state j, after coming in with an improper prior (see for example, (2003).
+The requirement that p> is imposed to ensure the state is not, on average, in the “bad”
+dominance region, where strategic interaction is irrelevant 7|
+
+Assumption [I] also guarantees F(x) admits a strictly positive density; along with the
+additive noise structure, this implies the conditional beliefs F),(2|@) are decreasing in the
+realized state. Moreover, Assumption [1] and the additive structure of noise are sufficient to
+imply the distributions in Parts (2) and (3) are differentiable in their conditioning argument.
+
+Together, these smoothness assumptions are an MLRP-like condition that ensures a first
+order approach is valid, and are standard in the literatures
+
+‘I only need the third part of Assumption (1.1) for payoff guarantee results; for negative results where
+there is a continuum of payoffs or the regime attains their minimax payoff, it is not necessary.
+
+*These technical assumptions are satisfied by all canonical global games information structures; in particular, normal-normal updating satisfies these conditions.
+
+=============================
+After observing their private signals, short-run agents take an action a; € {0,1}. Let
+A = | a;di be the total mass of agents taken the risky action a; = 1. Simultaneously}, longrun players choose to take action c € Ri, at a cost «(c). Given actions (a;, A,6,c), payoffs
+
+for player 1 and 2; are, respectively
+
+0 ifd<A Cj fa<A
+v(A,6,c) = and =u;(a;, A, 8,c) = .
+l—kK(c) if@>A —a;c ifO>A
+
+Payoffs here mirror the standard regime-change game payofts of
+{i993). (2003), and others, where @ is the “peg” or strength of the regime, and
+A is the total size of the attack, with two exceptions. First, the cost of a failed attack, c,
+is endogenously chosen by the regime and can vary given their strategies. Second, the cost
+to the regime is only incurred if the attack is unsuccessful; in particular, if 9 < A then the
+regime falls, and so cannot implement their action. I interpret c as the value of “punishing”
+ageressive agents (for example, harsh prison sentences, work camps, social isolation through
+
+propaganda, etc.), and thus interpret « as the cost to the regime of enacting punishment c.
+
+Assumption 2 (Payoff Assumptions). K(c) 7s a strictly increasing, continuously differen
+tiable function satisfying K(0) = K/(0) = 0 and lim Ala) = 6s.
+
+Assumption [2| is a technical Inada-type condition which guarantees an optimal punishment exists. That «(c) = 0 implies a lack-of-commitment problem for the regime; their
+best-response against any strategy of the short-run players is to set c = 0, though they
+may benefit from being able to commit to some c > 0 as a way to increasing their survival
+probability. That «’(c) = 0 implies the optimal commitment posture is nonzero, a basic nontriviality assumption. I assume the structure of & cannot vary with the size of the attack,
+though this assumption can be significantly relaxed at the cost of a much more complicated
+exposition. Unless otherwise stated, I assume throughout the paper for all results that Assumptions [I] and [2] hold. One common situation where Assumption [I] does not hold is the
+case where ¢ = QO, i.e. all short-run players commonly observe the state. Whenever I analyze
+this version of the model, I will refer to the corresponding stage game as the nonglobal stage
+game. The game where ¢ > 0 and Assumption [I] holds is the globalized stage game.
+
+The long-run player’s stage-game strategy s; € A(R) is a choice of cost to levy on failed
+revolutionaries. Short-run agent stage-game strategies are functions s2; : R — A({0,1}) is
+a choice of whether or not to attack given their private signal. A first step is to characterize
+
+*TIt is not important for our analysis that the long-run player moves simultaneously with the short-run
+
+players. In particular, our model is equivalent to one where the long-run player acts after observing whether
+or not the revolution was successful.
+
+=============================
+the set of rationalizable profiles sz; in the stage game for fixed values of c.
+
+Proposition 1. Suppose s < ¢ for some ¢ > 0 sufficiently small. Then for all c, there exists
+functions «*,6* : Ri — R such that
+
+(1) The strategy s(a,c) =1{ax < a*(c)} is the (essentially) unique strategy surviving iter
+ative deletion of strictly dominated strategies.
+(2) x*(c) € C, and is strictly decreasing in c.
+
+(3) O*(c) €C', is strictly decreasing in c, and J s(x,c)dF19 > 6 if and only if 0 < 6*(c).
+
+The first statement follows from a standard argument, following |Frankel et_al. (2003 .
+
+adapted to our setting. Here, I use “essentially” to mean off a set of measure zero (in particular, ties can be broken the other way at the point x = x*(c)). The second and third
+statements then follow from some standard comparative static arguments. The technical details of the proof are given in [Appendix A.]. The value of the cutoffs x*(c) and 6*(c) will
+be useful in deriving (the properties of) the regime’s optimal commitment value. I assume
+throughout the remainder of the paper that ¢ is chosen sufficiently small for uniqueness,
+
+noting ¢ can be chosen independently of c.
+
+2.2 The Repeated Game
+
+Suppose time is discrete and indexed by t = 0,1,2,.... In each period, player 1 and
+{2;fiefo,1) Play the stage game described above. I use subscripts t to denote actions or states
+at time-t, e.g. A; or 0. All ari discount the future at a common rate 0, though short-run
+
+players’ behavior myopicallyl/9| At the conclusion of the game, one of two outcomes occur:
+
+(1) The attack at time t, A;, is larger than the state 6, so the game ends.
+
+(2) The game continues, and the long-run player’s choice of time-t punishment is perfectly
+
+revealed to all agentg?44.
+
+The first possibility (that A; > 0,) departs from the standard repeated game setting in that
+
+the game ends at the first time a revolution is successful, following the modeling choice of
+Angeletos et_al.
+
+‘For ease of notation, I will index short-run players at time t by 2; to denote a short-run player who is
+taking an action at time t. Note that because there are continuum of players whose individual actions do not
+affect the aggregate state, it is without loss of generality to model them as as myopic agents even though
+they may in principle be long-lived.
+
+‘Tn principle, one may also allow past states and actions to be (noisily) monitored. However, because past
+signals and actions do not affect any players’ histories and all short-run player strategies are measurable
+with respect to the cost, restricting only to observing past costs is without loss of generality.
+
+9
+
+=============================
+‘The long-run player can be one of several types: a rational type wr, who seeks to maximize
+their total discounted expected payoff, or one of a discrete number of behavioral types w,. €
+Q \ {wr}, who myopically plays c in each perio {2 Players have a full-support prior belief
+vo € A(Q) over the long-run player’s type.
+
+A time-t history h; is a sequence {c,}5—5 of past costs levied by the principal. Let H; be
+the set of all time-t histories and H™ be the set of all histories. A strategy profile is a tuple
+o = {o1, 09;} consisting of functions 0, : H x Q + A(R) and oj; : H > A({0,1})* that map
+histories into stage-game strategies. Every strategy profile o induces a probability measured!”
+over histories P’. Given a strategy profile o and full-support prior v € A(Q), players have
+a belief ,(-|h,) € A(Q) of the long-run player’s type. At any time-t history h;, the strategy
+
+profile a(h,) induces an expected payoff
+V(o(he)) = Eo (Po (Exo2i (hi) (ai) |6] < 8)) 1 — Kor (hi, wr))))
+
+where if o;(h;) is a mixed strategy then it refers to the expected action. The long-run player’s
+
+expected discounted payoff given a strategy profile o is then
+
+Vio) = E? Ss s'V(o(N)) |
+
+Expected payoffs are not normalized by (1 — 0), as is standard in the literature on repeated
+games (see vnalbdonhoee mad Tirol (1991)). Here, this is because
+the choice of exit — which affects players’ payoffs in the game — will affect the total discounted
+payoff. In particular, if z = P9(0) is the amount of time the regime is guaranteed to fail, then
+for any strategies o and discount rate 6, V(7) < + < oo. Consequently, if V was normalized
+by (1 — 6), then in the patient limit all payoffs would converge to 0 and the game would
+be vivid Technically, this implies that standard arguments for computing the payoffs of
+repeated games and reputation do not immediately apply (in particular, as 6 > 1, all payoffs
+
+converge to oo). Despite this challenge, I will be able to obtain asymptotic results about the
+
+rates of convergence for payoffs (or show they hold in finite time) in equilibrium.
+Definition 1. A strategy profile o* is a Nash equilibrium if, for all h' where P? (h‘) > 0,
+
+(1) (Long-Run Best Replies). The rational type long-run player maximizes their discounted
+
+'2T will sometimes abuse notation and refer to c as the commitment type we, e.g. by saying c € 2. Moreover,
+as the analysis will make clear, I will also use “O” to refer to the type of the rational type.
+
+1S As exit occurs with positive probability, there exists finite time-t histories h; which terminate, i.e. have
+no successor histories.
+
+'4 Another way to see why normalizing payoffs is inappropriate in this game is to recall normalized payoffs
+converge to the average time payoffs in each period as 0 — 1 in standard repeated games — since the game
+ends with probability 1 in finite time, normalizing payofts would imply all average payofts are 0.
+
+10
+
+=============================
+expected payoff:
+V(o"*) 2 Viol, WR), or(:, —WR), O9;)
+
+for every strategy o1(-, Wp).
+(2) (Behavioral Types). of (hi, wc) = ¢ at every history.
+
+(3) (Short-Run Best Replies). At every history hy and given {o;(h',-)}, {o3,} is a Nash
+
+equilibrium of the stage game where short-run players face
+c= C (ht) = Ex, (ny loi (re, )]
+
+*
+
+A strategy profile o* is a pure Nash equilibrium if o1(-,wpR)(h;) is a pure-strategy in
+the stage game for every history h; reached on-path according to P”. An equilibrium o* is
+Markov perfect if, for any two time-t histories h; # h, where }(-|h;) = v(-|hi), (he) = o(h})
+(that is, each player’s stage-game strategy depends only on the long-run player’s reputation).
+The game where (wr) = 1 is the complete information repeated game, and the game where
+
+Vo(WR) <1 is the reputation formation or incomplete information game. Let
+V(6) = inf {V(o"*) : o* is a Nash equilibrium }
+
+be the regime’s worst equilibrium payoff at discount rate 6. Analogously, let V;(6)) and
+V4,(0)) be the regime’s worst equilibrium payoff among all pure strategy and Markov perfect
+equilibriq!| respectively.
+
+3 Baseline Analysis
+
+3.1 Commitment Postures
+
+When does the long-run player benefit from commitment? Suppose there was common
+knowledge that the long-run player was a commitment type who played some c € R in every
+period. In the corresponding equilibrium, short-run players would then play the stage-game
+strategy 1{x7, < x*(c)} at every history, inducing a stationary exit probability of P9(@*(c))
+in each period. ‘Taken together, this gives the long-run player a discounted payoff of
+
+Vi(c, 0) = » (P(e) —(c)) where Ps(@*(c)) = 1 — Py(0*(c))
+
+‘See (1991) for the formal definition of Markov perfect equilibrium, noting the state
+
+here is the belief about the long-run player’s rationality.
+
+a
+
+=============================
+represents the probability of survival given commitment posture c. A commitment posture
+
+c* is optimal at discount rate 6 if it maximizes Vy(c,6) among all c € R,. Let c*(d) be the
+
+set of all optimal commitment postures at a given discount rate 0. It will be helpful to define
+Viz(0) = Vy(c*(6), 6) and V;-(6) = Vx(0, 6)
+
+as the best and worst feasible payoffs for the regime.
+Note the commitment posture c*(0) to vary flexibly with the discount rate 0, which is a departure from standard models of repeated games (c.f. ti990) [Fudenbere et all
+{i994 ‘This is because of the endogenous exit in the game — as 0 increases, the regime values
+the future more and consequently is willing to sacrifice consumption today if it guarantees
+an increased probability of regime survival; such a force is often the focus of political economy understandings of regime change (see (2000)) but so far has
+not been analyzed in the context of reputation formation. We interpret this as a strongman
+
+effect: more patient regimes would prefer to be harsher, even if it is more costly for them to
+
+do so.
+
+Proposition 2 (The Strongman Effect). The correspondence c*(6) is nonempty, compact
+valued, upper hemi-continuous in 0, and increasing (in the strong set order) in 0.
+
+The first three properties follow from Berge’s theorem of the maximumm, while monotonicity follows by noting Vz(c, 6) is strictly single-crossing in (c,d), but is not immediate:
+in particular, Vy need not be supermodular, so some care (and a quick novel mathematical
+lemma) are required. Details are spelled out in While c*(6) is in principle a
+correspondence, | will throughout the rest of the paper select the largest element of the correspondence whenever it is multiple-valued. As should be clear from the subsequent analysis,
+this is done only for simplicity of exposition and is done without loss of generality.
+
+The regime cannot increase their payoff by committing to a dynamic posture, since the
+payoff is stationary and agents are short-lived. Consequently, V;;(0) represents the theoretical
+upper-bound the regime can achieve even if they were able to commit to any arbitrary
+strategy in the entire extensive-form repeated game with exit.
+
+Proposition [2] leaves open the question about whether the optimal commitment posture
+
+is nonzero. However, as alluded to in the discussion following Assumption [2] this is built into
+
+the model as show by the lemma below; the proof can be found in|Appendix A|]
+
+Lemma 1. There exists some c > 0 where for all Pg, alld > 0, and all ¢ > 0, c*(6) > ¢
+
+=============================
+3.2 Baseline Informational Environments
+
+Short-lived agents face two distinct sources of uncertainty when choosing which action
+to take in each period: idiosyncratic and transient uncertainty over the regime strength and
+other agents’ actions (@), and persistent uncertainty over the type of the regime (w). What
+is the effect of each type of uncertainty in isolation? Proposition [3]shows that in the absence
+of idiosyncratic uncertainty (i.e. ¢ = 0), strategic complementarities swamp all other forces:
+neither the reputation nor the Markov refinements restrict the set of equilibrium payoffs
+relative to the feasible set at all. Moreover, in the patient limit, every nonnegative real number
+can be attained as a payoff to the long-run player in some Nash equilibrium, rendering all
+predictions useless. Conversely, without the ability to build reputation, strategic uncertainty
+also dominates, but in the opposite direction: the unique stage-game equilibrium that arises
+from idiosyncratic payoff uncertainty dominates in the Markov equilibrium, though in pure
+Nash equilibria any regime payoff is attainable.
+
+Some notational preliminaries before the formal statements of the results are in order.
+Throughout, fix some prior Py and an arbitrary discrete set of commitment postures §2. Let
+E}(6,v,>) and (6,1, ¢) be the set of regimes payoffs attainable in some Nash equilibrium
+
+and Markov perfect equilibrium respectively at discount rate 6 and prior v% € A(Q).
+
+Proposition 3 (Nonglobal Payoff Sets). Fix any Po, 6 > 0, and prior vo where vo(wR) < 1.
+Then E(6,v,0) = E™ (6, ,0), and lim sup,_,9 5_,; E(6, %,0) = [0, 00).
+
+The limit supremum over 7 is taken over all possible distributions Py where var(P9) < T.
+The formal argument can be found in[Appendix A.]. Note Proposition B]implies the payoff
+set does not change between the complete information game (V(wR) = 1) and the incomplete
+information game (’j(WR) = 1). Intuitively, this is due to the ability of agents to perfectly
+coordinate when ¢ = 0, and hence both the smallest and largest stage-game rationalizable
+strategies are static Nash equilibria for any value c the regime chooses. Substantively, Proposition [3] implies stage-game strategic complementarities outweigh any reputation formation
+effects. Moreover, the entire set of payoffs can thus be implemented in Markov perfect equilibria, highlighting that Markov refinements cannot select for unique equilibrium predictions
+absent further assumptions on the short-lived agents’ information structures. ‘Thus, Proposition [3] cautions against the use of Markovian refinements in repeated supermodular games
+as way to obtain unique predictions.
+
+Next, suppose the rationality of the long-run player is known (so there are no incentives for
+reputation formation), but places face globalized uncertainty in the stage game. The Markov
+refinement now selects a unique equilibrium, but it is the static Nash equilibrium, so the game
+
+lasts only one period before exit, there are no incentives for the regime to take any nonzero
+
+13
+
+=============================
+action, and essentially all players attack even though they face idiosyncratic uncertainty
+about the state fundamental. Moreover, while there are non-Markovian equilibria where the
+regime chooses a nonzero cost, even in just pure strategies the set of attainable regime payoffs
+is once again |V;*(d), V#(6)|, which converges to the nonglobal payoff set as 6 > 1. In either
+case, Proposition [4] shows that the global games perturbation alone is insufficient to build a
+
+model of regime cruelty that can (uniquely) explain observational evidence.
+
+Proposition 4. Fix any Po, 6 > 0, and prior v9 such that vo(wr) = 1. For alls > 0,
+EM(5,vp,5) = {Vi(6)}, but |B(5, v0,5)|= 00 and E(5,v0,s) C [Vit(5),Vi(8)], with equality
+
+for a continuum of tuples (Po, 0,<¢).
+
+The formal argument is found in[Appendix A.]. That Markovian equilibria are repeated
+stage-game equilibria follow from the fact continuation play cannot vary with past histories
+at all if yp(wr) = 1, since the posterior belief does not change. Without the Markovian
+refinement, it is possible to support any cost c where 1 — K(c) + dVi(c,0) > 1+ 6VF(6)
+by using the minimax payoff as a grim-trigger punishment. For parameters satisfying the
+conditions of Theorem [I] this is exactly the set of feasible payoffs |V;*(6), V;;(6)].
+
+4 Equilibrium Selection
+
+What can be expected from Markovian equilibria when the long-run player faces reputational incentives and short-run players face a globalized information structure? Consider
+any history at which the long-run player chooses to separate from the commitment type they
+imitated in past periods. Because there is common knowledge of regime rationality at that
+point, the regime’s continuation payoff must be V;*(6) by Proposition [4] Thus, in any Markovian equilibrium where the regime benefits from reputation, they must constantly imitate
+some commitment type c € (2. If the long-run player benefits from reputation formation at
+every history reached on path (so their action is always some constant c), I will call such an
+
+equilibrium c-pooling. Formally,
+Definition 2. o* is c-pooling if of (hi,wr) = ¢ for all on-path histories hy.
+
+‘There are two a-priori barriers to a successful reputation result. First is if the discount rate
+is so low that even large changes in continuation play cannot outweigh benefits from playing
+stage-game best responses today. As is common in the reputation literature, I ameliorate this
+problem by considering reputation formation only in the patient limit, where 0 > 1. Second
+is if the randomness in the system is sufficiently large that the regime spends too much time
+
+in the dominance regions (—oo, 0] U|1, oo). If this is the case, then their reputational posture
+
+14
+
+=============================
+may also no longer be useful to them, as they are likely either to exit the game or to survive
+regardless of what short-run agents believe about them. ‘To ameliorate this problem — which
+is novel in repeated games with exit — I consider an additional “exiting limit” by requiring
+that the variance of the state, Py, vanishes (that is, 7 — 0). Importantly, the order in which
+T —+ 0 and 0 > 1 does not matter for the qualitative nature of my results, which contrasts
+with other results where the rate of exit and patience level are separated (c.f. Ped and
+(2025)). This limiting requirement is formally captured in the definition below.
+
+Definition 3. A tuple of prior Py and discount rate 5 is (7,6)-limiting if E[Ps| > 733)
+var(P9) <7, 6 > 6, and ¢ < ¢(var( Pa), 6).
+
+That ¢ < ¢(var(P9),6) simply ensures the risk-dominant equilibrium is selected in the
+limit of the global games perturbation, and is a standard consideration in the analysis of
+supermodular games (see (2003)). I can now state the main result of this
+paper. ‘The requirement jz > ae says that on average! 4 the regime will survive in the riskdominant equilibrium; if this was not the case, then even with the potential for reputation
+
+effects the threat of exit would loom sufficiently large that it would be as if the effective
+
+discount rate was trending towards zero.
+
+Theorem 1 (Equilibrium Selection). Let Q = {0,c*(d)}. Then there exists T > 0, 6 < 1
+such that for all (7, 6)-limiting (Po,5), the c*(d)-pooling strategy is the unique Markov and
+
+pure Nash equilibrium.
+
+The hypothesis that Q = {0,c*(6)} guarantees existence of a Markov perfect (or pure)
+Nash equilibrium. More generally, the result remains true so long as c*(d) € Q and the game
+admits a unique pure strategy Nash equilibrium. One potential way to justify the restriction
+
+on (2 (which is external to the model) is to suppose that there is a t = —1 stage of the game
+
+where the long-run player “announces” the commitment type that they intend to imitate, as
+in, for example |Abreu_and Gul (2000).
+
+The logic of Theorem [I] is as follows. First, since > it must be that on average
+
+1
+142?
+the regime survives so long as short-run players expect eon to play an action above c. ‘his
+observation, combined with the requirement 0 > 0, then allows the future to “loom large”
+as it does in standard repeated games without exit, and hence implies the regime strictly
+wishes to play the commitment action, c*(d), over any deviation that reveals rationality in any
+pure Nash equilibrium. The final step of the theorem leverages concentration results and an
+
+unraveling argument to show no mixed-strategy Markov equilibrium can exist. Intuitively,
+
+'© At the cost of a less interpretable condition,/Appendix B.I.|relaxes this condition significantly and obtains
+selection results away from the doubly patient limit.
+
+15
+
+=============================
+if the long-run player mixes for sufficiently many periods, their continuation payoff must
+converge to their Stackelberg payoff by martingale convergence theorems; but this implies
+that after finitely many periods, they cannot be indifferent and must get their Stackelberg
+payoff. However, if this is the case, then in the last period for which the regime mixes, they
+cannot be indifferent between c*(d) and any other action, as if they play c*(d) they get their
+highest possible continuation payoff. ‘Together, this implies the set of Markov and pure Nash
+equilibrium coincide, and are c*(d) pooling. The formal proof can be found in[Appendix A
+
+While Theorem [I]is written in the language of equilibrium selection, it also implies asymptotic payoff selection. In particular, for any sequence of prior beliefs P;’ — 0, and discount
+rates 0, — 1, it must be that the worst pure-strategy (or Markov perfect) equilibrium payoff
+
+converges to the regime’s Stackelberg payoff. Formally,
+
+Corollary 1 (Payoff Selection.). Let {P§',6n,Qn} be any sequence where E|P;'] > tz,
+var( P;’) + 0, on 41, andQ, = lim c*(b,). Then
+S
+
+lim sup lim|V'p (on) — Vig(9)|= 0.
+
+Corollary [I] is an immediate application of Theorem []] and holds in the limit. However,
+the core logic of Theorem [I] can be applied to any commitment posture c for which the
+the cost today is not large relative to the benefit of commitment. Corollary [2] leverages this
+observation to establish that, even away from the (7,6) — (0,1) limit, the regime benefits
+from reputational formation in the globalized game, which contrasts with the folk theorem
+type results in Propositions [3] and [4] The formal proof is found in , where they
+
+need not benefit from commitment.
+
+Corollary 2 (Payoff Improvements). For any Py and 6 € (0,1) and ¢ < ¢(var( Po), 0), there
+exists c > 0 such that if Q = {0,c}, then the unique MPE o* is c-pooling. Moreover, for any
+0, there is some €(0) > 0 such that V(o*) > V*(d) + €(6) for all prior beliefs vo.
+
+The above results all restrict to pure-strategy Nash equilibria. Away from pure-strategy
+or Markovian equilibria, short-run players may be able to mix in potentially pathological
+ways that make reputation bounds hard to establish due to the endogenous exit in the
+game. However, I conclude with a result that implies this is, in some sense, the main barrier
+to analyzing arbitrary mixed equilibria is exactly exit in the finite game: there is a payoff
+
+guarantee as long as reputation has been “useful” for sufficiently many periods.
+
+Proposition 5 (Asymptotic Payoff Selection). Let c*(6) € Q. There exists exists T > 0,
+6 <1, such that for all (7,5)-limiting (Po, 6) and ¢ > 0, there exists time T(e) such that for
+
+16
+
+=============================
+any equilibrium o* and t > T(e),
+
+V(o"|hi) — Vir (9)
+
+<eé
+Viz (9)
+
+whenever 4(we«(5)|ht) > 0. Moreover, P? ({hp : 4 (wee(sy|hy) > O}) > O for all t.
+
+The proof can be found in . It follows from an application of the entropy
+
+bounds of IGossner 2011)) to show that, so long as the regime has played the commitment
+
+action sufficiently many times, then it must be that even in mixed-strategy Nash equilibria,
+short-run players play strategies close to x*(c*(d)), which renders the role of exit secondorder. Interpreted in the context of the motivating example, Proposition [5] implies that
+regimes which have been historically cruel are more likely to reap larger gains from future
+
+cruelty, regardless of the equilibrium agents play.
+
+5 Discussion
+
+This paper builds and analyzes a model of repeated regime change where successful revolution ends the game, and develops tools to handle the payoff set even when the discount rate
+may be effectively bounded away from 1. I show multiplicity can render any meaningful predictions irrelevant, even with stringent equilibrium refinements (e.g. restricting to Markov
+equilibria). This indeterminancy remains even if the regime has incentives for reputation
+formation, because stage-game strategic complementarities outweigh any possible role for
+the regime. However, if reputational incentives are combined with small idiosyncratic uncertainty in an exogenous fundamental, then the regime can exactly attain their Stackelberg
+payoff in the pure Nash (Markov) equilibrium, highlighting the interplay between transient,
+idiosyncratic uncertainty (over fundamentals and short-run agent actions) and structural
+uncertainty (over long-run agent actions) in refining predictions about repeated equilibrium
+play. To accentuate this point, I show a folk theorem holds even with the Markovian refinement so long as the regime faces no reputational incentives, highlighting the necessity of
+both sources of uncertainty in obtaining unique predictions.
+
+‘Table [5|summarizes the main theoretical contribution of the paper.
+
+Ro Reputation [Reputation
+(Pure) Nash, No Global Game Folk Theorem Folk Theorem
+(Pure) Nash, Global Game Folk Theorem Best Equilibrium
+
+Markov, No Global Game Folk Theorem Folk Theorem
+Markov, Global Game Worst Equilibrium | Best Equilibrium
+
+17
+
+=============================
+There are several promising directions for future research. First, allowing for the cost
+function « to depend on the size of the attack seems natural; in particular, identifying conditions on the joint cost function «(A,c) so that the boundary conditions are still satisfied
+seems like an easy way to generalize the result. Second, endogenizing formally the announcement stage mentioned in the discussion succeeding Theorem [I]may be a natural next step to
+handle more general sets of commitment types. ‘Third, allowing for the regime to be replaced
+by a different regime — whose value to the populace may be random and who may be subject to be replaced by revolution again (i.e. in a method similar re
+
+2000)) may allow for richer dynamics.
+
+Finally, my results may have implications for various supermodular games where there is
+a costly action that may lead to exit in the game which can extend beyond regime change. For
+example, macroeconomic models of trade wars, tariffs levied by a large economy decrease
+surplus for all countries but may be an effective way to extract concessions from smaller
+economies, though there is some probably the aggressor may be cut out from trade flows
+and forced into autarky. In speculative attacks against a currency, as in (2017).
+the head of the central bank may be removed if they fail to defend against a speculative
+attack, and hence may be incentivized to take particularly costly actions. Finally, in models
+of extrajudicial non-state violence (e.g. terrorism) where commitment actions increase the
+probability of exit, it may be that reputational incentives counterbalance violence and lead
+to milder predictions, in contrast to the strongman effect (Proposition [2] in this model).
+Formalizing the specific economic interactions behind each of the settings above and dealing
+
+with their particularly idiosyncracies is a further potential direction for future work.
+
+18
+
+=============================
+Appendix A: Omitted Proofs
+
+PROOF OF PROPOSITION [I
+
+Proof. Fix a value c, and note the induced stage-game is a finite monotone (decreasing)
+supermodular game with dominance regions |—oo,0) and (1, co]. This implies by the proof
+of Theorem 1 of that for all ¢ sufficiently small, s(2,c) = 1 {ax < x*(c)}
+is the unique equilibrium strategy profile.
+
+Next, let U;(c,x,x*) be the interim utility differential between taking a = 1 and a = 0
+for an agent observing signal x when players use a cutoff strategy x* and the cost of failed
+revolution is c. In equilibrium, it must be that U;(c, x*(c), x*(c)) = 0. To ensure that x*(c)
+is differentiable and strictly increasing, we appeal to the implicit function theorem; some
+
+algebra gives that x*(c) is implicitly defined as the solution to the equation
+U;(c, 2,2) = (1+ c)Fo(F,(2|x)|2) —c = 0.
+
+We have that
+
+where om refers to the derivative in the conditioning argument. Note the derivative in c is
+
+strictly negative as P9(-) < 1 always; meanwhile, the second term is strictly negative by
+
+Assumption [1} Thus, the implicit function theorem implies
+
+Oc .-——d Oe
+
+dx*(c) __W; (Wi) _
+Ox
+
+as desired. The last statement follows similarly. Regime change only occurs if F,(a2*(c)|@) > 8,
+so #*(c) is implicitly defined by the equation F},(2*(c)|@) — 6 = 0. Differentiating yields
+TF (Fa(2" (C8) — 8) = SFe(a*(o)|8) -1.<0
+do» * — 02 *
+as 2 F,(2|8) < 0 for all x; this then implies 6*(c) is globally C'. Applying the implicit
+
+function theorem again implies its derivatives is given by
+
+OO*(c) . Ox*(c) O . ~
+FA = — (B(er(oy"S) (Srce(ol)-1) <0.
+
+and so higher costs c decrease the region of states where attacks are successful. LJ
+
+bs
+
+=============================
+PROOF OF PROPOSITION [2]
+
+Proof. Assumption [2]implies there exists a compact interval of the form |0, |, K < oo from
+which c*(d) must reside, for all 6. This is because as c grows arbitrarily large, 1 — K(c) (and
+hence Viz(c, 6)) becomes negative for any 6, which is outperformed by c = 0 which guarantees
+a payoff of V*(d) = a > 1. Since c must be chosen from a compact interval and Vi7(c, 6)
+is continuous in both c and 0, c*(d) is nonempty, compact-valued, and upper hemi-continuous
+by Berge’s theorem of the maximum.
+Finally, to prove that c*(0) is increasing in the strong-set order, it is sufficient by{Milerom and Shannon
+1994!) to show Vi7(c, 6) is single crossing. Fix c’ > c and 6 such that Vy(c,6) — Vy(c, 6) > 0;
+it is sufficient to show this is true for any 6’ > 6. To do this, we rely on the following lemma!
+
+Lemma 2. Let {b:}icn C R be a bounded sequence of real numbers such that bk < 0 if and
+only ift < T for some T € N. Then for any 01 < 0,
+
+t=0 t=0
+
+Proof. Note
+Sob =O SOO SO SH SOD,
+t=0 t=0 t=0
+As a function of 6, this series is absolutely convergent for all 6 € (0,1) and the partial sums
+
+converge uniformly on this interval so we can differentiate under the summation: thus,
+
+d CO CO
+
+£ YS 5-7, = S(t — TT, < 00
+do t=) =U
+
+where we use the fact b; is bounded to guarantee the sum is well-defined. Note each term in
+this summation is nonnegative. If t << T, then t— T <0 and h} < 0, so (t— T)6**—'b, > 0,
+while if t > T, then (t — T)6°*~' > 0 and h > 0 as well. Hence the derivative is strictly
+positive. We thus have that
+
+S765 be > 0 => 65 4-55 7 = Y- 55D: > 0
+i=0 t=0 t=0
+
+where we use the fact 62 > 6,, and finally multiply by 65 > 0. L
+
+Now set
+
+t+1 t+1
+
+by = (1 —n(e)) (Pa(c’)) ~ — (1 = w(e)) (Pale)
+
+'’To the best of our knowledge, this simple mathematical result is novel.
+
+20
+
+=============================
+so that
+
+54 >0 =
+
+1— K(c) P,(c) a
+—_____ * _
+1 — K(c) Po(c’)
+
+Because c’ > c, 6*(c) > 6*(c’) by Proposition [I] so the hand side is decreasing monotonically
+to 0 as t > oo. Moreover, the left hand side of the inequality is strictly positive and independent of t. Thus, there exists a unique JT (possibly 0) such that b; > 0 for all t > T’, so
+Lemma [2]implies Vi(c’, 6") — Viz(c, 6’) > 0. Thus V* is strictly single-crossing in (c,6). O
+
+PROOF OF LEMMA [I
+
+Proof. Fix any distribution Py with mean p. The principal’s commitment problem for any
+0 > 0 is given by
+P 1 PR
+max _ Fol) — «(c)); with derivative in c of ——————~ — (ec) 3h)
+ceR+ 1 — 6 Po(c) (1 — dPo(c))? (1 — 0 Po(c))
+Clearly this derivative is strictly positive when c = 0; when c > O, we can rearrange it to get
+
+that it is strictly positive so long as
+
+aa s a > (1 — 6Py(c)) Py(c).
+
+The first inequality is a sufficient condition for the derivative to be positive, while the second
+is true by noting Ps(c) € [0,1] since Pe(c) is a probability and 6 < 1. Thus, so long and
+maximizing the term (1 — 6x)x. Standard first order logic then implies there is some c > 0,
+
+where for any ¢, any Py, and any 6, c*(0,¢) > ©. O
+
+PROOF OF PROPOSITION [3)
+
+Proof. Fix prior Ps, discount rate 6 > 0 and belief vw € A(Q). Throughout, we suppose all
+players have access to a public coordinating device at time t = 0 to convexify the set of
+
+expected equilibrium payoffs.
+
+Step 1: Characterizing E(0,1,0). Suppose @ € (—oo, 1) is publically observable. In the
+stage game, for any c € R,, there is an equilibrium where all short-run players attack, since
+§< A=1, and 1 > 0 (so no short-run players prefer to deviate). This observation implies
+that in the repeated game, there exists an equilibrium o* such that at all on-path histories h,
+and beliefs 4(wprlh,) € [0,1], short-run players attack whenever 7 = 6 < 1. Because attacks
+are independent of the regime’s action or their reputation, they must repeatedly play their
+
+stage-game dominant strategy in equilibrium, which guarantees a payoff of )7?°, 6° P9(1)'*".
+
+21
+
+=============================
+This must be the regime’s worst possible equilibrium payoff since short-run players are
+attacking as often as possible. Note this equilibrium payoff is attained in Markov strategies,
+since in particular it is simply a repeated stage game equilibrium.
+
+Next, we consider the best equilibrium payoff which is attainable in the repeated game.
+In the stage game, for any 0 € |0,00), for any c € |0,00), there is an equilibrium in which
+no short-run players attack (this equilibrium is strict so long as c > 0). This implies that
+there is an equilibrium where the long-run player’s payoff is )7?°, 6’P9(0)'**. This must be
+the regime’s best payoff, since agents are attacking as little as possible and they are playing
+their dominant action. Moreover, this equilibrium also has a (pure) Markov implementation
+since it is a repeated stage-game equilibrium.
+
+Clearly, neither construction relied on any facts about the prior belief 4%, and so this
+result holds regardless of the prior (in particular, including the case where 1p = 6,,,. Finally,
+as T — 0, Po(1) — 1 and Po(0) > 0 as pw € (0,1). Thus, the expected payoffs in the best
+
+and worst equilibria in the limit are
+
+Po(9) P,(@)
+
+ita |T3R@ T-oRw| >?
+
+This finishes the proof. LJ
+
+PROOF OF PROPOSITION [4
+
+Proof. We start with the second equality. Suppose vp(wr) = 1, so that %(wRlh;) = 1 for any
+history and any strategy profile. This implies future continuation play must be constant, and
+
+thus an action c is part of an equilibrium under o at history h; if and only if
+1—kK(c) + dV(olh; U {c}) > 1+ 0V(ol|h; U{O}) — > 0 K(c).
+
+This implies c = 0 at every history reached on path in any equilibrium o where the regime
+has no incentive to form reputation. But then it must be that short-run players use cutoff
+x*(0) at every history, so their payoff is Vz(0,6) = V;(0).
+
+‘The second argument. Fix any Nash equilibrium of the repeated game where it is common
+knowledge the long-run player is rational. Clearly the Markov perfect equilibrium is one
+equilibrium and is the long-run player’s minimax payoff. The best equilibrium payoff that
+
+can be attained in some equilibrium o must satisfy two constraints:
+(1) 1— K(oj{ (he, wr)) + Viz, 2 1+ OVE (0)
+
+(2) 03 ;(he)(x) = Lia < 2*(Ep,|e)}
+
+22
+
+=============================
+where V;,1 is some feasible continuation value. But the optimal commitment posture need not
+satisfy the first constraint, and is thus a relaxed problem. Hence E'(d,%,¢) C |V/(0), V7(6)].
+Moreover, equality of this set must hold whenever the conditions of Theorem [lare true, since
+in that case there is an equilibrium where the regime plays c*(d) in every period on-path,
+sustained with the punishment to get V;*(6) if they deviate.
+
+Finally, to show there are a continuum of Nash equilibria, we construct pure public perfect
+
+equilibria of the following form:
+
+(1) In every period and at every history h; = {c}‘—5, the regime chooses some cost c and
+
+short-run players play 1{x < «*(c)}.
+(2) At all other histories, the regime plays 0 and short-run players play 1{x < x*(0)}.
+
+Clearly short-run players are best replying to long-run players. At any history at which an
+action other than c is played, the regime also has no profitable deviations. Finally, at any
+
+history at which c is played, the regime has no profitable one-shot deviations so long as
+1 —«(c) + 6V(c,6) > 14+ 6V; (0).
+
+At c= 0, this equality clearly holds; differentiating both sides at 0 also gives the derivative
+of the left-hand side is larger, as
+Q+ ° > 0
+(1 — d(1 — P(A*(0)))P
+Thus, first-order arguments imply there exist a continuum of values of c at which the strategy
+
+profile described is a (pure-strategy) Nash equilibrium without reputation. LJ
+
+PROOF OF THEOREM [I
+
+Proof. Throughout the proof of the result, we will sometimes make explicit the dependence
+that equilibrium objects (6*, 7*,c*) have on the underlying informational environment, parameterized by (P9,¢). Whenever there is no loss of clarity without omitting these arguments
+though, we will do so, keeping in mind the explicit dependence.
+
+We first prove two auxiliary lemmas which will later help the analysis.
+
+Lemma 3. There exists some n > 0, chosen uniformly over all discount rates and prior
+distributions Py where E|Po| > ae such that for any 0 > 0 and sufficiently small noise
+
+6 < ¢(Po(6,0)), 0*(c*(0, Po,s)) < p— 7.
+
+23
+
+=============================
+Proof. Since p > —= < p for all possible feasible commitment postures c* attained by
+
+oe cor
+any prior Py, discount rate 6, and noise J) by Lemmal[I] Thus,
+
+l 1
+lim Fi,(a"(e"(0,¢))|H) — # S lim F, € |) HS Z5—H<0
+
+for every distribution Py and discount rate 6 > 0. The first inequality follows from the
+
+_l
+l+c
+
+standard result that global games select the risk-dominant equilibrium, so lim 2" (e) =
+Morris and Shin (2003) and Lemmal|I] te second from the observations that Fr, = O+0€
+
+(see|Morris and Morris and Shin
+
+is symmetric arbitrarily precise noise and < p, and the final one from the assumption
+
++e
+ju > 5. Thus, 6* < yin the limit, since we n° F’,(x|@) — @ is decreasing in @ and thus for
+the cutoff to hold it must be greater than p.
+
+Next, we show there does not exist P,’ and 6” such that lim sup,,_,.. lim A*(c*(0", Pi’, s)) =
+yu. Assume not, and (passing to a subsequence as necessary) extract some tuple (6”, Pj’, ¢”)
+
+such that 6*(c*(6", Pj',<")) > pw. Taking N large enough that @*(c*(d, p@’,s)) € (5, H),
+
+0 = Fy(a*(c"(5%, PsY,<%))|0"(c° (5%, Py’, <))) — 0"(e* (6%, Py, <%))
+
+1 1
+C
+a contradiction, as otherwise 0 < 0. LJ
+Lemma 4. Let 1 > —-. There exists 7,6 > 0 and a positive function ¢(0,T), vanishing as
+
+0,7 — 0 such that if var( Pp) <T,6>06,¢6<6(6,T), then
+b(Vi7(d, Po, 6) — VE(6, Po, s)) = w(e*(0, Po, s)).
+
+Proof. Since c*(d) is chosen optimally and 0 ¢ c*(d) for any 6 > 0 by Lemma[I] we know
+
+Po(c*(d))
+1 — 5 Po(c*(6))
+
+P,(0)
+
+[1 — K(e"(0))] — 1 — 0P,(0) — Pa(e*(5))
+
+We want to show that 6(V;(0) — V7(0)) > K(c*(0)) for sufficiently large 6, which by some
+
+algebraic rearranging is equivalent to the requirement
+
+Po(c*(6)) — Po(0)
+
+1 — 5P,(0) > K(c*(5))(1 + (1 — 6) Pa(c*(5)).
+
+Taking 6 large enough and noting «(c*(5)) < 1 and Py(c*(d)) < 1, this inequality is implied by
+the inequality Py(c*(6)) — P»(0) > «(c*(d)). But this is implied by the fact Ps(c*(d)) — P,(0) >
+
+24
+
+=============================
+Py(c*(5))K(c*(5)) so long as K(c*(d))[1 — Po(c*(5))] is sufficiently small. A computation gives
+
+- PB 7
+Po(c*(0)) = 1— Po(@*(c*(6))) > 1 — Po(w-—n) > 1- — >1- 7
+
+The first equality is by definition; the second by Lemma|3] and the final one by Chebychev’s
+inequality (with strictly due to the symmetry assumption on Pg, since 1 — Po(fu+7) > 0 as
+well. Since 7 can be chosen independently of Pg, 6 (so long as ¢ vanishes), this implies that
+P,0(c*(5))) — 1 for any 6 > 0 by taking 7 to be sufficiently small. This implies the lemma,
+
+noting the cutoffs 7 and 6 can be chosen independently of each other. LJ
+
+The proof of the theorem finally follows from the following two steps.
+
+Step 1. There are no mixed MPE. Suppose not, and fix an MPE o* which mixes at
+some history h,. First, of(hi,wR) can never support c ¢ {0,c*(d)}; this is because playing
+this c reveals rationality and guarantees continuation payoff V;*(0), so the rational long-run
+player can do strictly better by playing c*(0).
+
+This observation implies there are only two types of (potentially) on-path histories:
+(1) “Clean” histories at which v(wrlhy) < 1 and hy = {c*(5) 6, or
+
+(2) “Revealed” histories at which v(wr|h;) = 1 and there exists some time s < t at which
+
+the regime played 0.
+
+Clearly mixing must be impossible at revealed histories since there are no reputational incentives and c*(d) = 0 is a dominant action. Moreover, there cannot be an infinite sequence
+of clean on-path histories at which the regime mixes. Suppose not, so there is a sequence
+of times {t,} under which o*(h;,,,wpR) mixes at all time t, clean histories. Since mixing is
+a statistically distinct action from always playing c*(0), jim V4(Wplht) + 0 among all clean
+histories (noting it is 1 at all other histories reached on path) by standard martingale convergence theorem arguments. However, to mix at some clean history h;, the long-run player
+
+must be indifferent between the two actions, so
+1 — K(c"(0)) + 0V(o*lhiz1) = 14+ 6V; (0)
+
+where hi; is the time-t clean history. However, the short-run player’s best reply (and thus
+the long-run player’s value from playing c*(0)) is continuous in 4(Wp|h,) in Markov equilibria,
+and thus
+
+lim Via" |hi) > Viz (0).
+
+ht—oo; h¢z is clean
+
+20
+
+=============================
+Thus indifference cannot be sustained asymptotically by the strict inequality in Lemma [4]
+
+Hence, there is a final last time 7’ at which the regime mixes at a clean history. After
+this history T’, the agent deterministically plays c*(6) at all subsequent clean history, so their
+continuation value after playing c*(d) must be V;;(0). But then for the agent to be indifferent
+at T, we need 1 — «(c*(d)) + 6V4(6) = 14+ 6V7(6), which is impossible, finishing the proof
+no MPE mixes at any on-path history (and thus the proof of the theorem).
+
+Step 2. All pure equilibria are c*(6)-pooling. Fix any Nash equilibrium o* of the game.
+Consider a clean history hy = {c*(d) 424 (this can be empty, i.e. period t = 0 is always clean).
+Since c*(d) € supp(Y%), Ue(We«(s)|he) > O. Suppose of (hi, WR) does not support c*(d), then
+the long-run player reveals that they are rational. If instead they played c*(d), then at the
+time t+ 1 clean history hiy1 = {c*(6) eo, 4% (We«(s)|ht41) and thus short-run players always
+best respond to c*(0) afterwards regardless of long-run player actions. For this deviation to
+
+be impossible, it must be that
+
+Po(c*(d)) Po(c*(d))
+1— K(c"(0 + § ENN 4 68 (6) =14 6 “(0
+(6° (6)) + 0 Fp S 1+ OVO) = 1+ FE — w(e*(8))
+where the left hand side is the payoff from playing this deviation and then 0 and the left hand
+side is the highest possible continuation payoff (conditional on surviving) in equilibrium (see
+
+(3). Rearranging gives this inequality is equivalent to the requirement
+
+PCO) 1) <n a asnleray st
+
+This is impossible for 6 sufficiently close to 1 so long as P,(c*(5)) > 4. But of course this must
+be true as Pg is symmetric and 6*(c) < — 7 by Lemma|[3} Thus, in any Nash equilibrium,
+
+at any clean history, the regime’s strategy must support c*(0). O
+
+PROOF OF COROLLARY [2]
+
+Proof. Fix Pg, 0, and ¢ sufficiently small that there is uniqueness in the stage game for fixed
+c. Following the outline of the argument in Theorem {1} it is sufficient to show there exist
+c > 0 such that 6(Vi(c, 6) — V(0)) > «(c) for these parameters, as then the strategy profile
+where of (hi, wR) is consistently c at every on-path history (and 0 otherwise) is the unique
+MPE (along with o3(h;)(x) = 1{ax < x*(c)}). But this follows simply by recalling from the
+
+26
+
+=============================
+last part of Proposition [4] that
+
+© 5(Vilc b) — Vz(d)) > K'(e)
+
+in a neighborhood around O for any discount rate 0 and any T. Finally, the computation
+
+above is independent of v) implying the existence of ¢(0). LI
+
+PROOF OF PROPOSITION [5)
+Proof. First note Step (2) of Theorem (1) implies the following lemma.
+
+Lemma 5. There exists T > 0, 56 < 1 such that for all (7,6)-limiting (Po,5), and any
+equilibrium o*, c*(0) € supp(oz (hi, wr)) at any history where %4(We«(s)|he) > 0.
+
+Since c*(d) € Q, Vo(We«s)) > 0, and hence c*(d) is played with positive probability.
+Inducting on this time implies, for any every time ft, the is a positive probability of a clean
+history hy = {c*(d)}%=p. Moreover, these are the only histories at which 4(we«s)|h:) > 0.
+From here, standard arguments (see|Gossner (2011) imply that for any equilibrium strategy
+o*, there is a time 7'(¢) which depends only on the prior vp such that, conditional on setting
+a time t > T(e) clean history, short-run players must be € best replying to c*(0). Since the
+cutoffs «*(c) and @*(c) are continuous in c, this implies that the regime’s stage-payoff at every
+time period t > Te) payoff is arbitrarily close to V;;(0). Thus, the regime’s continuation
+—. — is fixed
+
+for fixed 6 and e, (V;7(5))-'—- vanishes as we take 6 large, finishing the argument. =
+
+payoff starting from history h; is bounded from below by V;;(0) — Since
+
+Appendix B: Supplementary Material
+
+B.I: Reputation with Small p.
+
+The main goal of this subsection is to attain a necessary and sufficient condition under
+which a version of Theorem [I] holds. In particular, instead of identifying limiting conditions
+on primitives under which the dynamic enforcement constraint holds (i.e. Lemmas
+and [4], I identify directly the necessary and sufficient version of the dynamic enforcement
+
+constraint that implies Theorem [I] The statement below is a corollary of Lemma [3}
+
+Corollary B.1. Let Q = {0,c*(6)} and fix any Po, any ¢ small enough, and any 6. If
+
+Po(c*(6)) — Po(0) > K(*())(1 + (1 — 5) Pa(c*(6)))
+then the unique Markov perfect equilibrium is c*(0)-pooling.
+
+af
+
+=============================
+Proof. Since c*(d) is optimal, the computation in Lemma [3] implies that the dynamic en
+forcement constraint is exactly
+
+Po(c*(6)) — Po(0) > (1 — 6Fo(0))K(e*(5))(1 + (1 — 6) Po(e*(9)))
+
+But of course because (1 — 5P9(0)) < 1, this is implied by the necessary condition in the
+
+statement of the result. L]
+
+‘This result is independent of the choice of pz, so in particular it is true even if pp <
+1
+1+é
+c*(1) is the continuous extension of c*(d) to 1, then in the patient limit this simplifies to the
+
+min{ 5, }, the running assumption throughout the main body of the paper. Note that if
+
+requirement;
+Po(c*(1)) — Po(0) > w(c*(6))
+
+which highlights the role of non-normalized payoffs in affecting the dynamic enforcement
+constraints of the game. In particular, if instead the game was normalized by (1 — 6), then
+
+the necessary and sufhcient condition would look more like
+
+lim 6(P(c*(5)) — Pa(0)) > (1 — 5)(K(c*(6)))
+
+6-1
+
+which of course would be vacuously satisfied.
+
+B.II: The Game Without Exit
+
+The purpose of this appendix is to show the importance of the exit structure in driv
+ing the richness of our results. We do this in two ways: first, by showing that there is
+still standard equilibrium indeterminancy in the non-global game, and then showing the
+reputation bounds are tight in the globalized game. ‘This partially highlights the role that exit plays in our negative results, and distinguishes our results
+in the non-global game with exit from other reputation failure results ‘ve ly and Valimakd
+.
+Suppose now that instead of the game ending, the long-run player receives some penalty
+
+—M <0 at any history where A; < @. The long-run player’s optimal commitment action is
+
+now independent of their discount rate, and given by
+
+cERy
+
+V#(6) = max ‘(1 - 8) 8 (Fr(oL — w(0)) )
+
+As in the discussion prior to Proposition 2] the regime does not benefit from a dynamic
+
+28
+
+=============================
+commitment posture, and so we omit it. Let c* be the (largest) solution to the above problem.
+
+Let N(c) be the set of all Nash equilibrium in the stage game when short-run players
+face an expected cost of failure given by c (this is the setting analyzed by Proposition [I] with
+¢ set to 0). We immediately have the following result, recalling that there always exists an
+
+equilibrium in N’(c) where every short-run players attacks for any @ < 1.
+
+Proposition B.1 (Fudenberg and Levine, 1989.). The long-run player’s payoff in any Nash
+
+equilibrium of the repeated game is at least V;*(0).
+
+Moreover, it should be clear that the lower bound here is tight, following arguments sim
+ilar to[3] regardless of the reputational posture. What happens when the game is globalized?
+
+Proposition B.2. c* = c*(0); that is, the optimal commitment posture without exit is exactly
+the static optimum in the game with exit. Moreover, if > > 0, then as 0 > 1, the long-run
+
+player’s best payoff in any Nash equilibrium is their (unique) Stackelberg payoff.
+Proof. Rewriting payoffs in the game without exit gives that they maximization problem is
+
+P,(c)[1 — :
+ax { (1 — 9) HOR MOM) — prey —
+But of course, this is exactly the static problem in the game with exit. Thus the solutions
+to the two problems must be the same.
+
+The second part of the result follows by applying |Fudenberg and Levine 1989 after
+
+noting that if ¢ > 0, then the unique strategy profile in \(c) is given by 1{x < 2*(c)}. O
+
+Proposition implies two things. First, the model with exit always features a higher
+rate of punishment than the one without, and in fact it may be that c*(0) = 0 even if
+K/(0) = 0. In particular, this implies the rich dynamics underpinning the interaction between
+regime patience and violence (as in Proposition 2) do not appear here, underscoring the
+difference between canonical models and ours.
+
+Second, it show that while is a similar payoff selection result in the game without exit,
+the behavioral qualities are quite distinct. Consequently, it accentuates that one of the core
+methodological contributions of Theorem [I] is developing a language to handle reputation
+
+formation in games where the regime’s action affects their survival probability.
+
+20
+
+=============================
+References
+
+Abreu, Dilip, and Faruk Gul. 2000. “Bargaining and reputation.” Econometrica 68 (1):
+
+85-117.) 10.2307/2999476
+
+Acemoglu, Daron, and James A. Robinson. 2000. “Why Did the West Extend the
+
+Franchise? Democracy, Inequality, and Growth in Historical Perspective.” The Quarterly
+
+Journal of Economics 115 (4): 1167—-1199.)} 10.1162/003355300555042
+
+Acemoglu, Daron, and James A. Robinson. 2006. “Economic backwardness in political
+
+perspective.” American Political Science Review 100 (1): 115-131.
+
+Angeletos, George-Marios, Christian Hellwig, and Alessandro Pavan. 2006. “Signaling in a Global Game: Coordination and Policy Traps.” Journal of Political Economy
+114 (3): 452-484.
+
+Angeletos, George-Marios, Christian Hellwig, and Alessandro Pavan. 2007. “Dynamic Global Games of Regime Change: Multiplicity, Learning, and Timing of Attacks.”
+Econometrica 75 (3): 711-756.
+
+Angeletos, George-Marios, and Alessandro Pavan. 2013. “Selection-free predictions in
+
+global games with endogenous information and multiple equilibria.” Theoretical Economics
+8 883-938.) 10.3982/TE1156
+
+Boleslavsky, Raphael, Mehdi Shadmehr, and Konstantin Sonin. 2021. “Media Free
+dom in the Shadow of a Coup.” Journal of the European Economic Association 19 (3):
+
+1782-1815. 10.1093 /jeea/jvaa040
+
+Cantoni, Davide, Louis-Jonas Heizlsperger, David Y. Yang, Noam Yuchtman,
+and Y. Jane Zhang. 2022. “The fundamental determinants of protest participation:
+
+Evidence from Hong Kong’s antiauthoritarian movement.” Journal of Public Economics
+211 104667. 10.1016/j.jpubeco.2022.104667
+
+Carlsson, Hans, and Eric van Damme. 1993. “Global Games and Equilibrium Selection.”
+Econometrica 61 (5): 989-1018.
+
+Chassang, Sylvain. 2010. “Fear of Miscoordination and the Robustness of Cooperation in
+Dynamic Global Games with Exit.” Econometrica 78 (3): 973-1006.
+
+Cripps, Martin, George Mailaith, and Larry Samuelson. 2004. “Imperfect Monitoring and Impermanent Reputations.” Econometrica 72 (2): 407-482.
+
+10.1111/}j.1468-0262.2004.00496.
+
+30
+
+=============================
+Edmond, Chris. 2013. “Information Manipulation, Coordination, and Regime Change.”
+
+Review of Economic Studies 80 1422-1458.) 10.1093/restud/rdt020
+
+Ely, Jeffrey, Drew Fudenberg, and David Levine. 2008. “When is reputation bad?”
+Games and Economic Behavior 63 (2): 498-526.) 10.1016/j.geb.2006.08.007
+
+Ely, Jeffrey, and Juuso Valimaki. 2003. “Bad Reputation.” Quarterly Journal of Eco
+nomics 118 (3): 785-814.) 10.1162 /00335530360698423
+
+Frankel, David, Stephen Morris, and Ady Pauzner. 2003. “Equilibrium Selection in
+Global Games with Strategic Complementarities.” Journal of Economic Theory 108 (1):
+1—44.
+
+Fudenberg, Drew, David Kreps, and Eric Maskin. 1990. “Repeated Games with
+Long run and Short run Players.” Review of Economic Studies 57 (4): 555-573.
+
+10.2307/2298086
+
+Fudenberg, Drew, and David Levine. 1989. “Reputation and Equilibrium Selection in
+Games with a Patient Player.” Econometrica 57 (4): 759-778.
+
+Fudenberg, Drew, and David Levine. 1992. “Maintaining a Reputation when Strategies
+are Imperfectly Observed.” Review of Economic Studies 59 (3): 561-579.
+
+Fudenberg, Drew, David K. Levine, and Eric Maskin. 1994. “The Folk ‘Theorem with
+Imperfect Public Information.” Econometrica 62 (5): 997-1039. 10.2307/2951505
+
+Fudenberg, Drew, and Jean Tirole. 1991. Game Theory. Cambridge, MA: MIT Press.
+
+Giannitsarou, C., and F. Toxvaerd. 2003. “Recursive Global Games.” CEPR Discussion
+
+Paper. | https: //ssrn.com/abstract=1138583
+
+Gossner, Olivier. 2011. “Simple Bounds on the Value of a Reputation.” Econometrica 79
+
+(5): 1627-1641.| 10.3982 /ECTA9385
+
+Huang, Chong. 2017. “Defending against speculative attacks: ‘The policymaker’s reputation.” Journal of Economic Theory 171 (1): 1-34.
+
+Inostroza, Nicolas, and Alessandro Pavan. 2024. “Adversarial Coordination and Public
+
+Information Design.” Theoretical Economics, Forthcoming.
+
+Jann, Ole, and Christoph Schottmuller. 2021. “Regime Change Games with an Active
+Defender.” Games and Economic Behavior 129 96-113.) 10.1016/j.geb.2021.05.008
+
+O1
+
+=============================
+Kreps, David, and Robert Wilson. 1982. “Reputation and Imperfect Information.” Journal of Economic Theory 27 (2): 253-279. 10.1016/0022-0531(82)90030-8
+
+Bueno de Mesquita, Ethan, and Mehdi Shadmehr. 2022. “Rebel Motivations and
+
+Repression.” American Political Science Review 1-17.) 10.1017/S0003055422000600
+
+Milgrom, Paul, and John Roberts. 1982. “Predation, reputation, and entry deterrence.”
+Journal of Economic Theory 27 (2): 280-312. 10.1016/0022-0531(82)90031
+Milgrom, Paul, and John Roberts. 1990. “Rationalizability, learning, and equilib
+rium in games with strategic complementarities.”. Econometrica 58 (6): 1255-1277.
+
+10.2307 /2938316
+
+Milgrom, Paul, and Chris Shannon. 1994. “Monotone Comparative Statics.” Economet
+rica 62 (1): 157-180.) 10.2307 /2951479
+
+Morris, Stephen, and Mehdi Shadmehr. 2023. “Inspiring Regime Change.” Journal of
+the European Economic Association 21 (6): 2635-2681.) 10.1093/jeea/jvad023
+
+Morris, Stephen, and Mehdi Shadmehr. 2024. “Repression and Repertoires.” AER:
+
+Insights 6 (3): 413-433.! 10.1257 /aeri.20230402
+
+Morris, Stephen, and Hyun-Song Shin. 1998. “Unique Equilibrium in a Model of
+Self-Fulfilling Currency Attacks.” The American Economic Review 88 (3): 587-597,
+http://www. jstor.org/stable/116850
+
+Morris, Stephen, and Hyun-Song Shin. 2003. “Global Games: Theory and Applications.” Advances in Economics and Econometrics (8th world congress of the econometric
+
+society) Cambridge University Press.
+
+Pei, Harry. 2024. “Reputation Effects with Endogenous’ Records.’ April,
+URLoftheworkingpaper, Working paper.
+
+Pei, Harry. 2025. “Community Enforcement with Endogenous Records.”
+
+Pei, Harry, and Yingkai Li. 2021. “Equilibrium behaviors in repeated games.” Journal
+
+of Economic Theory 193.| 10.1016/j.jet.2021.105222
+
+Vives, Xavier. 1990. “Nash equilibrium with strategic complementarities.” Journal of Mathematical Economics 19 (3): 305-321.) 10.1016 /0304-4068(90)90005
+2

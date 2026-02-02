@@ -1,0 +1,1236 @@
+=============================
+1
+Improving Representation of High-frequency
+Components for Medical Visual Foundation
+Models
+Yuetan Chu, Yilan Zhang, Zhongyi Han, Changchun Y ang, Longxi Zhou, Gongning Luo,Member, IEEE
+Chao Huang, Xin Gao, Senior Member, IEEE
+Abstract—Foundation models have recently attracted significant attention for their impressive generalizability across diverse
+downstream tasks. However, these models are demonstrated to exhibit great limitations in representing high-frequency components
+and fine-grained details. In many medical imaging tasks, the precise representation of such information is crucial due to the inherently
+intricate anatomical structures, sub-visual features, and complex boundaries involved. Consequently, the limited representation of
+prevalent foundation models can result in significant performance degradation or even failure in these tasks. To address these
+challenges, we propose a novel pretraining strategy for both 2D images and 3D volumes, named Frequency-advanced Representation
+Autoencoder (Frepa). Through high-frequency masking and low-frequency perturbation combined with embedding consistency
+learning, Frepa encourages the encoder to effectively represent and preserve high-frequency components in the image embeddings.
+Additionally, we introduce an innovative histogram-equalized image masking strategy, extending the Masked Autoencoder (MAE)
+approach beyond ViT to other architectures such as Swin Transformer and convolutional networks. We develop Frepa across nine
+medical modalities and validate it on 32 downstream tasks for both 2D images and 3D volume data. Without fine-tuning, Frepa can
+outperform other self-supervised pretraining methods and, in some cases, even surpasses task-specific foundation models. This
+improvement is particularly significant for tasks involving fine-grained details, such as achieving up to a +15% increase in dice score for
+retina vessel segmentation and a +8% increase in IoU for lung tumor detection. Further experiment quantitatively reveals that Frepa
+enables superior high-frequency representations and preservation in the embeddings, underscoring its potential for developing more
+generalized and universal medical image foundation models.
+Index Terms—Artificial intelligence, foundation model, autoencoder, segmentation, classification, detection.
+✦
+1 I NTRODUCTION
+Recently, the rapid development of medical foundation
+models has attracted considerable attention and emerged
+as a novel paradigm in artificial intelligence (AI). These
+models typically involve pretraining on unlabeled datasets
+using self-supervised learning techniques [1]–[4] or employ
+paired images, annotations, and text for supervised training [5], [6]. By training on large-scale datasets, foundation
+models can exhibit emergent capabilities [7] and facilitate
+improved generalization by transferring the knowledge acquired during the pretraining phase to specific tasks or data
+sources. In the field of healthcare, many foundation models
+Corresponding authors: Xin Gao; Gongning Luo; Chao Huang
+This publication is based upon work supported by the King Abdullah University of Science and Technology (KAUST) Office of Research Administration
+(ORA) under Award No REI/1/5234-01-01, REI/1/5414-01-01, REI/1/528901-01, REI/1/5404-01-01, REI/1/5992-01-01, URF/1/4663-01-01, Center of
+Excellence for Smart Health (KCSH), under award number 5932, and Center
+of Excellence on Generative AI, under award number 5940.
+Yuetan Chu and Yilan Zhang contributed equally to this paper.
+Yuetan Chu, Yilan Zhang, Zhongyi Han, Changchun Yang, Longxi Zhou,
+Gongning Luo, Xin Gao are with the Computer Science Program, Computer,
+Electrical and Mathematical Sciences and Engineering Division; Center of
+Excellence for Smart Health (KCSH), and Center of Excellence on Generative
+AI, King Abdullah University of Science and Technology (KAUST), Thuwal,
+Saudi Arabia. (email: xin.gao@kaust.edu.sa, gongning.luo@kaust.edu.sa).
+Chao Huang is with the Ningbo Institute of Information Technology Application, Chinese Academy of Sciences (CAS), Ningbo, China. (email:
+chuang@ict.ac.cn).
+have achieved significant progress across various medical
+tasks [4]–[6], [8], [9], marking a substantial advancement in
+medical AI research.
+However, both our findings and previous works suggest that these foundation models often result in limited
+representations of high-frequency components and finegrained details [5], [10], [11]. Fig. 1 provides two illustrative examples. Fig. 1a shows the classification accuracy
+of different models on the MedMNIST dataset [12] after
+applying high-pass filters of varying sizes. The performance
+of these models degrades rapidly with increasing filter size,
+suggesting an over-reliance on low-frequency components
+and a limited ability to capture high-frequency components.
+Fig. 1b showcases the segmentation and detection results
+of tasks involving fine-grained details using the fine-tuned
+MedSAM [5] and our proposed methods. This highlights
+that even segmentation-specific foundation models struggle
+with fine-grained structures. In diagnostic practices, many
+diseases and lesions manifest as subtle differences from
+normal tissue or other disease subtypes, making accurate
+disease identification heavily reliant on detailed information confined to small regions [13]. Moreover, anatomical
+structures such as small lesions, blood vessels, and fibrotic
+tissues, which are critical for both physiological functions
+and disease diagnosis [14], [15], also involve high-frequency
+and fine-grained information. The limited representation
+of such information is an inherent shortcoming of current
+arXiv:2407.14651v3 [eess.IV] 3 Mar 2025
+=============================
+2
+Fig. 1. Comparison of the ability of high-frequency representation (a)
+Classification accuracy on high-pass filtered test set. Initially, models are
+trained on the raw images. Subsequently, a high-pass filter is applied to
+the test images to progressively remove low-frequency components, and
+the classification accuracy of these low-frequency corrupted images is
+evaluated. Other models exhibit a significant decrease in accuracy as
+the filtering size increases, indicating limitations in representing highfrequency components, while our method (Frepa) maintains more robust
+performances. The filtered images are shown at the top. (b) Segmentation results for tasks involving fine-grained details. From top left to
+bottom right: retinal vessel segmentation, pneumonia segmentation,
+pulmonary artery segmentation, lung nodule detection. Even after the
+decoder is re-trained, the segmentation-specific foundation model, MedSAM, still demonstrates poor performance for fine-grained segmentation
+tasks.
+foundation models, leading to poor performance or even
+failure in these tasks and reducing their generalizability to
+real-world medical applications.
+The limitations in high-frequency representation are primarily due to the dominant role of global information in
+current training strategies. For instance, autoencoder pretraining methods like the masked autoencoder (MAE) [1]
+typically produce reconstructions that capture only general
+semantic information while lacking specific details [11].
+In fact, during the reconstruction process, low-frequency,
+global information tends to be more substantial, causing the
+model to emphasize these components over high-frequency
+details [16], resulting in limited detailed information. A
+similar issue is observed in contrastive learning-based methods [17]. Techniques such as CLIP [3] rely on textual information and label-level annotations [6], which contain more
+global-level information than pixel-level details, leading to
+a neglect of detailed information capturing. Additionally,
+as the commonly used backbone network, the vanilla vision transformer (ViT) exacerbates this issue. Compared to
+convolutional operators (e.g., ConvNeXt [18]) and multiscale feature maps (e.g., Swin Transformer, SwinT [19]), ViT
+has relatively weaker inductive biases, which results in a
+reduced ability to capture high-frequency components [20],
+[21]. This is also evident from Fig. 1a. Consequently, the inefficiency in capturing high-frequency information presents
+significant challenges for current foundation models in medical imaging tasks.
+Motivated by the aforementioned observations, we introduce an innovative pretraining strategy for foundational
+models, which is applicable for both 2D images and 3D
+volumes, termed the Frequency-advanced re presentation
+autoencoder (Frepa). Frepa incorporates a novel imaging
+corruption and reconstruction branch designed to improve
+the utilization and representation of high-frequency components. This branch, termed frequency dual-component
+masking, includes two key steps: 1) High-frequency domain masking : We randomly mask high-frequency domains in the frequency spectrum. During training, the
+image encoders use the remaining information to reconstruct the masked frequency components, encouraging the
+encoders to learn and leverage realistic high-frequency
+distributions. 2) Low-frequency perturbation : To prevent
+the image encoders from relying excessively on easily
+learned low-frequency components, we introduce a zeromean perturbation to the low-frequency part of the spectrum, prompting the encoders to rely more heavily on
+the high-frequency components. Additionally, we propose
+a hierarchical frequency-to-spatial loss and design an embedding learning strategy to achieve a more robust image
+reconstruction. We also modify the MAE by incorporating histogram-equalized masking methods, extending its
+application beyond vanilla ViT to convolutional networks
+and multi-scale ViT architectures. Furthermore, we propose to integrate the 2D pretrained encoder with iterative intra- and inter-image transformer blocks, enabling it
+direct application to 3D volume data without retraining.
+Frepa is developed on 17 million images and validated on
+32 downstream tasks across 9 modalities. Frepa not only
+demonstrates superior performance in general medical tasks
+but also shows more significant improvement in tasks involving fine-grained information, where other models yield
+almost failed results. For instance, Frepa outperforms the
+best other models by approximately 15 % in dice similarity
+coefficient (DSC) for retina vessel segmentation, 12 % in
+DSC for pulmonary artery-vein segmentation, and 8 % in
+Intersection over Union (IoU) for lung tumor detection.
+Additionally, we also design a quantitative experiment to
+directly demonstrate that Frepa enables better representation and preservation of high-frequency components in the
+image embedding compared to other autoencoder pretraining methods. These results showcase that Frepa outperforms
+in capturing high-frequency components and fine-grained
+details without compromising the representation of globallevel semantic information. Our codes are publicly available
+as https://github.com/Arturia-Pendragon-Iris/Frepa.
+Our contributions to the state-of-the-art (SOTA) are as
+follows:
+=============================
+3
+• We propose Frepa, a novel approach that significantly enhances the high-frequency capturing capability of foundation models without compromising
+their low-frequency representation.
+• We extend the MAE beyond vanilla ViT to improve its generalizability. Additionally, we extend
+pretrained 2D encoders for direct deployment on 3D
+volume data.
+• We develop Frepa on 17 million images and validated it on 32 downstream tasks for both 2D and
+3D data, without requiring fine-tuning.
+• Extensive experiments demonstrate that Frepa outperforms SOTA methods on most downstream tasks,
+particularly those involving fine-grained information. Frepa also exhibits exceptional performance and
+generalizability on previously unseen modalities.
+2 R ELATED WORK
+2.1 Foundation model
+The recent advancements in foundation models signify a
+transformative leap in deep learning, showcasing exceptional generalization and transfer learning capabilities. The
+multi-modal visual foundation models based on contrastive
+learning, such as CLIP [3], Flamingo [22], and LLaVA [23],
+have made significant strides in efficient transfer learning
+and exhibit impressive zero-shot performance. These models, however, rely on large-scale image-text paired datasets
+and are limited in their applicability to other visual tasks like
+segmentation or image restoration. On the other hand, autoencoder pretraining strategies enable the network to learn
+meaningful feature representations from large-scale data in
+a self-supervised manner via reconstructing raw images
+from corrupted images. Among these approaches, MAE [1]
+is particularly notable, which pretrains a ViT encoder by
+randomly masking parts of an image and reconstructing
+the original image from the remaining patches. However,
+recent studies have highlighted the limitation of autoencoders in that they tend to focus more on low-frequency
+information and fail to effectively utilize the full spectrum
+of frequency information [10], [11]. This issue is especially
+critical in medical imaging tasks, where accurate diagnosis
+and numerous physiological structures often depend on
+high-frequency components and fine-grained details. To the
+best of our knowledge, Frepa is the first study to systematically investigate the frequency representation capabilities
+of foundation models and to validate the feasibility in the
+medical field.
+2.2 Medical foundation model
+As foundation models for natural images have achieved
+significant success, their applications in the medical field are
+gaining increasing attention. Current research on medical
+foundation models can be broadly classified into specialist
+models and generalist models. Specialist models are typically designed to address clinical tasks within a single
+imaging modality or specific disease type. Examples include USFM [4] for ultrasound, RETFound [24] for retinal
+images, SkinGPT-4 [25] for skin disease, M3FM [26] and CTCLIP [27] for chest computed tomography, and EndoFM [28]
+for endoscopy videos. These models are typically designed
+upon the unique characteristics of their respective modalities and are capable of handling diverse downstream tasks.
+By leveraging knowledge learned during the pretraining
+phase on large-scale datasets, specialist models often outperform single-modal task-specific models. They can also be
+flexibly adapted to new tasks using only a small dataset [26],
+making them highly efficient for medical applications.
+While specialist models often achieve higher accuracy
+and efficiency within specific modalities, they frequently
+struggle to generalize across different modalities. In contrast, generalist models demonstrate better generalizability
+across diverse modalities. Early studies have explored the
+application of general foundation models, such as GPT4 [29], for clinical findings and diagnosis. Subsequently,
+medical generalist models designed for computer-aided
+diagnosis, such as BiomedGPT [30], MedDr [6], Medical
+Gemini [31], and LLAVA [23], were developed using public
+medical datasets to scale and integrate clinical knowledge.
+These models have shown robust capabilities in disease diagnosis, question answering, and medical report generation.
+Such approaches typically rely on large-scale training data,
+extensive computational resources, and numerous parameters, driving advancements in generalization. Additionally,
+generalist models targeting other tasks have also achieved
+notable success, including MedSAM [5] for semantic segmentation and MINIM [32] for image generation. However, in the process of transferring pretraining techniques,
+these models often do not adequately consider the data
+characteristics of medical images, such as fine anatomical structures, multi-scale objects, and complex, uncertain
+boundaries. Consequently, they may perform poorly on
+medical imaging tasks that depend on fine-grained details
+and high-frequency information [5], [6] (Fig. 1), posing a
+significant barrier to their practical application in clinical
+settings. In this work, we focus on lightweight generalist
+models and introduce a novel pretraining strategy designed
+to enhance the ability of foundation models to represent
+high-frequency information. Our approach aims to improve
+performance on fine-grained tasks, thereby extending the
+practical applicability and generalizability of these models
+in clinical practice.
+3 M ETHODS
+3.1 Frepa pretraining strategy
+3.1.1 Frequency dual-component masking
+To enhance image representation of high-frequency information, we introduce the frequency dual-component masking strategy. This approach consists of two steps: highfrequency masking and low-frequency perturbation. By predicting image components of the masked frequencies, the
+image encoder can learn the high-frequency components
+and their distributions. Simultaneously, low-frequency perturbation prevents the encoder from overly relying on simple low-frequency components, instead encouraging it to
+utilize medium-frequency and high-frequency components
+for image reconstruction. This pretraining strategy can be
+seamlessly applied to both vanilla ViT, multi-scale ViTs, and
+convolutional networks without requiring changes to the
+framework (Fig. 2, a).
+=============================
+4
+Fig. 2. Overall architecture of the proposed Frepa. (a) The pretrained Frepa employs two parallel strategies: frequency dual-component masking
+and histogram-equalized masking. These strategies are applied to the original image with an equal probability to obtain the corrupted image. (b)
+Illustrations of the distance calculation and the exponential decay function used in the frequency dual-component masking. (c) The method for
+extending the 2D pretrained encoder to 3D volume data.
+High-frequency domain masking Given a 2D image x ∈
+RH×W , we can obtain its frequency spectrum f ∈ RH×W
+via the 2D discrete centered Fourier transform:
+fuv =
+H−1X
+h=0
+W −1X
+w=0
+xwh · (−1)h+w · e−i2π( uh
+H + vw
+W ). (1)
+Here, the subscript hw denotes the value of the image at the
+coordinate (h, w), and similarly, the subscriptuv denotes the
+frequency spectrum at the coordinate (u, v). Masking the
+low-frequency components can result in significant image
+distortion that is extremely challenging for reconstruction;
+therefore, we adopt a progressive masking strategy. Our
+goal is to make patch masking more likely to occur in
+the high-frequency components and less likely in the lowfrequency components. To achieve this, we set the size of
+patches in the frequency spectrum to 16 × 16 and use an exponential decay function to control the masking probability
+(Fig. 2,b).
+pij = 1 − exp
+ 
+− d2
+ij
+d2c
+!
+. (2)
+Here pij means the masking probability of patch ij, and dij
+is the Euclidean distance from the center of patch ij to the
+center of the frequency spectrum. dc is the cut-off distance,
+and we set dc = 0.2 × min (H, W ) (Fig. 2, b).
+Low-frequency perturbation After the aforementioned
+stage, the high-frequency components are severely distorted. However, most low-frequency components remain
+unaffected, as pij is much lower in the low-frequency
+domain. To prevent image restoration from relying solely
+on low-frequency components and instead promote understanding of high-frequency components, we introduce
+the low-frequency perturbation strategy. Specifically, we
+add intensity-attenuated, zero-mean noise to the masked
+frequency spectrum:
+
+
+
+δuv ∼ N
+ 
+0, σ2
+× exp
+
+− d2
+uv
+d2c
+
+δ H
+2 , W
+2
+= 0
+(3)
+Here N is the Gaussian distribution, and σ is the standard
+deviation. We set σ = 0 .002 × max (f ) to make the root
+mean square error (RMSE) of perturbed images maintaining
+approximately the same with other image masking pretraining methods ( [2], [33]). We also set the center of the noise to
+zero to ensure that the mean value of the image remains
+unchanged before and after the perturbation. Following
+these two stages, we perform the inverse Fourier transform
+on the corrupted frequency spectrum to obtain the degraded
+image.
+3.1.2 Equaled-histogram image-domain masking
+Although advanced multi-scale ViTs and convolutional networks have demonstrated superior high-frequency capturing abilities compared to the vanilla ViT [19], [20], the success of MAE relies on the global property and asymmetric
+structure of the vanilla ViT, which enables the application of
+the self-attention mechanism to discrete, non-overlapping
+image patches [34]. In contrast, multi-scale ViTs and convolutional networks typically incorporate local window operators, such as convolutional layers, which prevent them
+from this same capability. It has been shown that directly
+=============================
+5
+Fig. 3. Histogram of different image masking strategies. Direct zeromasking will result in a severe shift of histogram distribution, while our
+proposed two masking strategies can preserve the raw distribution.
+setting all masked patches to zero is inefficient [35], as this
+approach significantly distorts the image histogram distribution (Fig. 3). Additionally, the convolutional operator can
+result in the “mask pattern vanishing” issue [35], causing
+inconsistent masking effects and ratios across different encoding layers.
+To address this problem, we propose an innovative
+and straightforward image masking strategy, termed the
+histogram-equalized masking strategy. Specifically, we first
+uniformly sample 70 % of the visible image patches, each
+with a size of 32 × 32. Unlike MAE [1], we do not discard
+the masked patches; instead, we replace them with random
+noise that has the same histogram distribution to the original patches. Denoting the one masked patch as mij, such an
+operation can be formulated as
+mij ← ξij ∼ D (mij) , (4)
+where ξij is the histogram-equalized noise, and D (·) denotes the histogram distribution. Practically, such distributions can be approximated by a Gaussian distribution
+with the same mean and variance as the original patches.
+Images corrupted via this strategy can keep the histogram
+consistency before and after the masking, as shown in
+Fig. 3. Notably, this figure also shows that the frequency
+dual-component masking can also preserve the histogram
+distribution.
+3.2 Pretraining pipeline of Frepa
+Given a raw 2D image x, we randomly use the frequencydomain mask and the image-domain masking with equal
+probability to perform corruption and obtain the degraded
+image ˜x. Our objective is to reconstruct x from ˜x using an
+encoder-decoder network N:
+N (˜x) → x. (5)
+We employ lightweight image decoders for the network,
+consisting of only a few convolutional layers. Compared to
+the Transformer decoder used in MAE [1], convolutional
+decoders offer significantly lower computational complexity [36], particularly given that medical images often have
+relatively large dimensions (e.g., 512 × 512 in our experiments). Additionally, convolutional decoders demonstrate
+better capability in capturing local fine-grained details [20],
+aligning well with the objectives of our reconstruction task.
+To better guide the image encoder in leveraging highfrequency components and prevent key high-frequency details from being diluted by low-frequency components, we
+employ a high-frequency augmentation strategy. Specifically, we manually extract the high-frequency and edge
+features from the raw image via a filter operatorO, and then
+concatenated it with the degraded image along the channel
+dimension. Then the pretraining process can be formulated
+as
+N [(O ◦ x) ⊕ ˜x] → x. (6)
+To prevent leakage of high-frequency components, the filter
+used cannot be a frequency-domain filter, such as exponential filtering; instead, filters or edge detection functions
+performed in the image domain are more appropriate. In
+our experiments, we use the Hessian filter [37] to accomplish this task. For simplicity, we use N (˜x) instead of
+N [(O ◦ x) ⊕ ˜x] to represent the reconstructed image in the
+following text.
+Loss function for reconstruction
+We utilize the RMSE to guide the reconstruction in the
+image domain.
+LRMSE =
+r
+1
+H × W ∥N (˜x) − x∥2. (7)
+However, this constraint may be insufficient to ensure
+similarity in image details and high-frequency components,
+as RMSE primarily focuses on overall pixel-wise intensity differences. Therefore, we additionally incorporate two
+loss functions, image gradient loss, and frequency-to-spatial
+loss, to better guide the reconstruction of fine-grained details and high-frequency components. The image gradient
+loss restricts the reconstruction of structures and details [38].
+LGrad = 1
+H × W ∥∇N (˜x) − ∇x∥ , (8)
+where ∇ is the gradient operator.
+To further enhance the representation of high-frequency
+components, we aim for the reconstructed images to achieve
+satisfactory alignment with the raw images in the frequency
+domain. Initially, we employ the commonly used focal frequency loss (FFL) [39], specifically designed to enhance attention to high frequencies. However, in practice, we found
+that directly incorporating the FFL can result in aliasing
+artifacts in the reconstructed images (Fig. 4), which cannot
+be ideal reconstruction outcomes. We tend to consider that
+these artifacts may arise from the degeneration of highfrequency information due to overfitting in the frequency
+domains [40], as FFL could impose excessively strong constraints on high frequencies [4]. To address this issue, we
+propose a novel hierarchical frequency-to-spatial loss (HFL),
+which can be formulated as
+LHFL = 1
+5
+5X
+k=1
+1
+H × W
+Ok
+h ◦ N (˜x) − Ok
+h ◦ x
+. (9)
+Ok
+h denotes the high-pass exponential filter, while a higher
+k represents less preservation of the low-frequency components. In our implementation, the cut-off distance of the exponential filter is set to {0.1, 0.2, 0.3, 0.4, 0.5} ×min (H, W ),
+with k ranging from 1 to 5. This hierarchical decomposition
+=============================
+6
+Fig. 4. Comparison of the raw image (a) and the reconstructed image (b)
+optimized with FFL loss. The frequency spectrum is shown on the right
+side. The reconstructed images involve aliasing artifacts, which could be
+attributed to the over-fitting in the frequency domain. The image inside
+the orange box is zoomed in for better visualization.
+enables the optimization of high-frequency reconstruction in
+the image domain without directly imposing restrictions on
+the frequency spectrum, thereby preventing the formation
+of artifacts.
+We also incorporate a training strategy to enhance the
+representation consistency, which encourages the image
+embeddings to remain consistent under different masking
+and perturbation samplings. Specifically, for a given input
+image x, we generate two degraded versions by applying
+distinct masking and perturbation configurations, (m1, δ1)
+and (m2, δ2), and the corresponding degraded images are
+denoted as ˜xm1,δ1 and ˜xm2,δ2, respectively. The consistency
+objective aims to make the embeddings of these two degraded images as similar as possible, and we use the JensenShannon (JS) divergence to evaluate their distribution divergence:
+LCon = JS
+h
+E
+
+˜xm1,δ1
+
+, E
+
+˜xm2,δ2
+i
+, (10)
+where E (·) denotes the image encoder. The total loss functions can thus be formulated as follows:
+Ltotal = LRMSE + λ1LGrad + λ2LHFL + λ3LCon. (11)
+In our experiments, we set (λ1, λ2, λ3) = (1 , 1, 0.5).
+For the images corrupted with the image-domain masking,
+LRMSE is only calculated on the masked patches, which
+is consistent with MAE [1]; otherwise, the loss function is
+performed on the whole image. To enhance stability during
+the early stages of training, adversarial training is excluded
+for the first 5 epochs. Following this initial phase, the model
+is then trained using the previously described setting.
+3.3 Extending to 3D volume
+In clinical practice, many datasets are composed of 3D volumes and image sequences, such as computed tomography
+(CT) and magnetic resonance imaging (MRI) scans. The pretraining strategy can be readily adapted for 3D volume data
+or applied by transferring pretrained 2D encoders directly
+to 3D volumes (Fig. 2c).
+3.3.1 Adapt pretraining strategy for 3D volume
+Given a 3D volume v ∈ RH×W ×N consisting of N stacked
+2D images, similar masking strategies can be applied. For
+frequency dual-component masking, we first compute its
+3D frequency spectrum f ∈ RH×W ×N and apply highfrequency domain masking by modifying Eq. 2 into a 3D
+manner
+pijk = 1 − exp
+ 
+− d2
+ijk
+d2c
+!
+. (12)
+Here pijk is the masking probability of 3D patch ijk, while
+dijk denotes the 3D Euclidean distance from the center of
+patch ijk to the frequency spectrum center. Low-frequency
+perturbation can also be implemented by adjusting the
+Gaussian distribution in Eq.3 to 3D distribution. In the
+equaled-histogram image-domain masking, we set the patch
+size to 16 × 16 × 16 [41] and perform masking accordingly,
+mijk ← ξijk ∼ D (mijk ) . (13)
+Here mijk is the masked patch in the 3D volume. The pretraining pipeline remains the same with the 2D operations.
+3.3.2 Transfer pretrained 2D encoder to 3D volumes
+Although Frepa can be directly adapted for 3D volume data,
+re-pretraining can cost extensive computational resources.
+Here we propose a method that can transfer pretrained
+2D encoders directly to 3D volumes without re-training.
+Specifically, given a volume data v ∈ RH×W ×N , we first
+apply the pretrained 2D encoder to each stacked image
+to obtain embeddings e ∈ R(N ×nC )×nH ×nH with feature
+channels nC and embedding size nH × nW . To preserve
+the spatial information within each image, fixed sinusoidal
+positional embedding pintra is added to the rearranged
+embeddings as e + pintra. The resulting embeddings are
+then processed by an intra-image spatial transformer block,
+which employs a multi-head self-attention mechanism and
+a feedforward network (following the standard transformer
+architecture [42]) to capture spatial relationships within each
+individual image. This step results in output embeddings
+eintra ∈ R(N ×nC )×(nH ×nW )×nd, where nd denotes the token
+dimension.
+The embeddings eintra are subsequently reshaped to
+R(nH ×nW )×(N ×nC )×nd, enabling the transformer to focus on
+relationships between corresponding patches across the N
+stacked images. To encode the relative positions of slices
+within the stack, an inter-image positional embedding pinter
+is added to the rearranged embeddings. The resulting representation is then processed by an inter-image transformer
+block (same architecture as the intra-image transformer
+block), which captures contextual relationships between
+the stacked images by attending to corresponding patches
+across slices. The intra- and inter-image transformer blocks
+are applied iteratively (three iterations in the current implementation) to progressively integrate intra-image and interimage information, thereby refining the representation of
+both local and global patterns. Finally, the output embeddings are passed to a decoder head tailored for various
+downstream tasks. During the training phase, the parameters of the pretrained 2D encoder are frozen, while all
+parameters within the transformer blocks are optimized.
+=============================
+7
+Fig. 5. Example results of reconstructed images on external datasets. The images are corrupted by random masking and low-frequency filtering,
+respectively. Notably, such low-frequency filtered images are not seen during the training phases of Frepa. We visualize both the images and their
+frequency spectrum. RMAE is shown in the upper left corner of each image. Zoom in to an appropriate size for better viewing of the images.
+4 E XPERIMENTS AND RESULTS
+4.1 Implementation details
+4.1.1 Pretrained on 2D images
+We conducted experiments on three popular architectures
+on 2D images: vanilla ViT-B [85] (86.9M parameters), SwinTB [19] (86.9M parameters), and ConvNeXt [18] (feature
+channel=128, 87.5M parameters) as the image encoders. The
+image decoder for reconstruction consisted of four convolutional layers, while the classification head was composed
+of a multilayer perception. The models were pretrained on
+a comprehensive dataset, including modalities of CT, MRI,
+X-ray, ultrasound, optical coherence tomography (OCT, projection image), retina imaging, and dermatoscopy. Table 1
+summarizes the datasets employed for model pretraining.
+For CT images, we initially normalized the Hounsfield units
+using typical window width and level values ([-1000, 400]
+for the lung window, [-160, 240] for the abdomen window,
+[-30, 90] for the brain window, and [-300, 1200] for the bone
+window) and then rescaled them to [0, 1]. For other imaging
+modalities, we clipped the intensity values to the range
+between the 0.5th and 99.5th percentiles before rescaling
+them to [0, 1]. All images were resized to 512 × 512 × 3
+using bi-cubic interpolation and zero-padding. For singlechannel grayscale images, the image was duplicated along
+the channel dimension to maintain consistency. The model
+was trained using the Adam optimizer with a learning rate
+of 1 × 10−4. We employed image augmentation techniques
+including random flipping, random rotation, random affine
+transformations, and random histogram shifting during the
+pretraining phase. The models were trained on a Linux
+workstation with two A100 (80G) GPUs for 100 epochs.
+We compared Frepa with other pretrained and taskspecific foundation models, including MAE [1], MFM [2]
+(a self-supervised strategy performed in the frequency domain), MedSAM [5], and CLIP [3]. The backbones for MAE
+and MFM were ViT-B, consistent with Frepa, and were
+pretrained on our collected dataset. The training of CLIP
+followed the method proposed in [6]. For MedSAM, we
+used the model and checkpoint published in [5] without
+modification. We also included one large visual-language
+model, MedDr [6] (40 billion parameters) for the comparison
+=============================
+8
+Modality Datasets Number of images
+DeepLesion [43] 928,020
+Colonography dataset [44] 660,207
+MSD dataset [45] 147,796
+CQ500 [46] 72,282
+CT (1,860,192)
+TCIA HCC-TACE [47] 51,887
+UCSF-PDGM [48] 11,523
+BraTS2021 [49] 79,112
+Duke-Breast-Cancer-MRI [50] 773,253
+ACRIN-6698 [51] 891,786
+MRI (1,773,510)
+Colorectal-Liver-Metastases [52] 17,836
+CheXpert [53] 224,316
+MIMIC-CXR [54] 371,920
+NIH Chest [55] 112,120
+COVID-19 Radiography [56] 21,165
+X-ray (730,373)
+COVIDGR [57] 852
+Breast-Lesions-USG [58] 522
+Fetal Plane [59] 12,400
+Muscle fascicle length tracking [60]42,000
+TN3K [61] 3,493
+EBUS [62] 1,000
+Ultrasound (62,325)
+Micro-Ultrasound Prostate [63] 2,910
+OCT 2017 [64] 84,484
+OCT classification [65] 66,075
+OCTDL [66] 2064
+OLIVES [67] 33,533OCT (210,167)
+RetinalOCT [68] 24,000
+ODIR-5K [69] 5,000
+Aptos2019 [70] 3,662Retina (72,081)
+Diabetic Retinopathy Detection [71]63,419
+ISIC2019 [72] 77,245Dermoscopy (98,397) Private dataset# 21,152
+TABLE 1
+Summary of the dataset for model pretraining. The total image
+numbers of each modality are marked in brackets. ”#” denotes the
+in-house datasets.
+Modality Datasets Downstream
+Tianchi cancer [73]† Classification
+Lung tumor [74]† Detection
+COPD# † Classification
+Pneumonia# † Classification
+Luna16 Lung Nodule [75]† Detection
+Lung# † Segmentation
+Heart# † Segmentation
+Pneumonia infection [76]† Segmentation
+Pulmonary artery [15]† Segmentation
+Pulmonary vein [15]† Segmentation
+Abdomen1K-Liver [77]† Segmentation
+Abdomen1K-Kidney [77]† Segmentation
+CT
+Abdomen1K-Spleen [77]† Segmentation
+AMOS22 [78]† SegmentationMRI ACDC [79]† Segmentation
+COVID19 Radiography [56] Classification
+Pneumonia MNIST [12]† ClassificationXray
+COVID19 PA Dataset [80]† Classification
+Fetal Plane [59] ClassificationUltrasound Breast MNIST [12]† Classification
+OCT 17 [64] ClassificationOCT OCT MNIST [12]† Classification
+Aptos2019 [70] Classification
+ISIC2019 [72] Classification
+HRF [81]† Segmentation
+DRIVE [82]† Segmentation
+Retina
+CHASEDB1 [83]† Segmentation
+OCTA artery [84]† Segmentation
+OCTA vein [84]† Segmentation
+OCT artery [84]† SegmentationOCT reconstruction
+OCT vein [84]† Segmentation
+EM CREMI [14]† Segmentation
+TABLE 2
+Summary of the dataset for downstream task evaluation. ”#” denotes
+the in-house datasets, and ”†” means the external dataset, which is not
+seen in the pretraining phase.
+of classification tasks. All encoders were used solely for
+image encoding, with identical decoder structures applied
+across models. During the downstream task training phase,
+the parameters of all model encoders were kept fixed, and
+only the decoders were trained and optimized.
+4.1.2 Pretrained on 3D volumes
+We also conducted model pretraining experiments directly
+on 3D volumes, with the method described in Section 3.3.1.
+Specifically, we included the same three backbones in their
+3D versions: ViT (dim=1024, 32.0M parameters), SwinT
+(feature size=36, 35.1M parameters), and 3D ConvNeXt
+(MedNeXt [86], feature channel=24, 34.8M parameters). The
+models were pretrained on all CT and MRI volumes from
+our established dataset (Table 1). Following standard practices for handling 3D volumes, we randomly cropped the
+data into 128 × 128 × 128 sub-volume cubes to address
+GPU memory limitations. This cube size was consistently
+applied during training, validation, and testing. The input
+channel was set to 1, as both CT and MRI modalities consist
+of grayscale images. We compared the 3D-pretrained Frepa
+model with 3D MAE [41], which directly extends the MAE
+strategy to 3D data. All other experimental settings were
+kept consistent with those used in the 2D experiments for a
+fair comparison.
+4.2 Experiment settings for downstream tasks
+We froze the encoders and fine-tuned only the task heads
+for downstream tasks. To ensure a fair comparison, we
+employed consistent training strategies and decoder architectures across all foundation models. The loss functions
+used were Cross Entropy loss for classification, Dice loss for
+segmentation, and GIoU loss [87] for detection tasks. The
+datasets were randomly divided into training, validation,
+and testing sets in a 7:1:2 ratio. For the classification and
+detection tasks, we employed the five-fold training strategies to ensure robust evaluation and improve evaluation
+generalization. Table 2 summarizes the datasets used for
+downstream task evaluation, respectively. In the tables,
+”#” indicates in-house datasets, while ” †” denotes external
+datasets not utilized during the pretraining phase.
+For classification evaluation, we utilized classification accuracy (ACC) and the area under the curve (AUC) metrics.
+Segmentation performance was assessed using the DSC. Detection ratio and IoU were used to evaluate cancer detection
+tasks, while sensitivity and precision were employed for the
+evaluation of the Luna16 lung nodule detection. This approach aligns with the metrics used in [75] and [88], with all
+calculations strictly following the methods outlined in their
+papers. Notably, we incorporated two modalities—OCT reconstruction data and electron microscopy (EM) data—for
+segmentation tasks. These modalities were not included in
+the pretraining phases, thereby evaluating the generalizability to real-world data.
+During the training phase for retinal vessel segmentation, individual datasets provide only a limited amount of
+training data (e.g., 45 images in HRF [81], 20 images in
+DRIVE [82], and 28 images in the CHASEDB [83] dataset).
+To address this limitation, we combined these three datasets
+together for training while reporting the prediction results
+separately for each dataset.
+4.3 Visualization for reconstruction
+We present several visualizations of reconstruction results
+on external datasets. Specifically, we compare reconstruction
+=============================
+9
+Modality Dataset Metric MAE MFM CLIP MedSAM MedDr Frepa+ViT Frepa+SwinTFrepa+ConvNeXt
+ACC 0.941±0.023 0.903±0.016 0.962±0.013 0.951±0.026 0.887±0.049 0.959±0.020 0.959±0.022 0.959±0.015Tianchi Cancer AUC 0.982±0.013 0.973±0.010 0.992±0.004 0.986±0.007 0.970±0.013 0.985±0.012 0.987±0.012 0.985±0.008
+Detection 0.916±0.012 0.905±0.013 0.638±0.072 0.894±0.014 0.712±0.035 0.954±0.009 0.943±0.006 0.937±0.006CT
+Lung tumor IoU 0.601±0.067 0.613±0.072 0.275±0.148 0.572±0.099 0.455±0.142 0.662±0.061 0.684±0.086 0.677±0.070
+ACC 0.965±0.010 0.962±0.008 0.983±0.004 0.970±0.010 0.968±0.004 0.976±0.010 0.972±0.007 0.974±0.008COVID19 RadiographyAUC 0.997±0.001 0.996±0.002 0.998±0.001 0.997±0.001 0.996±0.001 0.998±0.001 0.998±0.001 0.998±0.001
+ACC 0.975±0.003 0.969±0.003 0.975±0.002 0.969±0.006 0.962±0.004 0.977±0.004 0.974±0.002 0.974±0.004Pneumonia MNIST AUC 0.995±0.002 0.994±0.002 0.996±0.001 0.993±0.003 0.991±0.003 0.995±0.002 0.994±0.002 0.994±0.002
+ACC 0.940±0.006 0.935±0.014 0.951±0.006 0.944±0.011 0.940±0.015 0.944±0.009 0.941±0.007 0.939±0.012
+X-Ray
+COVID19 PA DatasetAUC 0.981±0.002 0.981±0.007 0.987±0.004 0.982±0.003 0.983±0.007 0.984±0.003 0.982±0.007 0.980±0.007
+ACC 0.859±0.008 0.883±0.009 0.903±0.006 0.890±0.009 0.819±0.012 0.901±0.004 0.896±0.005 0.901±0.004OCT17 AUC 0.963±0.021 0.970±0.010 0.985±0.013 0.968±0.024 0.942±0.019 0.989±0.019 0.985±0.022 0.982±0.015
+ACC 0.899±0.005 0.891±0.004 0.915±0.005 0.882±0.005 0.844±0.006 0.927±0.004 0.917±0.006 0.912±0.005OCT
+OCT MNIST AUC 0.963±0.004 0.957±0.002 0.972±0.002 0.954±0.003 0.939±0.003 0.975±0.002 0.971±0.002 0.969±0.002
+ACC 0.934±0.001 0.930±0.003 0.928±0.003 0.924±0.003 0.860±0.004 0.937±0.002 0.931±0.004 0.935±0.001Fetal Ultra AUC 0.965±0.004 0.968±0.004 0.970±0.003 0.964±0.002 0.910±0.008 0.972±0.004 0.973±0.003 0.972±0.005
+ACC 0.869±0.017 0.843±0.035 0.887±0.017 0.857±0.029 0.830±0.050 0.873±0.032 0.866±0.044 0.861±0.011Ultrasound
+Breast MNIST AUC 0.839±0.041 0.820±0.054 0.900±0.036 0.857±0.011 0.822±0.054 0.870±0.027 0.859±0.024 0.859±0.034
+ACC 0.717±0.023 0.736±0.019 0.707±0.020 0.740±0.013 0.689±0.019 0.761±0.011 0.764±0.012 0.754±0.011Retina Aptos2019 AUC 0.873±0.013 0.890±0.009 0.882±0.019 0.886±0.020 0.845±0.023 0.904±0.007 0.897±0.009 0.899±0.008
+ACC 0.719±0.005 0.714±0.011 0.712±0.006 0.716±0.007 0.637±0.002 0.738±0.004 0.742±0.001 0.744±0.003Dermatoscope ISIC2019 AUC 0.918±0.003 0.915±0.004 0.907±0.005 0.914±0.002 0.856±0.004 0.932±0.005 0.935±0.003 0.932±0.003
+TABLE 3
+Performance on 2D image classification and detection tasks. ”†” means the external dataset, which is not seen in the pretraining phase.
+”ACC”=Accuracy, ”AUC”=Area under the curve. “IoU”=Intersection over union.Bold indicates the best results, and underline indicates the second
+best results.
+Modality Dataset Metric MAE MFM CLIP MedSAM MedDr Frepa+ViT Frepa+SwinT Frepa+ConvNeXt
+ACC 0.853±0.037 0.816±0.106 0.869±0.024 0.800±0.053 0.656±0.035 0.896±0.017 0.851±0.076 0.875±0.028COPD AUC 0.942±0.062 0.926±0.074 0.936±0.061 0.920±0.044 0.854±0.075 0.961±0.031 0.956±0.035 0.960±0.046
+ACC 0.860±0.028 0.868±0.054 0.876±0.026 0.888±0.052 0.804±0.041 0.884±0.030 0.864±0.017 0.888±0.048Pneumonia AUC 0.928±0.061 0.917±0.052 0.935±0.050 0.930±0.074 0.865±0.095 0.938±0.065 0.929±0.059 0.935±0.063
+Sen 0.846±0.066 0.834±0.076 0.697±0.146 0.875±0.076 0.816±0.071 0.873±0.087 0.885±0.091 0.889±0.078
+CT
+Luna16 Pre 0.873±0.058 0.823±0.059 0.691±0.125 0.893±0.068 0.829±0.059 0.879±0.057 0.885±0.099 0.877±0.088
+TABLE 4
+Performance on 3D image classification and detection tasks. ”†” means the external dataset, which is not seen in the pretraining phase.
+“COPD”=Chronic obstructive pulmonary disease. ”ACC”=Accuracy, ”AUC”=Area under the curve. “Sen”=Sensitivity, ”Pre”=Precision.Bold
+indicates the best results, and underline indicates the second best results.
+Modality Dataset Metric 3D MAE 3DFrepa+ViT 3DFrepa+SwinT 3DFrepa+ConvNeXt
+ACC 0.872±0.028 0.893±0.021 0.888±0.024 0.896±0.032COPD AUC 0.954±0.05 0.967±0.064 0.962±0.043 0.967±0.056
+ACC 0.880±0.042 0.884±0.036 0.900±0.032 0.900±0.037Pneumonia AUC 0.933±0.058 0.932±0.057 0.933±0.066 0.941±0.062
+Sen 0.893±0.048 0.901±0.042 0.905±0.067 0.891±0.057
+CT
+Luna16 Pre 0.888±0.035 0.924±0.031 0.908±0.048 0.911±0.046
+TABLE 5
+Performance on 3D image classification and detection tasks with 3D pretrained methods. ”†” means the external dataset, which is not seen in the
+pretraining phase. “COPD”=Chronic obstructive pulmonary disease. ”ACC”=Accuracy, ”AUC”=Area under the curve. “Sen”=Sensitivity,
+”Pre”=Precision.Bold indicates the best results, and underline indicates the second best results.
+for image masking against MAE and reconstruction for frequency masking, with low-pass filtering, against MFM. As
+shown in Fig. 5, Frepa demonstrates the highest fidelity in
+reconstructing original images, with exceptional detail information. In contrast, images generated by other autoencoders
+appear relatively blurred, lacking sufficient detail in textures
+and edges. These results are further corroborated by the
+frequency spectrum and RMSE metrics of each image. The
+superior reconstruction quality and clear detail retention
+indicate that Frepa effectively captures medium- and highfrequency information.
+4.4 Comparison with previous methods
+4.4.1 Classification and detection
+Tables 3, 4, and 5 present the results of classification
+and detection on 2D images and 3D volumes, respectively.
+It shows that Frepa, when implemented with both ViT,
+SwinT, or ConvNeXt, overall outperforms MAE and MAF.
+Specifically, Frepa exhibits an average improvement on ACC
+of 2.3% and 2.4% over MAE, and 3.0% and 3.1% over MFM,
+respectively. AUC metric also shows a similar conclusion.
+Furthermore, when compared to the classification-specific
+foundation model, CLIP , Frepa demonstrates comparable
+performance across most tasks and excels in certain areas
+such as the classification of chest cancer sub-types and pneumonia sub-types. Additionally, it is noteworthy that in finegrained tasks, such as ISIC2019 fine-grained classification
+and lung tumor detection, Frepa achieves more substantial
+improvements, attributed to its superior capability of capturing high-frequency details. Specifically, Frepa achieves
+a 2.5 % improvement in accuracy and a 1.7 % increase in
+AUC on the ISIC2019 dataset, while it demonstrates a 4.0 %
+increase in lung tumor detection ratio and a 7 % improvement in IoU, as shown in Table 3, compared to the stateof-the-art (SOTA) results. Collectively, in classification tasks
+reliant on global-level information, Frepa achieves performance comparable to CLIP and MAE, affirming its robust
+global-level representation. Moreover, for tasks requiring
+=============================
+10
+fine-grained information, Frepa consistently outperforms,
+underscoring its effectiveness in capturing detailed, highfrequency information.
+4.4.2 Segmentation
+Tables 6, 7, and 8 present the segmentation results on 2D
+images and 3D volumes, respectively. These results encompass both large-scale anatomical segmentations, (lung,
+heart, and pneumonia infection in 2D segmentation, Tables
+6, and abdomen1K [77], AMOS22 [78], and ADCD [79]
+in 3D segmentation, Tables 7), as well as fine-grained
+and vascular-structure segmentation (OCT artery-vein [84],
+retinal vessels [81]–[83], and intercellular gaps [14] in 2D
+segmentation, Tables 6, and pulmonary artery-vein [15] in
+3D segmentation, Tables 7). We also provide the segmentation results in Fig. 6 for a better-visualized comparison.
+In large-scale anatomical segmentations, Frepa shows a
+slight improvement over other models, including MedSAM, attributed to its enhanced ability to capture highfrequency details, thereby improving boundary identification. For the fine-grained segmentation tasks, Frepa exhibits
+more markedly superior performance, with a significant
+improvement ranging from +7% to +15% in DSC compared
+to the best-performing models. Unlike other models, which
+produce significantly less accurate and fragmented segmentations (Fig.1, Fig.6), Frepa achieves superior performance
+by capturing intricate vascular networks, preserving topological structures and fine-grained details, while the results
+maintain superior connectivity and closely align with the
+ground truth, while the results. Moreover, this advancement
+is preserved when applied to external modalities, such as
+the OCT reconstruction dataset and EM dataset, which
+exhibit entirely different imaging characteristics from other
+modalities. These findings robustly demonstrate Frepa’s superior representation of fine-grained information and highfrequency components, along with better generalizability
+than other foundation models when applied to a broader
+range of realistic medical tasks.
+4.5 Ablation study
+We perform the ablation study of the components in Frepa
+to evaluate their respective contributions. The validation is
+performed on datasets including Pneumonia MNIST [12]
+for classification, Lung tumor [74] for lesion detection,
+and OCTA arteries and veins [84] for segmentation. The
+seven most critical components of Frepa examined are
+high-frequency masking (HM), low-frequency perturbation
+(LP), frequency dual-component masking (FM), equalizedhistogram image-domain masking (IM), HFL loss, embedding consistency loss (ConL), and gradient loss (GradL). For
+the ablation, these components are individually replaced or
+removed as follows: HM and LP are separately performed,
+FM branch is deleted, IM is replaced by zero-patch masking (Fig. 3, second column), HFL, ConL, and GradL are
+excluded during the pretraining phase.
+The results of the ablation study are presented in Table 9.
+Removing each component leads to a decline in model
+performance across all tasks. Notably, the FM has the most
+significant impact; its removal causes the performance to
+degrade to be comparable to that of the MAE, suggesting a failure in high-frequency representation. Within the
+FM strategy, high-frequency masking and low-frequency
+perturbation serve distinct functions: for tasks that primarily depend on frequency features, such as Pneumonia
+MNIST classification, low-frequency perturbation plays a
+more critical role, whereas for tasks requiring fine-grained
+details, such as OCTA vessel segmentation, high-frequency
+masking becomes more essential. The results also indicate
+that the zero-patch masking is less effective than our proposed equalized-histogram IM strategy. Additionally, the
+exclusion of HFL loss, consistency loss, and gradient loss
+also contributes to a general reduction in performance.
+These findings are consistent for ViT, SwinT, and ConvNeXt
+architectures. In summary, the masking strategy and loss
+function designs are crucial components that significantly
+enhance the performance of Frepa.
+4.6 Frequency representation in image embedding
+In this section, instead of using downstream tasks, we
+design a more straightforward approach to evaluate the
+representation and preservation of high-frequency components in the image embeddings. The experimental pipeline
+is illustrated in Fig. 7a. In this setup, raw images are fed
+into fixed encoders (offline), and then decoders (online) are
+trained to reconstruct the raw images
+x′ = Don ◦ Eof f (x) → x. (14)
+MSE loss is employed during training. Subsequently, we
+compare the reconstructed images with the raw images
+across different frequency components, utilizing 1-RMSE as
+the metric to measure the reconstruction similarity.
+ρk = 1 −
+r
+1
+H × W ∥Ok (x′) − Ok (x)∥2, (15)
+where Ok ∈ { Ol, Om, Oh} represents low-pass, mediumpass, and high-pass filtering, respectively. A higher value
+of ρk indicates better restoration. We compared Frepa, implemented with ViT, SwinT, and ConvNeXt, against two
+other autoencoder methods: MAE and MFM. The results
+of this comparison are presented in Fig. 7b. It is evident
+that Frepa consistently outperforms the other autoencoder
+methods in medium-frequency and high-frequency components while maintaining comparable performance in lowfrequency components. This underscores Frepa’s superior
+ability to represent and preserve high-frequency information without compromising low-frequency representation.
+Among the three backbones, the performance of Swin Transformer and ConvNeXt shows slightly better preservation
+compared to ViT under medium and high-pass filters. This
+aligns with the observation that the pure ViT architecture
+tends to exhibit weaker representation capabilities in highfrequency domains. These findings align with our experiments on downstream tasks, providing a direct and intuitive
+evaluation of the level of embedding spaces.
+5 D ISCUSSION AND CONCLUSION
+Foundation models have achieved notable success with
+natural images by allowing the encoder to understand
+images from a global-level perspective. This approach is
+=============================
+11
+Modality Dataset Metric MAE MFM MedSAM Frepa+ViT Frepa+SwinT Frepa+ConvNeXt
+Lung DSC(%) 93.24±1.41 93.09±2.44 95.36±3.47 96.89±1.19 96.46±2.80 96.90±1.90
+Heart DSC(%) 88.68±2.02 88.97±2.30 91.38±2.32 91.30±2.70 90.72±2.59 91.00±2.80CT
+Pneumonia infection DSC(%) 78.30±9.73 75.47±10.18 71.07±10.72 81.47±8.19 81.51±9.35 80.40±8.50
+OCTA500 artery DSC(%) 74.86±5.94 64.35±7.29 71.59±5.13 78.00±6.44 79.08±5.79 79.80±5.90
+OCTA500 vein DSC(%) 70.42±4.42 63.44±4.98 66.31±3.88 76.15±5.11 77.35±4.20 77.00±4.10
+OCT500 artery DSC(%) 53.70±8.39 46.45±8.67 54.51±7.50 59.45±6.41 61.88±6.95 62.50±8.00
+OCT
+reconstruction
+OCT500 vein DSC(%) 55.94±7.33 48.25±10.40 53.30±8.11 60.75±7.36 61.66±8.52 60.90±7.00
+HRF DSC(%) 62.02±4.16 54.21±4.22 72.39±2.33 79.88±2.27 80.01±2.67 80.50±2.50
+DRIVE DSC(%) 78.75±3.30 70.82±4.03 80.52±4.13 82.90±3.84 83.56±3.25 84.00±3.10Retina
+CHASEDB DSC(%) 70.96±5.53 68.67±2.19 74.84±1.91 81.15±2.21 81.52±2.06 80.80±2.50
+EM CREMI DSC(%) 68.68±9.77 61.04±9.49 69.21±9.77 78.70±9.40 79.09±9.16 78.20±8.20
+TABLE 6
+Performance on 2D image segmentation tasks. ”DSC”=Dice similarity coefficient. OCT reconstruction and EM are two external modalities.Bold
+indicates the best results, and underline indicates the second best results.
+Modality Dataset Metric MAE MFM MedSAM Frepa+ViT Frepa+SwinT Frepa+ConvNeXt
+Pulmonary artery DSC(%) 62.59±13.22 57.97±12.66 64.57±11.37 77.57±9.53 79.58±10.69 79.08±10.15
+Pulmonary vein DSC(%) 57.57±10.37 52.44±11.73 61.71±11.70 75.65±10.99 77.85±7.94 77.95±8.12
+Liver DSC(%) 94.00±2.02 91.66±1.64 94.88±1.38 95.14±1.37 94.54±1.96 95.10±2.10
+Kidney DSC(%) 89.95±8.69 79.12±23.29 91.18±5.17 92.15±4.87 92.47±3.87 92.60±4.20
+CT
+Spleen DSC(%) 91.80±5.61 89.07±7.08 94.90±1.50 95.36±1.11 95.50±1.55 95.55±1.80
+AMOS22 DSC(%) 71.23±5.13 70.60±6.27 73.98±3.18 76.39±4.34 77.13±4.72 77.50±4.90MRI ADCD DSC(%) 68.27±18.66 59.36±22.50 71.74±18.89 80.54±19.57 82.99±15.03 82.50±14.80
+TABLE 7
+Performance on 3D image segmentation tasks. ”DSC”=Dice similarity coefficient.Bold indicates the best results, and underline indicates the
+second best results.
+Modality Dataset Metric 3D MAE 3DFrepa+ViT 3DFrepa+SwinT 3DFrepa+ConvNeXt
+Pulmonary artery DSC(%) 77.20±10.10 82.10±8.20 84.80±9.50 86.50±9.80
+Pulmonary vein DSC(%) 74.30±9.01 79.10±2.80 85.50±7.00 85.00±8.20
+Liver DSC(%) 95.50±1.80 95.50±1.20 95.05±1.10 96.10±1.00
+Kidney DSC(%) 91.80±2.50 92.70±3.79 93.20±3.03 93.80±3.28
+CT
+Spleen DSC(%) 92.50±1.80 94.80±1.40 96.00±1.66 96.02±1.19
+AMOS22 DSC(%) 78.54±7.90 79.70±6.77 81.87±6.87 80.50±5.33MRI ADCD DSC(%) 83.86±3.18 85.35±9.92 84.08±7.18 87.81±8.64
+TABLE 8
+Performance on 3D image segmentation tasks with 3D pretrained methods. ”DSC”=Dice similarity coefficient.Bold indicates the best results, and
+underline indicates the second best results.
+Fig. 6. Visualization of segmentation results of pneumonia, retinal vessels, OCTA reconstruction vessels, and intercellular gaps, which all represent
+fine-grained detailed features. The ground truth segmentation is marked with red color. The segmentation results achieved by Frepa-pretrained
+models present higher topological structure accuracy and better fine-grained detail preservation.
+=============================
+12
+Frepa+ViT w/o HM w/o LP w/o FM w/o IM w/o HFL w/o ConL w/o GradL
+ACC 0.934 0.931 0.927 0.921 0.931 0.927 0.933 0.933Pneumonia MNIST AUC 0.970 0.968 0.966 0.965 0.972 0.967 0.970 0.968
+Detection 0.951 0.943 0.938 0.916 0.919 0.939 0.945 0.949Lung tumor IoU 0.656 0.634 0.623 0.590 0.607 0.624 0.632 0.655
+OCTA artery DSC( %) 78.00 73.61 76.48 73.48 76.31 74.69 77.70 74.95
+OCTA vein DSC( %) 76.15 73.04 73.55 71.71 73.89 73.11 76.03 74.29
+Frepa+SwinT w/o HM w/o LP w/o FM w/o IM w/o HFL w/o ConL w/o GradL
+ACC 0.932 0.929 0.921 0.913 0.926 0.930 0.932 0.932Pneumonia MNIST AUC 0.981 0.980 0.972 0.971 0.977 0.978 0.980 0.979
+Detection 0.948 0.942 0.935 0.905 0.919 0.928 0.933 0.941Lung tumor IoU 0.677 0.658 0.642 0.604 0.621 0.624 0.655 0.676
+OCTA artery DSC( %) 79.08 75.08 77.73 73.96 76.58 76.23 78.82 76.70
+OCTA vein DSC( %) 77.35 73.11 77.17 72.40 76.65 75.90 76.28 76.09
+Frepa+ConvNeXt w/o HM w/o LP w/o FM w/o IM w/o HFL w/o ConL w/o GradL
+ACC 0.934 0.931 0.927 0.921 0.931 0.927 0.933 0.933Pneumonia MNIS AUC 0.970 0.968 0.966 0.965 0.972 0.967 0.970 0.970
+Detection 0.939 0.933 0.925 0.918 0.892 0.905 0.914 0.927Lung tumor IoU 0.657 0.651 0.629 0.625 0.593 0.599 0.608 0.653
+OCTA artery DSC( %) 79.80 76.19 78.45 75.13 78.12 76.75 78.53 76.97
+OCTA vein DSC( %) 77.00 72.91 75.39 72.50 75.48 74.00 76.11 75.75
+TABLE 9
+The ablation study of Frepa. Our default setting is shown in gray color. ”w/o”=without.
+beneficial for tasks such as classification and object detection. However, in medical image analysis, this method faces
+significant challenges due to the anatomical similarities and
+low intra-modality variance among individuals [89], which
+result in less significance of global-level perception within
+one modality. Additionally, accurate diagnosis commonly
+depends on detailed information from specific anatomical
+structures, requiring more refined representations. Consequently, capturing only global-level and low-frequency information is inadequate for medical image analysis.
+Our proposed Frepa addresses these limitations by
+enhancing high-frequency components and fine-grained
+features without sacrificing image-level perception. Our
+experiments demonstrate that Frepa can achieve a general performance improvement, especially for those requiring high-frequency details, surpassing both SOTA models
+and task-specific models. Our experiments further directly
+demonstrate that Frepa better captures and preserves highfrequency components from various perspectives, suggesting its potential use in other fields requiring fine-grained information, such as geospatial learning and spectral imaging.
+While our study shows excellent performance, future work
+could focus on optimizing Frepa for coarse-grained tasks
+and enhancing robustness to image noise, particularly in
+low-dose CT scans. Frepa’s versatile and effective approach
+paves the way for advancements in medical AI foundation
+models.
+REFERENCES
+[1] K. He, X. Chen, S. Xie, Y. Li, P . Doll ´ar, and R. Girshick, “Masked
+autoencoders are scalable vision learners,” in Proceedings of the
+IEEE/CVF conference on computer vision and pattern recognition , 2022,
+pp. 16 000–16 009.
+[2] J. Xie, W. Li, X. Zhan, Z. Liu, Y.-S. Ong, and C. C. Loy, “Masked
+frequency modeling for self-supervised visual pre-training,” in The
+Eleventh International Conference on Learning Representations, 2022.
+[3] P . Gao, S. Geng, R. Zhang, T. Ma, R. Fang, Y. Zhang, H. Li, and
+Y. Qiao, “Clip-adapter: Better vision-language models with feature
+adapters,” International Journal of Computer Vision , vol. 132, no. 2,
+pp. 581–595, 2024.
+[4] J. Jiao, J. Zhou, X. Li, M. Xia, Y. Huang, L. Huang, N. Wang,
+X. Zhang, S. Zhou, Y. Wang et al., “Usfm: A universal ultrasound
+foundation model generalized to tasks and organs towards label
+efficient image analysis,” Medical Image Analysis, p. 103202, 2024.
+[5] J. Ma, Y. He, F. Li, L. Han, C. You, and B. Wang, “Segment anything
+in medical images,” Nature Communications, vol. 15, no. 1, p. 654,
+2024.
+[6] S. He, Y. Nie, H. Wang, S. Yang, Y. Wang, Z. Cai, Z. Chen, Y. Xu,
+L. Luo, H. Xiang, X. Lin, M. Wu, Y. Peng, G. Shih, Z. Xu, X. Wu,
+Q. Wang, R. C. K. Chan, V . Vardhanabhuti, W. C. W. Chu, Y. Zheng,
+P . Rajpurkar, K. Zhang, and H. Chen, “Gsco: Towards generalizable
+ai in medicine via generalist-specialist collaboration,” 2024. [Online]. Available: https://arxiv.org/abs/2404.15127
+[7] J. Wei, Y. Tay, R. Bommasani, C. Raffel, B. Zoph, S. Borgeaud,
+D. Yogatama, M. Bosma, D. Zhou, D. Metzler et al. , “Emergent
+abilities of large language models,” arXiv preprint arXiv:2206.07682,
+2022.
+[8] M. A. Mazurowski, H. Dong, H. Gu, J. Yang, N. Konz, and Y. Zhang,
+“Segment anything model for medical image analysis: an experimental study,” Medical Image Analysis, vol. 89, p. 102918, 2023.
+[9] C. Wu, X. Zhang, Y. Zhang, Y. Wang, and W. Xie, “Towards generalist foundation model for radiology,”arXiv preprint arXiv:2308.02463,
+2023.
+[10] C. J. Reed, R. Gupta, S. Li, S. Brockman, C. Funk, B. Clipp,
+K. Keutzer, S. Candido, M. Uyttendaele, and T. Darrell, “Scalemae: A scale-aware masked autoencoder for multiscale geospatial
+representation learning,” in Proceedings of the IEEE/CVF International
+Conference on Computer Vision, 2023, pp. 4088–4099.
+[11] Y. Wang, T. Zhang, L. Zhao, L. Hu, Z. Wang, Z. Niu, P . Cheng,
+K. Chen, X. Zeng, Z. Wang et al., “Ringmo-lite: A remote sensing
+lightweight network with cnn-transformer hybrid framework,”
+IEEE Transactions on Geoscience and Remote Sensing, 2024.
+[12] J. Yang, R. Shi, D. Wei, Z. Liu, L. Zhao, B. Ke, H. Pfister, and B. Ni,
+“Medmnist v2-a large-scale lightweight benchmark for 2d and 3d
+biomedical image classification,” Scientific Data, vol. 10, no. 1, p. 41,
+2023.
+[13] C. Wang, R. Pan, X. Wan, Y. Tan, L. Xu, C. S. Ho, and R. C. Ho,
+“Immediate psychological responses and associated factors during
+the initial stage of the 2019 coronavirus disease (covid-19) epidemic
+among the general population in china,” International journal of
+environmental research and public health, vol. 17, no. 5, p. 1729, 2020.
+[14] J. Funke, F. Tschopp, W. Grisaitis, A. Sheridan, C. Singh,
+S. Saalfeld, and S. C. Turaga, “Large scale image segmentation with
+structured loss based deep learning for connectome reconstruction,” IEEE transactions on pattern analysis and machine intelligence ,
+vol. 41, no. 7, pp. 1669–1680, 2018.
+[15] Y. Chu, G. Luo, L. Zhou, S. Cao, G. Ma, X. Meng, J. Zhou, C. Yang,
+D. Xie, R. Henao et al., “Deep learning-driven pulmonary arteries
+=============================
+13
+Fig. 7. Comparison of different frequency component embeddings with
+various autoencoder pretraining approaches. (a) The pipeline of our
+designed experiment. (b) Quantitative comparison of the preserved
+components in embeddings for low (blue), medium (green), and high
+(orange) frequencies.
+and veins segmentation reveals demography-associated pulmonary
+vasculature anatomy,” arXiv preprint arXiv:2404.07671, 2024.
+[16] X. Hou, L. Shen, K. Sun, and G. Qiu, “Deep feature consistent variational autoencoder,” in 2017 IEEE Winter Conference on Applications
+of Computer Vision (WACV), 2017, pp. 1133–1141.
+[17] N. Park, W. Kim, B. Heo, T. Kim, and S. Yun, “What do selfsupervised vision transformers learn?” in The Eleventh International
+Conference on Learning Representations, 2022.
+[18] S. Woo, S. Debnath, R. Hu, X. Chen, Z. Liu, I. S. Kweon, and
+S. Xie, “Convnext v2: Co-designing and scaling convnets with
+masked autoencoders,” in Proceedings of the IEEE/CVF Conference
+on Computer Vision and Pattern Recognition, 2023, pp. 16 133–16 142.
+[19] Z. Liu, Y. Lin, Y. Cao, H. Hu, Y. Wei, Z. Zhang, S. Lin, and B. Guo,
+“Swin transformer: Hierarchical vision transformer using shifted
+windows,” in Proceedings of the IEEE/CVF international conference on
+computer vision, 2021, pp. 10 012–10 022.
+[20] J. Bai, L. Yuan, S.-T. Xia, S. Yan, Z. Li, and W. Liu, “Improving
+vision transformers by revisiting high-frequency components,” in
+European Conference on Computer Vision. Springer, 2022, pp. 1–18.
+[21] G. Zhang, Y. Zhang, T. Zhang, B. Li, and S. Pu, “Pha: Patchwise high-frequency augmentation for transformer-based person
+re-identification,” in 2023 IEEE/CVF Conference on Computer Vision
+and Pattern Recognition (CVPR), 2023, pp. 14 133–14 142.
+[22] M. Moor, Q. Huang, S. Wu, M. Yasunaga, Y. Dalmia, J. Leskovec,
+C. Zakka, E. P . Reis, and P . Rajpurkar, “Med-flamingo: a multimodal
+medical few-shot learner,” in Machine Learning for Health (ML4H) .
+PMLR, 2023, pp. 353–367.
+[23] C. Li, C. Wong, S. Zhang, N. Usuyama, H. Liu, J. Yang, T. Naumann, H. Poon, and J. Gao, “Llava-med: Training a large languageand-vision assistant for biomedicine in one day,”Advances in Neural
+Information Processing Systems, vol. 36, 2024.
+[24] Y. Zhou, M. A. Chia, S. K. Wagner, M. S. Ayhan, D. J. Williamson,
+R. R. Struyven, T. Liu, M. Xu, M. G. Lozano, P . Woodward-Court
+et al., “A foundation model for generalizable disease detection from
+retinal images,” Nature, vol. 622, no. 7981, pp. 156–163, 2023.
+[25] J. Zhou, X. He, L. Sun, J. Xu, X. Chen, Y. Chu, L. Zhou, X. Liao,
+B. Zhang, S. Afvari et al., “Pre-trained multimodal large language
+model enhances dermatological diagnosis using skingpt-4,” Nature
+Communications, vol. 15, no. 1, p. 5649, 2024.
+[26] C. Niu, Q. Lyu, C. D. Carothers, P . Kaviani, J. Tan, P . Yan, M. K.
+Kalra, C. T. Whitlow, and G. Wang, “Medical multimodal multitask
+foundation model for lung cancer screening,” Nature Communications, vol. 16, no. 1, p. 1523, 2025.
+[27] I. E. Hamamci, S. Er, F. Almas, A. G. Simsek, S. N. Esirgun,
+I. Dogan, M. F. Dasdelen, B. Wittmann, E. Simsar, M. Simsar et al.,
+“A foundation model utilizing chest ct volumes and radiology
+reports for supervised-level zero-shot detection of abnormalities,”
+CoRR, 2024.
+[28] Z. Wang, C. Liu, S. Zhang, and Q. Dou, “Foundation model for
+endoscopy video analysis via large-scale self-supervised pre-train,”
+in International Conference on Medical Image Computing and ComputerAssisted Intervention. Springer, 2023, pp. 101–111.
+[29] A. V . Eriksen, S. M ¨oller, and J. Ryg, “Use of gpt-4 to diagnose
+complex clinical cases,” p. AIp2300031, 2024.
+[30] K. Zhang, R. Zhou, E. Adhikarla, Z. Yan, Y. Liu, J. Yu, Z. Liu,
+X. Chen, B. D. Davison, H. Ren et al., “A generalist vision–language
+foundation model for diverse biomedical tasks,” Nature Medicine ,
+pp. 1–13, 2024.
+[31] L. Yang, S. Xu, A. Sellergren, T. Kohlberger, Y. Zhou, I. Ktena,
+A. Kiraly, F. Ahmed, F. Hormozdiari, T. Jaroensri et al. , “Advancing multimodal medical capabilities of gemini,” arXiv preprint
+arXiv:2405.03162, 2024.
+[32] J. Wang, K. Wang, Y. Yu, Y. Lu, W. Xiao, Z. Sun, F. Liu, Z. Zou,
+Y. Gao, L. Yanget al., “Self-improving generative foundation model
+for synthetic medical image generation and clinical applications,”
+Nature Medicine, pp. 1–9, 2024.
+[33] Z. Xie, Z. Zhang, Y. Cao, Y. Lin, J. Bao, Z. Yao, Q. Dai, and H. Hu,
+“Simmim: A simple framework for masked image modeling,” in
+Proceedings of the IEEE/CVF conference on computer vision and pattern
+recognition, 2022, pp. 9653–9663.
+[34] X. Li, W. Wang, L. Yang, and J. Yang, “Uniform masking: Enabling
+mae pre-training for pyramid-based vision transformers with locality,” arXiv preprint arXiv:2205.10063, 2022.
+[35] K. Tian, Y. Jiang, C. Lin, L. Wang, Z. Yuan et al. , “Designing
+bert for convolutional networks: Sparse and hierarchical masked
+modeling,” in The Eleventh International Conference on Learning Representations, 2022.
+[36] J. Maur ´ıcio, I. Domingues, and J. Bernardino, “Comparing vision
+transformers and convolutional neural networks for image classification: A literature review,” Applied Sciences, vol. 13, no. 9, p. 5521,
+2023.
+[37] Z. P ¨usp¨oki, M. Storath, D. Sage, and M. Unser, “Transforms and
+operators for directional bioimage analysis: a survey,” Focus on bioimage informatics, pp. 69–93, 2016.
+[38] C. Ma, Y. Rao, J. Lu, and J. Zhou, “Structure-preserving image
+super-resolution,” IEEE transactions on pattern analysis and machine
+intelligence, vol. 44, no. 11, pp. 7898–7911, 2021.
+[39] L. Jiang, B. Dai, W. Wu, and C. C. Loy, “Focal frequency loss for
+image reconstruction and synthesis,” in Proceedings of the IEEE/CVF
+international conference on computer vision, 2021, pp. 13 919–13 929.
+[40] S. A. Magid, Y. Zhang, D. Wei, W.-D. Jang, Z. Lin, Y. Fu, and
+H. Pfister, “Dynamic high-pass filtering and multi-spectral attention for image super-resolution,” in Proceedings of the IEEE/CVF
+International Conference on Computer Vision, 2021, pp. 4288–4297.
+[41] Z. Chen, D. Agarwal, K. Aggarwal, W. Safta, M. M. Balan, and
+K. Brown, “Masked image modeling advances 3d medical image
+analysis,” in Proceedings of the IEEE/CVF Winter Conference on Applications of Computer Vision, 2023, pp. 1970–1980.
+[42] K. Han, Y. Wang, H. Chen, X. Chen, J. Guo, Z. Liu, Y. Tang,
+A. Xiao, C. Xu, Y. Xu et al., “A survey on vision transformer,” IEEE
+=============================
+14
+transactions on pattern analysis and machine intelligence , vol. 45, no. 1,
+pp. 87–110, 2022.
+[43] K. Yan, X. Wang, L. Lu, and R. M. Summers, “Deeplesion: automated mining of large-scale lesion annotations and universal lesion
+detection with deep learning,” Journal of medical imaging , vol. 5,
+no. 3, pp. 036 501–036 501, 2018.
+[44] K. Smith, K. Clark, W. Bennett, T. Nolan, J. Kirby, M. Wolfsberger,
+J. Moulton, B. Vendt, and J. Freymann, “Data from ct colonography,” https://doi.org/10.7937/K9/TCIA.2015.NWTESAY1, 2015.
+[45] M. Antonelli, A. Reinke, S. Bakas, K. Farahani, A. Kopp-Schneider,
+B. A. Landman, G. Litjens, B. Menze, O. Ronneberger, R. M.
+Summers et al. , “The medical segmentation decathlon,” Nature
+communications, vol. 13, no. 1, p. 4128, 2022.
+[46] S. Chilamkurthy, R. Ghosh, S. Tanamala, M. Biviji, N. G. Campeau,
+V . K. Venugopal, V . Mahajan, P . Rao, and P . Warier, “Deep learning
+algorithms for detection of critical findings in head ct scans: a
+retrospective study,” The Lancet, vol. 392, no. 10162, pp. 2388–2396,
+2018.
+[47] A. W. Moawad, D. Fuentes, A. Morshid, A. M. Khalaf, M. M. Elmohr, A. Abusaif, J. D. Hazle, A. O. Kaseb, M. Hassan, A. Mahvash,
+J. Szklaruk, A. Qayyom, and K. Elsayes, “Multimodality annotated
+hcc cases with and without advanced imaging segmentation,”
+https://doi.org/10.7937/TCIA.5FNA-0924, 2021.
+[48] E. Calabrese, J. Villanueva-Meyer, J. Rudie, A. Rauschecker,
+U. Baid, S. Bakas, S. Cha, J. Mongan, and C. Hess, “The university
+of california san francisco preoperative diffuse glioma mri (ucsfpdgm) (version 4),” https://doi.org/10.7937/tcia.bdgf-8v37, 2022.
+[49] U. Baid, S. Ghodasara, S. Mohan, M. Bilello, E. Calabrese, E. Colak, K. Farahani, J. Kalpathy-Cramer, F. C. Kitamura, S. Pati
+et al. , “The rsna-asnr-miccai brats 2021 benchmark on brain tumor segmentation and radiogenomic classification,” arXiv preprint
+arXiv:2107.02314, 2021.
+[50] A. Saha, M. R. Harowicz, L. J. Grimm, J. Weng, E. H. Cain,
+C. E. Kim, S. V . Ghate, R. Walsh, and M. A. Mazurowski, “Dynamic contrast-enhanced magnetic resonance images of breast cancer patients with tumor locations,” https://doi.org/10.7937/TCIA.
+e3sv-re93, 2021.
+[51] D. C. Newitt, S. C. Partridge, Z. Zhang, J. Gibbs, T. Chenevert,
+M. Rosen, P . Bolan, H. Marques, J. Romanoff, L. Cimino, B. N.
+Joe, H. Umphrey, H. Ojeda-Fournier, B. Dogan, K. Y. Oh, H. Abe,
+J. Drukteinis, L. J. Esserman, and N. M. Hylton, “Acrin 6698/i-spy2
+breast dwi,” https://doi.org/10.7937/tcia.kk02-6d95, 2021.
+[52] A. L. Simpson, J. Peoples, J. M. Creasy, G. Fichtinger, N. Gangai,
+A. Lasso, K. N. Keshava Murthy, J. Shia, M. I. D’Angelica, and
+R. K. G. Do, “Preoperative ct and survival data for patients undergoing resection of colorectal liver metastases (colorectal-livermetastases) (version 2),” https://doi.org/10.7937/QXK2-QG03,
+2023.
+[53] J. Irvin, P . Rajpurkar, M. Ko, Y. Yu, S. Ciurea-Ilcus, C. Chute,
+H. Marklund, B. Haghgoo, R. Ball, K. Shpanskaya et al. , “Chexpert: A large chest radiograph dataset with uncertainty labels and
+expert comparison,” in Proceedings of the AAAI conference on artificial
+intelligence, vol. 33, no. 01, 2019, pp. 590–597.
+[54] A. E. Johnson, T. J. Pollard, S. J. Berkowitz, N. R. Greenbaum,
+M. P . Lungren, C.-y. Deng, R. G. Mark, and S. Horng, “Mimic-cxr, a
+de-identified publicly available database of chest radiographs with
+free-text reports,” Scientific data, vol. 6, no. 1, p. 317, 2019.
+[55] X. Wang, Y. Peng, L. Lu, Z. Lu, M. Bagheri, and R. Summers,
+“Chestx-ray8: Hospital-scale chest x-ray database and benchmarks
+on weakly-supervised classification and localization of common
+thorax diseases,” in 2017 IEEE Conference on Computer Vision and
+Pattern Recognition (CVPR), 2017, pp. 3462–3471.
+[56] M. E. Chowdhury, T. Rahman, A. Khandakar, R. Mazhar, M. A.
+Kadir, Z. B. Mahbub, K. R. Islam, M. S. Khan, A. Iqbal, N. Al Emadi
+et al., “Can ai help in screening viral and covid-19 pneumonia?” Ieee
+Access, vol. 8, pp. 132 665–132 676, 2020.
+[57] S. Tabik, A. G ´omez-R´ıos, J. L. Mart ´ın-Rodr´ıguez, I. SevillanoGarc´ıa, M. Rey-Area, D. Charte, E. Guirado, J. L. Su´arez, J. Luengo,
+M. A. Valero-Gonz ´alez, P . Garc´ıa-Villanova, E. Olmedo-S ´anchez,
+and F. Herrera, “Covidgr dataset and covid-sdnet methodology for
+predicting covid-19 based on chest x-ray images,” 2020.
+[58] A. Pawłowska, A. ´Cwierz Pie ´nkowska, A. Domalik, D. Jagu ´s,
+P . Kasprzak, R. Matkowski, ˚U Fura, A. Nowicki, and N. Zolek,
+“A curated benchmark dataset for ultrasound based breast lesion
+analysis (breast-lesions-usg) (version 1),” https://doi.org/10.7937/
+9WKK-Q141, 2024.
+[59] X. P . Burgos-Artizzu, D. Coronado-Guti ´errez, B. ValenzuelaAlcaraz, E. Bonet-Carne, E. Eixarch, F. Crispi, and E. Gratac ´os,
+“Evaluation of deep convolutional neural networks for automatic
+classification of common maternal fetal ultrasound planes,” Scientific Reports, vol. 10, no. 1, p. 10200, 2020.
+[60] L. G. Rosa, J. S. Zia, O. T. Inan, and G. S. Sawicki, “Machine
+learning to extract muscle fascicle length changes from dynamic
+ultrasound images in real-time,” PloS one, vol. 16, no. 5, p. e0246611,
+2021.
+[61] H. Gong, G. Chen, R. Wang, X. Xie, M. Mao, Y. Yu, F. Chen, and
+G. Li, “Multi-task learning for thyroid nodule segmentation with
+thyroid region prior,” in 2021 IEEE 18th international symposium on
+biomedical imaging (ISBI). IEEE, 2021, pp. 257–261.
+[62] H. Sorger, E. F. Hofstad, T. Amundsen, T. Langø, J. B. L. Bakeng,
+and H. O. Leira, “A multimodal image guiding system for navigated ultrasound bronchoscopy (ebus): A human feasibility study,”
+PloS one, vol. 12, no. 2, p. e0171841, 2017.
+[63] H. Jiang, M. Imran, P . Muralidharan, A. Patel, J. Pensa, M. Liang,
+T. Benidir, J. R. Grajo, J. P . Joseph, R. Terry et al. , “Microsegnet:
+A deep learning approach for prostate segmentation on microultrasound images,” Computerized Medical Imaging and Graphics, vol.
+112, p. 102326, 2024.
+[64] D. Kermany, K. Zhang, M. Goldbaum et al., “Labeled optical coherence tomography (oct) and chest x-ray images for classification,”
+Mendeley data, vol. 2, no. 2, p. 651, 2018.
+[65] F. Li, H. Chen, Z. Liu, X.-d. Zhang, M.-s. Jiang, Z.-z. Wu, and
+K.-q. Zhou, “Deep learning-based automated detection of retinal
+diseases using optical coherence tomography images,” Biomedical
+optics express, vol. 10, no. 12, pp. 6204–6226, 2019.
+[66] M. Kulyabin, A. Zhdanov, A. Nikiforova, A. Stepichev,
+A. Kuznetsova, M. Ronkin, V . Borisov, A. Bogachev, S. Korotkich,
+P . A. Constableet al., “Octdl: Optical coherence tomography dataset
+for image-based deep learning methods,” Scientific Data , vol. 11,
+no. 1, p. 365, 2024.
+[67] M. Prabhushankar, K. Kokilepersaud, Y.-y. Logan, S. Trejo Corona,
+G. AlRegib, and C. Wykoff, “Olives dataset: Ophthalmic labels for
+investigating visual eye semantics,” in Proceedings of the Neural
+Information Processing Systems Track on Datasets and Benchmarks 2
+(NeurIPS Datasets and Benchmarks 2022), 2022.
+[68] D. S. Kermany, M. Goldbaum, W. Cai, C. C. Valentim, H. Liang,
+S. L. Baxter, A. McKeown, G. Yang, X. Wu, F. Yanet al., “Identifying
+medical diagnoses and treatable diseases by image-based deep
+learning,” cell, vol. 172, no. 5, pp. 1122–1131, 2018.
+[69] J. Wang, L. Yang, Z. Huo, W. He, and J. Luo, “Multi-label classification of fundus images with efficientnet,” IEEE access, vol. 8, pp.
+212 499–212 508, 2020.
+[70] M. Karthik and S. Dane, “Aptos 2019 blindness detection,” Kaggle https://kaggle. com/competitions/aptos2019-blindness-detection Go to
+reference in, p. 5, 2019.
+[71] B. Graham, “Kaggle diabetic retinopathy detection competition
+report,” University of Warwick, vol. 22, no. 9, 2015.
+[72] B. Cassidy, C. Kendrick, A. Brodzicki, J. Jaworek-Korjakowska,
+and M. H. Yap, “Analysis of the isic image datasets: Usage, benchmarks and recommendations,” Medical image analysis , vol. 75, p.
+102305, 2022.
+[73] “Chest ct-scan images dataset,” https://tianchi.aliyun.com/
+dataset/93929, 2019, accessed: 2024.
+[74] P . Li, S. Wang, T. Li, J. Lu, Y. HuangFu, and D. Wang, “A largescale ct and pet/ct dataset for lung cancer diagnosis [dataset],” The
+cancer imaging archive, vol. 10, 2020.
+[75] A. A. A. Setio, A. Traverso, T. De Bel, M. S. Berens, C. Van
+Den Bogaard, P . Cerello, H. Chen, Q. Dou, M. E. Fantacci, B. Geurts
+et al., “Validation, comparison, and combination of algorithms for
+automatic detection of pulmonary nodules in computed tomography images: the luna16 challenge,” Medical image analysis , vol. 42,
+pp. 1–13, 2017.
+[76] Y. Chu, J. Wang, Y. Xiong, Y. Gao, X. Liu, G. Luo, X. Gao, M. Zhao,
+C. Huang, Z. Qiu et al. , “Point-annotation supervision for robust
+3d pulmonary infection segmentation by ct-based cascading deep
+learning,” Computers in Biology and Medicine , vol. 187, p. 109760,
+2025.
+[77] J. Ma, Y. Zhang, S. Gu, C. Zhu, C. Ge, Y. Zhang, X. An, C. Wang,
+Q. Wang, X. Liuet al., “Abdomenct-1k: Is abdominal organ segmentation a solved problem?” IEEE Transactions on Pattern Analysis and
+Machine Intelligence, vol. 44, no. 10, pp. 6695–6714, 2021.
+[78] Y. Ji, H. Bai, C. Ge, J. Yang, Y. Zhu, R. Zhang, Z. Li, L. Zhanng,
+W. Ma, X. Wan et al., “Amos: A large-scale abdominal multi-organ
+=============================
+15
+benchmark for versatile medical image segmentation,” Advances
+in Neural Information Processing Systems , vol. 35, pp. 36 722–36 732,
+2022.
+[79] O. Bernard, A. Lalande, C. Zotti, F. Cervenansky, X. Yang, P .A. Heng, I. Cetin, K. Lekadir, O. Camara, M. A. G. Ballester
+et al., “Deep learning techniques for automatic mri cardiac multistructures segmentation and diagnosis: is the problem solved?”
+IEEE transactions on medical imaging , vol. 37, no. 11, pp. 2514–2525,
+2018.
+[80] A. Asraf and Z. Islam, “Covid19, pneumonia and normal chest
+x-ray pa dataset,” Mendeley Data, vol. 1, p. 2, 2021.
+[81] A. Budai, R. Bock, A. Maier, J. Hornegger, and G. Michelson, “Robust vessel segmentation in fundus images,” International journal of
+biomedical imaging, vol. 2013, no. 1, p. 154860, 2013.
+[82] M. Melinscak, P . Prentasic, and S. Loncaric, “Retinal vessel segmentation using deep neural networks.” in VISAPP (1), 2015, pp.
+577–582.
+[83] J. Zhang, B. Dashtbozorg, E. Bekkers, J. P . Pluim, R. Duits, and
+B. M. ter Haar Romeny, “Robust retinal vessel segmentation via
+locally adaptive derivative frames in orientation scores,” IEEE
+transactions on medical imaging, vol. 35, no. 12, pp. 2631–2644, 2016.
+[84] M. Li, K. Huang, Q. Xu, J. Yang, Y. Zhang, Z. Ji, K. Xie, S. Yuan,
+Q. Liu, and Q. Chen, “Octa-500: a retinal dataset for optical coherence tomography angiography study,” Medical Image Analysis ,
+vol. 93, p. 103092, 2024.
+[85] K. Han, Y. Wang, H. Chen, X. Chen, J. Guo, Z. Liu, Y. Tang,
+A. Xiao, C. Xu, Y. Xu et al., “A survey on vision transformer,” IEEE
+transactions on pattern analysis and machine intelligence , vol. 45, no. 1,
+pp. 87–110, 2022.
+[86] S. Roy, G. Koehler, C. Ulrich, M. Baumgartner, J. Petersen,
+F. Isensee, P . F. Jaeger, and K. H. Maier-Hein, “Mednext:
+transformer-driven scaling of convnets for medical image segmentation,” in International Conference on Medical Image Computing and
+Computer-Assisted Intervention. Springer, 2023, pp. 405–415.
+[87] H. Rezatofighi, N. Tsoi, J. Gwak, A. Sadeghian, I. Reid, and
+S. Savarese, “Generalized intersection over union: A metric and
+a loss for bounding box regression,” in Proceedings of the IEEE/CVF
+conference on computer vision and pattern recognition , 2019, pp. 658–
+666.
+[88] Y. Xiong, L. Deng, and Y. Wang, “Pulmonary nodule detection
+based on model fusion and adaptive false positive reduction,”
+Expert Systems with Applications, vol. 238, p. 121890, 2024.
+[89] G. J. Tortora and B. H. Derrickson, Principles of anatomy and
+physiology. John Wiley & Sons, 2018.

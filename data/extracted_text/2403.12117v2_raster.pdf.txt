@@ -1,0 +1,1295 @@
+=============================
+2403.12117v2 [q-bio.CB] 26 Feb 2025
+
+ar X1V
+
+‘Transfer Learning for ‘T-Cell Response Prediction
+
+3%
+
+Josua Stadelmaier+*, Brandon Malone? and Ralf Eggeling!*
+
+‘Department of Computer Science, University of Tiibingen, Sand 14,
+Tubingen, 72076, Germany.
+“NEC Oncolmmunity, Oslo, Norway.
+
+>Current affiliation: Quantitative Biology Center (QBiC), University of
+
+Tubingen, 72076 ‘Tubingen, Germany.
+‘Institute for Bioinformatics and Medical Informatics (IBMI),
+University of Tubingen, ‘Tubingen, Germany.
+
+*Corresponding author(s). E-mail(s):
+josua.stadelmaier @Quni-tuebingen.de;
+
+Abstract
+
+We study the prediction of T-cell response for specific given peptides, which could,
+among other applications, be a crucial step towards the development of personalized cancer vaccines. It is a challenging task due to limited, heterogeneous training
+data featuring a multi-domain structure; such data entail the danger of shortcut
+learning, where models learn general characteristics of peptide sources, such as
+the source organism, rather than specific peptide characteristics associated with
+T-cell response. Using a transformer model for T-cell response prediction, we
+show that the danger of inflated predictive performance is not merely theoretical but occurs in practice. Consequently, we propose a domain-aware evaluation
+scheme. We then study different transfer learning techniques to deal with the
+multi-domain structure and shortcut learning. We demonstrate a per-source fine
+tuning approach to be effective across a wide range of peptide sources and further
+show that our final model is competitive with existing state-of-the-art approaches
+for predicting T-cell responses for human peptides.
+
+Keywords: T cells, MHC, peptides, shortcut learning, domain adaptation, transformers
+
+=============================
+Introduction
+
+The human immune system consists of humoral and cell-mediated mechanisms, with
+T cells playing a significant role in the latter. ‘I’ cells recognize and eliminate cancerous or infected cells by detecting peptides presented on the cell surface by major
+histocompatibility complex (MHC) molecules, which can be grouped into two classes,
+MHC I and MHC II [1].
+
+Peptide-based vaccines are a promising approach for the personalized treatment of
+cancer [2] and might allow more precise vaccines against infectious diseases [3]. Such
+vaccines can be developed by selecting peptides that are specific to a pathogen or
+tumor. Since only a limited number of peptides can be included in the vaccine, their
+selection should be based on their probability of inducing a ‘T-cell response. Predicting
+this probability is an important task in the development of peptide vaccines [2].
+
+From a computational perspective, this task can be separated into two subtasks: first predicting whether a peptide is presented on the cell surface by an MHC
+molecule and afterwards predicting whether a presented peptide induces a ‘T-cell
+response. For the first task, a large amount of available experimental data has led
+to accurate machine learning-based predictions |4—6]. The second task can, despite
+some attempts [7, 8], still be considered as an open problem, in part due to fewer
+experimental data from T-cell assays [9].
+
+Aside from small sample sizes, another challenge arises from peptides in T-cell
+response data originating from different sources, such as viruses, bacteria, or human
+proteins. Moreover, peptides feature patterns that are specific to the allele of the MHC
+molecule they are presented by [10]. Both factors lead to data heterogeneity, which is
+either unaccounted for by existing approaches [8, 11] or handled by limiting the model
+to selected MHC alleles and considering small peptides, such that positions that are
+affected by MHC allele-specific patterns can be identified [7, 12, 13].
+
+To leverage all the available data, we investigate more flexible approaches that do
+not limit the selection of peptides based on their source, length, and presenting MHC
+allele. Based on our data analysis, we show how the heterogeneity of the resulting
+data set can be viewed as a multi-domain structure, which motivates the application
+of different transfer learning techniques in combination with the flexible transformer
+architecture [14]. We further investigate how the prediction performance on individual
+domains is affected by including data from the other domains in the training process,
+where improved performance is denoted as positive transfer and reduced performance
+as negative transfer [15].
+
+For all empirical studies it is critical to keep in mind that having several underlying
+domains with varying fractions of positives entails the risk of shortcut learning [16-18],
+that is, using domain-specific features to classify peptides based on their domain identity instead of T-cell response-specific patterns. ‘To obtain shortcut-invariant model
+performance estimates, we thus propose a domain-aware evaluation scheme.
+
+Our results indicate that shortcuts based on peptide sources and MHC alleles are
+indeed learned by the transformer and lead to inflated performance estimates when
+the domain-aware evaluation is not applied. We further observe that per-source finetuning is effective in enabling positive transfer across a wide range of peptide sources
+and show that our final model is competitive with existing state-of-the-art approaches
+for predicting T-cell responses for human peptides.
+
+=============================
+Materials and Methods
+
+We first describe the T-cell response data set construction and analyze the domain
+structure in the data. Then follows an introduction of the baseline transformer model
+for T-cell response prediction. To account for the identified domain structure, we
+describe two transfer learning model variants and a special evaluation scheme.
+
+Construction of a T-cell response data set
+
+We use the Immune Epitope Database! (IEDB) [9] to construct a T-cell response data
+set. A data point consists of the amino acid sequence of the peptide, a binary label
+representing the T-cell response in the form of IF N7y, the allele of the MHC molecule
+that presented the peptide to a T cell, the class of the MHC allele (I or II), and the
+source of the peptide. The source can be an organism or a virus.
+
+For some peptides in the data set, the MHC alleles are not specified in the IEDB.
+Additionally, the MHC allele information is incomplete since one peptide can often
+be presented on several MHC alleles. However, not all combinations of peptides and
+MHC alleles are tested. Since the existing MHC information in the IEDB is mostly
+based on predictions, we use existing models to obtain a list of MHC alleles for each
+peptide in a consistent way. NetMHCpan 4.1 [4] serves as a predictor for peptides with
+MHC class I alleles and NetMHClIIpan 4.0 |4] for peptides with MHC class II alleles.
+We select the 100 most frequent alleles, which account for 98.7% of peptide-MHC
+combinations in the IEDB data set, and use all MHC class-matched combinations of
+peptides and MHC alleles as input for the two predictors.
+
+We assign an allele to a peptide if it is predicted to be a weak binder. Net MHCpan 4.1 and NetMHClIIpan 4.0 define a peptide as weak binder if its prediction score
+is within the top 2% of prediction scores for random natural peptides. Peptides that
+are predicted to not bind to any of the alleles get assigned a default allele for the
+respective MHC class. This applies to 29.7% of class I peptides and 66.5% of class II
+peptides. Since the MHC alleles are only relevant for us to identify MHC allele-specific
+patterns in peptides, the relatively large fraction of default alleles is not problematic
+because peptides with a default allele likely have no strong allele-specific patterns.
+Table 1 shows the resulting statistics about the MHC classes, ‘T-cell response labels,
+and peptide lengths of the ‘T-cell response data.
+
+Table 1 Statistics of the data set. The columns for
+positives/negatives refer to the number of peptides with the
+respective T-cell response label.
+
+MHC alleles Positives Negatives Pep. lengths
+
+MHC I o4 4,460 12,697 8-15
+MHC II 46 10,247 8207 9-25
+
+Total 100 14,707 20,904 8-25
+
+‘https: //www.iedb.org
+
+=============================
+Domain structure in T-cell response data
+
+Based on the data analysis presented in Figure 1, we identify two domain structures
+in the T-cell response data set, peptide sources (left column) and MHC alleles (right
+column). The next paragraphs describe these two domain structures in more detail.
+
+Figure la shows that the peptides in the T-cell response data set originate from several sources and that the fraction of T-cell response positives varies strongly between
+sources. When studying T-cell responses for one peptide source, a protein of that
+source is often screened by testing a set of largely overlapping peptides that originate
+from the protein. These overlaps lead to clusters of peptides that make peptides within
+one source more similar than peptides from a different source.
+
+Motivated by the size of the binding core in peptides [19], we define that peptides
+correspond to the same cluster if they share a sub-sequence of length nine. ‘The Sankey
+diagram in Figure lc confirms that the seven largest peptide clusters typically consist
+of peptides from only a few sources.
+
+In analogy to the distribution of peptide sources in Figure la, Figure 1b shows the
+distribution of MHC alleles. As peptides can be associated with several MHC alleles,
+we show a subset of MHC alleles that together cover a large fraction of peptides.
+Compared to peptide sources, there is a lower variability in the fraction of T-cell
+response positives between MHC alleles.
+
+The distinct binding motifs of MHC alleles [10] introduce an MHC-based domain
+structure in T-cell response data. We visualize the sequence logos for two exemplary
+MHC alleles and peptides of length nine, separately for ‘T-cell response positives
+and negatives, in Figure Id. At the anchor positions two and nine, there are obvious differences between the MHC alleles in the sequence logos. However, comparing
+sequence logos between ‘I’-cell response positives and negatives does not reveal obvious
+differences.
+
+Since studies of T-cell responses often focus on just one peptide source and one
+MHC class or only consider peptides that are presented on certain MHC alleles, the
+joint distribution of peptide sources and MHC alleles is not uniform (see Supplement
+S1). Consequently, peptide sources can also feature the patterns of the MHC alleles
+with which they co-occur.
+
+Transformer model
+
+We use the transformer architecture [14], as shown in Figure 2, to capture T-cell
+response-specific patterns in peptide sequences. To apply the transformer, we formalize
+the data set to consist of data points {(a;, y;)}se*, where x; = (a;1,...,2;,,) is the
+i-th peptide sequence with each of the x; representing one of 20 amino acids or a
+padding token. ‘The padding token allows the sequences to all have the same length
+L, which corresponds to the maximal peptide length. We denote the binary label
+indicating whether the peptide x; leads to a T-cell response with y;.
+
+Our model gets a one-hot representation of the peptide sequence 2; as input. ‘Then
+the model maps each amino acid or padding token 2x;,; of the peptide sequence to
+a learned embedding ej; € R?/2. To tell the transformer the positions at which the
+amino acids occur in the peptide, we define a learned embedding p, € R¢/? for each
+position / € {1,...,L}. Additionally, we use positional encodings s; € R2/? based on
+sine functions with varying frequencies (see |14] for more details). We then add the two
+
+=============================
+Peptide Sources MHC Alleles
+
+mas T-cell response positive m= T-cell response positive
+mm T-cell response negative a mm T-cell response negative
+
+- Sos SSeS se Ses SACS erree pee ae de
+geggere_gegevrnrseggegogetgsaoe EQeEeCeGeS RoE OB eae Sea Sees a
+€Esse $83%4535536 8 Es 8 8 PENNrSSSFoFHHOrsoerosrrsessssse
+see tee ets Eee Sc EZ EE ES E OF Ft FNC tMODTCOEC EE He weeRe EEE reer
+eg2e8e tS 8 tang ge Sse de SSSSSSSSSSSSSSEC CEE eee ee ee oS
+es Ss 5 § § &§ g 8 ees fs 8 FS SSS Se See eo eet ees eg
+i oa sage 2*>8525 8 % 866555585555 S8
+
+2 = S 8S S$ ee eee eee eee eS
+3 e & B¢55 se* 328 PERCEREESE EES E
+Pog pe o5 g bai g £2225 £5223 8 63
+E 3 = 8 rs Se BE Be 2 Bee
+z z = ¢ = § a S555 35535 35355 3
+£ =o Ribsdiesk abe eas
+(c) (d) T-cell response positive —_ T-cell response negative
+<
+°
+N
+oO
+*
+<
+x
+ae |
+: 2 By
+. = Dengue virus: 363 ii AY
+~ SS Oo
+s Yellow fever virus: 24—- &
+bo Japanese encephalitis virus: 6 — ve
+a West Nile virus: 1— @& ws
+$ 3 5
+a D: 560 SARS Coronavirus 2:5579 <x
+SARS Coronavirus 1: 3 — <
+aks
+
+BE: 297 sé. is, =cBF: 284 Human alphaherpesvirus 2: 761 —# Saree f{=T=F5 | = t= Ss = = tS
+aG2l ~ Human alphaherpesvirus 1: 31 — Residue position Residue position
+
+Fig. 1 Domain structure of T-cell response data. (a) Distribution of T-cell response positives and
+negatives per peptide source. (b) Same plot for MHC alleles. (c) Clusters (indexed with A-G) of similar
+peptides (left) and the sources of peptides the clusters consist of (right). Numbers show peptide
+counts. (d) Sequence logos for the MHC alleles HLA-A*02:01 (first row) and HLA-A*11:01 (second
+row). The columns represent T-cell response positives (left) and negatives (right).
+
+variants of positional vectors and concatenate them with the amino acid embeddings
+to obtain a vector representation t ate, | € R?@ for each element 2x; of the peptide
+sequence 2;.
+
+The resulting sequence of vector representations is the input of a transformer
+encoder layer, which updates the vector representations based on interactions between
+amino acids using a mechanism called multi-head self-attention (see [14] for more
+details).
+
+As the output of the transformer encoder is again a sequence of vector representations, we apply mean pooling to obtain a single vector h; € R%, which is a latent
+representation of the i-th peptide. In a similar way as described here, the transformer
+architecture has been used in earlier work to learn representations of peptides [6] and
+proteins [20].
+
+Using the latent peptide representation h; as input, a multilayer perceptron
+(MLP) with one hidden layer of size d computes the T-cell response prediction
+§;: = MLPror(hi).
+
+All described components are trained to minimize the loss
+
+1 Naata
+5ror = Naan > CE(yi, 9); (1)
+
+=============================
+== Fe a TN
+Lrer Lpa _ Laas!
+\ SS eee 7
+
+T-cell response _ Peptide source / ( é
+2
+
+prediction © ¥% MHC allele prediction
+
+MLPrcr
+
+Latent peptide ( 2 a
+
+representation En, *» MLPaav }
+Mean pooling
+
+: ® Scalar value
+( Transformer encoder Prediction
+vector
+
+egy t Distributed
+‘ representation
+
+ttt
+Amino acid embedding | aren
+Positional encoding
+\f 42 “ig =
+
+« X;;, Peptide sequence
+
+Fig. 2 Model architecture for T-cell response prediction. Shading of boxes indicates with which
+objectives the components are trained. Boxes with dashed borders are only used in the adversarial
+domain adaptation setting.
+
+with the binary cross-entropy between ‘T-cell response labels and predictions being
+defined as
+
+CE(y:, Hi) = —(yilog(g:) + (1 — yi )log(1 — %)). (2)
+
+Adversarial domain adaptation
+
+As described in Section 4, the T-cell response data set has an underlying domain structure of peptide sources and MHC alleles. This heterogeneity suggests that predictions
+might be biased by the class imbalance (see Figures la 1b). Additionally, domainspecific features might be used by a machine learning model instead of features that
+generalize over MHC alleles and peptide sources.
+
+To address these issues, we apply a transfer learning technique called adversarial
+domain adaptation [21], to encourage the model to perform predictions independently
+of the domain identity of a peptide. Unlike the typical domain adaptation setting with
+a large amount of training data for a source domain and no or little training data
+for the target domain [22], in our setting, there are more than two domains and all
+domains can act as target and source domain at the same time. We use a variant
+of adversarial domain adaptation that is adapted to our setting. This variant is very
+similar to multi-domain adversarial learning |23].
+
+The model components for implementing adversarial domain adaptation are
+marked with dashed borders in Figure 2. To encourage domain invariance, we define
+a new training objective:
+
+[pa = Lror — AL Aavy- (3)
+As before, minimizing Lypor is necessary for performing the main task, T-cell response
+prediction. The term —Lag, measures how much information about the domain identities is encoded in the latent peptide representations h;. The strength of domain
+adaptation is determined by the hyperparameter A. In the following, we explain adversarial domain adaptation considering peptide sources as domains. ‘To capture how
+much information about peptide sources is encoded in h;, we train an adversarial
+
+=============================
+MLP aay with input h; and output (Gi1, 7 Qi. Neource ) § = a; cE RNsource to predict
+how likely peptide 2 originates from each of the Ngource peptide sources.
+
+MLP aay is trained concurrently with the other parts of the T-cell response model
+using the following multi-label classification objective Laay, where a;,; are the ground
+truth peptide source labels:
+
+Ndata Nsource
+i=1 j=l
+While the parameters of MLPaqy are trained to minimize the peptide source
+
+classification error, Lagy iS re-used with a negative sign in Lpa. This means that
+latent peptide representations produced by the transformer are encouraged to confuse
+MLPaqa, by making latent representations from different domains more similar, suggesting the name adversarial domain adaptation. The above explanations for peptide
+sources can be directly generalized to MHC alleles.
+
+Per-source fine-tuning
+
+When one machine learning model is trained on data from several domains, the performance on individual domains can be reduced compared to models that are trained
+on data from one domain only. Such instances of negative transfer are more likely to
+occur if domains are too dissimilar [15]. Negative transfer is also possible when applying adversarial domain adaptation because there is only one model for all domains.
+Additionally, data points from all domains are encouraged to be represented similarly
+in the model. To avoid negative transfer, a transfer learning technique is needed that
+provides more flexibility to adapt to individual domains, while still allowing positive
+transfer from other domains.
+
+As an alternative to adversarial domain adaptation, we propose to pre-train a ‘T-cell
+response model until convergence on all domains and then continue training on only
+one domain. This second step is also called fine-tuning. We allow all model parameters
+to be updated during fine-tuning such that the model has the necessary flexibility to
+correct instances of negative transfer. This transfer learning technique is commonly
+applied in combination with the transformer and proteins [20] or peptides [6].
+
+Bag of amino acids baseline
+
+To allow a direct comparison of our proposed transformer-based models to a simpler
+model that is trained on the same data set, we use a bag of amino acids (Bag-Of-AA)
+baseline, since it can be viewed as a simplified version of PRIME [7].
+
+This baseline model counts how often each of the 20 amino acids occurs in a
+given peptide and puts the frequencies into a 20-dimensional vector. An MLP with
+one hidden layer receives these vectors as input and is trained to predict the ‘T-cell
+responses. As with the transformer models, we use the binary cross-entropy as training
+objective. The Bag-Of-AA model does not consider positional information, that is, it
+does not see at which positions the amino acids occur in the peptide. ‘The amino acid
+frequencies allow the model to capture possible preferences for certain amino acids
+that ‘T cells might have.
+
+=============================
+Model evaluation
+
+We measure the model performance with the area under the ROC curve (AUC) based
+on the ground-truth T-cell response labels y; and the predictions 4;.
+
+We partition the data set D into five disjoint subsets D,,...,Ds5, and then permute
+and re-combine them into training, validation, and test sets. This setting ensures
+that the partitions are large enough to each have a representative distribution of the
+domains.
+
+Within a peptide cluster, sequences can be nearly identical (cf. Section 4). Splitting
+the data completely at random could lead to such near identical sequences being distributed among training, validation, and test sets. This can potentially cause inflated
+generalization estimates. To prevent this, we assign peptide clusters as a whole (instead
+of single peptides) to a randomly selected partition [19].
+
+Throughout this manuscript, we carry out all method development and hyperparameter tuning on the union of the first four data subsets. Using D,,...,D4 as input
+for a four-fold cross validation, we refer to the resulting mean AUC over the four folds
+as validation performance. ‘This leaves Ds as unseen, independent test data set for evaluating generalization capabilities in the final study, where we refer to the evaluation
+of the predictions on Ds while training on D \ ‘Ds as test performance.
+
+In order to obtain an uncertainty quantification of the test performance, we additionally carry out a test evaluation for each of the other subsets D; for 7 € {1,...,4}.
+Training on D\‘D; always involves the re-tuning of numeric hyperparameters via fourfold cross-validation, so the procedure can be regarded as a nested cross validation.
+We note, however, that more general choices regarding the model architecture and
+the range of tunable hyperparameters originate from the the primary validation study
+carried out on D \ Ds.
+
+Detection of shortcut learning
+
+The domain structure with different T-cell response positive/negative ratios per
+domain (see Section 4) suggests that shortcuts can be learned to predict T-cell
+responses by first picking up domain-specific features to identify domains and then
+outputting the majority class within the domain.
+
+In our analysis, we evaluate model performance to account for such shortcuts. In
+particular, we group the evaluation data into subsets such that each subset contains
+peptides from only one combination of peptide source and MHC allele. We further
+weight by subset size and peptide:MHC assignments to ensure each peptide contributes equally to the overall performance (see Supplement $2 for details). Since this
+evaluation setting ensures that performance estimates are not inflated by the use of
+shortcuts, we refer to this strategy as shortcut adjusted evaluation.
+
+=============================
+Results
+
+We first evaluate the practical impact of shortcut learning and study the behavior of
+the adversarial domain adaptation method. Afterwards, we demonstrate the effectiveness of the per-source fine-tuning. Finally, we evaluate that method on independent
+test data and compare with existing models from the literature. We provide details
+on the implementation and the model hyperparameters in the Supplement $3.
+
+BASE Transformer ADA Transformer
+
+(a)
+
+No adjustments
+Allele adjusted Source adjusted
+
+Both adjustments
+0.50 0.55 0.60 065 # £0.70 0.75
+AUC
+
+No adjustments
+Allele adjusted
+Source adjusted
+Both adjustments
+
+0.50 0.55 0.60 0.65
+AUC
+
+—
+Ss
+
+6 Negatives
+5
+
+0.70 0.75
+Positives Negatives
+
+; |
+3
+; :
+1
+
+|
+0)
+
+0 02 04 06 08 1 0 O02 04 06 08 1 0 02 04 06 08 1060 O02 04 06 08 1
+Prediction score Prediction score Prediction score Prediction score
+
+~ Majority label
+within peptide source
+
+™) Minority label
+within peptide source
+
+A. Mean prediction
+score
+
+Probability density
+
+(c)
+
+Peptide sources
+@ Dengue virus
+@ Homo sapiens
+
+© Human betaherpesvirus 5
+
+@® Human betaherpesvirus 6B
+
+® Vaccinia virus
+
+Fig. 3 Shortcut learning and the effect of adversarial domain adaptation. The left column shows
+results for BASE-T and the right column shows corresponding results for ADA-T with adversarial
+domain adaptation being applied on peptide sources. (a) Model performance on validation data with
+different settings of accounting for shortcuts in the evaluation. For the ” allele adjusted” performance,
+peptides are grouped by MHC alleles in the evaluation to detect shortcuts based on MHC alleles.
+”Source adjusted” is analogous for grouping peptides by their source. (b) Distribution of prediction
+scores, separated by the T-cell response labels. For each label, two distributions are shown that
+correspond to the two most frequent peptide sources, Human betaherpesvirus 6B (majority of labels
+is positive) and Vaccinia virus (majority of labels is negative). The markers on the x-axis show
+the mean prediction scores of the two distributions. (c) t-SNE visualization of the latent peptide
+representations h.
+
+Shortcut learning in practice
+
+We investigate the prevalence of shortcut learning in T-cell response prediction models
+trained on the full T-cell response data set, that is, on all peptide sources and MHC
+alleles (MHC I+II) combined. In order to study whether shortcut learning can be prevented by encouraging domain invariance in the model architecture and whether this
+constraint could serve as regularizer to improve the model performance, we compare
+two different models: the baseline transformer BASE-T, and ADA-T, the adversarial domain adaptation approach with domain adaptation strength set to A = 10. The
+results for both models are summarized side by side in Figure 3.
+
+The prediction performance in terms of AUC with and without shortcut adjustment in the evaluation is shown in Figure 3a. For BASE-T we observe that the shortcut
+
+=============================
+adjustment w.r.t. alleles and peptide sources leads to an absolute AUC decrease of 0.06
+when applied separately, and a further decrease by 0.07 when combined, which indicates that the model learns shortcuts based on both MHC allele-specific and peptide
+source-specific features. In contrast, for ADA-T the performance without adjustments
+and with source shortcut adjustment is nearly identical, which demonstrates that
+adversarial domain adaptation is effective in reducing shortcut learning based on peptide sources. When adjusting for both possible shortcuts in the evaluation, ADA-T
+leads to slightly reduced predictive performance compared to BASE-T.
+
+To verify that shortcuts are actually based on the label imbalance within different domains (see Figures la and 1b), we plot the prediction scores of peptides from
+the two most frequent peptide sources, Human betaherpesvirus 6B (mostly positives)
+and Vaccinia virus (mostly negatives) as histograms, separated according to the true
+response labels in Figure 3b. For BASE-T, we find that the distribution of prediction scores is always shifted towards the majority class within the peptide source:
+Human betaherpesvirus 6B peptides with a positive label tend to get higher prediction scores than Vaccinia virus peptides with a positive label. For negatives, the
+Vaccinia virus peptides get lower prediction scores than Human betaherpesvirus 6B
+peptides. ADA-T overcorrects the bias towards the majority label within sources for
+the T-cell response positives, as the Vaccinia virus peptides (mostly negatives) now
+get even higher prediction scores than Human betaherpesvirus 6B peptides. For the
+T-cell response negatives, the distributions of prediction scores corresponding to the
+two peptide sources are now well aligned, indicating that no source shortcuts are
+used. ‘These findings may also explain the slight drop in overall prediction accuracy of
+ADA-T observed in Figure 3a, as the number of correct predictions in the minority
+classes are increased at the expense of additional errors in the majority classes. We
+also carried out this study for other peptide sources (Supplement $4), where a similar
+effect is visible for most of them, albeit to a smaller degree, which is likely due to the
+smaller sample size.
+
+In addition to the analysis of model outputs, we investigate the internal representations of the models regarding indications of shortcut learning and the effect of ADA-T.
+To use shortcuts based on peptide sources, we expect BASE-T to learn source-related
+features in the latent peptide representations p.
+
+To test whether this is the case, we use t-stochastic neighborhood embedding
+(t-SNE) by [24] to project the high-dimensional latent peptide representations p to
+two-dimensional points. We here use the t-SNE implementation of the ‘TensorFlow
+embedding projector with the default parameters for learning rate and perplexity.
+
+The cluster structure in the t-SNE plot of latent peptide representations in
+Figure 3c provides indeed further evidence that features related to peptide sources
+are learned by BASE-T. For example, the Human betaherpesvirus 6B peptide representations (cyan) concentrate mostly in the top right corner while the Vaccinia
+virus peptides (green) can be found mostly in the lower left corner. Conversely, the tSNE plot is less clustered for ADA-T, demonstrating that source-related features are
+removed from the peptide representations.
+
+10
+
+=============================
+Negative transfer between domains
+
+Next, we investigate why applying adversarial domain adaptation to peptide sources
+does not improve performance despite encouraging transfer between the sources. One
+hypothesis is that peptide sequences from different sources are too dissimilar, which
+leads to negative transfer.
+
+To test this hypothesis, we compare BASE-T, being trained all peptide sources
+and MHC alleles (multi-domain setting), with a combination of BASE-T models that
+eliminate transfer between sources and alleles respectively. All evaluations apply the
+full shortcut adjustment.
+
+In a per-source setting, we train separate BASE-T models for every peptide source,
+each of which contains peptides from several MHC alleles. To make the performance
+of the models in the per-source setting directly comparable to the multi-domain setting, we first aggregate the predictions for the each source (performed by different
+models) into one data set again. Then we apply the evaluation on groups of peptide
+source/MHC allele combinations exactly as in the multi-domain setting. This evaluation also ensures that only predictions coming from the same per-source model are
+compared to each other because AUC values are computed per peptide source/MHC
+allele combination. Conversely, the per-allele setting is a combination of separate
+BASE-T models for each MHC allele, each of which is trained on data from several
+peptide sources.
+
+The corresponding validation study (Supplement $5) shows that the AUC of the
+multi-domain model is reduced by 0.05 compared to the per-source models and by 0.02
+compared to the per-allele models, confirming our hypothesis that there is negative
+transfer between peptide sources and, to a smaller degree, between MHC alleles.
+
+(a) MHC class | (b) MHC class II
+
+Homo sapiens mam =BASE-T Homo sapiens
+Mmmm =FINE-T
+
+Unspecified Human betaherpesvirus 6B
+
+Human betaherpesvirus 5 Dengue virus
+
+Hepacivirus C Phleum pratense
+
+SARS coronavirus 2 SARS coronavirus 2
+
+0.45 0.50 0.55 0.60 0.65 0.70 0.75 0.45 0.50 0.55 0.60 0.65 0.70 0.75
+AUC AUC
+
+Fig. 4 Validation performance of BASE-T and FINE-T models for several peptide sources. Results
+for MHC I are shown in (a) and for MHC II in (b). For each MHC class, the five most frequent peptide
+sources are selected. Peptide sources with only positives or only negatives in one of the test data
+partitions are excluded.
+
+Improved predictions by per-source fine-tuning
+
+Since negative transfer mainly occurs between sources and since per-source models
+achieve the highest accuracy in predicting ‘T-cell responses, we explore another transfer
+learning technique. We initially train BASE-T on all sources and subsequently finetune per-source models with model parameters initialized using BASE-T. With this
+per-source fine-tuning approach, which we refer to as FINE-T, we aim to combine
+
+11
+
+=============================
+the advantages of per-source models with the possibility of positive transfer between
+sources. Since some peptide sources have only relatively few data points, we limit the
+experiment to the five most frequent peptide sources. ‘The results are shown, separated
+according to MHC class, in Figure 4.
+
+FINE-T achieves higher AUC values than BASE-T for all ten source/MHC combinations. We also observe that the difference is stronger for MHC I peptides than
+for MHC II peptides, which may be due to more room for improvement as BASE-T
+performs worse for MHC I compared to MHC II peptides. We also studied the performance of separate per-source models without fine-tuning. The resulting AUC values
+(see Supplement S6) are overall in between BASE-T and FINE-T, suggesting that the
+combination of both ideas, per source models and fine-tuning, are responsible for the
+superior performance of FINE-T.
+
+By generating many random permutations of the T-cell response labels, we also
+verify that FINE-T learns a signal that cannot be explained by random structure in
+the data (see Supplement $7).
+
+(a) MHC class | (b) MHC class II
+NetMHCpan 4.1 | mm Holdout test set NetMHCllpan 4.0
+PRIME 2.0 (ll Al jey Weta CD4Episcore
+Bag-Of-AA Bag-Of-AA
+FINE-T FINE-T
+0.45 0.5 0.55 0.6 0.65 0.7
+AUC AUC
+
+Fig. 5 Test performance on human peptides presented on (a) MHC class I and (b) MHC class II.
+For both MHC classes, the first two rows correspond to existing models from the literature, which
+are trained on other data sets. Bag-of-AA baseline and FINE-T are trained on the same data. Blue
+bars correspond to the evaluation on the previously completely unused test set. Grey bars show the
+mean AUC from the final nested cross validation.
+
+Comparison to other tools for human peptides
+
+T-cell response predictions for peptides from human proteins are of special interest for
+the development of personalized cancer vaccines since neo-antigens also originate from
+human proteins |25]. Thus, we focus our analysis on human peptides and compare the
+performance of FINE-T’, which was the best model in the validation study, to existing
+pre-trained models from the literature.
+
+NetMHCpan 4.1 and NetMHClIIpan 4.0 [4] have been trained to predict the presentation of peptides on MHC molecules. Despite not being trained on T-cell response
+data, we include these models since they are commonly used in the context of personalized cancer vaccines. PRIME 2.0 [7] has been trained on T-cell response data with
+MHC I neo-antigens, whereas CD4Episcore [8] has been trained on MHC II T-cell
+response data from several peptide sources. Since the training data for all pre-trained
+models deviates from our training data, we also include the Bag-Of-AA baseline,
+trained on the same data set as FINE-'T’, in the comparison. In contrast to our previous studies, we now train a model on the union of the first four data subsets, and
+
+12
+
+=============================
+evaluate on the previously unused data subset Ds. In addition, we also carry out a full
+nested cross validation. The results are shown in Figure 5.
+
+For MHC I peptides, FINE-T achieves with a value of 0.615 the highest AUC
+among all models. PRIME 2.0 yields the lowest performance, which is likely due to
+the differences in the training data. For MHC II peptides, FINE-T also performs
+better than existing approaches, and the AUC is, with a value 0.68 even slightly
+better than in the validation study. While [26] have observed that combining MHC
+binding predictions from several alleles has a predictive value for immunogenicity, on
+the data set we use this applies only to MHC I (NetMHCpan 4.1) but not to MHC II
+(NetMHCIIpan 4.0). The large performance difference between the Bag-Of-AA model
+and FINE-T suggests that the possibility to use positional information of amino acids
+in the peptide sequence is indeed beneficial, and more so for MHC class II compared
+to MHC class I.
+
+Discussion
+
+In this work, we studied the effect of various transfer learning techniques on the problem of T-cell response prediction. We have observed that predicting ‘T-cell responses
+to peptides is a challenging problem not only due to the limited sample size, but also
+since the data features a multi-domain structure, which entails, as illustrated in this
+article, the danger of shortcut learning.
+
+To ensure that performance estimates are not inflated by the use of shortcuts,
+we have defined a domain-aware evaluation scheme. We have then demonstrated that
+shortcut learning can be effectively reduced by applying adversarial domain adaptation
+in an approach dubbed ADA-T. This shortcut reduction did, however, not directly
+improve predictive performance, which is likely due to large domain differences and
+negative transfer between domains.
+
+To enable positive while preventing negative transfer, we have pre-trained a transformer model on all data domains and then created fine-tuned models for individual
+domains, resulting in a model dubbed FINE-T. This approach improved predictive
+performance considerably and performs slightly better than several existing methods,
+although the overall performance of all models still leaves room for improvement.
+
+We thus conclude that the overall effect on transfer learning as a broad strategy on
+T-cell response prediction is mixed, with FINE-T showing benefits, whereas ADA-T
+being not helpful. Beyond raw predictive performance, there a few other points to
+consider, though.
+
+Since modeling the binding of individual T-cell receptors (TCRs) and peptide: MHC
+complexes is difficult and does not directly capture the T-cell response [27-29], many
+prediction models, including ours, assume general patterns in peptide sequences that
+make peptide recognition more likely in many individuals |11, 30]. This assumption is
+based on the public TCR repertoire concept of antigen-recognizing ‘TCRs being likely
+shared among individuals [31].
+
+Once more data of paired TCR and peptide-MHC complexes become available
+and protein structure predictions are further improved, the public TCR repertoire
+assumption might be relaxed. Modeling the interaction between individual TCRs and
+peptide- MHC complexes has the potential to improve T-cell response prediction in
+principle [32].
+
+13
+
+=============================
+In a broader context, the present study demonstrates the importance of knowing
+possibly hidden underlying structures in the training data for two reasons. First, the
+risk of shortcut learning is well known in domains like image recognition or natural
+language processing |18]. However, in biological sequence data, invalid features might
+be harder to discover since they can be encoded in more complex patterns spanning
+only specific positions in sequences, as it is for anchor positions in peptides (see Figure
+lb). Second, knowing about the heterogeneity of a data set and viewing it as a multidomain structure can motivate the use of transfer learning techniques. However, as we
+have observed with ADA-T and as it is also reported for other tasks such as classification of images, texts, or molecules [33], transfer learning methods like adversarial
+domain adaptation can sometimes decrease the classification performance. Similarly,
+caution has to be applied in the data selection process since increasing a data set at
+the cost of more heterogeneity can lead to instances of negative transfer [12].
+
+In a similar direction it is noteworthy that to this date, all approaches for T-cell
+response prediction use their own specific data selection criteria, differing, for example,
+in the selected assays, measured cytokines, or the considered peptide sources |7, 8, 34].
+We think that a benchmark data set that is well characterized in terms of its underlying
+structure, together with an evaluation scheme that is invariant to possible instances
+of shortcut learning, would be beneficial to facilitate objective development and a fair
+comparison of ‘T-cell response prediction methods.
+
+Supplementary information. There is one file with supplementary material
+attached to the submission.
+
+Declarations
+
+e Funding
+This work used the computational infrastructure of the “Training Center Machine
+Learning (TCML), Tiibingen’ grant number 011$17054.
+e Conflict of interest
+No competing interest is declared.
+e Ethics approval and consent to participate
+Not applicable
+¢ Consent for publication
+Not applicable
+e Data availability
+Data is available under github.com/JosuaStadelmaier /'T-cell-response-prediction.
+e Materials availability
+Not applicable
+® Code availability
+Source code and trained models are available under
+github.com/JosuaStadelmaier /'T-cell-response-prediction.
+e Author contribution
+J.S., B.M., and R.E conceived the experiment(s), J.S. implemented the software,
+J.S. conducted the experiment(s), J.S., B.M., and R.E. analysed the results. J.S.,
+B.M. and R.E. wrote and reviewed the manuscript.
+
+14
+
+=============================
+References
+
+1)
+
+2)
+
+3)
+
+4
+
+—|
+
+5
+
+—
+
+6
+
+|
+
+7
+
+cu
+
+is
+
+|
+
+[10]
+
+[11]
+
+[12|
+
+Murphy, K., Weaver, C.: Janeway Immunologie, 9th edn. Springer, Wiesbaden
+(2018)
+
+Sahin, U., Tiireci, O.: Personalized vaccines for cancer immunotherapy. Science
+359(6382), 13855-1360 (2018)
+
+Heitmann, J.S., Bilich, T., Tandler, C., Nelde, A., Maringer, Y., Marconato, M.,
+Reusch, J., Jager, S., Denk, M., Richter, M., et al.: A COVID-19 peptide vaccine
+for the induction of SARS-CoV-2 T cell immunity. Nature 601(7894), 617-622
+(2022)
+
+Reynisson, B., Alvarez, B., Paul, S., Peters, B., Nielsen, M.: NetMHCpan-4.1
+and NetMHClIIpan-4.0: improved predictions of MHC antigen presentation by
+concurrent motif deconvolution and integration of MS MHC eluted ligand data.
+Nucleic Acids Research 48(W1), 449-454 (2020)
+
+O’Donnell, T.J., Rubinsteyn, A., Laserson, U.: MHCflurry 2.0: Improved panallele prediction of MHC class I-presented peptides by incorporating antigen
+processing. Cell Systems 11(1), 42-487 (2020)
+
+Cheng, J., Bendjama, K., Rittner, K., Malone, B.: BERTMHC: improved
+MHC-peptide class II interaction prediction with transformer and multiple
+instance learning. Bioinformatics (2021)
+
+Gfeller, D., Schmidt, J., Croce, G., Guillaume, P., Bobisse, 5., Genolet, R..,
+Queiroz, L., Cesbron, J., Racle, J., Harari, A.: Improved predictions of antigen
+presentation and TCR recognition with MixMHCpred2.2 and PRIME2.0 reveal
+potent SARS-CoV-2 CD8+ T-cell epitopes. Cell Systems 14(1), 72-835 (2023)
+
+Dhanda, $.K., Karosiene, E., Edwards, L., Grifoni, A., Paul, S., Andreatta, M.,
+Weiskopf, D., Sidney, J., Nielsen, M., Peters, B., Sette, A.: Predicting HLA CD4
+immunogenicity in human populations. Frontiers in Immunology 9 (2018)
+
+Vita, R., Mahajan, $., Overton, J.A., Dhanda, $.K., Martini, $., Cantrell, J.R.,
+Wheeler, D.K., Sette, A., Peters, B.: The Immune Epitope Database (IEDB):
+2018 update. Nucleic Acids Research 47(D1), 339-343 (2018)
+
+Rammensee, H.-G., Friede, T., Stevanovic, S.: MHC ligands and peptide motifs:
+first listing. Immunogenetics 41(4), 178-228 (1995)
+
+Ogishi, M., Yotsuyanagi, H.: Quantitative prediction of the landscape of T cell
+epitope immunogenicity in sequence space. Frontiers in immunology 10, 827
+(2019)
+
+Lee, C.H., Huh, J., Buckley, P.R., Jang, M., Pinho, M.P., Fernandes, R.A.,
+Antanaviciute, A., Simmons, A., Koohy, H.: A robust deep learning workflow to
+predict cd8+ t-cell epitopes. Genome Medicine 15(1), 70 (2023)
+
+15
+
+=============================
+[13] Calis, J.J., Maybeno, M., Greenbaum, J.A., et al.: Properties of MHC class I
+presented peptides that enhance immunogenicity. PLoS computational biology
+9(10) (2013)
+
+[14] Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A.N.,
+Kaiser, L.u., Polosukhin, I.: Attention is all you need. In: Advances in Neural
+Information Processing Systems, vol. 30 (2017)
+
+115] Rosenstein, M.T.: To transfer or not to transfer. In: NIPS 2005 (2005)
+
+[16] Li, G., Iyer, B., Prasath, V.S., Ni, Y., Salomonis, N.: Deepimmuno: deep
+learning-empowered prediction and generation of immunogenic peptides for t-cell
+immunity. Briefings in bioinformatics 22(6), 160 (2021)
+
+[17] Brown, A., Tomasev, N., Freyberg, J., Liu, Y., Karthikesalingam, A., Schrouff,
+J.: Detecting shortcut learning for fair medical ai using shortcut testing. Nature
+communications 14(1), 4314 (2023)
+
+118) Geirhos, R., Jacobsen, J.-H., Michaelis, C., Zemel, R., Brendel, W., Bethge, M.,
+Wichmann, F.A.: Shortcut learning in deep neural networks. Nature Machine
+Intelligence 2(11), 665-673 (2020)
+
+119) Nielsen, M., Lundegaard, C., Lund, O.: Prediction of MHC class II binding
+affinity using SMM-align, a novel stabilization matrix alignment method. BMC
+Bioinformatics 8(1) (2007)
+
+[20] Rao, R., Bhattacharya, N., Thomas, N., Duan, Y., Chen, P., Canny, J., Abbeel,
+P., Song, Y.: Evaluating protein transfer learning with TAPE. Advances in neural
+information processing systems 32 (2019)
+
+[21] Tzeng, E., Hoffman, J., Saenko, K., Darrell, T.: Adversarial discriminative domain
+adaptation. In: Proceedings of the IEEE Conference on Computer Vision and
+Pattern Recognition, pp. 7167-7176 (2017)
+
+[22) Pan, S.J., Yang, Q.: A survey on transfer learning. IEEE Transactions on
+knowledge and data engineering 22(10), 1345-1359 (2009)
+
+}23) Schoenauer Sebag, A., Heinrich, L., Schoenauer, M., Sebag, M., Wu, L..,
+Altschuler, $.: Multi-domain adversarial learning. In: ICLR 2019 - Seventh Annual
+International Conference on Learning Representations, New Orleans, United
+States (2019)
+
+[24] Maaten, L., Hinton, G.: Visualizing data using t-SNE. Journal of machine learning
+research 9(11) (2008)
+
+[25) Lang, F., Schrors, B., Lower, M., Tiireci, O., Sahin, U.: Identification of
+neoantigens for individualized therapeutic cancer vaccines. Nature Reviews Drug
+Discovery 21(4), 261—282 (2022)
+
+16
+
+=============================
+[26
+
+[27
+
+[28]
+
+[29
+
+[30]
+
+[31]
+
+[32|
+
+[33]
+
+Paul, S., Arlehamn, C.S.L., Scriba, T.J., Dillon, M.B., Oseroff, C., Hinz, D., Mckinney, D.M., Pro, $.C., Sidney, J., Peters, B., et al.: Development and validation
+of a broad scheme for prediction of HLA class II restricted T cell epitopes. Journal
+of immunological methods 422, 28-34 (2015)
+
+Hudson, D., Fernandes, R.A., Basham, M., Ogg, G., Koohy, H.: Can we predict T cell specificity with digital biology and machine learning? Nature Reviews
+Immunology, 1-11 (2023)
+
+Yin, R., Feng, B.Y., Varshney, A., Pierce, B.G.: Benchmarking AlphaFold for
+protein complex modeling reveals accuracy determinants. Protein Science 31(8)
+(2022)
+
+Fischer, D.S., Wu, Y., Schubert, B., Theis, F.J.: Predicting antigen specificity of
+single T cells based on TCR CDR 3 regions. Molecular systems biology 16(8),
+9416 (2020)
+
+Wells, D.K., Buuren, M.M., Dang, K.K., Hubbard-Lucey, V.M., Sheehan, K.C.,
+Campbell, K.M., Lamb, A., Ward, J.P., Sidney, J., Blazquez, A.B., et al.: Key
+parameters of tumor epitope immunogenicity revealed through a consortium
+approach improve neoantigen prediction. Cell 183(3), 818-834 (2020)
+
+Chen, G., Yang, X., Ko, A., Sun, X., Gao, M., Zhang, Y., Shi, A., Mariuzza, R.A..,
+Weng, N.-p.: Sequence and structural analyses reveal distinct and highly diverse
+human CD8+ TCR repertoires to immunodominant viral antigens. Cell Reports
+19(3), 569-583 (2017)
+
+Nielsen, M., Eugster, A., Jensen, M.F., Goel, M., Tiffeau-Mayer, A., Pelissier, A.,
+Valkiers, S., Martinez, M.R., Meynard-Piganeeau, B., Greiff, V., et al.: Lessons
+learned from the immrep23 tcr-epitope prediction challenge. ImmunoInformatics
+16, 100045 (2024)
+
+Sagawa, S., Koh, P.W., Lee, T., Gao, I., Xie, S.M., Shen, K., Kumar, A., Hu,
+W., Yasunaga, M., Marklund, H., Beery, S., David, E., Stavness, I., Guo, W.,
+Leskovec, J., Saenko, K., Hashimoto, 'T’., Levine, $., Finn, C., Liang, P.: Extending
+the WILDS benchmark for unsupervised adaptation. In: International Conference
+on Learning Representations (2022)
+
+Muller, M., Huber, F., Arnaud, M., Kraemer, A.I., Altimiras, E.R., Michaux, J.,
+Taillandier-Coindard, M., Chiffelle, J., Murgues, B., Gehret, T., et al.: Machine
+learning methods and harmonized datasets improve immunogenic neoantigen
+prediction. Immunity (2023)
+
+17
+
+=============================
+arXiv:2403.12117v2 [q-bio.CB] 26 Feb 2025
+
+‘Transter Learning for ‘T-Cell Response Prediction
+Supplementary Material
+
+Josua Stadelmaier, Brandon Malone and Ralf Eggeling
+
+S 1 Joint distribution of MHC alleles and peptide sources
+The following heatmap shows the most frequent peptide sources and a representative subset of MHC
+
+alleles. As mentioned in Section 2.2, the patterns in the heatmap reveal that the joint distribution of
+MHC alleles and peptide sources is not uniform.
+
+MHC alleles
+
+c0:90.tGOQ0-V 1H
+LO-€0.-EG@YO-V1H
+LO-00.-Gdd-V1H
+LO-o +» -E@YO-V1H
+LO- LL» L@YO-V1H
+LO: 0.SHYO-V 1H
+c0:c0.€840-V 1H
+10-60. G@YQ-V 1H
+60:91.-@Ya-V1H
+I] SJSIIV YNeJSQ
+LO-€€.V-V 1H
+c0:20.€-V 1H
+60:07+€-V 1H
+LO0-80.€-V1H
+
+LO-L LeW-V1H
+Z0:0¢6.-V 1H
+60:6¢+V-V 1H
+LO-0.V-VW 1H
+
+60:20.0-V1H
+| FJ9lIV HNejJEq
+
+Human betaherpesvirus 6B
+Vaccinia virus
+
+Dengue virus
+
+Human alphaherpesvirus 2
+Homo sapiens
+
+Phleum pratense
+
+Unknown
+
+Human betaherpesvirus 5
+SARS coronavirus 2
+Hepatitis C virus genotype 1a
+Mycobacterium tuberculosis
+Zika virus
+
+Influenza A virus
+
+Hepacivirus C
+
+Brucella melitensis
+
+Human gammaherpesvirus 4
+Yellow fever virus
+
+009 OOV 002
+
+S90JNOS Bpiided
+
+008
+
+Number of peptides (clipped at 1200)
+0001
+
+OO0cl
+
+=============================
+S2 Domain-aware evaluation
+
+We ensure that our evaluation is not influenced by the use of MHC allele-based or peptide source-based
+shortcuts by evaluating our models on subsets of the data containing only one MHC allele and one
+peptide source. Shortcuts in the form of predicting the majority class of a peptide source or an MHC
+allele do not provide predictive power within such subsets. The performance on these subsets thus
+represents what a model has learned beyond the shortcuts.
+
+When summarizing the per-subset results to an overall score, we ensure that every peptide has
+the same influence on the overall score, even if it occurs in several subsets as a consequence of being
+presented on several MHC alleles.
+
+To describe our domain-aware evaluation setup in more detail, we introduce the following formalization: Let (Gx) k=1,....n (n < #alleles- #sources) be the list of peptide groups. Each peptide group G;
+corresponds to an allele-source combination. A group G, contains indexes of peptides from only one
+source and one allele. For the i-th peptide in our data set, we denote the ‘T-cell response label as y;,
+the prediction as y; and corresponding lists for a peptide group G as yo = (yi )ieq and Ya = (Yidiea.
+
+To achieve that every peptide has the same influence on the overall AUC score, despite being present
+in varying numbers of groups, we define peptide weights w; to be the inverse of the number of groups
+the peptide is part of: w; = WGslieGu}l- We define the total weight of peptides associated with a group
+as WG = ) jeg wi. Analogously to the labels and predictions, we denote the list of peptide weights for
+a group G as We = (wi )ica.
+
+The AUC score that is adjusted for both source and allele-based shortcuts can now be defined as
+
+follows: ,
+
+Ww
+AUC = S ie -roc_auc_score(yc,, Yc,,sample_weight = we, ) (1)
+
+We use the roc_auc_score function from Scikit-learn (Pedregosa et al., 2011). Weighting the pergroup AUC scores with the normalized per-group weights accounts for both varying group sizes and for
+peptides being part of varying numbers of groups.
+
+To obtain the ” allele adjusted” results from Figure 3, we define the peptide groups based on MHC
+alleles only, s.t. each group contains peptides from only one allele. Then we apply the same weighting
+scheme as above. This setting only adjusts for shortcuts based on MHC alleles. Analogously, we can
+also obtain the ”source adjusted” results from Figure 3.
+
+=============================
+5 3 Implementation and hyperparameter selection
+
+For implementing the experiments, we use Py'Torch and its built-in implementation of the transformer
+encoder. We perform gradient-based optimization using the stochastic optimizer Adam (Kingma and
+Ba, 2015). Besides regularization with dropout, we apply early stopping based on the validation performance with a maximum of 250 epochs.
+
+To reduce the uncertainty of performance estimates resulting from the random initialization of
+network weights, sampling of mini-batches, and dropout, we repeat every experiment with different
+random seeds and then average the performance estimates.
+
+We use a grid search combined with cross-validation to select suitable values for hyperparameters.
+Since exhaustively testing every hyperparameter combination of the transformer models in each experiment is computationally expensive, we perform an initial exploration of hyperparameters on all peptide
+sources and MHC alleles combined and then use smaller, more informed hyperparameter ranges for
+the individual experiments (see Table 1). Unless otherwise stated, we set the batch size to 500. The
+hyperparameter ranges for the Bag-Of-AA model are shown in ‘Table 2.
+
+The validation performance results from Section 3.1 to Section 3.3 are obtained by running the crossvalidation on the first four data partitions D;,...,D4. The test results with standard error estimates
+from Section 3.4 are obtained by a nested cross-validation on all data partitions D,,...,Ds5.
+
+Table 1: Hyperparameter ranges for the transformer models
+
+Learning Embedding Attn. Attn.
+Experiment rate Dropout dimension d layers heads
+Initial exploration {0.001, 0.01,0.05} {0,0.1,0.2,0.3} {16, 32,64,96} {1,2} {4, 8, 16}
+Sec. 3.1 / Fig. 3 0.005 0.2 64 1 8
+ADA-T: Select A € {2, 4, ..., 22} to minimize | source-adjusted AUC - AUC w/o adjustments |.
+Sec. 3.2 / Supp. 2 0.01 {0, 0.1, 0.3} 32 1 8
+Batch size set to 100 due to smaller data sets. Max epochs set to 100 for efficiency.
+Sec. 3.3 / Supp. 3 0.01 {0.1, 0.2, 0.3, 0.4} {32, 48} 1 16
+Sec. 3.4 FINE-T I 0.01 {0.1, 0.2} {32, 48} 1 16
+Sec. 3.4 FINE-T II 0.01 10%, Od {32, 48} 1 16
+
+Table 2: Hyperparameter ranges for the Bag-Of-AA baseline
+
+Experiment Learning rate Dropout Hidden layer dimension
+Sec. 3.4 Bag-OfAA I/II {0.01, 0.1, 0.2} {0.1, 0.2} {64, 96, 128}
+
+S 3.1 NetMHCpan 4.1 and NetMHCIIpan 4.0 predictions
+
+We include NetMHCpan 4.1 EL and NetMHClIIpan 4.0 EL to in our final test evaluation of ‘T-cell
+response predictions for human peptides. With this, we aim to capture how much of the predictive
+power of the T-cell response models can be achieved with existing models of MHC presentation.
+
+Paul et al. (2015) have observed that combining the MHC binding predictions for several alleles for
+a given peptide can provide immunogenicity estimates. Similar to the approach by Paul et al. (2015),
+we take the minimum of percentile rank scores over all MHC I or MHC II alleles in our data set to
+obtain estimates or ‘T-cell responses.
+
+=============================
+S 4 Shortcut learning influence on prediction scores
+
+Similar to Figure 3b, we show the distributions of prediction scores separated by the ground truth label
+for both the BASE-T model and the ADA-T model. In contrast to Figure 3b, each peptide source is
+shown as a separate row of histograms.
+
+BASE-T (positives) BASE-T (negatives) ADA-T (positives) ADA-T (negatives)
+
+Vaccinia virus (4992 peptides with 3% positives)
+
+a Sle
+
+10 00 02 04 06 08 10 00 02 04 06 08 1.0
+Human betaherpesvirus 6B (5398 peptides with 65% positives)
+
+Probability density
+oO TN OAMON
+
+. 5
+£4
+4 3
+35
+=)
+0.0 02 10 00 02 04 06 08 10 00 02 04 06 08 10 00 02 04 06 08 1.0
+Phieum pratense (1256 peptides with 15% positives)
+: 5
+£4
+32
+2
+=H
+0.0 08 10 00 02 04 06 08 10 00 02 04 06 08 10 00 02 04 06 08 1.0
+Dengue virus (2029 peptides with 55% positives)
+35
+24
+8 3
+35
+“0
+0.0 10 00 02 04 06 08 10 00 02 04 06 08 10 00 02 04 06 08 1.0
+Human alphaherpesvirus 2 (2043 peptides with 3% positives)
+35
+£4
+63
+o
+22
+E 4
+00 02 04 06 08 10 00 02 04 06 08 10 00 02 04 06 08 10 00 02 04 06 08 1.0
+Homo sapiens (1295 peptides with 55% positives)
+ra
+. 5
+£4
+63
+a3
+a
+0
+00 02 04 06 08 10 00 02 04 06 08 10 00 02 04 06 08 10 00 02 04 06 08 1.0
+Human betaherpesvirus 5 (1056 peptides with 41% positives)
+37
+Es 5
+£4
+E
+0. 10 00 02 04 06 08 10 00 02 04 06 08 10 00 02 04 06 08 1.0
+
+=============================
+55 Negative transfer between domains
+
+As described in Section 3.2, we compare BASE-T, being trained all peptide sources and MHC alleles
+(multi-domain setting), with a combination of BASE-T models that eliminate transfer between sources
+and alleles respectively.
+
+The following plot shows the validation performance of these three settings. The observation that
+per-source models and to a smaller degree per-allele models lead to more accurate predictions than
+the multi-domain model implies that the multi-domain model suffers from negative transfer between
+peptide sources and to a smaller degree between MHC alleles.
+
+All Peptide Sources - MHC I+Ill
+
+one multi-domain model
+
+per-allele models
+
+per-source models
+
+0.50 0.55 0.60 0.65 0.70
+AUC
+
+=============================
+S 6 Ablation study for FINE-T
+
+To investigate the contribution of fine-tuning and the benefit of mitigating negative transfer, we show the
+validation performance of transformer models in different transfer learning settings for several peptide
+sources.
+
+Results for MHC I are shown in (a) and for MHC II in (b). For each MHC class, the five most
+frequent peptide sources are selected. Peptide sources with only positives or only negatives in one of
+the data partitions are excluded.
+
+This analysis shows that both mitigating negative transfer (multi-domain vs. per-source) and finetuning (FINE-T vs. per-source) consistently improve the predictions.
+
+(a) MHC class |
+
+Homo sapiens
+
+Unspecified
+
+Human betaherpesvirus 5
+
+Hepacivirus C
+
+SARS coronavirus 2
+
+(b)
+Homo sapiens
+Human betaherpesvirus 6B
+Dengue virus
+Phleum pratense
+
+SARS coronavirus 2
+
+0.45 0.50 055 060 0.65 0.70 0.75
+AUC
+
+Me One multi-domain BASE-T model
+li) Per-source BASE-T models (separately for MHC | and II)
+Mm FINE-T
+
+=============================
+S 7 Permutation experiment with FINE-T
+
+We randomly permute the labels of training and test data sets 200 times to obtain the performance
+distribution of the FINE-T model when only random patterns are picked up. Results for MHC I are
+shown in (a) and for MHC II in (b) in the following figure.
+
+We apply the permutation always within the training data set and within the test data set and
+apply the same training and evaluation procedure as for obtaining the test performance in Figure 5
+(grey bars).
+
+The red arrow indicates the performance of the FINE-'T model when trained and evaluated on the
+data sets without permutation. Consequently the red arrows show the same performance as the grey
+bars for FINE-T in Figure 5. Since the red arrows lie outside of the performance distribution of the
+permutation experiment, the performance of FINE-T cannot be explained by learning random patterns.
+
+(a) MHC |
+
+951. | A Nopermutations —
+20
+15
+
+10}
+
+(b) MHC II
+
+A Nopermutations
+
+AUC
+
+=============================
+References
+Kingma, D. P. and Ba, J. (2015). Adam: A method for stochastic optimization. In ICLR (Poster).
+
+Paul, S. et al. (2015). Development and validation of a broad scheme for prediction of HLA class II
+restricted T cell epitopes. Journal of immunological methods, 422, 28-34.
+
+Pedregosa, F. et al. (2011). Scikit-learn: Machine learning in Python. Journal of Machine Learning
+Research, 12, 2825-2830.

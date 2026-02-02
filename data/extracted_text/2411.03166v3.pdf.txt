@@ -1,0 +1,2097 @@
+=============================
+arXiv:2411.03166v3 [q-bio.PE] 1 Jul 2025
+Phenotypic heterogeneity in temporally ﬂuctuating enviro nments
+Alexander P Browning 1,2* and Sara Hamis 3
+1School of Mathematics and Statistics, University of Melbour ne, Melbourne, Australia
+2Mathematical Institute, University of Oxford, Oxford, Unit ed Kingdom
+3Department of Information Technology, Uppsala University , Uppsala, Sweden
+July 2, 2025
+Abstract
+Many biological systems regulate phenotypic heterogeneity as a ﬁtness- maximising strategy
+in uncertain and dynamic environments. Analysis of such strategies is typically conﬁned
+both to a discrete set of environmental conditions, and to a discrete (often binary) set of
+phenotypes specialised to each condition. In this work, we extend t heory on both fronts
+to encapsulate a potentially continuous spectrum of phenotypes arisi ng in response to environmental ﬂuctuations that drive changes in the phenotype-depend ent growth rate. We
+consider two broad classes of stochastic environment: those that are te mporally uncorrelated (modelled by white-noise processes), and those that are cor related (modelled by
+Poisson and Ornstein-Uhlenbeck processes). For tractability, we r estrict analysis to an exponential growth model, and consider biologically relevant simpliﬁcat ions that pertain to the
+timescale of phenotype switching relative to ﬂuctuations in the en vironment. These assumptions yield a series of analytical and semi-analytical expressions that reveal environments in
+which phenotypic heterogeneity is evolutionarily advantageous.
+Keywords: bet-hedging, stochasticity, persisters, adaptation, enviro nmental ﬂuctuations
+∗Corresponding author: alex.browning@unimelb.edu.au
+1
+=============================
+1 Introduction
+Heterogeneity is ubiquitous to biology [1–4]. Many bacteria strains, for ex ample, employ phenotypic heterogeneity or persistence as a bet-hedging strategy against environmental variability [5–7]. Similar strategies are also employed in cancer, a disease in w hich persistence and
+tolerance is now recognised as an important contributor to drug resistan ce [8, 9]. Such hedging
+strategies yield not only an ﬁtness advantage to cell populations [10], but ar e thought to be
+essential for long-term survival by safeguarding against extinction [11, 12] .
+The degree to which populations bet-hedge is thought to be strongly asso ciated with environment. For instance, so-called high persistence mutants of Escherichia coli carry an evolutionary
+advantage in more frequently stressful environments, but can be outc ompeted in less stressful
+conditions [10, 13]. Complicating the study of bet-hedging is fundament al uncertainty around
+the environments under which a given organism evolved. Research eﬀor ts focus, therefore, on
+the emergence of evolutionary stable strategies in response to experi mentally (or theoretically)
+prescribed environments [14,15]. Most typical are environmental mode ls that comprise periodic
+switching between a ﬁnite number of conditions [10, 16, 17] : the presen ce or absence of an
+drug, antibiotic, or other stressor, for instance, or the relative prev alence of various nutrient
+sources [18].
+Driven in part by advances in experimental capability, recent years have seen the emergence of a wider spectrum of arguably more realistic experimental and th eoretical models of
+environmental variability [19]. In addition to stochastic analogues of the aforementioned discrete models of environment (typically driven by inhomogeneous Pois son processes) [11, 20–23]
+, recent theoretical work enables interrogation of bet-hedging in envi ronments driven by more
+general stochastic processes [13, 24–27]. Our recent work [13], among others [ 21, 24], draws on
+the similarities between cellular and ﬁnancial hedging to demonstr ate that phenotypic heterogeneity can be evolutionarily advantageous in environments driven by wh ite-noise processes that
+yield growth rates with constant mean. These works also study what we r efer to as continuously
+ﬂuctuating environments in which environmental change is continuous, such in environments
+described by Ornstein-Uhlenbeck processes or generalisations th ereof. There is, however, little
+general theory available to elucidate bet-hedging in arbitrarily ﬂuc tuating environments.
+Microorganisms regulate phenotypic variability through gene expressi on such that otherwise
+genetically identical individuals exhibit diﬀerences in traits [3]. Bet-hedging bacteria, for example, exhibit a genetically-determined switching strategy that regulates small subpopulations
+of persister phenotypes that protect the population from future environmental str ess [6, 10].
+Such quiescent phenotypes are typically characterised by a metabol ism that diﬀers from regular
+proliferative bacteria: this manifests as both lower proliferation rat es (in growing conditions)
+and lower death rates (in stressful conditions) [6, 28, 29]. Persisters can be formed through both
+active switching (i.e., in response to environmental stressors t hrough stress response hormones
+including (p)ppGpp [30–32]) and passive switching (i.e., through env ironment-independent phenotype switching [6]). Passive switching may be regulated through s tochastic gene expression,
+whereby suﬃciently high levels of a persistence gene may corresp ond to the quiescent state. This
+2
+=============================
+/u1D700
+1
+/u1D700
+1
+/u1D700
+2
+/u1D700
+/u1D45B
+...
+/u1D700
+/u1D456
+/u1D700
+/u1D456
+/u1D700
+/u1D456
++
+Proliferation
+Phenotypic switching
+Figure 1. Population dynamics model. We assume that cell proliferation is symmetric (top), while
+phenotypic heterogeneity is regulated through switching where, wh en a switching event is triggered, each
+cell is reassigned a phenotype according to a discretely or continuou sly structured distribution denoted
+ˆp(ε).
+expression-threshold theory underscores the overwhelmingly com mon view of heterogeneity as
+a discrete (and often binary) set of otherwise homogeneous subpopulation s [33, 34]. Subpopulation level variation is typically not considered in the analysis of bet- hedging strategies outside
+a small number of largely theoretical works [35–38]. While models that captu re a continuous
+distribution of phenotypes are widely studied in the mathematical l iterature (typically in the
+context of cancer plasticity [39, 40]), there are few studies that inves tigate such continuous
+phenotypic heterogeneity in stochastically ﬂuctuating environments [41].
+Theoretical models of bet-hedging range in scale from intracellular st udies of the pathways
+responsible for persister regulation [42], to high-level studies of p opulations that regulate heterogeneity through phenotype switching [28]. At the population-level, w orks commonly study the
+evolutionarily stable strategy (ESS), or ﬁtness-maximising strategy , under a prescribed growth
+model coupled to an environmental process [43–45]. Growth is typically modelled to be exponential, representative of batch- or continuous-culture experime nts, where cell concentrations
+are kept suﬃciently low that intercellular competition—which may obfuscate or otherwise alter
+the evolutionary dynamics—is negligible. Study of the ESS then corres ponds to a stochastic
+optimisation problem in the Malthusian ﬁtness or, in the case that organis ms are able to actively
+react to the environment, a stochastic optimal control problem [13, 46].
+In this work, we develop mathematical theory to study the environmen tal conditions in
+which bet-hedging is advantageous. Throughout, we consider a Malthusian -like measure of
+ﬁtness given by the expected per-capita growth rate [29, 43, 44]
+ϕ = E
+( 1
+n
+dn
+dt
+)
+= E
+( d log n
+dt
+)
+, (1)
+where n(t) denotes the overall size (or concentration) of a phenotypically stru ctured population.
+We make the standard assumption that phenotypic traits are heritable th rough symmetric exponential division, and that phenotypic heterogeneity is regulated thr ough a phenotype switching
+strategy (Fig. 1) [6, 10]. Evolutionary stable strategies are, therefore, sw itching strategies that
+maximise Eq. (1). In Section 2, we consider a ﬁtness maximising phen otype switching strategy
+in an environment driven by a pair of temporally uncorrelated white-n oise processes. We then,
+3
+=============================
+in Section 3, extend the analysis: ﬁrst to temporally correlated envi ronments driven by an
+inhomogeneous Poisson process, and then to a family of environments dri ven by an OrnsteinUhlenbeck process such that growth rate changes are continuous. In all b ut the simplest of
+cases, the calculation of population ﬁtness (Eq. (1)) is both numericall y and analytically intractable. Thus, we make progress by studying a series of biologically r elevant limiting cases
+based around the relative time-scales of environmental ﬂuctuations and phenotypic-switching.
+This approach allows us to determine suﬃcient conditions for paramete r regimes in which discrete and continuous heterogeneity is advantageous.
+2 Growth in environments driven by temporally uncorrelated
+white-noise
+We ﬁrst consider a cell population subject to environmental ﬂuctuat ions that lead to growth
+rates driven by white-noise. The population is phenotypically stru ctured such that each individual is associated with a value of a phenotype index , denoted by ε ∈ [0, 1]. Two individuals
+with the same phenotypic index are assumed to behave identically. In practice, the phenotype
+index may be multidimensional and determined by the expression of a potentially large number
+of genes; in this work, we restrict our analysis to scalar ε.
+In our previous work [13], we describe a two-phenotype model of regular b acteria and persisters driven by two independent white-noise processes. We now consider a more general model
+through a phenotype-dependent growth rate, λ(ε), of the form
+λ(ε) = µ(ε) + s1(ε)ξ1 + s2(ε)ξ2 (2)
+where ξi are independent Gaussian variables (i.e., growth is driven by two i ndependent whitenoise processes) such that µ(ε) gives the time-averaged growth rate, and si(ε) together determine
+the variance and correlation structure of the phenotype-dependent gr owth rates. One interpretation of our model is of two distinct nutrient sources, or of a nutrien t and an antibiotic. The
+concentration of each substance is multivariate normally distributed but temporally uncorrelated; the correlation between substances allows for concentrations t o, on average, increase or
+decrease together. The result is a set of multivariate normally distr ibuted growth rates, with
+the correlation in growth rates between phenotypes forming a proxy f or the relative exposure
+or dependence of each phenotype on each substance.
+Formulation of an appropriate model for the population dynamics in the pres ence of an arbitrary number of phenotypes is nontrivial. We follow canonical studi es [10,20] and assume that
+the phenotypic state of individuals is heritable, while phenotypi c transitions are distributive:
+all individuals switch phenotype to that chosen from a genetically-e ncoded target distribution ,
+which we denote by ˆp(ε) (Fig. 1). The switching rate, denoted by ω, may potentially vary between phenotypes; for convenience we assume it to be phenotype-in dependent. Our premise is
+that populations evolve a ﬁxed switching strategy to maximise their ﬁ tness in a given stochastically ﬂuctuating environment. We do not study evolution, but aim to d emonstrate the existence
+4
+=============================
+of stochastic environments in which a population that regulates some le vel of (discrete or continuous) phenotypic heterogeneity has a higher ﬁtness than a homogeneou s population.
+Altogether, the concentration of cells with phenotype index εi, denoted by r(εi, t), is governed by the stochastic partial diﬀerential equation
+∂r(εi, t)
+∂t = λ(εi)r(εi, t)
+  
+Proliferation
++ ω ˆp(εi)n(t) − ωr(εi, t).
+  
+Phenotype switching
+(3)
+Here, n(t) = ∑
+i r(εi, t) or n(t) =
+∫ 1
+0 r(ε, t) dε for ε discrete or continuous, respectively. Denoting
+a probability mass (or density) function for phenotypic structure of the population by p(ε, t) =
+r(ε, t)/n(t), we write
+dn(t)
+n = Ep(ε,t)
+(
+µ(ε)
+)
+dt +
+
+
+
+√
+2∑
+i=1
+E2
+p(ε,t)
+(
+si(ε)
+)
+dW (t), (4)
+where W (t) is a Wiener process and where Ef (ε) denotes an expectation with respect to the
+probability mass or density function f (ε). Our formulation of Eq. (3) is non-local: cells change
+phenotype according to a target distribution that does not depend on a c ell’s current phenotype.
+An extension to our model could include a diﬀusion or drift term to in troduce local changes in
+phenotype throughout a continuously-structured phenotype space [39, 47].
+Analysis of Eq. (3) to determine the population ﬁtness as a function of th e switching strategy
+is, in general, both analytically and numerically intractable. We make p rogress by instead
+studying ﬁtness as a function of the expected phenotype composition of the population, given
+by
+p(ε) = lim
+T →∞
+1
+T
+∫ T
+0
+p(ε, t) dε, (5)
+where the ﬁtness can now be expressed as
+ϕ = E
+( d log n
+dt
+)
+= Ep(ε)
+(
+µ(ε)
+)
+− 1
+2
+2∑
+i=1
+E2
+p(ε)
+(
+si(ε)
+)
+. (6)
+While we cannot analytically determine a relationship between ˆ p(ε) and p(ε), we note that
+should the switching strategy by homogeneous, the resultant expecte d composition will also be
+homogeneous. Likewise, a heterogeneous expected composition can only be r egulated through
+a heterogenous switching strategy. To demonstrate scenarios where a h eterogeneous switching
+strategy is advantageous it is, therefore, suﬃcient to demonstrate that a population with heterogeneous expected composition has a higher ﬁtness than a homogeneous popu lation. We do
+note, however, than p(ε) → ˆp(ε) in the limit that ω → ∞.
+5
+=============================
+0
+2
+4
+6
+8
+10
+Time [h]
+−2
+−1
+0
+1
+2
+3
+4
+Growth rate [h
+1
+]
+(a)
+/u1D700
+1 
+(Phenotype 1)
+/u1D700
+2 
+(Phenotype 2)
+0.00
+0.25
+0.50
+0.75
+1.00
+Actual composition
+0
+1
+2
+3
+Density
+(b)
+Theory
+Simulation
+q *
+0.00
+0.25
+0.50
+0.75
+1.00
+Target composition
+0.50
+0.51
+0.52
+0.53
+0.54
+0.55
+0.56
+Fitness [h
+1
+]
+(c)
+/u1D714 = 0.1
+/u1D714 = 0.5
+/u1D714 = 1
+/u1D714 = 2
+/u1D714 = 10
+q *
+Figure 2. Correlated white-noise growth in a discrete two-phenotype population. (a)
+Correlated growth rates in a highly proliferative phenotype (blue), and a slow-growing dormant phenotype (red). The population is able to increase its eﬀective growth rate from ϕ(1) = 0 .5 h−1 to
+ϕ(q∗) ≈ 0.56 h−1 using an optimal heterogeneous strategy with p(ε2) = q∗ ≈ 0.32. (b) Stationary
+distribution of x(t) = p(ε2, t) (proportion of dormant cells) arising from a switching strategy with ω = 1
+and target distribution ˆp(ε2) = qobs approximated using repeated simulation of the SDE (yellow) and
+theoretically through the Fokker-Planck equation (blue). (c) Numeri cal calculations for ﬁtness as a
+function of the target distribution ˆ p(ε) for increasing values of the switching rate ω. For fast switching
+rates, the optimal target distribution is similar to the optimal expec ted distribution. Even for relatively
+slow switching rates, the optimal target distribution is similar to the optimal controlled distribution.
+Parameters are set to µ1 = 1 h−1, µ2 = 0.3 h−1, σ1 = 1, σ2 = 0.1, ρ = − 0.5.
+2.1 Discrete phenotypic states
+We begin our analysis by building on our previous work [13] and studying a p opulation that
+can regulate only two discrete phenotypes such that ε ∈ { ε1, ε2} [6, 10]. We denote by q :=
+p(ε2) the expected proportion of the second phenotype, such that q ∈ (0, 1) corresponds to a
+population that regulates phenotype heterogeneity, and q ∈ { 0, 1} corresponds to a homogeneous
+population. The growth rate of each phenotype is given by
+λ(ε) =
+{
+µ1 + σ1ξ1, ε = ε1,
+µ2 + σ2ρξ1 + σ2
+√
+1 − ρ2ξ2, ε = ε2.
+(7)
+Both subpopulations experience normally distributed, temporally u ncorrelated growth rates.
+The mean and variance of the growth rate experienced by the subpopulati on with phenotype
+ε = ε1 is given by µi and σ2
+i . The correlation between λ(ε1) and λ(ε2) is determined by the
+parameter ρ. An example set of temporally ﬂuctuating growth rates is shown in Fig. 2a.
+The eﬀective growth rate of each phenotype, and therefore the ﬁtness in an isolated homogeneous population, is given by
+ϕi = µi − σ2
+i
+2 . (8)
+Without loss of generality, we assume that the phenotypes are ordered su ch that ϕ2 < ϕ 1.
+For bet-hedging systems (e.g., bacterial persistence), we may add itionally assume that µ2 j
+1, however, this need not be the case. For example, diﬀerent phenoty pes may represent a
+specialisation to diﬀerent nutrient sources: the expected growt h rates may be similar, µ1 ≈ µ2,
+with ρ < 0 such that the concentration of one nutrient corresponds to a likely d ecrease in the
+other.
+Substituting the growth rate model (Eq. (7)) into Eq. (6) yields a quadratic expression
+6
+=============================
+for the ﬁtness as a function of q ∈ [0, 1], denoted by ϕ(q) (a full derivation is provided in
+the supplementary material). Employing heterogeneity will, the refore, be advantageous should
+q∗ = arg max ϕ(q) be on the interior q∗ ∈ (0, 1). Given that ϕ(0) = ϕ1 > ϕ 2 = ϕ(1) by our
+previous assumption, this will be the case provided that (1) ϕ′′(q) is strictly negative, and that
+(2) q∗ > 0. Both conditions hold provided that
+µ2 > µ 1 + ρσ1σ2 − σ2
+1, (9)
+in which case the optimal proportion is given by
+q∗ = µ2 − µ1 + σ2
+1 − ρσ1σ2
+σ2
+1 − 2ρσ1σ2 + σ2
+2
+. (10)
+Given that ϕ1 > ϕ 2, which places an upper bound on µ2, we further note that heterogeneity
+is only advantageous in the white-noise environment model if
+σ2
+1 + σ2
+2
+2 > ρσ 1σ2. (11)
+Clearly, the range of scenarios in which a two-phenotype strategy is advan tageous is reduced
+as ρ → 1 and increases as ρ → − 1. For the example presented in Fig. 2a, the population
+may employ phenotypic heterogeneity to increase its ﬁtness by app roximately 12% from 0 .5 h− 1
+(with p(ε2) = 0) to 0 .56 h− 1 (with p(ε2) = q∗ ≈ 0.32). Other parameter values are given in the
+caption of Fig. 2.
+2.1.1 Finite phenotypic switching rate
+To investigate the eﬀect the switching rate ω on ﬁtness, we consider that the actual phenotype composition p(ε2, t) := x(t) is itself governed by an SDE (full details are provided in the
+supplementary material). The stationary distribution for x(t) is given by a boundary value
+problem on x(t) ∈ [0, 1] that arises out of the one-dimensional Fokker-Planck equation. This
+equation admits, up to a normalisation constant, an analytical solution that c an be used to
+numerically compute the expectations required to determine the ﬁtness for general ω (Eq. (6)).
+We take the population to target the optimal proportion of the second phenoty pe such that
+ˆp(ε2) = q∗. Results in Fig. 2b show that the actual composition, x(t), ﬂuctuates across a wide
+range of values, and that our theoretical solution for the distribution of x(t) is in agreement
+with simulation results.
+Results in Fig. 2c show the ﬁtness as a function of ω and the now target dormant proportion
+qopt, in addition to the optimal target composition for each ω. First, we see that it is indeed true
+that p(ε) converges to ˆp(ε) for suﬃciently large ω. Secondly, we ﬁnd that the optimum remains
+relatively close to the large ω limit, although the ﬁtness advantage of the homogeneous strategy
+is reduced for small ω. For white-noise environments, we conjecture that the ﬁtness may be a
+monotonic function of the switching rate: speciﬁcally, a monotonically increasing function in
+cases where heterogeneity is advantageous, and a monotonically decreasing function in cases
+7
+=============================
+−0.4
+−0.2
+0.0
+0.2
+0.4
+∆
+/u1D700
+0.00
+0.25
+0.50
+0.75
+1.00
+Correlation
+(a)
+0.0
+0.1
+0.2
+0.3
+0.4
+0.5
+/u1D702
+95%
+100%
+105%
+110%
+115%
+Relative fitness
+(b)
+0.0
+0.1
+0.2
+0.3
+0.4
+0.5
+/u1D702
+(c)
+/u1D70C
+1
+/u1D702 ≪ 1
+/u1D70C
+2
+/u1D702 ≪ 1
+/u1D70C
+1
+/u1D70C
+2
+Figure 3. Unimodal model of continuous phenotypic variability . (a) We consider correlation
+functions that are either continuously diﬀerentiable at ∆ ε = 0 (blue; ρ1(∆ε) = exp( − 5∆2
+ε)) or not (red;
+ρ2(∆ε) = exp( − 5|∆ε|)). (b–c) The ﬁtness relative to η = 0 is computed as a function of phenotype
+variance η2 using numerical quadrature (coloured curves) and the asymptotic exp ressions (black). The
+optimal phenotype ε∗ is (b) on the interior of the domain at ε∗ = 0 .5 and (c) at ε∗ = 1. In (b–c), the
+variance model is given by Eq. (13) with k = 1 and (b) γ =
+√
+2 and (c) γ = 1.
+where the homogeneous strategy is favoured.
+2.2 Continuously distributed phenotypes
+We now consider that an otherwise homogeneous population undergoes mutati ons that yield a
+continuous distribution of phenotypes. We assume that the distribu tion is initially unimodal,
+and develops over relatively slow evolutionary timescales so that th e initial variance of the
+expected phenotype distribution, denoted by η2, is suﬃciently small. Such variability in phenotype could be, e.g., regulated through variability in stochastic gene expression. Our goal is
+to determine whether or not such small amounts of subpopulation variabil ity yield a ﬁtness advantage over a homogeneous population. In Section 2.2.2, we extend our analysis to a bimodal
+model where two discrete phenotypes develop subpopulation heter ogeneity simultaneously.
+2.2.1 Unimodal strategy
+The ﬁrst model of continuous phenotypic variability is unimodal. An i nitially homogeneous
+and evolutionarily stable population undergoes small mutations that lead t o relatively small
+diﬀerences in growth rate. We model this by assuming that ε ∼ N [0,1](ε∗, η2) where ε∗ denotes
+the optimal single phenotype, and where N[0,1] denotes a truncated Gaussian distribution on
+ε ∈ [0, 1]. In white-noise environments, the growth rate of each phenotype is given by
+λ(ε) := µ(ε) + σ(ε)ξ (12)
+for some ξ ∼ N (0, 1). We also assume that both µ(ε) and σ(ε) are monotonically increasing
+functions of ε.
+To provide a set of analytically tractable and interpretable results , we ﬁrst focus our analysis
+on the case that σ2(ε) is quadratic with form
+σ2(ε) = γ2[
+k(ε2 − ε) + ε
+]
+, (13)
+8
+=============================
+such that k represents the curvature and γ2 represents the variance at ε = 1. For k = 0, the
+variance scales linearly with growth rate, for k < 0 the variance is convex such that the variance
+increases more quickly at smaller values of ε, and for k > 0 a faster increase in variance is seen
+at larger values of ε. We additionally consider that µ(ε) = ε with a corresponding maximum at
+µ(1) = 1 h − 1 . This latter choice can be made without loss of generality as the phenotyp e index
+itself is arbitrary and a temporal rescaling can always be applied to en force a given maximum
+growth rate.
+We ﬁrst determine the evolutionarily stable homogeneous strategy by ﬁn ding the single
+phenotype, ε∗, that maximises population ﬁtness. It can easily be seen that phenotyp es on
+the interior ε∗ ∈ (0, 1) can only be optimal for k > 0. More generally, this observation is true
+for all concave variance functions: a necessary (but not suﬃcient) con dition for the optimal
+phenotype to lie on the interior of the domain is that σ2(ε) is not linear or strictly concave. For
+the quadratic model, we state the optimal phenotype for various γ in Table 1.
+To extend the growth model to a continuum of phenotypes, we deﬁne a correlation function,
+ρ(∆ε) = Corr
+(
+λ(ε∗ + ∆ε), λ(ε∗)
+)
+, (14)
+that describes the correlation between growth rates, relative to th e optimal phenotype, ε∗. We
+always assume that the correlation function is an even function. This f ormulation corresponds
+to our general model (Eq. (2)) with
+s1(ε) = ρ(ε − ε∗)σ(ε), (15a)
+s2(ε) = σ(ε)
+√
+1 − ρ2(ε − ε∗). (15b)
+The integrals required to compute the expected growth rate are, in ge neral, intractable.
+We make progress by considering that 0 < η j 1 and studying the behaviour of s1(ε) and
+s2(ε) within a small neighbourhood of ε∗. Consequentially, the results that follow apply to
+general σ(ε). The sign of the ﬁrst-order correction term thus determines whet her continuous
+heterogeneity is advantageous for small η, and can be interpreted as a suﬃcient (albeit not
+necessary) condition for heterogeneity to present some advantage.
+We ﬁrst consider cases where the optimal single phenotype, ε∗, lies on the interior of the
+domain. Results can be summarised by two subcases, which depend on t he behaviour of the
+correlation function near ∆ ε = 0 (as shown in Fig. 3a):
+T able 1. Optimal single phenotype ε∗ for the continuously distributed phenotype model with quadratic
+variance function given by Eq. (13). The parameter γ2 determines the growth rate variance at ε = 1,
+and k determines the concavity (or convexity) of the variance as a function of ε.
+γ2 < 2 γ2 > 2
+Linear 1 0
+Convex min
+(
+1, max
+[
+0, 1
+2 + 1
+k
+(
+1
+γ2 − 1
+2
+)])
+Concave 1 0
+9
+=============================
+1. ρ(∆ε) is diﬀerentiable at ∆ε = 0. To leading order, we have that
+ϕη = ϕ0 −
+σ(ε∗)
+(
+(π − 2)σ(ε∗)ρ′′(0) + πσ′′(ε∗)
+)
+2π  
+Leading order correction
+η2 + O(η3). (16)
+2. ρ(∆ε) is not diﬀerentiable at ∆ε = 0. To leading order, we have that
+ϕη = ϕ0 +
+√
+2σ2(ε∗)
+⏐
+⏐ρ′
+− (ε∗)
+⏐
+⏐ (√
+π − Γ2 (3
+4
+))
+π η + O(η2), (17)
+where ρ′
+− (ε∗) := lim ∆ε→ 0− ρ′(∆ε), and where Γ( z) is the gamma function.
+In the second case we can readily see that the leading order correction t erm is positive, and
+conclude therefore that there exists (at least suﬃciently small) c hoices of η such that ϕη g ϕ0,
+for all choices of σ(ε). In the ﬁrst case, heterogeneity will be advantageous provided that
+|ρ′′(0)|> πσ′′(ε∗)
+(π − 2)σ(ε∗) ,
+a condition that will always hold for concave σ(ε), and will also hold for convex σ(ε) provided
+that |ρ′′(0)|is suﬃciently large. We verify these results in Fig. 3b by comparing the asymptotic
+expansion for the ﬁtness to that calculated numerically through quadrat ure.
+We proceed with a similar analysis for the case where ε∗ = 1 on the exterior of the domain.
+The approach is similar, however asymptotically ε now has a half-Gaussian distribution with
+scale parameter η that can no longer be interpreted directly as the phenotype variance ( the
+variance in this case is given by (1 − 2/π)η2). Similarly, we can characterise the results into two
+cases that depend on the behaviour of the correlation function at ∆ ε = 0:
+1. ρ(∆ε) is diﬀerentiable at ∆ε = 0. To leading order, we have that
+ϕη = ϕ0 +
+√
+2
+π
+(
+σ(1)σ′(1) − 1
+)
+η + O(η2). (18)
+2. ρ(∆ε) is not diﬀerentiable at ∆ε = 0. To leading order, we have that
+ϕη ∼ ϕ0 +
+√
+2
+π
+(
+σ(1)
+(
+σ(1)ρ′
+− (0) + σ′(1)
+)
+− σ2(1)ρ′
+− (0)Γ( 3
+4 )2
+√ π − 1
+)
+η + O(η2). (19)
+In the ﬁrst case, heterogeneity will be advantageous if σ(1)σ′(1) > 1. For the quadratic model,
+this will hold provided (1 + k)γ2 > 2. We again verify these results in Fig. 2c by comparing the
+asymptotic expansion for the ﬁtness to that calculated numerically th rough quadrature.
+2.2.2 Bimodal strategy
+The next model of continuous heterogeneity that we consider is based on the two-phenotype
+model studied in Section 2.1. We assume that a population develops conti nuous heterogeneity
+10
+=============================
+(a)
+(b)
+0.0
+0.1
+0.2
+0.3
+0.4
+0.5
+/u1D702
+1
+0.0
+0.1
+0.2
+0.3
+0.4
+0.5
+/u1D702
+2
+105%
+110%
+115%
+120%
+125%
+Relative fitness
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Phenotype
+0
+1
+2
+3
+4
+5
+Density
+(/u1D702
+1
+,/u1D702
+2
+) = (0.4,0.4)
+(/u1D702
+1
+,/u1D702
+2
+) = (0.1,0.1)
+(0.4,0.4)
+(0.1,0.1)
+Figure 4. Bivariate continuous model of heterogeneity . We consider that the population in
+Fig. 2a develops continuous heterogeneity at both ε = 0 (with variance η2
+1) and at ε = 1 (with variance
+η2
+2), such that the target distribution follows a mixture of truncated G aussian distributions. (a) Example
+target distributions for ( η1, η2) = (0 .4, 0.4) and ( η1, η2) = (0 .1, 0.1). For either η1, η2 k 0, the target
+distribution approaches a uniform distribution (this is seen clear ly for η1 = η2 = 0 .4). (b) Numerical
+approximation of the ﬁtness, relative to that for a homogeneous strategy wi th all cells at ε = 1. Shown
+also is the perturbation expansion for η1, η2 j 0 (Eq. (21)).
+from an otherwise evolutionary stable two-phenotype strategy, such that the expected phenotype
+composition is a mixture
+p(ε) = q∗N[0,1](0, η1) + (1 − q∗)N[0,1](1, η2), (20)
+where q∗ is the optimal proportion of individuals at ε = 0 (Eq. (10)).
+For correlation functions that are diﬀerentiable at both ∆ ε = 0 and ∆ ε = 1, the ﬁtness is
+given, to leading order, by
+ϕ(η1,η2) = ϕ0 +
+√
+2
+π
+(
+c1q∗η1 + c2(1 − q∗)η2
+)
+, (21)
+where
+c1 = µ′(0) − (1 − q∗)σ′(0)σ(1)ρ(1) −
+(
+q∗σ′(0) + (1 − q∗)|ρ′(1)|σ(1)
+)
+σ(0),
+c2 = − µ′(1) − q∗σ(0)σ(1)
+√
+|ρ′′(0)|(1 − ρ(1)2) +
+(
+q∗σ(0)ρ(1) + (1 − q∗)σ(1)
+)
+σ′(1).
+11
+=============================
+0
+5
+10
+15
+20
+Time [h]
+−4
+−3
+−2
+−1
+0
+1
+2
+3
+(a)
+0
+5
+10
+15
+20
+Time [h]
+(b)
+0
+5
+10
+15
+20
+Time [h]
+(c)
+0
+5
+10
+15
+20
+Time [h]
+(d)
+0.0
+0.2
+0.4
+Density
+(e)
+Gaussian
+Gamma
+Poisson
+Growth rate [h
+1
+]
+/u1D703 = 0.2 h
+–1
+/u1D703 = 10 h
+–1
+/u1D703 = 0.1 h
+–1
+Figure 5. Growth rate of the ﬁttest phenotype in temporally correlated environments. (a)
+A homogeneous Poisson process drives transitions between a “growth” st ate, characterised by positive
+net growth rates, and a “stress” state, characterised by negative net gr owth rates. (b–d) Fluctuating
+environments with stationary growth rate distributions, shown in ( e), that are either Gaussian (red) or
+Gamma (orange) distributed. Shown in (b,c) are growth rates driven b y Ornstein-Uhlenbeck processes
+that are relatively fast (b) or slow (c). In (d), the growth rate is dri ven by a second-order OrnsteinUhlenbeck process such that the derivative of the growth rate is also continuously diﬀerentiable. All
+environments have an identical mean growth rate, and identical mean ti me spent with a negative growth
+rate.
+Thus, continuous heterogeneity is advantageous if either c1 or c2 are positive.
+In Fig. 4, we explore the eﬀect of continuous heterogeneity arising out of the discrete strategy
+demonstrated in Fig. 2. Here, we take σ(ε) to be of a quadratic form with k = 0 .3 and ρ(∆ε)
+to be diﬀerentiable, with all other parameters chosen such that σ(0) = σ2, σ(1) = σ1, and
+ρ(1) = ρ correspond to earlier analysis in Fig. 2. In Fig. 4a, we demonstrate that Eq. (20) tends
+to a uniform distribution for η1, η2 k 1. Results Fig. 4b show, both numerically and through
+the perturbation expansion, that continuous heterogeneity presents a ﬁtness advantage in the
+neighbourhood of ε = 0, and a ﬁtness disadvantage near ε = 1.
+3 Growth in temporally correlated environments
+We now turn to phenotypic heterogeneity in temporally correlated en vironments. Speciﬁcally,
+we study environments that lead to growth rates driven by homogeneous P oisson processes,
+and growth rates in which changes are driven by white-noise processes and are, therefore,
+diﬀerentiable everywhere. An example suite of such environments is given in Fig. 5.
+The cellular dynamics are identical to before, and are described by
+∂r(ε, t)
+∂t = λ(ε, z(t))r(ε, t)
+  
+Proliferation
++ ω ˆp(ε)n(t) − ω r(ε, t).
+  
+Phenotype switching
+(22)
+Compared to Eq. (3), we are now explicit in our relation of the phenotype -dependent growth
+rate, denoted by λ(ε, z(t)), to the environment, denoted by z(t). In this work, we restrict our
+analysis to environmental ﬂuctuations that are, in some sense, one-dim ensional (e.g., driven by
+ﬂuctuations in a single nutrient or antibiotic [10, 20], or by ﬂuctuations i n temperature [48, 49]).
+We again assume that the target distribution, ˆ p(ε), is genetically-encoded and, therefore, ﬁxed.
+Implicit in this assumption for temporally correlated environments is that the timescale of
+environmental ﬂuctuations is not so slow that the population adapts the t arget distribution to
+12
+=============================
+the current state of the environment through evolution.
+It is useful to rewrite Eq. (22) in terms of the total cell concentrati on and the phenotype
+distribution, denoted by n(t) and p(ε, t) = r(ε, t)/n(t), respectively. Appropriate substitutions
+yield the coupled equations
+d log n(t)
+dt =
+∫ 1
+0
+λ(ε, z(t))p(ε, t)dε, (23a)
+∂p(ε, t)
+∂t = p(ε, t)
+[
+λ(ε, z) − Ep(ε,t)
+(
+λ(ε, z)
+)
+− ω
+]
++ ω ˆp(ε), (23b)
+where we see that the dynamics of p(ε, t) do not depend on n(t). From Eq. (23a), we obtain an
+expression for the ﬁtness
+ϕ = EW Ep(ε,t)
+(
+λ(ε, z)
+)
+, (24)
+where the outer expectation is taken with respect to the measure, d enoted by W , driving ﬂuctuations in the environment, z(t). This expression highlights the primary diﬃculty in moving
+from white-noise environments to temporally correlated environmen ts: in general, we now expect the composition of the population, through p(ε, t), to be correlated with the environment
+z(t), which is never the case for environments that are temporally uncorr elated. For example,
+when environmental conditions permit growth, we expect the populat ion to move towards a
+composition dominated by growing phenotypes. Conversely, when the gr owth rate is low (or
+negative), we expect dormant phenotypes to become dominant. In the li mit that environmental
+ﬂuctuations are slow compared to the timescales relating to phenotyp e switching, we expect this
+correlation to become perfect such that p(ε, t) = ˜p(ε, z) for some function ˜p. Conversely, in the
+limit that environmental ﬂuctuations are faster than that of phenotype s witching (denoted the
+fast regime ), we expect p(ε, t) to become independent of z(t) and so the ﬁtness is determined
+solely by the time-averaged growth rate for each phenotype.
+Equation (24) is, in general, both analytically and computationally intractab le. Even for
+a discrete model in which p(ε, t) comprises n discrete phenotypes, numerical approaches to
+calculate the ﬁtness will involve the solution of an n-dimensional Fokker-Planck equation for
+the joint stationary density of z(t) and p(ε, t). Our goal, however, is not to compute the ﬁtness of
+a population in a given environment, but to present a framework for det ermining the existence of
+environments in which phenotypic heterogeneity presents a ﬁtne ss advantage. Where necessary,
+we make progress by studying the slow regime , in which environmental ﬂuctuations occur on
+a signiﬁcantly slower timescale to the cellular dynamics. In the s low regime, we can apply a
+quasi-steady state (QSS) approximation to Eq. (23b), denoted ˜ p(ε, z), where, on the cellular
+dynamics timescale (the fast timescale), the current state of the z is assumed to be ﬁxed. The
+QSS approximation is given as the solution to the algebraic equation
+0 = ˜p(ε, z)
+[
+λ(ε, z) − E˜p(ε,z)
+(
+λ(ε, z)
+)
+− ω
+]
++ ω ˆp(ε), (25)
+which is a root ﬁnding problem in E˜p(ε,z)
+(
+λ(ε, z)
+)
+, the primary quantity of interest in the
+calculation of the ﬁtness (Eq. (24)). We note that Eq. (25) is only well-pos ed for λ(ε, z) − ω ̸=
+13
+=============================
+E˜p(ε,z)
+(
+λ(ε, z)
+)
+for all ε. If this condition does not hold, a degeneracy will form in the solution
+to ˜p(ε, z), corresponding to domination by a single phenotype (i.e., a homogeneou s population).
+3.1 Poisson model of discrete transitions
+The most common theoretical and experimental model of environmental ﬂu ctuations comprises
+discrete transitions between a ﬁnite number of states (e.g., pres ence or absence of antibiotic [10],
+or transitions between nutrient sources [18]). The Poisson model [11, 21] represents a stochastic
+analogue of the periodically switching environments studied by Kus sell et al. [10]. Here, the
+environment may take one of a ﬁnite number of discrete states, where switches between states
+are governed by an inhomogeneous Poisson process. In Fig. 5a, we demonstrate an environment
+that switches between a “growth state” and a “stress state”. The net gro wth rate of the ﬁttest
+phenotype ( ε = 1) in each state is chosen to match that presented in [10].
+In the Poisson model, state transitions are fully characterised by th e expected time spent
+in each state, denoted by τ0 := αθ− 1 and τ1 := (1 − α)θ− 1 for the stress and growth states,
+respectively. Here, the parameter α corresponds to the proportion of time spent in the stress
+state, and θ− 1 determines the timescale: θ → 0 corresponds to the slow regime, and θ → ∞ to
+the fast regime. The growth rates of each phenotype depend only on the cu rrent state of the
+environment. In this section, we follow [28] and consider only a two-ph enotype model—regular
+and dormant—and assume for simplicity that dormant cells ( ε = 0) are completely dormant,
+with a constant net growth rate of zero.
+In Fig. 6, we compare a heterogeneous strategy, where cells target small pr oportion, ˆp(0) =
+0.1, of cells at the dormant phenotype with switching rate ω = 1 h− 1, to a homogeneous strategy
+across a range of environmental parameters. Results for general θ are constructed from an
+approximate numerical solution to the Fokker-Planck equation for the j oint distribution of the
+proportion of dormant cells, x(t), and the environment, z(t) (see the supplementary material).
+The ﬁtness in both the fast and slow regimes is available analytically. In the limit that the
+environment changes quickly (i.e., θ → ∞ ), the heterogeneous strategy is only advantageous in
+very stressful environments (i.e., for α → 1), whereas in the limit that the environment changes
+slowly (i.e., θ → 0), the heterogeneous strategy is favoured for a range of α. Importantly, we
+see that the potential ﬁtness advantage gained through a heterogeneous strat egy is markedly
+high in comparison to the magnitude of any potential advantage gained through a hom ogeneous
+strategy.
+3.2 Continuously distributed growth rates
+We now extend our framework to a more general model of the environment, characterised by the
+long-term distribution of growth rates for each phenotype, denoted by D(ε). We consider that
+the environment, z(t), is now governed by a scalar mean-reverting Ornstein-Uhlenbeck process
+dz(t) = − θz(t)dt +
+√
+2θ dWt, (26)
+14
+=============================
+/u1D703 h
+–1
+ 
+10
+2
+10
+1
+10
+0
+10
+1
+10
+2
+10
+1
+10
+0
+Proportion of time in stress
+/u1D703 → ∞
+/u1D703 → 0
+0.08
+0.06
+0.04
+0.02
+0
+1.0
+2.0
+3.0
+Fitness advantage [h
+1
+] 
+Homogeneous
+favoured
+Heterogenous
+favoured
+0
+Figure 6. Discrete heterogeneity in an environment with ﬂuctuations driven by a Poisson
+process. Phenotype switching occurs according to a target distribution wit h q = 0.1 at rate ω = 1 h−1.
+The environment switches between growth and stress conditions (s ee Fig. 5a) for a given proportion of
+time in stress such that the average cycle has duration θ−1. The ﬁtness advantage, relative to that of a
+homogeneous strategy with q = 0, is calculated using a numerical solution to the Fokker-Planck equ ation
+for general θ. Note that regions of advantage and disadvantage are shown on a diﬀerent scale. We also
+calculate the QSS approximation in the slow regime limit ( θ → 0) and the fast limit ( θ → ∞ ).
+with stationary distribution z(t) ∼ N (0, 1). The reversion strength parameter θ carries an analogous interpretation to that in the Poisson process model and determin es the relative timescale
+of environmental ﬂuctuations. To relate the environment to the growt h rate of each phenotype
+we apply the probability inverse transformation such that
+λ(ε, z) = F − 1
+D(ε)
+(
+Φ(z)
+)
+, (27)
+where Φ( ·) is the distribution function for the standard Gaussian distributi on, and F − 1
+D(ε)(·) is
+the quantile function for D(ε). For simplicity, we specify only the growth rate distribution for
+the phenotype ε = 1, D(1), and assume that general D(ε) is determined through
+λ(ε, z) = ελ(1, z) = εF − 1
+D(1)
+(
+Φ(z)
+)
+. (28)
+That is, the phenotype index corresponds simply to an overall scalin g of the growth rate and is,
+therefore, a proxy for how sensitive each phenotype is to the envi ronment: ε = 0 corresponds to
+complete dormancy, ε = 1 to complete sensitivity. Under the assumption that the growth rat es
+remain ordered within phenotype space, our choice of a linear scaling i s arbitrary since ε may
+be itself rescaled without loss of generality. Finally, we note that th e ﬁtness in a homogeneous
+strategy is given simply by the expected value of D(1).
+In Fig. 5b,c, we simulate a pair of environments in both the fast ( θ = 10) and slow ( θ = 0.1)
+regimes. Distinguishing the environments is the long-term distr ibution of growth rates; we
+consider both a symmetric Gaussian distribution and a translated Gamm a distribution with
+15
+=============================
+negative skewness (Fig. 5e). The mean growth rate and the proportion of tim e spent with
+a negative growth rate (i.e., in stress) are chosen to match that of the P oisson environment
+shown in Fig. 5a and studied in the previous section. In Fig. 5d we show realisations of a
+corresponding pair of environments driven by a second-order Ornste in-Uhlenbeck process, such
+that the growth rate is not only continuous but also smooth.
+3.2.1 Two discrete phenotypic states
+We begin our analysis by again considering a population that can regulate only t wo discrete
+phenotypes, ε ∈ { 0, 1}. In the two-phenotype model, phenotype switching can be express ed by
+considering the switching rates directly, denoted by a and b, such that
+dr0(t)
+dt = λ(0, z)r0(t) − ar0(t) + br1(t),
+dr1(t)
+dt = λ(1, z)r1(t) + ar0(t) − br1(t),
+(29)
+where rε(t) denotes the density of individuals in phenotypic state ε. The rates a and b are
+related to the target distribution and switching rate through a = ω(1 − q) and b = ωq where
+q := ˆp(0). We again denote by p(0, t) = x(t) such that p(1, t) = 1 − x(t), where x(t) is the
+proportion of cells in the dormant state. It follows from Eq. (29) that the d ynamics of x(t) are
+governed by
+dx(t)
+dt = h(x, z) := b − x(t)
+(
+a + b +
+(
+λ(1, z) − λ(0, z)
+)(
+1 − x(t)
+) )
+, (30)
+which is coupled to the SDE governing the environment (Eq. (26)), an d where λ(ε, z) is given
+by Eq. (28).
+For general θ, the ﬁtness can be expressed as the integral
+ϕ =
+∫ ∞
+−∞
+∫ 1
+0
+(
+xλ(0, z) + (1 − x)λ(1, z)
+)
+u(x, z) dx dz, (31)
+where u(x, z) is the joint stationary distribution governed by a two-dimensional s tationary
+Fokker-Planck equation which may be solved numerically; diﬃculti es associated with the lack
+of a diﬀusion term in Eq. (30) can be overcome by introducing a small di ﬀusion term with
+coeﬃcient β = 10 − 5 (full details are available in the supplementary material). This in clusion
+provides good agreement with simulation results for large θ, however produces poor results in
+the slow regime as θ → 0. Within the slow regime, we apply the QSS approximation to Eq. (30),
+taking x(t) to be at its steady state yielding a functional relationship betwee n x(t) and z(t)
+which we denote x = ˜x(z). Applying the law of iterated expansion, the ﬁtness in the slow
+regime is given by
+ϕQSS =
+∫ ∞
+−∞
+(
+˜x(z)λ(0, z) + (1 − ˜x(z))λ(1, z)
+)
+Φ′(z) dz, (32)
+where Φ ′(z) is the density function for the standard Gaussian distribution.
+16
+=============================
+0.00
+0.02
+0.04
+0.06
+0.08
+0.10
+Composition
+−1
+0
+1
+2
+3
+Growth rate [h
+1
+] 
+Gaussian
+/u1D703 = 0.1 d
+–1
+/u1D703 = 1 d
+–1
+/u1D703 = 10 d
+–1
+0.00
+0.02
+0.04
+0.06
+0.08
+0.10
+Composition
+Gamma
+10
+2
+10
+1
+10
+0
+10
+1
+0.76
+0.78
+0.80
+0.82
+0.84
+0.86
+0.88
+Gaussian
+ODE aprx.
+SDE [CI]
+PDE aprx.
+Homogen.
+/u1D703 → 0
+/u1D703 → ∞
+10
+2
+10
+1
+10
+0
+10
+1
+Gamma
+Fitness [h
+1
+] 
+/u1D703 h
+–1
+/u1D703 h
+–1
+(a)
+(b)
+(c)
+(d)
+Figure 7. Discrete heterogeneity in continuously ﬂuctuating envir onments. (a,b) An approximate solution to the Fokker-Planck equation for the joint distri bution of the ε = 1 growth rate
+and proportion of cells in the dormant state (for a target distribution wit h q = 0 .1 with switching rate
+ω = 0.5 h−1). Results shown for the (a) Gaussian and (b) Gamma environments. (c, d) We approximate
+the ﬁtness as a function of θ through repeated simulation of the SDE (50,000 realisations, shown is the
+mean and a 95% conﬁdence interval). We approximate the ﬁtness using (r ed) a numerical solution to
+the Fokker-Planck PDE and (blue, for the Gaussian environment only) a ODE-based moment approximation to the SDE. Both approximations are valid for θ suﬃciently large. Also shown is the QSS ﬁtness
+(dash-dot, θ → 0); fast ﬁtness (dot, θ → ∞ ); and the ﬁtness for the homogeneous strategy (black dash).
+We study in Fig. 7 the relationship between the ﬁtness and the envi ronmental ﬂuctuation
+timescale, θ, for a ﬁxed phenotype switching strategy. In Fig. 7a,b we see through th e numerical
+solution of the Fokker-Planck equation convergence to the perfect corr elation between phenotype
+composition and the environment, denoted x = ˜x(z). In Fig. 7c,d we compare the ﬁtness
+calculated from the Fokker-Planck equation (which is valid only for θ suﬃciently large) to
+repeated simulation of the coupled SDE system, and an approximation base d on a moment
+closure solution to the SDE system [50]. We observe in all three metho dologies a monotonic
+relationship between ﬁtness and θ that connects the slow regime to the fast regime as θ increases.
+Further, it follows directly from Eq. (31) that the ﬁtness as θ → ∞ , for all environments, is
+lower than that for a homogeneous strategy.
+While we are not able to prove that the relationship between ﬁtness an d θ is monotonic, we
+can see that a suﬃcient (albeit not necessary) condition for existenc e of a regime where heterogeneity is advantageous is simply that the ﬁtness under the QSS approx imation is greater than
+that for the homogeneous strategy. Two further advantages of studying the Q SS regime are numerical tractability, as computation of the ﬁtness for the two-phenotyp e case (Eq. (32)) involves
+only the numerical calculation of an integral, and tractability for a more gen eral (potentially
+continuously distributed) population structure.
+QSS results in Fig. 8 show the ﬁtness of a heterogeneous strategy with a general target distribution, q, and switching rate, ω, relative to a homogeneous strategy. The most obvious result
+is that heterogeneity is not evolutionarily stable for large switching r ates: an analogous result
+was observed by [16], who study responsive adaptation of bacteria to swit ching (Poisson-like)
+environments. Secondly, we see that ﬁtness is a decreasing funct ion of the switching rate, paradoxically suggesting that a heterogeneous population that does not permi t phenotype switching
+(and therefore, cannot regulate heterogeneity) has the highest ﬁtness . However, implicit in the
+QSS is the assumption that cellular dynamics rate parameters are suﬃci ently separated from
+that of the environment, such that ω k θ. Therefore, we take our results in Fig. 8 to demon17
+=============================
+10
+2
+10
+1
+10
+0
+10
+1
+/u1D714 h
+–1
+10
+4
+10
+3
+10
+2
+10
+1
+q
+50%
+60%
+70%
+80%
+90%
+100%
+110%
+120%
+130%
+Relative fitness
+Figure 8. Quasi-steady-state ﬁtness for a discrete strategy in a cont inuously ﬂuctuating
+Gamma environment. We calculate the slow environment limit of the ﬁtness as a function of the target
+dormant proportion, q, and the switching rate, ω. Fitness shown is relative to that for the homogeneous
+strategy.
+strate the existence of regimes in which a heterogeneous strategy is ad vantageous, rather than a
+demonstration of the optimal or evolutionarily stable switching strategy , which is only deﬁned
+for ﬁnite θ.
+3.2.2 Bivariate continuously distributed phenotypes
+We next consider that a two-phenotype population develops continuous h eterogeneity such that
+the target distribution is given by the Gaussian mixture in Eq. (20). W e again consider a
+perturbation expansion in the QSS ﬁtness,
+ϕQSS = EzE˜p(ε,z)
+(
+λ(ε, z)
+)
+∼ c0 + c1η1 + c2η2, (33)
+such that c1 > 0 indicates a ﬁtness advantage to the population in employing continuou s
+heterogeneity in the neighbourhood of ε = 0, and c2 > 0 an analogous ﬁtness advantage near
+ε = 1.
+Full details of the methodology are provided in the supplementary mat erial. In summary, we
+construct the perturbation expansion by considering that ˜ p(ε, z) can be, for ﬁxed z, represented
+as a mixture
+˜p(ε, z) = β ˜p0(ε, z) + (1 − β)˜p1(ε, z) (34)
+where the variance of each component is of order η1 and η2, respectively. Substituting into the
+governing equation for ˜p, Eq. (25), taking a moment expansion [51], and assuming that higherorder central moments vanish, we obtain a leading-order approximation for the moments of
+˜pi(ε, z) in terms of η1 and η2. The coeﬃcients in Eq. (33) can then be calculated by numerically
+integrating over z.
+Results in Fig. 9a show the ﬁtness for the Gamma environment studie d in Fig. 7d, for general
+η1 and η2, in addition to the perturbation expansion for ηi j 1. The availability of a numerically
+18
+=============================
+0.00
+0.01
+0.02
+0.03
+0.04
+0.05
+/u1D702
+1
+0.000
+0.005
+0.010
+0.015
+0.020
+/u1D702
+2
+0.865
+0.870
+0.875
+Fitness [h
+1
+] 
+(a)
+10
+2
+10
+1
+10
+0
+10
+1
+/u1D714 h
+–1
+10
+4
+10
+3
+10
+2
+10
+1
+q
+10
+2
+10
+1
+10
+0
+10
+1
+/u1D714 h
+–1
+0.1
+0
+0.1
+0.2
+0.9
+0.8
+0.7
+0.6
+0.5
+0.4
+c
+1
+c
+2
+(b)
+Figure 9. Bivariate continuous heterogeneity in a continuously ﬂuctu ating Gamma environment. (a) We calculate the ﬁtness using a QSS approximation to the equilib rium phenotype composition
+(blue surface) and a perturbation expansion (black dashed). (b) The p erturbation coeﬃcients c1 and c2
+(of η1 and η2, respectively) as a function of q and ω. The dash-dot line indicates the boundary between
+regions with negative (red) and positive (blue) c1. Dashed lines correspond to that in Fig. 8; regions to
+the left are those in which the discrete heterogeneous strategy is adv antageous.
+tractable perturbation expansion allows us to establish regimes wher e continuous heterogeneity
+is advantageous by investigating the coeﬃcients c1 and c2 as functions of the strategy ( q, ω).
+In Fig. 9b we show that c2 is, for the environment considered, always negative (i.e., it is ne ver
+evolutionarily stable to present with continuous heterogeneity aroun d the phenotype with the
+highest average ﬁtness), while c1 is negative for all but suﬃciently large ω and q. However,
+c1 > 0 is only the case in regions where the heterogeneous strategy is itself disadvantageous;
+thus, continuous heterogeneity near ε = 0 gives a ﬁtness advantage only in the case that the
+existence of a phenotype at ε = 0 is itself disadvantageous.
+3.3 Fluctuations in the ﬁttest phenotype
+We have, thus far, restricted our study to growth rates that are monoton ic in the phenotype
+index. Such environments are typically considered in the context of bet-hedging: the single
+optimal phenotype is often on the edge of the phenotype space, and the evol utionary stable
+19
+=============================
+0.2
+0.3
+0.4
+0.5
+0.6
+0.7
+0.8
+Phenotype
+0
+2
+4
+6
+8
+10
+(a)
+0.00
+0.25
+0.50
+0.75
+1.00
+1.25
+0.000
+0.025
+0.050
+0.075
+0.100
+/u1D702
+100%
+102%
+104%
+106%
+108%
+110%
+Relative fitness
+(b)
+Numerics
+/u1D702 ≪ 1
+Environment
+/u1D461 = 9 d
+/u1D461 = 10 d
+Time [h]
+Growth rate [h
+1
+] 
+Figure 10. Continuously ﬂuctuating optimal phenotype. (a) The growth rate of each phenotype
+is given by a Gaussian centered at the current value of the environmen t variable z(t), modelled as an
+Ornstein-Uhlenbeck process with mean ε = 0 .5. Time shown on the left axis, with growth rate at
+t = 9 h and t = 10 h is shown on the right axis. The phenotype ε = 0 .5 is the optimal phenotype if
+a homogeneous strategy is employed. (b) Fitness (relative to a homogene ous strategy) calculated for a
+continuous target distribution with variance η2, calculated numerically (blue) and using a perturbation
+expansion (black dashed). Other parameters are given by ξ = 0.5, k = 1 h−11, σ = 0.1.
+strategy involves regulating a proportion of cells at the two extrema. We now extend this
+analysis to a scenario in which the environment induces changes in t he optimal phenotype itself
+to represent, for example, temperature specialisation of bacteria i n environments in which the
+temperature ﬂuctuates continuously [48, 49, 52].
+We again assume that environmental ﬂuctuations are driven by an Ornstein -Uhlenbeck
+process (Eq. (26)), relating the environment to the growth rate more directly through
+λ(ε, w) = k exp
+( − (ε − w)2
+ξ2
+)
+, (35)
+where w = 1
+2 + σz ∼ N (0.5, σ) describes the (ﬂuctuating) location of the optimal phenotype. In
+Fig. 10a, we show a realisation of the environment, demonstrating the tim e-dependent coupling
+between the environment and the growth rate of every phenotype. Whi le many other choices
+of λ(ε, z) are reasonable, our speciﬁc choice enables us to make analytical progress toward
+a perturbation solution for the ﬁtness in the case that the population de velops continuous
+heterogeneity around an otherwise optimal singular phenotype. We also not e that, as the
+governing equation for the phenotype composition depends only on a diﬀe rence in growth rates,
+we can, without loss of generality, restrict our study to functions su ch that min λ(ε, w) = 0.
+Due to symmetry, the single optimal phenotype (i.e., in a homogeneous strategy) is located
+at ε∗ = 1
+2 . We again consider that the population undergoes mutations that yield a con tinuously
+distributed target distribution ˆp(ε) = N (ε∗, η). Substituting into Eq. (25), assuming that η j 1,
+and integrating over z, we ﬁnd that the ﬁtness is given by
+ϕ ∼ kξ√
+ξ2 + 2σ2 +
+( 4k2σ2
+ξω(ξ2 + 4σ2)3/2 − kξ
+(ξ2 + 2σ2)3/2
+)
+η2 + O(η3). (36)
+For a speciﬁc choice of parameters, we demonstrate in Fig. 10b that the exp ansion conforms
+with a numerical solution generated for general η. Both the expansion and the numerical results
+20
+=============================
+clearly demonstrate the existence of a regime in which continuous he terogeneity is advantageous.
+While the relationship between ﬁtness and η is clearly not always monotonic, the positivity of
+the correction term in Eq. (36) gives a suﬃcient condition for the exis tence of an evolutionarily
+stable heterogeneous strategy. Furthermore, we can see that heterogene ity is immediately (i.e.,
+for small η) disadvantageous in cases where either ω k 0, if σ → 0, or if ξ → 0.
+4 Discussion and Conclusions
+Many biological systems regulate and exploit phenotypic heterogeneity t o achieve functional
+aims [1, 28]. The phenomenon of bet-hedging, in particular, is highly stud ied, particularly
+through the lens of a discrete set of highly specialised phenotypes [ 6, 10, 53]. Ecological theory commonly describes diversiﬁcation strategies as an evolutionary res ponse to environmental
+uncertainty [21]. In this context, experimental and mathematical mod els of environmental ﬂuctuations are predominantly characterised by an eﬀective growth rate th at switches either periodically or stochastically between a ﬁnite set of conditions: a growt h-promoting environment,
+and a stressful environment, for example [10, 20]. More general and arguably m ore realistic
+models of environment are comparatively less studied. Our goal in the p resent work is to develop a mathematical framework to demonstrate the existence of regimes where phenotypic
+heterogeneity is advantageous as an evolutionary response to a set of generali sable stochastic
+environments.
+4.1 Premise and modelling assumptions
+We restrict our analysis to a simple cellular dynamics model compri sing heritable traits and
+an exponentially growing, well-mixed, population; the latter motivate d by serial-dilution or
+continuous-culture experiments where the population density is kept suﬃciently low that both
+cell-to-cell competition and nutrient consumption are negligible. W e do not explicitly model
+evolution. Rather, our premise is that, in a given stochastically ﬂuc tuating environment, populations have evolved a ﬁxed phenotype switching strategy that regulat es a heterogeneous composition of phenotypes. We consider a Malthusian-like measure of ﬁtne ss corresponding to
+the expected per-capita growth rate. Strategies with a locally maxi mal ﬁtness are, therefore,
+considered to be potentially evolutionarily stable. Determination of the ﬁtness is, in general,
+analytically intractable. We are, therefore, primarily concerned wi th demonstrating environments and heterogeneous switching strategies carry a ﬁtness advantage o ver a single-phenotype
+homogeneous strategy.
+4.2 Environments in which discrete heterogeneity is advantageous
+We ﬁrst establish regimes in which the standard two-phenotype mode l of bet-hedging is advantageous. For temporally uncorrelated environments, we derive a sim ple set of analytical
+expressions (Eqs. (9) to (11)) that indicate environmental regimes in which a population can increase its ﬁtness by employing a second phenotype with lower mean growth rate. These regimes
+become more restrictive as the correlation between the inter-phen otype growth rates tends to
+21
+=============================
+unity, and in the case that the growth rate of the ﬁttest phenotype has z ero variance (i.e., when
+growth is deterministic). Conversely, regimes become less rest rictive if growth rates are un- or
+inversely-correlated; representative, for example, of regimes in which phenotypes specialise to
+diﬀerent nutrient sources that ﬂuctuate independently or inver sely (the latter arising where a
+ﬁxed total amount of nutrient is available).
+Environments that are temporally correlated are, in general, neither an alytically or numerically tractable. We make progress by studying ﬁtness in what we term the slow regime : that
+is, the scenario where environmental changes occur on a much slower timescale to that of the
+cellular dynamics. This allows us apply a QSS assumption, whereby t he phenotype composition
+is assumed to be at equilibrium and, therefore, deterministicall y coupled to the environment.
+This assumption is likely most appropriate in environments where ch anges are continuous (i.e.,
+environments driven by Ornstein-Uhlenbeck processes studie d in Fig. 7): the phenotype composition will always remain comparatively close to its equilibrium. The well-studied Poisson
+environment, on the other hand, is less conducive to the QSS assumpt ion as growth rates transition instantaneously. For all environments, we are able to show that h eterogeneity is never
+advantageous in environments that ﬂuctuate on very fast timescales: the fast regime. A suﬃcient but not necessary condition for heterogeneity being advantageous t emporally correlated
+environments is, therefore, that it is advantageous in the slow regime .
+Our results in Fig. 7 demonstrate a set of environments in which a tw o-phenotype strategy
+is advantageous, and show a monotonic relationship between the timescale of environmental
+switching and the ﬁtness of a two-phenotype strategy. Applying the Q SS assumption in Fig. 8
+reveals a balance between the timescales of phenotype switching and environmental changes. In
+particular, the heterogeneous strategy becomes disadvantageous in populat ions that present fast
+switching between phenotypes. Advantages are gained, therefore, in r egimes where phenotype
+switching is suﬃciently slow, but not necessarily as slow as that of the environmental timescales
+in which the QSS assumption would apply. These somewhat paradoxical re sults are also seen
+in [16], and can be explained by considering the antithetical scenario that environmental ﬂuctuations occur very quickly (the fast regime). In such a regime, the e nvironment and population
+structure will be statistically independent (which is also the case if switching is suﬃciently fast),
+and it is straightforward to see from Eq. (32) that the ﬁtness of a two-phen otype population
+will be lower than that with an optimised single phenotype.
+4.3 Environments in which bimodal continuous heterogeneity is advanta geous
+While study of bet-hedging strategies that comprise a discrete set of phenotypes is extensive,
+there is comparatively very little theory to allow the study of a cont inuous distribution of
+phenotypes. While factors such as gene expression noise mean that with in-subpopulation variability is likely omnipresent, it is routine for theoretical model s of bet-hedging to assume that
+cells within each subpopulation (e.g., dormant or proliferative) beha ve identically. Our most
+important result is a demonstration of regimes in which subpopulation h eterogeneity is evolutionarily stable. In particular, we apply a perturbative approach to st udy the eﬀect of small
+22
+=============================
+within-subpopulation variance on ﬁtness in two main scenarios: ﬁrst, that an otherwise optimal homogeneous population develops heterogeneity (unimodal), and second ly that continuous
+heterogeneity develops in an initially two-phenotype population (bim odal). For environments
+driven by white-noise processes, we again establish clear parameter regimes in which continuous
+heterogeneity is advantageous (Eqs. (16) to (19)). As our asymptotic results are dependent only
+on the local behaviour of the growth rate variance and correlations, we exp ect our ﬁndings to
+hold for all diﬀerentiable choices of these functions. Results for th e bimodal scenario are less
+analytically interpretable, however we demonstrate in Fig. 4 that, f or a particular choice of
+parameters, only continuous heterogeneity in the dormant phenotype is advantageous.
+In temporally correlated environments, analogous perturbative correct ion terms even in the
+slow regime are analytically intractable. We do, however, derive sem i-analytical expressions
+that allow numerical computation of these corrections terms, and there fore allow us to identify environments in which continuous heterogeneity may be advantage ous. For a particular
+choice of environment, results in Fig. 9 show that subpopulation varian ce is always immediately disadvantageous. This does not rule out a heterogeneous strategy that is advantageous
+for a signiﬁcantly high variance, as seen in Fig. 3c for an environment driv en by white-noise.
+These results have further parallels to our ﬁndings for temporally u ncorrelated environments:
+semi-analytical expressions for the correction terms (supplement ary material) suggest that a
+necessary condition for a positive correction at the proliferative stat e may be a negative correction at the dormant state. An aspect of continuous heterogeneity that we hav e not considered
+is one that arises in some sense extrinsically out of gene expression noi se. That is, a discretely
+structured population may be evolutionarily favoured in theory, however can only be regulated
+at the cost of some level of subpopulation variance. Further study using our perturbative approach is likely to elucidate the cost-beneﬁt trade-oﬀ for bet-hedgi ng in discretely structured
+populations.
+4.4 Unimodal continuous heterogeneity
+The classical view of bet-hedging is risk-spreading: much of the pre sent work has involved environments that present risk to a homogeneous strategy through periods of time with negative
+growth rates. Our ﬁnal result (Fig. 10), demonstrates that continuous un imodal heterogeneity can itself be advantageous in the absence of an explicit stressor if t he environment drives
+ﬂuctuations in the optimal phenotype. Again applying the perturbative approach, we provide
+for a speciﬁc growth rate model an analytically tractable expression for the correction term
+(Eq. (36)), providing a suﬃcient condition for an evolutionary stable c ontinuous subpopulation
+structure. One motivation for this scenario may be that of temperatur e specialisation in populations of bacteria subject to relatively slow ﬂuctuations in temp erature [48]. The optimal
+homogeneous strategy is to specialise to the mean temperature, while ou r results show that the
+population can increase its ﬁtness by introducing small amounts of phe notypic variability in
+which isogenic cells specialise to diﬀerent temperatures.
+23
+=============================
+4.5 Future work
+A key theoretical and experimental challenge that we have not consider ed is that bet-hedging
+strategies are likely to vary signiﬁcantly between growth and stationar y phase. In multi-resource
+environments where nutrients are limited, for example, population s cannot grow exponentially
+and frequency dependent selection may lead to diversiﬁcation str ategies that include otherwise
+less ﬁt phenotypes [54]. A body of relatively recent work explores ﬂu ctuations in environmental
+carrying capacity (rather than growth rate), and could, in principle, be extended to allow for
+a continuous distribution of phenotypes in more general environments [22, 23, 26, 55]. Another
+aspect that we have not considered is the role of spatial ﬂuctuations, par ticularly in the context
+of nutrient depletion. Extending our analysis to explicitly incor porate ﬂuctuations in both
+space and time is likely to render the model intractable. However, our results may still provide
+insight in the context of low density motile populations in spatially h eterogeneous environments:
+from the perspective of individual cells, the nutrient concentr ation will, eﬀectively, ﬂuctuate
+temporally.
+The formulation of a more biologically realistic model of phenotype regulat ion is likely to be
+driven by future experimentation. In an exponentially growing popu lation within continuous
+culture, it is clear that active phenotypic switching is require d to avoid extinction of subpopulations that are overall less ﬁt. In the cancer modelling literature , it is typical for transitions
+between phenotypes to be local and modelled as diﬀusion through a (pot entially constrained)
+phenotype space [39]. At an individual level, local changes in phenotyp e can also be captured
+using an Ornstein-Uhlenbeck process that reverts to a potentiall y time-varying optimal phenotype [40, 47]. Our modelling approach provides a framework in which to e xperimentally test
+subpopulation-regulation models, by predicting advantageous phenotyp e compositions for arbitrarily (albeit slowly) ﬂuctuating environments. In most cases, h owever, a phenotype is likely to
+result from the expression of a large number of genes, and may manifest as a high-dimensional
+distribution of behaviours [56]. In the slow regime through the QSS app roximation, at least,
+we anticipate that our theory can be extended to both two-dimensional ph enotype spaces and
+to environmental ﬂuctuations driven by two-dimensional stochastic processes.
+4.6 Concluding remarks
+It is fast becoming understood that heterogeneity is not only ubiqui tous to biology, but plays a
+key role in the function of many biological systems. We elucidate this f unction in populations
+exposed to a range of stochastically ﬂuctuating environments. Import antly, we demonstrate
+regimes in which regulation of both discrete and continuous heterogenei ty provides a ﬁtness
+advantage to populations. Overall, our work enables future theoretical and experimental work
+to investigate and eventually exploit phenotypic heterogeneity in b iologically realistic environments.
+24
+=============================
+Data availability
+Code used to produce the results is available at https://github.com/ap-browning/heterogeneity.
+Acknowledgements
+APB thanks the Mathematical Institute, University of Oxford, for a Hooke Research Fellowship.
+SH was funded by Wenner-Gren Stiftelserna/the Wenner-Gren Foun dations (WGF2022-0044)
+and the Kjell och M¨ arta Beijer Foundation.
+References
+[1] Elsasser WM. 1984 Outline of a theory of cellular heterogen eity. Proceedings of the National Academy of
+Sciences 81, 5126–5129.
+[2] Wilkinson DJ. 2009 Stochastic modelling for quantitative description of heterogeneous biological systems.
+Nature Reviews Genetics 10, 122–133.
+[3] Ackermann M. 2015 A functional perspective on phenotypic he terogeneity in microorganisms. Nature Reviews Microbiology 13, 497–508.
+[4] Gough A, Stern AM, Maier J, Lezon T, Shun TY, Chennubhotla C , Schurdak ME, Haney SA, Taylor DL.
+2016 Biologically relevant heterogeneity: metrics and practic al insights. SLAS Discovery 22, 213–237.
+[5] Bigger JW. 1944 Treatment of staphylococcal infections wi th penicillin by intermittent sterilisation. The
+Lancet 244, 497–500.
+[6] Balaban NQ, Merrin J, Chait R, Kowalik L, Leibler S. 2004 Bac terial persistence as a phenotypic switch.
+Science 305, 1622–1625.
+[7] de Jong IG, Haccou P, Kuipers OP. 2011 Bet hedging or not? A g uide to proper classiﬁcation of microbial
+survival strategies. BioEssays 33, 215–223.
+[8] Turke AB, Zejnullahu K, Wu YL, Song Y, Dias-Santagata D, Lifshi ts E, Toschi L, Rogers A, Mok T, Sequist
+L, Lindeman NI, Murphy C, Akhavanfard S, Yeap BY, Xiao Y, Capelle tti M, Iafrate AJ, Lee C, Christensen
+JG, Engelman JA, J¨ anne PA. 2010 Preexistence and clonal selection of MET ampliﬁcation in EGFR mutant
+NSCLC. Cancer Cell 17, 77–88.
+[9] Sun X, Wu LF, Altschuler SJ, Hata AN. 2024 Targeting therapy -persistent residual disease. Nature Cancer
+5, 1298–1304.
+[10] Kussell E, Kishony R, Balaban NQ, Leibler S. 2005 Bacteri al persistence: a model of survival in changing
+environments. Genetics 169, 1807–1814.
+[11] Wolf DM, Vazirani VV, Arkin AP. 2005 Diversity in times of adve rsity: probabilistic strategies in microbial
+survival games. Journal of Theoretical Biology 234, 227–253.
+[12] Thakur B, Meyer-Ortmanns H. 2023 Controlling the mean time to extinction in populations of bacteria.
+Entropy 25, 755.
+[13] Browning AP, Sharp JA, Mapder T, Baker CM, Burrage K, Simpson MJ. 2021 Persistence as an optimal
+hedging strategy. Biophysical Journal 120, 133–142.
+[14] Beaumont HJE, Gallie J, Kost C, Ferguson GC, Rainey PB. 20 09 Experimental evolution of bet hedging.
+Nature 462, 90–93.
+[15] Van den Bergh B, Michiels JE, Wenseleers T, Windels EM, Boe r PV, Kestemont D, Meester LD, Verstrepen
+KJ, Verstraeten N, Fauvart M, Michiels J. 2016 Frequency of antib iotic application drives rapid evolutionary
+adaptation of Escherichia coli persistence. Nature Microbiology 1, 16020.
+25
+=============================
+[16] Thattai M, van Oudenaarden A. 2004 Stochastic gene expres sion in ﬂuctuating environments. Genetics 167,
+523–530.
+[17] Belete MK, Bal´ azsi G. 2015 Optimality and Adaptation o f Phenotypically Switching Cells in Fluctuating
+Environments. Physical Review E 92, 062716.
+[18] Lambert G, Kussell E, Kussel E. 2014 Memory and ﬁtness opti mization of bacteria under ﬂuctuating environments. PLoS Genetics 10, e1004556.
+[19] Letten AD, Ludington WB. 2023 Pulsed, continuous or some where in between? Resource dynamics matter
+in the optimisation of microbial communities. The ISME Journal 17, 641–644.
+[20] Acar M, Mettetal JT, Van Oudenaarden A. 2008 Stochastic S witching as a Survival Strategy in Fluctuating
+Environments. Nature Genetics 40, 471–475.
+[21] M¨ uller J, Hense B, Fuchs T, Utz M, P¨ otzsche C. 2013 Bet-hedging in stochastically switching environments.
+Journal of Theoretical Biology 336, 144–157.
+[22] Taitelbaum A, West R, Assaf M, Mobilia M. 2020 Populatio n dynamics in a changing environment: random
+versus periodic switching. Physical Review Letters 125, 048105.
+[23] Hern´ andez-Navarro L, Asker M, Rucklidge AM, Mobilia M. 20 23 Coupled environmental and demographic
+ﬂuctuations shape the evolution of cooperative antimicrobia l resistance. Journal of the Royal Society Interface 20, 20230393.
+[24] Hidalgo J, Pigolotti S, Mu˜ noz MA. 2015 Stochasticity e nhances the gaining of bet-hedging strategies in
+contact-process-like dynamics. Physical Review E 91, 032114.
+[25] Liu M, Rubenstein DR, Liu WC, Shen SF. 2019 A continuum of b iological adaptations to environmental
+ﬂuctuation. Proceedings of the Royal Society B 286, 20191623.
+[26] Taitelbaum A, West R, Mobilia M, Assaf M. 2023 Evolution ary dynamics in a varying environment: Continuous versus discrete noise. Physical Review Research 5, L022004.
+[27] Sireci M, Mu˜ noz MA, Grilli J. 2023 Environmental ﬂuctuati ons explain the universal decay of speciesabundance correlations with phylogenetic distance. Proceedings of the National Academy of Sciences 120,
+e2217144120.
+[28] Kussell E, Leibler S. 2005 Phenotypic diversity, popula tion growth, and information in ﬂuctuating environments. Science 309, 2075–2078.
+[29] Williams PD, Hastings A. 2011 Paradoxical persistence thro ugh mixed-system dynamics: towards a uniﬁed
+perspective of reversal behaviours in evolutionary ecology. Proceedings of the Royal Society B: Biological
+Sciences 278, 1281–1290.
+[30] Day T. 2016 Interpreting phenotypic antibiotic tolerance a nd persister cells as evolution via epigenetic
+inheritance. Molecular Ecology 25, 1869–1882.
+[31] Irving SE, Choudhury NR, Corrigan RM. 2021 The stringent respo nse and physiological roles of (pp)pGpp
+in bacteria. Nature Reviews Microbiology 19, 256–271.
+[32] de Groot DH, Tjalma AJ, Bruggeman FJ, van Nimwegen E. 2023 Eﬀe ctive bet-hedging through growth rate
+dependent stability. Proceedings of the National Academy of Sciences 120, e2211091120.
+[33] Verstraete L, Van den Bergh B, Verstraeten N, Michiels J. 2021 Ecology and evolution of antibiotic persistence. Trends in Microbiology 30, 466–479.
+[34] Fridman O, Goldberg A, Ronin I, Shoresh N, Balaban NQ. 2014 O ptimization of lag time underlies antibiotic
+tolerance in evolved bacterial populations. Nature 513, 418–421.
+[35] Svardal H, Rueﬄer C, Hermisson J. 2011 Comparing environmen tal and genetic variance as adaptive response
+to ﬂuctuating selection. Evolution 65, 2492–2513.
+[36] Levien E, Kondev J, Amir A. 2020 The interplay of phenotyp ic variability and ﬁtness in ﬁnite microbial
+populations. Journal of the Royal Society Interface 17, 20190827.
+26
+=============================
+[37] Mateu JC, Sireci M, Mu˜ noz MA. 2021 Phenotypic-dependen t variability and the emergence of tolerance in
+bacterial populations. PLoS Computational Biology 17, e1009417.
+[38] Kerr R, Jabbari S, Blair JMA, Johnston IG. 2022 Dynamic Bool ean modelling reveals the inﬂuence of energy
+supply on bacterial eﬄux pump expression. Journal of the Royal Society Interface 19, 20210771.
+[39] Chisholm RH, Lorenzi T, Lorz A, Larsen AK, de Almeida LN, Esc argueil A, Clairambault J. 2015 Emergence
+of drug tolerance in cancer cell populations: an evolutionary o utcome of selection, nongenetic instability,
+and stress-induced adaptation. Cancer Research 75, 930–939.
+[40] Browning AP, Crossley RM, Villa C, Maini PK, Jenner AL, Cas sidy T, Hamis S. 2024 Identiﬁability of
+heterogeneous phenotype adaptation from low-cell-count expe riments and a stochastic model. bioRxiv p.
+2024.08.19.608540.
+[41] Bod’ov´ a K, Sz´ ep E, Barton NH. 2021 Dynamic maximum entrop y provides accurate approximation of
+structured population dynamics. PLoS Computational Biology 17, e1009661.
+[42] Garcia-Bernardo J, Dunlop M. 2015 Noise and low-level dynam ics can coordinate multicomponent bet
+hedging mechanisms. Biophysical Journal 108, 184–193.
+[43] Tuljapurkar S. 1990 Population Dynamics in Variable Environments . Lecture Notes in Biomathematics.
+Springer-Verlag.
+[44] Metz JAJ. 2008 Fitness. In Jorgensen S, Fath BD, editors, Encyclopedia of Ecology vol. 2 pp. 1599–1612.
+[45] Bukkuri A, Pienta KJ, Hockett I, Austin RH, Hammarlund EU, Amend SR, Brown JS. 2023 Modeling
+cancer’s ecological and evolutionary dynamics. Medical Oncology 40, 109.
+[46] Mononen T, Kuosmanen T, Cairns J, Mustonen V. 2023 Underst anding cellular growth strategies via optimal
+control. Journal of the Royal Society Interface 20, 20220744.
+[47] De Souza Silva CC, Cirne D, Freitas O, Campos PRA. 2023 Phenot ypic Evolution as an Ornstein-Uhlenbeck
+Process: The Eﬀect of Environmental Variation and Phenotypic P lasticity. Physical Review E 107, 024417.
+[48] Charlebois DA, Hauser K, Marshall S, Bal´ azsi G. 2018 Mult iscale Eﬀects of Heating and Cooling on Genes
+and Gene Networks. Proceedings of the National Academy of Sciences 115.
+[49] Nguyen J, Fernandez V, Pontrelli S, Sauer U, Ackermann M, St ocker R. 2021 A distinct growth physiology
+enhances bacterial growth under rapid nutrient ﬂuctuations. Nature Communications 12, 3662.
+[50] Sukys A, Grima R. 2021 MomentClosure.jl: automated moment closure approximations in Julia. Bioinformatics 38, 289–290.
+[51] Browning AP, Drovandi C, Turner IW, Jenner AL, Simpson MJ. 20 22 Eﬃcient inference and identiﬁability analysis for diﬀerential equation models with random parame ters. PLOS Computational Biology 18,
+e1010734.
+[52] Lambros M, Pechuan-Jorge X, Biro D, Ye K, Bergman A. 2021 Emergi ng adaptive strategies under temperature ﬂuctuations in a laboratory evolution experiment of Esc herichia coli. Frontiers in Microbiology 12,
+724982.
+[53] Jolly MK, Kulkarni P, Weninger K, Orban J, Levine H. 2018 Ph enotypic plasticity, bet-hedging, and androgen independence in prostate cancer: role of non-genetic hetero geneity. Frontiers in Oncology 8, 50.
+[54] Healey D, Axelrod K, Gore J. 2016 Negative Frequency-depend ent Interactions Can Underlie Phenotypic
+Heterogeneity in a Clonal Microbial Population. Molecular Systems Biology 12, 877.
+[55] Wienand K, Frey E, Mobilia M. 2018 Eco-evolutionary dynam ics of a population with randomly switching
+carrying capacity. Journal of The Royal Society Interface 15, 20180343.
+[56] Ispolatov MD, Ispolatov I. 2017 Diversity and coevolution ary dynamics in high-dimensional phenotype
+spaces. The American Naturalist 189, 105–120.
+27
+=============================
+Supplementary material for
+“Heterogeneity in temporally ﬂuctuating environments”
+Alexander P Browning 1,2* and Sara Hamis 3
+1School of Mathematics and Statistics, University of Melbour ne, Melbourne, Australia
+2Mathematical Institute, University of Oxford, Oxford, Unit ed Kingdom
+3Department of Information Technology, Uppsala University , Uppsala, Sweden
+July 2, 2025
+Contents
+S1 White-noise environments 2
+S1.1 Binary model . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2
+S1.2 Binary model (ﬁnite switching speed) . . . . . . . . . . . . . . . . . . . . . . . . 2
+S1.3 Unimodal continuous heterogeneity . . . . . . . . . . . . . . . . . . . . . . . . . . 3
+S1.4 Bimodal continuous heterogeneity . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
+S2 Poisson environment 4
+S2.1 Binary model (Fokker-Planck) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
+S2.2 Binary model (QSS and fast regimes) . . . . . . . . . . . . . . . . . . . . . . . . . 5
+S3 Continuously ﬂuctuating environments 5
+S3.1 Binary model (Fokker-Planck) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5
+S3.2 Bimodal continuous ﬂuctuations . . . . . . . . . . . . . . . . . . . . . . . . . . . 6
+S3.3 Fluctuations in the ﬁttest phenotype . . . . . . . . . . . . . . . . . . . . . . . . . 8
+∗Corresponding author: alex.browning@unimelb.edu.au
+1
+=============================
+S1 White-noise environments
+S1.1 Binary model
+The growth rates and target distribution are given by
+λ(ε) =
+{
+µ1 + σ1ξ1, ε = 1,
+µ2 + σ2ρξ1 + σ2
+√
+1 − ρ2ξ2, ε = 0,
+p(ε) =
+{
+1 − q ε = 1,
+q ε = 0.
+Thus, the ﬁtness is given by
+ϕ = Ep(ε)
+(
+µ(ε)
+)
+− 1
+2
+2∑
+i=1
+E2
+p(ε)
+(
+si(ε)
+)
+,
+= µ1 − σ2
+1
+2 + q(µ2 − µ1 + σ2
+1 − ρσ1σ2) + q2
+(
+ρσ1σ2 − σ2
+1 + σ2
+2
+2
+)
+,
+which has a critical point at
+q∗ = µ2 − µ1 + σ2
+1 − ρσ1σ2
+σ2
+1 + σ2
+2 − 2ρσ1σ2
+.
+S1.2 Binary model (ﬁnite switching speed)
+We ﬁrst apply Itˆ o’s lemma to obtain an SDE for the proportion of the population in the dormant
+phenotype, p(0, t) := x(t), given by
+dx = fx(x) dt + gx(x) dW,
+fx(x) = b − ax − bx − x(1 − x)(µ1 − µ2 − (1 − x)σ2
+1 + (1 − 2x)ρσ1σ2 + xσ2
+2,
+gx(x) = x(1 − x)
+√
+σ2
+1 − 2ρσ1σ2 + σ2
+2,
+for a = ω(1 − q) and b = ωq.
+The Fokker-Planck equation governing the equilibrium distribut ion of x is given by
+0 = − ∂
+(
+fx(x)u(x)
+)
+∂x + 1
+2
+∂2(
+g2
+x(x)u(x)
+)
+∂x2 ,
+subject to the usual boundary conditions that u(0) = u(1) = 0, and that
+∫ 1
+0 u(x) dx = 1.
+Integrating once we obtain
+0 = − fx(x)u(x) + 1
+2
+∂
+(
+g2
+x(x)u(x)
+)
+∂x ,
+which we solve using integrating factor to arrive at
+u(x) ∝ 1
+g2(x) exp
+(
+2
+∫ x
+0
+fx(s)
+g2x(s) ds
+)
+. (S2)
+2
+=============================
+The integral in the exponent of eq. (S2) can be computed analytically, yi elding
+u(x) = C
+g2(x) eα(x),
+where
+α(x) = 2x
+(
+µ1 − µ2 − σ2
+1 + ρσ1σ2
+)
++ x2 (
+σ2
+1 − 2ρσ1σ2 + σ2
+2
+)
+− 2a log(1 − x) − 2b log(x)√
+σ2
+1 − 2ρσ1σ2 + σ2
+2
+,
+and where C is a normalisation constant to be determined using quadrature to ensu re that u(x)
+is a valid probability density function.
+S1.3 Unimodal continuous heterogeneity
+We here assume that p(ε) = N(0,1)(ε∗, η2) for η j 1 and wish to calculate the ﬁtness
+ϕ = Ep(ε)
+(
+µ(ε)
+)
+− 1
+2
+2∑
+i=1
+E2
+p(ε)
+(
+si(ε)
+)
+, (S3)
+in the case that µ(ε) = ε and where
+s1(ε) = ρ(ε − ε∗)σ(ε), (S4a)
+s2(ε) = σ(ε)
+√
+1 − ρ2(ε − ε∗). (S4b)
+For η suﬃciently small, we can consider ﬁrstly that s1 and s2 are well approximated in the
+vicinity of ε∗ by their respective Taylor expansions, and secondly that p(ε) is very well approximated by an untruncated distribution (in the case that ε∗ = 1, an untruncated half Gaussian
+distribution). Together, these assumptions yield analytical expre ssions for the respective expectations in eq. (S3) (see Mathematica code).
+Care must be taken for the case that ε∗ is on the interior of the domain and in which ρ(·)
+is not diﬀerentiable: in this case, we note that ρ(·) is symmetric, and thus consider a piecewise
+formulation of eq. (S4).
+s1(ε) =
+{
+ρ− (ε − ε∗)σ(ε) ε f ε∗,
+ρ− (ε∗ − ε)σ(ε) ε > ε ∗,
+,
+s2(ε) =
+
+
+
+σ(ε)
+√
+1 − ρ2
+− (ε − ε∗) ε f ε∗,
+σ(ε)
+√
+1 − ρ2
+− (ε∗ − ε) ε > ε ∗,
+,
+where ρ− (∆) gives the correlation function for ε f ε∗.
+3
+=============================
+S1.4 Bimodal continuous heterogeneity
+We proceed in a similar manner to in Section S1.3, however for a slight ly more general model
+without the same restrictions on µ(ε) (to enable a direct comparison to the results in Fig. 2
+of the main document), although here we only present the expansion for a form of ρ(·) that is
+diﬀerentiable at ∆ = 0.
+The population composition is given by the mixture
+p(ε) = qN(0,1)(0, η1) + (1 − q)N(0,1)(1, η2),
+such that the population tends to a discrete binary structure for η1, η2 → 0. The required
+expectations in the ﬁtness (given by eq. (S3)) are calculated for each c omponent of the mixture
+seperately under the assumption that, for η1 suﬃciently small, the density of N(0,1)(0, η1) is
+approximately that of a half Gaussian distribution (and similar for the d istribution near ε = 1
+for η2 j 1). Full details are given in the Mathematica code.
+S2 Poisson environment
+S2.1 Binary model (Fokker-Planck)
+We again denote the current proportion of cells in the dormant state ( ε = 0) by x(t), with
+dynamics given by
+dx
+dt = fx(x, λ(z)) = b − x(a − b − λ(z)(1 − x)) (S6)
+with a = ω(1 − q), b = ωq, and where λ(z) gives the growth rate of cells at ε = 1 (cells at ε = 0
+are assumed to be completely dormant). The environment is given by a h omogeneous Poisson
+process with rates given by s1 = θ/(1 − α) and s2 = θ/α for the growing and stressful states
+respectively (in which the growth rates are λ(1) = λ1 and λ(− 1) = λ2, respectively).
+The joint stationary probability density u(x, λ) is governed by the coupled system of partial
+diﬀerential equations
+∂
+∂x
+(
+fx(x)u(x, λ1)
+)
+= − s1u(x, λ1) + s2u(x, λ2),
+∂
+∂x
+(
+fx(x)u(x, λ2)
+)
+= s1u(x, λ1) − s2u(x, λ2),
+(S7)
+subject to the constraint that
+∫ 1
+0 u(x, λ1) + u(λ2) dx = 1.
+The lack of a diﬀusion term in eq. (S7) renders the problem numerical ly unstable. We
+thus regularise the problem by introducing a small diﬀusion term s uch that the dynamics of
+u(x, λ(z)) are given, approximately, by
+∂
+∂x
+(
+fx(x)u(x, λ1)
+)
+= − s1u(x, λ1) + s2u(x, λ2) + β ∂2u(x, λ1)
+∂x2 ,
+∂
+∂x
+(
+fx(x)u(x, λ2)
+)
+= s1u(x, λ1) − s2u(x, λ2) + β ∂2u(x, λ2)
+∂x2 ,
+(S8)
+4
+=============================
+where β is small (speciﬁcally, we set β = 10 − 4). We then solve eq. (S8) numerically using a
+ﬁnite volume discretisation alongside a linear solver ∗. The ﬁtness is then given by
+ϕ =
+2∑
+i=1
+∫ 1
+0
+λi(1 − x)u(x, λi) dx,
+which we calculate using quadrature 1.
+S2.2 Binary model (QSS and fast regimes)
+At QSS, we assume in eq. (S6) that d x/dt = 0. This yields an expression for x in terms of λ(z),
+denoted ˜x(λ):
+˜x(λ) = − a + b + λ +
+√
+4bλ + (− a + b + λ)2
+2λ .
+The ﬁtness is then given by
+ϕ =
+2∑
+i=1
+(1 − ˜x(λi))λiu(λi),
+where u(λi), the probability mass function for the environment, is given simpl y by
+u(λ) =
+{
+1 − α λ = λ1,
+α λ = λ2.
+In the fast regime, x and λ are uncorrelated; thus, we take λ to be at its mean value, given
+by
+¯λ =
+2∑
+i=1
+λiu(λi),
+such that x is given by ˜x(¯λ). The ﬁtness is given simply by
+ϕ = (1 − ˜x(¯λ))¯λ.
+S3 Continuously ﬂuctuating environments
+S3.1 Binary model (Fokker-Planck)
+The coupled dynamics of x(t) and z(t) are given by the system of SDEs
+dx(t) = fx(x, λ(z)) dt +
+√
+2βdW1,
+dz(t) = − θz(t) dt +
+√
+2θdW2,
+(S9)
+where we have added an artiﬁcial diﬀusion term of magnitude β to regularise the problem, and
+where
+fx(x, λ(z)) = b − x
+(
+a − b −
+(
+λ(1, z) − λ(0, z)
+)
+(1 − x)
+)
+.
+∗library/poisson/solve binary poisson.jl
+5
+=============================
+The joint stationary distribution, u(x, z), is given by the solution to the two-dimensional
+Fokker-Planck equation
+∂
+∂x
+(
+fx(x, z)u(x, z)
+)
+− θ ∂
+∂z
+(
+zu(x, z)
+)
+= β ∂2u(x, z)
+∂x2 + θ ∂2u(x, z)
+∂z 2 , (S10)
+subject to the condition that u(x, z) must be a valid probability density function.
+We solve eq. (S10) numerically using a linear ﬁnite volume discreti sation, combined with an
+iterative solve for the resultant fast linear system (GMRES) †. The ﬁtness is then given by
+ϕ =
+∫ ∞
+−∞
+∫ 1
+0
+(
+xλ(0, z) + (1 − x)λ(1, z))u(x, z) dxdz, (S11)
+which we calculate numerically using quadrature 2.
+S3.2 Bimodal continuous ﬂuctuations
+The target distribution is given now by the mixture
+ˆp(ε) = q ˆp1(ε) + (1 − q)ˆp2(ε),
+where ˆp1(ε) is the density function for the truncated Gaussian N(0,1)(0, η1), and ˆp2(ε) that for
+N(0,1)(1, η2).
+At QSS, the population composition distribution is given by the soluti on to
+0 = ˜p(ε, z)
+[
+λ(ε, z) − E˜p(ε,z)
+(
+λ(ε, z)
+)
+− ω
+]
++ ω ˆp(ε), (S12)
+in which we are primarily interested in (for a ﬁxed z, or equivalently, a ﬁxed λ) the quantity
+E˜p(ε,z)
+(
+λ(ε, z)
+)
+. Given the structure of the target distribution as a mixture, our app roach is to
+assume that ˜p(ε, z) is also given by the mixture
+˜p = γ ˜p1 + (1 − γ)˜p2, (S13)
+where γ is also to be determined, and where, for brevity, we drop the notation giving function
+arguments of density functions explicitly. By deﬁnition, we assum e that the mass of ˜ p1 is
+concentrated around ε = 0 (speciﬁcally, within the support of p1), and similar for ˜p2 near ε = 1.
+Before proceeding, we deﬁne the following quantities
+E1 = E˜p1(ε) ∼ O (η1), E 2 = E˜p2(1 − ε) ∼ O (η2),
+V1 = E˜p1(ε2) ∼ O (η2
+1), V 2 = E˜p2((1 − ε)2) ∼ O (η2
+2),
+where the order follows from the assumption that ˜ pi will remain within the support of ˆ p.
+We will soon determine the leading order asymptotic behaviour of E1 and E2, from which
+†library/ornstein-uhlenbeck/solve binary ou.jl
+6
+=============================
+we can calculate the expected growth rate by considering ﬁrst that (f or a ﬁxed z)
+E˜p
+(
+λ(ε, z)
+)
+= γE˜p1(λ(ε, z)) + (1 − γ)E˜p2(λ(ε, z)). (S15)
+By considering individually the behaviour near ε = 0 and ε = 1, we can see that
+λ(ε, z) ∼ λ(0, z) + λ′(0, z)ε ⇒ E˜p1(λ(ε, z)) ∼ λ(0, z) + λ′(0, z)E1,
+λ(ε, z) ∼ λ(1, z) − λ′(1, z)(1 − ε) ⇒ E˜p2(λ(ε, z)) ∼ λ(1, z) − λ′(1, z)E2.
+Finally, we can determine γ in terms of E1 and E2 by considering that the net transfer of
+phenotypes from near ε = 0 (and similarly in the reverse direction) is still given by ω(1 − q),
+while the order of integration and diﬀerentiation can be exchanged to see that the net growth
+of phenotypes near ε = 0 is simply given by E˜p1(λ(ε)). Thus, we can use the result from
+Section S2.2 to see that the QSS proportion of cells near the dormant state is given by
+γ = − a + b + ∆λ +
+√
+4bλ + (− a + b + ∆λ)2
+2∆λ , (S16)
+for a = ω(1 − q), b = ωq and where ∆ λ = E˜p2(λ(ε)) − E˜p1(λ(ε)) (such that we consider that,
+equivalently, the net growth rate of the dormant population to be zero; r esults relating to the
+population distribution are insensitive to such growth rate translat ion, or equivalently, scaling
+at the population level).
+To determine asymptotic expressions for E1 and E2, we ﬁrst substitute eq. (S13) into
+eq. (S12), to obtain
+0 = ( γ ˜p1 + (1 − γ)˜p2)
+[
+λ − γE1(λ) − (1 − γ)E2(λ) − ω
+]
++ ω(qp1 + (1 − q)p2), (S17)
+Recalling that eq. (S17) must apply for all ε, we next assume that the density of ˜ p1 and p1 is
+negligible near ε = 1, and similar for ˜ p2 and p2 near ε = 0. Following several substitutions and
+by considering behaviour up to O(ηi), we obtain
+0 =
+√
+2
+π qωη 1 − E1γ
+[
+ω + (1 − γ)
+(
+λ(1, z) − λ(0, z)
+) ]
+,
+0 =
+√
+2
+π (1 − q)ωη2 − E2(1 − γ)
+[
+ω − γ
+(
+λ(1, z) − λ(0, z)
+) ]
+.
+It remains to substitute the expression for γ (eq. (S16)), and consider matched order terms to
+obtain asymptotic expressions for E1 and E2. Substituting the result back into eq. (S15), we
+obtain
+E˜p(λ(ε, z)) = c0(z) + c1(z)η1 + c2(z)η2, (S19)
+7
+=============================
+where
+c0(z) = 1
+2
+(
+∆(z) − ω +
+√
+Ω
+)
+,
+c1(z) =
+λ′(0, z)
+([
+(2q − 1)ω − ∆(z)
+]
++ 1
+)
+√
+2πΩ(z)
+,
+c2(z) =
+λ′(1, z)
+([
+(2q − 1)ω − ∆(z)
+]
+− 1
+)
+√
+2πΩ(z)
+,
+for
+∆(z) := λ(1, z) − λ(0, z),
+Ω(z) := ( ω − ∆(z))2 + 4(1 − q)ω∆(z),
+and where λ′(ε, z) indicates a derivative with respect to ε.
+An asyptotic expression for the ﬁtness is, therefore, given by
+ϕ ∼ C0 + C1η1 + C2η2,
+where
+Ci =
+∫ ∞
+−∞
+ci(z)Φ′(z) dz.
+S3.3 Fluctuations in the ﬁttest phenotype
+We consider that the growth rate is given by (for now, general) λ(ε, w), where the environment,
+w, ﬂuctuates according to an Ornstein-Uhlenbeck process with equi librium distribution w ∼
+N (0, σ). For simplicity, we consider that λ(ε, w) is symmetric about ε, such that the optimal
+phenotype in a homogeneous strategy is given by ε∗ = 0 (in the main document, we translate
+the phenotype index such that ε∗ = 1
+2 so that the phenotype index remains bounded ε ∈ [0, 1]).
+The target distribution is given by ˆ p(ε) = N (0, η), for η j 1. For a ﬁxed value of the
+environment (i.e., in the QSS regime), in the vicinity of ε∗ = 0 we approximate
+λ(ε, w) ∼ λ(0, w) + λ′(0, w)ε + λ′′(0, w)
+2 ε2, (S21)
+where λ′(ε, w) denotes a derivative with respect to ε.
+Next, we substitute eq. (S25) into the governing equation for ˜ p (eq. (S12)), multiply by εn,
+and integrate to yield
+0 = λ′(0, w)En+1 + 1
+2 λ′′(0, w)En+2 − λ′(0, w)E1En − 1
+2 λ′′(0, w)E2En − ωEn + ωMn, (S22)
+where we have deﬁned
+En = E˜p(εn) and Mn = Eˆp(εn). (S23)
+If we proceed as before and assume that E1 ∼ O (η), we ﬁnd that the equation can only
+8
+=============================
+be satisﬁed at O(η) through the trivial solution E1 = 0 that later leads to a contradiction.
+Thus, we progress to the next order and assume that potentially both E1, E2 ∼ O (η2), while
+En ∼ O (η3) for n g 3. For n = 1 and n = 2, we obtain up to order O(η2):
+0 = λ′(0, w)E2 − ωE1,
+0 = − ωE2 + ωη2,
+such that E1 = λ′(0)ω− 1/η2 and E2 = η2. Substituting back into eq. (S25), we ﬁnd that
+E˜p(λ(ε, w)) ∼ c0(w) + c2(w)η2, (S25)
+where the ﬁrst order correction vanishes, and
+c0(w) = λ(0, w),
+c2(w) = λ′(0, w)2
+ω + λ′′(0, w)
+2 .
+As in the previous section, the ﬁtness is thus given by
+ϕ ∼ C0 + C2η2,
+where
+Ci =
+∫ ∞
+−∞
+ci(z)φw(w) dw, (S27)
+where φw(w) is the density function for the random variable w.
+For the speciﬁc formulation examined in the main document
+λ(ε, w) = k exp
+( − (ε − w)2
+ξ2
+)
+,
+we can compute the integral in eq. (S27) analytically to produce the exp ression given in the
+main document.
+9

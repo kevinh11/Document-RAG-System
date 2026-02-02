@@ -1,0 +1,3415 @@
+=============================
+arX1v:2409.15691v2 [math.AG] 6 Sep 2025
+
+RELATIVE DOLBEAULT GEOMETRIC LANGLANDS VIA THE
+REGULAR QUOTIENT
+
+THOMAS HAMEISTER, ZHILIN LUO, AND BENEDICT MORRISSEY
+
+ABSTRACT. Let X = G/H be a tempered affine homogeneous spherical variety with no
+type N roots. In this paper, we formulate a relative geometric Langlands conjecture in
+the Dolbeault setting for M = 7T*X. Precisely, we conjecture a Fourier-Mukai duality
+between the Dolbeault period sheaf and an L sheaf whose construction closely resembles
+the Dirac-Higgs bundle of a polarization of the dual symplectic representation d’apres D.
+Ben-Zvi, Y. Sakellaridis and A. Venkatesh [BZSV24]. These conjectures can be viewed as
+a generalization of Hitchin’s conjectural duality of branes for the Friedberg-Jacquet case
+X = Glo, /GL, x GL, in [Hit16a]. We verify these conjectures in several cases, including the
+case X = GLa, /GLy, x GLy, the triple product case X = PGL3 /PGLa, the Rankin-Selberg
+case X = GL, x GLn+1/GLy, and the Gross-Prasad case X = SO, x SOy,41/SO,. Our main
+tool is the theory of the regular quotient, which was described in the context of symmetric
+spaces in |HM24).
+
+CONTENTS
+UL. Introduction 1
+2. Beilinson 1-motives and Fourier-Mukai Duality 7
+10
+13
+6. Duality: The A-Side Data and Fourier-Mukai Dual 32
+
+. Duality: The 6-Side Data and the Main Conjectures 36
+. Examples AQ
+S 96
+
+| Coy A
+ua
+O
+a)
+O
+=
+3
+o
+
+1. INTRODUCTION
+
+1.1. The Hitchin System and Dolbeault Geometric Langlands. Let G be a reductive
+eroup over an algebraically closed field k of characteristic zero. Fix a smooth projective curve
+C' of genus g = g(C) > 2, together with a line bundle L on C that is either the canonical
+bundle of C’ or whose degree is at least 2g. ‘To this data, we can associate a moduli space of
+G-Higgs bundles Mg given by the stack of maps from C' to the L-twisted stack |g,/G] where
+gd, =g9®L. This space admits a fibration
+
+ha:Meag- Ae
+
+defined by N. Hitchin, where Ag is an affine variety. When L = Kc is the canonical bundle
+
+of C and k = C, Hitchin showed that hg is a completely integrable system. In |Ngol0], it
+1
+
+=============================
+2 THOMAS HAMEISTER, ZHILIN LUO, AND BENEDICT MORRISSEY
+
+was shown that this morphism receives an action of an abelian group stack
+ga: Pg > Aa,
+
+and over a dense open subscheme A®% C Ag, the preimage ha'(A%) C Mg is a torsor under
+the action of Pol]
+
+For the rest of the introduction, we restrict to the open locus A%. We will work with Pg
+directly, noting that one can choose a section for hg and identify Pg with Me over Ag. The
+abelian group stack Pq is in fact a Beilinson 1-motive over A*”, i.e. it is essentially an abelian
+variety up to component group and gerbe structure. In particular, there is a well-defined
+notion of dual for Pg (see Section [2] for an exposition).
+
+One may use the Killing form to identify the Hitchin bases Ag ~ Agcy, where GY is the
+Langlands dual group of G which we take to be defined over k. Motivated by the framework
+of mirror symmetry put forth by A. Strominger, S.-T. Yau and E. Zaslow (SYZ), T. Hausel
+and M. Thaddeus conjectured that Pg is dual to Pgv [HT03). In loc. cit. transcendental
+methods are used to prove the conjecture for G = PGL,,. Subsequently, R. Donagi and T.
+Pantev proved the conjecture for general reductive groups over C [DP12], and T.-H. Chen
+and X. Zhu proved the conjecture over algebraically closed fields of positive characteristic in
+\CZ17].
+
+Upon choosing a section for hg and hav, the duality of Pg and Pav produces an equivalence
+of derived categories of coherent sheaves
+
+(1.1) D’Coh(Mg/A%) ~ D’Coh(Mev /ASv)
+
+induced by the Fourier-Mukai functor on Pg. ‘This equivalence can be thought of as a
+Dolbeault version of the geometric Langlands duality.
+
+We remark that it is largely an open question extending beyond the locus AY’. The
+most clear results in this direction are in type A, including those of Arinkin [Aril3], Mao Li
+[Li21], and Melo-Rapagnetta-Viviani IMRV 19a].
+
+1.2. The Relative Dolbeault Moduli Space and A Side. Recently, there has been
+significant interest in understanding the images of specific objects under Langlands duality
+in various settings. In particular, the groundbreaking work of Ben-Zvi, Sakellaridis and
+Venkatesh identifies a class of objects arising from the so-called G-hyperspherical
+Hamiltonian spaces 1/7, which is conjecturally closed under the duality.
+
+In this paper, we will restrict to hyperspherical Hamiltonian spaces arising as follows:
+
+e Let X = G/H be a tempered affine homogeneous spherical variety with no spherical
+roots of type NV. Then M = 7*X is our G-hyperspherical Hamiltonian spaces of
+interest.
+
+In the Dolbeault setting, the object on the A side we will work with is a coherent sheaf on
+Mg called the period sheaf. Let M be the moduli stack of maps from the curve C’ to the stack
+(T*X),/G ~ (h~),/H, where the subscript L denote the L-twisting (T*X);, =T*X xo, L*
+and (ht), =~ @ L. We call M the moduli of X-Higgs bundles, or the relative Dolbeault
+moduli space. We use the Killing form to identify g* ~ g. ‘The moment map 7*.X > g* ~g
+induces a comparison map
+
+pm: M > Me.
+
+'We note that, for the purposes of this paper, the diamond locus Ag. is slightly larger than that used in
+Ngol0}|, see the discussion around Definition
+
+=============================
+RELATIVE DOLBEAULT GEOMETRIC LANGLANDS VIA THE REGULAR QUOTIENT 3
+
+Definition 1.1. The (Dolbeault) period sheaf is the push-forward py..O 
+Our main conjecture is a description of the period sheaf under the Fourier-Mukai equivalence
+(see |1.4).
+‘There is an analogous Hitchin fibration for the relative Dolbeault moduli space, which we
+denote by
+h: MA,
+
+where A is an affine space. For L = Ko and k = C, M is Lagrangian in Me by
+Theorem 1.2]. In the case of symmetric spaces, this map was studied at length by L.
+Schaposnik in ‘Sch18], by A. Peén-Nieto and O. Garcfa-Prada in
+and by two of the authors of the present article in . The main tool in was
+a description of an intermediate space, introduced first in [GPPN23], arising from a novel
+invariant-theoretic quotient. In this paper, we study this intermediate quotient in the case of
+spherical varieties. We survey these results here.
+
+‘To any representation of a reductive group G on a vector space V, we have a centralizer
+group scheme /gy given by
+
+Iev={(g,4)€GxV | g-r=ath.
+
+Moreover, we have a regular locus V" C V consisting of x € V for which dim(Ugy) is
+minimal. In unpublished work of B.C. Ngé and B. Morrissey [MC22], a new quotient V"°S //G
+called the regular quotient was introduced. Let V // G = Speck{V]®° denote the GIT quotient.
+The regular quotient has the property that it is a DM stack and that the quotient
+map |V*°§/G] > V / G factors through
+
+Vrs /G]l > VT /G>V /G
+
+where the first map makes the stack |[V"°/G] into a gerbe over V"°8 /'G. In |HM24], independent
+proofs of the existence and basic properties of this quotient were provided under the assumption
+that the regular centralizer group scheme Ig 4, := I¢,v|vres is smooth over V*®.
+
+Now, to the adjoint representation of G on g, we let Ig = Ig, be the centralizer group
+scheme and J;° the restriction of Ig to the regular locus of g. Analogously, we set I = Ip y+
+and J" the restriction to (h+)"®. We denote cg = g/G and ¢ = (h+)/H. We note that
+although there is an inclusion h~ < g* ~ g, in general it is not the case that the this restricts
+to an inclusion (h*)' & g'°8. Throughout the paper, we will focus on the situation when
+I°S is an abelian group scheme so that (h*)"? is contained in g"®. We call such a spherical
+variety X tempered (See Section (4.2). We make the following assumption throughout this
+paper, which we expect to hold for all tempered spherical varieties X:
+
+Assumption 1.2. With notation as above, we assume that the centralizer group scheme I*°®
+is flat over (h*)'.
+
+Assumption|1.2|is immediate for strongly tempered spherical varieties (see §4.5)) and follows
+from |HM24! Prop 3.15] for symmetric spaces.
+Then, we prove the following:
+
+Theorem 1.3 (See Theorem |4.17)). For X = G/H a tempered affine homogeneous spherical
+variety with no type N roots satisfying assumption the regular quotient (h+)re8 HH
+associated to the action of H on §~ is a scheme.
+
+We conjecture, and verify in examples, that the scheme obtained is of a simple form:
+
+=============================
+4 THOMAS HAMEISTER, ZHILIN LUO, AND BENEDICT MORRISSEY
+
+Conjecture 1.4 (See Conjecture |4.19). Let X be as above. Then, away from a codimension
+two locus of ¢, there is an identification
+(b-)''§ f/H~e [I
+(\ Dine
+of the regular quotient with a gluing of two copies of the GIT quotient ¢ on the complement
+of a divisor Dys C C.
+
+We will refer to the divisor Dy, C c as the branching divisor.
+As a corollary, we will deduce the following structural result.
+
+Theorem 1.5 (See Proposition and Lemma 4.38). Let X be as in Theorem EE: in
+particular X is assumed to be tempered. Denote by M'°? C M the substack classifying maps
+C — [h;/H] which factor through the regular locus {(h+);°/H]. Furthermore, we let A'® be
+the scheme parametrizing maps from C to the regular quotient [(h~);° //H|. Then, the map
+Alyeree admits a factorization
+
+M'e > AN > A,
+and there is a smooth, commutative group scheme P + A*™® acting on M™® over A’ such
+that
+
+(1) Over a nonempty open subset of A™®, P is a Beilinson 1-motive over A™®;
+
+(2) M's is a P-torsor over A’;
+
+(3) The map A’? — A is étale and, conditional on Conjecture |1.4] can be described
+concretely as a union of components A.° indexed by tuples of natural numbers i (see
+
+Lemma 16.2).
+
+If the map Mr + A> admits a section, then over the diamond locus we can identify
+Mrs — P over AT. It is unlikely that such a section exists in general, but some remarks
+in this direction can be found in Conjecture In particular, the existence of a section is
+predicted by the property that the dual symplectic representation is polarizable.
+
+For global applications of our results, we will make the following further assumption:
+
+Assumption 1.6. We assume that the preimage of Ag under the natural map A — Ag is
+nonempty.
+
+The above condition holds for strongly tempered X and for the symmetric space X =
+GL»2,/GL, x GL,, but fails for example for the symmetric space X = Gloni1/GLyn x GLy41.
+We note that this condition is necessary to define the Fourier-Mukai transform of the period
+sheaf naively, and if a spherical variety X satisfies assumption then it is automatically
+tempered. Conjecture [4.32] gives a conjecture of when this happens in terms of Knop and
+Schalke’s theory of dual groups for X.
+
+1.3. The Dual Hamiltonian and B Side. The work of Ben-Zvi, Sakellaridis and Venkatesh
+introduced a framework of duality for G-hyperspherical Hamiltonian spaces [BZSV24]. For
+M =T™*X coming from an affine homogeneous spherical variety X = G/H, they associate
+a conjectural dual Hamiltonian as follows: First, to a spherical root system, the work of
+D. Nadler and D. Gaitsgory [GN10], Sakellaridis and Venkatesh [SV17], and F. Knop and
+B. Schalke associate a dual group GY, which, for our cases of interest, is a subgroup
+of the Langlands dual group GY whose root system is dual to the spherical root system.
+Then, to M = T*X with X a tempered affine homogeneous spherical variety,
+assigns a conjectural dual Hamiltonian MY which is of the form MY = GY xqy Vx fora
+
+=============================
+RELATIVE DOLBEAULT GEOMETRIC LANGLANDS VIA THE REGULAR QUOTIENT 5
+
+GY, representation Vy. In loc. cit. it is further conjectured that Vy contains a symplectic
+representation Sy which is related to Vy via the formula Vy = (g\¥\g’) x Sx. In the case of
+a symmetric space X, 5. Leslie found an independent description of this representation Sy
+and proved that it is indeed symplectic |
+
+In this paper, the dual of the period sheaf will be an L sheaf which depends only on this
+symplectic representation Sy of GY. We begin with our first conjecture: This symplectic
+representation admits a sort of Pfafhlan.
+
+Conjecture 1.7 (Conjecture[7.4). Let X = G/H be a tempered affine homogeneous spherical
+variety with no type N roots. Let dp: gy — sp(Sx) denote the induced map of Lie algebras,
+and let det denote the determinant function on the Lie algebra sp( Sx). Then, there exists a
+function Pfx on g\, unique up to sign, such that
+
+dp* (det) = (Pfx)’.
+
+In the case that Sx admits a G\-stable polarization Sy ~ Sy 6 Sx, the above conjecture
+is trivial. In particular, the Pfafhan Pfy is then the pullback of the determinant from the
+polarized GY representation SY.
+
+For X satisfying Conjecture we define a cleaved cover along which the L sheaf will be
+defined as a push-forward. Namely, we denote by tey = gy J G¥ the GIT quotient. The
+symplectic pfafhan Pfy of Conjecture [1.7] is GY invariant, and hence we may view Pfx as
+a function on ¢gy. Let D = (Pfx) be the divisor where Pfx vanishes. Let (cgy )a be the
+scheme obtained by gluing two copies of tgy away from the divisor 9; that is, we put
+
+(Cay )a —= Cay al Cay.
+aoe \D
+‘Then, (cay )a is a non-separated scheme inheriting an action of G,,. Taking the mapping
+stack from a curve C’, we obtain a cover
+
+Z = Maps(C, (cay )a,L) + Aay
+which is étale over all of Agy and proper over the open subset of Agy consisting of maps
+
+a: C — (cay )z whose image intersects D; transversely. We will consider the composition
+
+p. Mey * Alay. Z— Mey — Mev.
+1.4. Dolbeault Geometric Langlands. We now state our main conjectures.
+
+Conjecture 1.8. There exists a line bundle £ on Mey Xa.yv Z such that the Fourier-Mukai
+xX
+transform of the period sheaf is FM(pyxOm) = py.
+
+In the polarized case, the sheaf £ can be made explicit; it comes from the construction of
+
+the Dirac-Higgs bundles used in and studied in |Blal5\ |FH24).
+
+Conjecture 1.9. Assume that X is affine, homogeneous, tempered, with no type N roots, and
+satisfies assumptions |1. and Then Sx admits a GY stable polarization Sy = S¥ ® SX.
+Then, the exterior algebra of the Dirac-Higgs bundle \* DH(G\, Sy) is the Fourier-Mukai
+
+transform of the period sheaf pyxO. over AY.
+
+pee Section |5] for definitions and characterization of the Dirac-Higgs bundle. In particular,
+Lemma shows that A\* DH(GY,, S¥) can be written as a pushforward pY£ of a certain
+“universal bundle” ZL.
+
+=============================
+6 THOMAS HAMEISTER, ZHILIN LUO, AND BENEDICT MORRISSEY
+
+In this paper, we will concern ourselves with a version of Conjecture[1.8] without translations.
+That is, Conjecture [1.8] implies:
+
+Conjecture 1.10. Let Z + Agy denote the cleaved cover corresponding to D = (Pfx) C Cay.
+Let p: P > Pa and g: Pay Xav Z > Pav denote the natural maps. Then
+xX
+
+yg 2
+x
+
+RPM». (p,. Op) — GOP, XAG
+
+Conjecture is in fact equivalent to the following invariant theoretic matching.
+
+Conjecture 1.11 (Conjecture |7.8)). Let X be a tempered affine homogeneous spherical
+variety with no type N roots satisfying assumption |1.2 (but not necessarily assumption |1.6).
+Then the natural identification ¢ ~ cay identifies the branching divisor Dp, C ¢ over which
+
+(h1)'8 //H — ¢ generically has 2 preimages with the divisor D C Cay given by the vanishing
+of the symplectic Pfaffian Pfx of Conjecture [1.7
+
+In this paper, we check Conjectures and in the following cases.
+Theorem 1.12 (Section |8). Conjectures |1. 7 and hold for each of the following
+
+CASES.
+
+e The diagonal case X = G x G/G;
+
+e The symmetric space X = Glon41/GLy x GLn41;
+e The Friedberg-Jacquet case X = GLan/GLy xX GL;
+e The triple product case X = PGL3/PGLy;
+
+e The Rankin-Selberg case X = GL, x GL,41/GL,;
+e The Gross-Prasad case X = SOn X SOn41/SOn.
+
+1.5. Relation to Other Forthcoming Work. In the course of completing this project, the
+authors learned about similar work undertaken by E. Chen, who in particular formulates
+a generalization of Conjecture [1.9] for general G Hamiltonian spaces, with computations in
+many more cases. ‘The authors also learned of work of Ben-Zvi, Sakellaridis and Venkatesh,
+who study the structure of the cotangent bundle 7*X for strongly tempered X in terms of
+the dual Hamiltonian, independently stating a version of our Conjecture and proving it
+in the strongly tempered case.
+
+1.6. Acknowledgements. ‘The authors would like to thank Yiannis Sakellaridis, Akshay
+Venkatesh, and David Ben-Zvi for helpful conversations. ‘The first author also thanks Ngo
+Bao Chau for pointing him towards Hitchin’s conjectures for symmetric spaces; Eric Chen
+for sharing his work on a similar project; and Sanath Devalapurkar and Spencer Leslie for
+helpful conversations. The second author would like to thank the Department of Mathematics,
+University of Chicago, for the research fund through the Dickson Instructorship.
+
+1.7. Conventions. Throughout, we let G be a reductive group over an algebraically closed
+field k with Lie algebra g, and AH will be a reductive spherical subgroup. We assume that the
+characteristic of k is either 0 or larger than the Coxeter number of G. We will also denote
+by Ca fixed smooth, projective curve of genus g > 2 and L a fixed line bundle on C’ such
+that either L has degree at least 2g, or L = Kc is the canonical bundle. We will take the
+convention that all functors are derived without explicitly writing so.
+
+=============================
+RELATIVE DOLBEAULT GEOMETRIC LANGLANDS VIA THE REGULAR QUOTIENT 7
+
+2. BEILINSON 1-MOTIVES AND FOURIER-MUKAI DUALITY
+
+Classically Fourier-Mukai duality was developed in for abelian varieties. While the
+essential content is unchanged, the natural duality for the Hitchin fibration is Fourier-Mukai
+duality for Beilinson 1-motives, which can be viewed as a mild generalization of duality for
+abelian varieties which incorporates component groups and gerbe structure into the duality
+theory. We will summarize here the relevant results and definitions, referring to Appendix A
+
+in |DPO8|} and Appendix B in |CZ17| for proofs and further references.
+
+Definition 2.1. A Picard stack over a scheme S is a stack P over S with an operation &
+satisfying associativity and symmetry conditions, and inducing a Picard groupoid structure
+on P(U) for any étale U > S, i.e. each P(U) is a symmetric, monoidal groupoid with every
+object being invertible.
+
+Example 2.2. If Cis a smooth projective curve over k, then Pic(C’) is a Picard stack over k,
+with the operation ® being the usual tensor product.
+
+Example 2.3. Let be a commutative algebraic group scheme over S. Then both I’ and the
+classifying stack BI = [e/T) are Picard stacks.
+
+The natural duality for Picard stacks is given by the functor
+(e)’ := Hom/(e, BG,,).
+
+Lemma 2.4 (B.2.2, B.2.3, B.2.4 in |CZ17|). JfT ts an affine, commutative algebraic group,
+then
+
+TY ~ B(I*)
+where I* := Hom(T’,G,,) is the Cartier dual of [. If A is an abelian variety, then AY is the
+dual abelian variety of A.
+
+We now consider the particular case of Beilinson 1-motives. These are certain types of
+Picard stacks which are essentially built up from the classifying stacks of multiplicative type
+eroup, discrete groups, and abelian varieties. ‘They form a convenient class of Picard stacks
+for which dualizability is easy to prove, and they have as important examples the generic
+fibers of the Hitchin map.
+
+Definition 2.5. A Beilinson 1-motive is a Picard stack ? over a scheme with a 2-step
+filtration W, on * over S such that
+
+(1) gro’ (P) ~ BG is the classifying stack for a group of multiplicative type:
+
+(2) gr)’ (P) ~ A is an abelian variety;
+
+(3) er3’(P) ~ T is a finitely generated (discrete) abelian group.
+
+Remark 2.6. In fact, by Lemma B.3.3 of [CZ17], the above filtration splits étale locally on S.
+In particular, any Beilinson 1-motive P over k is isomorphic to a product P~ BG x AxTI,
+where G, A,I’ are groups schemes over k described above.
+
+Lemma 2.7 (Proposition A.6 of |DP08] and Theorem A.4.2 in /CZ17|). Any Beilinson
+1-motive P is dualizable, i.e. There is a canonical isomorphism (PY )Y ~ P.
+
+‘To prove this, one can argue étale locally on S, where P ~ BG x A xT. The result then
+follows from Lemma
+
+=============================
+8 THOMAS HAMEISTER, ZHILIN LUO, AND BENEDICT MORRISSEY
+
+Example 2.8. For C’ a family of smooth projective curves over a base S with a section
+a: S—C, the Picard stack P = Pic(C/S) classifying relative line bundles on C' over S is a
+Beilinson 1-motive. In fact, we can write it as a product
+
+Pic(C/S) = BG, x Jac(C/S) x Z
+
+where Jac(C’/S') denotes the relative Jacobian of C’ over S. Pic(C/S) is self dual, as we can
+see from the fact that G,, and Z are Cartier dual, and Jac(C’/S) is a self-dual abelian variety
+over S.
+
+Let qi, @2 be the natural projection maps
+
+Px PY
+P a
+To a Beilinson 1-motive ?, one can construct a universal bundle Lp on P x PY whose fiber
+over any point of PY = Pic(P) is the corresponding line bundle on P.
+Definition 2.9. ‘The Fourier-Mukai functor FM is the functor
+FM : D°(P) + D°(PY), FR ailGF @ Le).
+
+When ? = A is an abelian variety, this recovers the usual Fourier-Mukai functor.
+When ? = I is a finitely generated, discrete abelian group over a field k and G =
+Hom(I’, G,,) is the Cartier dual of T, the Fourier-Mukai functor is given as follows
+
+D°Coh(T) = @y,epK (Vect;,) + {G-representations}, k(y) (+: G- Gm]
+
+where K (Vect;) denotes the category of complexes of k vector spaces and k(7) is the skyscraper
+sheaf at y € I.
+
+The Fourier-Mukai transform for Beilinson 1-motives, like the case of abelian varieties,
+is almost involutive. The following statement is contained in the proof of Theorem
+A.4.6].
+
+Proposition 2.10. Suppose that P is a Beilinson 1-motive over a scheme S. Then,
+FMopv o FMp = w5/5 @ (—1)*[g]
+
+where g = dimg P is the relative dimension of P over S and wp g is the relative canonical
+
+sheaf on P.
+
+‘The operation of taking dual is functorial. ‘To a morphism f : A — 8, we denote the dual
+map by fY : BY 5 AY.
+Lemma 2.11 (Morphisms of Beilinson 1-motives). Let f : A — B be a homomorphism of
+Beilinson 1-motives over S. There is a natural isomorphism of functors
+
+Proof. The proof is identical to the analogous statement for abelian varieties; for example, one
+
+can find a proof in Prop. 2.3 of Chen and Jiang |CJ18) or the proof of (3.4) in [Muk81}. 0
+
+If f is a closed embedding, then fY is surjective. Let Prym(f’) := BY x,v {Id,}, and let
+? denote the morphism to BY. In this paper, we will apply Lemma 2.11] to the case where
+f: A— 8 is an closed embedding to compute the Fourier-Mukai of the pushforward of the
+structure sheaf O,. In preparation, we consider the following.
+
+=============================
+RELATIVE DOLBEAULT GEOMETRIC LANGLANDS VIA THE REGULAR QUOTIENT 9
+
+Lemma 2.12. For any Beilinson 1-motive A over a scheme S, let e: S — AY denote the
+unit of AY, and let wyavig be the relative canonical sheaf on AY. Then,
+
+FMy(O,) = Cx€* Wav sg
+Proof. See the proof of |CZ17, Theorem A.4.6]. CT
+
+We now consider a class of morphisms of Beilinson 1-motives that behave as closed
+embeddings of abelian varieties.
+
+Definition 2.13. Let A and 8 be two Beilinson 1-motives over S. We say that a map
+f: A > 8 is an embedding of Beilinson 1-motives if it is a faithful embedding of Picard
+stacks.
+
+Lemma 2.14. Suppose that f: A > B is an embedding of Beilinson 1-motives. Then the
+dual map f’: BY > AY is flat.
+
+Proof. w By exactness of the duality functor on Beilinson 1-motives, the map fY: BY > AY
+is essentially surjective. Since fY respects the Picard stack structure, the fibers of fY are all
+isomorphic. Hence, we may apply miracle flatness on an atlas for AY to see that f” is flat
+(see |Sta24| Tags OE9M, 0D41, OEBM, OEBL)). CT]
+
+Corollary 2.15. Let f: A 8B be an embedding of Beilinson 1-motives over a scheme S.
+Denote Prym(f’) = BY xyv S, and consider the Cartesian diagram
+
+Prym(fY) —— BY
+| ff
+S—-——~_. AY
+Then we have
+FMs(f,Oa) = bsWPrym(fY)/S:
+Proof. Note that wav;g pulls back to wprymfvy/s along the map Prym(fY) > BY Lay by
+the triviality of the relative canonical bundle for abelian group stacks. The map f” is flat by
+
+Lemma Hence, the result is immediate from Lemma and Lemma using flat
+base change. [|
+
+We conclude this section with a result on the compatibility of the Fourier-Mukai functor
+with base change.
+
+Lemma 2.16. Let P be a Beilinson 1-motive over S. Let py: S' + S be a proper morphism,
+and put Ps =P xs S" with projection Ps > P also denoted by vy. Let
+
+Gp: Pe, = PY xg S" — PY
+denote the corresponding map of duals, with the dual of Ps and P is taken over S’ and S,
+
+respectively. Then, we have natural isomorphisms of functors
+
+po FM > ~ FM», oy"
+FM» OP, = Ds O FMp>.,.
+
+=============================
+10 THOMAS HAMEISTER, ZHILIN LUO, AND BENEDICT MORRISSEY
+Proof. The proof is a routine calculation using the commutative diagram of maps
+
+q2 q1
+Pei .—— P oy xg! Pe, —> Po
+
+|e | xe |e
+
+PY -—___ P X og PY ——__ > P
+P2 Pl
+We leave the details to the reader. [|
+We will frequently apply Lemma to étale maps y.
+
+3. THE HITCHIN FIBRATION
+
+In this section, we review the relevant geometry and notation for Hitchin systems. ‘This
+material will be standard for readers familiar with chapter 4 of
+
+3.1. Invariant Theory. We adopt the point of view of [Ngol0}, in which the properties of
+the Hitchin morphism are derived in large part from an invariant theoretic package. Consider
+the adjoint action of G on its Lie algebra g. We denote by |g/G] the stack theoretic quotient
+and cg :=g J G:= Speck|g|% the GIT quotient. There is a Chevalley map
+
+An element x € g is called regular if its centralizer in G is of minimal dimension. ‘The set of
+all regular elements of g is denoted by g"®®. We denote the restriction of the Chevalley map
+by
+
+Xo° ig °/G| — Cn.
+
+Consider the centralizer group scheme
+Ig = {(,9) € 9 x G| Ad(g)(x) = 2}.
+
+We denote by JG” the restriction of Ig to g’®8. In [Ngol0, Lemme 2.1.1], it is shown that the
+regular centralizer group scheme J;° descends to a smooth, commutative group scheme Jg
+reg
+
+on c, with an isomorphism (y°)*Jg ~ IG* extending to a morphism yGJce — Ie.
+We have the following invariant theoretic package.
+
+Theorem 3.1 (Chapter 2 of [Ngol0]).. (1) The morphism x¢° : |g" /G] — ¢g is a gerbe
+banded by the regular centralizer group scheme Je;
+
+(2) There exists a section €g : ¢g — |g’®/G] which is G,-equivariant up to a base change
+by the isogeny t'> t?. We will call any such section a Kostant section for G;
+
+(3) Choose a Cartan t C g with Weyl group W. Then the natural map t //W —- ce
+induced by the restriction of functions k\g|° — k\t]}" is an isomorphism, and the latter
+is isomorphic to an affine space A’? for rg = dim(t) with G,, acting by exponents
+eV, ..., en on the coordinates;
+
+(4) The regular centralizer group scheme Jq admits an open embedding Jg > Jp for Jp
+
+the smooth, commutative group scheme
+Ww
+n= Res, ,(T x t)™.
+Here Res: (I x t) denotes the Weil restriction and W acts diagonally on T x t. The
+
+wmage of this open embedding is described explicitly in loc cit. In particular, this
+embedding 1s an isomorphism when G has derived group simply connected.
+
+=============================
+RELATIVE DOLBEAULT GEOMETRIC LANGLANDS VIA THE REGULAR QUOTIENT 11
+
+3.2. The Hitchin Moduli Space. Now, we fix a smooth projective curve C’ over k with a
+line bundle L on C' of which is either the canonical bundle on C’ or else has degree at least
+2g. Then, we define the moduli stack Meg to be the mapping stack
+
+Ma = Maps(C; |gr/G])
+where g, = 9g & L is the twisted Lie algebra. The comparison map yg induces a fibration
+he Me — Ac
+
+where Ag = Maps(C, (eg)) ~ @;H°(C, L®*) is an affine space. Here, the exponents e@ are
+the weights described in Part (3) of Theorem |3.1
+
+After choosing a square root L!/? of L, the section €g in Part (2) of Theorem [3.1] induces a
+section of the Hitchin fibration hg which we denote by |eg].
+
+We can abelianize hg by introducing the structure of a “weak abelian fibration.” Define
+a Picard stack Pg over Ag which, for any S point a: S x C > (cg), of Ag, has S points
+given by
+
+Pa(S) = {a*(Jq)-torsors on C x S which are flat over S}.
+
+Then, Pg is a smooth, commutative group stack, and the morphism yGJq — Iq defines an
+action of Pc on Mg. Over a large locus, this determines the structure of Mg. Namely, let ®
+denote the collection of roots taken with respect to the fixed Cartan t, and let Dg = ([Iynceg da)
+denote the discriminant divisor in c. We define the following subvarieties of Ag
+
+Definition 3.1. Let AG" C Ag denote the subvariety of the Hitchin base whose fk points
+classify a: C — (eg), for which Pg, is a Beilinson 1-motive and the fiber Mgq = ha'(a) is
+completely contained in the regular locus M@°.
+
+We also let Ax denote the subvariety of Ag whose k points are maps a: C' > (cq)z for
+
+which the image a(C’) is not completely contained in, to the discriminant divisor (Dq@)r.
+
+In $4.7], Ngo defines an open subset of the Hitchin base, which consists of points
+a: C — (eg), for which the image is transverse to the discriminant divisor (Oq),. However,
+for technical reasons we will define a larger open set which captures this transversality
+property on every simple factor of G. We do so as follows:
+
+Let a: Z(G) x G°* — G denote the natural map, where G°* C G is the derived subgroup
+of G. Let 3 = Lie Z(G) denote the Lie algebra of the center of G, and let G¢* = J]; GS"
+denote the decomposition of G°* into simple factors, each with GIT quotient ¢; := caer.
+Then, a induces an isomorphism of GIT’ quotients .
+
+3x][c-c,
+
+and hence, an isomorphism of Hitchin bases
+
+a
+
+Definition 3.2. For any semisimple and simple group G, let Ag C Ag denote the subset of
+a: C — (eg)_ whose image intersects transversely with the discriminant divisor (Og),. For
+G reductive, the diamond locus A® C Ag will denote the image of the product of diamond
+loci
+
+Az x |] Agee:
+
+under ay.
+
+=============================
+12 THOMAS HAMEISTER, ZHILIN LUO, AND BENEDICT MORRISSEY
+
+Remark 3.3. The simplest case in which the diamond locus A% C Ag in Definition |3.2| differs
+from the definition of |Ngo10} §4.7] is the case G = G, x G, is a product of simple groups Gj.
+
+In this case, AZ = AY _ x A&, while the diamond locus in the sense of loc. cit. is the set of
+
+( — (a1, 2): C' > (cq, )z x (CG, )z
+
+such that a; and ag intersect the discriminant divisors (Og, ); transversely, and for every
+x € C, a,(x) and a(x) are not both contained in (De, )z.
+
+Lemma 3.4. (|Ngol0} Prop. 4.7.1, Prop. 4.7.7|) We have a sequence of (nonempty) open
+inclusions AZ C AS? C AG.
+
+By definition, over the open locus A@", Pa acts on Mg simply transitively. In particular,
+a choice of section |é€g] determines an identification Mg ~ Pg over AB”.
+
+3.3. Dolbeault Geometric Langlands (The “Classical Limit” of Geometric Langlands). One of the important geometric features of the moduli stack of Higgs bundles is the
+mirror symmetry between the Hitchin moduli spaces for G and GY. While there are are many
+well-studied faucets of this relationship, in this paper we will focus on predictions related to
+SYZ mirror symmetry, which in particular predicts that the Hitchin fibrations for G and for
+GY are generically dual abelian fibrations in the sense of Section |2| The following theorem
+can be seen as a statement of (generic) SYZ mirror symmetry for the Hitchin moduli space.
+
+Theorem 3.2 (Hausel-Thaddeus for G = SL,, PGL,, over C; Donagi-Pantev
+for reductive algebraic groups G over k = C; Chen-Zhu for reductive algebraic groups
+G in characteristic p greater than the Coxeter number of G.). Choose a W equivariant
+non-degenerate pairing t x tY > k, and use this pairing to identify Ag ~ Aq. We have
+PY ~ Pev over A®, where dual is taken in the sense of Section|2 In particular, there is a
+Fourter-Mukai functor
+
+FM : D’Coh(P¢/AS) 4 D’Coh(Pev /ASy)
+which is an equivalence of categories.
+
+Remark 3.5. The dualities proven above only prove the equivalence using the definition of the
+diamond locus in §4.7] (see the discussion around Definition |3.2). However, it is easy
+to show that their results apply to the larger open set A Indeed, putting G = Z (G) x Ge,
+the map G —> G induces a short exact sequence
+
+Ls Poa Peal
+where Z = []; Z(G$*"). By the above results, the dual sequence at a € Ay is identified with
+1 Pa, Pavg 7 Pav 1,
+from which we can identify PG, ~ Pava
+
+Remark 3.6. Theorem [3.2] is often referred to as being (a generic version of) the classical limit
+of the de Rham geometric Langlands correspondence. That is, there is (roughly speaking)
+a one parameter degeneration of a category of D-modules on Bung(C) to a category of
+coherent sheaves over the moduli stack of Higgs bundles on C’. It is expected that the
+de Rham geometric Langlands correspondence should degenerate to a Fourier—Mukai type
+correspondence over the Hitchin moduli space which when restricted to Aj” agrees with the
+
+=============================
+RELATIVE DOLBEAULT GEOMETRIC LANGLANDS VIA THE REGULAR QUOTIENT 13
+
+correspondence above upon identifying Pg| Ag with Mo| aot See for example [DP12\ §2) for
+
+a discussion.
+
+An alternative viewpoint on these results is that there are different versions of the geometric
+Langlands correspondence corresponding to the three closely related moduli stacks: The
+Betti moduli stack of Betti local systems on a curve C' (when working over k = C), the de
+Rham moduli stack of principal bundles with flat connection on C’, and the Dolbeault moduli
+stack of Higgs bundles on C’. ‘These are closely linked over k = C in that the first two are
+complex analytically isomorphic and there is a homeomorphism (provided by non-abelian
+Hodge theory) between the topological moduli spaces corresponding to each of these moduli
+stacks, which is a diffeomorphism on the smooth locus.
+
+3.4. The Case G = GL,. In this section, we make the material above explicit for the group
+G = GL,,. In this case, we have a theory of spectral curves, which simplifies the description
+of regular centralizers and of the commutative group scheme ?. In Section [5] we will make
+brief use of the theory of spectral curves to compute the Dirac-Higgs bundle.
+
+The GIT quotient cg is given by the affine space Spec(A) for A = klay,...,a,]| with a; the
+degree 7 elementary symmetric polynomial. The Chevalley map y : |g/G] — cg sends a
+matrix to (the coefficients of) its characteristic polynomial. A point x € g is regular if and
+only if x has a Jordan decomposition with distinct Jordan blocks having distinct eigenvalues.
+
+The cover t > cg is a finite flat cover of degree n!. However, in this setting, there is an
+intermediate cover. That is, we put sg = t // S,_1 = Spec B for
+
+B= Ala) /(c" —aye7"* +... + (—1)"az).
+Lemma 3.7. We have an isomorphism Ja ~ Res{o(Gm x Sq) over tq.
+At the level of moduli spaces, we have Ag = @%_, H°(C, L®") and Mg is the moduli space
+of pairs (E,@) where E is a vector bundle of rank n and ¢ isa map ¢: E > E®@L. The
+
+Hitchin map sends (EF, @) to the characteristic polynomial of ¢.
+Let C be the base change of the diagram
+
+C nn : (Sa)
+
+| |
+
+Ag xX C —> (eg)z
+
+and for any a € Ag, let C, denote the restriction of C to {a} x C. Lemma|3.7| implies the
+following well-known result.
+
+Proposition 3.8. There is a natural isomorphism Pg ~ Pic(C/Ag) where the latter is the
+relative Picard stack of C’ over Ag.
+
+4. ‘THE RELATIVE HITCHIN FIBRATION
+
+In this section, we study the relative Hitchin fibration using the regular quotient as our
+principal tool. ‘Throughout, we compare to previous work of two of the authors on the regular
+quotient for the symmetric space [HM24]. For the entirety of this section, X = G/H will
+denote an affine homogeneous spherical variety with no type N roots. We will discuss the
+tempered condition in Section after which we will assume X to be tempered in the sense
+of Definition
+
+*There are some issues of normalization which we ignore in the remark.
+
+=============================
+14 THOMAS HAMEISTER, ZHILIN LUO, AND BENEDICT MORRISSEY
+
+4.1. Invariant Theory. Let h+ = (g/h)* C g* be the orthogonal complement of h C g. The
+cotangent bundle can be expressed by T*X = G xq h~. We identify g* ~ g via the Killing
+form, and view h*+ C g. The group H acts on the vector space h~ by the restriction of the
+adjoint action. We have an isomorphism of stacks [7*X/G] ~ [4+ /H].
+
+Example 4.1. Let 6: G — G be an involution on G and (G°)° Cc H Cc G®. Then, we can
+identify h+ with the (—1)-eigenspace of @ acting on g.
+
+This stack admits a GIT quotient which we denote by ¢ := T*X / G~ + / H, whose
+geometry was studied by Knop using the spherical root system. ‘To state the result, we
+introduce the canonical torus of X. Fix B C G a Borel and let X C X be the open B orbit
+in X. We can define the parabolic P(X) to be the stabilizer of X in G. Let U(X) c P(X)
+and U C B be the unipotent radicals of the respective parabolics. The quotient U(X )\ P(X)
+acts on U \X through a torus, which we call A. ‘The torus A carries a root system ®x, which
+we will call the spherical roots of X, with Weyl group Wx, which we call the little Weyl group
+of X. Let a = Lie(A). We now state Knop’s statement on the GIT quotient.
+
+Theorem 4.2 ({Kno90], Page 12). There is a natural isomorphism ¢ := T*X |/'G~ a* | Wx.
+Moreover, a* // Wx is isomorphic to an affine space A" for r = dim(a*) the rank of hte
+spherical variety, with G,, acting by exponents e1,...,e, on the coordinates.
+
+Proof. The first claim is proven in |Kno90\ Page 12]. The second follows from the Chevalley—Shephard—Todd theorem as Wx acts as a reflection group on a’. [I]
+
+Remark 4.3. Recall that in this paper we restrict to characteristic zero ground field k. This
+is, in large part, because ‘Theorem is only known in general under this restriction on
+characteristic. In the case of symmetric varieties (see example |4.1}), P. Levy has proved in his
+thesis that Theorem [4.2] holds in good characteristic. In general, we expect that Theorem |4.2
+holds for characteristic p > 0 large enough when the spherical variety X admits an integral
+model.
+
+4.2. Regular centralizers and the tempered condition. In this section, we define the
+regular centralizer group scheme and use it to formulate some equivalent definitions of when
+an affine spherical variety is tempered.
+
+Let I Cc H x h* denote the centralizer group scheme
+
+I = {(h,x) | Ad(h) «2 =z}.
+
+Let (h+)"°8 C h~ denote the open subscheme of elements x € h~* such that the dimension of
+the centralizer group scheme dim(J,) is minimal. Let J"? be the restriction of I to (h+)"°.
+
+Definition 4.4. We say an affine homogeneous spherical variety X = G/H is tempered if
+the regular centralizer group scheme /' is abelian.
+
+Throughout, we will make the following assumption on I.
+Assumption 4.5. The centralizer group scheme I is flat over (h*)*®.
+
+We expect that assumption [4.5] holds for all tempered spherical varieties. It is proved to
+hold in the case of symmetric spaces in |HM24} Prop 3.15]. For all cases we consider in this
+paper, assumption [4.5]is easily verified.
+
+Under assumption |4.5} we have the following equivalent conditions for X to be tempered.
+
+=============================
+RELATIVE DOLBEAULT GEOMETRIC LANGLANDS VIA THE REGULAR QUOTIENT 15
+
+Proposition 4.6. Let X = G/H be an affine homogeneous spherical variety without type N
+roots satisfying assumption |4. 5| Then the following are equivalent.
+
+(1) X is tempered;
+
+(2) The regular locus (h~)'®8 includes into the regular locus (g*)"®;
+
+(3) The parabolic P(X) of Section|4. 1 is a Borel;
+
+(4) The Arthur SL for the dual Hamiltonian MY is trivial.
+
+Proof. Let L(X) be the Levi factor of P(X) (defined in §4.1). By Theorem 9.12],
+the centralizer of a* in GY is isomorphic to the dual Levi L(X)’, where here we identify
+a* C g* ~ g’. We note that in loc. cit. there is an additional assumption that the morphism
+of dual groups is “very adapted”. We assume that our map of dual groups is chosen to satisfy
+this property; we can do so by ‘Theorem 9.7 of loc. cit. Under the identification g ~ g*, a*
+has abelian centralizer in G if and only if it has abelian centralizer in GY. Hence the generic
+fiber of /*°§ is abelian if and only if L(X)M 4H is abelian. Since this sits in a short exact
+sequence
+
+lo L(X)NH Oo L(Xx)- AR 1
+
+This can be abelian if and only if the Levi L(X) is solvable, which holds if and only if D(X) is
+abelian. The latter is the case when the centralizer of a* in G is a torus, so that the regular,
+semisimple locus in h+ maps into the regular, semisimple locus in g*. By assumption |4.5| the
+generic fiber of /*®* is abelian if and only if /’°® itself is a smooth commutative group scheme.
+The equivalence of (1), (2) and (3) now follows. The equivalence of (3) and (4) is discussed
+
+L
+
+in [SV17) §3.6].
+
+Remark 4.7. By Property the property of X being tempered is equivalent to (h1)"°? C
+(g*)*°8; however, it is not true that
+
+(4.1) (Hy = (g* PE HY
+
+For example, in the triple product case X = PGL3/ PGLS, the point
+
+(00 o)-(0 0) (0)
+
+is contained in (g*)"? but is not contained in (h~)'®.
+We note, however, that in the case when X is a symmetric space, [4.1] follows from |Lev07,
+Lemma 0.5}.
+
+The name “tempered” is justified by the following folklore conjecture, which is attributed
+
+to Sakellaridis and Venkatesh, and was communicated to the authors independently by 5.
+Leslie, C. Wan, and Y. Sakellaridis.
+
+Conjecture 4.8. Let X = G/H be an affine homogeneous spherical variety without type N
+roots. The following are equivalent.
+
+(1) X is tempered in the sense of Definition 4.4}
+
+(2) Over a local field, every discrete series matrix coefficient of G(F’) is integrable over
+H(F) modulo the center;
+
+(3) Over a local field, as a representation of G(F), the spectral decomposition for L*(X (F))
+belongs to the set of tempered representations of G(F).
+
+=============================
+16 THOMAS HAMEISTER, ZHILIN LUO, AND BENEDICT MORRISSEY
+
+We note that Benoist and Kobayashi have studied tempered-ness as a property of Gspaces in a series of papers [BK22]. In particular, we note that the criteria of
+Conjecture 4.8] was independently reached and proved by Benoist and Kobayashi in |BK21}
+Theorem 1.1] and Corollary 1.3] for real, semisimple groups.
+
+Lemma 4.9. For X a tempered affine homogeneous spherical variety with no type N roots,
+the little Weyl group Wx is a subgroup of W.
+
+Proof. Consider the canonical embedding a* C t*. The little Weyl group can be presented as
+the subgroup Wx C Nw(a*)/Zy(a*) Definition 22.5]. In particular, if Zw(a*) = {1},
+then the natural map
+
+realizes Wy as a subgroup of W. Identify t* ~ to with a Cartan to C g so that a is identified
+with ag C h*. Then, Zw(a*) = {1} when Zg(ao) N Na(to) = Ze(to). This follows because,
+by our assumption that regular locus maps to regular locus, aj) ° C t,°, and so the two have
+the same centralizer in G. [|
+
+We note here that the condition that X be homogeneous, affine, and tempered seems very
+closely related to property that the natural map ¢ — ¢g induced by the embedding h* C g’*
+be a closed embedding. Indeed, we make this a conjecture:
+
+Conjecture 4.10. For X a tempered affine homogeneous spherical variety, the natural map
+¢— cq induced by the embedding h~ C g* is a closed embedding.
+
+Remark 4.11. Conjecture holds when we further assume X is a symmetric space by
+HM24!} Lemma 2.27] and when we further assume X is strongly tempered (see 94.5).
+
+Remark 4.12. By Zariski’s Main Theorem, it suffices to show that the map ¢ maps generically
+one to one onto its image, and so Conjecture is equivalent to the property that, for
+all x,y € a* which are conjugate under W, we also have that x and y are conjugate under
+Wx CW. Therefore, Conjecture can be seen as a condition that Wx be as large as
+possible inside W (contrasting, for example, the case of horospherical varieties).
+
+From here on, we will assume that the conclusion of Conjecture [4.10] holds. This condition
+will be crucial to our statements and calculations of duality, and it will be clear in all examples
+we consider.
+
+Now, let P(X )/U(X) — A be the projection of Section By Proposition |4.6} the
+parabolic P(X) is a Borel. Hence, we have a map T — A. In fact, for tempered affine
+spherical varieties X, we have the following relationship between the canonical tori and
+regular centralizers.
+
+Lemma 4.13. If X is tempered, then the centralizer Cy(a*) of a* C h~ in H is identified
+with the kernel of the projection 'T —> A.
+
+Proof. Choose a Borel B C G for which X = BH/H is open in X and let TC B bea
+maximal torus. ‘The isomorphism 7’ ~ T’ determined by the Borel B identifies the map
+T > A with the largest quotient of T which acts on |B, B]\\(BH/H), which is to say, TN H.
+Moreover, up to this choice of identification, we have Cg(a*) = T by the tempered condition.
+Hence Cy;(a*) = HT is the centralizer of a*, as desired. [|
+
+For tempered spherical varieties, we have the following preliminary descent result for the
+regular centralizer group scheme /*°® on c.
+
+=============================
+RELATIVE DOLBEAULT GEOMETRIC LANGLANDS VIA THE REGULAR QUOTIENT Li
+
+Lemma 4.14. There is a smooth, commutative group scheme J™ over c™®® such that there is
+a canonical isomorphism
+
+(ats \* ~ T*2| (girs
+where y": (h~)' > ch is the restriction of y to the regular, semisimple locus in h~.
+
+Proof. As the regular centralizer group scheme /*°*is abelian, the proof of |Ngol0} Lemme
+2.1.1] carries over to this setting as H acts transitively on the fibers of y"*. [|
+
+We note that because H (or even its normalizer Ng(H)) does not act transitively on the
+fibers of h+ — ¢, it is not obvious that J? descends to a group scheme on c. This will be
+shown in Proposition
+
+4.3. The regular quotient. Let V be a vector space and let H be a smooth reductive group
+(or a smooth algebraic group with H® reductive) acting on V. The regular locus of V and
+regular centralizer group scheme for V can be defined in the usual way, with Jyyv C H x V
+the centralizer group scheme, and V™® C V the open subvariety consisting of points v € V
+for which dim(J7,y)2 is minimal. Let Iz) := In,v|vres be the restriction of the centralizer
+eroup scheme to VS. In an unpublished work, Ngo and Morrissey constructed a quotient
+
+V*°s //H through which the quotient map [V"®/H] > V / A factors |MC22) "| In |HM24!
+
+$3.1], the following statement was proved.
+
+Theorem 4.15. ( Corollary 3.4|) Let V be a vector space with a linear action of a
+reductive group H such that the regular centralizer group scheme Ivy is flat over V*8, and
+the projection map V8 —+ V /'H is flat. Then, there exists a unique scheme V* //H and
+morphism V*8/H — V* //H characterized by the following properties:
+
+(1) The stack |V*°®/H| is an fppf gerbe over V*® //H.
+(2) The natural map |V"°®/H| + V /H factors uniquely through V*° //H, and the map
+V's //H + V /FH is quasi-finite.
+
+The proof is a simple application of a rigidification theorem of Abramovich, Olsson, and
+Vistoli (cf. Theorem A.1]), which was first used by Peén-Nieto and Garcia-Prada
+to prove the existence of the regular quotient in the case of symmetric spaces in
+Note in particular that the above result claims that the quotient V"* //H is a scheme; in the
+more general setting of [MC22], their quotients are a priori DM stacks.
+
+We will be interested in the case of a tempered, affine spherical variety X = G/H with no
+type N roots, in which case we take V = §+ with the adjoint action of H. In the case of
+symmetric spaces, this regular quotient was computed explicitly in §3.4]. These spaces
+were essentially given by certain non-separated covers of c, as illustrated by the following
+example.
+
+Example 4.16. Consider the case X = GLo/(G,, x G,). We identify h> ~ A? and the action
+of H =G,, x G,, on A? factors through the hyperbolic action of G,, on A’; that is, (x,y) € H
+acts on (a,b) € A* by (2, y)-(a,b) = (<a, 7b). The regular locus is given by (h-)ree = A?\ {0},
+with the map (+)? — ¢ being given by (a,b) 1 ab. It is easy to see that there are two
+regular orbits over 0 € ¢ corresponding to the two coordinate axes in A’. In particular, the
+
+regular quotient (h+)'°8 //H is the affine line with doubled origin. (See figure 11)
+
+3In fact, their results claim to construct such a quotient even if V is just assumed to be affine, normal
+(and not necessarily a vector space).
+
+=============================
+THOMAS HAMEISTER, ZHILIN LUO, AND BENEDICT MORRISSEY
+
+tym “ : ,
+|
+(5+) - =.
+
+FIGURE 1. (Left) The orbits of H = S(G,, x G,,) acting on (h*)"S ~ A? \ {0}. Note the
+two orbits, ony in blue and red, whose closure includes the (non-regular) closed orbit {0}.
+The regular quotient for this symmetric pair (pictured right) is the affine line with doubled
+origin.
+
+In fact, the Friedberg-Jacquet case X = GL»2,/GL, x GL, in general was considered in
+HM24| Example 3.43]. Namely, the spherical root system is of type B,, and so there are
+two Wx orbits of root hyperplanes in c. In |HM24} Proposition 3.45], we computed that for
+S),3 C ¢ the divisor corresponding to the orbit of the short root, we have
+
+(h-)'*§ /H=c [I «.
+
+t\QDns
+is the gluing of two copies of ¢ away from the divisor D,g¥.
+Corollary 4.17. The regular quotient (h+)'? //H exists and is a scheme.
+
+Proof. By Theorem and Assumption [4.5] it suffices to show that the map (h~)"* > ¢ is
+equidimensional. We conclude this from the following stronger result. L
+
+Lemma 4.18. The map y: h~ — ¢ is flat.
+Proof. By Theorem 3.1], the morphism
+o2X =G x" f- oe
+induced by the adjoint action of G is equidimensional. Therefore, pz is flat by miracle flatness.
+The group G acts on 7*X over c, and so the map p factors through the map
+iy]: (7*X/G] = [b4/H] >
+
+which is therefore flat. As the projection map h* — [h~/H] is faithfully flat, we deduce that
+y is also flat. [
+
+We end this section with a conjectural description for the regular quotient of the action of
+H on §~ away from a codimension 2 locus in ¢. In Section [8| we will verify this conjecture in
+several cases of interest.
+
+Conjecture 4.19. Away from a codimension 2 locus in ¢, the regular quotient (h+)'°8 //H is
+identified with a gluing of two copies of ¢ away from a divisor Dy, C ¢, 7.€.
+
+(b-)"§ JH ~ec [[ ¢ away from a codimension 2 locus in ¢
+c\Dns
+
+=============================
+RELATIVE DOLBEAULT GEOMETRIC LANGLANDS VIA THE REGULAR QUOTIENT 19
+
+As a consequence of Theorem 3.37] together with the classification of symmetric
+spaces, Conjecture holds for X any symmetric space (not necessarily tempered and
+possibly with type N roots). Moreover, for X as above with G a simple group which is not
+of type D»,, there is no need to remove a codimension 2 locus of c.
+
+We will verify Conjecture for several cases of interest in Section [8]
+
+4.4. Description of regular centralizers for tempered affine spherical varieties. In
+this section, we will prove a result completely analogous to [HM24| Theorem 4.19] in the
+setting of tempered affine homogeneous spherical varieties X with no type N roots satisfying
+Assumption |4.5} As a corollary, we will show that the regular centralizer scheme /'°?, which
+a priori only descends to §+ //H, actually descends to ¢. From this result, we will deduce
+some basic results on the geometry of the relative Hitchin fibration. In particular, we will use
+our description to deduce a relation between the regular centralizers for X and the regular
+centralizers for G.
+
+Recall that T — A denotes the map on canonical tori, and t = Lie(T) and a = Lie(A)
+their Lie algebras. Let a* — t* be dual to the canonical projection, and let a; C t* be the
+image of this embedding. For every v € W/Wx, we let a*¥ = v(aj) C t* for bv € W a lift of v.
+Of course, the image a*® C t* is independent of the choice of lift since a* is Wx stable.
+
+Lemma 4.20. There is a decomposition
+CXwt= |) a
+
+and the subvarieties a* are the distinct (but not disjoint) components of this fiber product.
+
+Proof. It is immediate that there is an embedding
+(4.2) LJ act xc
+veWw/Wx
+
+whose image is closed. Moreover, over c"*, both Urew/wy (a5 )"°% > 8 and (t*)"® x,,¢ + oP
+have fibers of size |W]. Hence the two sets are equal over c’®®, and by the closedness of the
+embedding (4.2), equality holds. CI]
+
+Corollary 4.21. The morphism
+
+(4.3) tx,,.ca
+
+induced by the canonical map 'T — A is defined over c.
+
+Proof. Identical to Corollary 4.9]. [|
+
+For every v € W/Wx, choose a lift 7 € W and let C, C T be the kernel of the composition
+
+T3T3 A, where IT’ — A is the canonical map. The group C, is independent of choice
+of lift 7 since Wx normalizes C, C 'T. We are now ready to state a characterization of the
+regular centralizer group scheme J. We must first make the following choice:
+
+e Fix a W-equivariant isomorphism of vector spaces t* ~ t so that, if a, C t is the
+image of a* under this identification, then t = Lie(C,) © a,.
+Recall that by Corollary |4.21| the canonical morphism (4.3) is defined over c. This
+morphism restricts to isomorphisms a, — a for each y € W/Wx. As in the case of symmetric
+spaces, the quotient W/W x admits canonical representatives.
+
+=============================
+20 THOMAS HAMEISTER, ZHILIN LUO, AND BENEDICT MORRISSEY
+
+Proposition 4.22. For each coset v € W/Wx, there exists a unique lift wy € W of v such
+that the following diagram commutes
+
+——
+
+(4.4) a; —>tx,, ¢
+
+[ow
+
+Can
+t X<, ¢ ———> a
+
+Proof. Note first that all morphisms in the diagram (4.4) are defined over c. In particular,
+identifying a; ~ a using the canonical map, for any lift 7 © W, we may apply |HM24) Lemma
+4.10] to identify the map
+
+Can
+
+a, >t Xe. b> a
+with multiplication by some element of Wy on a,. In particular, there is a unique Wx
+translate of v for which this map is equal to the canonical identification a, ~ a. [
+
+Recall from Lemma that there exists a smooth commutative group scheme J™ over
+cS, Since # is closed in G, there is a closed embedding J™ — J@|eree for JG = Jeles. Recall
+our notation
+
+Iq = Res,(T x t)"”
+for the Weil restriction from Theorem 3.1} Analogously, we denote
+Jn = Res*(A x a)"*
+
+This group scheme was first considered for G varieties in - we summarize his theory
+later in Theorem
+
+Theorem 4.23. There exists a map
+BO: Jal, + Jax
+
+such that J™ is the kernel of v
+
+creg.
+We start by identifying the image of J™ in Jp.
+Proposition 4.24. The image of J™ in Jp|, is explicitly described by
+
+Ww
+
+(4.5) J ~ ( Cp Res, (C, x a.) C Res." (T x (tx, ¢))""
+vEew/Wx
+
+Proof. We must first recall how the morphism of Theorem |3.1| part (4) is defined. We follow
+
+the exposition in the proof of |Ngol0} Proposition 2.4.2]. To describe this morphism, it is
+
+equivalent to describe the corresponding morphism 77[g° — T x g"®, where
+
+g={(x,B)|x2 eg, Bisa Borel of G, and x € Lie(B)}
+
+and the projection 7, : g — g is the Grothendieck-Springer resolution. For this, |Ngo10|
+Lemma 2.4.3] shows that JG", C B for any pair (x, B) in g"*. The corresponding morphism
+
+* preg
+
+Tala? + T x g* at a point (x, B) comes from the map
+Ig, 2 B- B/|B, B] =T.
+Now consider the composition
+
+(4.6) J > Je|. Res. @'(T X (€ Xen ),
+
+=============================
+RELATIVE DOLBEAULT GEOMETRIC LANGLANDS VIA THE REGULAR QUOTIENT 21
+
+where the second map is the Galois description of Jg¢ from part (4) of Theorem }3.1} Let
+(h+)*°8 denote the base change of the Grothendieck-Springer resolution
+
+(Hr) 9 t X eq ¢
+
+(h-)tee LC
+By Lemma 4.20} we Can express (h_)r8 as a union of components
+y= Yo OE
+
+vEew/Wx
+Let (7, B) € ht with x € (h+)'8 N g's. The image of a point (g,x7, B) € mil’ is contained
+in the image of
+TOHCTXT
+
+where T’ = Ce(a). Hence, for spherical Borels B (those which have a dense orbit in X = G/H),
+TI’ # is carried to the kernel C, by Lemma Our choice of identification t* ~ t forces
+
+this to happen over (h-)4. By W-equivariance, it is now easy to check that J™ is identified
+with the group scheme (4.5) over c*°S. [|
+
+Proof of Theorem|4.23 We will first construct a morphism J: Jz|, > Ja with W stable
+kernel, using an identical argument to |HM24| Theorem 4.16]. Namely, let S be a ¢ scheme,
+and consider an S point x € (Jp|.)(S), which is the data of a W-equivariant map
+
+Ex: SX tT X (t Xe, €).
+
+The restriction of €, to the component S x, a, can be composed with the canonical map
+T x (tx, ¢) > A x a to give a Wy equivariant morphism
+
+SxX.a, 9A Xa.
+
+Identifying a; ~ a using the canonical map, this produces 0(€) € J4(S). It is now elementary
+to see that ker(W)|,ez matches the description (4.5) over the regular semisimple locus. [|
+
+Definition 4.25. Let Jy C JA be the image of Jg under the map Jp|, > Ja of Theorem|4.23]
+We define the smooth, commutative group J over ¢ to be the kernel of the map Jg - Jx.
+
+Lemma 4.26. The group schemes Jg|. and Jx are smooth over c.
+
+Proof. As these groups are open subschemes of the smooth ¢ group schemes Jp|, and J4,
+respectively, it follows they are smooth over ¢ as well. [ |
+
+Lemma 4.27. The group scheme J is flat, and the inclusion J + Jg|, is a closed embedding.
+
+Proof. The projection Jg|, — Jx has equidimensional fibers as the fibers of J are, by
+construction, equidimensional over c. As both are smooth, miracle flatness implies that this
+projection is flat. Finally, as J is the kernel of this map, it sits in a Cartesian diagram
+
+J ——> ]
+
+1 |
+
+Ja) —~ Jy
+
+=============================
+22 THOMAS HAMEISTER, ZHILIN LUO, AND BENEDICT MORRISSEY
+
+Hence, by stability of flatness under base change, J is flat. Since closed embeddings are
+stable under base change, it also follows that J is closed in Jg|;. []
+
+Proposition 4.28. Recall that y: (h+)"°8 — ¢ is the Chevalley map restricted to the regular
+locus of h+. Then, there is a canonical isomorphism y* J ~ I°°S.
+
+Proof. Since J|,ree = J** by Proposition and y* J = [| ree by Lemma |4.14| it follows
+that we have a commutative diagram
+
+=
+
+\* J [ts
+
+~~
+
+x" jt . [res
+
+creg
+
+Since J is flat, J is dense in J, and since J is closed in Jg|,, it follows that the closure of
+VJ* in yG@Jq is x*J. Similar, by Assumption [4.5] we have that J*°* is the closure of J* in
+Iq°. Therefore the result follows. a
+
+Knop studied the group scheme J in [Kno94] [Kno96]. We let J, C Ja be the subgroup
+scheme consisting of the fiberwise neutral component of Jy. Knop proved:
+
+Theorem 4.1. (1) ({Kno96| Theorem 7.7|) Open affine subgroups of Ja are in bijection
+with root data on A with Weyl group Wx, with a root system ® corresponding to the
+unique open affine group scheme Je C Jz having global sections
+
+(4.7) H°(c, Je) = Hom(%,(A)/Z-,6,,) = Z(G).
+
+where G is the reductive group with torus A and root system ®.
+
+(2) ({Kno96} Theorem 4.1]) There is a natural action of J on the cotangent bundle T*X
+over the GIT quotient c= T*X /G.
+
+(3) ({Kno96) Theorem 7.8]) Let Jy"°? C Jk denote the open affine subgroup scheme
+corresponding to the spherical root system with the normalization of loc cit.
+Then, 5 ee is the largest open subgroup of Jx to which the action of J, on T*X
+extends.
+
+The setting of Knop’s above theorems is quite general, even holding for X a general
+G-variety. We restrict now to the case of X = G/H a tempered affine homogeneous spherical
+variety with no type N roots. In this case, we have an action of Jy on T*X =h+ xyGas
+follows. Let Jg|, act on h- x G by letting € € Jg|, act on (x, g) € > Xq G through lifting
+€ (uniquely) to an element € € Ig, and acting by
+
+We note that if € € J C Jg|-, then (x, &g) = (€-!x, 9) = (x, g). Hence, the action descends
+to an action of the quotient Jy. As a consequence, we deduce the following corollary of
+
+Theorem [4.1{3).
+
+Corollary 4.29. The open embedding Jx — Jk identifies Jx with a subgroup of Jy"°”.
+
+=============================
+RELATIVE DOLBEAULT GEOMETRIC LANGLANDS VIA THE REGULAR QUOTIENT 23
+
+The inclusion Jy @ J-"°? is not an equality in general. Indeed, this is closely related to
+
+the discrepancy between the normalization of the spherical root system due to Knop and the
+normalization of the spherical root system due to Sakellaridis and Venkatesh, see Section 2.1
+of [SV17]. We thank Yiannis Sakellaridis for pointing us towards this phenomena. We make
+the following conjecture:
+
+Conjecture 4.30. For X = G/H a tempered affine homogeneous spherical variety with no
+type N roots, the group scheme Jx is given by the subgroup of Jerr corresponding to the
+Sakellaridis- Venkatesh normalization of the spherical root system under part (1) of Theorem
+
+4-1
+
+In particular, Conjecture [4.30] predicts that the data of the spherical root system of X,
+with the Sakellaridis- Venkatesh normalization, is encoded entirely by the regular centralizers.
+
+Theorem 4.31. Let X = G/H be a tempered, affine homogeneous spherical variety with no
+type N roots satisfying Assumption |4. 5| Suppose further that G is of adjoint type and the
+associated group GY. of Knop and Schalke (see Theorem 7.3]) is equal to the full dual
+group GY = GY. Then, Conjecture |4.30 holds.
+
+Proof. Since Jy C J$"°? is an inclusion of affine group schemes, it suffices to check H°(c, Jx)
+agrees with (4.7), namely that H°(c, Jy) = 7(G¥). We do so by studying the surjective map
+H°(c, Jg|.) + A°(c, Jx).
+
+The set of global sections for H°(cg, Jg) consists of
+H" (ca, Ja) = Z(G)
+where z € Z(G) represents the constant map é: t— T. For any é: t— T, the map
+
+Jag — Jel. 7 Ix
+
+induces a map on global sections sending € to the map € making the following diagram
+
+commute
+L E
+q ——>
+
+where the left vertical arrow a —> t is a suitable choice of section of t > a over c. Hence, the
+map on global sections is the map
+
+ora
+
+Z(G) c TY > AMX
+
+induced by the canonical map ‘IT’ — A. When G is of adjoint type, the image of this map is
+trivial, and so it suffices to show that the center of the root system ®¥y is trivial. Equivalently,
+we claim that if G is of adjoint type, then GY is simply connected. By [KS17], the G4. variety
+G./G¥- is a minimal rank spherical variety. By assumption, GY = G% is simply connected.
+Therefore, we conclude by considering the classification of minimal rank spherical varieties in
+
+Theorem A]. a
+
+We expect that the condition that GY = G% is an important one in our conjectures.
+Namely, we make the following conjecture.
+
+Conjecture 4.32. Assumption |1.6 1.6| (stated later as Assumption |4.42) 1s equivalent to the
+condition that GY = Gy.
+
+=============================
+24 THOMAS HAMEISTER, ZHILIN LUO, AND BENEDICT MORRISSEY
+
+We conclude this section by also proving Conjecture 4.30] for symmetric spaces, with no
+assumptions on the group G. ‘The proof method is by a Levi reduction argument to the rank
+one case.
+
+Theorem 4.2. Suppose that X is a tempered symmetric variety with no type N roots. Then
+Conjecture holds.
+
+Proof. We recall some results from |HM24|. Namely, for a symmetric space X = G/H, we
+choose a C h*+ to be a maximal abelian subalgebra, and say for x € a that X, = G,/H, is
+the descendant of X at x. One can show:
+
+(1) ([HM24! Prop. 3.27|) The variety X, remains a symmetric variety. We denote by
+Cr, 67, Jz, dz =a, etc. the corresponding objects for X,.
+(2) ({HM24} Lemma 3.31]) There is a natural map of Chevalley bases
+
+Dei Cz > ¢
+
+and there are canonical isomorphisms y7.J ~ J, and vy). Jx & Jx, over the open set
+V, C ¢, where y, is unramified.
+
+We claim also that Pia ~ * Jen over V, so that the following diagram, defined over V,,
+commutes
+
+PrI—> Grd
+
+|= |=
+
+J+ ne
+
+Indeed, the spherical roots of a symmetric variety are given by renormalization of the restricted
+root system (see Theorem 6.7|), and by [HM24! Lemma 3.31], the map y, is ramified
+exactly at the hyperplanes given by the restrictions of roots a € ®g \ Og...
+
+Now, since Jy and J<"°? are both smooth affine group schemes over ¢, it suffices to check
+that the inclusion Jy C Jerr is an isomorphism away from codimension 2. By the above
+discussion, we are reduced to showing this for tempered symmetric varieties with no type N
+
+roots which are isogeneous to either:
+
+(1) The product of a torus with PGL2/P(GL, x GL);
+(2) The product of a torus with PGL3/P(GL, x GL»)
+
+In each case, we can check by hand that the root systems agree. [|
+
+4.5. The Strongly ‘Tempered Case. In this section, we draw a number of conclusions for
+a particularly simple class of tempered spherical varieties, which will be a source of a number
+of the examples in Section |8] We make the following definition.
+
+Definition 4.33. We say that X is strongly tempered if its dual group G¥ is equal to the
+dual group GY up to center, ie. GY = Z(GY)- GY.
+
+In particular, it is immediate that the spherical root system for X is equal to the root
+system of G up to normalization, and the canonical map T — A is an isogeny. Moreover, it
+is clear that cg = ¢ up to center.
+
+Lemma 4.34. The centralizer group scheme J is the trivial group scheme with fiber HN Z(G).
+In particular, the spherical root system for X and the root system for G agree up to center.
+
+=============================
+RELATIVE DOLBEAULT GEOMETRIC LANGLANDS VIA THE REGULAR QUOTIENT 25
+
+Proof. By Theorem |4.23} J is contained in the kernel of the map Jy; — Ja. Since T > A
+quotients by HM Z(G), the kernel of this map is
+W
+Rest((HNZ(G)) xt) =(Z(G)NH) xe
+
+where the equality above follows as the action of W on Z(G) is trivial. As Z(G) H is
+contained in the centralizer of every x € h+, the lemma follows. [
+
+Corollary 4.35. Assumption|4.4 holds for all strongly tempered X .
+Corollary 4.36. Conjecture |4.30, holds for all strongly tempered spherical varieties.
+
+Proof. The spherical root system for X and root system for G agree up to center, and the
+map Je — Jx is the quotient map by the center. [
+
+4.6. Moduli Spaces and Symmetries of the Relative Hitchin System. We now fix C'
+a curve of genus g > 2 and L a line bundle on C’ which is either the canonical bundle or has
+degree at least 2g. We form the mapping stack
+
+M = Maps(C, [(Z*X),/G]) = Maps(C, [by /])
+
+where h; = ht xe, L* the twisted bundle associated to h~. The Chevalley map induces a
+map h: M— A where
+
+A = Maps(C -® H°(C, L®*)
+
+is an affine space, with the exponents e; appearing in ‘Theorem It is worth noting that in
+general, even when L = Ko and k = CU, the dimension of A is not half that of M.
+
+We let M7? denote those maps which factor through the regular locus of the stack
+((h+);°/H]. Then, the map h'®: M's > A factors through the intermediate scheme
+
+AP = Maps(C, ()°8 JH)
+Proposition 4.37. ({HM24} Proposition 5.6]) The map A’ > A is étale.
+
+We state a refined version of this in Lemma [6.2]
+Let P be the smooth, commutative group stack of J torsors over A™®, i.e. for any S-point
+a: Cx S > ((6+)'8 //H), of A’, we put
+
+P(S) = {J,-torsors on C x S$ which are flat over S}
+where J, is the group scheme on C’ x S obtained by pulling back J along the map
+Cx S + ((h-)8 JH), > cr.
+
+The group stack ? acts on M*® over AT.
+We again obtain an easy classification result from properties of the regular quotient.
+
+Lemma 4.38. The action of P on M'® over the regular base A*® is free and transitive.
+
+In particular, one can identify P with M's if there exists a section for the map M — A'S,
+which is implied by a G,, equivariant section of the morphism [(h*)'/H] — (6+)"°8 //H.
+Unfortunately, no such section is known to exist for spherical varieties, and it is likely such a
+section does not exist in general. See Conjecture [7.3] for some discussion in this direction.
+
+We conclude by defining the following loci in the relative Hitchin base A.
+
+=============================
+26 THOMAS HAMEISTER, ZHILIN LUO, AND BENEDICT MORRISSEY
+
+Definition 4.39. Let A®™ C A denote the locus of maps a: C' — cy, for which P, is a
+Beilinson 1-motive and the fiber M, = h~'(a) is completely contained in the regular locus
+M58.
+
+Moreover, put D = ([[aco, da) the discriminant divisor in c. We let AY denote the locus
+of maps a for which the image a(C) intersects transversely with D;, and we let AY denote
+the locus of a for which a(C’) is not completely contained in D,.
+
+We consider how these notions relate to the corresponding notions for Ag in Section
+We will also relate these loci as subvarieties of A in Proposition [4.46]
+
+4.7. Relation to Mg. The cotangent bundle 7*_X admits a moment map 7*X — g*. Choose
+a Killing form and identify g* ~ g. Then, under the isomorphism T*X = G xy b+, the
+moment map can be expressed as
+
+Gxu(b")>9, (9.x) ++ Ad(g)(z).
+
+where we view §+ C g* & g with action of H by the adjoint action. Therefore, the map of
+stacks [T*X/G] — |[g/G] can be identified with the natural comparison map [h~/H] — [g/GI.
+Furthermore, we have an induced map of GIT quotients ¢ > cc.
+
+The invariant theoretic comparison maps above give a comparison map of moduli spaces,
+which we denote by p: M — Mg, compatible with the map of bases A — Ag. Moreover,
+the short exact sequence J — Jg|, of group schemes over ¢ gives a comparison morphism
+P — Pelaree, compatible with the map p. Likewise, if Px denotes the analogous space of Jx
+torsors on C’, then we have a map Palyree > Px over A™®. These maps fit into a short exact
+sequence over A*°s™:
+
+Proposition 4.40. There is a short exact sequence
+
+of commutative group stacks over A‘8*™,
+
+Proof. We may argue for any fixed point a € A’§*™. Let the subscript J, denote the pullback
+of J > cy, along the map
+
+Cs (67) JH), cr.
+From the short exact sequence
+
+0> J > Je|. > Jx - 0,
+
+we have a long exact sequence on cohomology
+
+(4.9)
+
+H*(C, Ja) + H°(C, Iga) 3 H°(C, Ix) > H"(C, Jag) 3 H’(C, Jag) ~ H'(C, Jxq) 3 0.
+where the final surjection follows as H*(C,J,) = 0 for dimension reasons. The maps
+P+ Pol yreessm + Py are characterized from (4.9) as follows.
+
+e ‘he map of stabilizers
+Spec(k) xp, Spec(k) + Spec(k) Xp, Spec(k) — Spec(k) Xp, , Spec(k)
+is identified with
+H°(C, Ja) > H°(C, Iga) > H°(C, Jxa).
+from (4.9).
+
+=============================
+RELATIVE DOLBEAULT GEOMETRIC LANGLANDS VIA THE REGULAR QUOTIENT Zi
+
+e Let Py, resp. Pea, Px, denote the rigidification of the commutative group stack Pa,
+resp. Poa, Px. Then, the sequence P, > Peg — Px. is identified with
+
+H'*(C, Jg) > H*(C, Jaa) > H*(C, Jxa)
+
+from (4.9).
+e ‘The sequence of maps Py > Pag > Px is given by the product of the maps on
+stabilizers and the map on ridigifications given by (1) and (2) above.
+
+To show the sequence (/4.8}) is exact, we are now reduced to showing the map H°(C, Jga) >
+H°(C, Jx.q) is a surjection. For this, we note that there is a map
+
+€: HA (er, Jar) 3 A’ (ex, Jx.r)
+
+where Jg_z is the induced group scheme on cy and similarly for Jy ,. Since H°(c, Jg) = Z(G)
+only consists of constant sections, it follows that also H°(cz, Jg.,) = Z(G) and similarly
+(cr, Jx.,) is the center of the root system ®y. The map € is therefore identified with the
+surjective map
+
+H°(c, Ja) —z A°%(c, Jx)
+We conclude by observing the following commutative diagram, whose horizontal arrows are
+surjective as they are induced by the adjunction for the closed embedding a.
+
+A'(er, Jc.) —_>> A“ C, a*Jg.r)
+
+|
+
+A (cr, Jx.1) —_[»> A°%(C, a* Jx 1)
+We conclude that the vertical right arrow is surjective. [|
+
+Corollary 4.41. Suppose thata € A is such that Paa ts a Beilinson 1-motive. Then Pq ts
+also a Beilinson 1-motive.
+
+Proof. It is clear that P is a Picard stack. We note that Px, inherits the structure of a
+Beilinson 1-motive since it comes from a root system. ‘The short exact sequence of Proposition
+4.40} is compatible with the filtrations on Pg and Px, so the result follows. [
+
+When X is tempered, the map on Hitchin bases sends the open subset AY C A to AX
+by Proposition ). We will state our global duality assumptions under the following
+additional hypothesis:
+
+Assumption 4.42. We assume that the preimage of As under the natural map A > Ag its
+nonempty.
+
+Assumption [4.42] holds for many cases of interest, but does not hold for all tempered affine
+spherical varieties with no type N roots. For example, it fails for X = GLlan4i,/GLy x GLn44.
+As stated in Conjecture [4.32| this is conjecturally equivalent to the condition GY = Gy for
+
+% as defined in [KS17]. See table 3 of loc cit. We note that Assumption [4.42] holds trivially
+
+for strongly tempered X as the Steinberg bases ¢ and cg, and their respective discriminant
+divisors, agree.
+
+Definition 4.43. Let A’ be the preimage of Ag in A.
+When X satisfies assumption |4.42| A’ is open and nonempty in A.
+
+=============================
+28 THOMAS HAMEISTER, ZHILIN LUO, AND BENEDICT MORRISSEY
+
+Lemma 4.44. Assume that X satisfies Assumption|4.42| Then we have an open embedding
+Abc AS™,
+
+Proof. Suppose that a € A’. By Lemma |3.4| we have p(a) € A&™, so that p(M,) C ha’ (As).
+By definition of A%", we also have hg’ (A) C MG°. Hence, p(M,) c ME*. By definition,
+this means that for any (EF, @) € M,, the corresponding composition
+
+OS |br/H] > [9°/G
+factors through |(g*)'8/G]. By our assumption that X is tempered, the morphism
+(E,¢): C > [br /A
+must therefore factor through [h;"*/H]. By Corollary [4.41] the result follows. CI]
+In fact, we claim that A‘ is contained in AY.
+Lemma 4.45. /f Assumption|4.49 is satisfied, then A’ Cc AY.
+
+Proof. Let v: ¢ + cg denote the natural map. By Assumption |4.42| we must have in
+particular that v*Dq is a divisor on c. Moreover, recall that Wy C W by Lemma [4.9] Since
+%) C c, respectively Do C cg, is the image of the set of all x € a*, resp. x € t*, which are
+fixed by some w € Wx, resp. w € W, it follows that D C v*De. Therefore, if the image of a
+point a € A intersects v*Dq@ transversely, it must also intersect D transversely. [|
+
+Proposition 4.46. We have a chain of open embeddings A? Cc AY CA™CAY CA.
+
+Proof. That the embeddings AY C AY C A are open follows from an identical argument to
+§4.5 and Prop. 4.7.1].
+
+It is also clear that there is an embedding AS™ C AY. The condition that P is a Beilinson
+l-motive is open as the function 0 : A > N computing the dimension of the affine part of P
+is upper semicontinuous (See §5.6].) while the condition that J, is contained in the
+regular locus is open since M'°? C M is an open substack.
+
+That we have open embeddings A? Cc AY C A™ is shown in Lemmas and [|
+
+5. ‘THE DIRAC-HIGGS BUNDLE
+
+The Dirac-Higgs construction takes as input a reductive group G and a representation
+p: G > GL(V) and outputs a sheaf DH(G, p) on the moduli stack of G-Higgs bundles Mg (In
+practice, we will take G = GY and p a polarization of the dual symplectic representation; see
+Section I7.2). When G is defined over the field & = C of complex numbers, the restriction of
+this sheaf to the stable locus is hyperholomorphic with respect to the hyperkahler structure
+on the Dolbeault moduli space. As we will only use this construction on the Dolbeault moduli
+space, we will not discuss further its realization in other complex structures; the interested
+reader can find more details in [Hit17]|, [Bla15], and [FH24].
+
+Let G be a reductive group together with a representation p: G > GL(V), and let (P., ®e)
+be the universal Higgs bundle on Mg x C, i.e. Pg is a G-bundle on Mg x C, together with a
+section ®g € I'(ad(Pe) ® L) such that for any S point €: S + Me, the corresponding Higgs
+bundle (P,®) over S' x C is the pullback of (Pe, ®g) along €.
+
+Using the representation p, one can associate a GL(V) Higgs bundle (€,®) on Mg with
+€ = Ps Xc V a vector bundle and
+
+(5.1) ®:€5 EOL.
+
+=============================
+RELATIVE DOLBEAULT GEOMETRIC LANGLANDS VIA THE REGULAR QUOTIENT 29
+
+induced by the universal Higgs field ®g. We call (€, ®) the universal (G, p) bundle on Mg x C.
+
+Definition 5.1. Let 7: Mg x C — Me denote the projection map onto the first factor. The
+Dirac-Higgs bundle DH(G, p) is the pushforward of the hypercohomology sheaf 7,H'(€, ®)
+where (€, ®) is the universal (G, p) bundle on Mg x C’,, viewed as a 2 term complex.
+
+Remark 5.2. Let (E,@) be an (S' family of) GL, Higgs bundle(s) on S x C for a space S,
+viewed as a 2 term complex in D’Coh(S'). Assume that det(@,) has simple zeros for all s € S,
+and let Z C S x C denote the zeros of det(¢@). Over each geometric point s € S, Z, C Cisa
+finite set of cardinality N = 2(g —1)rank(E). View (E,@) as a 2 term complex of sheaves on
+S x C. The hypercohomology spectral sequence for H'(£, ¢@) identifies
+
+H'(E, ¢) ~ coker(E > E@L) =(E® L)|z
+
+In particular, over any geometric point s € S, H'(E£,¢), is a direct sum of skyscraper sheaves
+
+supported at the simple zeros of det(¢). We will make use of this description in our description
+of DH(G, p) in Lemma [5.3
+
+A representation p: G — GL(V) induces a map of Lie algebras dp : Lie(G) — gl(V) which
+
+is equivariant with respect to the action of 6. Hence, we have an induced map of Hitchin
+bases ¢g — Cav). We define the p-spectral cover C’, as the base change of the diagram
+
+C4, > Sav)
+
+| |
+
+ev p
+Ag x C —> CG.L —~ CGL(V),L
+
+where Sqrv) is the spectral cover of section [3.4] Let Z, be the zero section in C,,, and let
+T,: Zp —> Ag be the composition
+
+(5.2) ZC, > Ag x C > Ao
+where the last morphism is the projection map.
+
+Lemma 5.3. Assume that dp takes Lie(G)*® to glV)'®. Then the map 7, is a finite, flat
+ramified cover on the heart locus locus Ag C Ag.
+
+Proof. Let Z C C be the zero section in the spectral cover for GL(V). The map 7, is a
+pullback
+
+L4$——— > 4
+
+| |
+
+Ag ——> Aciiv)
+
+Since X is tempered, the bottom arrow sends Ag to Agr ivy so it suffices to show that
+Z — Aguuv) is a finite, flat covering map over Aétcy)
+It is clear that Z + Agrv) is quasifinite, with fibers given by disjoint unions of points,
+with the same number of points (counted with multiplicity) in each fiber. Moreover, the
+map Z — Agrv) 1s equidimensional of dimension zero over Aer) and both Z and Agrv)
+
+are smooth. We conclude that the morphism Z —+ Agrv) is flat when restricted to Aénv):
+
+=============================
+30 THOMAS HAMEISTER, ZHILIN LUO, AND BENEDICT MORRISSEY
+
+The map Z > Ags) is a composition of a closed embedding Z — C’, and a projective map
+C,- Aeris so we conclude that Z > Aesevs is proper and hence finite. [|
+
+We relate C’, to the Dirac-Higgs bundle as follows.
+
+Lemma 5.4. Assume that p sends Lie(G)"® to gl(V)'®. Let (€,®) denote the universal
+(G,V) bundle on Me, and denote
+
+Tt: CX seryyxe (Mg x C) & Cy Xagxe (Mg x C) + Mg x C
+
+Then there exists a unique line bundle £ on C, Xagxc (Me x C) such that (mt). = E, with
+the Higgs field on € induced by the tautological section.
+
+Proof. Since p sends Lie(G)*s to gl(V)*®, the Higgs bundle (€, ®) lies in the diamond locus
+Meatv)(Me x C’). The result is now immediate from the theory of spectral curves; see
+BNR89} Proposition 3.6). CI
+
+Definition 5.5. Let £7 be the line bundle on Z, obtained by restricting the line bundle £
+of Lemma [5.4] to the closed subvariety Z, X4gxc (Me x C). Furthermore, let m,z denote
+the restriction of 7 to Z) Xagxc (Me x C).
+
+Note that 7¢,z fits into a Cartesian diagram
+
+Zp Xaexc (Mg x C) 3 Mg x C
+
+| [s
+
+Ze a Ac XG
+In particular, by Lemma [5.3] the map 7.z is finite and flat over the preimage of Ag.
+Lemma 5.6. Assume that p sends Lie(G)" to gl(V)™. The Dirac-Higgs bundle of the pair
+(G, p) is computed as
+
+DH(G, p) = 7, ((naez)(Ez 8 r3..2) — ((naez)aLz 8 L)
+where, in the above, we write L to denote the pullback of L along the projection Mg x C > Me.
+
+Proof. We are in the setting of Remark |5.2| Hence, if (€,®) is the universal (G, p) bundle on
+Meg x C, then the Dirac-Higgs bundle is given by first restricting € ® L to the locus where
+det(®g) = 0, then pushing forward along the map Mg x C' + Mg. Denote
+
+™,z° Zp X Agryyxo (Mg x C) Cy XAexc (Mg x C) “S Mg x C
+
+By Lemma |5.4| we therefore have (7).4 ~ €, and hence (7y,,z)«(£z) is isomorphic to the
+restriction of € to the locus det(®g) = 0. The result now follows. CI
+
+We study the exterior algebra of Dirac-Higgs bundles. The following is our basic tool for
+computing exterior powers.
+
+Lemma 5.7. Leta7: Z > M be a finite, flat map, and let € = 7,4 be the pushforward of a
+line bundle £ on Z. Let
+
+m= (Zx-xZ)\a/ si
+
+k times
+
+=============================
+RELATIVE DOLBEAULT GEOMETRIC LANGLANDS VIA THE REGULAR QUOTIENT 31
+
+where A C Z, X-+++X Z, ts the pairwise diagonal subscheme, and let T,: Z, — M be the
+
+Sigs
+k times
+
+induced finite, flat cover of M. Furthermore, we equip L™* with the nontrivial S, equivariant
+structure, obtained from the usual structure by twisting by the sign representation, and we
+denote Lee, the descent of EAS te Zs.
+
+Then, for every k > 0, ME= oe ee
+
+Proof. Immediate from the realization of \” € Cc €®* as the sub-bundle of sign anti-invariant
+
+tensors. [|
+Now, let Z,,, denote
+(5.3) Zp. = (Zp X12 x Zp) \A/ 5
+~ k times
+
+where A C Z, X--+ X Z, is the pairwise diagonal subscheme. The space Z, , comes equipped
+
+i i
+k times
+
+with a map 7)%: Zp,% — Ac induced by the map 7. Let my, denote the base change of 7, x,
+1.€.
+TMK ings i XAcxC (Me x C’) —> Me xC
+We denote by 7, the disjoint union
+Ty, = | | Trek : | | Z pk XAGxC (Mg x C) 9 Mp x C
+k>0 k>0
+
+The exterior power of the Dirac-Higgs bundle is related to this cover as follows.
+
+Corollary 5.8. The exterior power of the Dirac-Higgs bundle is computed as the following
+pushforward
+
+(5.4) A DH(G, p =) Nx (( Ty,0)x(Lzsen) ® L°*)
+
+k>0
+Proof. By Lemma |5.7} it suffices to note that for each k > 0,
+(Lz @ L)son ~ (Lz sen) ® L®*
+where the subscript sgn denotes the induced bundle on the k-th component of the cover. U
+Remark 5.9. We note that it is not hard to show DH(G, A\° p) takes a form similar to Corollary
+
+5.8] as a pushforward of a bundle along the cover 7. However, DH(G, A\° p) and A\* DH(G, p)
+differ by the exponents of the line bundle L appearing on the right hand side of (5.4).
+
+We give the following trivial reinterpretation of the étale cover Z,, — Ag tor the exterior
+product p. := /\° p, which makes clear the relation to invariant theory. We begin by making
+a general definition.
+
+Definition 5.10. Let 9 C W bea closed subscheme of a scheme W. ‘Then, the 9-cleaved
+scheme Wo is the nonseparated scheme W [[yw\o W.
+For any scheme C’, let Mapss(C’,W) denote the space of maps of C — W which are
+transverse to the subscheme 9, and similarly for Mapss(C,W5). We call the cover
+Mapso(C’, Wa) + Mapsa(C, W)
+
+the D-cleaved cover of Mapss(C, W).
+
+=============================
+32 THOMAS HAMEISTER, ZHILIN LUO, AND BENEDICT MORRISSEY
+
+The following is now a simple reformulation of Lemma
+
+Lemma 5.11. Let p: G ~ GL(V) be a representation taking Lie(G)" to gl(V)'s. Let
+Pc: (G6 + Cav) be the induced map of GIT bases, and let Dact be the divisor in tay) given
+by the vanishing locus of the pullback of the determinant coordinate function on cay). Let
+D C tg be the preimage of Dav) under p,. The cover
+
+Zoe = V1 Zon
+k
+
+constructed in (5.3) is isomorphic to the D-cleaved cover Mapsg (C, (cc)o). In particular, the
+Dirac-Higgs bundle is a pushforward of a line bundle on along the associated D cleaved cover.
+
+Remark 5.12. While we do not do so in this paper, the assumption that p maps Lie(G)"®? to
+gl(V )"©9 can be relaxed to the assumption that the weight spaces of V are one dimensional.
+The key idea is that when this is not satisfied the spectral construction applied to a regular
+G-Higgs bundle provides a line bundle on a partial normalization of the spectral cover, where
+the accidental singularities in the sense of Donagi are removed. Note that this
+phenomenon first appeared in Hitchin’s description of generic fibers of the SO(2n)-Hitchin
+system in [Hit87]. Essentially in this case one should replace the intersection of the spectra
+cover with the zero section in the above discussion with the preimage of this locus in the
+above partial normalization of the spectral cover.
+
+The assumption of one dimensional weight spaces can be further relaxed by using vector
+bundles on the reduced scheme corresponding to the (generically non-reduced) spectral curve.
+
+6. DUALITY: THE A-SIDE DATA AND FOURIER-MUKAI DUAL
+
+Let X = G/H be a tempered affine homogeneous spherical G variety with no type N
+roots. As in the previous sections, we use subscripts to denote the objects coming from the
+usual Hitchin system for G, while relative objects coming from X will be denoted with no
+subscripts. Furthermore, we restrict to the loci A’ and Ax for the rest of this paper.
+
+In this section, we will compute the Fourier-Mukai transform of the ?-period sheaf on Pg
+coming from the symmetries of the relative Hitchin moduli space ‘. We will express our
+answer (in Proposition in terms of data on the A-side; namely, in terms of the geometry
+and invariant theory of the relative Hitchin fibration. This is a “translation-free” version of
+the period sheaf on Mg obtained by the structure sheaf on M.
+
+Recall that A’? denotes the mapping space into the regular quotient (h~)'? //H. Assume
+Conjecture and write
+
+(h-)*°8 //H~c al ¢ away from a codimension 2 locus.
+c\Dns
+
+We can decompose 9 = yi ; tor 9; irreducible. Each divisor 9; is fixed by the action of
+G,, and hence is defined by a homogeneous function f; € k[a]*. Let d; = deg(f;) deg(L)
+and let d= )/, dj.
+
+Corollary 6.1. The map of Hitchin bases A™® + A is étale of generic degree 2°.
+
+Proof. The proof is identical to |HM24! Cor 5.4 and Prop 5.6]. CT
+
+We note that this cover A™® — A is not irreducible. Indeed, conditioned on Conjecture
+4.19} we have the following description of the components.
+
+=============================
+RELATIVE DOLBEAULT GEOMETRIC LANGLANDS VIA THE REGULAR QUOTIENT 5
+Lemma 6.2. Assume Conjecture |4.19, and let D = iat D; be as above. Let
+
+p: (b-)* JH > ¢
+
+be the natural map, and for each j, choose a labeling of the two distinct generic preimages
+Dio UD 1 C yp *(D;) for the divisor D;. We have a morphism
+
+i
+AY + I] Sym“ C
+j=1
+sending a mapa: C > cy, toa~'(D). Then, there is a decomposition
+Area _ | | Area
+= (Fiseenchp)
+0<i;<d
+
+where Aree’ is irreducible and fits into a commutative diagram
+
+Ae’ _4 IT;_, Sym’ C x Sym” C
+
+| |
+
+A —————> Hj-1(C” \ A)/Sa,
+Over AY, the diagram above is Cartesian.
+
+Proof. Identical to |HM24\ Proposition 5.2]. CT
+
+Remark 6.3. Note that A’? — A is an isomorphism over AY if and only if there are no
+divisors 9; as in Lemma |6.2| i.e. the divisor D,, is empty. Note that this is not the same as
+having trivial regular quotient, only that (h*)'°? //H ~ ¢ away from a Zariski closed subset of
+¢c whose codimension is at least 2.
+
+Remark 6.4. When G is simple and X = G/H is a symmetric space, the number of divisors ¢
+is either 0 or 1. Likewise, we will have ¢ = 0 or 1 in all the cases we compute in Section [8]
+
+We recall our notation for the following maps
+
+P Pay
+Ares J Po Pav 9
+a——_|__ = |g a
+
+Ag ——= Aev
+
+Let Pelare = Pa X4, A’, and consider the map P — Pel aree induced by the inclusion of
+regular centralizers J + Jg|,. Dualizing the sequence (4.8) gives the dual sequence
+
+03 PY > (Polaree)” + PY 30
+
+=============================
+34 THOMAS HAMEISTER, ZHILIN LUO, AND BENEDICT MORRISSEY
+
+We can identify (Pe
+étale cover
+
+are Where the notation | gree denotes the pullback along the
+
+gree)’ = Pov
+
+ANS +» A ~ Acy.
+xX
+Moreover, we can characterize the dual P¥.
+
+Proposition 6.5. Let us denote the composition A®® + A ~ Agy by ~. Assuming
+Conjecture 4.30 there is an isomorphism PY. ~ w*Pav. of group schemes over AT?”
+
+Moreover, the morphism Pe@| gree > Px (see Prop. dualizes to the map Pay. X aqy
+
+xX
+
+AM? — Pav Xan CANS induced by the natural map of regular centralizers Jgy — Jey over
+xX
+Aree? Here, the base change to A’ is along the map A™ > A~ Aay..
+
+Proof. As noted in Remark .5| the proof of [CZ17, Theorem 3.3.1] applies to this setting.
+Namely, for any Jy C J4 corresponding to a root system ©® (via Theorem 7.7]), the
+Picard stack Px is dual to the Picard stack of torsors for the subscheme of Jav corresponding
+to the dual root system. Hence the first statement follows.
+
+To prove the second statement, it suffices to show the Abel-Jacobi map constructed in
+
+CZ17\ §3.4] fits into a commutative diagram
+
+V . V
+Px a Poa
+
+[an [410
+
+Pav a Pav a
+
+for every a € AT™®°, Here, AJy and AJg denote the respective Abel-Jacobi maps, denoted by
+)., in loc cit. As all group schemes above are base changes of corresponding group schemes
+over A ~ Agcy , we will prove the statement for a € A, with the appropriate Picard stacks
+defined over A. Recall that, for a torus T’, we denote %,(7') = Hom(G,,,, 7’) its cocharacter
+lattice. We have natural maps
+
+(C Xea tr) X %(T) > Bung((C Xe, tr)/A), (a, A) 9 O(Ax) = O(x) xO" T
+and similarly (C' x,, a4 az) X %(A) > Buna((C X,, q az)/A). Moreover, we have norm maps
+(6.1) Buny((C x,, 4 tr)/A) > Bung ((C X,, 4 tr)/A)
+
+which send a T bundle € to ®,,cw w(€) with the natural W-equivariant structure. In |CZ17|
+Lemma 3.2.1], T.-H. Chen and X. Zhu prove that over A®%, one can view Pg. as a moduli of
+W-equivariant ‘T bundles on the cameral cover C' X,, 4 tz with an additional “+-structure,”
+and they show that lifts canonically to a map
+
+Nmea: Bun ((C Xer.a t,)/A) — I Ga
+
+‘The above discussion applies verbatim to the setting of Py, and we deduce a similarly defined
+norm map
+
+Nmx: Buna((C X;,, 4 az)/A) > Pra
+
+=============================
+RELATIVE DOLBEAULT GEOMETRIC LANGLANDS VIA THE REGULAR QUOTIENT 30
+
+Now, by the construction of the Abel-Jacobi map in loc cit, it is enough to show that the
+following diagram commutes over AY.
+
+Nmg
+
+(C' Xer.a tr) x X(T) —_> Buny((C' Xcer.a t,)/A) —_> Pa
+
+[oan
+
+(C' Xer.a ay) x Ke(A) —_—F Buna ((C' Xer.a a,)/A) AES, Py
+
+Moreover, since the +-structure is canonically determined, it suffices to show that for
+(x,) € (C X., a tr) X %(T), its image in BunW* ((C x,, . az)/A) is independent of which
+way around the diagram one traces.
+
+If one traces the bottom path, the point (x, ) is taken to Qwew, W(O(fz)) where fi =
+can o \ is the composition of A with the canonical map T — A and 7 is the image of x in
+C'X.,.4 az. If one traces the top path, then letting a, C t be the labelings of sections of the
+map t + a chosen in we see that (z, ) is taken to
+
+® | ® w(0(z)) x Teanowy A) = &) w(O(Az)) lox. aa, Xm A
+vEeW/Wx \ weWx CX7 aQv,L weEewx
+= © w(O(fi))
+weEwx
+We conclude that the diagram commutes and so the second statement follows. [|
+
+Now, recall the diagram
+
+L q
+P — > Poel gree ——> Po
+
+Ni!
+
+Ars > Ag
+
+with maps /,q as above. The map /, being an inclusion, has a dual 1’: (Pal aree)Y > PY
+which is surjective, and the map gq, being a base change, induces a map of the duals
+G: (Palares)Y + P&, where the dual here is taken relative to A™® and A, respectively.
+
+We will use a subscript to denote on which space we take the Fourier-Mukai transform.
+Let F¥ € D’Coh(P) be a coherent sheaf. Then, by base change results of Section [2| over AY,
+we have
+
+(6.2) FM 96 (DeF) = GF Mpg) gree (la F) = Ga (t")"FMe(F)
+In particular, we immediately deduce the following.
+
+Proposition 6.6. Let 7: Pay xa. A? > Pav Xa A be the (base change of the) natural
+inclusion. Assuming Conjecture|4.30, we have
+
+V
+Cx
+
+=============================
+36 THOMAS HAMEISTER, ZHILIN LUO, AND BENEDICT MORRISSEY
+
+over A®, where g fits into the base change diagram
+
+q
+Pav Ares —? Pav
+
+| |
+
+Ares ——__5 Agv
+
+Proof. Take F = Op in equation (6.2). Note that FMp(Op) = twp y » Ay APS) /AP® by
+xX
+Corollary and that W(Pay x Agy Ae) /Ar® = OP ev x Agy Ares Since it is the pullback of the
+
+canonical sheaf on Aey. The result now follows. [|
+
+Remark 6.7. As written, the Fourier-Mukai dual of p,O> in Proposition [6.6] is written as a
+pushforward along the étale neighborhood in Agyv determined by the composition
+
+AX + A> Ag ~ Agcy.
+
+We will give an interpretation of this in terms of only the B-side data of the dual group GY
+and dual symplectic representation Sx in the subsequent section |7} ‘This is summarized in
+
+Conjectures and
+
+Remark 6.8. In particular, Proposition |6.5]and Proposition [6.6] hold unconditionally when G
+is of adjoint type and GY = G%. by Theorem or for X a symmetric space (see Theorem
+or strongly tempered variety (see Corollary |4.36).
+
+7. DUALITY: THE B-SIDE DATA AND THE MAIN CONJECTURES
+
+In this section, we propose a geometric framework for the b-side which describes the
+right hand side of equation (6.2) in terms of data considered by Ben—Zvi, Sakellaridis, and
+Venkatesh in their proposed relative Langlands program [BZSV24]. In particular, we will
+propose that the answer be closely related to a Dirac-Higgs bundle on the moduli of GY
+Higgs bundles, as in Hitchin’s original conjecture in the Friedberg-Jacquet case. We will
+conclude the section with new and concrete conjectures (see Section relating the cleaved
+covers appearing in the construction of the Dirac-Higgs bundle to the regular quotient on the
+
+A side.
+
+7.1. Assumptions on X. We collect in this section all assumptions made on the variety X
+throughout this document, which the conjectures and results in general depend upon.
+Assumptions made include:
+
+e X is homogeneous and affine with no type N roots.
+
+e X is tempered, see Definition |4.4}
+
+e The map ¢ > ¢g is unramified, see Conjecture [4.10]
+
+e Duality of regular centralizers holds, see Conjecture
+
+e ‘he preimage of Ag in A is nonempty, see Assumption
+
+e The regular centralizer group scheme J'® is flat over h+, see Assumption
+
+We note that all homogeneous, affine spherical varieties X which are tempered and have
+no type N roots and for which X is symmetric or strongly tempered satisfy all the conditions
+above. For examples, see Table
+
+=============================
+RELATIVE DOLBEAULT GEOMETRIC LANGLANDS VIA THE REGULAR QUOTIENT of
+
+Spherical Variety X = G/H | Dual Group GY. | Dual Symplectic Rep S'y
+
+Diagonal Case G, x G,/G7 triv
+Friedberg-Jacquet Glo, /GL, x GL, bd T* (std)
+
+Jacquet-Ichino PGL?/PGLS SL std ® std ® std
+Rankin-Selberg GL, x GL,41/ Clim GL, X GLnsi T* (std, ® std,+1)
+Gross-Prasad SO,, X SO,41/SO° GY std ® std
+
+FIGURE 2. Some tempered spherical varieties and their dual data. Superscripts
+A denote the diagonal embedding.
+
+7.2. The Dual Data. To begin, we review the dual Hamiltonian, as considered by [BZSV24].
+When M = 7" X is the cotangent bundle of a hyperspherical variety X with no type N roots,
+the basic inputs for this dual variety are a dual group and symplectic representation of this
+dual group. We will focus only on the case of cotangent bundles IZ = 7*X where X is a
+tempered, affine homogeneous spherical G-variety with no type N roots.
+
+In [BZSV24], Sakellaridis, Venkatesh, and Ben-Zvi conjecture a dual Hamiltonian GY
+variety MY for any Hamiltonian G variety M which is hyperspherical. In particular, for
+M =T*X with X a homogeneous spherical variety, they construct MY of the form
+
+MY = (GZ Xx GY, Vx
+
+for a G¥ representation Vy. This representation Vx is related to a representation Sx of GY
+by the identity Vy ~ g\¥\g’ x Sx, and this representation Sx is conjecturally symplectic.
+Note that in the strongly tempered case, Vy = Sx.
+
+In loc cit, the representation Sx is constructed in an ad hoc way, using knowledge of the
+corresponding L functions to write down appropriate weights, which turn out to define a
+symplectic representation in all known examples. We include a table with some examples of
+GY and Sx in Figure |2| Note this is the same as the table in [Wan20], with the addition
+of several symmetric spaces. We will return to this list in section |8}| where we verify our
+conjectures in each of these cases.
+
+We note that some of the above examples appear naturally as cotangent bundles of a GY
+representation. Such representations will be called (G\-stably) polarized:
+
+Definition 7.1. A (G¥-stable) polarization on Sx is a choice of decomposition Sy = Sy @S¥y
+where S¥ are each G\,-representations Lagrangian with respect to the symplectic form on
+Sx and such that Sy = (Sx)*.
+
+In particular, if Sy = T*(SX) is the cotangent bundle of a representation S} with the
+standard symplectic form, then S¥ (viewed as the zero section of the cotangent bundle)
+determines a natural choice of polarization Sy = S¥ ® Tj (Sx).
+
+Not all dual representations Sy admit GY stable polarizations. For example, the JacquetIchino and Gross-Prasad cases treated in this paper do not admit such a polarization. For
+those that are polarized, the statement of duality has a particularly clean description in terms
+of the Dirac-Higgs bundle of (GY, S¥); see Conjecture {7.2} For non-polarized representations,
+one can hope to state the dual in terms of cleaved covers, see Conjecture [7.5] for some basic
+expectations in this direction.
+
+=============================
+38 THOMAS HAMEISTER, ZHILIN LUO, AND BENEDICT MORRISSEY
+
+7.3. Statement of Duality and the Main Conjecture. We state the main conjecture,
+which generalizes the phenomena first studied in Hitchin’s paper in the case X = GLo,,/GL,, x
+GL,, [Hit16b].
+
+Recall that we denote
+
+PM : M — Me and PMov Mey — Mev
+x
+for the natural comparison maps.
+
+Conjecture 7.2. Let X = G/H be a tempered affine homogeneous spherical variety with no
+type N roots and with polarizable symplectic dual representation Sx. Choose a polarization
+Sy = SX @S. Then, the Fourier-Mukai dual of the period sheaf py.On is the pushforward
+of the Dirac-Higgs bundle associated to the pair (GY.,S¥). That is, there are compatible
+choices of sections for the Hitchin fibrations hg and hav such that
+
+for the Fourier-Mukai tranform FM: D®Coh(Mg) > D°’Coh(Mev) determined by the choice
+of section.
+
+We note that Conjecture |7.2| has the interesting corollary: The exterior algebra on the right
+hand side of (7.1) has as its degree zero piece the structure sheaf on Mg. Its Fourier-Mukai
+dual produces a section of the relative Hitchin fibration for MM. That is, assuming Conjecture
+
+we have:
+
+Conjecture 7.3. Suppose that X satisfies the assumptions of Conjecture |7. 2) In particular,
+we assume that the dual symplectic representation Sx be polarized. Then, the relative Hitchin
+fibration M — A admits a section.
+
+In fact, we expect any such section arises from a section of the invariant theoretic map
+'T*X/G] = [h~/H] — c. For example, such a section exists for symmetric spaces by [Lev07
+Lemma 6.30] and for the Rankin-Selberg case (see by Page 22].
+
+We will not prove Conjecture in this paper, but will instead prove the corresponding
+statement “without translations” without assuming that the dual representation Sx is polarized.
+More precisely, recall from Lemma|5.11|that A\* DH(GYX., S¥) is isomorphic to the pushforward
+along a cleaved cover corresponding to the divisor © C ¢cgy obtained by the vanishing of the
+determinant. We first conjecture the following statement on the existence of a symplectic
+Pfafhan.
+
+Conjecture 7.4. Let X = G/H be a tempered affine homogeneous spherical variety with no
+type N roots, and let p: GX + Sp(Sx) be the corresponding dual symplectic representation.
+Let dp: gy — sp(Sx) be the differential of p at the identity, and let det denote the determinant
+function on sp(Sx). Then, dp*(det) is the square of a G¥--invariant function on g\-, which
+we denote by Pfx.
+
+Note that if p: GY + GL(Sx) admits a polarization pz: GX > GL(S), then dp* (det) =
+dp* (det). Hence, it is immediate that dp*(det) = dp* (det) - dp* (det) = dp* (det)*. Therefore,
+in the polarized case, Conjecture 7.3 holds trivially.
+
+Note that Pfx, if it exists, is unique up to sign. As Pfy is G\-invariant, it descends to
+a function on ¢gy. Let 0 = (Pfx) C ¢gy denote the divisor in cgy given by the vanishing
+locus of Pfx. The statement we prove, in examples, in this paper is the following.
+
+=============================
+RELATIVE DOLBEAULT GEOMETRIC LANGLANDS VIA THE REGULAR QUOTIENT 39
+
+Conjecture 7.5. Let X be a tempered affine homogeneous spherical variety with no type N
+roots satisfying assumptions and|4.42, Let D = (Pfx) C Cay be the divisor given by the
+vanishing of the symplectic pfaffian Pty of Conjecture |7.4| Then, the Fourier-Mukai dual of
+p.Op is computed by
+
+RPM». (p,O7) — PxYxOe,
+
+for w: P, + Pay the base change of the D-cleaved cover fitting into the following diagram.
+
+Maps(C, (Cay )a.L) —> Aay. .
+
+Remark 7.6. In the non-polarized case, we also expect that a version of Conjecture
+holds, replacing the Dirac-Higgs complex by the pushforward of some line bundle along the
+%)-cleaved cover.
+
+We prove the following statement.
+
+Theorem 7.7. Let X be one of the spherical varieties appearing on F igure|2 Then, Conjecture
+holds.
+
+Assuming Conjecture 4.30] (or alternatively, for G of adjoint type with GZ = GX, cf.
+
+Theorem |4.31} or for X strongly tempered, cf. Corollary |4.36), Conjecture |7.5] for X an affine,
+tempered homogeneous spherical variety with no type N roots is equivalent to the following
+matching of divisors.
+
+Conjecture 7.8. Assume Conjecture |4.19 so that the regular quotient (h~)'°8 //H can be
+identified away from codimension 2 with a gluing of two copies of ¢ on the complement of a
+divisor Dns C ¢, 1.€.
+
+(h-)°8 JH ~ [| ¢ away from a codimension 2 locus.
+(\Dig
+Then, under the natural identification ¢ ~ tgy., the nonseparated divisor D,, C ¢ matches
+with the divisor D C cay given by the vanishing of the symplectic pfaffian Pix.
+
+We prove Conjecture |7.8] for the examples on table [2] and hence prove Theorem in
+Section [8]
+
+Corollary 7.9. Let Z + Agy be the D-cleaved cover. Assuming Conjecture |7. 8, we have an
+isomorphism AT? ~ Z which sits in a commutative diagram
+
+Ares =a 7
+A——= Ag
+
+Proof. Both A®® + A and Z — Agy are cleaved covers: In the first case, by Conjecture
+4.19, A™® — A is the cleaved cover coming from 9,, C c. In the second case, by Lemma
+Z — Agy is the cleaved cover coming from ® C ¢. By Conjecture [7.8} these two covers
+
+agree. [|
+
+=============================
+AO THOMAS HAMEISTER, ZHILIN LUO, AND BENEDICT MORRISSEY
+
+GIT quotient ¢:= 7*X/G ~ (h-)//HA: GIT quotient cay = gx //GX
+Knop’s “Stein factorization” of the moment map
+T*X > Ly > go /G
+Knop’s group scheme Jy Regular centralizers for GY
+Cokernel of regular centralizers
+comparison J > Jg|,
+
+Nonseparated divisor Dy, C ¢ Determinantal divisor 9D = (Pfx) C Cay
+(h-)**8 /H ~ cl] \o,, ¢ away from codim 2
+Period sheaf py¢_..On (Non-polarized case) pushforward along
+cleaved cover by 9 C ¢ey ;
+(Polarized case) Dirac-Higgs
+bundle DH(G¥., A\* S¥)
+
+FIGURE 38. Corresponding objects for tempered affine spherical X under the
+Dolbeault geometric Langlands correspondence.
+
+Note, all conjectures above have been under the assumption that X is tempered. ‘The
+technical purpose of this assumption is so that the heart locus for the Hitchin system for X
+lands in the heart locus for the Hitchin system for G. It is only in this case that one can
+hope to discuss the Fourier-Mukai transform. We note that our conjectures above are false in
+the non-tempered case, as the following example illustrates.
+
+Example 7.10. Consider the case of X = SOQogn41/SO2, for n > 2. This is an example of a
+spherical variety with a spherical root of “even sphere type” (see |BZSV24\ Page 88]). We
+first note that Conjecture fails for this case: The dual group is GY = SL». with dual
+representation Sy = std. In particular, dp*(det) is the determinant function on sly, which
+plainly does not admit a square root.
+
+In this case, the representation of H = SOs, on h*+ ~ A?” is the standard representation.
+One can easily check that the only non-regular point in h* is the origin. We have ¢ ~ A!
+and the map (h+)'°8 — A? has irreducible fibers for n > 2. Hence (h+)' //H ~ A}, and it is
+clear that there is no matching of divisors.
+
+We do not make further mathematical predictions about the duality of branes in the
+nontempered case here, but we do note that there are physical reasons to expect this is still
+a rich area of study. For example, Lucas Branco has studied some cases of this duality in
+his PhD thesis |Bral7} and Eric Chen gives a framework for addressing these cases in his
+forthcoming work.
+
+8. EXAMPLES
+
+In this section, we prove Conjectures and [7.8]in several examples. In particular,
+we cover each of the examples listed in the table in Figure
+
+8.1. The Diagonal Case. In this section, we consider the diagonal symmetric space _X =
+G x G/G. We have Poyg = Pa x Pa, and the map Pg > Pexg is the diagonal morphism.
+The dual group is GX = GY, embedded antidiagonally in (G x G)Y = GY x GY. Then the
+
+=============================
+RELATIVE DOLBEAULT GEOMETRIC LANGLANDS VIA THE REGULAR QUOTIENT Al
+
+map g of Proposition 16.6] is the antidiagonal embedding
+q: Pav + Veutiv's Lk (&, —1).
+
+The regular quotient for X is simply the GIT quotient. On the dual side, the symplectic
+representation Sy is trivial. Hence, both divisors 9,, and © are empty, and our results can
+be summarized.
+
+Theorem 8.1. Let FM = FMp>,,. be the Fourier-Mukai transform on D?(Pexa). We have
+FM(Op,) = GO 7a
+Moreover, FM restricts to an equivalence of categories
+FM: D°Coh(Pg) + D’Coh(Pev)
+which agrees with the Fourier-Mukai functor FM», for the group G.
+
+8.2. The Friedberg-Jacquet Case X = GLo,,/GL, x GL,. Consider now the case of
+X = Glo, /GL, x GL,, of example [4.16] This was the case originally studied by Hitchin in
+[Hit 16D).
+
+The dual group of X is the group GY = Sp,,, with the standard embedding into GY = GLa».
+The symplectic dual representation is 7*(std) for std the standard representation of Sp.,,; we
+choose a GY. stable polarization S¥ = std. In particular, the divisor D = D(det st) C Cgp,,
+is given by the image of the hyperplane corresponding to a long root of Sps,,,. This matches
+exactly with the computation of the regular quotient recalled in example and computed
+in |HM24) Prop. 3.45]. We conclude:
+
+Theorem 8.2. Conjecture|7.8 (and hence Conjecture|7.) holds for X = Glo,/GLy x GLy.
+
+8.3. The Case X = Ghoani1/GL, x GLyn+s1. We now consider the only other quasisplit
+symmetric space with no type N roots: X = Ghoans,/Gbl, x GLnii. This case has no
+nonseparated structure by [HM24} Remark 3.38]. On the other hand, the dual symplectic
+representation is trivial. We conclude that
+
+Theorem 8.3. Conjecture |7.8 (and hence Conjecture {7.4 holds for X = GLoni1/GLn Xx
+GLn41.
+
+8.4. The Rankin-Selberg Case X = GL, x GLni1/GL,. We now consider a family of
+examples which are not symmetric varieties. Namely, we consider X = GL, x GLn41/GLy
+with GL, acting diagonally on the product GL, x GLy+1, with action on the GL,+, factor
+
+through the block (Che , |:
+
+8.4.1. The Regular Quotient and the A Side Equation. In this section, we compute the
+
+nonseparated divisor 9 C ¢ for X = GL, x GLn41/GLn.
+We can compute
+
+The GIT quotient ¢ = h* //H is equal to the full quotient cap, xGin. = €GLn X €GLys1, With
+the map h+ — ¢ given by sending (x1, 72) to the coefficients a; = tr \' x; (1 <i <n) and
+b,=trAla(1<j<ntl).
+
+We first prove the following technical lemma:
+
+=============================
+A2 THOMAS HAMEISTER, ZHILIN LUO, AND BENEDICT MORRISSEY
+
+Lemma 8.1. Let Z C ¢ denote the image of the closed subset of h+ where x1 is not semisimple.
+Then, the map (h~)'? //H — ¢ is an isomorphism over an open subset of Z.
+
+Proof. Since we only wish to prove the above statement over an open subset of Z, we restrict
+our attention to the locally closed subset in h* of pairs (21,72) for which x, is regular with
+eigenvalues —a1,...,—Qn—2, —An—1, —An_1 With a; pairwise distinct. (Note the multiplicity
+of @,_; is 2 here.) The image of this subset in ¢ is open in Z. Up to GL, conjugacy, we may
+assume that such a pair takes the form
+
+1
+
+a n—2
+On—1 1
+An—1
+This has centralizer given by
+al
+C — Coin (1) — en—?2
+kn—1 Y
+en—1
+
+We wish to classify the orbits of this action on elements of the form
+
+OQ] Uy
+On—-1 | Un-1
+
+On—1 Un
+
+Ue *': Upp Ui Oy d
+
+The action of C on (u,v) is given by the hyperbolic action on the first n — 2 coordinates of u and v. Therefore, there is a unique orbit of the action of (z1,..., 2-2) on
+(U1,..-,Un—2,U1,---,Un—2) over the locus uy +++ Unv,-+++Un #0. We now consider the action
+on the last two coordinates. Here, the action is by
+
+zy a tl wy ay 1 ZU, + yug
+Z : Qa u| = ay Zug
+1 UV; Vo d z tu, z tug — 27 4*yv1 d
+
+f
+When uv; 4 0, (u,v) therefore conjugates uniquely to u = (0,v;u2)' and v = (1, mintuat2 ) .
+The invariant polynomials attached to the matrix
+
+07 1 U4
+MY U9
+U, V9 d
+
+are given by
+
+b =2a+d, b =—-a’*—2ad+u-v, bs = a°d—a(u-v) + uy.
+
+=============================
+RELATIVE DOLBEAULT GEOMETRIC LANGLANDS VIA THE REGULAR QUOTIENT A3
+
+We see that two distinct representatives (0,7r,1,5) ~ (0,r’,1,s’) (written in the form
+(U1, U2, V1, V2)) lie over distinct points in c. Hence, over this open locus in Z, there is a
+unique regular orbit in the fiber of the map (h*)' — c. CT
+
+Lemma 8.2. Let (1,22) € > be as in (8.1), with wu = (w,...,Un)*’ and v = (v4,..-,Un)!.
+If (21, %2) is regular, then x; is regular. If x1 is regular and diagonal, then (21,22) is regular
+if and only if, for 1 <i<n, (uj, u;) # (0,0).
+
+Proof. It is easy to see that (21,22) is regular if and only if its centralizer Caz, (71, V2) is of
+dimension 0. We compute
+
+UV
+
+where in the latter case, GL,, acts by the standard representation on u and by g-v = qg~‘v.
+
+If both u and v are 0, then it is clear that this centralizer cannot be zero dimensional. If
+not, then we assume without loss of generality that uw #4 0. Then, up to the GL, action,
+we may assume further that u = (0,...,0,1) and v = (0,...,0,*). The stabilizer of these
+vectors (u,v) is the mirabolic subgroup
+
+air = | (4 7 : A is (n= 1) x (n= 1), bis 1x nf
+
+For any 2 € gl,,, has dimension 0 if and only if
+dim Lie(Cgrz,,(#1)) A Mir = 0
+If x; is not regular, dim Lie(Cgrz,,(71)) > n and so a dimension count yields
+dim Lie(Cgz, (x)) N Mir > n* — n(n — 1) — dim Lie(Cgr, (x))
+>n—-n=0
+
+We conclude that x, must be regular.
+Now, suppose that x, is regular and diagonal. ‘Then the centralizer of x, is the diagonal
+torus JT’ C GL,. Then, the action of diag(z,..., zn) € T on u,v is by
+
+Uo zu; and Ur Zz, ty,
+
+The action of z; on (u;,v;) therefore has trivial stabilizer if and only if (u;,v;) 4 (0,0), and
+u,v give a regular pair (41,22) if and only if this condition holds for all 2. CT
+
+Let (1,22) € (h~)'°8. We will study the orbit of this pair. In light of Lemmas and
+we may assume that 2x; is regular, semisimple. Hence, up to the conjugation action of GL,,,
+we can assume that x; is in the Cartan
+
+t = {—0d: 6 is diagonal} C gl,
+We now state the classification result.
+
+Proposition 8.3. Let x, = —d be a diagonal matrix. Then, two pairs (#1, 22), (%1,25) €
+
+(b+) with
+fd ou 1 we 0 w
+Le = vt d an Lo = (v’)! d'
+
+are H conjugate if and only if d=d' and for every 1 <i<n, one of the following hold
+© uv; = u,v, ~ 0;
+
+=============================
+A4 THOMAS HAMEISTER, ZHILIN LUO, AND BENEDICT MORRISSEY
+
+eu; =u, =0 (with the regularity condition implying v; and v; are nonzero);
+euU;= f= = 0 (with the regularity condition implying u; and u’, are nonzero).
+
+Proof. Let x; = —o for 0 diagonal. Then, the centralizer of x; is the diagonal torus in GL,.
+The action of 7’ on u and v is by
+() > (24)
+ry} 7d.
+U ia
+
+In particular, for each 7, the action of z; on (u;,v;) gives the hyperbolic action of G,, on A? \ 0.
+The collection of orbits under this action is given by u;v; when nonzero, and consists of the
+
+two distinct coordinate axes when u,v; = 0. [
+With the coordinates @,,...,@n,01,...,0n41 Of Cab, X €GL,,,, We find the pair
+
+—a U
+
+on 1 1
+
+i = ma and X=
+
+—A, U
+
+Qn Tu TL
+
+U1 eee Un d
+
+satisfies b} = d — a, and (with the convention that a,,, = 0),
+
+(8.3) b; = (—1)' (« — a;_1(a, + bi) — ~ 28 1(Q; 15
+
+where e;_1(d;) is the (i—1) elementary symmetric function: in the (n—1) variables ay,...,@j-10j41,---+,QnIn particular, we have the matrix equation
+
+—b» a> ig = (ay “a b,)ay
+
+€9(A4) €9(A2) ‘8 €9(Ap) U1VU4 7
+e1(A1) €1(A2) Sie €1(Ap) U2V2 03 T 3 (a4 T by ag
+| A A a A (—1)""tb, + An — (ay + by )An-1
+€n—1(Q1) €n—1(2) €n—1(An)} \UnUn (1). — (ay + bin
+
+Solving this linear system for u;v;, we obtain
+
+n_ oe! n n —by + ag — (a, + bi )a
+Uy af ay ee (=1)"ay (—1)"* bs +03 — - +b .
+UUs _ gi af * _— (—1)"a» (—1)"*1 s) 3 1 1/2
+
+, : n—1l |
+
+nm—-l _j,n-2 ... __4)\n _1\n+1 (—1) On + An — (ay + by )An—1
+
+UnUn a” an (—1)"a, (—1) (—1)"Dni1 — (a1 + b1) an
+where
+TIizi(ti — ti)
+
+Hizo(te — ti)
+
+Lea (tn 7 ti)"
+is diagonal with coordinates nonvanishing on the locus where x, is regular, semisimple. We
+get the following equation for the expression Uy - ++ UnV1 °°: Un.
+
+I (Xe i (b n+1—i [= 1)" (@n41—i (by — a1)a»-)
+
+=============================
+RELATIVE DOLBEAULT GEOMETRIC LANGLANDS VIA THE REGULAR QUOTIENT A5
+
+We can rearrange this to get the following equation.
+
+Proposition 8.4. The non-separated divisor Dy, C ¢ is described by venishing locus of the
+
+equation
+(8.4) S- m)(a4,---, An) |] (by, + (—1)**(a,, — (bd; — a1)@y,-1))
+ACnx (n—1) k=1
+where X = (Ay > --: > Ayn > O) varies over partitions whose Young diagram fits in an
+nx (n—1) rectangle and m)(aj,...,Qn) is the monomial symmetric function in k\cqz,]
+8.4.2. The B Side. The dual group of X is the full Langlands dual group G¥ = GY =
+GL, x GL,,, with dual representation Sy = T*(std, © std,41), where std, and std,,, are
+the standard representations of GL,, and GL,.1, respectively. ‘The dual representation has
+GY. stable polarization S¥ = std, ® std,,,. The map ¢ > cay induced by p is induced
+by the differential
+
+dp+: gl, ® Glizi > Gbangay by dp4(21, 22) = 1 @ Inga + In @ £2
+
+where the tensor product of matrices above refers to the Kronecker product. The corresponding
+determinant divisor is given by the vanishing of the determinant
+
+n(n+1)
+
+Let a; = tr(A‘A) be the standard coordinate functions on egy, and similarly b; = tr(A’B) the
+coordinate functions on ¢gyz,,,,- Further, we denote the eigenvalues of x; by ay,...,Q,. Fora
+partition A, we let m)(aj,...,Q@,) denote the monomial symmetric functions in n variables,
+
+thought of as a function on ¢cgr,, and we denote by a, = J]; as’ and by = J]; bs.
+Lemma 8.5. The determinant (8.5) can be computed as
+
+det (x1 ® Ing, + In © 2) = Ss Mn+1—(Q1,---, An) dy
+ACnx (n+1)
+where for X = (Ay > Ag > ++: > An) Cn Xx (n+ 1), we denote byn+1-—X the partition
+(nt+1l—A, >n+1—Ang1 [e+ > n+1-—A)).
+
+Proof. ‘The conjugation action of GL, x GL,,.; acts on 7; and x» independently, so to compute
+this divisor, it suffices to compute det(71 @IJ,41 +n ® £2) for x; = diag(a;) and x2 = diag(/;)
+diagonal matrices. For this, we compute
+
+n n+l
+
+det (xy @ Insi + Lp ® L2) = lI I] (ay; + 55)
+7=1 ¥=1).
+n n+l
+
+1] S Dn+1—Koy
+
+i=—L.k=0
+
+S Mn+1—r(Q) Dy
+
+ACnx(n+1)
+
+and the lemma follows. [|
+
+Proposition 8.6. The nonseparated divisor’ D C ¢ is cut out by the following equation in
+CGLn * ©Ghnsa1
+(8.6) S- Mn+1—r(Q1,..., An) - by
+
+ACnx (n+1)
+
+=============================
+46 THOMAS HAMEISTER, ZHILIN LUO, AND BENEDICT MORRISSEY
+
+where Mn41- is the monomial symmetric function on the first factor cay, and by is the
+
+elementary symmetric function on the second factor ¢at,,.,
+8.4.3. Proof of the Conjecture. ‘The proof of the conjecture in the above case is combinatorial
+and relies most critically on a mild generalization of Newton’s identities for symmetric
+functions. We begin by stating this identity as a lemma. It is likely that this formula is well
+known, but as the author could not easily find a reference, a proof is supplied.
+
+Lemma 8.7. Let m) be the monomial symmetric function in n variables ay,...,QAn and
+a; the i-th elementary symmetric function in the same n variables. Let pp be a partition of
+length at most n—1, and let y(k) be the partition obtained by reordering the multiset uU {k}
+appropriately. Then
+
+S20 (=1)" Gn _K Mk) =)
+k=0
+In particular,
+n—I1
+
+> (-1) "ann Me) —= a(n)
+
+k=0
+Proof. Let f(x) = SSR-p(—1)" “an_px" be the degree n polynomial with roots ay,..., Qn,
+and let m,,; denote the monomial symmetric function corresponding to py in the (n — 1)
+variables s1,...,8j~1, 8;41,--+,Sn- Then, the expression peo (— 1)" “nk MR) is a nonzero
+constant multiple of
+
+j=1
+As f(a;) = 0, the lemma follows. CI
+Corollary 8.8. With notation as in Lemma|s.7 we have
+n—1l
+So (-1)" *(an—01 _ On+1—k) p(k) —= Mbi(n+1)
+k=0
+Proof. Using Lemma |8.7| we have
+n—1
+D(H 1) (An KA = An+1-K)Mp(k) = G1 My(n) — (—My(n41) + My(n)) = Mant) O
+k=0
+
+We now begin the proof of the main result.
+
+Theorem 8.9. Conjecture |7.8 (and hence Conjecture |7.9) holds for the Rankin-Selberg case
+
+Proof. We write the expression as a linear combination of the 6), with coefficients
+in k[ecr,,]. We will only write m, for the monomial symmetric function m,,(a1,...,Qn)
+in k\cqz,,|. First, let us consider the coefficient of b, for A C n x (n+ 1) of the form
+N= (An > An-1 > ++: > Az) for 2 << A; <n+1. The coefficient of such 6) in is precisely
+Mn+1—r, aS Such terms can only arise from the product
+
+I (by, + (—1)*1(ay,-1(a1 +1) — a,))
+
+(as terms containing a b, term or no b terms do not contribute).
+
+=============================
+RELATIVE DOLBEAULT GEOMETRIC LANGLANDS VIA THE REGULAR QUOTIENT AT
+
+Now, consider the general case of terms b, for AX = (An > An-1 > ++: > Ax) with
+Ay =-::: =X, = O and A,juy = ++: = Apptr, = 1. Then, we have contributions to the
+coefficient of b, coming from terms
+
+I (By, + ( —1)*" (ay, —a(a + b1) 7 y,))
+
+for which (fn > Un—-1 > ++: > pi) contains the numbers A, > +++ > Apo4r,41. Let Wo =
+(2 +1—Arytryt1, Mtl —Arotri42,--.,N+1—A,y). For each tuple 1 < 5s; << n—1,2=1,...,171,
+and 1 <t; <n-—1,i=1,...,179, we also let fo(s,t) be the partition consisting of the
+appropriate ordering of the multiset fio U {51,...,5,,}U{t,...,t,}. For any such tuples
+s = (s;) and t = (t;), we have a contribution of
+
+TO
+
+ry
+I 19 (s,t) L[(-1)"" “‘an_s, L[p"" “3 B ( gy t;41 — Gn+1-t; )
+i=1
+
+j=l
+to the coefficient of b). Using Lemma 8.7] and Corollary [8.8] we can rewrite the coefficient of
+by as
+
+TO
+
+ri
+> DL Mjo(s,t) [](D" “ans, L](-)"" 9 1(Qn— t;41 — On+1-+t; )
+t § i=l
+
+j=1
+
+— S- Mruo(N,..., 1,t) Il 1(An— tj ay, — Ont.) by Lemma |8.7|
+
+i comma oes
+r , times
+=M™Mi(n,...,rntl,...,n+1) by Corollary [8.8]
+ee
+ry times rg times
+
+= ™Mn+1—r
+
+As the coeffiecients of 6, match on the A and B sides, the result follows. [|
+
+8.5. The Jacquet-Ichino Case X = PGL3/PGL>. We consider the case of X = PGL3/PGL?
+where PGL* denotes the diagonal copy of PGL2 in G = PGL3. For this case, the dual group
+is GY. = SL3 with dual symplectic representation Sy = std @ std @ std. Note that this case
+is not polarized.
+
+8.5.1. The Regular Quotient and the A Side Polynomial. We can compute
+he = {(21, £2, 3) € pgly: v1 +22 +23 = 0} C pgly
+
+The invariant quotient h+//H is identified with the entirety of pgl3//PGL5, with coordinate
+ring generated by the determinant functions d;(x1, v2, 73) = det(x;).
+
+Inside h+//H, the locus where each of the x; are not semisimple is the codimension 3
+locus d; = 0. As we are interested only in the behavior of the map (h~)'®® > ¢ away from
+codimension 2, we can assume without loss of generality that x, is regular, semisimple, and so
+
+d, is invertible. Up to the diagonal action of H = PGLo, we may assume that 7, = _
+
+- wa) Then, (%1,%2,%3) is
+
+=============================
+A8 THOMAS HAMEISTER, ZHILIN LUO, AND BENEDICT MORRISSEY
+
+conjugate to another of the form (71,275,275) if and only if x2 is conjugate to x, under the
+action of the diagonal torus T’ = Cpez,(x1). The torus T acts by sending
+
+Fa) (E 2a (2)
+
+The tuple (#1, 72,73) € h~ lies over the point defined by d,, dz, d3 when the following equations
+are satisfied:
+
+(8.7) dj =—w*, dg=—(a*+be), dg =—((a+w)* + bc)
+In particular, with our assumption that d; = —w? 4 0, we can express
+1 i
+a = —5,, (ds — da — da) and — — da + Fe (ds — di — do)’
+
+and the data dj, dz, d3 is equivalent to the data of w,a, bc. There is a unique regular orbit
+over any such data except for when bc = 0, when there are exactly two: the orbit when b = 0
+and the orbit when c = 0. Hence, the nonseparated divisor 9, should be described over
+
+¢[dy *] by
+
+1
+
+In particular, we deduce the following.
+Proposition 8.10. Over c, the equation cutting out the nonseparated divisor Dys 1s
+—4ddz + (d3 — d, — d)* = dj + d5 + dg — 2(didz + did3 + dzd3)
+8.5.2. The B Side Polynomial. The dual symplectic representation induces the map on Lie
+algebras dp: gX = sl > gl, by
+(11, %2,%3) HO 2, @h@Iht+]l, @%2@lh+lh®h® 23
+
+where ® above denotes the Kronecker product of matrices. We have the following description
+of the determinant function dp* (det).
+
+Proposition 8.11. Let d; denote the function on st} by d;(x1,%2,2%3) = det(x;). The
+determinant function dp*(det) can be expressed by
+
+Z
+dp* (det) = (dj + d3 + d3 — 2(dydz + dyds + deds))
+
+Proof. ‘To compute this function, it suffices to do so on the dense locus where the z; are
+semisimple. As dp*(det) is conjugation invariant, we can further assume that the x; are
+diagonal, with x; = diag(a;,—a,;). Then, we can compute
+
+det (doar, £2, r3)) 7 Ll | ((—1)'a1 + (—1)?ag + (—1)*as)
+
+I] (-a? + ((-1)%a2 + (-1)a3)”)
+
+j,kE{0,1}
+
+2
+(a3 — 2(aj + a3)a3 + (a; — a3)”)
+
+2
+4 4 4 22 a 22
+— (a + 5 + 2 — Daas + 1,43 — a3a3)
+
+The result now follows by substituting d; = —a‘. [|
+
+=============================
+RELATIVE DOLBEAULT GEOMETRIC LANGLANDS VIA THE REGULAR QUOTIENT AQ
+
+Corollary 8.12. Conjecture|7.4| holds for the Jacquet-Ichino case with
+Pfy = dj + d5 + d3 — 2(didz + did3 + dod3)
+Theorem 8.13. Conjecture|7.5 holds in the Jacquet-Ichino case X = PGL3/APGL».
+
+Proof. Compare Proposition and Corollary [|
+
+8.6. The Gross-Prasad Case X = SO, x SOn+i1/SO,. We conclude by considering the
+Gross-Prasad case. For convenience we only treat the situation when n is even, i.e. X =
+SOen X SOan+1/SOe,. AS opposed to the case of section |8.4] this case has dual representation
+Sx = stde, ® stden41, which is not polarized.
+
+8.6.1. The Regular Quotient and the A Side Equation. We begin with the following technical
+lemma:
+
+Lemma 8.14. /f (x1, x2) is regular, then x, is regular.
+
+Proof. For the purposes of this proof, we take SO,, to be defined with respect to the standard
+nondegenerate symmetric form represented by the identity matrix J,, for each of m= n,n+1.
+By definition, (#1, 22) is regular if and only if its centralizer Cgo,, (21, #2) is of dimension
+
+0. Write
+A u
+(11, £2) — (a, (4 "))
+
+CS09n (21, £2) = Cs0on(L1) A Csog, (u)
+where in the latter case, SOQ», acts by the standard representation on uw.
+If u = 0, then it is clear that this centralizer cannot be zero dimensional. If not, then up
+to SO»2,, conjugation, we can assume that
+
+We compute
+
+0
+V1
+where y, # 0. The centralizer of this vector in SO, is the rotation group SOQgp_1.
+
+Now, consider the action of SQg,_1 on %1 € $09,. ‘The same argument implies that if the
+centralizer of this action is trivial, then we can write
+
+= ( A’ 4
+1, —(u’)! 0)
+
+for u’ £0. Up to SOo,_1-conjugacy, we may likewise assume that u’ = (0,...,0,72) for
+yo # 0, whose centralizer is SO.,_2. Continuing in this fashion, we see that, if the pair
+(11,2) is regular, then, x; is conjugate to a matrix of the form
+
+0 “Y2n—1
+
+—Y2n—-1 0
+
+—y7 O MN
+—y1 O
+
+=============================
+oO THOMAS HAMEISTER, ZHILIN LUO, AND BENEDICT MORRISSEY
+
+We claim that this latter matrix is regular so long as y; 4 0 for all 7. Let m = 2n and let 4;
+now be variables. ‘To prove our claim, we will show that the matrix
+
+) Ym-1 tC “Ym-1
+—Y¥m—-1 ) oo —Y¥m-1 t
+b~ Leg + 5 ‘9 = a ‘9
+—~» UU —Y2 © MN
+—V1 0 —y «+t
+is equivalent under row and columns operations by matrices with coefficients in k(71,... , Ym—1)|¢|
+
+to a matrix of the form
+
+‘i
+
+—V¥m-1
+
+(8.9) —V¥m—2
+
+—Y1
+
+where f € k(W1,---;Ym-—1)|t] is the degree m characteristic polynomial of the right hand matrix
+(8.8) (and hence also the minimal polynomial of the matrix (8.8))). Up to row operations in
+k(¥1,-++;Ym—1){t], it is clear that, for any f € k(%,.-.,%m_1)|t], the matrices
+
+f y Ym-1 I
+—Ym-2 | and y 0
+
+are equivalent. Now, we will solve for y; in the following expression to deduce when these
+matrices are equivalent to (8.9):
+
+C Ym-1 J 1 Ym—1 t Ym-1
+—Ym-1 t a | Ym—2 —Ym-1 t
+} Jo O | 7 | ‘2
+—yo2 t O I —y2 t§ YN
+
+It is a simple induction using the relations —7y,y; = t, —yoye + ty, = 1, and —yz,YR + typ +
+Vr-1Yk—2 for k > 3 to show that the (unique) y; satisfying the above take the form
+
+I k w= 2) yk-2 = 2.2 \ pk—-4 is sie k—2|k/2
+m= ——— | + (Seat) a Va%n JOH + » IT 7%, ) e°e
+YUY2° °° Vk i=1 1<i1 <ig<k-1 1<i1 <---<ij po) Sk—-1 j=l
+
+where the supscript (2) above the summations denotes the summation over indices 7; for
+which 7; < i;4, — 2. Note that these y, are, indeed, in k(y1,..-,Ym)|t]. Finally, we deduce
+
+=============================
+RELATIVE DOLBEAULT GEOMETRIC LANGLANDS VIA THE REGULAR QUOTIENT OL
+
+that
+
+I — Hn A = ea — Uae
+
+(8.10)
+1 m-—1 (2) (2) Lm/2]
+- m+(Sajers( tale teet( YT) ee
+Yi °** Ym—1 i=1 1<t1<tg<m-1 1S01<+**<t maj Qm—1 j=l
+
+This proves that the minimal polynomial of x, is of maximal degree, and hence, 27, is
+regular. L
+
+For the rest of this section, we will adopt the following conventions: We will take SOo,,+4
+to preserve the symmetric inner product represented by the symmetric matrix
+
+Ly
+In
+
+Likewise, we will take SQ», to be preserve the symmetric inner product
+
+( ")
+
+We can describe explicitly the Lie algebras with respect to these forms
+
+A Bu
+SOon+1 = C —-A’ v|:B= — Br" C= —C"
+—yr =< 0
+
+We can further compute
+
+(8.11) fr 4 (24,25) = (=2 At
+
+We first prove the following:
+
+Lemma 8.15. Let Z C ¢ denote the image of the closed subset of h~ where x1 is not
+semisimple. Then, the map (h+)' //H > ¢ is an isomorphism over an open subset of Z.
+
+Proof. Since we only wish to prove the above statement over an open subset of Z, we restrict
+our attention to the locally closed subset in h~ of pairs (71,22) for which x is regular with
+eigenvalues Q1,...,Qn—2, An—1,An—1 With a; pairwise distinct. The image of this subset in ¢
+
+=============================
+o2 THOMAS HAMEISTER, ZHILIN LUO, AND BENEDICT MORRISSEY
+is open in Z. Up to SQg,, conjugacy, we may assume that such a pair takes the form
+
+1
+
+n—2
+Op 1 il
+ti = aed _
+—An—2
+—An—1
+— —An-1
+Such a pair has centralizer given by
+Za
+C’ — [2 —= g : — .
+SO2n (21) got} - g Zn—2
+£n—1 Y
+kn—1
+
+We wish to classify the orbits of C' on x» (fixing x,). The group C acts on the vector ("" by
+
+the hyperbolic action on the first n — 1 coordinates of u and v. As we know there is a unique
+orbit over the complement of the coordinate axes, it suffices to treat only the action on the
+last two coordinates. Here, the action is by
+
+z Y Uy ZU, + YU2
+xz U2| 2U9
+gt i zw,
+—z-*y zt} \u, —z- “yu, + 21 v9
+
+U2U1
+
+When wu2v; ~ 0, the vector (") therefore conjugates uniquely to (0, vite, 1, mtu)
+
+Moreover, since the invariant polynomials attached to the matrix
+
+Ov it Uy
+Om U9
+
+—® U1
+
+—] —-Q W292
+
+are given by
+— 2 2 2 2 _ 4 2/,.2 2 1 2 1 2
+b) = 2a° —ujy—us—vy~—vy and be=—a’+a‘*(uj tu5t+ uy + v5) — 2a(uu2 + v1V2),
+
+we see that for two distinct representatives of the form (w1,U2,v1,Vv2) = (0,r,1,s5) and
+(0, r’, 1, s’) lie over distinct points in c. Hence, over this open locus in Z, there is a unique
+regular orbit in the fiber of the map (h~)'° > c. CI
+
+=============================
+RELATIVE DOLBEAULT GEOMETRIC LANGLANDS VIA THE REGULAR QUOTIENT D3
+
+Lemma 8.16. Let (71,22) € h* be as in (8.11), with u = (uy,...,Un)’ and v = (v4,..., Un)!
+If x, is regular and diagonal, then (x1, %2) is regular if and only if, for 1 <i<n, (uw, v;) A
+(0, 0).
+
+Proof. If x; is regular and diagonal, then its centralizer can be computed as
+
+C'so,,, (41) = (7 1] :z€G* is tiagonal|
+
+Write z = diag(z1,...,Z,) and
+
+") O u
+LQ = 0 —d) UV
+—y’ —u! 0
+
+as in (8.11). Then, each z; acts on (u;, v;) via the hyperbolic action 2; - (uj, vi) = (Zui, Zz; U;),
+and we immediately see that the joint centralizer of (71, x72) is zero dimensional if and only if
+
+(u;,v;) A (0,0) for all 7. CI
+Remark 8.17. Note that the proof above actually shows that all matrices of the form
+
+0 VYm—-1
+—Vm-1 0
+| ‘2
+—Y2 0
+—¥ 0
+
+with y; ~ 0 are regular, regardless of parity of m, and have characteristic polynomial and
+minimal polynomial given by the equation (8.10).
+
+Let (1,22) € (6~)"% be as in (8.11) and Lemma|8.16; we will study the orbit of this pair.
+
+In light of Lemmas and |8.16} we may assume that x7, is regular, semisimple. Hence, up
+to the conjugation action of SO2,, we can assume that 7; is in the Cartan
+
+t= i(~ , : 0 is tiagonal| C $02n
+
+We now state the classification result.
+Proposition 8.18. Let x; € t. Then, two pairs (x1, 72), (21,25) € (h*)'°% with
+é u é u’
+
+To = —) Uv and %)= —d v
+api at ~(v')t —(u'y!
+are H conjugate if and only if for every 1 <1i<n, one of the following hold
+© Uj;v; = u,v, # 0;
+eu; =u, =0 (with the regularity condition implying v; and vi are nonzero);
+eu; =v, =0 (with the regularity condition implying u; and u;, are nonzero).
+
+t t
+
+Proof. Let x; = (~? i for 0 diagonal. Then, the centralizer of x, is the maximal torus
+
+= (7 -] : z is diagonal of rank n| = Cyo,, (21).
+
+=============================
+o4 THOMAS HAMEISTER, ZHILIN LUO, AND BENEDICT MORRISSEY
+
+(0) > (4)
+
+In particular, for each 7, the action of z; on (u;,v;) gives the hyperbolic action of G,, on A? \ 0.
+The collection of orbits under this action is given by u;v; when nonzero, and consists of the
+two distinct coordinate axes when u,v; = 0. [
+
+The action of J’ on u and v is by
+
+The GIT quotient ¢ is isomorphic to the full GIT quotient ¢ ~ ego, X Con41, with the map
+sending (21,22) to the characteristic data of x, and x2 (where “characteristic data” here
+includes the Pfaffian on cgo,,). Let a; = tr A” av, and b; = tr A” ao.
+
+Lemma 8.19. The non-separated divisor D,, C ¢ is described by the equation
+
+2
+
+(8.12) S M2(Qq, wae , An) (by_y, = An— ,)
+
+ACnx (n—1) k=1
+where m)(Q1,..-,Qn) is the monomial symmetric function for the partition 2X = (2A, >
+209 >--- > 2X,) and £a,,...,+a, are the eigenvalues of x1 € S02n.
+Proof. By Lemma|8. 18} the divisor is described by the equation represented by w U9 - ++ UnV1V2°
+Un = 0. We seek to express this in terms of the coefficients of the characteristic polynomials
+for (21,22). The equations restrict along the inclusion $02, * $0an41 C glo, X Glen+1 to
+the equations:
+
+j=l
+where €;_1(@;) denotes the (i —1)-st elementary symmetric polynomial in the (n — 1) variables
+q,...,Q4_1,0%,,,...,a%. In particular, we have an equality of matrices
+e(Aq) —eo(A3) +++ eo (@R) \ furry bi) — ay
+ey(@7) e(@5) ~~ e(@5) UgU2 | —(bz — az)
+€n-1(AT) €n—1(5) +++ €n—1(A%) UnUn (—1)"~*(bn — an)
+We can invert the matrix of elementary symmetric polynomials to obtain
+U1V1 a —at? «+. (-1)"a, (—1)"? b, —ay
+Ugv2 | apt —ap* ... (—1)"ag (-1)""! —(b2 — ag)
+where
+
+Tizi (ti — ti)~?
+Hizo(te — ti)~’
+
+[1]
+
+NO]
+
+Lien (tn a ty
+
+=============================
+RELATIVE DOLBEAULT GEOMETRIC LANGLANDS VIA THE REGULAR QUOTIENT D0
+
+is diagonal with coordinates nonvanishing on the locus where 7 is regular, semisimple. ‘he
+corresponding polynomial is now given by the product of the entries of
+
+fh D _gtr) ... (—1)"a? (—1)"*4 bj —a
+
+, al n (bh. — q.)q2n-28
+2200 1) a2?) a (— 1)"as (—1)""1 —(bo __ a2) _ yr i | i) 1
+oe al —2(n—2) ss (—1)"a? (-1)™! (—1)"-1(b,, — ay) 1 (0; — aac
+
+The Lemma now follows from the equality
+
+I paar: an yap) = S Thl9y (a4, x 6% , Qn) TL (ba — An—,) a
+
+i=l] ACnxXn
+8.6.2. The B Side Equation. ‘The map on Lie algebras induced by the dual representation is
+given by
+
+dp: S0on B SPo, — gl,,2, (%1, £2) ee Fer ® lo, + lon ® Xo
+
+Then, we can describe the pullback of the determinant function as follows.
+
+Proposition 8.20. For (11, £2) E $0on X SPo,,, let a; = tr A* x3 for1 <i<n; py, = Pf(21)
+the Pfaffian of x1; b; = tr A“ x. for 1 <i<n; and ta;, 1<i<n, the eigenvalues of x1.
+Then, the pullback of the determinant function is
+
+2
+dp* (det) = ( S 7 by + Main—r) (04, +++; 2)
+
+ACNXN
+where M(n_y) (7, --- 19%) is the monomial symmetric function in a%,...,a¢ for the partition
+2 = (2A, > 2A2 > +--+ > 2Ax). In particular, toners Ed holds with
+ACnxXn
+Proof. The eigenvalues of 71, resp. %2, come in pairs taj,...,+a,, resp. £6),...,+p.
+
+Then, to compute dp*(det), we may again assume that x; and x2 are diagonal and compute
+(8.15)
+
+ie)
+
+2
+det (x1 @lon+Ion®2) = aug (a;+8;)(ai—B;)(—ai+8;)(—ai—B;) = ( IT (a: + 8j)(a%i — 4)
+
+tj
+
+We now have
+
+ie)
+
+Pix = |] bas + B5)(8; — 4) = IJ
+
+j=l
+
+(8; — 45)
+
+|
+i: $m:
+
+[](a" + a1 Ber" + agBer* + +++ + an)
+
+TI |
+—
+
+-m MI(n— ay ( (aj,...,a7)dy
+
+Combined with equation (8.15), this proves the proposition. CI
+
+=============================
+96 THOMAS HAMEISTER, ZHILIN LUO, AND BENEDICT MORRISSEY
+
+8.6.3. Proof of the Main Conjecture. In this section, we will establish a purely combinatorial
+result which, using the results of Section [8.4] concludes the proof of Conjecture [7.8] and hence
+Conjecture |7.5}in the Gross-Prasad case.
+
+Theorem 8.21. Let aj,...,Q, and (1,...,6n41 be variables, and consider the following
+symmetric polynomials:
+
+e Let m)(ay,...,Q,) be the monomial symmetric function in n variables;
+
+e Let a; = €9;(Q1,...,Qn, —Q1,...,—An) = e;(at,...,a7) be the 2i-th elementary symmetric polynomial in the 2n variables +a,,...,+Q, (or equivalently, the i-th elementary symmetric polynomial in the n variables at,..., a2);
+
+e Let bj = e9;(61,.--, Bn41,—P1,---;—Bn41) be the 2i-th elementary symmetric polynomial in the 2(n +1) variables +6,,...,+6, (or equivalently, the i-th elementary
+symmetric polynomial in then +1 variables 37,..., 82.4);
+
+Then,
+
+ia)
+
+Ss Wap | Bits 0+ ~ 5 Qn) l| (=n — —_— = » ON Ma(n—r)(Q4, vee , a)
+
+ACnx (n—1) k=1 ACnxn
+
+In particular, Conjectures|7. 5] and|7.8 hold in the Gross-Prasad case X = SOQan X SOQan+1/SO2n.
+
+Proof. Our proof method is very similar to the proof of ‘Theorem |8.9| Namely, we will
+compute the coefficient of b, (as a polynomial in k\cgo,,,]) in amater ST and compare
+it with that of (8.14). First, note that for any A C n x (n — 1), there is a unique term
+in (8.12) with coefficient 6). ‘This term has coefhicient the monomial symmetric function
+M2(n—d)(Q7,--.,02), matching exactly with (8.14).
+
+Now, consider a partition A C n x n with Ay =--- =A, = n> Apay. Let w = (Arai >
+--- > X,,) be the part of A with the first r copies of n removed. and recall that the notation
+u(s,,...,8,) denotes the partition given by s1,...,5,,Ar41,-..,An, appropriately ordered.
+Then, the coefficient of 6) in is given by
+
+n—-l n-l n—1
+2 2
+7 » » — » As, *** As, MIp1(81,..48r) (QZ s ua , 7)
+5)—=0'So=—0 =
+
+We observe that a;, which is the 27-th elementary symmetric function in the 2n variables
++aQ1,...,+a,, can be rewritten as the 7-th elementary symmetric function in the n variables
+a, i.e.
+
+a; = (—1)'e;(aj,..., a7).
+
+Substituting this into the equation for the coefficient of by gives
+
+n—1 n-1 n—1 ‘a
+2 2 Syt--+S,p 2 2
+7 »— »— oT » ™M2p1( 51 ...48r) (QT; ve Os) [[(-1) rer ei(aj, ce itl)
+s1=—0 s2=0 s,=0 i= |
+Now, by repeated use of Lemma|8.7| we see that the above is equal to the monomial symmetric
+function Man_y)(aj,.--,a%). This matches the formula on the B side, and so we are done. O
+REFERENCES
+
+[AOV08] Dan Abramovich, Martin Olsson, and Angelo Vistoli, Tame stacks in positive characteristic, Ann.
+Inst. Fourier (Grenoble) 58 (2008), no. 4, 1057-1091. MR 2427954
+
+|Aril3} Dima Arinkin, Autoduality of compactified Jacobians for curves with plane singularities, J. Algebraic
+Geom. 22 (2013), no. 2, 363-388. MR 3019453
+
+=============================
+RELATIVE DOLBEAULT GEOMETRIC LANGLANDS VIA THE REGULAR QUOTIENT Ov
+
+[BK15]
+
+BK21]
+BK22]
+
+[Blal5]
+[BNR89]
+(Bral 7]
+[IBZSV24]
+[CJ18]
+[CZ17]
+[Don93]
+[Don95}
+[DP08|
+[DP 12]
+[FH24)
+IGN10
+[GPPN23]
+IGR18)
+Hit87
+Hit 16a)
+[Hit 1 6b]
+Hit17,
+[HM24)
+[HT03]
+
+[Kno90]
+[Kno94|
+
+[Kn096]
+KS17)
+
+| Les24]
+
+Yves Benoist and ‘Toshiyuki Kobayashi, Tempered reductive homogeneous spaces, Journal of the
+European Mathematical Society 17 (2015), no. 12, 3015-3036.
+
+, Tempered homogeneous spaces tii, Journal of Lie Theory 31 (2021), no. 3, 833-869.
+
+, Tempered homogeneous spaces iv, Journal of the Institute of Mathematics of Jussieu 22
+(2022), no. 6, 2879-2906.
+
+Jakob Lindblad Blaavand, The Dirac-Higgs bundle, Ph.D. thesis, University of Oxford, 2015, Available from http://people.naths. ox.ac.uk/hitchin/files/StudentsTheses/blaavand. pdf
+Arnaud Beauville, M. S. Narasimhan, and S. Ramanan, Spectral curves and the generalised theta
+divisor, J. Reine Angew. Math. 398 (1989), 169-179. MR 998478
+
+L Branco, Higgs bundles, Lagrangians and mirror symmetry, PhD Thesis, Available as arXiv
+preprint, arXiv:1803.01611.
+
+David Ben-Zvi, Yiannis Sakellaridis, and Akshay Venkatesh, Relative Langlands duality, 2024,
+arXiv preprint, arXiv:2409.04677.
+
+Jungkai Alfred Chen and Zhi Jiang, Posztivity in varieties of maximal albanese dimension, Journal
+fiir die reine und angewandte Mathematik (Crelles Journal) 2018 (2018), no. 736, 225-253.
+Tsao-Hsien Chen and Xinwen Zhu, Geometric Langlands in prime characteristic, Compos. Math.
+153 (2017), no. 2, 395-452. MR 3705230
+
+Ron Donagi, Decomposition of spectral covers, Journées de géométrie algébrique d’Orsay, Astérisque
+218 (1993).
+
+____, Spectral covers, Current Topics in Complex Algebraic Geometry (Berkeley, CA 1992/93),
+Math. Sci. Res. Inst. Publ 28 (1995), 65-86.
+
+Ron Donagi and Tony Pantev, Torus fibrations, gerbes, and duality, Mem. Amer. Math. Soc. 193
+(2008), no. 901, vit+90, With an appendix by Dmitry Arinkin. MR 2399730
+
+, Langlands duality for Hitchin systems, Inventiones mathematicae 189 (2012), no. 3,
+653-735.
+
+Emilio Franco and Robert Hanson, The Dirac-Higgs complex and categorification of (BBB)-branes,
+arXiv preprint, arXiv:2311.10032.
+
+Dennis Gaitsgory and David Nadler, Spherical varieties and Langlands duality, Mosc. Math. J. 10
+(2010), no. 1, 65-137, 271. MR 2668830
+
+Oscar Garcia-Prada and Ana Peén-Nieto, Abelianization of Higgs bundles for quasi-split real
+groups, Transform. Groups 28 (2023), no. 1, 285-325. MR 4552177
+
+Victor Ginzburg and Nick Rozenblyum, Gaiotto’s Lagrangian subvarieties via derived symplectic
+geometry, Algebr. Represent. Theory 21 (2018), no. 5, 1003-1015. MR 3855670
+
+Nigel Hitchin, Stable bundles and integrable systems, Duke Math. J. 54 (1987), no. 1, 91-114.
+MR 885778
+
+, Higgs bundles and characteristic classes, Arbeitstagung Bonn 2013, Springer, 2016,
+pp. 247-264.
+
+, Higgs bundles and characteristic classes, Arbeitstagung Bonn 2013, Progr. Math., vol.
+319, Birkhauser /Springer, Cham, 2016, pp. 247-264. MR 3618052
+
+, Spinors, Lagrangians and rank 2 Higgs bundles, Proc. Lond. Math. Soc. (3) 115 (2017),
+no. 1, 33-54. MR 3669932
+
+Thomas Hameister and Benedict Morrissey, The Hitchin fibration for symmetric pairs, 2024, arXiv
+preprint, arXiv:2407.00961.
+
+Tamas Hausel and Michael Thaddeus, Mirror symmetry, Langlands duality, and the Hitchin
+system, Invent. Math. 153 (2003), no. 1, 197-229. MR 1990670
+
+Friedrich Knop, Weylgruppe und momentabbildung, Inventiones Mathematicae 99 (1990).
+
+, The asymptotic behavior of invariant collective motion, Inventiones mathematicae 116
+(1994), no. 1, 309-328.
+
+, Automorphisms, root systems, and compactifications of homogeneous varieties, J. Amer.
+Math. Soc. 9 (1996), no. 1, 153-174. MR 1311823
+
+F. Knop and B. Schalke, The dual group of a spherical variety, ‘Trans. Moscow Math. Soc. 78
+(2017), 187-216. MR 3738085
+
+Spencer Leslie, Symmetric varieties for endoscopic groups, 2024, arXiv preprint, arXiv: 2401.09156.
+
+=============================
+98
+|Lev07]
+[Li21]
+
+[Los12|
+IMC22]
+
+IMRV 19a]
+IMRV 19]
+(Muk8 1)
+INgol0)
+
+INgol7|
+
+(Res10]
+Sch13)
+[Sch15)
+[Sch18)
+
+[Sta24]
+ISV17]
+
+'Tim1 1]
+
+[Wan20]
+
+THOMAS HAMEISTER, ZHILIN LUO, AND BENEDICT MORRISSEY
+
+Paul Levy, Involutions of reductive Lie algebras in positive characteristic, Adv. Math. 210 (2007),
+no. 2, 505-559. MR 2303231
+
+Mao Li, Construction of Poincaré sheaf on stack of rank 2 Higgs bundles, Advances in Mathematics
+376 (2021), 107437.
+
+Ivan Losev, On fibers of algebraic invariant moment maps, Journal of Algebra 359 (2012), 80-94.
+Benedict Morrissey and Ngo Bao Chau, Reqular quotients and Hitchin type fibrations, Unpublished,
+2022.
+
+Margarida Melo, Antonio Rapagnetta, and Filippo Viviani, Fourier-mukai and autoduality for
+compactified jacobians. II, Geometry & Topology 23 (2019), no. 5, 2335-2395.
+
+, Fourier-mukai and autoduality for compactified jacobians. 1, Journal fur die Reine und
+Angewandte Mathematik 755 (2019), 1-65.
+
+Shigeru Mukai, Duality between D(X) and D(X) with its application to Picard sheaves, Nagoya
+Math. J. 81 (1981), 153-175. MR 607081
+
+Bao Chau Ngo, Le lemme fondamental pour les algébres de Lie, Publ. Math. Inst. Hautes Etudes
+Sci. (2010), no. 111, 1-169. MR 2653248
+
+, Perverse sheaves and fundamental lemmas, Geometry of Moduli Spaces and Representation
+Theory (Roman Bezrukavnikov, Alexander Braverman, and Zhiwei Yun, eds.), [AS/Park City
+Mathematics Series, vol. 24, American Mathematical Society, Providence, RI, 2017, Available at
+N. Ressayre, Spherical homogeneous spaces of minimal rank, Adv. Math. 224 (2010), no. 5,
+1784-1800. MR 2646110
+
+Laura P. Schaposnik, Spectral data for G-Higgs bundles, Ph.D. thesis, 2013, Thesis (D.Phil.)—
+University of Oxford (United Kingdom), p. 1. MR 3389247
+
+, Spectral data for U(m,m)-Higgs bundles, Int. Math. Res. Not. IMRN (2015), no. 11,
+3486-3498. MR 3373057
+
+, A geometric approach to orthogonal Higgs bundles, Eur. J. Math. 4 (2018), no. 4, 13901411. MR 3866701
+
+The Stacks project authors, The stacks project, https: //stacks.math.columbia.edu, 2024.
+Yiannis Sakellaridis and Akshay Venkatesh, Periods and harmonic analysis on spherical varieties,
+Astérisque (2017), no. 396, viilit+360. MR 3764130
+
+Dmitry A. Timashev, Homogeneous spaces and equivariant embeddings, Encyclopaedia of Mathematical Sciences, vol. 138, Springer, Heidelberg, 2011, Invariant Theory and Algebraic Transformation Groups, 8. MR 2797018
+
+Jonathon Wang, Spherical varieties, L-functions, and crystal bases, Unpublished Note, Accessed
+
+at https://www.jonathanpwang.com/notes/sphL_talk_notes.pdf,, 2020.
+
+DEPARTMENT OF MATHEMATICS, BOSTON COLLEGE, BOSTON MA 02467, USA
+Email address: hameist@bc.edu
+
+DEPARTMENT OF MATHEMATICS, UNIVERSITY OF CHICAGO, CHICAGO IL, 60637, USA
+Email address: zhilinchicago@uchicago.edu
+
+DEPARTMENT OF MATHEMATICS, UNIVERSITY OF CHICAGO, CHICAGO IL, 60637, USA
+Email address: bmor@uchicago.edu

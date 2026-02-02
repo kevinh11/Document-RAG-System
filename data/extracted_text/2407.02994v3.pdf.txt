@@ -1,0 +1,1034 @@
+=============================
+MedPix 2.0: A Comprehensive Multimodal
+Biomedical Data set for Advanced AI
+Applications with Retrieval Augmented
+Generation and Knowledge Graphs
+Irene Siragusa 1,‡, Salvatore Contino 1,‡,∗, Massimo La Ciura 1,
+Rosario Alicata 1, Roberto Pirrone 1
+April 10, 2025
+Abstract
+The increasing interest in developing Artificial Intelligence applications in the medical domain, suffers from the lack of high-quality data
+set, mainly due to privacy-related issues. In addition, the recent increase in Vision Language Models (VLM) leads to the need for multimodal medical data sets, where clinical reports and findings are attached
+to the corresponding medical scans. This paper illustrates the entire workflow for building the MedPix 2.0 data set. Starting with the well-known
+multimodal data set MedPix ®, mainly used by physicians, nurses, and
+healthcare students for Continuing Medical Education purposes, a semiautomatic pipeline was developed to extract visual and textual data followed by a manual curing procedure in which noisy samples were removed,
+thus creating a MongoDB database. Along with the data set, we developed a Graphical User Interface aimed at navigating efficiently the MongoDB instance and obtaining the raw data that can be easily used for
+training and/or fine-tuning VLMs. To enforce this point, in this work, we
+first recall DR-Minerva, a Retrieve Augmented Generation-based VLM
+model trained upon MedPix 2.0. DR-Minerva predicts the body part and
+the modality used to scan its input image. We also propose the extension
+of DR-Minerva with a Knowledge Graph that uses Llama 3.1 Instruct 8B,
+and leverages MedPix 2.0. The resulting architecture can be queried in a
+end-to-end manner, as a medical decision support system. MedPix 2.0 is
+available on GitHub (https://github.com/CHILab1/MedPix-2.0)
+∗corrisponding author salvatore.contino01@unipa.it (Salvatore Contino)
+‡These authors contributes equally.
+1Department of Engineering, University of Palermo, 90128 Palermo, Italy
+1
+arXiv:2407.02994v3 [cs.DB] 9 Apr 2025
+=============================
+1 Introduction
+The rise of computer-based applications in recent years has strongly
+favored the digitization of historically analogous processes in the management and analysis of biomedical data. In turn, the emergence of technologies based on Artificial Intelligence (AI) prompted the development
+of increasingly precise models to support diagnosis for the construction of
+personalized treatments. In the biomedical domain, in fact, different subareas can benefit from AI-based systems, ranging from the administrative
+field (queue management in emergency areas, centralized integration of
+EHRs, and so on) to the clinical one, thanks to the use of AI that can
+efficiently extract useful features to reliably achieve diagnosis.
+One of the fundamental requirements of these applications is their
+trustworthiness, as they must help physicians with a high degree of confidence, being able to provide reliable predictions and classifications. However, AI models require a considerable amount of data to achieve good
+performance. Data availability makes expansion into the biomedical domain much more complex than in other ones. One of the main problems
+lies in the availability of data sets to allow the scientific community to develop new AI approaches. This problem arises mainly from the sensitive
+nature of data that encompass privacy issues, and this makes it difficult
+to build public data sets containing images and/or clinical reports to be
+available to the scientific community.
+To overcome these obstacles, the European Community created the
+European Health Data Space (EHDS) 1. This is a health-specific ecosystem composed of common rules, standards and practices, infrastructure,
+and a governance framework that aims to empower people through increased digital access and control of their personal electronic health data.
+The EHDS promotes a single market for electronic health record systems,
+relevant medical devices, and high-risk artificial intelligence systems. Finally, the EHDS aims at providing the researchers, which make use of
+health data with a trusted framework to control the entire analytical process [36] [44]. The systemic approach proposed by the EHDS will provide
+a controlled pool of both shared data and applications. It will allow AI
+in the medical field to access certified and controlled data by overcoming
+both medical and engineering obstacles through new solid foundations on
+which a new generation of AI-based health applications can rely on.
+In view of the implications provided by the EHDS on the application
+side, researchers wishing to pursue their activity in the biomedical domain by developing Vision Language Models (VLMs) should be able to
+find and optimize the data sets that are available in a way that maximizes the available public resources. To date, there are not so many data
+sets that containdical images, such as Computed Tomography (CT) and
+Magnetic Resonance (MR) 2 scans, and medical reports. One of the most
+well-known data sets is MedPix ®3, a free open-access online database of
+medical images, teaching cases, and clinical topics, integrating images and
+textual metadata provided by the National Library of Medicine (NLM),
+1https://www.european-health-data-space.com/
+2we well refer also to MR scans as MRI, Magneric Resonance Imaging
+3https://medpix.nlm.nih.gov/home
+2
+=============================
+the largest collection of medical documentation in the world. This collection is part of the much more famous National Institutes of Health, which
+is responsible for managing health and biomedical research in the United
+States, actively participating in the identification of new drugs from 2010
+to 2016 in collaboration with the Federal Drug Administration. Given its
+important contribution to science, this institution is very careful about
+managing the privacy issue and applies strict rules for anonymising samples stored in their repositories [9] [6], which have also been applied to the
+MedPix dataset used as input in the proposed work. MedPix ® includes
+more than 12,000 patient case scenarios, 9,000 topics, and nearly 59,000
+images. The contribution proposed in this paper lies in both curation
+and a new arrangement of MedPix ® data in a non-relational database
+based on MongoDB. This new arrangement of the MedPix ® structure
+can be regarded as a brand new data set that we called MedPix 2.0 .
+MedPix 2.0 makes original data accessible and well structured, as it is
+very easy to build views capable of creating ready-made subsets for training VLMs. Database queries have been further simplified by developing
+a user-friendly Graphical User Interface (GUI). To enforce usability of
+MedPix 2.0, the user is made able to pose her/his query, and browsing
+the results in very close way as in the original website. For improved the
+usability of MedPix 2.0, the user can formulate their own question and
+browse the results in a way that is very similar to the original website.
+In fact, unlike the original MedPix, which was created as an educational
+platform, our dataset allows you to dynamically build training and/or
+test datasets of various types (image-only, text-only or multimodal) for
+AI models. The use of a NoSQL database that offers a schema-on-read
+approach to data allows diversifying access to our dataset by any downstream application, in order to simplify the querying of the dataset. In
+particular, it is extremely simple to construct documentary datasets and
+prompt instructions or few shots for a downstream LLM. Lastly, since we
+started from a dataset containing documents that were not structured but
+simply organised into sections, it seemed natural to use a loose structuring
+that reflected the organisation of the original data.
+Another contribution of this work is a direct demonstration of how
+MedPix 2.0 makes it easy to train and test VLMs. At first, we recall the
+architecture and the training phase of DR-Minerva [42], a VLM developed
+by the authors that leverages the Minerva LLM [33] and uses Flamingo
+[1] for multi-modality and that exploits the Retrieval Augmented Generation (RAG) approach [23]. RAG-based models are spreading in diverse domains, including the bio-medical one, reaching promising results
+with a retrieval module composed from both vectorstores [47, 11] and
+graph structures [48]. We used our MongoDB data source to generate the
+train/validation/test split used for DR-Minerva.
+Then, we propose a Knowledge Graph (KG) built from MedPix 2.0,
+using Llama 3.1 Instruct 8B [29]. The KG can be queried to obtain information about medical diseases and their diagnoses. The entire system,
+that is the KG coupled with DR-Minerva, can be queried end-to-end starting from a medical image to obtain suggestions about the most probable
+diagnosis with a free-text answer, thus working as a medical decision support system.
+3
+=============================
+The paper is arranged as follows: Section 2 illustrates the State Of The
+Art (SOTA) for medical multimodal data sets. The details on the building
+process of the curated data set are reported in Section 3 along with the
+implementation of the MongoDB database and the GUI. The experimental
+results and The architecture of DR-Minerva and the creation of the KG
+are reported and discussed in Section 4, while Section 5 illustrates the
+experimental results. Concluding remarks and future works are drawn in
+Section 7.
+2 Related Works
+Medical data sets for AI applications suffer from diverse problems, related both with the data and the peculiarity of the domain. First, there is
+a privacy issue, since clinical data contain private information about the
+patient, thus the process of creation of such type of data set has to start
+with an anonymization phase. To overcome this problem, researchers rely
+on either open-access and textbook data or they collaborate with hospitals to create data sets. The first two methods allow for large scalability,
+relying on anonymous data. On the other hand, anonymization must be
+carried out from scratch when dealing with hospitals. Moreover, multimodal medical data suffer from scarcity when compared with other data
+sets related to different domains such as MS-COCO [25].
+One of the most used open-access multimodal database for developing
+medical data sets is PubMed Central ® (PMC)4. This is a widely used
+free archive of biomedical scientific literature, from which it is possible to
+build one’s own data sets via semi-automatic procedures. In PMC, data
+are anonymized, and high-quality captions can be extracted from the medical research papers the images belong to. The following multimodal data
+sets were extracted from PMC: ROCO [35], MedICaT [43], PMC-OA [26].
+ROCO contains pairs of radiology images and the corresponding captions,
+and it incorporates an out-of-class set to improve prediction and classification performances. MedICaT is a disjoint data set from ROCO that
+is mainly composed by radiology images and provides manually annotations for sub-figures. PMC-OA is the larger than the previous ones, and
+it keeps a variety of diagnostic procedures, diseases, and findings, while
+introducing sub-figure separation.
+VQA-RAD [21] is a data set derived from MedPix ®, and it collects
+a subset of radiological images, while providing Question-Answer (QA)
+pairs validated by domain experts.
+Another source of available high-quality data are textbooks: PathVQA
+[13] is a Visual Question Answering (VQA) data set that collects both
+closed- and open-ended QA pairs, which are extracted from both pathology textbooks and online digital libraries via a semi-automated pipeline.
+On the other side, open access data sets like MIMIC-CXR [18], IUXray [7] and SLAKE [27] are manually annotated by domain experts.
+Both MINIC-CXR and IU-Xray are chest radiography data sets derived
+from hospital’s clinical cases. Both if them contain a semi-structured
+4https://www.ncbi.nlm.nih.gov/pmc/
+4
+=============================
+radiology report, describing the radiological findings of the images it is
+related to. SLAKE, on the contrary, collects images from different radiology open-access data sets and provides manual annotations and QA pairs
+given by experienced doctors in English and Chinese.
+INSPECT [14] is a worth mentioning multimodal data set that collects
+computed tomography pulmonary angiography (CTPA), radiology reports
+and structured data from EHRS, for pulmonary embolism diagnosis.
+The aforementioned data sets are multimodal ones, and they are deeply
+focused on VQA tasks. Also some specialized data sets exist that provide
+only visual data, as UniToChest [5], ADNI [15], OMI-DB [12] or OASIS-3
+[20] suitable for image segmentation and classification, or free-form textual data such as in Named Entities in Medical Case Reports (NE-MCR)
+in which the main focus is towards Named Entity Recognition (NER)
+[41]. Other works worth mentioning are UniToBrain [10] that integrates
+a technical report with the scanning modality, and the E3C corpus [30]
+that is an annotated multilingual data set of clinical reports suitable for
+NER and Relation Extraction (RE) tasks.
+Despite the proposed MedPix 2.0 data set may be close to VQA-RAD,
+they differ from both the sampling strategy and the samples themselves.
+In Med Pix 2.0, we do not integrate QA pairs, but different QA pairs can
+be created relying on the structured textual information provided in the
+data set itself, following the structure of the other one. Thus, the creation
+of more complex tasks is possible, such as document summarization or
+understanding.
+With respect to the existing multimodal data sets, MedPix 2.0:
+1. is derived from a freely open-access source, and it has no privacyrelated issues;
+2. offers a balanced variety of CT and MRI scans of different body
+parts;
+3. for each image, a complete structured clinical case is provided.
+Thanks to the annotation scheme we selected for the JSON documents
+in MedPix 2.0, the last point makes it suited for various tasks not only
+limited to document-level retrieval. Unfortunately, images are provided
+in PNG format thus limiting visual processing with respect to raw images
+in DICOM format. A comprehensive overview of the reported data set, is
+reported in Table 1.
+3 MedPix 2.0
+MedPix® is a free open-access multimodal online database of medical images, teaching cases, and clinical topics, managed by the National
+Library of Medicine (NLM) of the National Institutes of Health (NIH).
+It mainly serves as a support system for Continuing Medical Education
+(CME) of physicians, nurses, and healthcare students. The database
+collects clinical cases related to more than 12,000 patients. Each case
+contains at least one medical image, and the corresponding findings, discussion notes, diagnosis, differential diagnosis, treatment, and follow up.
+Textual information is reported in a semi-structured format. Attached to
+5
+=============================
+Data set # samples Data source Task
+Textual-only
+NE-MCR 53 PMC NER
+E3C 10.034 PMC NER, RE
+Visual-only
+UniToBrain 258 Hospital Image segmentation
+UniToChest 306.440 Hospital Image segmentation
+OASIS-3 6.471 Hospital Image segmentation
+OMI-DB 3.072.878 Hospital Image Classification
+ADNI 1921 Hospital Image classification
+Visual and textual
+ROCO 87.952 PMC Multimodal Classification
+MedICaT 217.060 PMC subfigure-subcaption alignment
+PMC-OA 1.650.00 PMC Multimodal Classification
+VQA-RAD 3.515 MedPix® VQA
+MINIC-CXR 377.110 Hospital Classification, text generation
+IU-Xray 8.121 Hospital Multimodal retrieve
+SLAKE 14.028 Open data VQA
+PathQA 32.799 Pathology books VQA
+INSPECT 23.248 Hospital Multimodal Classification
+MedPix 2.0 2050 MedPix® Multimodal Classification, text generation
+Table 1: Data set taxonomy
+the clinical case, there is the topic section, where the disease under investigation is discussed in detail from an academic and general perspective.
+In Fig. 1 an example from the MedPix ® website is reported.
+Despite the richness of the data set, its free availability, the possibility
+to add new cases, and the access to clinical cases of interest using wither
+keywords, the body part or the disease, it is not possible to access the
+raw data. This feature limits the usage of MedPix ® for training multimodal AI systems. Therefore we decided to create a brand new structured
+version of this data set because it represents a high quality source for AIbased medical applications. MedPix 2.0 has been built essentially as a
+MongoDB instance that is released along with a suitable GUI aimed both
+at general purpose querying and extracting training data for AI models.
+Referring to the Fig.1, a MongoDB version of the data set was built using
+a semi-automated pipeline to create two kinds of JSON documents: the
+one collecting the information falling into the screenshots labeled as DESCRIPTION, and the one that gathers the information falling into the
+screenshots labeled both as CASE and TOPIC. As mentioned in the section 1, the choice of MongoDB is motivated by the aim of respecting the
+organisation of the main data, improving its readability. In fact, the pairs
+6
+=============================
+Figure 1: An example from the MedPix® web site where the original screenshots
+have been rearranged for visualizing purposes, and the colored labels have been
+added for clarity.
+of images and texts are connected to each other by reference URIs, making
+it unnecessary to store the images within the documents as is typically
+done with a relational approach. In this way the creation of multimodal
+datasets is made more intuitive, facilitating any downstream application.
+3.1 Data set extraction
+Figure 2: Among the manually removed images there are presentation’s slide
+(a), manually (b) and automatic annotated images from DICOM viewer (c)
+We decided to focus on a part of MedPix ® that involves cases related
+with two diagnostic modalities, namely Computed Tomography (CT), and
+Magnetic Resonance Imaging (MRI). First of all, the images in the consid7
+=============================
+ered split were downloaded via Open-i® 5: among them, there where some
+noisy images such as teaching materials or annotated images (Fig. 2) that
+are inconsistent as input image for training a VLM for which we expect
+a clear CT or MRI. In particular, this process of curing the data set by
+removing noisy samples, was performed via manual direct inspection of all
+the automatically downloaded samples. This was the only non-automated
+task performed during the data set extraction process; therefore, we refer
+to our approach as semi-automated. This selection was crucial, because
+the use of images with artefacts, such as the ones shown in the figure (e.g.
+symbols, annotations), would not allow a correct visual feature extraction,
+leading to relevant biases in the classification process of the multimodal
+model.
+A subsequent automatic scraping pipeline was implemented to extract the textual data related to the selected images using Selenium 6
+and Beautiful Soup 7. Finally, two kinds of JSON documents were devised to store, respectively, the information strictly connected with the
+images ( descriptions document) and the one related to a clinical case
+(case-topic document). A one-to-many relation has been created between a clinical cases and images by embedding the U id defined for a
+case-topic document in each descriptions document attached to each
+image related to the clinical case itself. An example of the two kinds of
+JSON documents is shown in Fig 3 and 4.
+{
+"Type": "CT",
+"U_id": "MPX1009",
+"image": "MPX1009_synpic46283",
+"Description": {
+"Caption": "The prostate is enlarged with several
+calcifications noted within. No dominant prostate mass
+is evident.",
+"Plane": "Coronal",
+"Modality": "CT - noncontrast",
+"ACR Codes": "8.-1",
+"Sex": "male",
+"Age": "73"
+}
+}
+Figure 3: Example of a JSON document in MedPix 2.0 as for description document.
+5https://openi.nlm.nih.gov/s
+6https://www.selenium.dev/
+7https://www.crummy.com/software/BeautifulSoup/bs4/doc/
+8
+=============================
+{
+"U_id": "MPX1009",
+"TAC": ["MPX1009_synpic46283", "MPX1009_synpic46295"],
+"MRI": [],
+"Case": {
+"Title": "Bladder Diverticulum",
+"History": "73-year-old male with hematuria and
+numerous white blood cells found on UA",
+"Exam": "N/A",
+"Findings": "Bladder with thickened wall and
+diverticulum on the right. Diverticulum is mostly
+likely secondary to chronic outflow obstruction.
+Prostate enlargement.",
+"Differential Diagnosis": "Bladder Diverticulum",
+"Case Diagnosis": "Bladder Diverticulum",
+"Diagnosis By": "N/A"
+},
+"Topic": {
+"Title": "Bladder Diverticulum",
+"Disease Discussion": "Bladder diverticula most
+often occur as a result of outlet obstruction.
+Occasionally, a congenital weakness in the bladder
+wall adjacent to the ureteral orifice results in a
+diverticulum. This is termed a "Hutch" diverticulum.
+In children, outlet obstruction causing a diverticulum
+is rare and can be seen with urethral [...] .",
+"ACR Code": "8.9",
+"Category": "Diverticulum",
+}
+}
+Figure 4: Example of a JSON document in MedPix 2.0 as for case-topic document.
+3.2 MongoDB representation
+In order to process properly the data in MedPix 2.0 we built a MongoDB database to host all the JSON documents along with the images.
+The architectural choice stems not only from the nature of the data in
+MedPix 2.0 but also from considerations related to its high flexibility
+and scalability to distributed environments where also private multimodal
+medical data could be added to the original collections with the constraint
+of not being moved away from their generation site as it is the case of hospital generated information.
+9
+=============================
+We built a MongoDB instance made of two collections, namely Image
+Descriptions, containing the descriptions documents, and Clinical reports which contains all the case-topic documents. In our implementation, the images are stored in a separated folder, and they are accessed
+using a proper file:// URL built starting from their U id. Finally, a
+view called Image Reports allow a direct access to both collections via
+their U id.
+A user-friendly GUI was built using PyQt5 8 to allow an easy access
+to the database, querying it to obtain the desired data for visualization
+and/or download. As shown in Fig. 5.a, it is possible to select either
+the collection or the view to be queried and, add the query input in the
+relative fields. In Fig. 5.b, an example of the answer to a query is reported:
+samples matching the query are reported as a list of JSON objects and the
+user can save it or view a specific clinical case and/or image selected in
+list of the query results. An example of this view is shown in Fig. 6, where
+a MedPix ® like GUI is reproduced to enforce usability for the users of
+the original website. In our GUI, the curated images scraped along with
+the texts are showed by default, but the user can choose to download the
+original (non curated) data related to the clinical case under investigation.
+Figure 5: An example of the interface for querying the database where the user
+asks for CT scans of female patients (a) and the provided output (b).
+MedPix 2.0 and its querying interface can be a valid tool for both
+physicians and AI researchers since the desired data can be easily downloaded for further application, like training Deep Learning (DL) models
+where a large amount of structured data are required. The structured
+output downloaded from the interface, can be used in turn to fill a fixed
+template, and to provide a VLM with a rich textual prompt. Also mul8https://www.riverbankcomputing.com/software/pyqt/
+10
+=============================
+Figure 6: An example of the view of a selected clinical case retrieved by the
+query posed in Fig. 5. The image, and the relative description are reported
+along with the information of the clinical case the image belongs to.
+timodal tasks can be addressed if the textual descriptions are combined
+with the corresponding image, as we will demonstrate in Section 4. Our
+re-arranged version of MedPix ®, contains the same information of the
+original data set, but allows a easier usage for DL application in text-only,
+image-only and multimodal setup. This flexible structure is also suitable
+for adding new samples that meet the characteristics of the data set, i.e.
+they should be a clear CT or MR scan with the associated textual data
+as in Figures 3 and 4. The interface can be locally executed as reported
+in https://github.com/CHILab1/MedPix-2.0/tree/main/MongoDB-UI.
+4 Training a VLM using MedPix 2.0
+This section reports an application scenario for using Medpix 2.0.
+Specifically, a training pipeline for a multimodal model was implemented
+and, starting from the images, through a RAG-based approach, textual
+and visual embedding are generated to predict the scan modality and the
+body part shown in the input image. The output at this stage is furthermore used to query a generative Large Language Model (LLM) which will
+generate a consistent answer for the end user through the use of a Knowledge Graph (KG), the answer contains a diagnostic suggestion, leveraging
+the acquired knowledge on both scan modality and body part and the
+knowledge in the KG.
+11
+=============================
+4.1 Data preparation
+The training phase of the model was conducted using MedPix 2.0,
+carefully divided into three splits: Train, Validation, and Test. In order to
+reduce data leakage, when splitting the data set into Train, Validation and
+Test splits, all the images referring to the same clinical case are reported
+in the same split. In addition, we ensured a correct stratification of the
+data as for balancing both the typology of the scanning modality, CT
+and MR scans, and the body part shown. Body parts were grouped into
+five macro categories, namely Abdomen, Head, Reproductive and Urinary
+System (RUS), Thorax and Spine and Muscles (SaM). Splits were created
+using a 80:20 in which Training and Testing split were derived; from a
+subsequent 50:50 split over the testing split, Validation and Test splits
+were expunged.
+The data obtained from this division are shown in Table 2 and 3.
+Data set #CT #MR Clinical Case
+Train 878 775 535
+Validation 84 113 67
+Test 100 100 69
+Total 1062 988 671
+Table 2: Summary of images and clinical cases for each split.
+Data set Abdomen Head RUS Thorax SaM
+Train 264 742 127 263 257
+Validation 23 66 20 30 58
+Test 32 76 11 41 40
+Total 319 884 158 334 355
+Table 3: Summary of images divided per macro area of the body for each split.
+4.2 RAG-based Flamingo
+Figure 7 illustrates the overall RAG architecture used to test MedPix
+2.0, which is called DR-Minerva [42]. DR-Minerva relies on Flamingo [1]
+and Minerva [33], a new LLM trained from scratch on English and Italian
+data as part of the activities in the PNRR FAIR Transversal Project
+2: “Vision, Language, and Multimodal Challenges” 9. FAIR TP2 is a
+collaborative research carried out by more than twenty Italian universities.
+The authors are engaged in developing VLM for the biomedical domain.
+We chose Minerva because it is totally open. Not only the weights, but
+9https://fondazione-fair.it/en/transversal-projects/tp2-vision-language-and-m
+ultimodal-challenges/
+12
+=============================
+also the architecture is free along with the training data. Furthermore, its
+training set is half English and half Italian, making it suitable for future
+experimentation using Italian data directly.
+Figure 7: Overview of DR-Minerva architecture.
+Flamingo was chosen as a suitable VLM since its strong in-context
+learning capabilities that make it suitable to various domains [1]. Both in
+training and inference phase, visual tokens are incorporated with textual
+encodings, via a suitable trained cross-attention layer. More in detail,
+Flamingo allows the flexibility to adopt a custom visual and textual encoder, thus SOTA models can be easily used in this hybrid pipeline. On
+this basis, this approach was preferred to other VLMs, such as CLIP
+[38], which leverages on encoder-only models as for textual encoding,
+thus resulting in poor generative capabilities with respect to decoderonly models. In addition, the proposed classification via CLIP, is limited
+to pre-defined categories, which prevent the generative capabilities of the
+model in providing verbose answers. In our implementation, we used Open
+Flamingo [2] in the 3B parameter version 10, where CLIP ViT-L/14 [38]
+was employed as visual encoder and Minerva-3B 11 as language encoder.
+The table 4 shows the prompt used to query the model in order to obtain
+the desired response, which consists of both the scanning modality and
+the body part shown in the input image.
+We developed a suitable RAG component for DR-Minerva [23] to improve the overall performance of the model at inference time, due to a
+prompt enriched with relevant information for the query. The RAG technique allows you to construct a prompt that is based not only on the
+instructions and input provided, but also on relevant ad hoc information
+retrieved from a suitable Knowledge Base and is used as state of the art to
+respond to tasks of this type [17, 40, 22]. On this basis, the selected LLM
+can produce a coherent answer, thus mitigating any hallucinations due to
+the intrinsic knowledge in the LLM [23]. In addition, updated knowledge
+10https://huggingface.co/openflamingo/OpenFlamingo-3B-vitl-mpt1b
+11https://huggingface.co/sapienzanlp/Minerva-3B-base-v1.0
+13
+=============================
+can be injected to the model via an in-context strategy [4], without requiring an additional fine-tuning of the model after a knowledge update
+[37]. Various strategy have been proposed to effectively enhance retriever
+capabilities, leveraging vector databases [46, 47]. Obviously, increasing
+retrieve performances, lead to better generated outputs and in optimizing
+computational costs.
+Because AI models must be as precise as possible, especially in the
+medical sector, we queried DR-Minerva with both the target medical image and a template made up of some personal information about the
+patient (e.g. age and gender), followed by the patient’s history. The
+most relevant clinical cases are then retrieved and added to the prompt
+in the form of few-shot learning examples, based on the patient’s history.
+The RAG component selects the k-closest clinical cases to the query, more
+specifically, in our experiments k is equal to four. The value of this threshold was empirically found since it resulted to the the optimal trade-off as
+both for providing a sufficient context to the model and as for reaching
+satisfactory results. The vector database in the RAG component has been
+filled suitably with textual information from clinical cases, which belong to
+the train split, and involve the age and gender of the patient, the relative
+clinical history, and the doctor’s diagnosis.
+Our RAG is built using the LangChain framework 12, which in turn
+employs a FAISS vector database [8], where the data are saved using LinqEmbed-Mistral [19]. This model is regarded as the best in the Massive
+Text Embedding Benchmark (MTEB) [32] for Information Retrieval 13.
+Both text-encoding and text generation are demanded to Minerva
+LLM, a transformer decoder-only LLM [45] built upon the Mistral architecture [16] which was trained from scratch on 660B tokens, equally
+balanced between English and Italian. Flamingo leverages a perceiverresampler network to extract visual tokens from the visual encoding. In
+turn, visual tokens are employed to condition the textual output generation by inserting cross-attention layers between the existing pretrained
+ones and frozen LLM layers [1].
+4.3 Knowledge Graph definition
+MedPix 2.0 is actually a huge archive of historical clinical cases that
+can be exploited as external knowledge for sophisticated textual predictions. In addition to the information related to the particular case reported in the Case section, such as Findings and Discussion, there is also
+more general information related to the disease, like Disease Discussion in
+the Topic section (Figures 3 and 4)). Due to the inherent domain-specific
+semantics of this kind of textual information, classical RAG relying on
+vector databases is not efficient for precise retrieval. As a consequence,
+we decided to build a KG, which relies on both case-specific and general
+medical information that can be retrieved at inference time to generate
+a diagnostic suggestion for the provided input. The whole process for
+creating the KG and inferring suggestions is depicted in Fig. 8
+12https://www.langchain.com/
+13as in https://huggingface.co/spaces/mteb/leaderboard in June 2024
+14
+=============================
+Prompt Response
+Given the following medical images and the patient
+history, provide information about the scanning
+modality and the body part shown in the image.
+image 
+age 
+sex patient.
+clinical history of the patient.
+[... context ... ]
+The image is a
+scan type scan showing a
+body part.
+[... context ...]
+image 
+age 
+sex patient.
+clinical history of the patient.
+The image is a
+predicted scan type
+scan showing a
+predicted body part.
+Table 4: The structure of the prompt is reported as well as the template of the
+corresponding expected answers
+Figure 8: Overview of the overall process for KG creation and inference.
+To allow efficient relation extraction for building the KG, clinical cases
+belonging to the training set were arranged as documents according to the
+following template:
+
+U id
+
+is a clinical report of a
+
+age
+ 
+sex
+
+patient suffering from a
+
+disease
+
+displayed in
+
+scan modality
+
+.
+clinical history of the patient
+
+The disease
+
+disease name
+
+located in
+
+specific body part
+
+(
+
+body part
+
+).
+clinical history of the patient
+
+Treatment and followup recommended from the doctor
+
+.
+About
+
+disease
+
+we can say that:
+
+disease discussion
+
+.
+We used LlamaIndex [28] to generate the KG. In particular, the KG
+is built starting from document chunks whose fixed size is 4096 tokens.
+At most n triplets were extracted from each chunk to form the nodes and
+edges of the KG. Triplets were extracted using the default LlamaIndex
+query posed to Llama 3.1 8B Instruct [29].
+Llama 3.1 8B Instruct was chosen since it is an open-source and multilingual model trained with instruction-tuning strategy. More in detail, instruction tuned models, have the ability to provide a coherent output given
+a well-defined instruction, optionally enriched via some examples [4, 31].
+This peculiar characteristics, made it suitable for both KG creation and
+15
+=============================
+Setup name max rel. per chunk Chunks in lower-case # nodes # edges
+KG-s1 10 no 10043 15470
+KG-s2 10 yes 10706 16179
+KG-s3 3 no 5306 7385
+KG-s4 3 yes 5172 6940
+KG-s5 5 no 6473 9300
+KG-s6 5 yes 6862 9521
+Table 5: Overview of the hyperparameter setups used to generate the different
+versions of the KG.
+the subsequent answer generation: both tasks rely on the capabilities of
+an external LLM to output a coherent answer leveraging the instruction.
+In addition, no further costly fine-tuning is requested at this step. No
+other models were considered at this step, since, at the time of developing the model: this was the latest multilingual instruct model available,
+trained with a Supervised Fine-Tuning Strategy with Direct Preference
+Optimization [39] for human preference alignment [29].
+We created six different KGs according to the maximum number of
+triplets to be extracted from each chunk (3, 5, 10) and the option to
+process the chunk in lowercase or not. The hyperparameter setups are
+reported in Table 5.
+Figure 9: Overview of the subgraph generated from the node ’Meningiomas’ in
+KG-s1.
+The entire process of creation and inference over the KGs was run on
+a cluster with 2 NVIDIA A100 64 GB GPUs.
+5 Results
+In this section are reported the results obtained with the developed
+multimodal pipeline, where an end-to-end VLM is used for medical diagnosis support. The architecture of this system is depicted in Fig. 10, and
+couples the original DR-Minerva model with the KG built as reported in
+16
+=============================
+Section 4.3. The main contribution is to assess the effective usability of
+the presented data set for complex tasks such as the proposed multimodal
+pipeline.
+Figure 10: Overview of the generated architecture with RAG-based Flamingo
+and KG creation and inference.
+Performance evaluation was carried out by querying all the KGs with
+different hyperparameter choices, using prompts of increasing complexity.
+Specifically, three prompts were constructed, which were called simple,
+mid-complex and complex respectively. All the prompts are reported as
+follows.
+Prompt simple:
+Can you tell me which diseases is most probable to be found in a patient
+having a
+
+DR-Minerva output
+
+?
+Prompt mid-complex:
+Can you tell me which diseases is most probable to be found in a
+
+age
+
+sex
+
+patient according to a
+
+DR-Minerva output
+
+?
+Prompt complex:
+Can you tell me which diseases are the most probable to be found in a
+age
+ 
+sex
+
+patient according to a
+
+DR-Minerva output
+
+? Consider also the
+following additional information about the patient.
+
+history
+
+.
+The three prompts use the information provided by DR-Minerva, which
+consists in the scanning modality and the body part shown in the input
+image. Prompts were designed to provide more and more information to
+the KG, as their complexity increases. The maximum complexity will be
+reached in the last prompt, where we want to emulate the query that a
+doctor might pose to a diagnostic support system. In this case, information concerning the patient’s clinical
+
+history
+
+is used in addition to
+the information extrapolated from the images supplied to the multimodal
+system.
+17
+=============================
+The availability of a test set extrapolated from MedPix 2.0 allowed us
+to generate a golden answer according the following template.
+
+age
+
+sex
+
+patient suffering from
+
+disease
+
+.
+
+disease discussion
+
+.
+Golden answers were used for the subsequent performance evaluation
+phase. Several metrics exist in the literature for automatic evaluation of
+LLM-generated text with respect to a set of reference or “golden” answers.
+These metrics score the degree of overlap between the reference answerr =
+{r1, . . . , rm} and the hypothesis h = {h1, . . . , hn} generated by the model.
+There are two approaches in this respect: character, word, or n-gram
+overlap and embedding similarity. BLEU [34] and ROUGE [24] belong
+to the first category. They are generally more tailored for evaluating
+Question-Answering and Machine Translation systems, for which a welldefined answer is known. Such measures require the generated text h
+to adhere strictly to the golden answer r. Despite the validity of these
+metrics, are not meaningful for evaluation purposes. In this context, a
+semantically comparison is required for the proposed task, with other
+metrics.
+In the process of generation clinical text to support a doctor in the
+diagnostic process, the same meaning can be expressed in a variety of
+forms that depend on many factors. Some of these factors are the available
+knowledge about the particular case when the diagnosis is formulated,
+the different clinical practices in writing medical records, and so on. As
+a consequence, despite the generated golden answers and the data set
+splits, we cannot expect the model to generate text exactly as the golden
+answer: multiple correct answers (as for the meaning) can be proposed
+with different linguistic nuances.
+For these reasons, metrics based on embeddings similarity scores like
+METEOR [3] and BERT score [49], are preferred. In this case the generic
+rj and hi are embeddings and not words or n-grams. In particular, we
+decided to report in detail the BERT score in this paper and other metrics are reported in the supplementary material. BERT score is a neural
+framework to compare the embeddings of the tokens in r and h in terms
+of classical Precision, Recall, and F1 measure, which assess a compliant
+evaluation with the traditional metrics in AI field. In contrast to a traditional classification performance evaluation approach, Recall, Precision
+and BERT’s F1 aim to evaluate the degree of overlap of the generated
+response with respect to the target response. In our specific case, this
+golden label is represented by the entire topic document containing the
+clinical information. Consequently, the BERT metrics are well suited to
+evaluating a specific task of the model, which is to provide a verbose response to the doctor that is as close as possible to the correct clinical
+terminology. Equation 1 reports the BERTs score formulation.
+18
+=============================
+(1)
+BERT-P = 1
+n
+Pn
+i=1 max
+rj
+Sim(hi, rj)
+BERT-R = 1
+m
+Pm
+j=1 max
+hi
+Sim(rj, hi)
+BERT-F1 = 2 · BER T-P·BER T-R
+BER T-P+BER T-R.
+Sim(rj, hi) is the cosine similarity between the j-th reference token
+embedding and the i-th hypothesis token embedding, respectively. Table
+6 shows the results obtained using all the three prompts. We report
+the results with the other metrics (BLEU, ROUGE, METEOR) in the
+supplementary material. Here we only report BERT score since it is the
+most significant.
+// Simple Mid Complex
+KG-setupLocationBERT-PrecisionBERT-RecallBERT-F1BERT-PrecisionBERT-RecallBERT-F1BERT-PrecisionBERT-RecallBERT-F1
+KG-s1
+Head 0.8027 0.78400.7932 0.7870 0.7848 0.7857 0.7971 0.7858 0.7913Thorax 0.8003 0.7801 0.79 0.7853 0.7806 0.7827 0.7875 0.7822 0.7847SaM 0.7888 0.7932 0.791 0.7964 0.7851 0.7905 0.7846 0.7885 0.7864Abdomen0.8008 0.7855 0.793 0.7859 0.7782 0.7818 0.7843 0.7817 0.7829RUS 0.8050 0.78860.7967 0.7774 0.7787 0.778 0.7884 0.7766 0.7823
+KG-s2
+Head 0.8090 0.79000.7994 0.7985 0.7863 0.7921 0.7888 0.7802 0.7843Thorax 0.8039 0.78510.7943 0.7981 0.7746 0.7856 0.7873 0.7821 0.7846SaM 0.7981 0.79500.7964 0.7888 0.7908 0.7898 0.7949 0.7860 0.7903Abdomen0.7980 0.78450.7912 0.7882 0.7830 0.7853 0.7902 0.7863 0.7882RUS 0.7971 0.7850 0.791 0.8011 0.7817 0.7912 0.8063 0.78900.7975
+KG-s3
+Head 0.7990 0.7855 0.7921 0.7991 0.7825 0.7905 0.8019 0.78720.7944Thorax 0.7987 0.78400.7912 0.7885 0.7800 0.784 0.7858 0.7856 0.7855SaM 0.8058 0.79580.8007 0.7820 0.7906 0.7862 0.7993 0.7902 0.7947Abdomen0.7960 0.78740.7916 0.7815 0.7742 0.7775 0.7844 0.7846 0.784RUS 0.8021 0.7799 0.7908 0.7972 0.7781 0.7874 0.7985 0.78780.7929
+KG-s4
+Head 0.7989 0.7799 0.7891 0.7915 0.7829 0.787 0.7952 0.78430.7895Thorax 0.8031 0.77840.7905 0.7869 0.7764 0.7815 0.7922 0.7822 0.7868SaM 0.8023 0.79340.7977 0.7870 0.7874 0.7871 0.8006 0.7878 0.7939Abdomen0.7989 0.7769 0.7875 0.7975 0.78370.7905 0.7779 0.7765 0.7771RUS 0.7979 0.78190.7898 0.7753 0.7798 0.7774 0.7937 0.7819 0.7877
+KG-s5
+Head 0.7999 0.78580.7927 0.7960 0.7876 0.7917 0.7945 0.7814 0.7877Thorax 0.7960 0.78080.7882 0.7915 0.7769 0.784 0.7883 0.7827 0.7852SaM 0.8037 0.79530.7995 0.7888 0.7932 0.7908 0.8049 0.7925 0.7985Abdomen0.8012 0.7772 0.7889 0.7840 0.7795 0.7816 0.8028 0.78200.7921RUS 0.7861 0.7860 0.786 0.7876 0.7871 0.7873 0.8025 0.7898 0.796
+KG-s6
+Head 0.7910 0.78640.7885 0.7923 0.7801 0.786 0.7931 0.7799 0.7862Thorax 0.7859 0.7812 0.7835 0.7720 0.7754 0.7735 0.7879 0.78080.7842SaM 0.7832 0.7893 0.7861 0.7957 0.7893 0.7924 0.8106 0.79180.8009Abdomen0.7807 0.7816 0.7811 0.7958 0.78750.7916 0.7886 0.7801 0.7841RUS 0.7973 0.7826 0.7898 0.7849 0.7842 0.7845 0.7994 0.78860.7938
+Table 6: Summary of BERT metrics calculated on all KG setups for each of the
+proposed prompts. Bold values indicate the best score for each KG and body
+part respectively
+The results show that the prompt simple achieves best performance
+for the models using KG-s1 and KG-s2, that are the KGs with the highest
+number of relations per chunk. The prompt complex performs best for the
+model using KG-s6, and it is close to the prompt simple for the models
+using KG-s3. No particular prompt prevails over the others in the models
+using KG-s4 and KG-s5.
+Given the structure of the KGs, one can argue that the simple prompt
+does not constrain the model too much in the generation phase, and allows
+for the construction of verbose responses whose context is controlled by
+the high number of connected document chunks in the KG. On the other
+end, when the KG connects less document chunks, the best performance
+19
+=============================
+of the prompt complex in terms of BERT-F1 depends on the increased
+generation precision induced by the insertion of the patient
+
+history
+
+.
+At inference time, Llama 3.1 8B Instruct is invoked for answer generation by retrieving relevant information from the KGs, leveraging the
+given question. We used a low temperature of 0 .00001, thus the generative capabilities of the model are limited, and then, it is forced to produce
+an answer as much close as possible to the retrieved information. Moreover, to prevent the model in generating loop, the no repeat ngram size
+parameter was set to 2. The query strategy over the KG was done using the tree summarize response mode and a value equal to 5 as for
+similarity top k parameter, that is the default parameters for the retriever. We report four end-to-end inferences using the better prompts and
+KGs, namely simple prompt and KG-s1 (Fig 11) and complex prompt and
+KG-s6 12). Both the image, the input prompt to the model, the generated
+answer and the BERT-F1 score are reported.
+Figure 11: One example for each body part of end-to-end queries to the entire
+system leveraging KG-s1 and simple prompt, along with inputs and the final
+generated answer.
+6 Limitations
+MedPix 2.0 is proposed as a multimodal data set for training deep
+neural architectures. To demonstrate the robustness and ease of implementing the data set, a model was proposed that combined a RAG-based
+Flamingo, Dr-Minerva, (created by the authors in a previous work) in
+combination with Llama 3.1 for the generation of verbose responses. As
+can be seen from the results obtained and evaluated in terms of BERT
+Precision, Recall and F1, the result is robust enough to allow an initial
+20
+=============================
+Figure 12: One example for each body part of end-to-end queries to the entire
+system leveraging KG-s6 and complex prompt, along with inputs and the final
+generated answer.
+experimental version of a multimodal model to achieve good performance
+in generating a coherent verbose response. Despite the promising results,
+the construction of a reliable model is not the main topic of the proposed
+work, which is why validation by doctors has not been carried out, which
+is a fundamental step in proposing a model to support diagnosis. Despite the simplicity with which MedPix 2.0 can be queried and used in
+its Image-only, Text-only and Multimodal versions, its integration with
+other datasets can improve its structure, making it more complete and
+maximising its effectiveness in AI training tasks for diagnostic support.
+7 Conclusions and Future work
+In this work we presented MedPix 2.0, a multimodal data set of clinical
+reports, CT and MR scans. We devised a semi-automated pipeline to
+download and curate the images in the original data sets, while structuring
+the textual information as a set of JSON document collections which had
+been used to build a proper MongoDB instance. The NoSQL version of
+the data set can be accessed and queried with a usable GUI that has
+been developed purposely. Using the GUI one can browse the data set
+in the same manner as in the original data set, and can download the
+structured output of the query that is suitable for training AI models.
+In fact, MedPix ® and its MongoDB interface, represent in our view a
+relevant starting point for the development of AI multimodal models in
+the medical domain. such as Information Extraction systems tailored for
+clinical reports, automated analysis of the medical images, or Generative
+21
+=============================
+AI models for clinical report generation as part of a Medical Decision
+Support System. All these systems can rely on MedPix 2.0 as a structured
+source of data containing both clinical cases and medical explanations
+about the disease under investigation.
+To demonstrate this point, we recalled the architecture of DR-Minerva,
+a RAG-based Flamingo architecture already developed by the authors,
+and presented a brand new VLM architecture that couples DR-Minerva
+with a KG created automatically relying on Llama 3.1 8B Instruct. Different KG structures were tested, starting from the MedPix 2.0 test set
+along with prompts of increasing complexity as regards the context provided to the model. The results we obtained are very satisfactory but we
+are actively working to improve the model generation ability by means
+of a structural and semi-automatic organization of the KG, relying on
+external medical ontologies.
+The scalability of the developed MongoDB database, makes it suitable
+for future extensions with the possibility to add brand new clinical cases
+or existing cases from data set mentioned in Section 2, that have to be
+compliant with privacy regulations and follow the required information
+structure. Moreover, the inherent distributed nature of MongoDB allows
+for creating huge databases across different wards where the data owned
+by a single institution do not need to be explicitly moved out of the
+hospital thus violating privacy regulations. The structure of MedPix 2.0
+could also serve as a guide to develop suitable connectors to share allowed
+data in the EHDS.
+New cases can also be easily added to the KG, thus expanding the
+clinical knowledge base used by the system in the inference phase. Further
+improvement is being done on the GUI, providing the user with advanced
+data visualization tools like the possibility to interactively compare similar
+cases, thus helping physicians during the diagnostic phase.
+Supplementary information
+Tables with the results obtained from the experiments for the clinical cases for the three prompts and for all KG setups are given in the
+supplementary file.
+Acknowledgements
+This work is supported by the project B73C22000810001, project code
+ECS 00000022, “SAMOTHRACE” (Sicilian MicronanoTech Research And
+Innovation Center).
+Models are built on the Leonardo supercomputer with the support of
+CINECA-Italian Super Computing Resource Allocation, class C project
+IscrC DOC-VLM (HP10C64J82).
+References
+[1] Jean-Baptiste Alayrac, Jeff Donahue, Pauline Luc, Antoine Miech,
+Iain Barr, Yana Hasson, Karel Lenc, Arthur Mensch, Katie Milli22
+=============================
+can, Malcolm Reynolds, Roman Ring, Eliza Rutherford, Serkan Cabi,
+Tengda Han, Zhitao Gong, Sina Samangooei, Marianne Monteiro, Jacob Menick, Sebastian Borgeaud, Andrew Brock, Aida Nematzadeh,
+Sahand Sharifzadeh, Mikolaj Binkowski, Ricardo Barreira, Oriol
+Vinyals, Andrew Zisserman, and Karen Simonyan. Flamingo: a Visual Language Model for Few-Shot Learning, 2022.
+[2] Anas Awadalla, Irena Gao, Josh Gardner, Jack Hessel, Yusuf Hanafy,
+Wanrong Zhu, Kalyani Marathe, Yonatan Bitton, Samir Gadre,
+Shiori Sagawa, Jenia Jitsev, Simon Kornblith, Pang Wei Koh,
+Gabriel Ilharco, Mitchell Wortsman, and Ludwig Schmidt. OpenFlamingo: An Open-Source Framework for Training Large Autoregressive Vision-Language Models. arXiv preprint arXiv:2308.01390 ,
+2023.
+[3] Satanjeev Banerjee and Alon Lavie. METEOR: An automatic metric
+for MT evaluation with improved correlation with human judgments.
+In Proceedings of the acl workshop on intrinsic and extrinsic evaluation measures for machine translation and/or summarization , pages
+65–72, 2005.
+[4] Tom Brown, Benjamin Mann, Nick Ryder, Melanie Subbiah, Jared D
+Kaplan, Prafulla Dhariwal, Arvind Neelakantan, Pranav Shyam,
+Girish Sastry, Amanda Askell, et al. Language Models are Few-Shot
+Learners. Advances in neural information processing systems , 2020.
+[5] Hafiza Ayesha Hoor Chaudhry, Riccardo Renzulli, Daniele Perlo,
+Francesca Santinelli, Stefano Tibaldi, Carmen Cristiano, Marco
+Grosso, Giorgio Limerutti, Attilio Fiandrotti, Marco Grangetto, et al.
+Unitochest: A lung image dataset for segmentation of cancerous nodules on ct scans. In International Conference on Image Analysis and
+Processing, pages 185–196. Springer, 2022.
+[6] Rapha¨ el Chevrier, Vasiliki Foufi, Christophe Gaudet-Blavignac, Arnaud Robert, and Christian Lovis. Use and understanding of
+anonymization and de-identification in the biomedical literature:
+Scoping review. Journal of Medical Internet Research , 21(5):e13484,
+May 2019.
+[7] Dina Demner-Fushman, Marc D Kohli, Marc B Rosenman, Sonya E
+Shooshan, Laritza Rodriguez, Sameer Antani, George R Thoma, and
+Clement J McDonald. Preparing a collection of radiology examinations for distribution and retrieval. Journal of the American Medical
+Informatics Association, 23(2):304–310, 2016.
+[8] Matthijs Douze, Alexandr Guzhva, Chengqi Deng, Jeff Johnson,
+Gergely Szilvasy, Pierre-Emmanuel Mazar´ e, Maria Lomeli, Lucas
+Hosseini, and Herv´ e J´ egou. The Faiss library, 2024.
+[9] Khaled El Emam, Sam Rodgers, and Bradley Malin. Anonymising
+and sharing individual patient data. The BMJ , 350:h1139, March
+2015.
+[10] Umberto Gava, Federico D’Agata, Edwin Bennink, Enzo Tartaglione,
+Daniele Perlo, Annamaria Vernone, Francesca Bertolino, Eleonora
+Ficiar` a, Alessandro Cicerale, Fabrizio Pizzagalli, Caterina Guiot,
+Marco Grangetto, and Mauro Bergui. Unitobrain, 2021.
+23
+=============================
+[11] Saba Ghanbari Haez, Marina Segala, Patrizio Bellan, Simone Magnolini, Leonardo Sanna, Monica Consolandi, and Mauro Dragoni. A
+Retrieval-Augmented Generation Strategy to Enhance Medical Chatbot Reliability. In Artificial Intelligence in Medicine , 2024.
+[12] Mark D. Halling-Brown, Lucy M. Warren, Dominic Ward, Emma
+Lewis, Alistair Mackenzie, Matthew G. Wallis, Louise S. Wilkinson, Rosalind M. Given-Wilson, Rita McAvinchey, and Kenneth C.
+Young. OPTIMAM Mammography Image Database: A Large-Scale
+Resource of Mammography Images and Clinical Data. Radiology:
+Artificial Intelligence, 3(1):e200103, 2021. PMID: 33937853.
+[13] Xuehai He, Yichen Zhang, Luntian Mou, Eric Xing, and Pengtao Xie.
+Pathvqa: 30000+ questions for medical visual question answering.
+arXiv preprint arXiv:2003.10286 , 2020.
+[14] Shih-Cheng Huang, Zepeng Huo, Ethan Steinberg, Chia-Chun
+Chiang, Matthew P Lungren, Curtis P Langlotz, Serena Yeung,
+Nigam H Shah, and Jason A Fries. INSPECT: a multimodal dataset
+for pulmonary embolism diagnosis and prognosis. arXiv preprint
+arXiv:2311.10798, 2023.
+[15] Clifford R. Jack Jr., Matt A. Bernstein, Nick C. Fox, Paul Thompson,
+Gene Alexander, Danielle Harvey, Bret Borowski, Paula J. Britson,
+Jennifer L. Whitwell, Chadwick Ward, Anders M. Dale, Joel P. Felmlee, Jeffrey L. Gunter, Derek L.G. Hill, Ron Killiany, Norbert Schuff,
+Sabrina Fox-Bosetti, Chen Lin, Colin Studholme, Charles S. DeCarli, Gunnar Krueger, Heidi A. Ward, Gregory J. Metzger, Katherine T. Scott, Richard Mallozzi, Daniel Blezek, Joshua Levy, Josef P.
+Debbins, Adam S. Fleisher, Marilyn Albert, Robert Green, George
+Bartzokis, Gary Glover, John Mugler, and Michael W. Weiner. The
+Alzheimer’s disease neuroimaging initiative (ADNI): MRI methods.
+Journal of Magnetic Resonance Imaging , 27(4):685–691, 2008.
+[16] Albert Q. Jiang, Alexandre Sablayrolles, Arthur Mensch, Chris Bamford, Devendra Singh Chaplot, Diego de las Casas, Florian Bressand,
+Gianna Lengyel, Guillaume Lample, Lucile Saulnier, L´ elio Renard
+Lavaud, Marie-Anne Lachaux, Pierre Stock, Teven Le Scao, Thibaut
+Lavril, Thomas Wang, Timoth´ ee Lacroix, and William El Sayed.
+Mistral 7B, 2023.
+[17] Xinke Jiang, Yue Fang, Rihong Qiu, Haoyu Zhang, Yongxin Xu, Hao
+Chen, Wentao Zhang, Ruizhe Zhang, Yuchen Fang, Xu Chu, Junfeng
+Zhao, and Yasha Wang. Tc-rag:turing-complete rag’s case study on
+medical llm systems. arXiv preprint arXiv:2408.09199 , 2024.
+[18] Alistair EW Johnson, Tom J Pollard, Seth J Berkowitz, Nathaniel R
+Greenbaum, Matthew P Lungren, Chih-ying Deng, Roger G Mark,
+and Steven Horng. MIMIC-CXR, a de-identified publicly available
+database of chest radiographs with free-text reports. Scientific data,
+6(1):317, 2019.
+[19] Kim Junseong, Lee Seolhwa, Kwon Jihoon, Gu Sangmo, Kim Yejin,
+Cho Minkyung, Sohn Jy-yong, and Choi Chanyeol. Linq-EmbedMistral:Elevating Text Retrieval with Improved GPT Data Through
+24
+=============================
+Task-Specific Control and Quality Refinement. Linq AI Research
+Blog, 2024.
+[20] Pamela J. LaMontagne, Tammie LS. Benzinger, John C. Morris,
+Sarah Keefe, Russ Hornbeck, Chengjie Xiong, Elizabeth Grant, Jason Hassenstab, Krista Moulder, Andrei G. Vlassenko, Marcus E.
+Raichle, Carlos Cruchaga, and Daniel Marcus. OASIS-3: Longitudinal Neuroimaging, Clinical, and Cognitive Dataset for Normal Aging
+and Alzheimer Disease. medRxiv, 2019.
+[21] Jason J Lau, Soumya Gayen, Asma Ben Abacha, and Dina DemnerFushman. A dataset of clinically generated visual questions and answers about radiology images. Scientific data, 5(1):1–10, 2018.
+[22] Jungwon Lee, Seungjun Ahn, Daeho Kim, and Dongkyun Kim. Performance comparison of retrieval-augmented generation and finetuned large language models for construction safety management
+knowledge retrieval. Automation in Construction , 168:105846, December 2024.
+[23] Patrick Lewis, Ethan Perez, Aleksandra Piktus, Fabio Petroni,
+Vladimir Karpukhin, Naman Goyal, Heinrich K¨ uttler, Mike Lewis,
+Wen-tau Yih, Tim Rockt¨ aschel, et al. Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. Advances in Neural Information Processing Systems, 2020.
+[24] Chin-Yew Lin. Rouge: A package for automatic evaluation of summaries. In Text summarization branches out , pages 74–81, 2004.
+[25] Tsung-Yi Lin, Michael Maire, Serge Belongie, James Hays, Pietro
+Perona, Deva Ramanan, Piotr Doll´ ar, and C Lawrence Zitnick. Microsoft coco: Common objects in context. In Computer Vision–
+ECCV 2014: 13th European Conference, Zurich, Switzerland,
+September 6-12, 2014, Proceedings, Part V 13 , pages 740–755.
+Springer, 2014.
+[26] Weixiong Lin, Ziheng Zhao, Xiaoman Zhang, Chaoyi Wu, Ya Zhang,
+Yanfeng Wang, and Weidi Xie. Pmc-clip: Contrastive languageimage pre-training using biomedical documents. In International
+Conference on Medical Image Computing and Computer-Assisted Intervention, pages 525–536. Springer, 2023.
+[27] Bo Liu, Li-Ming Zhan, Li Xu, Lin Ma, Yan Yang, and Xiao-Ming
+Wu. Slake: A semantically-labeled knowledge-enhanced dataset for
+medical visual question answering. In 2021 IEEE 18th International
+Symposium on Biomedical Imaging (ISBI) , pages 1650–1654. IEEE,
+2021.
+[28] Jerry Liu. LlamaIndex, 11 2022.
+[29] AI @ Meta Llama Team. The Llama 3 Herd of Models, 2024.
+[30] Bernardo Magnini, Bego˜ na Altuna, Alberto Lavelli, Manuela Speranza, and Roberto Zanoli. The E3C Project: Collection and Annotation of a Multilingual Corpus of Clinical Cases. Proceedings of
+the Seventh Italian Conference on Computational Linguistics CLiC-it
+2020, 2020.
+25
+=============================
+[31] Gr´ egoire Mialon, Roberto Dess` ı, Maria Lomeli, Christoforos Nalmpantis, Ram Pasunuru, Roberta Raileanu, Baptiste Rozi` ere, Timo
+Schick, Jane Dwivedi-Yu, Asli Celikyilmaz, Edouard Grave, Yann
+LeCun, and Thomas Scialom. Augmented Language Models: a Survey, 2023.
+[32] Niklas Muennighoff, Nouamane Tazi, Lo¨ ıc Magne, and Nils Reimers.
+MTEB: Massive Text Embedding Benchmark. arXiv preprint
+arXiv:2210.07316, 2022.
+[33] Riccardo Orlando, Luca Moroni, Pere-Llu´ ıs H. Cabot, Edoardo
+Barba, Simone Conia, Sergio Orlandini, Giuseppe Fiameni, and
+Roberto Navigli. Minerva LLMs: The First Family of Large Language Models Trained from Scratch on Italian Data. Proceedings of
+the 10th Italian Conference on Computational Linguistics (CLiC-it
+2024), 2024.
+[34] Kishore Papineni, Salim Roukos, Todd Ward, and Wei-Jing Zhu.
+BLEU: a method for automatic evaluation of machine translation. In
+Proceedings of the 40th annual meeting of the Association for Computational Linguistics, pages 311–318, 2002.
+[35] Obioma Pelka, Sven Koitka, Johannes R¨ uckert, Felix Nensa, and
+Christoph M Friedrich. Radiology objects in context (roco): a multimodal image dataset. In Intravascular Imaging and Computer Assisted Stenting and Large-Scale Annotation of Biomedical Data and
+Expert Label Synthesis: 7th Joint International Workshop, CVIISTENT 2018 and Third International Workshop, LABELS 2018,
+Held in Conjunction with MICCAI 2018, Granada, Spain, September
+16, 2018, Proceedings 3, pages 180–189. Springer, 2018.
+[36] Andr´ es Chomczyk Penedo. The Regulation of Data Spaces under the
+EU Data Strategy: Towards the ‘Act-ification’ of the Fifth European
+Freedom for Data? European Journal of Law and Technology, 15(1),
+May 2024.
+[37] Baolin Peng, Michel Galley, Pengcheng He, Hao Cheng, Yujia Xie,
+Yu Hu, Qiuyuan Huang, Lars Liden, Zhou Yu, Weizhu Chen, and
+Jianfeng Gao. Check Your Facts and Try Again: Improving Large
+Language Models with External Knowledge and Automated Feedback, 2023.
+[38] Alec Radford, Jong Wook Kim, Chris Hallacy, Aditya Ramesh,
+Gabriel Goh, Sandhini Agarwal, Girish Sastry, Amanda Askell,
+Pamela Mishkin, Jack Clark, Gretchen Krueger, and Ilya Sutskever.
+Learning Transferable Visual Models From Natural Language Supervision, 2021.
+[39] Rafael Rafailov, Archit Sharma, Eric Mitchell, Stefano Ermon,
+Christopher D. Manning, and Chelsea Finn. Direct Preference Optimization: Your Language Model is Secretly a Reward Model, 2024.
+[40] Alireza Salemi and Hamed Zamani. Comparing retrievalaugmentation and parameter-efficient fine-tuning for privacypreserving personalization of large language models. arXiv preprint
+arXiv:2409.09510, 2024.
+26
+=============================
+[41] Sarah Schulz, Jurica ˇSeva, Samuel Rodriguez, Malte Ostendorff, and
+Georg Rehm. Named Entities in Medical Case Reports: Corpus
+and Experiments. In Proceedings of the Twelfth Language Resources
+and Evaluation Conference, pages 4495–4500, Marseille, France, May
+2020. European Language Resources Association.
+[42] Irene Siragusa, Salvatore Contino, and Roberto Pirrone. DRMinerva: a Multimodal Language Model based on Minerva for Diagnostic Information Retrieval. In AIxIA 2024 – Advances in Artificial
+Intelligence, pages 288–300, Cham, 2025. Springer Nature Switzerland.
+[43] Sanjay Subramanian, Lucy Lu Wang, Sachin Mehta, Ben Bogin,
+Madeleine van Zuylen, Sravanthi Parasa, Sameer Singh, Matt Gardner, and Hannaneh Hajishirzi. Medicat: A dataset of medical images,
+captions, and textual references. arXiv preprint arXiv:2010.06000 ,
+2020.
+[44] Petros Terzis and (Enrique) OE Santamaria Echeverria. Interoperability and governance in the European Health Data Space regulation. Medical Law International, April 2023.
+[45] Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion
+Jones, Aidan N. Gomez, Lukasz Kaiser, and Illia Polosukhin. Attention is all you need. In Proceedings of the 31st International Conference on Neural Information Processing Systems , NIPS’17, page
+6000–6010, Red Hook, NY, USA, 2017. Curran Associates Inc.
+[46] S Vidivelli, Manikandan Ramachandran, and A Dharunbalaji. Efficiency-Driven Custom Chatbot Development: Unleashing
+LangChain, RAG, and Performance-Optimized LLM Fusion. Computers, Materials & Continua , 2024.
+[47] Calvin Wang, Joshua Ong, Chara Wang, Hannah Ong, Rebekah
+Cheng, and Dennis Ong. Potential for GPT technology to optimize
+future clinical decision-making using retrieval-augmented generation.
+Annals of Biomedical Engineering , 2024.
+[48] Junde Wu, Jiayuan Zhu, Yunli Qi, Jingkun Chen, Min Xu, Filippo
+Menolascina, and Vicente Grau. Medical graph rag: Towards safe
+medical large language model via graph retrieval-augmented generation, 2024.
+[49] Tianyi Zhang, Varsha Kishore*, Felix Wu, Kilian Q. Weinberger, and
+Yoav Artzi. BERTScore: Evaluating Text Generation with BERT.
+In International Conference on Learning Representations, 2020.
+27

@@ -1,0 +1,803 @@
+=============================
+arXiv:2412.06031v2 [math.OA] 4 Mar 2025
+STRICT COMP ARISON IN REDUCED GROUP C ∗-ALGEBRAS
+TATTW AMASI AMRUTAM, DA VID GAO, SRIV ATSA V KUNNA W ALKAM ELAYA V ALLI,
+AND GREGORY PATCHELL
+Abstract. We prove that for every n ≥ 2, the reduced group C ∗-algebras of the countable free
+groups C ∗
+r (Fn) have strict comparison. Our method works in a general settin g: for G in a large
+family of non-amenable groups, including hyperbolic group s, free products, mapping class groups,
+right-angled Artin groups etc., we have C ∗
+r (G) have strict comparison. This work also has several
+applications in the theory of C ∗-algebras including: resolving Leonel Robert’s selﬂessne ss problem
+for C ∗
+r (G); uniqueness of embeddings of the Jiang-Su algebra Z up to approximate unitary equivalence into C ∗
+r (G); full computations of the Cuntz semigroup of C ∗
+r (G) and future directions in the
+C ∗-classiﬁcation program.
+In memory of Dr. S. Balachander.
+1. Introduction
+1.1. Strict comparison. The subspaces of a ﬁnite dimensional Hilbert space H can be compared
+and classiﬁed by their dimension; algebraically, the dimen sion of a subspace K ⊂ H is the trace
+of the orthogonal projection onto K. For matrices x, y one has the following natural notion of
+comparison, that is x ≼ y if x = rys for some matrices r, s. It turns out here that the rank is what
+precisely implements this comparison, that is rank(x) ≤ rank(y) if and only if x ≼ y. Murray and
+von Neumann studied this comparison quite eﬀectively in a br oad setting of bounded operators on
+Hilbert spaces, in what are today called von Neumann algebra s. In a broad class of von Neumann
+algebras known as II 1 factors, they were able to establish a comparison theorem, showing that the
+lattice of projections under the above subequivalence is de termined exactly by the unique ﬁnite
+trace [47]. Notably, in this context the trace takes on conti nuous values.
+Such a comparison property allows for an algebraic perspect ive that is useful in operator algebras.
+Naturally one would want an analogue of the above Murray von N eumann comparison theorem in
+C ∗-algebras. However, the behavior of C ∗-algebras is very diﬀerent as evidenced, for instance, by
+the typical lack of projections. Hence, an analogue of this p roperty is not only subtle to deﬁne for
+all unital simple C ∗-algebras but also will not hold automatically in all situat ions like in the setting
+of II 1 factors. The appropriate analogue here is called strict comparison , initially considered by
+Blackadar [10]. This can be rephrased in a much more algebraic manner in terms of a certain notion
+of order-completeness ( almost unperforation) of the important invariant called the Cuntz semigroup
+(see [57], and for instance, [27] or paragraph 3.4 of [3] for m ore details).
+Let A be a C ∗-algebra and let K denote the compact operators on ℓ2. If a, b ∈ (A ⊗ K)+ are
+positive elements, we say that a ≼ b (Cuntz subequivalent) if there are vn ∈ A ⊗ K such that
+v∗
+nbvn → a. If a ≼ b and b ≼ a, we say that a ∼ b. For C ∗-algebras sometimes their behavior only
+becomes apparent at higher matrix levels, for instance the Bo tt projection which can only be seen
+in the A ⊗ M2(C)). This is why stabilization with the compacts is necessary. N ow given τ a trace
+on A, there is a canonical extension of τ on A to (A ⊗ K)+ (denoted by τ again). The dimension
+function here with respect to τ is deﬁned on (A ⊗ K)+ by dτ (a) := lim n τ(a
+1
+n ) (note that for positive
+operators in matrices, dτ precisely gives the rank of the operator). If a, b ∈ (A ⊗ K)+ satisfy a ≼ b,
+then dτ (a) ≤ dτ (b). A unital, simple, exact C ∗-algebra A with unique trace τ has strict comparison
+1
+=============================
+2 T.AMRUTAM, D. GAO, S. KUNNA W ALKAM ELAYA V ALLI, AND G. PATCH ELL
+if whenever a, b ∈ (A ⊗ K)+ are such that dτ (a) < d τ (b), then a ≼ b. Note that all C ∗-algebras
+considered in the main results of our paper will be unital, si mple, exact and with unique trace,
+so that the above deﬁnition will suﬃce. In full generality, t he deﬁnition will involve the space of
+quasitraces and is more subtle.
+Despite being such a fundamental and natural property of a C ∗-algebra, proving strict comparison
+is diﬃcult and has far-reaching applications (please see su bsection 1.3 where several applications
+arising from our present work are described). Strict compar ison occupies an important place as
+a hypothesis in Elliott’s important classiﬁcation program , which seeks to classify simple, nuclear
+C ∗-algebras by K-theoretical and tracial data. This program has seen immens e success in recent
+times and has resulted in a substantial body of work due to sev eral mathematicians (see for instance [12, 13, 30, 31, 65, 67]). Note also the inﬂuential Tom s-Winter conjecture predicts that three
+regularity properties of very diﬀerent natures, namely top ological (ﬁnite nuclear dimension), functional analytic (Z-stability), and algebraic (strict comparison), are equiv alent for a separable, unital,
+simple, non-elementary, nuclear C ∗-algebra A.
+1.2. Context and main results. A prototypical example of a reduced group C ∗-algebra is the one
+arising from the countable free group F2. The study of this C ∗-algebra has been extremely important
+for opening up several deep insights in the subject. Some exa mples of this include the following
+fundamental results: unique trace and simplicity [52] (see also the major works [35, 39] which were
+inspired by Powers’ insights), lacking non-trivial projec tions [50], K-theory computations [50], and
+showing stable rank 1 [22] in the sense of Rieﬀel [54]. Despit e these important developments,
+the fundamental question of proving strict comparison for C ∗
+r (F2) has evaded experts. Within
+the community, it has been a widely-known open problem with i nitial motivation stemming from
+the work of Dykema-R ørdam in 1998 ( [24, 25], see also [55, Proposition 6.3.2]), wh ich addresses
+comparison in C ∗
+r (F∞ ). Note that the ideas behind the proof for strict comparison f or C ∗
+r (F∞ )
+cannot be readily used to prove this result for C ∗
+r (F2). For instance, the proof there uses the ability
+to ﬁnd freely independent elements from any ﬁnite subsets, u p to norm perturbations, which holds
+inside C ∗
+r (F∞ ). However such behavior is not clear at all to witness inside C ∗
+r (F2). Strict comparison
+for C ∗
+r (F2) has been explicitly stated as an open question in the work of R obert in 2012 [55] and in
+the recent substantial problem list in C ∗-algebras [60], see Problems 86 and 88.
+Robert in [56] asks a very interesting, more general questio n of selﬂessness for these C ∗-algebras:
+the existence of a Haar unitary that is freely independent (i n the reduced sense) from C ∗
+r (G) viewed
+as the diagonal inclusion in its C ∗-ultrapower. Interestingly, this property is well-studie d and is
+of interest in the II 1 factor context where it turns out that such freely independe nt unitaries can
+always be constructed, due to beautiful work of Popa from [51 ]. Robert obtained a crucial insight
+that this selﬂessness property in C ∗-algebras implies strict comparison through a soft ultrapo wer
+argument. For natural reasons, this is of independent inter est from a continuous model theory point
+of view.
+Another key motivation for showing strict comparison is tha t it is crucial in fully computing the
+Cuntz semigroup, introduced by Cuntz in his fundamental inv estigation on the existence of traces
+on C ∗-algebras [18]. Over several decades, Cuntz semigroup theo ry has evolved into a very mature
+ﬁeld of research [27]. It has been a long-sought problem to ob tain full computations of the Cuntz
+semigroup of reduced group C ∗-algebras in a general sense and has been described in [27] as “may be
+out of reach”. The problem of computing the Cuntz semigroup f or C ∗
+r (F2) is even explicitly stated
+as Problem 16.4 therein.
+We settle all of the problems described above in this paper. O ur ﬁrst main result is the following:
+Theorem A. For any n ≥ 2, C ∗
+r (Fn) has strict comparison. In fact, C ∗
+r (Fn) is selﬂess in the sense
+of Robert [56].
+=============================
+STRICT COMPARISON IN REDUCED GROUP C∗-ALGEBRAS 3
+Thanks to major developments [45, 57], we now know that for un ital, separable, simple, unique
+trace, nuclear, inﬁnite-dimensional C ∗-algebras, strict comparison and Z-stability are equivalent.
+Importantly, at the moment, outside the Z-stable case there are only a few examples of strict
+comparison arising from groups, such as inﬁnite reduced fre e products like C ∗
+r (F∞ ) ( [55, Proposition
+6.3.2]). With the next main result, we greatly expand the lis t of known examples. To motivate this,
+we need to discuss the following notion. We say a group G has the rapid decay property if, for every
+ﬁnite generating set X, there exists a polynomial P such that for every element a ∈ CG supported
+on BX(r), ∥λ G(a)∥ ≤ P (r)∥a∥2. The rapid decay property (see the survey [58]) was ﬁrst prove d by
+Haagerup for the free groups [33]. It was then generalized to Gromov hyperbolic groups [36, 38],
+relatively hyperbolic groups with peripheral subgroups ha ving rapid decay [58], cocompact lattices
+in SL3(R) or SL3(C) [14, 42], mapping class groups of surfaces [7], large type Ar tin groups [15],
+heirarchically hyperbolic groups [5], and more. Rapid deca y is extremely inﬂuential and has been
+used to prove several important problems, including the Nov ikov conjecture [16], the Baum-Connes
+conjecture [43], and others including [32]. Before we state o ur result, we will need to recall one
+more important and inﬂuential notion from geometric group t heory [49]. A group is said to be
+acylindrically hyperbolic if it admits a non-elementary acylindrical action on a Gromo v hyperbolic
+metric space. We direct the reader to [48] for context, examp les, and references. We are now ready
+to state our next result:
+Theorem B. Let G be an arbitrary countable group that is acylindrically hype rbolic with trivial
+ﬁnite radical and, in addition, enjoys the rapid decay prope rty. Then C ∗
+r (G) has strict comparison.
+In fact, we have C ∗
+r (G) is selﬂess in the sense of Robert [56].
+Note that the trivial ﬁnite radical assumption in the above t heorem is necessary due to the fact
+that these C ∗-algebras will have unique trace as a consequence of being se lﬂess (see also [11]). The
+following are some examples of groups (with an added trivial ﬁnite radical assumption) that ﬁt
+into the above result (see [20, 48]): non-elementary hyperb olic groups; non-elementary relatively
+hyperbolic groups relative to peripheral subgroups with th e rapid decay property, which includes
+free products of groups with the rapid decay property; mappi ng class groups of compact orientable
+surfaces [8]; graph products of rapid decay groups over grap hs without a splitting [46]; heirarchically
+hyperbolic groups [6]. In light of [42], it is very timely and interesting to ask if our main results hold
+in the setting of higher rank lattices, especially cocompac t lattices in SL3(R). Our proof strategy
+has no bearing in this setting, and therefore we leave it as an important open question arising from
+our work. Notably, even stable rank 1 seems to be an open problem for reduced group C ∗-algebras
+of higher rank lattices.
+Importantly, also see Remark 3.9, which describes why the ra pid decay assumption cannot be
+removed with our current approach. However, we point out tha t our result gives new examples of
+groups which do not have rapid decay property but whose reduced C ∗-algebras are selﬂess. Indeed
+by Theorem A and Theorem 4.2 of [56], we have C ∗
+r (F2 ∗ SL3(Z)) is selﬂess, however F2 ∗ SL3(Z)
+does not have rapid decay.
+1.3. Applications to classiﬁcation and Cuntz semigroup theory . It is a very standard fact
+that every II 1 factor contains a copy of the hyperﬁnite II 1 factor R uniquely up to pointwise approximate unitary equivalence. The most na ¨ ıve analogue of this in C ∗-algebras would be that
+every simple, unital, inﬁnite-dimensional C ∗-algebra contains the Jiang-Su algebra Z uniquely up
+to pointwise approximate unitary equivalence. Both existen ce and uniqueness problems for embeddings of Z tend to be diﬃcult, see [60, Section 18]. It is known that ther e are simple, unital,
+inﬁnite-dimensional C ∗-algebras that do not contain Z [19]. It remains open if there is any unital C ∗-algebra A with two non-equivalent unital embedding of Z. Our work yields the following
+concrete application. The result below follows from Propos ition 6.3.1 in [55] and our Theorem B.
+=============================
+4 T.AMRUTAM, D. GAO, S. KUNNA W ALKAM ELAYA V ALLI, AND G. PATCH ELL
+Note that for our examples, the uniqueness of the trace follo ws from the fact that the groups in
+consideration have trivial amenable radical and the unique quasitrace comes from exactness and
+Haagerup’s famous quasitrace theorem [34]. Furthermore, s table rank one holds for all acylindrically
+hyperbolic groups [28]. Note also that the following result addresses problems 62 and 64 in [60]:
+Theorem C. For any group G in the class of groups covered in Theorem B, there is a unital e mbedding of the Jiang-Su algebra Z → C ∗
+r (G), and this embedding is unique up to pointwise approximate
+unitary equivalence.
+As explained in the beginning of the introduction, strict co mparison is a crucial hypothesis that
+is used in classifying maps up to K-theoretic and tracial data in the nuclear setting. In the na tural
+progression of the current landscape of classiﬁcation, one expects new developments to emerge in
+the more general setting of non-nuclear C ∗-algebras, wherein strict comparison will still naturally
+play a crucial role as a hypothesis for the co-domain for clas sifying maps between C ∗-algebras up to
+the total invariant. Our results here will provide a wealth o f interesting new and natural co-domains
+for this type of classiﬁcation phenomena.
+In [17], Coward-Elliott-Ivanescu gave a new picture of the C untz semigroup in terms of Hilbert
+modules; they showed that for C ∗-algebras of stable rank one, the Cuntz semigroup encodes pr ecisely
+the isomorphism classes of countably generated Hilbert mod ules, similarly to how the Murray-von
+Neumann semigroup encodes isomorphism classes of ﬁnitely g enerated projective modules. The
+theory of Cuntz semigroups is particularly well-developed for C ∗-algebras of stable rank one [1].
+An important notion in this context is pureness, which was in troduced by Winter in his seminal
+study [66] of regularity properties for simple, nuclear C ∗-algebras. Pureness can be thought of as
+Z-stability at the level of the Cuntz semigroup, since in [2], it was shown that a C ∗-algebra A is
+pure if and only if its Cuntz semigroup Cu(A) tensorially absorbs Cu(Z). More recently, it was
+shown that pure C ∗-algebras form a robust class [3], and as observed in [3, Exam ple 5.14], if G is
+an exact, inﬁnite, C ∗-simple group, then C ∗
+r (G) has strict comparison if and only if C ∗
+r (G) is pure.
+If A is a unital, separable, simple, stably ﬁnite, pure C ∗-algebra, then the Cuntz semigroup can be
+computed as Cu(A) = V (A) ⊔ LAﬀ(QT (A))++, where QT (A) denotes the quasitracial states on A.
+If A is exact, then QT (A) = T (A) by a famous result of Haagerup [34]. Thus, if G is an exact,
+inﬁnite, C*-simple group such that C ∗
+r (G) has strict comparison, then its Cuntz semigroup can
+be computed as Cu(C ∗
+r (G)) = V (C ∗
+r (G)) ⊔ [0, ∞ ] since such C ∗-algebras have a unique trace [11].
+Combined with our main results, this answers Problem 16.4 fr om [27] which asks to fully compute
+the Cuntz semigroup for C ∗
+r (Fn), which is a Cuntz semigroup version of Blackadar’s fundament al
+comparison property [10] for projections in C ∗
+r (Fn).
+Theorem D. The Cuntz semigroup of C ∗
+r (F2) is N ⊔ [0, ∞ ] with the natural semigroup structure as
+in Z.
+Note that, our Theorem B can be used to fully compute the Cuntz semigroup for the vast family
+of acylindrically hyperbolic groups with trivial ﬁnite rad ical and with rapid decap property as
+described above. This partially settles the general proble m in the paragraph before Problem 16.4
+in [27], obtaining a full computation for many classes of C ∗-simple groups. For examples of groups
+with stable rank one, see [22, 28, 53]. Note also that Theorem B additionally recovers with a new
+proof stable rank one for the families of groups in the statem ent (via [56]).
+1.4. F unctional analytic T arski problem. We mention here that Theorem A in this paper will
+play a key role in the upcoming joint work [59] of the third aut hor and C. Schafhauser, obtaining a
+negative resolution to Tarski problem on the ﬁrst order theory of redu ced free group C ∗-algebras,
+showing that they are pairwise non elementarily equivalent . This is in sharp contrast to the positive
+=============================
+STRICT COMPARISON IN REDUCED GROUP C∗-ALGEBRAS 5
+solution of Tarski’s problem on the ﬁrst order theory of free groups, obtained in the remarkable
+independent works of Sela and Kharlampovich-Myasnikov [40 , 61].
+1.5. Comments. The inroad to prove strict comparison is to prove the more gen eral free independence theorem in the norm ultrapower of the reduced group C ∗ algebra, which is the selﬂessness
+property from [56]. Our inspiration for the argument to achi eve this came from a recent very beautiful paper by Louder and Magee [44]. Curiously, our origina l approach to solving the problem of
+strict comparison was (motivated in a sense by the work of the third author [41]) to use strong
+convergence methods in random matrix theory, and this is wha t indirectly led us to [44]. Now,
+in order to prove this free independence theorem, one beneﬁt s by using the rapid decay property
+(see [33, 58]), which allows one to control the operator norm of elements in the group ring in terms
+of the radius of the ball of support and the 2-norm. A key next s tep is a quantitative analysis of the
+eventual faithfulness of certain tailored retraction maps that one constructs using the group structure; for instance, free product structure, or, more genera lly, an acylindrical action on a hyperbolic
+space. This is used to obtain a particularly strong existent ial inclusion of the group into the free
+product of itself with a copy of Z. Piecing these ideas together allows one to push this inclus ion to
+the level of the reduced group C ∗-algebra, as needed.
+A note to the reader. The proofs of these results split into a hands-on computatio nal part
+(showing selﬂessness in our sense, see 3.1) and a soft C ∗-algebra part (using rapid decay ` a la
+Louder-Magee, see Theorem 3.5). If the reader would like to j ust focus on understanding the proof
+of Theorem A, we direct them to a self contained approach via t he combination of Proposition 3.2
+and Theorem 3.5. The quantitative part of the proof of Theore m B is rather involved, but quite
+natural from a geometric point of view. Appendix A contains a quantitative version of a key theorem
+of Wenyuan Wang that is needed to prove our result B. This is qui te technical and we recommend
+the interested reader to side by side refer to [68, Corollary 3.4].
+Acknowledgments. This result was proved during the visit of the ﬁrst author to U CSD in Fall
+2024, supported by the third author’s NSF grant DMS 2350049 a nd the Institute of Mathematics
+of the Polish Academy of Sciences. The second and fourth auth or were supported in part by NSF
+grant DMS 2153805. We thank our colleagues J. Gabe, D. Jekel, N.C. Phillips, L. Robert, M.
+Rørdam, C. Schafhauser, G. Szabo, H. Thiel and S. White for extr emely helpful comments on the
+introduction. We sincerely thank all the experts we shared o ur earlier draft with, for providing us
+great encouragement and helpful comments to improve our pap er. We also thank our colleagues
+J. Behrstock, F. Fournier-Facio, J. Huang, Y. Lodha, D. Osin, A. Sisto, and W. Yang for helpful
+pointers.
+2. Notation
+Let Γ be a countable discrete group. If Y is a generating set for Γ then we denote by BY (R) the
+elements of the R-ball around the identity in the Cayley graph of Γ with the generating set Y . Let
+CΓ denote the complex group algebra associated to Γ. We equip CΓ with three separate norms.
+Let x = ∑xgg, then
+∥x∥1 :=
+∑
+g∈ Γ
+|xg|;
+∥x∥2
+2 :=
+∑
+g∈ Γ
+|xg|2;
+∥x∥ := sup{∥xy∥2 : y ∈ CΓ, ∥y∥2 ≤ 1}.
+=============================
+6 T.AMRUTAM, D. GAO, S. KUNNA W ALKAM ELAYA V ALLI, AND G. PATCH ELL
+We call these norms on CΓ the ℓ1-norm, the ℓ2-norm, and the operator norm respectively. As
+suggested by the deﬁnition of the operator norm, each elemen t of CΓ can be viewed as a bounded
+operator on ℓ2(Γ). We deﬁne the reduced group C ∗-algebra C ∗
+r (Γ) to be the operator norm closure
+of CΓ inside of B(ℓ2(Γ)).
+A state on a unital C ∗-algebra A is a positive linear functional φ such that φ(1) = 1 . We say
+a state φ is faithful if φ(x∗x) > 0 for any nonzero x ∈ A. We call φ a trace if φ(xy) = φ(yx) for
+all x, y ∈ A. Let A1, A2 ⊂ (A, φ) be subalgebras. We say that A1 and A2 are freely independent
+relative to φ if whenever ak ∈ Aik with φ(ak) = 0 and ik ̸= ik+1 for 1 ≤ k ≤ n then φ(a1 · · ·an) = 0 .
+If (B1, ρ), (B2, ρ) are unital C ∗-algebras with faithful states, then there is a unital C ∗-algebra with
+faithful state (B, ρ) and embeddings πi : ( Bi, ρ)֒→( B, ρ) such that π1(B1) and π2(B2) are freely
+independent relative to ρ. We call (B, ρ) the reduced free product of (B1, ρ1) and (B2, ρ2); we omit
+the states when they are clear from context (see [4, 63]).
+Let U be a free ultraﬁlter on the natural numbers. For a discrete gr oup Γ we denote by ΓU the
+following quotient:
+ΓU :=
+( ∏
+N
+Γ
+)
+/N U ,
+where NU consists of all sequences which are eventually constant wit h respect to U . More precisely,
+a sequence (gn)n ∈ N if and only if there is h ∈ Γ and S ∈ U such that gn = h for all n ∈ S. We
+call ΓU an ultrapower of Γ. If A is a C ∗-algebra, we deﬁne AU as
+AU := {(xn)n : xn ∈ A, sup
+n
+∥xn∥ < ∞} /I U
+where IU consists of all norm-bounded sequences (xn) in A with the following property: for all ε > 0
+there is S ∈ U such that for all n ≥ N , ∥xn∥ < ε. We call AU an ultrapower of A.
+3. Proof of main results
+3.1. A new property for groups. The following is a quantitative strengthening of the deﬁnit ion
+of the mixed identity free (MIF) property for groups [37], an d our terminology is motivated by [56].
+Deﬁnition 3.1. We say a group with a ﬁnite generating set (G, X) is selﬂess if there is a function
+f : N → R with lim infn f (n)
+1
+n = 1 such that for all n ≥ 1, there is an epimorphism φ n : G ∗ ⟨a⟩ → G
+such that φ n|G = id G, φ n is injective on BX∪{ a}(n), and φ n(BX∪{ a}(n)) ⊂ BX(f (n)). Here, a is a
+torsion-free generator so that G ∗ ⟨a⟩ ∼
+= G ∗ Z.
+The following is a particularly motivating example:
+Proposition 3.2. If (G, X) contains a torsion-free element and (H, Y ) is an inﬁnite group, then
+G ∗ H is selﬂess. In particular, Fn is selﬂess for all n ≥ 2.
+Proof. Let g ∈ G be torsion-free. Set p = |g|X . For each n let hn ∈ H be an element such that
+|hn|Y > 2n and lim infn |hn|
+1
+n
+Y = 1 . Deﬁne φ n : G ∗ H ∗ ⟨a⟩ → G ∗ H by φ n|G∗H = id G∗H and
+φ n(a) = hngh− 1
+n . It is clear that lim infn |φ n(a)|
+1
+n
+X∪ Y = 1, and therefore
+φ n(BX∪ Y ∪{ a}(n)) ⊂ BX∪ Y (f (n));
+for some function f where lim infn f (n)
+1
+n = 1.
+It remains to show that φ n is injective on BX∪ Y ∪{ a}(n). It suﬃces to show that, if
+s1t1 · · ·sm− 1tm− 1sm = e
+where si ∈ G ∗ H are such that |si|X∪ Y ≤ 2n for all 1 ≤ i ≤ m and si ̸= e for all 1 < i < m , and
+ti = hngpih− 1
+n for some nonzero integers pi, then m = 1 and s1 = e.
+=============================
+STRICT COMPARISON IN REDUCED GROUP C∗-ALGEBRAS 7
+Now, assume m > 2. Write all si in standard form for the free product G ∗ H. Then all the
+words in si from H have word length (with respect to Y ) at most 2n, while |hn|Y > 2n, so no full
+cancellation can happen between them. Thus, if all si with 1 < i < m have terms in G, then the
+standard form of s1t1 · · ·sm− 1tm− 1sm is,
+h′
+1gp1h′
+2, 1g′
+2, 1h′
+2, 2 · · ·g′
+2,k 2− 1h′
+2,k 2gp2 · · ·h′
+m− 1,k m−1gpm−1h′
+m
+where all h′ are non-identity elements of H and all g′ are non-identity elements of G. In particular,
+it is not the identity. Therefore, there is some 1 < i < m s.t. si ∈ H. But as si ̸= e for 1 < i < m ,
+we have h− 1
+n sihn is a non-identity element of H when si ∈ H, so examining the standard form again,
+we see that such terms h− 1
+n sihn will appear in the standard form, again a contradiction. Thi s shows
+m ≤ 2. Now, if m = 2 , then s1t1 · · ·sm− 1tm− 1sm = s1t1s2. Again, any H-term in the standard
+forms of either s1 or s2 cannot fully cancel with hn or h− 1
+n . So, gp1 will appear in the standard
+form, which is a contradiction. Hence, m = 1 and s1 = e. □
+3.2. A general family of selﬂess groups. We will prove here that all acylindrically hyperbolic
+groups with trivial ﬁnite radical are selﬂess. For this subs ection, for background notation and
+preliminaries on acylindrically hyperbolic groups, pleas e refer to the beautiful memoir [20], and
+also [48]. At the outset we wish to express our gratitude to th e following two experts for their
+guidance. Firstly we sincerely thank D. Osin who ﬁrst pointe d out to us that our selﬂessness for
+free products (Proposition 3.2) will hold in the general set ting of acylindrically hyperbolic groups.
+Secondly we are very grateful to W. Yang for kindly sharing wi th us his ideas towards a diﬀerent
+approach. First we describe the outline for our proof:
+Outline of proof. The key step in the proof is to use a hyperbolically embedded F2 subgroup to
+construct the sequence of elements going to inﬁnity, which w ill implement selﬂessness. The fact
+that this embedding is a Lipschitz quasi-retract [20] is cru cial to relate word length inside F2 and
+G. Then to check that these elements don’t form a trivial word w ith a ball with a controlled cogrowth, we have to use a quantitative version of Wenyuan Yang ’s “admissible path lemma” in [68],
+and argue that any word yields a quasi-geodesic. The proof cr ucially uses both acylindricity and
+geometry of hyperbolic space. Roughly, it says that a concat enation of quasigeodesics which travels
+alternatively near contracting subsets and leaves them in a n orthogonal way, is a quasigeodesic. The
+careful quantitative analysis of this argument which is nee ded for our proof is done in Appendix A.
+Theorem 3.3. Let G be an acylindrically hyperbolic group with trivial ﬁnite ra dical. Then G is
+selﬂess.
+Proof. Fix a ﬁnite generating set S for G. Since G is acylindrically hyperbolic and has trivial ﬁnite
+radical, by [20, Theorem 6.14], there is a hyperbolically em bedded copy of F2 in G. Denote by
+a, b the generators of F2. Since ⟨a⟩ is hyperbolically embedded in F2, by transitivity of hyperbolic
+embeddings [20, Proposition 4.35] we have that ⟨a⟩ is hyperbolically embedded in G. Therefore
+⟨a⟩ is almost malnormal in G [20, Proposition 4.33], implying that the maximal virtuall y cyclic
+subgroup containing a, namely E(a), is equal to ⟨a⟩ (see [26] for details on virtually cyclic groups).
+By [20, Theorem 4.31], we have that this copy of F2, with word metric given by its generating
+set {a, b}, is a Lipschitz quasi-retract of G with word metric given by S. Therefore there are
+constants C, D such that whenever g ∈ F2, |g|{a,b } ≤ C|g|S and |g|S ≤ D|g|{a,b }. Since a has inﬁnite
+order, [48, Theorem 1.4] says that there is an acylindrical a ction of G on a hyperbolic space X such
+that a is loxodromic.
+Now consider the sequence gn = bnab− n. We note that each gn is loxodromic for the action
+G ↷ X; moreover, each gn is primitive. Thus E(gn) = ⟨gn⟩ for all n. We note that for all n ≥ 1
+2 C 2D
+and any h ∈ BS(|gn|1/ 2
+S ) (the |gn|1/ 2
+S -ball around the identity in the Cayley graph of G with the
+=============================
+8 T.AMRUTAM, D. GAO, S. KUNNA W ALKAM ELAYA V ALLI, AND G. PATCH ELL
+generating set S), we have h ̸∈ E(gn). Indeed, |gn|{a,b } = 2 n + 1 > C 2D which implies that either
+h ̸∈ F2 or
+|h|{a,b } ≤ C|h|S ≤ C|gn|1/ 2
+S ≤ C
+√
+D|gn|1/ 2
+{a,b } < |gn|{a,b },
+while clearly every element g′ ∈ E(gn) is an element of F2 with |g′|{a,b } ≥ | gn|{a,b }.
+Since all of the gn are conjugate, they all have equal stable length. Therefore we can apply
+Theorem A.4 to get a degree 6 polynomial P such that whenever h1, . . . , h m ∈ BS(|gn|1/ 2
+S ) and
+|k1|, . . . , |km| ≥ P (|gn|S) we have h1gk1
+n · · ·hmgkm
+n ̸= e. In particular, taking g′
+n = gP (|gn|S)
+n we
+have h1(g′
+n)k1 · · ·hm(g′
+n)km ̸= e for any non-zero integers ki. This, along with F2 being a Lipschitz
+quasi-retract of G, implies that there is a sequence g′′
+n ∈ G with |g′′
+n|S = O(n12) and a constant N
+so that for any n > N , we have that any word w = h1(g′′
+n)n1h2(g′′
+n)n2 · · ·hk(g′′
+n)nk hk+1 ̸= e where
+hi ∈ BS(n), concluding the proof.
+□
+3.3. Proving strict comparison for C ∗
+r (G).
+Deﬁnition 3.4. Let G ≤ Γ be countable discrete groups. We say that Γ is existentially C ∗residually-G (terminology motivated by [44]) if for all ﬁnite sets S ⊂ Γ and ε > 0, there is a
+homomorphism φ : Γ → G such that φ|G = id G and for all z ∈ CΓ supported on S with ∥z∥1 = 1,
+we have ∥λ G(φ(z))∥ ≤ ∥ λ Γ(z)∥ + ε.
+Theorem 3.5. Suppose (G, X) is selﬂess and has rapid decay. Then G ∗ ⟨a⟩ ∼
+= G ∗ Z is existentially
+C ∗-residually-G.
+Proof. We follow the proof of [44, Theorem 1.6]. Set Y = X ∪ { a} to be our ﬁnite generating set
+of Γ := G ∗ Z. Let ε > 0 and let S ⊂ Γ be a ﬁnite subset. Then there is some R > 0 such that
+S ⊂ BY (R). Let SY (R) ⊂ CΓ denote the elements supported on BY (R) with ℓ1 norm equal to 1.
+Using compactness of SY (R) with respect to the ℓ1 norm, we ﬁnd a ﬁnite ε
+3 -net {ai}i∈ I for SY (R).
+It now suﬃces to prove the existence of a homomorphism φ : Γ → G such that φ|G = id G and that,
+for all i ∈ I,
+∥λ G(φ(ai))∥ ≤ ∥ λ Γ(ai)∥ + ε
+3 .
+Since G is selﬂess, we get a function f : N → R such that lim infn f (n)
+1
+n = 1 and homomorphisms
+φ n : Γ → G which are onto, are identity on G, are injective on BY (n), and such that φ n(BY (n)) ⊂
+BX(f (n)). Using rapid decay of G we get a polynomial P such that ∥λ G(a)∥ ≤ P (r)∥a∥2 for all a
+supported on BX (r). Now, as lim infn f (n)
+1
+n = 1, we may pick m such that P (f (2mR))
+1
+2m < 1 + ε
+3 .
+Deﬁne bi = φ 2mR(ai) for each i ∈ I.
+Note that ∥λ Γ(ai)∥2m = ∥λ Γ(a∗
+i ai)m∥ and similarly ∥λ G(bi)∥2m = ∥λ G(b∗
+i bi)m∥. Since each ai
+is supported on BY (R), each (b∗
+i bi)m is supported on BX(f (2mR)). Since φ 2mR is injective on
+BY (2mR), we have that ∥(b∗
+i bi)m∥2 = ∥(a∗
+i ai)m∥2. Therefore
+∥λ G(bi)∥2m = ∥λ G(b∗
+i bi)m∥
+≤ P (f (2mR))∥(b∗
+i bi)m∥2
+= P (f (2mR))∥(a∗
+i ai)m∥2
+≤ P (f (2mR))∥λ Γ(ai)∥2m,
+=============================
+STRICT COMPARISON IN REDUCED GROUP C∗-ALGEBRAS 9
+Since we assumed that ∥ai∥1 = 1, we conclude that
+∥λ G(bi)∥ ≤ P (f (2mR))
+1
+2m ∥λ Γ(ai)∥
+≤ (1 + ε
+3 )∥λ Γ(ai)∥
+≤ ∥ λ Γ(ai)∥ + ε
+3 .
+□
+Remark 3.6. In the above proof, the injectivity of φ n on the radius n ball BX∪{ a}(n) is used only
+to obtain the equality ∥(b∗
+i bi)m∥2 = ∥(a∗
+i ai)m∥2. If instead φ n is g(n)-to-1 on the radius n ball
+for some function g : N → R such that lim g(n)
+1
+n = 1 , then by the Cauchy-Schwarz inequality
+we would still have ∥(b∗
+i bi)m∥2 ≤
+√
+g(2mR)∥(a∗
+i ai)m∥2 and the rest of the proof would proceed as
+above. To summarize, in the deﬁnition of selﬂess, we can asse rt the weaker condition that φ n is
+g(n)-to-1 for some subexponential function g. Note that in this setting, the group homomorphism
+φ = ( φ n)U : G ∗ Z → GU is no longer necessarily injective, which isn’t a requireme nt anyway to
+prove Proposition 3.7. We suspect that this approach might a lso help resolve the question of strict
+comparison in broader generality.
+Proposition 3.7. If Γ is existentially C ∗-residually-G, then for some free ultraﬁlter U on N there
+is a ∗-homomorphism φ : C ∗
+r (Γ) → C ∗
+r (G)U such that φ ◦ ι = ∆ where ι is the inclusion of C ∗
+r (G) ⊂
+C ∗
+r (Γ) arising from the group inclusion G ≤ Γ and ∆ is the diagonal embedding C ∗
+r (G) ⊂ C ∗
+r (G)U .
+Proof. Since Γ is existentially C ∗-residually-G, there are epimorphisms φ n : Γ → G which are
+identity on G and such that for all z ∈ CΓ with ∥z∥1 = 1 we have
+lim
+n→U
+∥λ G(φ n(z))∥ ≤ ∥ λ Γ(z)∥.
+In other words, for all z ∈ CΓ with ∥z∥1 = 1 we have
+∥(φ n(z))U ∥C∗r (G)U ≤ ∥ z∥C∗r (Γ).
+Since the map φ = ( φ n)U is a homomorphism, we immediately get the previous inequali ty for all
+z ∈ CΓ. Then the inequality implies that we can extend φ continuously to all of C ∗
+r (Γ); thus, φ is
+the desired embedding. □
+Corollary 3.8. If G ∗ Z is existentially C ∗-residually-G, then C ∗
+r (G) is selﬂess in the sense of [56].
+In particular, C ∗
+r (G) has strict comparison.
+Proof. By [56, Proposition 5], it suﬃces to show that, for some free ul traﬁlter U on N there is an
+injective ∗-homomorphism φ from the reduced free product C ∗
+r (G) ∗ C ∗
+r (Z) to C ∗
+r (G)U such that,
+composing with the canonical inclusion C ∗
+r (G) ⊂ C ∗
+r (G) ∗ C ∗
+r (Z), we obtain the diagonal embedding
+C ∗
+r (G) ⊂ C ∗
+r (G)U . In other words, we require an existential embedding of C ∗
+r (G)∗C ∗
+r (Z) in C ∗
+r (G)U .
+But this is precisely the content of Proposition 3.7. □
+Remark 3.9. In [23] and [28], the existence of suﬃciently many free sub-s emigroups of G with a
+form of the rapid decay property, which they call the ℓ2-spectral radius property, is suﬃcient to
+show stable rank 1 of C ∗
+r (G). In our setting, to show that C ∗
+r (G) is selﬂess and therefore has strict
+comparison, we need an embedding of C ∗
+r (G∗Z) into C ∗
+r (G)U which requires estimating the operator
+norm on all of C(G ∗ Z) simultaneously. This is precisely why removing the rapid de cay assumption
+is apriori diﬃcult.
+=============================
+10 T.AMRUTAM, D. GAO, S. KUNNA W ALKAM ELAYA V ALLI, AND G. PATC HELL
+Appendix A. Quantitative version of Wenyuan Yang’s admissible path lem ma
+The aim of this section is to prove a quantitative version of W . Yang’s admissible path lemma [68,
+Corollary 3.4], which applies to our setting. For our purpos es, we will take a ﬁxed action on a
+hyperbolic space but vary the loxodromic element and thus th e quasi-geodesic constants λ. So
+throughout, we track dependence on λ. The following quantitative version of the Morse lemma is
+present in [29, Section 5.2]; see [62, Theorem 1.1]) for an ex plicit polynomial.
+Lemma A.1. [Quantitative Morse Lemma] Let X be a δ-hyperbolic space, and let γ be a (λ, 0)quasi-geodesic. Let σ be a geodesic with the same endpoints as γ. Then γ is contained in a Q1(λ)neighborhood of σ with Q1 a quadratic polynomial (which depends on δ).
+We continue with some notation. Let (G, S) ↷ X be a group G with a ﬁnite generating set S
+acting acylindrically on a δ-hyperbolic space X. Fix an origin o ∈ X. Let g ∈ G be a loxodromic
+element. Let τ(g) = lim n
+d(gno,o )
+n denote the stable length of g. We observe that τ(g) is independent
+of the choice of base point and is stable under conjugation. L et [g] denote the displacement (or
+translation length) of g, deﬁned by
+[g] = inf
+x∈ X
+d(gx, x).
+This inﬁmum is in fact achieved at some point x0 ∈ X. We let Lg = ∪ n∈ Z[gnx0, gn+1x0]. Let
+γ = ∪ n∈ Z[gno, gn+1o] be the axis of g going through o. Let λ = d(go,o )
+τ(g) so that γ is a (λ, 0)-quasiaxis; i.e., if m < n are integers then
+ℓ(γ) =
+n− 1∑
+i=m
+d(gio, gi+1o) ≤ λd(γ− , γ+) = λd(gn− mo, o).
+Note that clearly [g] ≤ d(go, o) = τ(g)λ. Let E(g) denote the maximal elementary (i.e., virtually
+cyclic) subgroup of G containing g. For sets Y, Z ⊂ X, let πY (Z) denote the projection of Z onto
+Y. More precisely, y ∈ πY (Z) if and only if y ∈ Y and there exists z ∈ Z such that d(y, z) =
+min{d(y′, z) : y′ ∈ Y }. For a set Y ⊂ X let ∥Y ∥ denote its diameter; i.e., the smallest real number
+such that d(y, y′) ≤ ∥ Y ∥ for all y, y′ ∈ Y.
+The following is due to Delzant. We note that the constant D0 below depends only on the action
+G ↷ X.
+Proposition A.2. ( [21, Proposition 5]) Let G ↷ X be an acylindrical action on a hyperbolic space
+and let g ∈ G be a loxodromic element (i.e. a hyperbolic isometry). Then f or all h ̸∈ E(g),
+∥πLg (hLg)∥ ≤ D0(1 + [g]).
+The following lemma is the quantitative version of [64, Lemm a 2.23].
+Lemma A.3 (Quantitative Bounded Projection) . There is a quadratic Q2 such that whenever
+a loxodromic element g and a point x ∈ X gives a (λ, 0)-quasi-axis γ = ∪ n∈ Z[gnx, gn+1x] and
+h ̸∈ E(g), then
+∥πγ (hγ)∥ ≤ Q2(λ)(1 + [g]).
+Proof. The quasi-axes γ and Lg both converge to the same points on the Gromov boundary of X.
+We may, therefore, apply the quantitative Morse lemma to tra nsfer the inequality from Proposition
+A.2 to γ, up to a quadratic in λ. □
+The following theorem, the main theorem of this section, is e ssentially a reproduction of [68,
+Corollary 3.4] but where we have tracked all of the constants and dependencies to verify they grow
+polynomially.
+=============================
+STRICT COMPARISON IN REDUCED GROUP C∗-ALGEBRAS 11
+Theorem A.4 (Quantitative Admissible Path Theorem) . Let (G, S) ↷ X be a group G with a
+ﬁnite generating set S acting acylindrically on a δ-hyperbolic space X. Fix a constant C > 0.
+There is a degree 6 polynomial P (depending on G, S, X, δ, C) such that if g is loxodromic with
+τ(g) = C, then for all group elements h1, . . . , h m ̸∈ E(g) such that |hi|S ≤ | g|S , the product
+h1gn1h2gn2 · · ·hmgnm ̸= e whenever |ni| ≥ P (|g|S ) for all 1 ≤ i ≤ m (with nm also being allowed to
+equal 0).
+Proof. Set λ = d(go,o )
+τ(g) . Let L be the collection of (λ, 0)-quasi-geodesics in X; in particular,
+L includes all geodesics since (without loss of generality) λ ≥ 1. Let X be deﬁned by X =
+{∪ ℓ
+n=k[hgn, 0, hgn+1o] : h ̸∈ E(g)} and note that X ⊂ L . By Lemma A.1 and [9, Section 3], we have
+that X is (µ, ε)-contracting with respect to L where µ, ε are uniformly bounded above by a quadratic
+Q3(λ). That is, whenever q ∈ L and p ∈ X such that d(q, p) ≥ Q3(λ) then ∥πp(q)∥ < Q 3(λ). (In
+the notation of [68], µ (λ ′, c′), ε(λ ′, c′) ≤ Q3(λ) for all λ ′, c′ ∈ R.)
+We now obtain that for each p ∈ X, p is σ -quasiconvex where σ (U ) = 3
+2 Q3(λ) + 2U . Indeed, let q
+be a geodesic in X such that its endpoints q+ and q− are in the U -neighborhood NU (p) of p. Since
+p is (µ, ε)-contracting, either d(q, p) < µ (and we are done) or ∥πp(q)∥ < ε. In particular, we have
+d(q+, q− ) ≤ ε + 2U . Since q is a geodesic, for any x ∈ q we have d(q+, x) + d(q− , x) = d(q+, q− ).
+Therefore without loss of generality d(q+, x) ≤ ε/ 2 + U , implying that d(x, πp(x)) < 2U + 3
+2 ε. Thus
+q ⊂ Nσ (U )(p).
+By Lemma A.3, if p, p′ ∈ X are quasi-geodesics corresponding to h, h′ in diﬀerent left cosets
+of E(g), then p, p′ have bounded projection T where T = Q2(λ)(1 + [ g]) = O(λ 3) since [g] ≤
+d(go, o) = τ(g)λ (and the stable length τ(g) is ﬁxed). We note that in [68], the symbol τ is used
+for bounded projection but we have already used τ for stable length. By [68, Lemma 2.7], p, p′ also
+have ν-bounded intersection where ν(U ) = 2 U + O(λ 3).
+Now let n1, . . . , n k be integers and consider the path
+P = [o, h1o] ∪ [h1o, h1go] ∪ . . . ∪ [h1gn1− 1o, h1gn1o] ∪ [h1gn1o, h1, gn1 h2o] ∪ . . .
+. . . ∪ [h1gn1 · · ·hkgnk− 1o, h1gn1 · · ·hmgnmo],
+and set
+q1 = [o, h1o],
+q2 = [h1gn1o, h1gn1gh2o],
+q3, . . . , q m = . . .
+p1 = [h1o, h1gsgn(n1)o] ∪ . . . ∪ [h1gn1− sgn(n1)o, h1gn1o],
+p2 = [h1gn1h2o, h1gn1 h2gsgn(n2)o] ∪ . . . ∪ [h1gn1h2gn2− sgn(n2)o, h1gn1h2gn2o]
+p3, . . . , p m = . . .
+P is a path from o to h1gn1h2gn2 · · ·hmgnmo in X. We note that each pi is a (λ, 0)-quasi-geodesic
+in X (and thus has two endpoints in some p′ ∈ X), each pi has length at least τ(g)|ni|, each qi has
+C ′|g|S -bounded projection to pi and pi− 1 (since qi is a geodesic of length at most C ′|h|S ≤ C ′|g|S
+where C ′ = max k∈ S d(ko, o); note that C ′ is a constant dependent only on the group action and
+the choice of generating set), and any two pi, pi+1 have ν-bounded intersection since each hi ̸∈ E(g)
+so pi, pi+1 lie in diﬀerent quasi-axes of g. We note that λ = τ(g)d(go, o) ≤ τ(g)C ′|g|S so that
+λ = O(|g|S ).
+We are now ready to analyze the constants in the proof of [68, P roposition 3.3]. We have c = 0
+everywhere.
+Cλ, 0 = λ(µ (λ, 0) + ǫ(λ, 0) + C ′|g|S )
+=============================
+12 T.AMRUTAM, D. GAO, S. KUNNA W ALKAM ELAYA V ALLI, AND G. PATC HELL
+= O(|g|3
+S )
+Bλ, 0 = 2ε(1, 0) + 2µ (1, 0) + ν(µ (1, 0) + σ (0)) + |g|S
+= O(|g|2)
+R = max(C ′|g|S + 2ε(1, 0) + 4µ (1, 0) + 1,
+µ (1, 0) + 5ε(1, 0) + Bλ, 0 + 1)
+= O(|g|2
+S )
+Λ = λ(6R + 1)
+= O(|g|3
+S )
+D = max(µ (1, 0) + ε(1, 0) + C ′|g|S + Cλ, 0,
+2T + 3ε(1, 0) + 6µ (1, 0),
+Λ(R + σ (µ (1, 0))),
+13ε(1, 0) + 6µ (1, 0) + 2Bλ, 0)
+= O(|g|5
+S ).
+Now, if we choose all of the ni so that |ni| are larger than λD = O(|g|6
+S ), we can apply [68,
+Corollary 3.4] to obtain that our path P is a (Λ, 0)-quasi-geodesic. In particular, P is nontrivial
+and so it must be that h1gn1 h2gn2 · · ·hmgnm ̸= e. (Note that in the case nm = 0 , we can still
+apply [68, Corollary 3.4].) This ﬁnishes the proof. □
+References
+[1] Ramon Antoine, Francesc Perera, Leonel Robert, and Hann es Thiel. C*-algebras of stable rank one and their
+Cuntz semigroups. Duke Math. J. , 171(1):33–99, 2022.
+[2] Ramon Antoine, Francesc Perera, and Hannes Thiel. Tenso r products and regularity properties of Cuntz semigroups. Mem. Amer. Math. Soc. , 251(1199):viii–191, 2018.
+[3] Ramon Antoine, Francesc Perera, Hannes Thiel, and Eduar d Vilalta. Pure C*-algebras. arXiv preprint
+arXiv:2406.11052, 2024.
+[4] Daniel A vitzour. Free products of C*-algebras. Trans. Amer. Math. Soc. , 271(2):423–435, 1982.
+[5] Jason Behrstock, Mark Hagen, and Alessandro Sisto. Hier archically hyperbolic spaces II: Combination theorems
+and the distance formula. Paciﬁc J. Math. , 299(2):257–338, 2019.
+[6] Jason Behrstock, Mark F. Hagen, and Alessandro Sisto. Hi erarchically hyperbolic spaces, I: Curve complexes for
+cubical groups. Geom. Topol., 21(3):1731–1804, 2017.
+[7] Jason A. Behrstock and Yair N. Minsky. Centroids and the r apid decay property in mapping class groups. J.
+Lond. Math. Soc. (2) , 84(3):765–784, 2011.
+[8] Mladen Bestvina and Koji Fujiwara. Bounded cohomology o f subgroups of mapping class groups. Geom. Topol.,
+6:69–89, 2002.
+[9] Mladen Bestvina and Koji Fujiwara. A characterization o f higher rank symmetric spaces via bounded cohomology.
+Geom. Funct. Anal. , 19(1):11–40, 2009.
+[10] Bruce Blackadar. Comparison theory for simple C*-alge bras. In David E. Evans and Masamichi Takesaki, editors,
+Operator Algebras and Applications , London Math. Soc. Lecture Note Ser., pages 21–54. Cambridg e University
+Press, 1989.
+[11] Emmanuel Breuillard, Mehrdad Kalantar, Matthew Kenne dy, and Narutaka Ozawa. C*-simplicity and the unique
+trace property for discrete groups. Publ. Math. Inst. Hautes ´Etudes Sci. , 126(1):35–71, June 2017.
+[12] Jos´ e R. Carri´ on, James Gabe, Christopher Schafhause r, Aaron Tikuisis, and Stuart White. Classifying ∗homomorphisms I: Unital simple nuclear C*-algebras. arXiv preprint arXiv:2307.06480 , 2023.
+[13] Jorge Castillejos, Samuel Evington, Aaron Tikuisis, a nd Stuart White. Uniform property Γ. Int. Math. Res.
+Not., 2022(13):9864–9908, 2022.
+[14] Indira Chatterji and Kim Ruane. Some geometric groups w ith rapid decay. Geom. Funct. Anal. , 15(2):311–339,
+2005.
+=============================
+STRICT COMPARISON IN REDUCED GROUP C∗-ALGEBRAS 13
+[15] Laura Ciobanu, Derek F. Holt, and Sarah Rees. Rapid deca y and Baum-Connes for large type Artin groups.
+Trans. Amer. Math. Soc. , 368(9):6103–6129, 2016.
+[16] Alain Connes and Henri Moscovici. Cyclic cohomology, t he Novikov conjecture and hyperbolic groups. Topology,
+29(3):345–388, 1990.
+[17] Kristofer T. Coward, George A. Elliott, and Cristian Iv anescu. The Cuntz semigroup as an invariant for C*algebras. J. Reine Angew. Math. , 623:161–193, 2008.
+[18] Joachim Cuntz. Dimension functions on simple C*-algeb ras. Math. Ann. , 233(2):145–153, 1978.
+[19] Marius Dadarlat, Ilan Hirshberg, Andrew S. Toms, and Wi lhelm Winter. The Jiang-Su algebra does not always
+embed. Math. Res. Lett. , 16(1):23–26, 2009.
+[20] Fran¸ cois Dahmani, Vincent Guirardel, and Denis Osin. Hyperbolically embedded subgroups and rotating families
+in groups acting on hyperbolic spaces. Mem. Amer. Math. Soc. , 245(1156):1–164, 2017.
+[21] Thomas Delzant. K¨ ahler groups, R-trees, and holomorphic families of Riemann surfaces. Geom. Funct. Anal. ,
+26(1):160–187, 2016.
+[22] Kenneth J. Dykema, Uﬀe Haagerup, and Mikael R ørdam. The stable rank of some free product C*-algebras.
+Duke Math. J. , 90(1):95–121, 1997.
+[23] Kenneth J. Dykema and Pierre de la Harpe. Some groups who se reduced C*-algebras have stable rank one. J.
+Math. Pures Appl. , 78(6):591–608, 1999.
+[24] Kenneth J. Dykema and Mikael R ørdam. Projections in free product C*-algebras. Geom. Funct. Anal., 8(1):1–16,
+1998.
+[25] Kenneth J. Dykema and Mikael R ørdam. Projections in free product C*-algebras. II. Math. Z. , 234(1):103–113,
+2000.
+[26] F. Thomas Farrell and Lowell E. Jones. The lower algebra ic K-theory of virtually inﬁnite cyclic groups. K-theory,
+9(1):13–30, 1995.
+[27] Eusebio Gardella and Francesc Perera. The modern theor y of Cuntz semigroups of C*-algebras. arXiv preprint
+arXiv:2212.02290, 2022.
+[28] Maria Gerasimova and Denis Osin. On invertible element s in reduced C*-algebras of acylindrically hyperbolic
+groups. J. Funct. Anal. , 279(7), 2020.
+[29] Etienne Ghys and Pierre de la Harpe. Sur les groupes hyperboliques d’apr` es Mikhael Gromov, volume 83. Springer
+Science & Business Media, 2013.
+[30] Guihua Gong, Huaxin Lin, and Zhuang Niu. A classiﬁcatio n of ﬁnite simple amenable Z-stable C*-algebras, I:
+C*-algebras with generalized tracial rank one. C. R. Math. Acad. Sci. Soc. R. Can. , 42(3):63–450, 2020.
+[31] Guihua Gong, Huaxin Lin, and Zhuang Niu. A classiﬁcatio n of ﬁnite simple amenable Z-stable C∗-algebras,
+II: C∗-algebras with rational generalized tracial rank one. C. R. Math. Acad. Sci. Soc. R. Can. , 42(4):451–539,
+2020.
+[32] Rostislav Grigorchuk and Tatiana Nagnibeda. Complete growth functions of hyperbolic groups. Invent. Math. ,
+130(1):159–188, 1997.
+[33] Uﬀe Haagerup. An example of a non nuclear C*-algebra, wh ich has the metric approximation property. Invent.
+Math., 50(3):279–293, 1978.
+[34] Uﬀe Haagerup. Quasitraces on exact C*-algebras are tra ces. C. R. Math. Acad. Sci. Soc. R. Can. , 36(2-3):67–92,
+2014.
+[35] Uﬀe Haagerup. A new look at C*-simplicity and the unique trace property of a group. In Operator Algebras and
+Applications: The Abel Symposium 2015 , pages 167–176. Springer, 2016.
+[36] Pierre de la Harpe. Groupes hyperboliques, alg` ebres d ’op´ erateurs et un th´ eor` eme de Jolissaint.C. R. Acad. Sci.
+Paris S´ er. I Math., 307(14):771–774, 1988.
+[37] Michael Hull and Denis Osin. Transitivity degrees of co untable groups and acylindrical hyperbolicity. Israel J.
+Math., 216(1):307–353, 2016.
+[38] Paul Jolissaint. Rapidly decreasing functions in redu ced C*-algebras of groups. Trans. Amer. Math. Soc. ,
+317(1):167–196, 1990.
+[39] Matthew Kennedy. An intrinsic characterization of C*- simplicity. Ann. Sci. ´Ec. Norm. Sup´ er. (4), 53(5):1105–
+1119, 2020.
+[40] Olga Kharlampovich and Alexei Myasnikov. Elementary t heory of free non-abelian groups. J. Algebra ,
+302(2):451–552, 2006.
+[41] Srivatsav Kunnawalkam Elayavalli. Remarks on the diag onal embedding and strong 1-boundedness. Doc. Math.,
+28(3):671–681, 2023.
+[42] Vincent Laﬀorgue. A proof of property (RD) for cocompac t lattices of SL(3, R) and SL(3, C). J. Lie Theory ,
+10(2):255–267, 2000.
+=============================
+14 T.AMRUTAM, D. GAO, S. KUNNA W ALKAM ELAYA V ALLI, AND G. PATC HELL
+[43] Vincent Laﬀorgue. K-th´ eorie bivariante pour les alg` ebres de Banach et conjecture de Baum-Connes. Invent.
+Math., 149(1):1–95, 2002.
+[44] Larsen Louder and Michael Magee. Strongly convergent u nitary representations of limit groups. arXiv preprint
+arXiv:2210.08953, 2022.
+[45] Hiroki Matui and Yasuhiko Sato. Strict comparison and Z-absorption of nuclear C*-algebras. Acta Math. ,
+209(1):179–196, 2012.
+[46] Ashot Minasyan and Denis Osin. Acylindrical hyperboli city of groups acting on trees. Math. Ann., 362(3-4):1055–
+1105, 2015.
+[47] F. J. Murray and J. Von Neumann. On rings of operators. Ann. of Math. (2) , 37(1):116–229, 1936.
+[48] Denis Osin. Acylindrically hyperbolic groups. Trans. Amer. Math. Soc. , 368(2):851–888, 2016.
+[49] Denis Osin. Groups acting acylindrically on hyperboli c spaces. In Proceedings of the International Congress of
+Mathematicians/emdash.cyrRio de Janeiro 2018. Vol. II. Invited lectures, pages 919–939. World Sci. Publ., Hackensack,
+NJ, 2018.
+[50] Mihai Pimsner and Dan-Virgil Voiculescu. K-groups of r educed crossed products by free groups. J. Operator
+Theory, 8(1):131–156, 1982.
+[51] Sorin Popa. Free-independent sequences in type II 1 factors and related problems. Ast´ erisque, 232:187–202, 1995.
+[52] Robert T. Powers. Simplicity of the C*-algebra associa ted with the free group on two generators. Duke Math.
+J., 42(1):151–156, 1975.
+[53] Sven Raum. Twisted group C*-algebras of acylindricall y hyperbolic groups have stable rank one. arXiv preprint
+arXiv:2403.04649, 2024.
+[54] Marc A. Rieﬀel. Dimension and stable rank in the K-theor y of C*-algebras. Proc. Lond. Math. Soc. (3), 46(2):301–
+333, 03 1983.
+[55] Leonel Robert. Classiﬁcation of inductive limits of 1- dimensional NCCW complexes. Adv. Math. , 231(5):2802–
+2836, 2012.
+[56] Leonel Robert. Selﬂess C*-algebras. arXiv preprint arXiv:2309.14188 , 2023.
+[57] Mikael R ørdam. The stable and the real rank of Z-absorbing C*-algebras. Int. J. Math. , 15(10):1065–1084, 2004.
+[58] Mark Sapir. The rapid decay property and centroids in gr oups. J. Topol. Anal. , 7(03):513–541, 2015.
+[59] Christopher Schafhauser and Srivatsav Kunnawalkam El ayavalli. Negative resolution of the Tarski problem for
+free group C ∗-algebras, in preparation.
+[60] Christopher Schafhauser, Aaron Tikuisis, and Stuart W hite. Nuclear C*-algebras: 95 questions, in preparation.
+[61] Zlil Sela. Diophantine geometry over groups I: Makanin -Razborov diagrams. Publ. Math. Inst. Hautes ´Etudes
+Sci., (93):31–105, 2001.
+[62] Vladimir Shchur. A quantitative version of the Morse le mma and quasi-isometries ﬁxing the ideal boundary. J.
+Funct. Anal., 264(3):815–836, 2013.
+[63] Dan-Virgil Voiculescu. Symmetries of some reduced fre e product C*-algebras, operator algebras and their connections with topology and ergodic theory. Lecture notes in Math. , 1132:556–588, 1985.
+[64] Renxing Wan and Wenyuan Yang. Uniform exponential grow th for groups with proper product actions on
+hyperbolic spaces. arXiv preprint arXiv:2307.08400 , 2024.
+[65] Stuart White. Abstract classiﬁcation theorems for ame nable C*-algebras. arXiv preprint arXiv:2307.03782 , 2023.
+[66] Wilhelm Winter. Nuclear dimension and Z-stability of pure C*-algebras. Invent. Math. , 187(2):259–342, 2012.
+[67] Wilhelm Winter. Structure of nuclear C*-algebras: fro m quasidiagonality to classiﬁcation and back again. In
+Proceedings of the International Congress of Mathematicia ns, pages 1801–1823. World Scientiﬁc, 2018.
+[68] Wenyuan Yang. Growth tightness for groups with contrac ting elements. Math. Proc. Cambridge Philos. Soc. ,
+157(2):297–319, 2014.
+=============================
+STRICT COMPARISON IN REDUCED GROUP C∗-ALGEBRAS 15
+Institute of Ma thema tics of the Polish Academy of Sciences, Ul. S’niadeckich 8,
+00-656 W arsza w a, Poland
+Email address : tattwamasiamrutam@gmail.com
+URL: https://tattwamasiamrutam.com
+Depar tment of Ma thema tics, University of California, San D iego,
+9500 Gilman Drive # 0112, La Jolla, CA 92093
+Email address : weg002@ucsd.edu
+URL: https://sites.google.com/ucsd.edu/david-gao
+Depar tment of Ma thema tics, University of California, San D iego,
+9500 Gilman Drive # 0112, La Jolla, CA 92093
+Email address : skunnawalkamelayaval@ucsd.edu
+URL: https://sites.google.com/view/srivatsavke
+Depar tment of Ma thema tics, University of California, San D iego,
+9500 Gilman Drive # 0112, La Jolla, CA 92093
+Email address : gpatchel@ucsd.edu
+URL: https://sites.google.com/view/gpatchel

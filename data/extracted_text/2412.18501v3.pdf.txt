@@ -1,0 +1,486 @@
+=============================
+ACCEPTED TO IEEE SIGNAL PROCESSING LETTERS (SPL-42226-2025) 1
+Hilbert Transform on Graphs: Let There Be Phase
+Chun Hei Michael Chan, Student Member , IEEE, Alexandre Cionca, Student Member , IEEE,
+Dimitri Van De Ville, Fellow, IEEE
+Abstract—In the past years, many signal processing operations
+have been successfully adapted to the graph setting. One elegant
+and effective approach is to exploit the eigendecomposition
+of a graph shift operator (GSO), such as the adjacency or
+Laplacian operator, to define a graph Fourier transform for
+projecting graph signals on the corresponding basis. However,
+the extension of this scheme to directed graphs is challenging
+since the associated GSO is non-symmetric and, in general, not
+diagonalizable. Here, we build upon a recent framework that
+adds a minimal number of edges to allow diagonalization of
+the GSO and thus provide a proper graph Fourier transform.
+Furthermore, we show that such minimal addition of edges
+creates a cycle cover and that it is essential for the phase
+analysis of a signal throughout the graph. Concurrently, we
+propose a generalization of the Hilbert transform interpreted
+over the newfound cycle cover, which re-establishes intuitions
+from traditional Hilbert transform, equivalent to the generalized
+Hilbert transform on a single cycle. This generalization leads to
+a number of simple and elegant recipes to effectively exploit the
+phase information of graph signals provided by the graph Fourier
+transform. The feasibility of the approach is demonstrated on
+several examples.
+Index Terms —Graph signal processing, Harmonic analysis,
+Hilbert transform, Directed graph.
+I. I NTRODUCTION
+G
+RAPH signal processing (GSP) has emerged as an
+attractive new methodology for analyzing structured data
+[1]–[3]. In most cases, an undirected graph is considered,
+which implies a symmetric adjacency matrix. The definition of
+the graph Fourier transform (GFT) by the eigendecomposition
+of a graph shift operator (GSO) [4], commonly the adjacency
+or Laplacian matrix, leads then to real-valued eigenvalues and
+eigenvectors, and constitutes a unitary transform suitable for
+the analysis and synthesis of graph signals. Different operations, such as filtering, can then be defined and implemented
+in the spectral graph domain [5]–[7].
+For directed graphs, however, the eigendecomposition of the
+GSO leads to complex-valued eigenvalues and eigenvectors.
+Moreover the GSO itself becomes non-symmetric and is in
+general non-diagonalizable. While the Jordan normal form
+(JNF) has been suggested for providing the spectral decomposition of the GSO [8], this comes with several complications.
+First, the JNF is numerically unstable [9], especially for
+larger graphs. Second, non-trivial Jordan blocks correspond
+CHM. Chan, A. Cionca and D. Van De Ville are with the Neuro-X
+Institute, Ecole polytechnique f ´ed´erale de Lausanne, and the Department of
+Radiology and Medical Informatics, University of Geneva, Switzerland. Email: chunheimichael.chan@epfl.ch
+This work was supported in part by the Swiss National Science Foundation,
+Sinergia project “Precision mapping of electrical brain network dynamics with
+application to epilepsy”, Grant number 209470.
+Manuscript received XXX; revised XXX.
+to spectral components with dimension larger than one, which
+impede GSP operations such as filtering and sampling [10].
+Following these two main problems in the numerical application of the JNF in GSP, alternatives have been developed to
+ensure orthogonality through optimized bases [11], [12]. Both
+these works introduce directed total variation measures and
+yield real bases. Moreover, [12] finds bases with uniformly
+sampled frequency. However, both methods only work on
+real signals and bypass the GSO, meaning that only spectral
+operations would be allowed. Another approach proposed
+is to once again bypass the standard GSO and instead use
+the diagonalizable Hermitian Laplacian [13], which leads to
+a basis that satisfies Parseval property. These alternatives
+would fulfill properties such as orthogonality, evenly spread
+frequencies, and most importantly, diagonizability, but turn out
+to yield real eigenvalues, preventing the immediate definition
+of phase defined from complex values.
+Recent work allows to obtain both properties of diagonalizability and complex-valued eigendecomposition [14].
+Specifically, by leveraging perturbation theory [15], [16] on
+the Jordan blocks, they propose to dismantle non-trivial Jordan blocks that are rank-2 or above, by adding a minimal
+number of edges to the directed graph. This method enables
+conventional diagonalization of the modified graph adjacency
+and thus permits the definition of the GFT as the projection
+on the dual basis derived from the GSO eigendecomposition.
+This method also yields a minimally different (spectrally)
+approximation of the original adjacency matrix [14]. The new
+adjacency remains a real-valued matrix that has an eigendecomposition with eigenvalues that are either real-valued or
+pairs of complex conjugates [17]. A parallel can thus be drawn
+between traditional discrete Fourier transform’s (DFT) pairs of
+conjugate frequencies and the pairs of conjugate eigenvalues
+found in the presented eigendecomposition of the directed
+graph. A direct application of this property is the Hilbert
+transform.
+Prior work from [18] defines the graph Hilbert transform
+(GHT) through JNF, and while they show its equivalence to
+the traditional Hilbert transform, the authors revert to examples
+where diagonalizability and invertibility are satisfied, thus not
+giving a method to apply GHT on general graphs. On a nondiagonalizable graph, as we will see, the GHT through JNF
+does not provide phase information on all parts of the graph
+signal.
+Instead, here we propose using the mentioned minimal
+graph perturbation to render the GSO diagonalizable and
+invertible. While [14] only states that this minimal perturbation
+add cyclicity in the graph, we prove that it creates a cycle
+cover. Furthermore, we show through a simple example that
+such a cycle cover is essential for phase analysis throughout
+arXiv:2412.18501v3 [eess.SP] 9 Apr 2025
+=============================
+ACCEPTED TO IEEE SIGNAL PROCESSING LETTERS (SPL-42226-2025) 2
+the graph. Leveraging this newfound cycle cover, we introduce
+a more intuitive and familiar definition of the GHT, providing
+interpretation for instantaneous phase and amplitude on cycles
+as in traditional HT. Finally we highlight its properties and
+specifically the extension to the graph analytical signal by
+insightful examples.
+II. B ACKGROUND
+In what follows, we denote a matrix X as bold uppercase
+and a vector x as bold lowercase. An element k of a vector
+will be indicated as x[k] and a series of vectors xm will be
+indexed using subscript. The conjugate will be written as ·⋆.
+Let us consider a directed graph G = ( V, E), with V
+being the set of nodes and E the set of edges. The directed
+graph G has N nodes and is also characterized by the (nonsymmetric) adjacency matrix A. In [14], the perturbed GSO
+is obtained by adding iteratively rank-1 matrices (i.e., single
+edges) to A. On each iteration, the largest Jordan block is
+identified by considering the group of the largest number of
+collinear Jordan eigenvectors. Using [14, Th. 4, Lem. 12]
+a candidate edge to dismantle a Jordan block is an edge
+(n, m) such that |t[n]| |q[m]| ̸ = 0 , with t and q one of the
+left and right eigenvectors associated to the largest Jordan
+block, respectively. The same criterion is used on eigenvectors
+associated to the eigenvalue 0. At the end, the process yields
+a graph G′ = ( V, E ′) with associated adjacency A′ that is
+guaranteed to be diagonalizable and invertible.
+III. F ROM GRAPH PHASE TO HILBERT TRANSFORM
+A. Phase in the Graph F ourier Domain
+Let us consider the eigendecomposition of the perturbed
+adjacency:
+A′ = UΛU−1,
+where the eigenvalues Λ[k, k] = λk are either real-valued with
+corresponding real-valued eigenvectors uk, k = 1, . . . , N, that
+are the columns of U; or complex-valued, and then come
+in pairs of complex conjugate eigenvalues and eigenvectors
+[17]. For instance, for a pair of complex-valued eigenvalues
+with indexes (k1, k2), we have λk1 = λk2
+⋆ with eigenvectors
+uk1 = uk2
+⋆. Consequently, the GFT ˆx = U−1x of a realvalued graph signal x ∈ RN will also have complex conjugate
+coefficients for these pairs; i.e., ˆx[k1] = ˆx[k2]⋆.
+B. Graph Hilbert Transform and Analytical Graph Signal
+We introduce the GHT by defining the following filter in
+the spectral domain by the diagonal matrix ˆH:
+ˆH[k, k] =
+
+
+
+−j, imag(λk) > 0,
++j, imag(λk) < 0,
+0, imag(λk) = 0 .
+(1)
+Thus GFT coefficients corresponding to complex-valued adjacency eigenvalues are multiplied with −j and +j according
+to the sign of the imaginary part of the eigenvalues. A
+positive/negative imaginary part of the eigenvalue can be
+interpreted as a positive/negative frequency. As aforementioned, GFT coefficients of a real-valued graph signal are
+complex conjugate for the pairs of complex eigenvalues. Pairs
+of conjugate coefficients, when multiplied by −j and +j,
+preserve conjugate relationship leading to a real synthesized
+signal. Therefore, the Hilbert transform H(x) = U ˆHU−1x
+of such a graph signal is also real-valued. Subsequently, we
+can define the equivalent of the analytical signal in traditional
+Hilbert transform [19] to graph, namely the analytical graph
+signal:
+˜x = x + jH(x) = U(I + j ˆH)ˆx, (2)
+which can be represented in terms of instantaneous amplitudes
+and phases:
+A(x)[k] = ∥˜x[k]∥ ,
+φ(x)[k] = arctan ( Im(˜x[k]), Re(˜x[k])) .
+The analytical signal is employed in amplitude and frequency
+modulation (AM/FM) [20]. In a similar fashion, the analytical
+graph signal sets the ground for graph-wide amplitude and
+frequency modulation.
+C. Interpretation of Graph Hilbert Transform
+In traditional signal processing, the Hilbert transform of a
+signal provides the magnitude of its envelope and phase of
+its oscillatory pattern. This interpretation directly applies to a
+directed cycle graph, which is a model for a 1-D discrete signal
+with periodic boundary conditions. For a more general graph,
+we need to acknowledge its structure in terms of subcycles.
+The described method of minimal perturbation allows us to
+infer the existence of these subcycles, where each one satisfies
+periodic boundary conditions. With the following Proposition
+and Corollary, we put forward a generalized interpretation of
+the GHT instantaneous amplitude and phase.
+Let us recall that a graph G is r-acyclic if any collection of
+vertex-disjoint cycles of G covers at most N −r nodes. A cycle
+cover is a collection of cycles of G that includes all nodes of
+G. We also bring up the following definition and theorem [21].
+Definition 1. [21] The set SG of matrices associated to subgraphs of G: SG = {Asub s.t Gsub = ( V, Esub) and Esub ⊆
+E}.
+Theorem 1. [21, Th. 4.4] A graph G is r-acyclic if and only
+if every matrix Asub ∈ SG has at least r zero eigenvalues.
+Proposition 1. G′ admits a cycle cover; i.e., it can be decomposed into M subcycles C1, . . . ,CM such thatSM
+m=1 Cm = V .
+Proof. Let us first show that the graph G′ is 0-acyclic. By
+contradiction, let us assume that our graph G′ is r-acyclic
+with r ̸= 0 . By using Theorem. 1 in the direct sense,
+we have that every matrix Asub ∈ SG′ has at least one
+zero eigenvalue. However, the associated adjacency matrix
+A′ ∈ SG′ has no zero eigenvalues due to invertibility. This
+leads to a contradiction and, therefore, G′ can only be 0acyclic, consequently, G′ admits a cycle cover.
+Corollary 1.1. Given graph signals xm ∈ RN supported on
+subcycles Cm, m = 1 , . . . , M, (i.e., xm[k] = 0 for k /∈ C m),
+=============================
+ACCEPTED TO IEEE SIGNAL PROCESSING LETTERS (SPL-42226-2025) 3
+(a)
+ (b)
+(c)
+ (d)
+Fig. 1. (a) Schematic of synthetic graph. The green edges indicate those that
+are added to render the graph’s adjacency matrix diagonalizable and invertible.
+(b) Synthetic graph and graph signal. Again, the green edges are the ones of
+the modified graph. (c) Proposed GHT applied to the graph signal of (b). (d)
+GHT using JNF applied to the graph without green edges.
+the following properties of the Hilbert amplitude and phase of
+the aggregated graph signal x =PM
+m=1 xm hold:
+A(x)[k]2 =
+MX
+m=1
+A(xm)[k]2
++
+MX
+m̸=n
+xm[k]xn[k] + H(xm)[k]H(xn)[k] ,
+φ(x)[k] = arctan
+ MX
+m=1
+H(xm)[k],
+MX
+m=1
+xm[k]
+!
+.
+Proof. The proof of this Corollary can be found in the
+Supplementary Material.
+These properties explain how the signals from different cycles combine for overlapping nodes; i.e., nodes of overlapping
+subcycles. For a node k that exclusively belongs to one subcycle Cm, we have x[k] = xm[k] and thus the equations revert to
+the conventional interpretation of instantaneous amplitude and
+phase in that cycle. For nodes of overlapping subcycles, the
+strengths of the contributing signals xm will determine their
+contribution.
+IV. E XPERIMENTAL RESULTS
+A. Setup
+1) Synthetic Data: The structure of our first graph is illustrated in Fig. 1a consisting of a central directed cycle graph
+with NC nodes that each have an outgoing fan containing NF
+nodes, for a the total number of nodes of NCNF . We associate
+to each outgoing fan Cm, m = 1, . . . , NF sinusoidal signals:
+xm[k] = (2 m + 1) sin
+ m + 1
+2Nf
+2πk + 5Nc + 4
+20Nc
+2πm
+
+,
+(a) Per fan inst. amplitude
+ (b) Per fan inst. frequency
+(c) Central cycle
+Fig. 2. (a) Instantaneous amplitude distribution across fans Cm. (b) Instantaneous frequency distribution across fans Cm. (c) Graph signal, instantaneous
+amplitude, and phase on the central cycle.
+which manifest increasing frequency and amplitude on the
+fans, and at the same time a signal with fixed frequency on
+the central cycle.
+2) Experimental Data: From the Manhattan graph [22],
+we take the midtown subgraph composed of many one-way
+avenues and streets (in both directions), see Fig. 3a. We
+also created a graph from a regular 2D grid of similar size
+where the nodes are connected from top-to-bottom and leftto-right with periodic boundary conditions, see Fig. 3b. As
+a graph signal, we created a planar wave pattern along the
+direction of the avenues (i.e., approximately north-south).
+The wave is that of a sinusoid and the frequency of the
+wave is chosen such that one period covers the midtown
+area, this yields a sinusoidal plane wave. The graph signal is
+illustrated in Fig. 3c, 3e on the regular 2D grid and midtown
+Manhattan graph, respectively. The chosen graphs and signals
+reflect domains and monogenic signals where traditional HT
+is commonly applied: Fig. 1a evokes temporal applications
+with overlapping nodes, Fig. 3b recalls image-based uses via
+a lattice structure, and the Manhattan graph Fig. 3a combines
+grid-like topology with real graph directionality.
+B. Results
+1) Synthetic Data: We instantiate the graph of Fig. 1a for
+NC = 20 fans of length NF = 20 . The adjacency matrix
+is neither diagonizable nor invertible, with the Jordan block
+decomposition providing NC blocks with eigenvalues zero.
+Removing the non-trivial Jordan blocks leads to the directed
+rosace graph as shown schematically in Fig. 1b, turning fans
+into subcycles linked to the central part.
+Now diagonalizable, we can apply the proposed GHT to the
+signal in Fig. 1b. This leads to the expected phase shift on the
+fans (Fig. 1c). However, when applying the GHT based on the
+=============================
+ACCEPTED TO IEEE SIGNAL PROCESSING LETTERS (SPL-42226-2025) 4
+(a) Manhattan graph
+ (b) Regular 2D grid
+ (c) Graph signal on (b)
+ (d) GHT of (c)
+ (e) Graph signal on (a)
+ (f) GHT of (e)
+Fig. 3. (a) Manhattan graph. The green edges indicate those that are added by the perturbation. (b) Regular 2D grid with periodic boundary conditions along
+obliques. (c,e) Graph signal is a planar wave oriented along the same direction as avenues in Fig. 3e. (d) On the regular 2D grid, the GHT of the graph signal
+shows a clear π/2 phase shift along the propagation direction. (f) On the Manhattan midtown graph, the GHT of the graph signal reveals the effect of the
+underlying directed graph in phase shifting.
+JNF of the original graph [18], we notice that the operation
+cancels the signal on the fans and only provides a phase shift
+on the central cycle (Fig. 1d).
+We further computed the instantaneous amplitude and phase
+using the proposed GHT. In addition, the instantaneous phase
+was converted into instantaneous frequency by computing the
+phase-unwrapped derivative along the fan as follows
+ω(x)[k] = ( φ(x)[k] − φ(x)[k+1]) + 2lπ, (3)
+where k+1 indicates the next node on the fan and l is the
+integer that turns ω in the interval ] − π, π] following Itoh’s
+unwrapping method [23]. As shown in Figs. 2a and 2b, the
+average amplitude and frequency per fan are accurate estimates
+of the ground truth expressed in the synthetic graph signal.
+In addition, the instantaneous amplitude on the central cycle
+recovers the envelope of the oscillating and increasing signal,
+and the phase varies constantly since the frequency is fixed on
+the central cycle (Fig. 2c).
+This example perfectly illustrates Proposition 1. First, the
+GHT is fully in line with the classical Hilbert transform on
+the fans that form non-overlapping cycles, and thus amplitude,
+phase, and frequency are perfectly recovered. Second, the
+GHT has the capability to provide similar properties for
+an overlapping cycle (i.e., the central cycle of this graph).
+It is clear that the graph signal expressed on the central
+cycle is “compatible” with the one on the fans. Nevertheless,
+instantaneous amplitude and phase are in accordance with the
+meaning of the conventional Hilbert transform.
+2) Experimental Data: The adjustment of the adjacency
+matrix of the Manhattan midtown graph leads to 252 extra
+edges (compared to the 1970 original ones), indicated in green
+in Fig. 3a. The graph based on the regular 2D grid does
+not require any adjustment (Fig. 3b). First, we look at the
+effect of the GHT on the planar wave graph signal expressed
+on the regular grid (Fig. 3d). We observe a phase shift of
+π/2 along the propagation direction, turning the sine into a
+cosine. Second, the GHT of the same signal expressed on the
+Manhattan midtown graph produces a complicated scattering
+of wave (Fig. 3f) due to the intricate pattern of directed edges
+(by one-way streets and avenues crossing, see Fig. 3a). We
+can recognize different patterns in the east and west of the
+midtown. The implementation is publicly available 1.
+1Repository: https://github.com/MIPLabCH/Graph-Hilbert-Transform
+V. D ISCUSSION & O UTLOOK
+While the Hilbert transform has been extended previously to
+the directed graph setting [18] through the JNF, we highlight
+here that it is key to first have the eigendecomposition of the
+GSO to be well-defined; i.e., diagonalizable and invertible,
+and, consequently, to have a cycle cover in order to enable
+phase analysis across the graph. In addition, we provide an
+interpretation of the GHT by constructing the graph signal
+from contributions on subcycles. This leads to a useful intuition on how the GHT combines information from different
+cycles. Our first example illustrates how the GHT matches
+the conventional Hilbert transform on non-overlapping cycles,
+and can remain interpretable on overlapping ones. On a graph
+that corresponds to a regular 2-D grid, the GHT behaves
+as expected from monogenic signal analysis [24], [25]; that
+is, the phase shift of the Hilbert transform occurs along the
+propagation direction of the planar wave. However, when
+applying the GHT on the more general Manhattan midtown
+graph where the distribution of directions is non-uniform, the
+complexity of the graph structure is reflected in an intricate
+pattern that is phase-shifted differently in different parts.
+In terms of signal representation for GHT, if priors on
+subcycles’ signal are unavailable, we propose that representation is best achieved through decomposition into a weighted
+sum of GSO eigenvectors, with cycle decompositions ensuring
+near-linear instantaneous phase for each eigenvectors, akin
+to all Fourier bases being of linear phase [26]. While such
+decomposition is natural, further study is needed and we
+believe this merits separate work along a focused investigation
+on real-world applications.
+In this work, we used the adjacency matrix as the GSO.
+However, the directed Laplacian [27] is also a valid choice
+and in particular other novel decomposition could allow for
+phase definitions, such as the use of the polar decomposition,
+by looking into the introduced unitary matrix Q [28] and the
+Schur decomposition which exhibits real and imaginary valued
+blocks in its upper quasi-triangular matrix [29].
+Future work includes extending the known applications of
+the HT [20], [30], [31] to directed graphs. In particular the
+GHT can analyze amplitude or frequency modulation in graph
+signals, such as synchrony of wave-like patterns encountered
+in neuronal recordings on irregular domains [32].
+=============================
+ACCEPTED TO IEEE SIGNAL PROCESSING LETTERS (SPL-42226-2025) 5
+REFERENCES
+[1] D. I. Shuman, S. K. Narang, P. Frossard, A. Ortega, and P. Vandergheynst, “The emerging field of signal processing on graphs: Extending high-dimensional data analysis to networks and other irregular
+domains,” IEEE Signal Processing Magazine , vol. 30, pp. 83–98, May
+2013.
+[2] A. Ortega, P. Frossard, J. Kova ˇcevi´c, J. M. F. Moura, and P. Vandergheynst, “Graph Signal Processing: Overview, Challenges, and Applications,” Proceedings of the IEEE , vol. 106, pp. 808–828, May 2018.
+[3] A. G. Marques, S. Segarra, and G. Mateos, “Signal Processing on
+Directed Graphs: The Role of Edge Directionality When Processing
+and Learning From Network Data,” IEEE Signal Processing Magazine ,
+vol. 37, pp. 99–116, Nov. 2020.
+[4] A. Sandryhaila and J. M. F. Moura, “Discrete Signal Processing on
+Graphs,” IEEE Transactions on Signal Processing , vol. 61, pp. 1644–
+1656, Apr. 2013.
+[5] A. Sandryhaila and J. M. Moura, “Big Data Analysis with Signal
+Processing on Graphs: Representation and processing of massive data
+sets with irregular structure,” IEEE Signal Processing Magazine, vol. 31,
+pp. 80–90, Sept. 2014.
+[6] S. Chen, A. Sandryhaila, J. M. F. Moura, and J. Kovacevic, “Signal
+denoising on graphs via graph filtering,” in 2014 IEEE Global Conference on Signal and Information Processing (GlobalSIP) , (Atlanta, GA,
+USA), pp. 872–876, IEEE, Dec. 2014.
+[7] Xuesong Shi, Hui Feng, Muyuan Zhai, Tao Yang, and Bo Hu, “Infinite
+Impulse Response Graph Filters in Wireless Sensor Networks,” IEEE
+Signal Processing Letters , vol. 22, pp. 1113–1117, Aug. 2015.
+[8] A. Sandryhaila and J. M. F. Moura, “Discrete Signal Processing on
+Graphs: Frequency Analysis,” IEEE Transactions on Signal Processing ,
+vol. 62, pp. 3042–3054, June 2014.
+[9] T. Beelen and P. V . Dooren, “Computational aspects of the Jordan
+canonical form,” in Reliable Numerical Commputation (M. G. Cox and
+S. Hammarling, eds.), pp. 57–72, Oxford University PressOxford, Sept.
+1990.
+[10] J. Shi and J. M. F. Moura, “Graph Signal Processing: Modulation,
+Convolution, and Sampling,” Dec. 2019. arXiv:1912.06762 [eess].
+[11] S. Sardellitti, S. Barbarossa, and P. Di Lorenzo, “Graph Fourier Transform for directed graphs based on Lov ´asz extension of min-cut,” in
+2017 IEEE International Conference on Acoustics, Speech and Signal
+Processing (ICASSP), (New Orleans, LA), pp. 3894–3898, IEEE, Mar.
+2017.
+[12] R. Shafipour, A. Khodabakhsh, G. Mateos, and E. Nikolova, “A Directed
+Graph Fourier Transform With Spread Frequency Components,” IEEE
+Transactions on Signal Processing , vol. 67, pp. 946–960, Feb. 2019.
+[13] S. Furutani, T. Shibahara, M. Akiyama, K. Hato, and M. Aida, “Graph
+Signal Processing for Directed Graphs Based on the Hermitian Laplacian,” in Machine Learning and Knowledge Discovery in Databases
+(U. Brefeld, E. Fromont, A. Hotho, A. Knobbe, M. Maathuis, and C. Robardet, eds.), vol. 11906, pp. 447–463, Cham: Springer International
+Publishing, 2020. Series Title: Lecture Notes in Computer Science.
+[14] B. Seifert and M. Puschel, “Digraph Signal Processing With Generalized
+Boundary Conditions,” IEEE Transactions on Signal Processing, vol. 69,
+pp. 1422–1437, 2021.
+[15] J. Moro and F. M. Dopico, “Low Rank Perturbation of Jordan Structure,”
+SIAM Journal on Matrix Analysis and Applications , vol. 25, pp. 495–
+506, Jan. 2003.
+[16] S. V . Savchenko, “On the Change in the Spectral Properties of a Matrix
+under Perturbations of Sufficiently Low Rank,” Functional Analysis and
+Its Applications , vol. 38, pp. 69–71, Jan. 2004.
+[17] R. A. Horn and C. R. Johnson, Matrix Analysis . Cambridge University
+Press, 1 ed., Dec. 1985.
+[18] A. Venkitaraman, S. Chatterjee, and P. H ¨andel, “On Hilbert transform,
+analytic signal, and modulation analysis for signals over graphs,” Signal
+Processing, vol. 156, pp. 106–115, Mar. 2019.
+[19] S. L. Hahn, Hilbert transforms in signal processing. Artech House signal
+processing library, Boston: Artech House, 1996.
+[20] J. G. Proakis and M. Salehi, Digital communications . Boston, Mass.:
+McGraw-Hill, 5. ed ed., 2008.
+[21] Y . Li, Y . Qiao, A. Wigderson, Y . Wigderson, and C. Zhang, “Connections
+between graphs and matrix spaces,” Israel Journal of Mathematics ,
+vol. 256, pp. 513–580, Sept. 2023.
+[22] J. Domingos and J. M. F. Moura, “Graph Fourier Transform: A Stable
+Approximation,” IEEE Transactions on Signal Processing , vol. 68,
+pp. 4422–4437, 2020.
+[23] K. Itoh, “Analysis of the phase unwrapping algorithm,” Applied Optics,
+vol. 21, p. 2470, July 1982.
+[24] M. Felsberg and G. Sommer, “The monogenic signal,” IEEE Transactions on Signal Processing , vol. 49, pp. 3136–3144, Dec. 2001.
+[25] M. Unser, K. Balac, and D. V . D. Ville, “The monogenic RieszLaplace wavelet transform,” in 2008 16th European Signal Processing
+Conference (EUSIPCO), (Lausanne, Switzerland), IEEE, 2008.
+[26] A. V . Oppenheim, A. S. Willsky, and S. H. Nawab, Signals & systems .
+Prentice-Hall signal processing series, Upper Saddle River, N.J: Prentice
+Hall, 2nd ed ed., 1997.
+[27] R. Singh, A. Chakraborty, and B. S. Manoj, “Graph Fourier transform
+based on directed Laplacian,” in 2016 International Conference on
+Signal Processing and Communications (SPCOM) , (Bangalore, India),
+pp. 1–5, IEEE, June 2016.
+[28] S. Kwak, L. Shimabukuro, and A. Ortega, “Frequency Analysis and
+Filter Design for Directed Graphs with Polar Decomposition,” inICASSP
+2024 - 2024 IEEE International Conference on Acoustics, Speech and
+Signal Processing (ICASSP) , (Seoul, Korea, Republic of), pp. 9661–
+9665, IEEE, Apr. 2024.
+[29] Z. Xiao, H. Fang, S. Tomasin, G. Mateos, and X. Wang, “Joint Sampling
+and Reconstruction of Time-Varying Signals Over Directed Graphs,”
+IEEE Transactions on Signal Processing , vol. 71, pp. 2204–2219, 2023.
+[30] M. T. Taner, F. Koehler, and R. E. Sheriff, “Complex seismic trace
+analysis,” GEOPHYSICS, vol. 44, pp. 1041–1063, June 1979.
+[31] A. Bruns, “Fourier-, Hilbert- and wavelet-based signal analysis: are
+they really different approaches?,” Journal of Neuroscience Methods ,
+vol. 137, pp. 321–332, Aug. 2004.
+[32] M. Le Van Quyen, J. Foucher, J.-P. Lachaux, E. Rodriguez, A. Lutz,
+J. Martinerie, and F. J. Varela, “Comparison of Hilbert transform and
+wavelet methods for the analysis of neuronal synchrony,” Journal of
+Neuroscience Methods, vol. 111, pp. 83–98, Sept. 2001.

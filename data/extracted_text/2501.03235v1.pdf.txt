@@ -1,0 +1,487 @@
+=============================
+Neural networks consisting of DNA
+Michael te Vrugt
+This book chapter will appear in: M. te Vrugt (Ed.), Artificial Intelligence and
+Intelligent Matter, Springer, Cham (2025)
+Abstract Neural networks based on soft and biological matter constitute an interesting potential alternative to traditional implementations based on electric circuits.
+DNA is a particularly promising system in this context due its natural ability to store
+information. In recent years, researchers have started to construct neural networks
+that are based on DNA. In this chapter, I provide a very basic introduction to the
+concept of DNA neural networks, aiming at an audience that is not familiar with
+biochemistry.
+1 Introduction
+Recent years have seen an increasing amount of work (some of which is also covered
+in this book) on implementing machine learning methods in physical systems, and
+the concept of intelligent matter [18] is closely related to this idea. While many
+approaches of this type employ electronic, magnetic, or photonic systems, it is in
+principle a relatively natural idea to use soft and biological matter as a basis for
+physical neural networks. After all, artificial neural networks are inspired by the
+brain, and the brain is a soft matter system.
+DNA, the carrier of genetic information, naturally suggests itself for such approaches. It is a soft matter system that has evolved specifically for the purpose1 of
+storing and processing information. Moreover, there is an established tradition of
+Michael te Vrugt
+Institut f¨ ur Physik, Johannes Gutenberg-Universit ¨at Mainz, 55128 Mainz, Germany, e-mail:
+tevrugtm@uni-mainz.de
+1 Provided one can speak about things like “purposes” of natural objects in a scientific context, see
+Ref. [15] for a discussion.
+1
+arXiv:2501.03235v1 [physics.bio-ph] 12 Dec 2024
+=============================
+2 Michael te Vrugt
+using DNA for performing artificial computational tasks in the framework of DNA
+computing [1]. Therefore, a number of authors [19, 27, 30, 11, 8] have explored the
+possibility of using DNA as a basis for artificial neural networks.
+In this chapter, I will provide an introduction to the topic of DNA-based neural
+networks, in particular the approach presented in Ref. [5]. The presentation will be
+on a relatively elementary level, without assuming prior knowledge in biochemistry
+(and thereby aiming at an audience coming from physics or computer science interested in such approaches). After a brief overview over the biology of DNA (Section
+2) and DNA computing (Section 3), I will present the basic ingredients of a DNA
+neural network, namely winner-take-all networks (Section 4) and DNA gates (Section 5). Then, I will present two approaches to DNA-based artificial intelligence,
+namely winner-take-all networks operating with DNA (Section 6) and DNA reservoir computing (Section 7). Finally, I discuss some advantages and disadvantages of
+this approach (Section 8). I conclude in Section 9. In my presentation, will follow
+Refs. [3] (in Section 2), [20] (in Section 3), [26] (in Section 5), [5] (in Sections 4
+and 6), and [12] (in Section 7).
+2 Biochemistry for beginners
+I have promised that this chapter does not require prior exposure to biochemistry,
+and consequently I will start with a brief introduction to what DNA is.
+DNA (short for deoxyribonucleic acid) is a biological macromolecule that stores
+the genetic information. A macromolecule is (surprise!) a large molecule. Macromolecules often consist of many repeated subunits (monomers), in this case they are
+referred to as polymers. DNA is a polymer whose subunits are nucleotides. Each
+nucleotide consists of a base, deoxyribose (a sugar), and a phosphate group. The
+deoxyribose of one nucleotide binds to the phosphate group of the next one (this is
+referred to as phosphodiester bond).
+What matters most for our purposes is the base, of which there exist five types:
+adenine (A), guanine (G), cytosine (C), thymine (T), and uracil (U). In DNA, one
+only finds adenine, guanine, cytosine, and thymine. These can bind to each other via
+hydrogen bonds (base pairing). More specifically, adenine always binds to thymine
+and cytosine always binds to guanine (the bonding between G and C is a bit stronger).
+DNA is therefore typically found in a helix structure consisting of twostrands (chains
+of nucleotides). The nucleotides within a strand are bound together by the phosphodiester links, nucleotides in different strands are held together via base pairing.
+Since each base only binds to one specific other base, knowing the composition of
+one strand allows to infer the composition of the other one (the strand are complementary). For example, if the first strand is ACCCGAT, the second one has to be
+TGGGCTA.
+In protein synthesis, DNA is converted into proteins (biological macromolecules
+that perform a variety of functions). This occurs in several steps. First (transcription),
+DNA is copied to ribonucleid acid (RNA), specifically to so-called messenger RNA
+=============================
+Neural networks consisting of DNA 3
+(mRNA). RNA is similar to DNA, with differences being that it is usually singlestranded, that it contains ribose rather than deoxyribose, and that it uses uracil
+rather than thymine as the complementary base to adenine. At the ribosome, the
+mRNA is then translated to proteins ( translation) according to the genetic code,
+where a sequence of three nucleotides corresponds to one amino acid. For example,
+if UUC corresponds to the amino acid phenylalanine and AGG to the amino acid
+arginine, then the sequence UUCAGG tells the ribosome to put phenylalanine and
+arginine together. (Usually these sequences are of course longer.) This flow of genetic
+information is summarized in the central dogma of molecular biology [7, 6].
+3 DNA Computing
+The first DNA computer was realized in 1994 by Adleman [1], who used it to solve
+the so-called “directed Hamiltonian path problem”. Here, the aim is to find, for
+directed graph and a given starting and end point, a path that visits each node exactly
+once. This is a classical problem in computer science, since it is easy to pose, but
+very difficult (“NP-hard”) to solve. Adleman’s procedure allowed, exploiting the
+parallelism of DNA computing, to solve this problem with a procedure where the
+number of steps grew only linearly with the number of vertices. This is a notable
+efficiency since the number of potential solutions increases combinatorially with the
+number of vertices, as a consequence of which traditional computing approaches
+do not achieve such a scaling [2]. A discussion of the many developments and
+applications of DNA computing that emerged after Adleman’s work can be found in
+review articles [20, 9, 22, 31]. Of particular interest in the context of this book is the
+development of intelligent systems based on DNA (see Ref. [9] for a review).
+Some major advantages of DNA in the context of computing are [20]
+• Parallelism: DNA computers can perform a large number of tasks in parallel,
+which can lead to extremely good performances compared to modern supercomputers. For instance, Adleman’s DNA computer already had a performance of
+100 Teraflops.
+• Storage: DNA allows for extremely efficient data storage, requiring just 1 cubic
+nanometer for one bit of information. All the datat hat humanity has generated by
+2025 could be stored in the size of a ping-pong ball, in a manner that makes the
+stored data easy to maintain and to copy [16].
+• Energy Efficiency: DNA computers, being based on chemical reactions, do
+not require any electricity and are very energy efficient compared to traditional
+computers.
+However, there are also significant disadvantages [20]:
+• Accuracy: The biochemical processes involved in DNA computers are prone to
+errors, with the error probability increasing exponentially with the number of
+operations.
+=============================
+4 Michael te Vrugt
+• Resources: DNA computers are fairly difficult to handle, requiring familiarity
+with molecular biology and biochemical experiments. Carrying out these experiments requires human interventions in most steps.
+(These statements about advantages and disadvantages refer to what the technology
+is in principle capable of, currently it is in its infancy and is not easily available
+to practitioners who desire, say, high parallelism, as alternative to electronic approaches.)
+4 The winner takes it all
+The DNA-based implementation of neural networks discussed in this chapter is based
+on so-called winner-take-all computation [23]. Here, the basic idea is that neurons
+compete with each other. They inhibit other neurons while activating themselves.
+Thereby, it can be ensured that only the neuron with the largest input stays active,
+while all the other ones become inactive. A CMOS implementation of a winnertake-all function was proposed in Ref. [21]. How exactly this architecture can be
+implemented in a DNA system, and how input signals can be encoded in DNA, will
+be discussed in Section 6.
+In the context of neural networks, a winner-take-all computation can connect the
+penultimate and final layer of a neural network, which have the same number of
+neurons. Let us denote the 𝑖th neuron in the penultimate layer by 𝑠𝑖 and the 𝑖th
+neuron in the final layer by 𝑦𝑖. The connection is set up in such a way that 𝑦𝑖 is one
+if 𝑠𝑖 is the largest value in the penultimate layer and zero otherwise.
+How is this achieved? Thinking of one layer of a neural network as a vectorx with
+components 𝑥𝑖, the next layer is constructed by multiplying the vector by a matrix
+and then applying a nonlinear function to each component of the resulting vector.
+Denoting the elements of the weight matrix by 𝑤𝑖 𝑗, the 𝑗th component of the vector
+that results from applying the weight matrix to the penultimate layer is
+𝑠𝑖 =
+∑︁
+𝑗
+𝑝𝑖 𝑗 (1)
+with the products
+𝑝𝑖 𝑗 = 𝑤𝑖 𝑗𝑥 𝑗 . (2)
+The nonlinear function is then one that selects the largest component of the vectors:
+𝑦𝑖 =
+(
+1 if 𝑠𝑖 > 𝑠 𝑗∀ 𝑗 ≠ 𝑖,
+0 otherwise. (3)
+Such a setup allows the network to have memory, which is encoded in the weights,
+and to solve pattern recognition tasks. Suppose the network has been trained to
+remember two patterns corresponding to the vectors w1 and w2 (for example, two
+=============================
+Neural networks consisting of DNA 5
+different letters) with components 𝑤1𝑖 and 𝑤2𝑖. Then, it receives as an input a vector
+x corresponding to some pattern, and it is supposed to figure out whether it is more
+similar to w1 or to w2. Then, one has to simply multiply the vector x by the matrix
+𝑤𝑖 𝑗 to get the vector s with components 𝑠𝑖 given by Eq. (1). Whether or not the
+pattern is more similar to w1 or w2 can then be figured out by checking whether
+𝑠1 = w1 ·x or 𝑠2 = w2 ·x is larger. Consequently, a network of this form requires𝑛𝑚
+weights to remember 𝑚 𝑛-bit patterns.
+5 DNA gates
+A key technique in this context is toehold-mediated strand displacement [32, 33]
+(see Ref. [28] for a review). This process involves a single-stranded DNA (theinput)
+and a double-stranded DNA, whose strands are referred to as gate and output. One
+strand of the double-stranded DNA (the gate) has an overhanging piece (thetoehold)
+that the input can bind to. Via branch migration (a process by which one DNA strand
+is exchanged for another, see Ref. [14] for an introduction), the input strand then
+gradually starts binding to the gate strand and thereby replaces the output strand,
+which is thereby released. This process is more likely to start if the toehold is longer,
+and consequently, the toehold length can be used to control the reaction rate [25].
+Specifically, the reaction rate increases exponentially with the toehold length [33].
+(In practice stochastic fluctuations are of course likely to be relevant here, what
+exactly their influence is has not been systematically investigated.)
+This process is visualized in Fig. 1. (A more complex illustration can be found
+in Ref. [26].) Fig. 1(a) shows the initial configuration. The input strand consists of
+three segments, labelled 𝑆1, 𝑇, and 𝑆2. Here, 𝑆1 and 𝑆2 are recognition domains,
+which are relatively long (15 nucleotides), and 𝑇 is the toehold domain, which is
+shorter (5 nucleotides). The other necessary ingredient is the gate-output-complex,
+which consists of two strands (gate and output) that are bound to each other. The
+gate has a recognition domain 𝑆′
+2 with a toehold domain 𝑇 ′ before and after it, while
+the output has two recognition domains 𝑆2 and 𝑆3 separated by a toehold domain 𝑇.
+Here, a prime indicates a complementary base sequence (e.g., if 𝑇 =AGGAT, then
+𝑇 ′=TCCTA). Due to the DNA base-pairing rules (see Section 2), the segments 𝑆′
+2
+and 𝑇 ′ bind to the segments 𝑆2 and 𝑇 of the output, respectively.
+Since the gate has two toeholds and the output has only one, the gate-output
+complex has a free toehold 𝑇 ′. This toehold is complementary to the free toehold 𝑇
+of the input. As a consequence, the input binds to the gate-output complex, leading to
+a complex consisting of three DNA strands. Now, although the recognition domain
+𝑆′
+2 of the gate is currently bound to the output, it could by the DNA base-pairing rules
+equally well bind to the recognition domain 𝑆2 of the input. Gradually, via branch
+migration, the recognition domain of the output ceases to bind to the 𝑆2 recognition
+domain of the output and instead binds to the corresponding domain of the input (as
+shown in Fig. 1(b)). In the final state, shown in Fig. 1(c), the gate is now bound to
+the input, forming a gate-input complex, while the output has been released.
+=============================
+6 Michael te Vrugt
+To summarize, what can be achieved via this process is to convert an input signal
+(which is a DNA strand) into a desired output signal (which is also a DNA strand)
+with a certain rate. In particular, this method allows to realize so-calledseesaw gates
+[25, 26]. In addition to input and output, also fuel (a third type of strand) is present.
+In the simple setup presented above, input strands release the output strands from the
+gates and are then no longer available for further reactions. If fuel is present, however,
+the fuel strand can (via toehold exchange) free the input strand and thereby make
+it available for further reactions. Thereby, a small amount of input can, provided
+enough fuel is available, in principle trigger the release of an arbitrary amount of
+output. The fuel therefore acts as a catalyst [26].
+Fig. 1 Visualization of toehold exchange. (A similar illustration can be found in Ref. [26].)
+6 A DNA neural network
+We have now assembled all ingredients that are necessary to understand a simple
+winner-take-all neural network based on DNA, namely the one realized by Cherry
+and Qian [5]. What it is supposed to do is to recognize handwritten numbers based
+on the general approach discussed in Section 4 (and it turns out that the DNA neural
+=============================
+Neural networks consisting of DNA 7
+network presented in Ref. [5] is in fact able to recognize handwritten numbers –
+which is a standard benchmark task for artificial neural networks). The input vector (reprenting the image) is multiplied by a weight matrix (matrix multiplication
+consists of multiplication of the elements of the vector with scalar weights and summation over the results), afterwards the entries of the resulting vector are compared,
+the largest component is increased and the other ones are eliminated to generate a
+definite output.
+First, we need to find a way of encoding, for example, a hand-written digit in the
+form of DNA strands, to allow for processing via chemical reactions. Consider as an
+example a nine-pixel image of the letter L, as shown in Fig. 2. We choose a set of
+nine distinct DNA molecules (A1, A2, A3, B1, B2, B3, C1, C2, C3) that represent
+the nine pixels of the image. In the case of the letter L, five of the nine pixels (A1,
+B1, C1, C2, C3) are black and the others white. Consequently, we can encode the
+letter L as an input by putting the DNA molecules A1, B1, C1, C2, and C3 into the
+DNA computer. (In practice one would instead use 100 pixels represented by 100
+distinct molecules [5], but that does not change the general idea.)
+A
+B
+C
+1 2 3
+Fig. 2 Feeding a hand-written letter (L) as an input signal in the form of DNA into the system. The
+nine pixels are represented by nine distinct DNA molecules. An L is encoded by the presence of
+A1, B1, C1, C2, and C3. (A similar illustration can be found in Fig. 1b of Ref. [5] and in Fig. 2b of
+Ref. [29].)
+Second, we have to find a way of implementing the matrix multiplication (1)
+and the nonlinear function (3) via DNA. Let us start with the matrix multiplication.
+Importantly, one is concerned here with a binary input, i.e., all 𝑥𝑖 are either zero or
+one). In the context of number recognition, where the 𝑥𝑖 correspond to pixels, this
+might for example indicate whether the pixel represented by𝑥𝑖 is black or white. The
+entries of the weight matrix 𝑤𝑖 𝑗, on the other hand, are analogue numbers. What one
+requires here is thus a reaction that converts 𝑤𝑖 𝑗 to 𝑝𝑖 𝑗 if and only if 𝑥𝑖 is present,
+regardless of the exact concentration of 𝑥𝑖. This is achieved by a catalytic cycle
+involving 𝑥𝑖, 𝑤𝑖 𝑗 and fuel. The species 𝑥𝑖 binds to a gate, corresponding to 𝑤𝑖 𝑗, that
+=============================
+8 Michael te Vrugt
+then releases a product 𝑝𝑖 𝑗. Afterwards, the fuel releases the 𝑥𝑖 strand from the gate,
+such that it can trigger releases of 𝑝𝑖 𝑗 elsewhere. Provided that a sufficient amount
+of fuel is present, this process produces a concentration of 𝑝𝑖 𝑗 corresponding to the
+concentration of 𝑤𝑖 𝑗, but only if 𝑥𝑖 is present.
+Summation is relatively straightforward: Recall that seesaw gates allow to convert
+a certain input signal (a chemical substance, more specifically a DNA strand) into an
+output signal (another chemical substance, more specifically another DNA strand).
+For summation, one therefore simply requires gates that convert all species 𝑝𝑖 𝑗 to
+the same species 𝑠 𝑗. The concentration of 𝑠 𝑗 is then the sum of the concentrations
+of the 𝑝𝑖 𝑗.
+The next step is to determine which of the 𝑠𝑖 is the largest one. Given that the 𝑠𝑖
+correspond to the concentrations of chemical species, this is achieved by pairwise
+annihilation reactions, implemented by annihilator molecules. If two strands 𝑠𝑖 and
+𝑠 𝑗 bind to an annihilator, it splits into two waste molecules that are not able to
+participate in further reactions. After a while, only the species that had the largest
+concentration will remain. Then, a signal-restoration reaction that converts 𝑠𝑖 to the
+output 𝑦𝑖 takes place. This is again implemented catalytically via seesawing reactions
+– if 𝑠𝑖 is present, in any concentration, then the fuel ensures that a sufficient amount
+of 𝑦𝑖 is produced, but no production of 𝑦𝑖 takes place if no 𝑠𝑖 is present. Thereby,
+one has found a biochemical implementation of the nonlinear function 3. Finally, the
+output is converted to a fluorescent signal.
+Given that the neural network consists of chemicals floating around in a test tube,
+it is not immediately clear why these calculations should take place in the desired
+order (as they do in a traditional neural network implemented in a computer). For
+most steps, this is ensured by the fact that a reaction can only take place if the reactants
+are present. The products of one step (one reaction) are the reactants for the next
+one. The exception are the annihilation and restoration reactions, where the reactants
+(the 𝑠𝑖) are the same. Here, the desired order is ensured by different reaction rates:
+The annihilation reaction is very fast compared to the restoration reaction. Thereby,
+the 𝑠𝑖 quickly eliminate each other until only one is left, the survivor’s concentration
+then gets very slowly increased again. Specifically, the toeholds of the annihilator
+have two extra nucleotides, which due to the exponential scaling of the reaction rate
+with the toehold length lead to a reaction rate increased by a factor of about 100.
+7 DNA reservoir computing
+Finally, I will discuss a different approach to DNA-based machine learning. This
+approach, proposed in a theoretical study by Goudarzi et al. [12], uses reservoir
+computing [17, 24]. See the introductory chapter on this topic in this volume for an
+explanation of how reservoir computing works and the chapters by Kathy L¨ udge/Lina
+Jaurigue, Atreya Majumdar/Karin Everschor-Sitte, and Julian Jeggle/Raphael Wittkowski in this volume for other implementations.
+=============================
+Neural networks consisting of DNA 9
+In a nutshell, reservoir computing employs a dynamical system (the reservoir)
+that is driven by an input signal. The response of the system then serves as the input
+for a neural network with a single layer (thereadout layer) that converts this response
+into the output layer. This readout layer is the only part of the system that is changed
+during the training process. Since the reservoir does not have to be changed, the
+reservoir can also be a physical system (for example one consisting of DNA). It is
+widely assumed2 that it is helpful if the reservoir operates close to criticality, such
+that the dynamics is rich enough to allow for interesting things to be read out from
+it (as opposed to, say, a system where all trajectories approach a certain stationary
+state irrespective of the input).
+Goudarzi et al. [12] suggest that such a rich transient dynamics can be found
+in a network consisting of coupled chemical oscillators, realized by a microfluidic
+chamber containing different interacting DNA species. As a starting point, they use a
+network proposed by Farfel and Stefanovic [10]. Substrate molecules enter a reaction
+chamber and bind to gate molecules, by which they are then converted to product
+molecules. The presence of the product molecules inhibits the reaction of substrates
+and gates. Moreover, the products flow out of the chamber with a certain rate. This
+gives rise to a reaction-inhibition cycle leading to sustained oscillations of the product
+concentrations. Denoting these by 𝑃𝑖, and moreover the substrate concentrations by
+𝑆𝑖, the substrate influx rates per volume by 𝑆𝑖,in, the gate concentrations by 𝐺𝑖, the
+efflux rate by𝑒, the volume of the reactor by𝑉, the well-mixed fraction of the reactor
+by ℎ, and the reaction rate by 𝛽, this behavior is described by the dynamical system
+[12]
+¤𝑃1 = ℎ𝛽𝑆 1 (𝐺2 − 𝑃3) − 𝑒
+𝑉 𝑃1, (4)
+¤𝑃2 = ℎ𝛽𝑆 2 (𝐺2 − 𝑃1) − 𝑒
+𝑉 𝑃2, (5)
+¤𝑃3 = ℎ𝛽𝑆 3 (𝐺3 − 𝑃2) − 𝑒
+𝑉 𝑃3, (6)
+¤𝑆1 = 𝑆1,in − ℎ𝛽𝑆 1 (𝐺1 − 𝑃3) − 𝑒
+𝑉 𝑆1, (7)
+¤𝑆2 = 𝑆2,in − ℎ𝛽𝑆 2 (𝐺2 − 𝑃1) − 𝑒
+𝑉 𝑆2, (8)
+¤𝑆3 = 𝑆3,in − ℎ𝛽𝑆 3 (𝐺3 − 𝑃2) − 𝑒
+𝑉 𝑆3. (9)
+As detailed in Ref. [12], a linear stability analysis of this dynamical system allows
+to find the parameter region in which it exhibits oscillatory behavior. A sustained
+oscillation exists for ℎ𝛽 (𝑆1𝑆2𝑆3)
+1
+3 /2 − 𝑒/𝑉 = 0.
+The influx rate𝑆1,in is used to drive the system, this is the input layer. The reservoir
+state is specified by the concentrations of the various substances. Of particular
+importance here are the product concentrations 𝑃1, 𝑃2, and 𝑃3. It is assumed that
+one can read out the reservoir state using a fluorescent probe. The known values
+2 It is not really clear at present to what extend this is actually the case, see the chapter on reservoir
+computing in this book.
+=============================
+10 Michael te Vrugt
+of 𝑃1, 𝑃2, and 𝑃3 are then fed into the readout layer (which is trained via linear
+regression.). The readout layer can be implemented on a computer, or as a part of the
+physical system. In total, one thus has a neural network consisting of a microfluidic
+DNA chamber and a single-layered neural network (for example on a computer) that
+receives an input signal in the form of an influx rate and returns an output signal that
+is obtained by feeding the measured product concentrations in the DNA chamber
+into the readout layer.
+8 Advantages and disadvantages of this approach
+While it is certainly impressive that test tubes filled with some chemicals can be
+used for handwritten number recognition, it should of course be noted that this is
+certainly not the most efficient approach if the recognition of handwritten numbers
+is our primary goal. If the numbers are primarily a proof of principle, what then can
+these methods be useful for?
+DNA neural networks require the input signal to have the form of a DNA strand. In
+general, this is a disadvantage since converting general input signals to DNA is quite
+an effort. This aspect can, however, turn into an advantage in contexts where the input
+signal takes the form of DNA strands (or at least that of biomolecules) anyway. This
+will primarily be the case in biomedical applications of neural networks. Suppose,
+for example, that a neural network has been trained to recognize genetic dispositions
+for a certain disease. If this network is implemented in DNA form, then one could
+just take a DNA sample from the patient, put it into a test tube, and then see a glowing
+test tube indicating that the gene one looks for is (or is not) present.
+A further aspect to note here are the time scales involved here. Photonic neural networks (see the chapters by Kathy L¨ udge/Lina Jaurigue and by Lennart
+Meyer/Rongyang Xu/Wolfram Pernice) have the attractive feature that they operate with the speed of light, i.e., they are extremely fast. This can certainly not be said
+about DNA computers. Their computational speed depends on how fast the chemical
+reactions take place, which can be of the order of many minutes. An advantage, in
+contrast, is that DNA-based approaches are well suited for parallelization. These
+(dis)advantages are familiar from DNA computing in general.
+Moreover, there can be contexts where having a neural network that operates
+slower can actually be an advantage. 3 A good example would be a network that
+processes temporal input signals, as is required, e.g., in speech recognition. In this
+case, it is advantageous if the system’s dynamics takes place on roughly the same time
+scales as the input signal rather than being significantly faster. Consider reservoir
+computing, where the employed physical system possesses a fading memory, as an
+example – if, after the second word of a sentence to be processed, all memory of the
+first word has already vanished, the system cannot process the sentence as a whole.
+A particular advantage of DNA neural networks in this context is that the speed at
+3 Thanks to Raphael Wittkowski for bringing this to my attention.
+=============================
+Neural networks consisting of DNA 11
+which the reactions take place (and thereby the speed at which the network operates)
+can be tuned by the experimenter, namely by changing the lengths of the toeholds
+(see Section 5).
+Finally, from a conceptual or pedagogical point of view, it should be noted that
+(if we ignore the details of the biochemical processes involved here) the neural network presented in Section 6 has an extremely simple architecture. It is therefore
+possible to explicitly model and understand how each entry of an intermediate state
+vector and each weight contributes to the final output of the network. Therefore, this
+approach helps to teach basic concepts of artificial intelligence to high school and
+undergraduate university students, a teaching concept based on this idea is outlined
+in Ref. [29]. Moreover, studying networks of this type allows to get a better intuition
+for how neural networks generally come to the conclusions they come to, a goal that,
+in the framework of “explainable artificial intelligence” [13] has motivated several
+works studying simple network architectures in other contexts (including biomolecular ones [4]). For the same reason, the template of DNA neural networks can provide
+inspiration for other attempts to implement artificial intelligence in soft matter systems (see, for example, the chapters by Hartmut L ¨owen/Benno Liebchen, Julian
+Jeggle/Raphael Wittkowki, Giovanni Volpe, and Jannes Freiberg/Roshani Madurawala in this volume), and it is a helpful case study for philosophical discussions of
+physical computing (see the chapter by Luis Lopez in this volume).
+9 Summary
+In this chapter, I have provided a brief introduction to neural networks consisting
+of DNA, using as an example the winner-take-all network proposed in Ref. [5]. The
+input data is provided as a DNA strand and is processed via biochemical reactions.
+On this basis, it is possible to recognize handwritten digits using DNA. Moreover,
+I have briefly discussed a proposal for DNA-based reservoir computing [12]. Such
+approaches constitute a promising starting point for the development of intelligent
+matter based on biological materials, and might also find applications in, for instance,
+medical contexts where input data is already present in a biochemical form.
+10 Acknowledgements
+This work was funded by the Deutsche Forschungsgemeinschaft (DFG, German
+Research Foundation) in the framework of SFB 1551; Project No. 464588647 and
+SFB 1552; Project No. 465145163.
+=============================
+12 Michael te Vrugt
+References
+[1] Adleman LM (1994) Molecular computation of solutions to combinatorial
+problems. Science 266(5187):1021–1024
+[2] Baumgardner J, Acker K, Adefuye O, Crowley ST, DeLoache W, Dickson JO,
+Heard L, Martens AT, Morton N, Ritter M, Shoecraft A, Treece J, Unzicker
+M, Valencia A, Waters M, Campbell A, Heyer LJ, Poet JL, Eckdahl TT (2009)
+Solving a Hamiltonian path problem with a bacterial computer. Journal of
+Biological Engineering 3:1–11
+[3] Bolsover SR, Hyams JS, Shephard EA, White HA, Wiedemann CG (2004) Cell
+Biology: A Short Course (2nd Ed.). John Wiley & Sons, Hoboken
+[4] Braghetto A, Orlandini E, Baiesi M (2023) Interpretable machine learning of
+amino acid patterns in proteins: a statistical ensemble approach. Journal of
+Chemical Theory and Computation 19:6011–6022
+[5] Cherry KM, Qian L (2018) Scaling up molecular pattern recognition with
+DNA-based winner-take-all neural networks. Nature 559(7714):370–376
+[6] Crick F (1970) Central dogma of molecular biology. Nature 227(5258):561–
+563
+[7] Crick FH (1958) On protein synthesis. In: Sanders FK (ed) Symposia of the
+Society for Experimental Biology, Number XII: The Biological Replication of
+Macromolecules, 138-163, Cambridge University Press, Cambridge
+[8] Evans CG, O’Brien J, Winfree E, Murugan A (2024) Pattern recognition in the
+nucleation kinetics of non-equilibrium self-assembly. Nature 625(7995):500–
+507
+[9] Ezziane Z (2005) DNA computing: applications and challenges. Nanotechnology 17(2):R27
+[10] Farfel J, Stefanovic D (2006) Towards practical biomolecular computers using
+microfluidic deoxyribozyme logic gate networks. In: Carbone A, Pierce NA
+(eds) DNA Computing. DNA 2005, Springer, Berlin, Heidelberg, pp 38–54
+[11] Genot AJ, Fujii T, Rondelez Y (2013) Scaling down DNA circuits with competitive neural networks. Journal of the Royal Society Interface 10(85):20130212
+[12] Goudarzi A, Lakin MR, Stefanovic D (2013) DNA reservoir computing: a
+novel molecular computing approach. In: Soloveichik D, Yurke B (eds) DNA
+Computing and Molecular Programming. DNA 2013, Springer, Cham, pp 76–
+89
+[13] Gunning D, Stefik M, Choi J, Miller T, Stumpf S, Yang GZ (2019)
+XAI—explainable artificial intelligence. Science Robotics 4(37):eaay7120
+[14] Hsieh P, Panyutin I (1995) DNA branch migration. In: Eckstein F, Lilley
+DM (eds) Nucleic Acids and Molecular Biology, Volume 9, Springer, Berlin,
+Heidelberg, p 42–65
+[15] Hundertmark F (forthcoming) Selektion und Disposition: ¨Uber die Existenz
+und Natur biologischer Funktionen und Dysfunktionen. In: te Vrugt M (ed)
+Wissenschaft und Metaphysik, Nomos, Baden-Baden
+[16] Ionkov L, Settlemyer B (2021) DNA: The ultimate datastorage solution. Scientific American Retrieved 01/12/2023 from
+=============================
+Neural networks consisting of DNA 13
+https://www.scientificamerican.com/article/dna-the-ultimate-data-storagesolution/
+[17] Jaeger H (2001) The “echo state” approach to analysing and training recurrent neural networks. Bonn, Germany: German National Research Center for
+Information Technology GMD Technical Report 148
+[18] Kaspar C, Ravoo BJ, van der Wiel WG, Wegner SV, Pernice WHP (2021) The
+rise of intelligent matter. Nature 594(7863):345–355
+[19] Kim J, Hopfield J, Winfree E (2004) Neural network computation by in vitro
+transcriptional circuits. In: Saul L, Weiss Y, Bottou L (eds) Advances in Neural
+Information Processing Systems, MIT Press, vol 17
+[20] Kumar T, Namasudra S (2023) Chapter one - introduction to DNA computing.
+In: Namasudra S (ed) Perspective of DNA Computing in Computer Science,
+Advances in Computers, vol 129, Elsevier, Cambridge (MA), pp 1–38
+[21] Lazzaro J, Ryckebusch S, Mahowald M, Mead CA (1988) Winner-take-all
+networks of O(N) complexity. In: Touretzky D (ed) Advances in Neural Information Processing Systems, Morgan-Kaufmann, vol 1
+[22] Ma Q, Zhang C, Zhang M, Han D, Tan W (2021) DNA computing: Principle, construction, and applications in intelligent diagnostics. Small Structures
+2(11):2100051
+[23] Maass W (2000) On the computational power of winner-take-all. Neural Computation 12(11):2519–2535
+[24] Maass W, Natschl ¨ager T, Markram H (2002) Real-time computing without
+stable states: A new framework for neural computation based on perturbations.
+Neural Computation 14(11):2531–2560
+[25] Qian L, Winfree E (2011) Scaling up digital circuit computation with DNA
+strand displacement cascades. Science 332(6034):1196–1201
+[26] Qian L, Winfree E (2011) A simple DNA gate motif for synthesizing large-scale
+circuits. Journal of the Royal Society Interface 8(62):1281–1297
+[27] Qian L, Winfree E, Bruck J (2011) Neural network computation with DNA
+strand displacement cascades. Nature 475(7356):368–372
+[28] Simmel FC, Yurke B, Singh HR (2019) Principles and applications of nucleic
+acid strand displacement reactions. Chemical Reviews 119(10):6326–6369
+[29] te Vrugt M (2024) Ein einfaches neuronales Netz und seine Anwendung in
+der Biotechnologie. In: Huwer J, Becker-Genschow S, Thyssen C, Thoms LJ,
+Finger A, von Kotzebue L, Kremser E, Meier M, Bruckermann T (eds) Kompetenzen f¨ ur den Unterricht mit und ¨ uber K¨ unstliche Intelligenz. Perspektiven,
+Orientierungshilfen und Praxisbeispiele f¨ ur die Lehramtsausbildung in den
+Naturwissenschaften, Waxmann, M¨ unster, pp 82–85
+[30] Xiong X, Zhu T, Zhu Y, Cao M, Xiao J, Li L, Wang F, Fan C, Pei H (2022)
+Molecular convolutional neural networks with DNA regulatory circuits. Nature
+Machine Intelligence 4(7):625–635
+[31] Xu J, Tan G (2007) A review on DNA computing models. Journal of Computational and Theoretical Nanoscience 4(7-8):1219–1230
+[32] Yurke B, Turberfield AJ, Mills Jr AP, Simmel FC, Neumann JL (2000) A
+DNA-fuelled molecular machine made of DNA. Nature 406(6796):605–608
+=============================
+14 Michael te Vrugt
+[33] Zhang DY, Winfree E (2009) Control of DNA strand displacement kinetics using toehold exchange. Journal of the American Chemical Society
+131(47):17303–17314

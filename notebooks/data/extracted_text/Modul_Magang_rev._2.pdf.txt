@@ -1,0 +1,327 @@
+ 
+ 
+ 
+UNIVERSITAS MULTIMEDIA NUSANTARA 
+ 
+ 
+ USER GUIDE – IT DEPARTMENT  
+SELF SERVICE MODUL MAGANG MAHASISWA 
+ 
+ 
+Revisi 2 
+ 
+ 
+ 
+Tanggal dibuat:  17-09-2020 
+Tanggal diberlakukan: 17-09-2020  
+ 
+ 
+ 
+ 
+
+ 
+User Guide – Self Service Modul Magang Mahasiswa                                          SPT-14/PM-01/SOP-01/Form-05-Rev.0 
+ 
+User Guide - Self Service Mahasiswa rev. 2 2 of 19  
+DAFTAR ISI  
+1. TUJUAN .............................................................................................................................................................................. 4 
+2. REFERENSI ....................................................................................................................................................................... 4 
+3. RINCIAN PANDUAN ........................................................................................................................................................ 4 
+3.1. INPUT PERUSAHAAN FINAL ........................................................................................................................................ 4 
+3.2. INPUT JUDUL LAPORAN ............................................................................................................................................. 7 
+3.3. INPUT HASIL BIMBINGAN ............................................................................................................................................ 8 
+3.4. LIHAT TANGGAL PENGUMPULAN ............................................................................................................................. 10 
+3.5. DAFTAR UJIAN ......................................................................................................................................................... 11 
+3.6. LIHAT JADWAL UJIAN ............................................................................................................................................... 14 
+3.7. LIHAT BERITA ACARA UJIAN .................................................................................................................................... 15 
+3.8. UPLOAD LAPORAN MAGANG ................................................................................................................................... 16 
+ 
+  
+ 
+User Guide – Self Service Modul Magang Mahasiswa                                          SPT-14/PM-01/SOP-01/Form-05-Rev.0 
+ 
+User Guide - Self Service Mahasiswa rev. 2 3 of 19  
+Distribusi Dokumen 
+No. Nama Penerima Area (Department / Program Studi) 
+1 Seluruh Mahasiswa UMN Seluruh program studi di UMN 
+ 
+Document Change Record 
+Revisi Tanggal Perubahan Nama 
+0 16-09-2019 Dokumen Efektif diimplementasikan Danryray 
+1 24-02-2020 • Penambahan panduan untuk upload laporan 
+• Update beberapa kalimat pada panduan yang sudah ada Danryray 
+2 17-09-2020 
+• Update poin 3.2 
+• Update poin 3.5 
+• Update poin 3.6 
+Danryray 
+ 
+ 
+ 
+User Guide – Self Service Modul Magang Mahasiswa                                          SPT-14/PM-01/SOP-01/Form-05-Rev.0 
+ 
+User Guide - Self Service Mahasiswa rev. 2 4 of 19  
+1. Tujuan 
+Dokumen ini bertujuan membantu mahasiswa dalam menginput atau mengakses data 
+tekait dengan magang pada MyUMN.  
+2. Referensi 
+Dokumen ini dibuat dengan referensi: 
+a. Dokumen Functional Specification dengan nama “04. Functional Specification - Transaksi 
+Sebelum Ujian” 
+b. Dokumen Functional Specification dengan nama “05. Functional Specification - Transaksi 
+Ujian” 
+c. Dokumen Functional Specification dengan nama “06. Functional Specification - Transaksi 
+Setelah Ujian” 
+3. Rincian Panduan 
+Berikut ini menu-menu yang di gunakan untuk menginput atau mengakses data terkait 
+modul magang MyUMN. 
+3.1. Input Perusahaan Final 
+Deskripsi  Menginput perusahaan final yang menjadi tempat magang 
+Menu  Self Service > Enrollment > Internship > Pre Internship > 02. Input Form KM 
+1/Final Company 
+Langkah 
+1. Sebelum input perusahaan final, sistem akan mengecek apakah mahasiswa sudah 
+melakukan validasi nomor hp atau belum. Jika belum, mahasiswa akan diarahkan pada 
+halaman verifikasi nomor hp terlebih dulu. 
+ 
+User Guide – Self Service Modul Magang Mahasiswa                                          SPT-14/PM-01/SOP-01/Form-05-Rev.0 
+ 
+User Guide - Self Service Mahasiswa rev. 2 5 of 19  
+ 
+2. Masukkan nomor hp terbaru pada bagian Current Phone dengan didahului 62 pada 
+nomor yang akan diinput. Setelah itu, tekan tombol Tab atau Enter  pada keyboard, 
+maka Tombol Generate Code  akan muncul . Tekan tombol tersebut untuk membuat 
+kode unik. 
+ 
+3. Kode unik siap untuk dikirim ke nomor hp yang baru saja diinput. Tekan Tombol Send 
+Code untuk mengirim kode.  
+ 
+
+ 
+User Guide – Self Service Modul Magang Mahasiswa                                          SPT-14/PM-01/SOP-01/Form-05-Rev.0 
+ 
+User Guide - Self Service Mahasiswa rev. 2 6 of 19  
+4. Setelah kode dikirim, tunggu hingga SMS masuk yang berisikan kode unik tersebut. Jika 
+kode tidak diterima dalam waktu 120 detik, silakan klik Tombol Resend Code. Jika kode 
+tidak diterima dalam waktu 30 menit, silakan datang ke IT Helpdesk di Ruang B0516. 
+ 
+5. Masukkan kode yang dikirim dari sistem pada bagian Code. Setelah itu, centang bagian 
+“Information mentioned in this form is correct” agar data tersebut bisa disimpan.  
+Pastikan bahwa data nomor hp yang diinput memang sudah benar milik masing-
+masing karena data tersebut akan digunakan untuk berbagai keperluan akademik. 
+ 
+6. Setelah melakukan verifikasi nomor hp, input perusahaan final dapat dilanjutkan dengan 
+melengkapi data diri, perusahaan, supervisor, dan data magang. 
+
+ 
+User Guide – Self Service Modul Magang Mahasiswa                                          SPT-14/PM-01/SOP-01/Form-05-Rev.0 
+ 
+User Guide - Self Service Mahasiswa rev. 2 7 of 19  
+ 
+3.2. Input Judul Laporan 
+Deskripsi  Menginput judul laporan magang 
+Menu  Self Service > Enrollment > Internship > Post Internship > 01. Input/Update 
+Report Title 
+Langkah 
+1. Masukkan judul laporan magang pada bagian Title. Input dilakukan dengan format 
+Capitalized Each Word/Proper Case, contohnya: Kalimat Ini adalah Contoh Kalimat 
+
+ 
+User Guide – Self Service Modul Magang Mahasiswa                                          SPT-14/PM-01/SOP-01/Form-05-Rev.0 
+ 
+User Guide - Self Service Mahasiswa rev. 2 8 of 19  
+dengan Format Capitalized Each Word/Proper Case. 
+ 
+2. Perubahan judul sebelum sidang dilakukan dengan mengklik tautan Change Request. 
+Isikan judul baru dan submit perubahan tersebut kepada dosenpembimbing. 
+3. Perubahan judul setelah sidang dilakukan dengan dua cara: 
+a. Mahasiswa bisa langsung mengubah jika dosen pembimbing menandai update judul 
+ketika sidang; 
+b. Mahasiswa bisa request akses ke BIA agar dapat mengubah judul. 
+ 
+3.3. Input Hasil Bimbingan 
+Deskripsi  Menginput hasil bimbingan magang 
+Menu  Self Service > Enrollment > Internship > Post Internship > 02. Input 
+Counseling Meeting 
+Langkah 
+1. Klik Tombol Add New Meeting untuk mencatat hasil bimbingan baru. Setelah itu, isikan 
+tanggal, jam, dan hasil bimbingan pada bagian yang telah disediakan. Jika ingin 
+menambah meeting baru, tekan Tombol Submit terlebih dulu. 
+
+ 
+User Guide – Self Service Modul Magang Mahasiswa                                          SPT-14/PM-01/SOP-01/Form-05-Rev.0 
+ 
+User Guide - Self Service Mahasiswa rev. 2 9 of 19  
+ 
+2. Terdapat tiga status dalam menginput hasil bimbingan: 
+a. Approved, menyatakan hasil bimbingan telah disetujui oleh dosen pembimbing 
+b. Rejected, menyatakan hasil bimbingan tidak d isetujui oleh dosen pembimbing  dan 
+perlu diperbaiki 
+c. Pending, menyatakan hasil bimbingan dalam tahap review oleh dosen pembimbing 
+ 
+3. Gambar di bawah ini menunjukkan hasil bimbingan yang telah disetujui. 
+ 
+4. Gambar di bawah ini menunjukkan hasil bimbingan yang tidak disetujui. Untuk 
+memperbaiki dan melakukan submit ulang, centang bagian Re -Submit agar sistem 
+dapat mendeteksi meeting mana yang ingin di-submit ulang. 
+
+ 
+User Guide – Self Service Modul Magang Mahasiswa                                          SPT-14/PM-01/SOP-01/Form-05-Rev.0 
+ 
+User Guide - Self Service Mahasiswa rev. 2 10 of 19  
+ 
+5. Gambar di bawah ini menunjukkan hasil bimbi ngan masih dalam proses review oleh 
+dosen pembimbing. 
+ 
+6. Jumlah bimbingan yang telah disetujui pada halaman ini akan dijadikan sebagai syarat 
+ketika mendaftar ujian. 
+ 
+3.4. Lihat Tanggal Pengumpulan 
+Deskripsi  Melihat informasi tanggal-tanggal yang berhubungan dengan magang 
+Menu  Self Service > Enrollment > Internship > Post Internship > 03. View Date 
+Information 
+Langkah 
+1. Informasi yang ditampilkan pada halaman ini berdasarkan masing -masing prodi yang 
+terdiri dari batas tanggal pengumpulan laporan, tanggal ujian, dan berbagai syarat untuk 
+mengikuti ujian dan yudisium. 
+
+ 
+User Guide – Self Service Modul Magang Mahasiswa                                          SPT-14/PM-01/SOP-01/Form-05-Rev.0 
+ 
+User Guide - Self Service Mahasiswa rev. 2 11 of 19  
+ 
+3.5. Daftar Ujian 
+Deskripsi  Melakukan pendaftaran sidang magang 
+Menu  Self Service > Enrollment > Internship > Post Internship > 04. 
+Register Exam 
+Langkah 
+1. Saat melakukan pendaftaran sidang, sistem akan mengecek tiga syarat (requirements), 
+yaitu status keuangan , jumlah minimum bimbingan , dan status verifikasi laporan . Jika 
+salah satu dari requirement tersebut belum terpenuhi, pendaftaran tidak dapat dilakukan. 
+
+ 
+User Guide – Self Service Modul Magang Mahasiswa                                          SPT-14/PM-01/SOP-01/Form-05-Rev.0 
+ 
+User Guide - Self Service Mahasiswa rev. 2 12 of 19  
+ 
+2. Sebelum mendaftar sidang, mahasiswa harus meng -upload beberapa berkas pada 
+MyUMN, yaitu laporan, Form KM 6, dan Form KM 7 yang sudah ditandatangani dan 
+mendapat cap perusahaan. 
+3. Setelah semua berkas di -upload, mahasiswa harus submit berkas -berkas tersebut ke 
+dosen pembimbing. Jika email notifikasi mengalami kendala, mahasiswa tetap wajib 
+menghubungi dosen melalui media lain agar memberikan approval. 
+ 
+4. Mahasiswa harus terus memantau  status review tersebut hingga seluruh berkas 
+disetujui (berubah menjadi Yes). Jika dsosen menolak berkas yang di-upload, notifikasi 
+tersebut akan dikirimkan melalui email.  
+
+ 
+User Guide – Self Service Modul Magang Mahasiswa                                          SPT-14/PM-01/SOP-01/Form-05-Rev.0 
+ 
+User Guide - Self Service Mahasiswa rev. 2 13 of 19  
+ 
+5. Setelah seluruh berkas disetujui, mahasiswa masih harus mendaftar sidangnya dengan 
+menekan tombol Submit pada bagian bawah halaman. 
+6. Periode yang ditampilkan adalah periode terdekat dari saat pendaftaran dilakukan. 
+7. Tekan tombol Submit untuk melakukan pendaftaran sidang. 
+ 
+
+ 
+User Guide – Self Service Modul Magang Mahasiswa                                          SPT-14/PM-01/SOP-01/Form-05-Rev.0 
+ 
+User Guide - Self Service Mahasiswa rev. 2 14 of 19  
+8. Setelah pendaftaran berhasil, sistem akan menampilkan informasi seperti pada gambar 
+di bawah ini. 
+ 
+ 
+3.6. Lihat Jadwal Ujian 
+Deskripsi  Melihat jadwal sidang magang 
+Menu  Self Service > Enrollment > Internship > Post Internship > 05. View Exam 
+Schedule 
+Langkah 
+1. Setelah jadwal sidang dibuat dan di-publish, data yang dapat dilihat terdiri dari tanggal, 
+jam, dan ruangan sidang. 
+
+ 
+User Guide – Self Service Modul Magang Mahasiswa                                          SPT-14/PM-01/SOP-01/Form-05-Rev.0 
+ 
+User Guide - Self Service Mahasiswa rev. 2 15 of 19  
+2. Jika sidang diadakan secara online, informasi ruangan tidak akan tampil. Tautan untuk 
+melakukan sidang online akan ditampilkan pada bagian bawah. Jika halaman ini dibuka 
+sebelum waktu sidang, informasi yang akan tampil seperti pada gambar berikut yang 
+menjelaskan tautan sidang belum dapat diklik. Jika halaman ini dibuka 10 menit sebelum 
+sidang hingga sidang selesai, tulisan tersebut akan berubah menjadi Click to j oin 
+meeting. 
+ 
+ 
+3.7. Lihat Berita Acara Ujian 
+Deskripsi  Melihat berita acara ujian magang 
+Menu  Self Service > Enrollment > Internship > Post Internship > 06. View Exam 
+Notes 
+Langkah 
+1. Data pada halaman ini dapat diakses setelah waktu ujian berakhir. Misalnya, jadwal 
+sidang berlangsung pada tanggal 01 Januari, 09:00 -10:00, maka berita acara baru 
+dapat diakses pada 01 Januari setelah jam 10:00. 
+
+ 
+User Guide – Self Service Modul Magang Mahasiswa                                          SPT-14/PM-01/SOP-01/Form-05-Rev.0 
+ 
+User Guide - Self Service Mahasiswa rev. 2 16 of 19  
+ 
+2. Data yang tampil adalah berita acara yang diinput oleh masing-masing dewan penguji. 
+3.8. Upload Laporan Magang 
+Deskripsi  Meng-upload laporan magang ke MyUMN 
+Menu  Self Service > Enrollment > Internship > Post Internship > 07. Upload 
+Report 
+Langkah 
+1. Setelah mahasiswa dinyatakan lulus, mahasiswa harus meng-upload laporan magang ke 
+dalam beberapa bagian (sections). 
+2. Sebelum melakukan upload, terdapat informasi yang harus diperhatikan oleh mahasiswa 
+seperti pada gambar berikut. 
+
+ 
+User Guide – Self Service Modul Magang Mahasiswa                                          SPT-14/PM-01/SOP-01/Form-05-Rev.0 
+ 
+User Guide - Self Service Mahasiswa rev. 2 17 of 19  
+ 
+Inti dari informasi yang disampaikan tersebut yaitu 
+a. Seluruh l embar yang memerlukan tanda tangan (mahasiswa, dosen, dan kaprodi) 
+harus sudah didapatkan, di-scan, dan digabung lagi ke dalam bagian laporan tertentu. 
+b. Setelah seluruh bagian  laporan di-upload, mahasiswa harus memastikan seluruh 
+bagian laporan tersebut telah diverifikasi oleh seluruh dewan penguji. 
+c. Jika ada bagian laporan yang ditolak, notifikasi akan dikirimkan melalui email. 
+3. Berikut adalah tampilan untuk melakukan upload. Nama file yang di -upload harus sama 
+dengan nama pada kolom Section. 
+ 
+4. Jika nama file tidak sama dengan kolom Section, sistem akan menampilkan pesan seperti 
+berikut. 
+
+ 
+User Guide – Self Service Modul Magang Mahasiswa                                          SPT-14/PM-01/SOP-01/Form-05-Rev.0 
+ 
+User Guide - Self Service Mahasiswa rev. 2 18 of 19  
+ 
+5. Setelah semua bagian laporan di -upload, tekan tombol Submit agar laporan dapat di -
+review oleh seluruh dewan penguji. 
+ 
+6. Jika ada laporan yang ditolak, sistem akan memberikan highlight warna merah. 
+ 
+7. Jika seluruh laporan sudah disetujui, tampilannya akan menjadi seperti berikut. 
+
+ 
+User Guide – Self Service Modul Magang Mahasiswa                                          SPT-14/PM-01/SOP-01/Form-05-Rev.0 
+ 
+User Guide - Self Service Mahasiswa rev. 2 19 of 19  
+ 
+8. Seluruh laporan yang telah disetujui akan otomatis masuk ke Knowledge Center UMN 
+(kc.umn.ac.id) keesokan harinya. 
+*Jika terdapat pertanyaan, silakan menghubungi  
+1. BIA di Gedung C lantai 2 atau  
+2. IT Helpdesk di Gedung B lantai 5 ruang B0516. 
+3. chat.umn.ac.id 
+*Jika terdapat kesalahan pada program, silakan lapor melalui helpdesk.umn.ac.id dengan alur: 
+1. login dengan SSO 
+2. pilih I found a problem (create an issue) > 2. Software/Sistem Informasi > Trouble Sistem 
+Informasi 
+3. isikan keterangan, Email ID to Notify, dan tekan tombol Add Request 
+

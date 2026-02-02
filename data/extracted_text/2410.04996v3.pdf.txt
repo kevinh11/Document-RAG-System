@@ -1,0 +1,2905 @@
+=============================
+Assumption-Lean Post-Integrated Inference
+with Surrogate Control Outcomes
+Jin-Hong Du †‡ Kathryn Roeder †§ Larry Wasserman†‡
+September 8, 2025
+Abstract
+Data integration methods aim to extract low-dimensional embeddings from high-dimensional
+outcomes to remove unwanted variations, such as batch effects and unmeasured covariates, across
+heterogeneous datasets. However, multiple hypothesis testing after integration can be biased
+due to data-dependent processes. We introduce a robust post-integrated inference (PII) method
+that adjusts for latent heterogeneity using control outcomes. Leveraging causal interpretations,
+we derive nonparametric identifiability of the direct effects using negative control outcomes. By
+utilizing surrogate control outcomes as an extension of negative control outcomes, we develop
+semiparametric inference on projected direct effect estimands, accounting for hidden mediators,
+confounders, and moderators. These estimands remain statistically meaningful under model
+misspecifications and with error-prone embeddings. We provide bias quantifications and finitesample linear expansions with uniform concentration bounds. The proposed doubly robust
+estimators are consistent and efficient under minimal assumptions and potential misspecification, facilitating data-adaptive estimation with machine learning algorithms. Our proposal is
+evaluated with random forests through simulations and analysis of single-cell CRISPR perturbed
+datasets with potential unmeasured confounders.
+Keywords:Batch correction; Confounder adjustment; Data integration; Hypothesis testing; Latent
+embedding; Model-free inference.
+1 Introduction
+In the big data era, integrating information from multiple heterogeneous sources has become increasingly crucial for achieving larger sample sizes and more diverse study populations. The applications of data integration are in a variety of fields, including but not limited to causal inference
+on heterogeneous populations (Shi et al., 2023), survey sampling (Yang et al., 2020), health policy (Paddock et al., 2024), retrospective psychometrics (Howe and Brown, 2023), and multi-omics
+biological science (Du et al., 2022). Data integration methods have been proposed to mitigate
+the unwanted effects of heterogeneous datasets and unmeasured covariates, recovering the common
+variation across datasets. However, a critical and often overlooked question is whether reliable
+statistical inference can be made from integrated data. Directly performing statistical inference on
+integrated outcomes and covariates of interest fails to account for the complex correlation structures introduced by the data integration process, often leading to improper analyses that incorrectly
+assume the corrected data points are independent (Li et al., 2023).
+While data integration is broadly utilized in various fields, our paper focuses on a challenging
+scenario with the presence of high-dimensional outcomes. Particularly in the context of genomics,
+†Department of Statistics and Data Science, Carnegie Mellon University, Pittsburgh, PA 15213, USA.
+‡Machine Learning Department, Carnegie Mellon University, Pittsburgh, PA 15213, USA.
+§Computational Biology Department, Carnegie Mellon University, Pittsburgh, PA 15213, USA.
+1
+arXiv:2410.04996v3 [stat.ME] 5 Sep 2025
+=============================
+(a)
+Design-based
+···
+(c)
+Dataset 1
+Dataset 2
+···
+Outcome 1 Outcome p 
+···
+Outcome 1 Outcome p 
+Design-free
+① Embedding 
+estimation
+② Matching / Aligning /
+Batch correction / Confounder adjustment /
+Unwanted variation removal
+···
+···
+(b) Unadjusted inference
+Biased inference on 
+uncorrected data
+···
+Data integration
+③ Downstream 
+analysis
+Post-integrated inference
+Biased inference on 
+corrected data
+Figure 1:Overview of the post-integrated inference problem.(a)Data integration utilizes multiple outcomesY= (Y 1, . . . , Yp)⊤ and covariateXof interest to estimate the unaligned embeddings bU(e.g., top
+principal components ofY), and provides integrated outcomes eY= ( eY1, . . . ,eYp)⊤ for downstream analysis.
+(b)Inference on the direct associations betweenY j’s andX, and those between eYj’s andXmay be biased
+because of batch effects and observational dependency induced by data integration processes, respectively.
+(c)Post-integrated inference includes two strategies: the design-based approach that includes a batch indicator through a statistical model and the design-free approach that first estimates the latent embedding bU
+and then treats it as extra covariates as a proxy ofUfor downstream inference (the batch indicator can also
+be used as an observed confounder), where the latter is our focus.
+experimental constraints often necessitate the collection of data in multiple batches (Luo and Wei,
+2018; Luecken et al., 2022). Batch correction and data integration methods are commonly used
+in genomics to recover thelow-dimensional embeddingsor manifolds of each observation from the
+high-dimensional outcomes. The naive approach uses a batch indicator as a covariate in a regression
+model for inference, which may not be sufficient for adjusting for batch effects and unmeasured
+covariates (Li et al., 2023). Instead, two-step methods are commonly employed in practice as
+a separate data preprocessing step to produce integrated data, which can then be utilized for
+downstream inference. For instance, design-based methods, such as Combat (Johnson et al., 2007)
+and BUS (Luo and Wei, 2018), combine the batch or unknown subtype indicator into hierarchical
+Bayesian models and provide location and scale correction. Additionally, design-free methods,
+including RUV (Gagnon-Bartsch and Speed, 2012) and SVA (Leek et al., 2012), directly estimate
+the latent confounding factors, and users can use the estimated latent variables as extra covariates
+for the downstream inference. These methods apply to samples that share the same underlying
+biological variability, which is our focus in this paper; see Figure 1 for an illustration.
+Despite different procedures and output formats, nearly all batch correction methods utilize
+information from multiple outcomes to estimate and align the underlying “embeddings” of observations. This approach is closely related to unmeasured confounder adjustment, particularly when
+each observation is viewed as a single dataset. Over the past decades, researchers have explored
+various methods to address unmeasured confounders in statistical analysis. In the presence of mul2
+=============================
+tiple outcomes, deconfounding techniques primarily employ two strategies: incorporating known
+negative control outcomes or leveraging sparsity assumptions (Wang et al., 2017; Zhou et al., 2024).
+Additionally, a line of research on proximal causal inference uses both negative control outcomes
+and/or exposures for deconfounding (Miao et al., 2018); see a review of related work in Section A.
+This paper focuses specifically on the surrogate control approach in the context of multiple outcomes, where the goal is to directly estimate and adjust for latent factors that may confound the
+treatment outcome relationships.
+Mathematically, a high-dimensional outcome vectorY∈R p is often related to a covariate vector
+X∈R d and an unobserved low-dimensional latent vectorU∈R r. Here,Xincludes variables such
+as disease status or treatment, andU, frequently referred to as the embedding vector, captures both
+the batch effects and the unmeasured covariates. Both of them serve as a compact representation
+of the outcomeY, with the dimensionality of the outcome space being significantly larger than that
+of the covariate and latent space, i.e.,p≫dandp≫r. Differences in how data are collected across
+datasets can result in shifts or distortions in the distribution of the unobserved variableU, and can
+potentially affect the distribution ofXas well. Our primary interest lies in the direct associations
+or causal relationships between the outcomeY j and the covariateXforj= 1, . . . , p, after adjusting
+for the difference induced by unwanted variationU. WhenXandUare independent, the problem
+would be trivial because the direct effects can be estimated by regressingY j’s onX. However,
+whenXandUare dependent, the direct regression approach targets the total effects and provides
+a biased estimate of the direct effects. Hence, proper data integration methods need to estimateU
+for outcome alignment from different sources and for multiple hypothesis testing.
+A common strategy to perform inference on the direct effects ofXonYis to employ two-step
+procedures, which are widely favored by practitioners. These methods first estimate the latent
+embedding bUfrom high-dimensional (negative control) outcomes and then treat it as an extra
+covariate for downstream inference. However, this sequential approach propagates estimation error:
+the uncertainty from the first step is typically ignored in the second, potentially invalidating the
+final statistical conclusions. Specifically, the estimation of latent embeddingsUand the subsequent
+statistical inference are both contingent on the assumptions made by their respective models. If
+either model is misspecified, the final inference results can be significantly biased. For instance,
+varying choices of hyperparameters, such as the latent dimension, can affect the accuracy of the
+first-stage estimation. It is, therefore, critical to understand whether such approaches work in more
+general settings and how to remedy these existing post-integrated inference methods under possible
+misspecification.
+In this paper, we study the validity of statistical inference on high-dimensional outcomes when
+unobserved confounding effects are estimated from surrogate control outcomes, to provide theoretical guarantees for two-step post-integrated inference. Further, we aim to provide a framework
+that not only ensures effective batch correction but also maintains the integrity and reliability of
+statistical inference under minimal assumptions about the data-generating processes and prediction
+models. This will allow researchers to retain the statistical power of their analyses while providing
+greater confidence in the validity of their inferences from integrated data.
+Post-Integrated inferenceTo demonstrate the challenges in post-integrated inference, we analyze high-throughput single-cell CRISPR data from a study on autism spectrum disorder-related
+gene perturbations and their effects on neuronal differentiation (Section 5). In this example, one
+cell can be viewed as a single dataset, where the heterogeneity among cells may not be fully explained by observed covariates. Our analysis focuses on testing nonlinear associations between 4163
+genes andPTENperturbation after accounting for covariates in neural development and unwanted
+variations from heterogeneous observations.
+We would expect that different well-calibrated methods, when applied to thesamedata, would
+all have sufficient power to detect a small proportion of stronger signals on the remaining outcomes
+3
+=============================
+Density
+GLM (Naive) RUV4
+4
+ 2
+ 0 2 4
+t statistics
+Density
+CATE (NC)
+4
+ 2
+ 0 2 4
+t statistics
+CATE (RR)
+Figure 2:Histogram oft-statistics ofPTENperturbation on 8320 cells and 4163 genes by four different
+confounder adjustment methods. The orange dashed curves represent the density of the standard normal
+distribution. See Section 5 for more details about the methods and experiment setting.
+YCc. Figure 2 illustrates t-statistic distributions from four different methods. The unadjusted
+inference method yields overly conservative test statistic distributions compared to the expected
+N(0,1) distribution. While batch correction and confounder adjustment methods produce distributions closer to the standard normal, some show anti-conservative tendencies. Importantly, only
+about half of the significant tests (p-values<0.05) are consistent across the three confounder adjustment methods, raising concerns about their reliability. This inconsistency stems from varied
+model assumptions and algorithms tailored to specific data models, which may be misspecified for
+sparse single-cell data or due to inaccurate estimation of the number of latent factors. This unreliability motivates us to develop a robust statistical framework that uses embeddings from existing
+data integration methods to mitigate misspecification issues, ensuring valid statistical inference and
+enhancing current post-integrated inference methodologies.
+Main contributionsOur work makes several key contributions. First, in Section 2, we derive
+nonparametric identification conditions using negative control outcomes (Section 2.1), enhancing
+causal interpretations and forming the basis for our post-integrated inference (PII) method. In Section 2.2, we introduce a robust and assumption-lean framework for post-integrated inference that
+effectively addresses hidden mediators, confounders, and moderators (Figure 3). This framework
+ensures reliable statistical inference despite possible confounding from batch effects and data heterogeneity. It eliminates confounding ambiguity (Remark 3), leverages surrogate control outcomes
+for accurate embedding estimation (Remark 4), and exhibits resilience to model misspecification,
+supporting model-free inference (Remark 5).
+Our second contribution in Section 3 analyzes the statistical error in target estimands using
+estimated embeddings. In Section 3.1, we use martingale interpretations to assess the bias caused
+by these embeddings. Under regularity conditions, we show in Theorem 2 that the bias of the
+projected target estimand with estimated embeddings is primarily determined by theL 2-norm of
+the embedding estimation error, up to an invertible transformation. Furthermore, Lemma 1 shows
+4
+=============================
+(a)
+Y
+X
+U
+(b)
+Y
+X
+U
+(c)
+Y
+X
+U
+(d) X
+U YC
+YCc
+(e) X
+U YC
+YCc
+Figure 3:Post-integrated inference where the latent embeddingUis (a) is a mediator that contributes to
+the indirect effect from treatmentXto outcomeY; (b) a confounder that affects bothXandY; and (c) a
+moderator that affectsYbut is not on the causal pathway fromXtoY. An embedding functionY C 7→U
+can be estimated whenY C are the (d) negative control outcomes whenY C ⊥ ⊥(YCc , X)|Uand (e) surrogate
+control outcomes whenY C ⊥ ⊥YCc |(U, X).
+that bias in linear models can be deterministically evaluated using the operator norm of projection
+matrices, regardless of latent dimensionality. This technique also applies to partial linear models,
+providing a deterministic quantification of the empirical bias in finite samples, which may be of
+independent interest.
+Our third main contribution, discussed in Sections 3.2 and E.3, involves developing efficient
+semiparametric inference methods for estimands with estimated covariates under both linear and
+nonlinear functions. These methods advance the assumption-lean approach of Vansteelandt and
+Dukes (2022) to accommodate multiple treatments and outcomes. Specifically, we derive finitesample linear expansions for direct effect estimands (Theorem 3), provide a uniform concentration
+bound for residuals, and establish the asymptotic distribution for both linear and nonlinear effects
+under mild assumptions (Corollary 1, Theorem E.1) with triangular arrays. These results are
+essential for establishing guarantees related to multiple testing with high-dimensional outcomes
+(Proposition 1).
+2 Post-Integrated inference
+2.1 Nonparametric identification with negative control outcomes
+In this section, we consider post-integrated inference with negative control outcomes. Similar to
+the causal inference analysis with observational data (Imbens and Rubin, 2015; Kennedy, 2024),
+we consider the case when the latent variableUis a confounder as in Figure 3(b). LetX ⊆R d
+andU ⊆R r be the support ofXandU, respectively. We usefto denote a generic (conditional)
+probability density or mass function and require causal assumptions on the observational data
+(X, U, Y) and counterfactual outcomeY(x) whenXis interpreted as treatment.
+Assumption 1.(i) (Consistency) WhenX=x,Y=Y(x). (ii) (Positivity)f(x|u)>0 for all
+u∈ U. (iii) (Latent ignorability)X⊥ ⊥Y(x)|Ufor allx∈ X.
+Assumption 1(i) requires that no interference among the subjects, meaning that a subject’s
+outcome is affected by its treatment but not by how others are treated. Assumption 1(ii) suggests
+5
+=============================
+thatX=xcan be observed at any confounding levels ofUwith a positive probability. Assumption 1(iii) ensures that the treatment assignment is fully determined by the confounderU. These
+assumptions are required to estimate the counterfactual distribution ofY(x) with observed variables (X, U, Y) by the g-formulaf Y(x) (y) =
+R
+f(y|u, x)f(u) du. In our problem, becauseUis not
+observed, all information contained in the observed data is captured byf(y, x), and one has to
+solve forf(y, x, u) or, equivalentlyf(u|y, x) from the integral equation:
+f(y, x) =
+Z
+f(y, x, u) du.(1)
+In general, the joint distributionf(y, x, u) cannot be uniquely determined. With an auxiliary
+variableZ, the approach by Miao et al. (2023, Theorem 1) identifies the treatment effect from any
+admissible1 distribution under exclusion restriction, equivalence, and completeness assumptions. In
+particular, we leverage negative control outcomes, which can be viewed as a non-differentiable proxy
+for the unmeasured confounderU. Formally, letC ⊂ {1, . . . , p}be the index set of known negative
+control outcomes and letC c ={1, . . . , p} \ Cbe its complement. This partitions the full outcome
+vector into the negative controlsY C = (Y j)j∈C and the primary outcomesY Cc = (Y j)j∈C c. The
+key property of these controls is their conditional independence from the treatment and primary
+outcomes, given the confounder: (Y Cc, X)⊥ ⊥YC |U.
+With this structure, the approach by Miao et al. (2023) applies directly to our problem by
+setting their auxiliary variableZ=Y C. However, by specializing to this negative control setting,
+we can extend their results to identify the counterfactual distributions under weaker assumptions,
+which we detail next. To present our first result on identification with negative control outcomes,
+we letf(y, x, u;α) denote a model for joint distribution indexed by a possibly infinite-dimensional
+parameterα, and conditional and marginal distributions are defined analogously. We require
+Assumption 2.
+Assumption 2.The following hold for a set of control outcomesC ⊂ {1, . . . , p}and for anyα:
+(i) (Negative control outcomes) (Y Cc, X)⊥ ⊥Y C |U. (ii) (Equivalence) Any ef(y C, u) that solves
+f(y C;α) =
+R ef(y C, u;α) ducan be written as ef(y C, u) =f(y C, v−1(u);α) for some invertible but
+not necessarily known functionv. (iii) (Completeness) For allu∈ U,f(u)>0; for any squareintegrable functiong,E[g(U)|Y C, X=x;α] = 0 almost surely if and only ifg(U) = 0 almost
+surely.
+The causal diagram under Assumption 2(i) is Figure 3(d). Assumption 2(ii) is a high-level
+assumption stating that at any level of covariates, the joint distribution of control outcomes and
+confounders lies in a class where each model is identified upon a one-to-one transformation of
+U. In contrast to Miao et al. (2023, Assumption 2 (ii)) that concern the joint distribution of
+(X, U, YC), Assumption 2(ii) only requires equivalence on the joint distribution of (U, Y C); though
+we also require an extra completeness assumption onUin Assumption 2(iii) to recover an equivalent
+distribution of (X, U). The completeness property plays a pivotal role in statistics (Lehmann and
+Scheff´ e, 2012). Intuitively, it precludes the degeneration of the (conditional) distributions on their
+supports, which guarantees the uniqueness of the solution to certain linear integral equations. At
+different levels ofX, Assumption 2(ii) requires that any infinitesimal variability inUis accompanied
+by variability inY C, which implicitly requires the dimension ofY C to be larger than the one ofU.
+The completeness is viewed as a regularity condition, and more detailed discussions can be found
+in Miao et al. (2023, Appendix 2).
+Remark 1(A practical interpretation of Assumption 2).To provide intuition for Assumption 2,
+consider the single-cell CRISPR experiment from Section 5. The treatment (X) is a target gene
+1A joint distribution ef(y, x, u) is admissible if it conforms to the observed data distributionf(y, x), that is,
+f(y, x) =
+R ef(y, x, u) du.
+6
+=============================
+knockdown, the latent state (U) captures cell-specific properties like developmental stage, the
+negative controls (Y C) are housekeeping genes, and the primary outcomes (Y Cc) are genes in the
+target’s known pathway.
+Assumption 2(i) requires that the housekeeping genes (Y C) are not directly regulated by the
+treatment (X), but do depend on the cell state (U). This is plausible for genes maintaining core
+cellular functions. A violation could occur if the perturbation were toxic enough to disrupt these
+core functions. Assumption 2(ii)-(iii) are technical conditions ensuring the housekeeping genes (Y C)
+are informative enough to identify the low-dimensional cell state (U). This holds if different cell
+states correspond to distinct expression signatures in the controls. A violation could occur if the
+controls respond to the cell state in a redundant manner, for instance, if their joint expression
+signature cannot distinguish metabolic stress from the G1 phase.
+Building upon the approach by Miao et al. (2023), we propose a modified identification approach.
+Theorem 1(Nonparametric identification).Under Assumptions 1 and 2, for any admissible distribution ef(y C, u)that solvesf(y C) =
+R ef(y C, u) duand let ef(u) =
+R ef(y C, u) dyC, there exist a
+unique solution ef(x|u)to the equation
+f(x) =
+Z
+ef(x|u) ef(u) du.(2)
+Let ef(y C, u|x) = ef(y C, u)ef(x|u)/f(x), then there exists a unique solution ef(y Cc |x, u)to the
+equation
+f(y|x) =
+Z
+ef(y Cc |x, u) ef(y C, u|x) du,(3)
+Further, the potential outcome distribution is identified by
+fY(x) (y) =
+Z
+ef(y Cc |u, x) ef(y C, u) du.
+Theorem 1 suggests that if the joint distribution of (Y C, U) can be estimated up to inverse
+transformation, then one can recover the joint distribution of potential outcomeY(x). Based on
+Theorem 1, an operational strategy is given in two steps. The first step is to derive ef(y C, u), which
+retrieves a proxy ofUusing the information from multiple control outcomesY C. Given ef(y C, u),
+the conditional treatment distribution ef(x|u) and the condition outcome distribution can be
+obtained by solving integral equations (2) and (3). Even though ef(y C, u) might not be unique, the
+estimated conditional distributions ef(x|u) and ef(y Cc |x, u) are guaranteed to be unique for any
+given ef(y C, u). Motivated by the nonparametric identification condition presented in Theorem 1,
+we will provide a detailed description of the deconfounding strategy for recovering the true main
+effect under more relaxed assumptions in the next subsection.
+The deconfounding strategy given in Theorem 1 is similar to previous negative control outcome
+approaches (Wang et al., 2017; Zhou et al., 2024) under parametric modeling assumptions. There
+are two related nonparametric causal inference frameworks, as described below.
+Auxiliary variables framework (Miao et al., 2023, Section 3):Our nonparametric identification strategy builds upon the auxiliary variables framework; however, we extend their framework
+to identify counterfactual distributions under weaker assumptions in Section 2.1. More specifically,
+Theorem 1 of Miao et al. (2023) aims to recover the joint distribution of three variables (Z, X, U),
+whereZis an auxiliary variable that satisfies the exclusion restriction conditionZ⊥ ⊥Y Cc |(X, U).
+WhenZis the negative control outcomeY C, we are able to factorize the joint distribution into two
+conditional distributions ofX|UandY C |U. This property allows us to derive nonparametric
+identification with weaker assumptions in Theorem 1.
+7
+=============================
+Proximal inference framework Miao et al. (2018, 2024):Our causal approach in Section 2.1
+differs fundamentally from the broader proximal inference framework in its data requirements. The
+key to their method is a bridge functionb(Y C, a) such that
+p(YCc |U, A=a) =
+Z
+b(yC, a)p(yC |U, A=a) dy C =
+Z
+b(yC, a)p(yC |U) dy C.
+If the bridge functionbis known, then the counterfactual distributions ofY Cc(a) can be recovered
+under classical causal assumptions. The proximal causal inference framework aims to bypass the
+estimation of the unmeasured confounders by estimating the bridge function using other extra
+information (e.g., negative control exposures), while our strategy relies on multiple control outcomes
+to estimate the distribution of confounders (up to an invertible transformation) directly.
+In Figure 3(d), the multivariate variablesY C are both negative control outcomes and negative
+control exposures due to the lack ofY C →Y Cc,Y Cc →Y C, andX→U. One can split these
+outcomes into two nonoverlapping sets to serve the role of negative control outcomes and exposures
+in order to apply the proximal causal inference method; however, our approach avoids the splitting,
+although we acknowledge that in some other settings, it might be harder to identify such variables
+than to separately identify negative control outcomes and exposures as in proximal inference.
+Remark 2(Deconfounding with multiple treatments).Other than negative control outcomes, one
+can also deconfound using information from null treatments (Miao et al., 2023, Section 4). When
+there is a single outcome, and the information of confounders solely comes from multiple (null)
+treatments, we can marginalize the unknown conditional distributionf(u|y, x) over the response
+yto obtainf(u|x) =
+R
+f(u|y, x)f(y|x) dy. This suggests a two-stage procedure as in Section 4
+of Miao et al. (2023), for successively identifying solutionsf(u, x) andf(y|u, x) from two integral
+equations:f(x) =
+R
+f(u, x) duandf(y|x) =
+R
+f(y|u, x)f(u|x) du. The information used
+to estimate the confounders in their setting is from multiple null treatments instead of multiple
+outcomes. For this reason, they require strong assumptions to distinguish the set of confounded
+treatments associated with confounders.
+2.2 Assumption-Lean semiparametric inference
+The nonparametric identification results aim to reveal the counterfactual distributions from confounded observational data, which is useful for designing general deconfounding strategies, yet
+remains impractical. Below, we provide the semiparametric tools to adjust confounding effects in
+practice and perform valid and efficient inference, even if the strong causal assumptions are not perfectly met. A leading example of semiparametric regression models is the partially linear regression
+(Robinson, 1988; H¨ ardle et al., 2000):
+E[Y|X, U] =β ⊤X+h(U),(4)
+whereYis a high-dimensional vector of responses,Xis a low-dimensional vector of covariates
+(including the treatment of interest),U∈R r is a low-dimensional latent vector, i.e., an unmeasured
+confounder,β∈R d×p is the coefficient to be estimated, andh:R r →R p is an unknown function. In
+the past decades, much attention has been given to estimating and testing partially linear models.
+WhenUis known, the coefficientβcan be obtained with the double residual methodology
+(Robinson, 1988), by noting that
+E[Y|X, U]−E[Y|U] =β ⊤(X−E[X|U]),
+More specifically, the double residual methodology proceeds in two steps: (1) regressingYonU
+to obtain the residualY− bE[Y|U], and regressXonUto obtain the residualX− bE[X|U];
+and (2) regressing the residualY− bE[Y|U] on the residualX− bE[X|U]. Here, the notation
+8
+=============================
+bEdenotes the estimated regression function. The resulting regression coefficient is an estimator
+ofβ. Intuitively, this procedure removes the confounding effect ofUby taking the residuals, so
+that the final regression only captures the relationship betweenXandYconditional onU, which
+isβunder the partial linear model assumption. In the special case with binary treatments, the
+resulting estimator is called E-estimator (Robins et al., 1992).
+Even when the model (4) is misspecified, the estimator from the two-step procedure is directly
+informative about the conditional association betweenXandU. Under mild moment assumptions
+on the conditional covariance matrix ofXgivenU, it returns a meaningful estimand
+β=E[Cov(X|U)] −1E[Cov(X,E[Y|X, U]|U)]
+=E[Cov(X|U)] −1E[Cov(X, Y|U)],(5)
+which itself does not crucially rely on the restrictions imposed by the outcome model (4). Furthermore, this also allows us to relax the causal relationship as detailed in Remark 3 and the strict
+requirement for negative controls as defined in Assumption 2(i). We can now proceed using the more
+generalsurrogate control outcomes, which are defined under the weaker conditional independence
+assumptionY Cc ⊥ ⊥YC |(U, X), as demonstrated in Figure 3(e).
+Remark 3(Relexation of causal relationship).Under the causal setting in Section 2.1, whenU
+is not a confounder but a moderator as in Figure 3, adjusting forUcan also help to reduce the
+variance. IfUis a mediator, estimand (5) coincides with the controlled direct effect under the
+partial linear model (4). IfUis a confounder, it is necessary to adjust forUto have a proper
+interpretation of the main effect ofXonY. However, in general, we will not be certain whether
+Uis a confounder or not, even ifUwere not missing. In particular, each entry ofUcan either
+be a confounder, a mediator, or a moderator (as in Figure 3(e)). When targeting the estimand
+(5), we do not need to impose specific causal assumptions. In contrast, (5) allows us to relax the
+relationship betweenUandX, as long as the variability ofXgivenUpersists.
+Compared to causal frameworks in the previous subsection, a key practical advantage of the
+above strategy is its reduced reliance on strong causal assumptions that the causal diagram has
+to be correctly specified. The statistical estimation and inference procedures targeting the projected direct effect (5) are model-free and assumption-lean, providing meaningful results even if
+the underlying causal model is partially misspecified. BecauseUis unmeasured, we rely on the
+strategy offered by Theorem 1 to estimate and perform inference with surrogate control outcomes.
+Our deconfounding procedure is summarized in Algorithm 1 for general link functions. Below, we
+describe the main steps of the procedure with an identity link as a special case.
+(1) ReductionSuppose thatC ⊆ {1, . . . , p}is the set of surrogate control outcomes such that
+βC = 0. In the first step, we aim to estimateUfrom the surrogate control outcomesY C independently ofX. To distinguish from the previous causal setting, we callUthe embedding ofY C. This
+typically involves learning some (nonlinear) embedding mapf e :R |C| →R r withY C 7→U.
+One can use the same set of data to learn the embedding functionbfe and obtain the transformed
+embedding bU= bfe(YC). For example, perform the principal component analysis and use the first
+few principal components as the estimation embedding bU. In a more general scenario, we can also
+borrow extra datasets to estimate the embedding function. For genomic studies, many single-cell
+atlases of healthy cells can be used to estimate it, which helps to improve the estimation of latent
+embedding and is commonly used in practice for transfer learning (Hao et al., 2021).
+Remark 4(surrogate control genes).For genomic studies, housekeeping genes can serve as surrogate control outcomes. Furthermore, even though most of the genes are measured, typically only
+the top thousands of highly variable genes are used for the subsequent differential expression testing.
+9
+=============================
+Algorithm 1Post-Integrated inference (Pii) with surrogate control outcomes
+Input:A data setDthat containsNi.i.d. samples of (X, Y)∈R d ×Rp, a set of control genesC ⊂ {1, . . . , p},
+and a user-specified link functiong.
+1:Split sampleD=D 0 ∪ D1 with|D 0|=m,|D 1|=nandN=m+n; otherwise setD=D 0 =D 1 and
+N=m=n.
+2:Estimation of the embedding functional:Based on samples inD 0, obtain an estimatebfe :R |C| →R r
+for the embedding mapf e :Y C 7→U.
+3:Extract estimated latent embeddings:Compute bU= bfe(YC) onD 1.
+4:Semiparametric inference of the main effect estimand:Use Algorithm E.3 to estimate
+eβ·j =E[Cov(X| bU)] −1E[Cov(X, g(E[Yj |X, bU]| bU))]] (j∈ C c),
+and the empirical variance. Construct the confidence interval or compute p-values according to the
+asymptotic distribution of eβ.
+Output:Return the confidence intervals or p-values.
+It is believed that the remaining genes with low expression behave similarly under different experimental conditions. As we demonstrate later in Section 5, we can ideally utilize these extra genes
+as pseudo-surrogate control outcomes to improve statistical inference. Of course, there are chances
+that some of the genes with low expression are indeed affected by the conditions; our framework
+would still provide reasonable interpretability as well as robustness against such misspecification of
+the surrogate controls.
+(2) EstimationIn the second stage, recall that our target estimand isβin (5). BecauseUis
+unobserved, the best we can do is to use bUas the estimated embedding and focus on the estimand:
+eβ·j =E[Cov(X| bU)] −1E[Cov(X, Yj | bU)] (j∈ C c).(6)
+This estimand quantifies the conditional associations ofXandYgiven bU. One would typically
+restrict the estimation of main effects to the complement set of control genesCc, while for notational
+simplicity, we simply set eβ·C = 0 d×|C| and present the main effect matrix eβ∈R d×p in its whole.
+Note that forj∈ C, one always hasβ ·j = 0d, becauseE[Y j |X, U] =E[Y j |U] does not depend on
+Xand the conditional covariance betweenXandE[Y j |X, U] is always zero.
+(3) InferenceIn the last step, to provide uncertainty quantification, we rely on the efficient
+influence function for eβ, similar to E-estimator (Chernozhukov et al., 2018) and two-stage least
+squares estimators (Robins et al., 1992; Vansteelandt and Dukes, 2022). The details of semiparametric inference will be given later in Section 3.2 and Section E.3 for linear and nonlinear link
+functions, respectively.
+Remark 5(Assumption-lean and model-free inference).The above procedure is minimally dependent on assumptions regarding the data-generating process. It operates independently of any
+underlying data model, making it truly model-free. To compute an estimate of (6), arbitrary
+nonparametric methods can be employed to estimate the nuisance regression function. Inference
+can then be performed using the efficient influence function within the semiparametric framework
+(Vansteelandt and Dukes, 2022). As we will see in the next section, this approach only requires mild
+moment conditions on the true regression function and consistency assumptions on the nuisance
+function estimation.
+The procedure is straightforward to understand. However, caution is warranted for nuisance
+regression functions and variance estimation (Vansteelandt and Dukes, 2022). To understand the
+10
+=============================
+exact conditions under which this method is effective, a more sophisticated analysis is required to
+quantify the bias using estimated latent embeddings. Additionally, theoretical guarantees of valid
+inference need to take into account the presence of multivariate covariates and multiple outcomes.
+The next section serves these purposes.
+3 Statistical properties with estimated embeddings
+3.1 Bias of main effects
+Before presenting our analysis of the estimation errors, we introduce several technical assumptions.
+To begin with, we consider a common probability space (Ω,F,P) and let bUm explicitly indicate the
+dependency of bUonm∈N, which is the sample size used to estimate the embedding functional bfe.
+In general, bUm can have different dimensions thanU; to ease our theoretical analysis, we will treat
+the latent dimensionras known so that bUm ∈R r. As we will see later, such a requirement can
+be weakened under certain working models. Let{F m}m∈N be a filtration generated by{ bUm}m∈N
+such thatF m =σ( bUm) andF 1 ⊆F 2 ⊆ · · ·, and define the sub-σ-fieldF ∞ =σ(∪ mFm)⊆F. We
+require the following assumption.
+Assumption 3(Latent embedding estimation).There exists aF ∞-measurable and invertible
+functionvsuch that bUm →v(U) almost surely. Further,ℓ m =∥ bUm −v(U)∥ L2 <∞.
+In many scenarios, when we have prior information on the embedding functionfe, both the number of latent dimensions and the embedding can be consistently estimated. For example, consistent
+estimation of the number of latent variables has been well established under factor models (Bai and
+Ng, 2002) and under mixture models (Chen et al., 2012). Generally, a rate ofℓ m =O P(m− 1
+2 ) can
+be obtained for factor analysis when there are sufficiently many surrogate control outcomes such
+that|C|> m(Bai and Li, 2012). For mixture models, this reduces the need to estimate the cluster
+membership because one can treat the one-hot vector of cluster memberships as the embedding and
+the cluster centers as the loading, akin to factor analysis. Whenf e is estimated nonparametrically
+by bfe, the estimated embedding bUm can be viewed as nonparametrically generated covariates. In
+this context, Assumption 3 only requires the (conditional)L 2-norm of the estimation error bfe −f e
+decays to zero in probability to ensure meaningful and accurate estimation ofU, which is weaker
+than Assumption 2 of Mammen et al. (2012) that requires the (conditional)L ∞-norm of bfe −f e is
+oP(1). Finally, we also remark that one can use extra data sources to obtain a better estimate of bfe
+with a larger sample sizem. In many applications, such as single-cell data analysis, the embedding
+function can be derived from previous studies so thatmwill be sufficiently large.
+The following Assumption 4 imposes a boundedness condition on the population quantities, and
+Assumption 5 imposes a smoothness assumption on the regression function.
+Assumption 4(Regularity conditions).There exists constants ¯σ≥σ >0 andM >0 such that
+σId ⪯E[Cov(X|U)]⪯¯σI d,σI d ⪯E[Cov(X| bUm)],∥β∥ 2,∞ ≤M,∥X∥ L2 ≤M,max j∈C c ∥Yj∥L2 ≤M.
+Assumption 5(Lipschitzness of regression functions).The regression functions satisfy Lipschitz
+conditions:
+∥E[X|U=u 1]−E[X|U=u 2]∥ ≤L X ∥u1 −u 2∥
+∥E[Yj |X, U=u 1]−E[Y j |X, U=u 2]∥ ≤L Y ∥u1 −u 2∥(∀j∈ C c),
+almost surely for allu 1, u2 ∈ Uand some constantsL X andL Y .
+Assumption 5 imposes certain smoothness restrictions on the conditional expectation. In certain
+applications, the Lipschitz condition holds for many continuous multivariate distributions. For
+11
+=============================
+example, supposeWandVare jointly normally distributed with
+W
+V
+
+∼ N
+µW
+µV
+
+,
+ ΣW ΣW V
+Σ⊤
+W V ΣV
+
+.
+Thenh(v) =E[W|V=v] =µ W + ΣW V Σ−1
+V (v−µ V ) isL-Lipschitz inℓ 2-norm, withL=
+∥ΣW V Σ−1
+V ∥. Other examples of such a regression function include the posterior mean of the exponential and Poisson distributions under their conjugate prior, as in Bayesian inference. Similar
+conditions have been employed for nonparametric regression with generated covariates; see, for
+example, Assumption 4 in Mammen et al. (2012). In particular, Mammen et al. (2012) require
+differentiability and Lipschitz condition inℓ ∞ of the condition expectation, which is much stronger
+than Assumption 5.
+Consider two population coefficientsβand eβas defined in (5) and (6), respectively. We next
+quantify the difference between the two in Theorem 2.
+Theorem 2(Bias for two-stage regression with estimated covariates).Under Assumptions 3–5,
+when∥E[X| bU]−E[X|U]∥ L2 < σ/(2M), it holds that
+max
+j∈C c
+∥eβ·j −β ·j∥≲
+
+∥X∥ L2(L
+1
+2
+X +L
+1
+2
+Y ) + max
+j∈C c
+∥Yj∥L2 L
+1
+2
+Y
+
+ℓm.
+Theorem 2 suggests that the upper bound of estimation error using estimated embeddings is
+related to the second moments ofXandY, as well as the accuracy of latent embedding estimation.
+This deterministic result only concerns the population quantities. Given i.i.d. samples of (X, U, Y),
+the corresponding estimator ofβ ·j based on finite samples is
+b·j = (Pn{(X− bE[X|U]) ⊗2})−1Pn{(X− bE[X|U])(Y j −bE[Yj |U])},(7)
+whereA ⊗2 =AA ⊤ denotes Gram matrix ofA ⊤, and bE[X|U] and bE[Y|U] are the estimated
+nuisance functions. BecauseUis unobserved, we treat bUas the truth and estimate eβ·j with:
+eb·j = (Pn{(X− bE[X| bU]) ⊗2})−1Pn{(X− bE[X| bU])(Y j −bE[Yj | bU])}.(8)
+As an example, we consider a special case when the regression functions are linear models. To
+distinguish from previous notations, we denote the latent embedding matrixU∈R n×r and its
+estimate bU∈R n×br, where the latter may have a different dimensionbrthan the truthr. Lemma 1
+below shows that we are still able to quantify the empirical estimation error of the main effects in
+terms of the estimation error of linear projection matrices in finite samples.
+Lemma 1(Empirical bias with estimated embeddings under linear models).DefineS=P n{(X−
+E[X|U]) ⊗2}, eS=P n{(X−E[X| bU]) ⊗2}, andΓ = diag(P n{Y Y ⊤}). AssumeSand eShave full
+rank, andκ(S)∥P ⊥
+bU −P ⊥
+U ∥<1, where for any matrixA∈R n×p,P A =A(A ⊤A)−1A⊤ denotes
+the projection matrix andκ(A) =∥A∥∥A −1∥denotes the condition number of matrixA. When
+bE[X|U], bE[X| bU], and bE[Y|U]are linear functions, it holds that
+max
+j∈C c
+∥eb·j −b ·j∥ ≤
+
+∥b∥2,∞ +∥S∥
+− 1
+2
+op ∥Γ∥∞
+ κ(S)∥P ⊥
+bU −P ⊥
+U ∥
+1−κ(S)∥P ⊥
+bU −P ⊥
+U ∥ ,
+where∥A∥ 2,∞ = maxj∈{1,...,p} ∥A·j∥is the maximum column euclidean norm forA∈R n×p.
+To the best of our knowledge, Lemma 1 provides the first deterministic, finite-sample result that
+quantifies the estimation error for the main effects when substituting the true latent variables with
+estimated embeddings. The result also applies to the partial linear model (4) when it is assumed.
+12
+=============================
+Compared to Theorem 2, Lemma 1 suggests that the rate condition of bUcan be weakened to the
+rate condition of the linear projectionP ⊥
+bU . The conclusion of Lemma 1 is fully deterministic, and
+its proof relies on the backward error analysis in numerical linear algebra (Trefethen and Bau,
+2022). The dimension of the estimated embedding is allowed to differ from the truth, as long as
+the column space of bUcaptures essential information of the column space ofU. Analogously, it is
+possible to relax Assumption 3 to varying latent dimension settings for Theorem 2 under general
+data models. In this regard, one can consider a decomposition of lim mbUm =T+A, whereTandA
+are a sufficient statistic and an ancillary statistic, respectively, as whenUis viewed as a parameter.
+We leave such an extension as future work.
+3.2 Doubly robust semiparametric inference
+In the previous section, we showed that the target estimands eβandβare similar whenever bUis
+consistent toUup to any invertible transformation. Based on the estimated embedding bU, our
+target of estimation and inference becomeseβas defined in (6). To consider potential nonparametric
+models for the nuisance functions, in what follows, we require the estimated nuisance functionsbE[X|
+U] andbE[Y|U] to be computed from independent samples ofP n. The required independence is very
+standard in recent developments of double machine learning and causal inference (Vansteelandt and
+Dukes, 2022; Kennedy, 2024), because sample splitting and cross-fitting can be used to fulfill this
+requirement, though one can also restrict to Donsker classes to avoid sample splitting (Kennedy,
+2024).
+Before we inspect the estimation error of ebto the target estimand eβ, we introduce one extra
+assumption on the moments and consistency of nuisance estimation.
+Assumption 6(Bounded moments and consistency).There existsδ∈(0,1],M >0, such that
+∥X−E[X| bU]∥ L2(1+δ−1)
+∨ ∥X− bE[X| bU]∥ L2(1+δ−1)
+∨ ∥Y−E[Y| bU]∥ L2(1+δ−1)
+< M,
+∥E[X| bU]− bE[X| bU]∥ L2(1+δ)
+,∥∥E[Y| bU]− bE[Y| bU]∥ ∞∥L2(1+δ)
+=o P(1).
+LetO= (X, bU , Y)∈R d ×R r ×R p denote the observation when the estimated embedding
+function bfe is treated as fixed. The following theorem shows the linear expansion of the estimator
+eband gives the error bound of the residual term with high probability.
+Theorem 3(Linear expansion).Consider the above inferential procedure, suppose Assumptions 4
+and 6 hold and two nuisance functions bE[X| bU]and bE[Y| bU]are estimated from independent
+samples ofP n. Then, the estimator ebadmits a linear expansion:
+√n(eb− eβ) = √neΣ−1(Pn −P){eφ(O;P)}+ξ,
+whereeΣ =E[Cov(X| bU)]andeφis the influence function of eΣeβdefined as
+eφ(O;P) = (X−E[X| bU])((Y−E[Y|X])− eβ⊤(X−E[X| bU])) ⊤.(9)
+For anyϵ >0, there exists a constantC=C(ϵ, σ, M, L), such that with probability at least1−ϵ,
+the remainder termξsatisfies that
+∥ξ∥2,∞ ≤C{∥(P n −P){(X−E[X| bU]) ⊗2}∥op
++∥E[X| bU]− bE[X| bU]∥ L2(1+δ)
++∥∥E[Y| bU]− bE[Y| bU]∥ ∞∥L2(1+δ)
+}
++C √n{∥E[X| bU]− bE[X| bU]∥ 2
+L2
++M L∥E[Y| bU]− bE[Y| bU]∥ 2
+L2 ,∞
++∥E[Y| bU]− bE[Y| bU]∥ L2 ,∞∥E[X| bU]− bE[X| bU]∥ L2 }.
+13
+=============================
+Theorem 3 provides a non-asymptotic uniform error bound for the residual terms over multiple
+outcomes. With the law of large numbers and the consistency in Assumption 6, we know that the
+first term of the upper bound iso P(1). On the other hand, the secondary term is also negligible
+under specific rate conditions on the estimation errors of nuisances. Considering an asymptotic
+regime when viewingmandpas sequences indexed bynandn, m, p→ ∞, the above result
+suggests the asymptotic normality, as presented in the following corollary.
+Corollary 1(Doubly robust inference with estimated emebeddings).Under conditions in Theorem 3, if further, the estimation error rates of nuisance functions satisfy that∥E[X| bU]− bE[X|
+bU]∥ 2
+L2
+=o P(n− 1
+2 ),∥E[Y| bU]− bE[Y| bU]∥ 2
+L2 ,∞ =o P(n− 1
+2 ),∥E[Y| bU]− bE[Y| bU]∥ L2 ,∞∥E[X|
+bU]− bE[X| bU]∥ L2 =o P(n− 1
+2 ), then the estimator ebis asymptotically normal:
+√n(eb·j −eβ·j)→ N d(0,eΣ−1V{eφ·j(O;P)}eΣ−1)in distribution(j= 1, . . . , p).
+Furthermore, if the conditions of Theorem 2 hold withℓ m =o(n − 1
+2 ), then we have
+√n(eb·j −β ·j)→ N d(0,eΣ−1V{eφ·j(O;P)}eΣ−1)in distribution(j= 1, . . . , p).
+In the presence of the estimated embedding bUm, the influence functioneφimplicitly depends
+on the sample sizem. Therefore, establishing the asymptotic normality requires verification of the
+Lindeberg condition for a triangular array of random variables. In Corollary 1, the rate of estimation for the two nuisance functions may be slower than the parametric raten − 1
+2 , as long as each
+individual estimation rate is faster thann − 1
+4 . This flexibility enables us to employ more versatile
+machine learning algorithms for nuisance function estimation while maintaining the validity of our
+inference. Furthermore, Corollary 1 suggests that efficient influence regarding the true main effect
+βis possible when the rate of consistently estimating the embedding isℓ m =o P(n− 1
+2 ). As discussed
+above, under factor models, one hasℓ m =O P(m− 1
+2 ), this requiresn=o(m), i.e., the factor loadings
+need to be estimated from more observations than those used for the estimation and inference of eb.
+Based on Corollary 1, the data-adaptive procedure to obtain the confidence intervals and pvalues is given in Algorithm 2. To fulfill the independence assumptions, one can use cross-fitting
+to ensure that different samples are used for step 1 and step 2. When this holds, the following
+proposition shows that overall Type-I error control can be controlled at the desired level. In
+Proposition 1, when the unit vectorvis chosen to be the basis vector, it reduces to testing whether
+a specific covariate has zero association with individual outcomes.
+Proposition 1(Multiple linear hypothesis testing).Lett j = √nVn{eφ·j(O;bP)}
+1
+2bΣ−1 (eb·j − eβ·j)
+be the standardized vector. For any unit vectorv∈R d, consider the hypothesisH 0j :v ⊤β·j = 0.
+LetN p ={j|v ⊤β·j = 0, j= 1, . . . , p}be the true null hypotheses. Under the assumptions of
+Corollary 1, asm, n, p,|N p| → ∞such thatℓ m =o(n −1/2), it holds that|N p|−1P
+j∈Np 1{|v⊤tj|>
+z α
+2
+} →αin probability.
+Remark 6(Multiple testing).The condition∥∥E[Y| bU]− bE[Y| bU]∥ ∞∥L2(1+δ)
+=o P(1) in Assumption 6 controls the envelope of the regression function estimation errors. This is useful when the
+number of outcomespgrows with the sample sizen, when multiple testing procedures based on
+multiplier bootstrap can be applied to control both the family-wise error rate and the false discovery rate (Du et al., 2025b). Alternatively, one can apply the Benjamini–Hochberg procedure for
+multiple testing corrections.
+14
+=============================
+Algorithm 2Semiparametric inference for main effects
+Input:ReponsesY, covariateX, and estimated latent embedding bU.
+1:Use machine learning methods to obtain nuisance estimates bE[Y| bU] and bE[X| bU].
+2:Fit a linear regression ofY− bE[Y| bU]∼X− bE[X| bU] without an intercept to obtain an estimate ebas
+defined in (8) of eβas defined in (8).
+3:Estimate the variance of eb·j by bSj/nbased on Theorem 3, where bSj = bΣ−1Vn{eφ·j(O;bP)}bΣ−1 and
+bΣ =P n{(X− bE[X| bU]) ⊗2}.
+Output:Confidence intervals and p-values based on asymptotic null distribution eb·j
+·
+∼ N d(eβ·j,
+bSj
+n ).
+0.0
+0.5
+1.0= 0.8
+Power
+0.0
+0.2
+0.4
+T ype I Error
+0.0
+0.2
+0.4
+FDP
+0.85
+0.90
+0.95
+1.00
+Embedding Estimation Error
+100 200 300 400
+Sample Size n
+0.0
+0.5
+1.0= 1.0
+100 200 300 400
+Sample Size n
+0.0
+0.2
+0.4
+100 200 300 400
+Sample Size n
+0.0
+0.2
+0.4
+100 200 300 400
+Sample Size n
+0.7
+0.8
+0.9
+Method GLM (X) GLM (X, U) PII (X, U) PII (X, U)
+Figure 4:Simulation results with 500 surrogate control outcomes out of a total of 1000 outcomes. ForPii,
+the nuisance functions are estimated using random forests. The data model is the Logistic regression model.
+The first and second rows have noise levelsσ ϵ = 0.8 andσ ϵ = 1, respectively, for the latent variables.
+4 Simulation
+We generate the data from generalized partial linear models. The covariateX∈Ris sampled
+fromN(0,1); the latent variableU=Xα+ϵ∈R r is a linear function ofX, wherer= 10,
+α1j ∼Unif(−1,1) andϵ j ∼ N(0, σ 2
+ϵ ) independently forj∈[r]; and the response is generated
+from generalized linear models with a Logistic link logit(E[Y|X, U]) =Xβ+U η, whereβ 1j ∼
+2×Bernoulli(0.2) and √r·η ij ∼Unif(−1,1) independently fori∈[r] andj∈ {1, . . . , p}. We
+generatep= 1000 outcomes and use 500 null outcomes as the surrogate outcomes.
+We evaluate four methods: (1)Glm(X): naive generalized linear models that use Logistic
+regression that only uses observed covariateXto predictY; (2)Glm(X, U): oracle Logistic
+regression that uses both observed covariateXand latent variableUto predictY; (3)Pii(X, U):
+the proposed post-integrated inference method that uses observed covariateXand latent embedding
+Uto predictY; and (4)Pii(X, bU): the proposal method that uses the firstrPCs of the outcome
+matrix are selected as bU.
+ForPii, we use the random forest to estimate the nuisance functionsE[X|U],E[Y|X, U], and
+E[g(E[Y|X, U])|U] and apply extrapolated cross-validation (Ecv) (Du et al., 2024) to select the
+hyperparameter that minimizes the estimated mean squared error.Ecvallows us to use a smaller
+number of trees for estimating the out-of-sample prediction errors based on out-of-bag observations
+and extrapolate the risk estimation up to a larger number of trees consistently without sample
+splitting. In our experiment, we use 25 trees to perform ECV and the hyperparameters we consider
+include: ‘max depth’ in{1,3,5}for the depth of each tree, ‘max samples’ in{0.25,0.5,0.75,1}for
+bootstrap samples and the number of trees in{1, . . . ,50}.
+To compare the performance of different methods, the power, type-I error, and false discovery
+15
+=============================
+proportion (FDP) for hypothesis testing are analyzed. For both the type-I error and power, we set
+the significance level to be 0.05. For FDP, we use the Benjamini-Hochberg procedure with FDR
+controlled at 0.05. As shown in the first two columns of Figure 4, theGlm-naiveregression method
+fails to control the inflated type-I error, resulting in numerous false positives. Furthermore, as the
+sample size increases, this method becomes even more anti-conservative. Conversely, theGlmoracleregression method exhibits tight control over type-I error, as expected. When the latent
+embeddingUis known, we observe thatPiialso effectively controls type-I error. Additionally, under
+certain conditions,Piiprovides greater power than theGlm-oracle. This may be attributed to
+Pii’s ability to address the effect of collinearity betweenXandUon the nonlinear outcome models
+through a two-step procedure, whereasGlm-oracledoes not, leading to conservative results; see
+Section F.1 for more discussions.
+When the latent embeddingUis unknown, we evaluate the performance of the estimated bU.
+As shown in the third panel of Figure 4, the error of embedding projection matrix∥P bU −P U ∥op
+decreases rapidly as the sample sizenincreases. WhenUcan be well approximated,Piiexperiences
+a slightly inflated type-I error because it targets the modified main effecteβinstead of the true effect
+β. However, the statistical error remains reasonable, the FDP is controlled at the desired level, and
+Piiachieves greater power compared to the oracleGlmin many cases. Lastly,Piiexhibits greater
+power when the conditional variation ofXgivenUis large (i.e.,V(ϵ) is relatively larger than the
+linear projected signal strength∥γ∥). One could potentially use the ratio of these two quantities
+as a metric to quantify the level of confounding.
+Finally, we assessed the robustness ofPiito misspecified surrogate controls. We simulated
+two scenarios: one where the control set was contaminated with non-null genes, and another where
+controls were selected empirically based on outcome variability. As shown in Figure F2,Piidemonstrates strong robustness in both settings, maintaining excellent error control with minimal loss
+of power. This underscores the method’s practical reliability when the set of surrogate controls is
+imperfectly defined.
+5 Application on single-cell CRISPR data analysis
+BackgroundIn a recent study by Lalli et al. (2020), the molecular mechanisms of genes associated with neurodevelopmental disorders, particularly Autism Spectrum Disorder (ASD), were
+investigated using a modified CRISPR-Cas9 system. Experiments focused on 13 ASD-linked gene
+knockdowns in Lund Human Mesencephalic neural progenitor cells, with gene expression changes
+assessed through single-cell RNA sequencing. The progression of neuronal differentiation was estimated via a pseudotime trajectory (Figure F3), revealing that some genetic perturbations impact
+this progression.
+While CRISPR screens are experiments, they exhibit a crucial observational nature at the
+single-cell level. The “treatment” (the presence of a specific guide RNA in a cell) is only identified
+post hoc from sequencing. Therefore, factors that correlate with both the guide’s presence and the
+outcome, such as cell size, cycle stage, and microenvironment heterogeneity, can act as confounders
+or mediators; see Remark F.1 for more discussions. To address these challenges, we use 4000 lowly
+variable genes as surrogate control outcomes for adjustment, focusing on 4163 highly variable genes
+for differential expression analysis on 8320 cells. The data preprocessing procedure is detailed in
+Section F.2.
+Compared methods and embedding estimation.We compare the proposed method with
+four methods for hypothesis testing: (1)Glm: Score tests based on generalized linear models with
+Negative Binomial likelihood and log link function. The covariance matrix is estimated using the
+HC3-type robust estimator. This method does not adjust for potential confounding effects. (2)
+Ruv4: A heuristic method proposed by Gagnon-Bartsch and Speed (2012) that uses principal
+16
+=============================
+Density
+PII with PCA PII with RUV4
+4
+ 2
+ 0 2 4
+t statistics
+Density
+PII with CATE (NC)
+4
+ 2
+ 0 2 4
+t statistics
+PII with CATE (RR)
+Figure 5:Histogram oft-statistics ofPTENperturbation by different methods. PCA with 50 components,
+Ruv4,Cate-nc, andCate-rr.
+components on the residual matrix of regressing the surrogate control outcomes on the covariate
+of interest to estimate the latent embeddings. Based on heuristic calculations, the authors claim
+that the RUV-4 estimator has approximately the oracle variance. (3)Cate-nc: The deconfounding methodCateproposed by Wang et al. (2017) with surrogate controls, which uses maximum
+likelihood estimation to estimate the latent embedding. Under simplified Gaussian linear models,
+they show that their estimator has asymptotic type I error control when the number of surrogate
+controls is large. (4)Cate-rr: A variant ofCatemethod (Wang et al., 2017) with robust regression, which is similar to the heuristic algorithm LEAPP (Sun et al., 2012) and utilizes the sparsity
+of effects to estimate the latent embeddings.
+ForPii, we first estimate the cell embeddings bUusing one of four methods (PCA,Ruv4,Catenc, orCate-rr) on the full dataset. We do not use sample splitting for this step, as our goal is to
+use all available information to construct the best possible embeddings. Consequently, our target
+estimand is eβ. The nuisance functions, including bE[X| bU] and bE[Y| bU], are then estimated using
+random forests, following the same procedure detailed in the previous simulation section. The first
+three methods use surrogate control to estimate the embedding, while the last is only valid under
+the sparsity assumption on the effects. Before running PCA, we follow the preprocessing procedure
+in single-cell data analysis to adjust the library size of each cell to be 104, add one pseudo count, and
+take the logarithm. We then select the top 50 principal components as the estimated embeddings.
+For the last three embedding estimation methods, we supply all 13086 genes as input, specify the
+set of pseudo-surrogate control genes when applicable, and set the number of factors to 10, a value
+commonly used by researchers based on empirical evidence. Our sensitivity analyses show similar
+results with different numbers of factors or surrogate control outcomes in Section F.2.
+ResultsThe study by Lalli et al. (2020) indicates that some perturbations affect changes in
+gene expressions along pseudotime, potentially altering development speed. Using pseudotime as
+a covariate allows us to examine if perturbations explain effects beyond developmental changes;
+see Section F.2 for the extended background of the data. Biologically, we expect more signals on
+17
+=============================
+( a )
+( b )
+( c )
+( d )
+Figure 6:Summary of significant genes (p-values<0.05) associated withPTENperturbation by different
+confounder adjustment methods. (a) Upset plot of discoveries by three methods:Ruv4,Cate-nc, and
+Cate-rr, as in Figure F5. (b) Upset plot of discoveries byPiiwith embedding estimated by three methods:
+Ruv4,Cate-nc, andCate-rr, as in Figure 5. (c) The Venn plot of two sets of discoveries. One set includes
+276 common discoveries byRuv4,Cate-nc, andCate-rr, while the other includes 203 common discoveries
+byPiiwith the same estimated embeddings by the three methods. (d) Gene ontology analysis of 137 distinct
+discoveries byPii.
+pseudotime states (Figure F4) than on perturbation conditions.
+We focus on the target genePTEN, which is crucial in neural development and differentiation
+and influences other genes in a cascading manner when it is knocked down (Lalli et al., 2020).
+Examining the empirical distribution of test statistics for perturbation conditions usingGlmreveals
+conservative results for genes likeCTNND2,MECP2, andMYT1L(Figure F5). This suggests that
+Glmwithout adjusting for hidden confounders leads to biased hypothesis testing.Piicorrects
+these biases (Figure 2, Figure 5), and even PCA-based simple embedding estimation effectively
+calibrates test distributions. Comparing methodsRuv4,Cate-nc,Cate-rrwithPii, we seePii
+reduces distinct discoveries from 45.6% to 38.8% (Figure 6(a)), indicating more coherent outcomes
+withPii.
+To further assess the biological significance of the discoveries, we examine 276 and 203 common
+discoveries (Figure 6(a) and Figure 6(b)). Significant discrepancies are noted (Figure 6(c)). The
+associated gene ontology terms on biological processes usingclusterProfilerpackage with default
+false discovery control threshold (Yu et al., 2012) reveal that, unlike the 210 genes fromRuv4,
+Cate-nc, andCate-rr, which had no associated GO terms, the 137 genes unique toPiialign
+with ribosome-related processes (Figure 6(d)), supporting studies onPTEN’s impact on these
+processes (Liang et al., 2017; Cheung et al., 2023).
+18
+=============================
+6 Discussion
+Extending beyond the CRISPR analysis demonstrated in the previous section, our method is
+broadly applicable to purely observational single-cell data. For instance, the method is well-suited
+to assess the effects of a discrete exposure, like cell type or a developmental branching event, or
+a continuous exposure, such as the expression of a particular gene, while accounting for unwanted
+variations. Importantly, these estimates can be interpreted as causal effects when the necessary
+identifying assumptions are satisfied.
+A potential concern of the proposed method is whether the estimated embeddings might act as
+colliders, especially if bUis influenced by bothXandY Cc. However, our fundamental assumption
+is thatY C is driven by a low-dimensional embeddingUbut not the covariateX, which inherently
+mitigates the risk of bUbecoming a collider. If this foundational assumption does not hold, the
+direct effect estimand (5) might not align with researchers’ interests, necessitating the use of domain
+knowledge to identify and investigate alternative target estimands.
+Our paper focuses on design-free deconfounding with surrogate control outcomes, though other
+strategies exist (detailed comparison in Section B). While our framework allows for flexible machine
+learning algorithms, it introduces computational complexity, especially with increasing outcomes
+and hyperparameter tuning. For practical applications, specialized models like variational autoencoders for joint outcome function fitting (Du et al., 2022; Moon et al., 2025) and efficient
+cross-validation methods can be beneficial.
+Further extensions involve incorporating interaction effects (Vansteelandt and Dukes, 2022),
+developing tests for nonparametric confounding (Miao et al., 2018). Explorations into settings with
+high-dimensional latent embeddings and covariates (Miao et al., 2023; Zeng et al., 2024) could also
+be of interest. In simulation and real data analysis, we use misspecified surrogate control outcomes
+and pseudo-surrogate control outcomes, which can be viewed as one variant of the synthetic control
+approaches (Abadie et al., 2010). Providing theoretical guarantees for the valid construction of
+surrogate control outcomes from data remains an area of practical interest.
+Supplement
+Related work, comparison with related deconfounding strategies, proofs of all results stated in
+the main text, experiment details, and extra results are given in the supplement. The code for
+reproducing the results of this paper can be found athttps://github.com/jaydu1/PII.
+References
+Abadie, A., Diamond, A., and Hainmueller, J. (2010). Synthetic control methods for comparative case studies: Estimating the effect of california’s tobacco control program.Journal of the
+American statistical Association, 105(490):493–505.
+Adams, J. and Hansen, N. R. (2024). Substitute adjustment via recovery of latent variables.arXiv
+preprint arXiv:2403.00202.
+Andrews, I., Stock, J. H., and Sun, L. (2019). Weak instruments in instrumental variables regression: Theory and practice.Annual Review of Economics, 11(1):727–753.
+Antonsson, S. E. and Melsted, P. (2024). Batch correction methods used in single cell rna-sequencing
+analyses are often poorly calibrated.bioRxiv, pages 2024–03.
+Bai, J. and Li, K. (2012). Statistical analysis of factor models of high dimension.The Annals of
+Statistics, pages 436–465.
+19
+=============================
+Bai, J. and Ng, S. (2002). Determining the number of factors in approximate factor models.
+Econometrica, 70(1):191–221.
+Berk, R., Buja, A., Brown, L., George, E., Kuchibhotla, A. K., Su, W., and Zhao, L. (2021).
+Assumption lean regression.The American Statistician.
+Biau, G. (2012). Analysis of a random forests model.The Journal of Machine Learning Research,
+13(1):1063–1095.
+Billingsley, P. (1995).Probability and measure. Wiley Series in Probability and Statistics. Wiley.
+Bing, X., Cheng, W., Feng, H., and Ning, Y. (2023). Inference in high-dimensional multivariate
+response regression with hidden variables.Journal of the American Statistical Association, pages
+1–12.
+Bing, X., Ning, Y., and Xu, Y. (2022). Adaptive estimation in multivariate response regression
+with hidden variables.The Annals of Statistics, 50(2):640–672.
+Chen, J., Li, P., and Fu, Y. (2012). Inference on the order of a normal mixture.Journal of the
+American Statistical Association, 107(499):1096–1105.
+Chen, Y., Li, X., and Zhang, S. (2020). Structured latent factor analysis for large-scale data: Identifiability, estimability, and their implications.Journal of the American Statistical Association,
+115(532):1756–1770.
+Chernozhukov, V., Chetverikov, D., Demirer, M., Duflo, E., Hansen, C., Newey, W., and Robins,
+J. (2018). Double/debiased machine learning for treatment and structural parameters: Double/debiased machine learning.The Econometrics Journal, 21(1).
+Cheung, S. K., Kwok, J., Or, P. M., Wong, C. W., Feng, B., Choy, K. W., Chang, R. C., Burbach, J. P. H., Cheng, A. S., and Chan, A. M. (2023). Neuropathological signatures revealed
+by transcriptomic and proteomic analysis in pten-deficient mouse models.Scientific Reports,
+13(1):6763.
+Ding, P. (2021). The frisch–waugh–lovell theorem for standard errors.Statistics & Probability
+Letters, 168:108945.
+Du, J.-H., Cai, Z., and Roeder, K. (2022). Robust probabilistic modeling for single-cell multimodal
+mosaic integration and imputation via scvaeit.Proceedings of the National Academy of Sciences,
+119(49):e2214414119.
+Du, J.-H., Patil, P., Roeder, K., and Kuchibhotla, A. K. (2024). Extrapolated cross-validation for
+randomized ensembles.Journal of Computational and Graphical Statistics, pages 1–12.
+Du, J.-H., Wasserman, L., and Roeder, K. (2025a). Simultaneous inference for generalized linear
+models with unmeasured confounders.Journal of the American Statistical Association, pages
+1–15.
+Du, J.-H., Zeng, Z., Kennedy, E. H., Wasserman, L., and Roeder, K. (2025b). Causal inference
+for genomic data with multiple heterogeneous outcomes.Journal of the American Statistical
+Association, pages 1–24.
+Gagnon-Bartsch, J. A. and Speed, T. P. (2012). Using control genes to correct for unwanted
+variation in microarray data.Biostatistics, 13(3):539–552.
+20
+=============================
+Galbraith, J. W. and Zinde-Walsh, V. (2020). Simple and reliable estimators of coefficients of interest in a model with high-dimensional confounding effects.Journal of econometrics, 218(2):609–
+632.
+Hao, Y., Hao, S., Andersen-Nissen, E., III, W. M. M., Zheng, S., Butler, A., Lee, M. J., Wilk,
+A. J., Darby, C., Zagar, M., Hoffman, P., Stoeckius, M., Papalexi, E., Mimitou, E. P., Jain, J.,
+Srivastava, A., Stuart, T., Fleming, L. B., Yeung, B., Rogers, A. J., McElrath, J. M., Blish, C. A.,
+Gottardo, R., Smibert, P., and Satija, R. (2021). Integrated analysis of multimodal single-cell
+data.Cell.
+H¨ ardle, W., Liang, H., and Gao, J. (2000).Partially linear models. Springer Science & Business
+Media.
+H¨ ardle, W., Mammen, E., and M¨ uller, M. (1998). Testing parametric versus semiparametric modeling in generalized linear models.Journal of the American Statistical Association, 93(444):1461–
+1474.
+Howe, G. W. and Brown, C. H. (2023). Retrospective psychometrics and effect heterogeneity in
+integrated data analysis: Commentary on the special issue.Prevention Science, 24(8):1672–1681.
+Imbens, G. W. and Rubin, D. B. (2015).Causal inference in statistics, social, and biomedical
+sciences. Cambridge University Press.
+Jaglin, X. H., Poirier, K., Saillour, Y., Buhler, E., Tian, G., Bahi-Buisson, N., Fallet-Bianco, C.,
+Phan-Dinh-Tuy, F., Kong, X. P., Bomont, P., et al. (2009). Mutations in theβ-tubulin gene
+tubb2b result in asymmetrical polymicrogyria.Nature genetics, 41(6):746–752.
+Jia, Q., Nie, H., Yu, P., Xie, B., Wang, C., Yang, F., Wei, G., and Ni, T. (2019). Hnrnpa1-mediated
+3’ utr length changes of hn1 contributes to cancer-and senescence-associated phenotypes.Aging
+(Albany NY), 11(13):4407.
+Johnson, W. E., Li, C., and Rabinovic, A. (2007). Adjusting batch effects in microarray expression
+data using empirical bayes methods.Biostatistics, 8(1):118–127.
+Kennedy, E. H. (2024). Semiparametric doubly robust targeted double machine learning: a review.
+Handbook of Statistical Methods for Precision Medicine, pages 207–236.
+Kim, K., Li, B., Yu, Z., and Li, L. (2020). On post dimension reduction statistical inference.Annals
+of Statistics, 48(3):1567–1592.
+Lalli, M. A., Avey, D., Dougherty, J. D., Milbrandt, J., and Mitra, R. D. (2020). High-throughput
+single-cell functional elucidation of neurodevelopmental disease–associated genes reveals convergent mechanisms altering neuronal differentiation.Genome research, 30(9):1317–1331.
+Leek, J. T., Johnson, W. E., Parker, H. S., Jaffe, A. E., and Storey, J. D. (2012). The sva
+package for removing batch effects and other unwanted variation in high-throughput experiments.
+Bioinformatics, 28(6):882–883.
+Lehmann, E. L. and Scheff´ e, H. (2012).Completeness, similar regions, and unbiased estimation—part II. Springer.
+Li, T., Zhang, Y., Patil, P., and Johnson, W. E. (2023). Overcoming the impacts of two-step batch
+effect correction on gene expression estimation and inference.Biostatistics, 24(3):635–652.
+Liang, H., Chen, X., Yin, Q., Ruan, D., Zhao, X., Zhang, C., McNutt, M. A., and Yin, Y. (2017).
+Ptenβis an alternatively translated isoform of pten that regulates rdna transcription.Nature
+communications, 8(1):1–14.
+21
+=============================
+Luecken, M. D., B¨ uttner, M., Chaichoompu, K., Danese, A., Interlandi, M., M¨ uller, M. F., Strobl,
+D. C., Zappia, L., Dugas, M., Colom´ e-Tatch´ e, M., et al. (2022). Benchmarking atlas-level data
+integration in single-cell genomics.Nature methods, 19(1):41–50.
+Luo, X. and Wei, Y. (2018). Batch effects correction with unknown subtypes.Journal of the
+American Statistical Association.
+Ma, R., Sun, E. D., Donoho, D., and Zou, J. (2024). Principled and interpretable alignability
+testing and integration of single-cell data.Proceedings of the National Academy of Sciences,
+121(10):e2313719121.
+Mammen, E., Rothe, C., and Schienle, M. (2012). Nonparametric regression with nonparametrically
+generated covariates.The Annals of Statistics, pages 1132–1170.
+Miao, W., Geng, Z., and Tchetgen Tchetgen, E. J. (2018). Identifying causal effects with proxy
+variables of an unmeasured confounder.Biometrika, 105(4):987–993.
+Miao, W., Hu, W., Ogburn, E. L., and Zhou, X.-H. (2023). Identifying effects of multiple treatments
+in the presence of unmeasured confounding.Journal of the American Statistical Association,
+118(543):1953–1967.
+Miao, W., Shi, X., Li, Y., and Tchetgen Tchetgen, E. J. (2024). A confounding bridge approach for
+double negative control inference on causal effects.Statistical Theory and Related Fields, pages
+1–12.
+Moon, H., Du, J.-H., Lei, J., and Roeder, K. (2025). Augmented doubly robust post-imputation
+inference for proteomic data.The Annals of Applied Statistics, 19(2).
+Newey, W. K. and Robins, J. R. (2018). Cross-fitting and fast remainder rates for semiparametric
+estimation.arXiv preprint arXiv:1801.09138.
+Paddock, S. M., Franco, C., Breidt, F. J., and Betancourt, B. (2024). Statistical data integration
+for health policy evidence-building.Annual Review of Statistics and Its Application, 12.
+Patil, P., Du, J.-H., and Kuchibhotla, A. K. (2023). Bagging in overparameterized learning: Risk
+characterization and risk monotonization.Journal of Machine Learning Research, 24(319):1–113.
+Robins, J., Li, L., Tchetgen, E., van der Vaart, A., et al. (2008). Higher order influence functions
+and minimax estimation of nonlinear functionals. InProbability and statistics: essays in honor
+of David A. Freedman, volume 2, pages 335–422. Institute of Mathematical Statistics.
+Robins, J. M., Mark, S. D., and Newey, W. K. (1992). Estimating exposure effects by modelling
+the expectation of exposure conditional on confounders.Biometrics, pages 479–495.
+Robinson, P. M. (1988). Root-n-consistent semiparametric regression.Econometrica: Journal of
+the Econometric Society, pages 931–954.
+Rosenbaum, P. R. (1989). The role of known effects in observational studies.Biometrics, pages
+557–569.
+Scornet, E., Biau, G., and Vert, J.-P. (2015). Consistency of random forests.The Annals of
+Statistics, pages 1716–1741.
+Severini, T. A. and Staniswalis, J. G. (1994). Quasi-likelihood estimation in semiparametric models.
+Journal of the American statistical Association, 89(426):501–511.
+22
+=============================
+Shi, X., Miao, W., Nelson, J. C., and Tchetgen Tchetgen, E. J. (2020). Multiply robust causal inference with double-negative control adjustment for categorical unmeasured confounding.Journal
+of the Royal Statistical Society Series B: Statistical Methodology, 82(2):521–540.
+Shi, X., Pan, Z., and Miao, W. (2023). Data integration in causal inference.Wiley Interdisciplinary
+Reviews: Computational Statistics, 15(1):e1581.
+Sun, Y., Zhang, N. R., and Owen, A. B. (2012). Multiple hypothesis testing adjusted for latent
+variables, with an application to the agemap gene expression data.The Annals of Applied
+Statistics, pages 1664–1688.
+Tran, H. T. N., Ang, K. S., Chevrier, M., Zhang, X., Lee, N. Y. S., Goh, M., and Chen, J. (2020).
+A benchmark of batch-effect correction methods for single-cell rna sequencing data.Genome
+biology, 21:1–32.
+Trefethen, L. N. and Bau, D. (2022).Numerical linear algebra. SIAM.
+Vansteelandt, S. and Dukes, O. (2022). Assumption-lean inference for generalised linear model
+parameters.Journal of the Royal Statistical Society Series B: Statistical Methodology, 84(3):657–
+685.
+Wang, J., Zhao, Q., Hastie, T., and Owen, A. B. (2017). Confounder adjustment in multiple
+hypothesis testing.The Annals of Statistics, 45(5):1863.
+Windmeijer, F., Liang, X., Hartwig, F. P., and Bowden, J. (2021). The confidence interval method
+for selecting valid instrumental variables.Journal of the Royal Statistical Society Series B:
+Statistical Methodology, 83(4):752–776.
+Yang, S., Kim, J. K., and Song, R. (2020). Doubly robust inference when combining probability
+and non-probability samples with high dimensional data.Journal of the Royal Statistical Society
+Series B: Statistical Methodology, 82(2):445–465.
+Yu, G., Wang, L.-G., Han, Y., and He, Q.-Y. (2012). clusterprofiler: an r package for comparing
+biological themes among gene clusters.Omics: a journal of integrative biology, 16(5):284–287.
+Zeng, Z., Balakrishnan, S., Han, Y., and Kennedy, E. H. (2024). Causal inference with highdimensional discrete covariates.arXiv preprint arXiv:2405.00118.
+Zhang, Z., Mathew, D., Lim, T., Mason, K., Martinez, C. M., Huang, S., Wherry, E. J., Susztak,
+K., Minn, A. J., Ma, Z., et al. (2023). Signal recovery in single cell batch integration.bioRxiv.
+Zhou, Y., Tang, D., Kong, D., and Wang, L. (2024). Promises of parallel outcomes.Biometrika,
+111(2):537–550.
+23
+=============================
+Supplementary Material
+The appendix includes related work, comparisons with related deconfounding strategies, proof
+of all the theoretical results, and extra experiment results. The outline of the appendix and the
+summary of the notation are given below.
+OutlineThe structure of the appendix is listed below:
+Appendix Content
+Section A Related work.
+Section B B.1 Comparisons with design-based deconfounding strategies.
+B.2 Comparisons with sparsity-based deconfounding strategies.
+Section C Proof of Theorem 1.
+Section D
+D.1 Proof of Theorem 2.
+D.2 Proof of Lemma 1.
+D.3 Auxiliary lemmas: Lemma D.1, D.2, and D.3.
+Section E
+E.1 Proof of Theorem 3 and Corollary 1.
+E.2 Proof of Proposition 1.
+E.3 DR inference with nonlinear link function: Theorem E.1.
+E.4 Auxiliary lemmas: Lemma E.1, E.2, E.3 and E.4.
+Section F F.1 Experiment details and extra results on simulation.
+F.2 Experiment details and extra results on real data.
+24
+=============================
+NotationThroughout our exposition, we will use the following notational conventions. We use
+uppercase letters for random variables/vectors (e.g.,Y, X, U) and lowercase letters for sample vectors, respectively (e.g.,y, x, u). For a matrixβ∈R d×p, itsjth column is denoted byβ ·j. Sets are
+denoted by calligraphic uppercase letters (A,C). Bold font is only used to denote design matrices
+and response matrices (e.g.,Y,X,U) whose first dimension equals the sample size. For a setA,
+let|A|be its cardinality.
+For a random vectorX∈R p,P X denotes the projection inL 2. For any matrixA∈R n×p
+with full column rank, letP A =A(A ⊤A)−1A⊤ andP ⊥
+A =I p −P A be the orthogonal projection
+matrices on theA’s column space and its orthogonal space, respectively. For any square matrix
+A∈R n×n,λ i(A) denotes itsith eigenvalue. The Gram matrix ofA ⊤ is denoted byA ⊗2 =AA ⊤.
+Matrix Hadamard product is denoted by⊙. For two symmetric matricesA, B∈R n×n, we write
+thatA⪯B(A⪰B) ifB−A(A−B) is positive semi-definite. Fora∈R m,∥a∥ q denotes the
+ℓq-norm forq= 1, . . . ,∞. Fora∈R m,A∈R m×n,∥a∥and∥A∥denote theℓ 2-norm and operator
+norm, respectively. The condition number ofAis defined asκ(A) =∥A∥∥A −1∥. For any random
+vectorX, itsL q norm is defined as∥X∥ Lq =E[∥X∥ q
+q]1/q forq= 1, . . . ,∞.
+LetP,P n, and bPdenote the joint probability measure of the data, the empirical measure for
+a sample sizen, and the “plug-in” estimated measure, where the unknown nuisance functions are
+replaced by their machine learning estimates. For (potentially random) measurable functionsf,
+we denote expectations with respect toZalone byPf(Z) =
+R
+fdPand with respect to bothZ
+and the observations wherefis fitted on byE[f(Z)], and the empirical expectation is denoted by
+Pnf(Z) = 1
+n
+Pn
+i=1 f(Z i) forZ 1, . . . , Zn
+i.i.d.∼P. The notation √n(Pn −P)fdenotes the √n-scaled
+empirical processn −1/2Pn
+i=1(f(O i)−E[f(O i)]). Similarly, the population and empirical variances
+(or covariances) are denoted byVandV n, respectively. The identity map is denoted byI. We
+write the (conditional)L p norm offas∥f∥ Lp =
+R
+f(z) p dP(z)
+1/p forp≥1.
+We use “o” and “O” to denote the little-o and big-O notations and let “o P” and “O P” be their
+probabilistic counterparts over all randomnesses. For sequences{a n}and{b n}, we writea n ≪b n
+orb n ≫a n ifa n =o(b n);a n ≲b n orb n ≳a n ifa n =O(b n); anda n ≍b n ifa n =O(b n) and
+bn =O(a n). Fora, b∈R, we writea∨b= max{a, b}anda∧b= min{a, b}.
+25
+=============================
+A Related work
+Batch correction and data integration.Large-scale single-cell transcriptomic datasets often
+include samples that span locations, laboratories, and conditions, leading to complex, nested batch
+effects in data (Tran et al., 2020; Luecken et al., 2022). Batch correction specifically targets the
+removal of unwanted variation due to differences in batches within a single study, ensuring that
+the remaining data is comparable and reflects true biological differences. On the other hand, data
+integration focuses on combining and harmonizing multiple datasets to enhance statistical power
+and provide a more comprehensive analysis, dealing with both batch effects and between-dataset
+heterogeneity. Despite these differences, batch correction and data integration share the common
+goal of removing unwanted variation and preserving biological variation (Zhang et al., 2023). The
+integrated data is then used for downstream analysis, such as dimension reduction, clustering, and
+differentially expressed gene testing. Integrated cellular profiles are typically represented as an
+integrated graph, a joint embedding, or a corrected response matrix. The main focus of the current
+paper is on the last category.
+Despite the efforts from the computational biology and machine learning community to achieve
+better predictive power and data alignment, most existing batch correction methods are shown
+to be poorly calibrated (Antonsson and Melsted, 2024; Ma et al., 2024). For statistical inference,
+many heuristic methods have been proposed to remove the batch effects and unwanted variations in
+the past decade. Leading examples include Remove Unwanted Variation (RUV) (Gagnon-Bartsch
+and Speed, 2012) and Surrogate Variable Analysis (SVA) (Leek et al., 2012). RUV/SVA uses
+estimated factors of unwanted variation from unadjusted data, which works even if the batch
+design is unknown. When the batch design is known, two-step procedures for batch correction have
+also been proposed under parametric or mixture models (Li et al., 2023; Luo and Wei, 2018).
+Unmeasured confounders adjustment and negative control outcomes.Over the past
+decades, researchers have been exploring methods to address the issue of unmeasured confounders
+in statistical analysis. In the presence of multiple outcomes, deconfounding techniques primarily employ two strategies: incorporating known negative control outcomes or leveraging sparsity
+assumptions (Wang et al., 2017); while there is also another line of research on proximal causal
+inference, which uses both negative control outcomes and/or exposures for deconfounding (Miao
+et al., 2018). For a comprehensive review of the literature on sparsity-based methods, readers are
+directed to Du et al. (2025a) and Zhou et al. (2024). This paper focuses on the negative control
+approach in the context of multiple outcomes.
+Most existing works on confounder adjustment presume the knowledge of causal structure when
+the unobserved variableUis a mediator (Wang et al., 2017) and whenUis a confounder Miao et al.
+(2023), corresponding to Figure 3(a) and Figure 3(b), respectively. Recently developed sparsitybased methods by Bing et al. (2023); Du et al. (2025a) have tried to relax this assumption to allow
+for a more flexible relationship betweenXandU. In particular, each entry ofUcan belong to
+different cases in Figure 3.
+Negative control outcomes are used in observational studies under the key assumption that
+exposure has no causal effect on these outcomes. Rosenbaum (1989) demonstrated that negative
+control outcomes can be employed to test for the presence of hidden confounding in observational
+studies. By introducing an additional variable known as a negative control exposure, Miao et al.
+(2018) further showed that the average causal effect can be identified nonparametrically. Building
+upon this work, Shi et al. (2020) developed a semiparametric inference procedure specifically for
+scenarios involving a categorical latent confounder and a binary exposure. Under linear latent
+models, Galbraith and Zinde-Walsh (2020) use principal components of a set of potential controls
+to adjust for unmeasured confounding effects. Under nonparametric models for a single outcome
+and multiple treatments Miao et al. (2023) derive nonparametric identification conditions.
+26
+=============================
+Assumption-lean semiparametric inference.There is increasing interest in deriving assumptionlean inference by using projection-based estimators (Berk et al., 2021) or semiparametric estimators
+(Vansteelandt and Dukes, 2022). The inferential problems we considered are also related to twostage inference problems, such as post-sufficient dimension reduction inference (Kim et al., 2020),
+post-imputation inference (Moon et al., 2025), and inference with substituted covariate (Adams
+and Hansen, 2024) or nonparametrically generated covariates (Mammen et al., 2012). While these
+related methods offer valuable insights into two-stage inference processes, they do not directly
+extend to address the challenges encountered in post-integrated inference problems.
+27
+=============================
+B Comparisons with related deconfounding approaches
+B.1 Design-based approaches
+As mentioned in the introduction, our paper mainly focuses on design-free data integration approaches. However, it is possible to relate the design-based approaches to design-free approaches
+so that the proposed method can be applied, as we discuss below. Design-based data integration
+approaches, such as Combat (Johnson et al., 2007) and BUS (Luo and Wei, 2018), are usually
+based on a linear model:
+Yj =α j +Xβ j +γ Bj +ϵ Bj (j= 1, . . . , p),
+whereα j, βj ∈Rare coefficients for common variations whileγ Bj ∈Ris the location andϵ Bj ∈R
+is a mean-zero noise with scale differences across batches, respectively, for batchB∈[n B −1] (with
+groupB= 0 being the baseline andγ 0j = 0) andn B is the total number of batches. This implies
+that
+E[Yj |X, B] =α j +Xβ j +γ Bj (j= 1, . . . , p).
+LetU B ∈ {0,1} nB be the one-hot vector with only theB-th entry being one and zero elsewhere.
+Then, we can rewrite the above as
+E[Y|X, U B] =α+β ⊤X+f(U B)
+wheref(U B) =γ ⊤UB andγ= [γ bj]b∈[nB],j∈[p]. In other words, the location-and-scale model
+considered by Johnson et al. (2007) and Luo and Wei (2018) is a special case of partial linear
+models with heterogeneous noises, though they have utilized empirical Bayes shrinkage to improve
+the estimates. For this reason, a generalized least square approach could be used to improve
+Combat, as suggested by Li et al. (2023).
+In fact, when the additive noises are normal, we can decompose the noise asϵ Bj =U ϵ +Z j for
+B >0 such thatU ϵ ⊥ ⊥ϵ′
+j andϵ ′
+j
+d=ϵ 0j. To see this, defineτ 2 =V(ϵ Bj) andσ 2 =V(ϵ 0j). Without
+loss of generality, we assumeϵ 0j ≤min b∈[nB] ϵbj so thatτ 2 ≥σ 2. If we defineU ϵ = 1
+τ(τ 2−σ2) ϵBj +Z j
+andϵ ′
+j =ϵ Bj −U ϵ, whereZ j ∼ N(0, σ2
+(τ 2−σ2)2 ) is independent ofϵ Bj, thenU ϵ andϵ Bj −U ϵ are
+independent because Cov(U ϵ, ϵBj −U ϵ) = (τ 2(τ 2 −σ 2)2)−1V(ϵBj)−V(Z j) = 0. Here, we use the
+fact that two jointly normal random variables are independent if they are uncorrelated. In other
+words, we can rewrite the above model as
+E[Y|X, U] =α+β ⊤X+f(U),
+wheref(U) = [γ,1{B >0}] ⊤UandU= [U B, Uϵ]. By absorbing part of the randomness of the
+additive noises intoU, we convert the problem with heterogeneous noises into one with homogeneous
+noises studied in the current paper.
+B.2 Unknown negative control outcomes
+In this paper, we have focused on negative control outcomes to remove unwanted variations. When
+the negative control outcomes are unknown in advance, there are still possibilities to estimate
+the latent embedding and provide valid inferences. However, this typically requires extra sparsity
+assumptions on the effects of the covariate on multiple outcomes rather than utilizing the negative
+control outcomes. To illustrate the idea, we consider the following partial linear model:
+E[Y|X, U] =β ⊤X+h(U).
+28
+=============================
+Many methods start from the projected model
+E[P ⊥
+X Y|X, U] =P ⊥
+X h(U).(S10)
+If the functionP ⊥
+X hhas a good structure, then one may be able to recoverUfromP ⊥
+X Y. Alternatively, we can linearize the problem and seek partial recovery of the effect, as demonstrated
+below.
+Example 1(Linear models).Ifhis a linear function such thath:U7→η ⊤Uforη∈R r×p, then
+Y= [β η] ⊤
+X
+U
+
++Z.
+Withni.i.d. samples, we obtain the following equation in matrix form:
+Y=Xβ+Uη+Z.(S11)
+Early methods in the literature rely on the assumption of the functional relationship betweenX
+andU. For example, Wang et al. (2017) assumeUto be a linear function ofXwith an additive
+Gaussian noise:
+U=Xα+W,(S12)
+in which case the sample counterpart of (S10) reduces to
+P ⊥
+X Y=P ⊥
+X(Wη+Z).(S13)
+Because the orthogonal projection is rank-deficient, one can further eliminatedrows of the above
+system of equations by elementary matrix transformation. For this purpose, Wang et al. (2017)
+use QR decomposition by Householder rotation to derive a linear system ofn−dequations; e.g.,
+Equation (2.5) and Equation (4.5) in Wang et al. (2017) ford= 1 andd >1, respectively. From
+this,bηis recovered from quasi-log-likelihood estimation. In the second step, the unknown coefficient
+(α, β) is estimated from (S13) by plugging in the estimatebη.
+Under more general confounding machinism when (S12) does not necessarily hold, Bing et al.
+(2022, 2023) rotate the original system to consistently estimate the marginal effect, under sparsity
+assumption onβand proper moment assumptions. They then use the residual from the lava fit to
+uncover the column space ofη. Finally, the partial coefficientβP ⊥
+η is recovered from the rotated
+system:
+YP ⊥
+η =XβP ⊥
+η +ZP ⊥
+η .
+These results have been extended to generalized linear models by Du et al. (2025a) using joint
+maximum likelihood estimation. Whenβis sparse, then it can be recovered by some estimator of
+βP ⊥
+η asymptotically. Note that the above approaches do not have too many restrictions on the
+observed covariateXand the latent embeddingU, except for certain bounded moment assumptions.
+Inspired by the success of methodologies development under linear models Example 1, one
+strategy for an extension to a nonlinear model is by linearizing the estimation problem. Specifically,
+supposeh(U) =U η+R(U) for some remainder termRthat depends onU, similarly we have a
+projection-based decomposition:
+P ⊥
+X Y=P ⊥
+X Uη+P ⊥
+X(R(U) +Z)
+YP ⊥
+η =XβP ⊥
+η + (R(U) +Z)P ⊥
+η ,
+from which one may seamlessly use the methods by Bing et al. (2022, 2023) and Du et al. (2025a)
+when the remainder term can be well controlled.
+29
+=============================
+Another possible strategy aligned with the angle of the current paper is to detect “weak”
+negative control outcomes and perform post-integrated inference based on such pseudo-negative
+control outcomes, as in Section 5. This approach is very similar to weak instrument detection and
+invalid instrumental variables selection; see, for example, Andrews et al. (2019) and Windmeijer
+et al. (2021). We expect the rich literature on these related problems to lead to new methodological
+advances in post-integrated inference problems.
+30
+=============================
+C Nonparametric identification
+of Theorem 1.Under the equivalence assumption (Assumption 2 (ii)), for any admissible distribution ef(y C, u) we must have some invertible functionvsuch that ef(y C, u) =f{Y C =y C, v(U) =u}.
+Note that (2) has at least one solution ef(x|u) =f(x|v −1(u)); when this is the solution, define
+ef(y Cc |x, u) =f(y Cc |x, v −1(u)). Then, ef(y Cc |x, u) is also one solution to (3).
+Becausev(U) is invertible, the ignorability assumption (Assumption 1 (iii))Y(x)⊥ ⊥X|U
+implies thatY(x)⊥ ⊥X|v(U); the completeness assumption Assumption 2 (iii) implies that
+ef(u)>0 onu∈v(U) and ef(u|y C, x;α) is also complete iny C. Further, from Assumption 1 (ii),
+the positivity conditionf X|v(U) (x|v(u))∈(0,1) also holds for all (x, u)∈ X × U. Then, we have
+fY(x) (y) =
+Z
+fY(x)|U (y|u)f(u) du
+=
+Z
+fY(x)|U,X (y|u, x)f(u) du(Assumption 1 (ii)-(iii))
+=
+Z
+f(y|u, x)f(u) du(Assumption 1 (i))
+=
+Z
+f(y Cc |u, x)f(y C |u)f(u) du(Assumption 2 (i))
+=
+Z
+f(y Cc |u, x)f(y C, u) du
+=
+Z
+ef(y Cc |x, u) ef(y C, u) du,
+where the last equality follows from the same derivation of the g-formula applied to random variables
+(Y, X, v(U)). This completes the proof for the second conclusion.
+We next show the uniqueness of the solutions to (2) and (3). For any candidate solutions
+ef1(x|u) and ef2(x|u) to (2), we must have that
+Z
+(ef1(x|u)− ef2(x|u)) ef(u) du= 0,
+which implies that ef1(x|U)− ef2(x|U) = 0 almost surely because of the completeness of ef(u).
+Note that for any candidate solutions ef1(yCc |x, u) and ef2(yCc |x, u) to (3), we must have that
+Z
+(ef1(yCc |x, u)− ef2(yCc |x, u)) ef(u|y C, x) du·f(y C, x) = 0.
+By the completeness property, this implies that ef1(yCc |x, U)− ef2(yCc |x, U) = 0 almost surely.
+Therefore, ef(y Cc |x, u) is uniquely determined from (3). This completes the proof.
+31
+=============================
+D Nonlinear main effects with estimated embeddings
+D.1 Proof of Theorem 2
+of Theorem 2.DenoteA=E[Cov(X|U)], bA=E[Cov(X| bU)],B=E[Cov(X,E[Y|X, U]|U)],
+and bB=E[Cov(X,E[Y|X, U]| bU)]. From Lemma D.1, we know that the error of two linear
+regression coefficients∥ eβ·j −β ·j∥is governed by∥A− bA∥and∥B ·j − bB·j∥, where the subscriptj
+indicates thejth column of the corresponding matrices.
+Part (1) Covariance estimation errors.To apply Lemma D.1, we first derive the error bounds
+for the two quantities. Note that Cov(X|U) =E[X ⊗2 |U]−E[X|U] ⊗2. We have
+∥A− bA∥
+=∥E[Cov(X|U)−Cov(X| bU)]∥
+=∥E[E[X|U] ⊗2 −E[X| bU] ⊗2]∥
+≤E[∥E[X|U] ⊗2 −E[X| bU] ⊗2∥] (Jensen’s inequality)
+≤E[∥E[X|U](E[X|U]−E[X| bU]) ⊤∥+∥(E[X|U]−E[X| bU])E[X| bU] ⊤∥] (triangle inequality)
+=E[∥E[X|U]∥∥E[X|U]−E[X| bU]∥+∥E[X|U]−E[X| bU]∥∥E[X| bU]∥]
+≤(∥E[X|U]∥ L2 +∥E[X| bU]∥ L2)∥E[X| bU]−E[X|U]∥ L2 (Cauchy–Schwarz inequality)
+≤2∥X∥ L2 ∥E[X| bU]−E[X|U]∥ L2 .(Jensen’s inequality)
+Similarly, the second covariance estimation error can be upper bounded as
+∥B·j − bB·j∥
+=∥E[Cov(X,E[Y j |X, U]|U)−Cov(X,E[Y j |X, bU]| bU)]∥
+=∥E[E[X|U]E[Y j |X, U]−E[X| bU]E[Y j |X, bU]]∥
+≤E[∥E[X|U]E[Y j |X, U]−E[X| bU]E[Y j |X, bU]∥] (Jensen’s inequality)
+≤E[∥E[X|U](E[Y j |X, U]−E[Y j |X, bU])∥+∥(E[X|U]−E[X| bU])E[Y j |X, bU]∥]
+(triangle inequality)
+=E[∥E[X|U]∥|E[Y j |X, U]−E[Y j |X, bU]|+∥E[X|U]−E[X| bU]∥|E[Y j |X, bU]|]
+≤∥E[X|U]∥ L2 ∥E[Yj |X, bU]−E[Y j |X, U]∥ L2 +∥E[Y j |X, bU]∥ L2 ∥E[X| bU]−E[X|U]∥ L2
+(Cauchy–Schwarz inequality)
+≤∥X∥ L2 ∥E[Yj |X, bU]−E[Y j |X, U]∥ L2 +∥Y j∥L2 ∥E[X| bU]−E[X|U]∥ L2 .(Jensen’s inequality)
+Part (2) Coefficient estimation error in terms of covariance estimation errors.When
+∥E[X| bU]−E[X|U]∥ L2 < σ/(2M), from Part (1) we haveκ(A)∥A− bA∥/∥A∥=∥A −1∥∥A− bA∥<1.
+From Lemma D.1, we further have that
+max
+j∈C c
+∥eβ·j −β ·j∥ ≤
+maxj∈C c κ(A)
+ 
+∥β·j∥∥A− bA∥
+∥A∥ + ∥Bj − bBj∥
+∥A∥
+!
+1−κ(A) ∥A− bA∥
+∥A∥
+≲∥X∥ L2 max
+j∈C c
+∥β·j∥∥E[Yj |X, bU]−E[Y j |X, U]∥ L2
++ (∥X∥L2 + max
+j∈C c
+∥Yj∥L2)∥E[X| bU]−E[X|U]∥ L2 ,
+where in the last inequality, we use the boundedness ofA’s spectrum from Assumption 4.
+32
+=============================
+Part (3) Coefficient estimation error in terms of covariate estimation errors.From
+Lemma D.3, it follows that
+max
+j∈C c
+∥eβ·j −β ·j∥≲
+
+∥X∥ L2(L
+1
+2
+X +L
+1
+2
+Y ) + max
+j∈C c
+∥Yj∥L2
+
+∥v−1(bU)−U)∥ L2 ,
+withL Y = maxj∈[p] LYj.
+D.2 Proof of Lemma 1 (linear models)
+of Lemma 1.For observations (X,Y,U)∈R n×d ×R n×p ×R n×r and an estimate bU∈R n×brofU,
+we haveS=X ⊤P ⊥
+U X, eS=X ⊤P ⊥
+bU X, ¯Y=P ⊥
+U Y, and eY=P ⊥
+bU Y. Furthermore, the regression
+coefficient on (P ⊥
+U X, P ⊥
+U Y) can be expressed as
+b= (X ⊤P ⊥
+U X) −1X ⊤P ⊥
+U Y=S −1X ⊤ ¯Y/n,
+and the regression coefficient on (P ⊥
+bU X, P ⊥
+bU Y) can be expressed as
+eb= (X ⊤P ⊥
+bU X) −1X ⊤P ⊥
+bU Y= eS−1X ⊤eY/n.
+From Lemma D.1, we have
+max
+j∈C c
+∥eb·j −b ·j∥ ≤ κ(S)
+∥S∥op
+maxj∈[p] ∥b·j∥∥eS−S∥+∥X ⊤(eY·j − ¯Y·j)/n∥
+1−κ(S) ∥eS−S∥
+∥S∥op
+.(S14)
+This requires verifying the assumptions therein. Specifically, we verify (S17) below. Because
+∥eS−S∥=∥X ⊤(P ⊥
+bU −P ⊥
+U )X/n∥
+≤ ∥X ⊤X/n∥∥P ⊥
+bU −P ⊥
+U ∥
+=∥S∥ op∥P ⊥
+bU −P ⊥
+U ∥,
+andκ(S)∥P ⊥
+bU −P ⊥
+U ∥<1 as assumed, we have
+∥eS−S∥
+∥S∥op
+< 1
+κ(S) ,
+which verifies (S17) of Lemma D.1. On the other hand, we also have
+∥X ⊤(eY− ¯Y)∥ 2,∞ =∥X ⊤(P ⊥
+bU −P ⊥
+U )Y∥ 2,∞ ≤ ∥P ⊥
+bU −P ⊥
+U ∥∥X∥op∥Y∥ 2,∞.
+Therefore, (S14) implies that
+max
+j∈C c
+∥eb·j −b ·j∥ ≤ ∥S∥op∥b∥2,∞ +∥X∥ op∥Y∥ 2,∞/n
+∥S∥op
+κ(S)∥P ⊥
+bU −P ⊥
+U ∥
+1−κ(S)∥P ⊥
+bU −P ⊥
+U ∥
+≤(∥b∥ 2,∞ +∥S∥
+− 1
+2
+op ∥Y∥ 2,∞n− 1
+2 )
+κ(S)∥P ⊥
+bU −P ⊥
+U ∥
+1−κ(S)∥P ⊥
+bU −P ⊥
+U ∥
+whenever∥S∥ op ̸= 0 andκ(S)∥P ⊥
+bU −P ⊥
+U ∥<1.
+33
+=============================
+D.3 Auxillary lemmas
+Lemma D.1(Backward error of perturbed linear systems).LetA∈R n×n be nonsingular,b∈R n,
+andx=A −1b∈R n. In the following,∆A∈R n×n and∆b∈R n are some arbitrary matrix and
+vector. We assume that the norm onAsatisfies∥Ax∥ ≤ ∥A∥∥x∥for allA∈R n×n and allx∈R n.
+Suppose(A+ ∆A)bx= bbsuch that
+bb=b+ ∆b̸= 0 (S15)
+bx=x+ ∆x̸= 0 (S16)
+∥∆A∥
+∥A∥ < 1
+κ(A) ,(S17)
+whereκ(A) =∥A∥∥A −1∥is the condition number ofA. Then, it holds that
+∥∆x∥ ≤
+∥x∥κ(A) ∥∆A∥
+∥A∥ +κ(A) ∥∆b∥
+∥A∥
+1−κ(A) ∥∆A∥
+∥A∥
+.
+If further,b̸= 0(or equiavlentlyx̸= 0, then
+∥∆x∥
+∥x∥ ≤
+κ(A)
+ ∥∆A∥
+∥A∥ + ∥∆b∥
+∥b∥
+
+1−κ(A) ∥∆A∥
+∥A∥
+.
+of Lemma D.1.We split the proof into two parts.
+Part (1)We first show that when (S17) is satisfied,A+ ∆Amust be nonsingular. IfA+ ∆A
+is singular, then exists nonzerovsuch that (A+ ∆A)v= 0. SinceAis nonsingular, we have
+A−1∆Av=−v. So
+∥v∥=∥A −1∆Av∥ ≤ ∥A −1∥∥∆A∥∥v∥,
+which implies that
+∥∆A∥ ≥ 1
+∥A−1∥ .
+On the other hand, sinceκ(A) =∥A∥∥A −1∥, from (S17) we have
+∥∆A∥
+∥A∥ < 1
+∥A∥∥A−1∥ ,
+or equivalently,
+∥∆A∥< 1
+∥A−1∥ .
+This leads to contradictions. Therefore,A+ ∆Amust be nonsingular.
+Part (2)Since (A+ ∆A)bx=b+ ∆bandAx=b, we haveA∆x+ ∆Abx= ∆b. So ∆x=
+A−1(∆b−∆Abx). Then we have
+∥∆x∥
+∥bx∥ = ∥A−1(∆b−∆Abx)∥
+∥bx∥
+≤ ∥A−1∥(∥∆A∥∥bx∥+∥∆b∥)
+∥bx∥
+34
+=============================
+=∥A −1∥∥A∥
+ ∥∆A∥
+∥A∥ + ∥∆b∥
+∥A∥∥bx∥
+
+=κ(A)
+ ∥∆A∥
+∥A∥ + ∥∆b∥
+∥A∥∥bx∥
+
+,
+and
+∥∆x∥ ≤κ(A)
+ ∥∆A∥
+∥A∥ + ∥∆b∥
+∥A∥∥bx∥
+
+∥bx∥
+=κ(A)
+ ∥∆A∥
+∥A∥ ∥bx∥+∥∆b∥
+∥A∥
+
+≤κ(A) ∥∆A∥
+∥A∥ (∥x∥+∥∆x∥) +κ(A) ∥∆b∥
+∥A∥ .
+Rearrange the above inequality, and we have
+
+1−κ(A) ∥∆A∥
+∥A∥
+
+∥∆x∥ ≤κ(A) ∥∆A∥
+∥A∥ ∥x∥+κ(A) ∥∆b∥
+∥A∥
+∥∆x∥ ≤
+∥x∥κ(A) ∥∆A∥
+∥A∥ +κ(A) ∥∆b∥
+∥A∥
+1−κ(A) ∥∆A∥
+∥A∥
+.
+Whenx̸= 0, we further have
+∥∆x∥
+∥x∥ ≤
+κ(A) ∥∆A∥
+∥A∥ +κ(A) ∥∆b∥
+∥A∥∥x∥
+1−κ(A) ∥∆A∥
+∥A∥
+≤
+κ(A)
+ ∥∆A∥
+∥A∥ + ∥∆b∥
+∥b∥
+
+1−κ(A) ∥∆A∥
+∥A∥
+,
+where the last inequality holds since∥b∥=∥Ax∥ ≤ ∥A∥∥x∥.
+Lemma D.2.SupposeX, Yare two random vectors inR d defined on probability space(Ω,F,P),
+andf:R d →Ris aF-measurable and satisfies theL-Lipschitz condition (inℓ q-norm) almost
+surely. Then it holds that
+∥f(X)−f(Y)∥ Lq ≤L 1/q∥X−Y∥ Lq .
+of Lemma D.2.Note that
+∥f(X)−f(Y)∥ q
+Lq =
+Z
+|f(X)−f(Y)| q dP
+≤
+Z
+L∥X−Y∥ q
+q dP(Lipschiz condition)
+=L
+dX
+j=1
+Z
+|Xj −Y j|q dP
+=L∥X−Y∥ q
+Lq
+Then the conclusion follows by taking theq −1-power on both sizes.
+Lemma D.3(Error bound of regression function with estimated covariates).On a common probability space(Ω,F,P), consider a random vectorWand a sequence of random vectors{V m}m∈N
+adapted to a filtration{F m}m∈N such thatF m ⊆F m+1. Suppose that (i)∥W∥ L2 <∞, (ii)V m →V
+35
+=============================
+almost surely, and (iii) the functionh(v) =E[W|V=v]satisfies theL-Lipschitz condition in
+ℓ2-norm almost surely. Then, under (i)-(ii), it holds
+E[W|V m]→E[W|V]in L2,
+and under (i)-(iii), it holds that
+∥E[W|V m]−E[W|V]∥ L2 ≤2L
+1
+2 ∥Vm −V∥ L2 .
+of Lemma D.3.DefineF ∞ =σ(∪ mFm). There exists someF ∞-measurable functionhandF mmeasurable functionh m such thath(V) =E[W|V] andh m(Vm) =E[W|V m] almost surely.
+Notice that (E[W|V m])m∈N is a Doob martingale (because∥W∥ L1 <∞). From martingale
+convergence theorem, there existsV ∞ =E[W|F ∞] that is measurable with respect toF ∞ such
+that∥V ∞∥L1 <∞andE[W|V m]→V ∞ almost surely. On the other hand, becauseV m →Valmost
+surely from Assumption (ii), we know thatV a.s.=V ∞ isF ∞-measurable. This implies thatE[W|
+V∞] =h(V ∞) =h(V) =E[W|V] almost surely. Thus, we conclude thatE[W|V m]→E[W|V]
+almost surely. By Jensen’s inequality and Assumption (ii), we have∥E[W|V m]∥L2 ≤ ∥W∥ L2 <∞,
+which implies that the set of functions{E[W|V m] :m∈N}is uniformly integrable. Thus, we
+further haveE[W|V m]→E[W|V] in L2 from dominated convergence theorem.
+Next, we need to derive the convergence rate. We have that
+∥hm(Vm)−h(V)∥ L2 ≤ ∥h m(Vm)−h(V m)∥L2 +∥h(V m)−h(V)∥ L2 .(S18)
+For the first term in (S18), from the martingale property, the function representationh m(Vm) =
+E[h(V)|F m] gives that
+∥hm(Vm)−h(V m)∥L2 =∥E[h(V)|F m]−h(V m)∥L2 ≤ ∥h(V)−h(V m)∥L2 (S19)
+where the last inequality is from Jensen’s inequality.
+Combining (S18) and (S19) yields that
+∥hm(Vm)−h(V)∥ L2 ≤2∥h(V m)−h(V)∥ L2 ≤2L
+1
+2 ∥Vm −V∥ L2 ,
+where the last inequality is from Lemma D.2 by noting thathsatisfies theL-Lipschitz condition
+from Assumption (iii).
+36
+=============================
+E Doubly robust semiparametric inference
+E.1 Proof of Theorem 3 and Corollary 1
+of Theorem 3 and Corollary 1.Theorem 3 is a special case of Theorem E.1 with nonlinear link
+functions. The proof follows by applying Theorem E.1 withgbeing the identity. Meanwhile, the
+assumption in Theorem E.1 can be relaxed under this special case by noting thatE[Y|X, U] can
+be replaced byYbecause the residualY−E[Y|X, U] is orthogonal to mean-zero functions of
+(X, U) in theL 2 space so thatη(O) =Y−E[Y|U] under identity link.
+E.2 Proof of Proposition 1
+of Proposition 1.From Theorem 3, we have
+√n(eb− eβ) = √neΣ−1(Pn −P){eφ(O;P)}+ξ,
+where the remainder termξsatisfies that∥ξ∥ 2,∞ =o P(1) under the rate conditions in Theorem 3.
+Recall thatt j = √nVn{eφ·j(O;bP)}
+1
+2bΣ−1(eb·j −eβ·j). We have that
+v⊤tj = √nv⊤Vn{eφ·j(O;P)}
+1
+2 (Pn −P){eφ·j(O;P)}
++ (√nv⊤(Vn{eφ·j(O;bP)}
+1
+2 −V n{eφ·j(O;P)}
+1
+2 )(Pn −P){eφ·j(O;P)}+v ⊤Vn{eφ·j(O;bP)}
+1
+2bΣ−1ξ·j)
+=ϑ j +ς j.
+For the first component,ϑ j forj= 1, . . . , pare independent conditional on (X, U)’s. Furthermore, the self-normalizing termϑ j → N(0,1) in distribution forj∈ N p. By the strong law of
+large number,V n{eφ·j(O;P)} →V{eφ ·j(O;P)},V n{eφ·j(O;bP)} →V{eφ·j(O;P)}and bΣ→ eΣ almost
+surely when bothm, n, p→ ∞. This implies that max j ∥Vn{eφ·j(O;bP)} −V n{eφ·j(O;P)}∥ op →0,
+maxj ∥Vn{eφ·j(O;bP)} −V{eφ·j(O;P)}∥ op →0,∥ eΣ−bΣ∥op →0 almost surely, which follows from Patil
+et al. (2023, Lemma S.8.6 (1)) by noting that the variablesO’s are iid in the triangluar array. For
+the second component, we have that
+max
+1≤j≤p
+|ςj| ≤max
+1≤j≤p
+∥Vn{eφ·j(O;bP)}
+1
+2 −V n{eφ·j(O;P)}
+1
+2 ∥op · ∥√n(Pn −P){eφ·j(O;P)}∥ 2
++ max
+1≤j≤p
+∥Vn{eφ·j(O;bP)}
+1
+2bΣ−1∥op∥ξ·j∥2
+=o P(1)OP(1) +O P(1)oP(1)
+=o P(1).
+Letϱ=|N p|−1P
+j∈Np 1{
+v⊤tj
+ > z α
+2
+}. To prove the overall Type-I error control, we will show
+the expectation thatϱtends toα, and its variance tends to zero. For the expectation, for any
+ϵ >0, we have
+E[ϱ] = 1
+|Np|
+X
+j∈Np
+P
+v⊤tj
+ > z α
+2
+
+≤ 1
+|Np|
+X
+j∈Np
+h
+P
+
+|ϑj|> z α
+2
+−ϵ
+
++P(|ς j|> ϵ)
+i
+= 1
+|Np|
+X
+j∈Np
+P
+
+|ϑj|> z α
+2
+−ϵ
+
++ 1
+|Np|
+X
+j∈Np
+P(|ς j|> ϵ)
+≤ 1
+|Np|
+X
+j∈Np
+P
+
+|ϑj|> z α
+2
+−ϵ
+
++P
+
+max
+1≤j≤p
+|ςj|> ϵ
+
+→2
+
+1−Φ
+
+z α
+2
+−ϵ
+
+,
+37
+=============================
+where the last convergence holds because the Cesaro mean converges to the same limit as
+lim
+n,p
+P
+
+|ϑj|> z α
+2
+−ϵ
+
+= 2
+
+1−Φ
+
+z α
+2
+−ϵ
+
+,
+while the termP(max 1≤j≤p |ςj|> ϵ) varnishes. Similarly, we can show that lim inf n,p→∞ E[ϱ]≥
+2
+
+1−Φ
+
+z α
+2
+−ϵ
+
+for allϵ >0. Letϵ→0 +, it follows thatE[ϱ]→αasn, p→ ∞.
+For anyϵ >0, the second moment can be upper-bounded as follows:
+E[ϱ2] = 1
+|Np|2
+X
+j,k∈Np
+P
+v⊤tj
+ > z α
+2
+,
+v⊤tk
+ > z α
+2
+
+= 1
+|Np|2
+X
+j∈Np
+P
+v⊤tj
+ > z α
+2
+
++ 1
+|Np|2
+X
+j,k∈Np,j̸=k
+P
+v⊤tj
+ > z α
+2
+,
+v⊤tk
+ > z α
+2
+
+≤ 1
+|Np|2
+X
+j∈Np
+P
+v⊤tj
+ > z α
+2
+
++ 1
+|Np|2
+X
+j,k∈Np,j̸=k
+P
+
+|ϑj|> z α
+2
+−ϵ,|ϑ k|> z α
+2
+−ϵ
+
++P(|ς j|> ϵ) +P(|ς k|> ϵ)
+= 1
+|Np|2
+X
+j,k∈Np,j̸=k
+P
+
+|ϑj|> z α
+2
+−ϵ,|ϑ k|> z α
+2
+−ϵ
+
++o(1)
+= 1
+|Np|2
+X
+j,k∈Np,j̸=k
+P(|ϑj|> z α
+2
+−ϵ|X, bU)P(|ϑ k|> z α
+2
+−ϵ|X, bU) +o(1)
+→4
+
+1−Φ
+
+z α
+2
+−ϵ
+2
+,
+where the last equality is from the independence ofϑ j andϑ k. We can similarly obtain the lower
+bound. Letϵ→0 +, it follows thatE[ϱ 2]→α 2 andV(ϱ)→0 asn, p→ ∞. Combining the previous
+results yields thatϱ→αin probability.
+E.3 Nonlinear modeling
+The natural extension of partial linear models to the nonlinear cases is the generalized partially
+linear models (Severini and Staniswalis, 1994; H¨ ardle et al., 1998):
+g(E[Y|X, U]) =β ⊤X+h(U),(S20)
+by introducing a proper link functiong, applied element-wise on the conditional mean of the
+outcomes. Similar to the results in the previous sections, a nonlinear counterpart of the main effect
+estimand (5) is
+β(P) =E[Cov(X|U)] −1E[Cov[X, g(E(Y|X, U))|U]].(S21)
+Such an estimand has been considered in Robins et al. (2008); Newey and Robins (2018) with the
+identity link and in Vansteelandt and Dukes (2022) with a single treatment. When the model (S20)
+is correctly specified, (S21) is equivalent to the regression coefficient under model (S20). On the
+other hand, when the model (S20) is misspecified, estimand (S21) still represents a meaningful
+statistical quantity.
+With a differentiable link functiong, the influence function (for eΣeβ) analoguous to (9) is:
+eφ(O;P) = (X−E[X| bU])(η(O)− eβ⊤(X−E[X| bU])) ⊤,
+38
+=============================
+Algorithm E.3Semiparametric inference for main effects with nonlinear link functions
+Input:ReponsesY, covariateX, estimated latent embedding bU, and link functiong.
+1:Use machine learning methods to obtain nuisance estimates bE[Y|X, bU] and bE[X| bU].
+2:Use a data-adaptive fitg( bE[Y|X, bU])∼ bUto obtain the estimated regression function bE[g(bE[Y|
+X,bU])| bU]. IfXis categorical with finite support|X |<∞, this simply reduces to bE[g(bE[Y|X, bU])|
+bU] =P
+x∈X g(bE[Y|X=x, bU])bE[X=x| bU].
+3:Fit a linear regression ofbη(O)∼X− bE[X| bU] without an intercept to obtain an estimate ebas defined
+in (S23) of eβas defined in (S22).
+4:Estimate the variance of eb·j by bSj/nbased on Theorem E.1, where bSj =bΣ−1Vn{eφ·j(O;bP)}bΣ−1.
+Output:Confidence intervals and p-values based on asymptotic null distribution eb·j
+·
+∼ N d(eβ·j,
+bSj
+n ).
+where the main effect estimand with estimated embedding is defined as:
+eβ=E[Cov(X| bU)] −1E[Cov[X, g(E(Y|X, bU))| bU]],(S22)
+and the functionηis defined as:
+η(O) =g ′(E[Y|X, bU])⊙(Y−E[Y|X, bU]) +g(E[Y|X, bU])−E[g(E[Y|X, bU])| bU].
+The doubly robust semiparametric inference results in Theorem 3 and Corollary 1 can be extended
+to accommodate nonlinear link functions, as shown in the next theorem.
+Theorem E.1(Doubly robust inference with nonlinear link functions).Under a nonparameteric
+model and a differentiable link functiong, define the estimator ofβin(S21)as:
+bβ=P n{(X− bE(X| bU)) ⊗2}−1Pn{(X− bE(X| bU))·(I−P n){g(bE[Y|X, bU])} ⊤},(S23)
+which depends on empirical measureP n and two nuisance functions bE[X| bU]and bE[Y|X, bU]
+estimated from independent samples ofP n. Under Assumptions 4 and 6 and assume that
+(i) (Local Lipschitzness) There existsL >0such that∥g(E[Y|X, bU])−g(bE[Y|X, bU])−g ′(bE[Y|
+X,bU])⊙(E[Y|X, bU]− bE[Y|X, bU])∥ ∞ ≤L∥E[Y|X, bU]− bE[Y|X, bU]∥ 2
+∞.
+(ii) (Boundeness and consistency) Assumptions 4 and 6 hold with additionally,∥η(O)∥ L2(1+δ−1)
+<
+Mand∥∥bη(O)−η(O)∥ ∞∥L2(1+δ)
+=o P(1).
+(iii) (Rate condition)∥E[X| bU]−bE[X| bU]∥ 2
+L2
+,∥E[Y|X, bU]−bE[Y|X, bU]∥ 2
+L2 ,∞, and∥E[g(E[Y|
+X,bU])| bU]− bE[g(bE[Y|X, bU])| bU]∥ L2 ,∞∥E[X| bU]− bE[X| bU]∥ L2 are of ordero P(n− 1
+2 ).
+Then, the estimator ebis asymptotically normal:
+√n(eb·j −eβ·j)→ N d(0,eΣ−1V{eφ·j(O;P)}eΣ−1)in distribution(j= 1, . . . , p).
+Furthermore, if the conditions of Theorem 2 hold withℓ m =o(n − 1
+2 ), then we have
+√n(eb·j −β ·j)→ N d(0,eΣ−1V{eφ·j(O;P)}eΣ−1)in distribution(j= 1, . . . , p).
+Compared to Theorem 3, Theorem E.1 requires additional assumptions regarding the Lipschitzness of the link function around the true regression function, as noted by Vansteelandt and Dukes
+(2022). It also requires boundedness and consistency assumptions on the first-order expansion
+termη. Nevertheless, the overall conclusion is similar when both the estimators and the influence
+functions have a different link function for a different target estimand. The double robustness still
+allows efficient semiparametric inference with data-adaptive estimation procedures.
+39
+=============================
+of Theorem E.1.From Lemma E.2, we have
+√n(eb− eβ) = √nP{(X−E(X| bU)) ⊗2}−1(Pn −P){eφ(O;P)}+eξ
+whereeφis defined as
+eφ(O;P) = (X−E[X| bU])(η(O)− eβ⊤(X−E[X| bU])) ⊤ (S24)
+and the remainder term eξsatisfies that∥ eξ∥2,∞ =o P(1). This proves the first statement.
+When∥ bU−U∥ L2 =o P(n− 1
+2 ), from Theorem 2 we have∥ eβ−β∥ 2,∞ =o P(n− 1
+2 ). Therefore, we
+further have
+√n(eb−β) = √n(eb− eβ) + √n(eβ−β) = √nP{(X−E(X| bU)) ⊗2}−1(Pn −P){eφ(O;P)}+ξ,
+with∥ξ∥ 2,∞ =o P(1).
+To establish the asymptotic normality, we apply the triangle-array CLT in Lemma E.3. This
+requires verifying the sufficient condition of the Lindeberg condition. BecauseV{ eΣ−1eφ·j(O;P)}=
+eΣ−1V{eφ·j(O;P)}eΣ−1, we have
+E[∥V{eΣ−1eφ·j(O;P)} − 1
+2 (eΣ−1eφ·j(O;P))∥ 2+ 2
+δ ]
+=E[∥V{eφ·j(O;P)} − 1
+2eφ·j(O;P)∥ 2+ 2
+δ ]
+≤∥V{eφ·j(O;P)} − 1
+2 ∥
+2+ 2
+δ
+op ·E[∥eφ·j(O;P)∥ 2+ 2
+δ ]
+≤∥V{eφ·j(O;P)} − 1
+2 ∥
+2+ 2
+δ
+op ·(E[∥(X−E[X| bU])η j(O)∥2+ 2
+δ ] +E[∥(X−E[X| bU]) ⊗2eβ·j∥2+ 2
+δ ])
+≤∥V{eφ·j(O;P)} − 1
+2 ∥
+2+ 2
+δ
+op ·E[∥X−E[X| bU]∥ 1+ 1
+δ ∥η(O)∥1+ 1
+δ ] +∥eβ·j∥2+ 2
+δ
+≤σ−1− 1
+δ M 2+ 2
+δ +∥eβ·j∥2+ 2
+δ .
+Now applying Lemma E.3 finishes the proof.
+E.4 Auxillary lemmas
+Lemma E.1(Efficient influence function).Consider a random variableO= (X, U, Y)∈R d ×
+Rr ×R p under a nonparameteric model and a differentiable functiong, the main effect estimand in
+Rd×p:
+β=E[Cov(X|U)] −1E[Cov(X, g(E[Y|X, U])|U)],
+(wheregis applied entry-wisely) has an efficient influence functionµ:R r ×R d ×R p →R d×p:
+φ(O) =E[Cov(X|U)] −1(X−E[X|U])(η(O)−β ⊤(X−E[X|U])) ⊤,
+whereη:R r ×R d ×R p →R p is defined as:
+η(O) =g ′(E[Y|X, U])⊙(Y−E[Y|X, U]) +g(E[Y|X, U])−E[g(E[Y|X, U])|U].
+of Lemma E.1.The proof follows similarly as in Vansteelandt and Dukes (2022, Theorem 1) for a
+univariate treatment and a univariate outcome, and extends the previous results to the multivariate
+cases. Below, we present a simplified derivation of the influence function.
+Under the nonparametric model for the observed dataO= (X, U, Y). We first calculate the
+efficient influence function of
+θ(β) =E[(X−E[X|U]))(g(E[Y|X, U])−β ⊤(X−E[X|U])) ⊤]
+40
+=============================
+=
+Z
+(X−E[X|U]))(g(E[Y|X, U])−β ⊤X) dP(O),
+whereP(O) is the joint distribution of data. Note that by the definition ofβ, we haveθ(β) = 0.
+Consider a one-dimensional submodel ofp(O) indexed by a scalar parametert, and letS t(o) =
+∂log dP t(o)/∂t| t=0 denote the score function of the submodel. Similarly, letS t(Y|X, U),S t(X|
+U) andS t(U) be the scores w.r.t.tin that parametric submodel, corresponding to the distributions
+p(Y|X, U),p(X|U) andp(U), respectively Taking the derivative ofθw.r.t.t, we obtain
+∂θ(β)
+∂t
+
+t=0
+=
+Z ∂(X−E t[X|U])
+∂t
+
+t=0
+(g(E[Y|X, U])−β ⊤X) ⊤ dP(O)
++
+Z
+(X−E[X|U]))
+
+g′(E[Y|X, U])⊙ ∂E[Y|X, U]
+∂t
+
+t=0
+⊤
+dP(O)
++
+Z
+(X−E[X|U]))(g(E[Y|X, U])−β ⊤X) ⊤ ∂pt(X, U)
+∂t
+
+t=0
+dO
+=−
+Z
+(X−E[X|U])E[g(E[Y|X, U])−β ⊤X|U] ⊤St(X|U) dP(O)
++
+Z
+(X−E[X|U]))(g ′(E[Y|X, U])⊙(Y−E[Y|X, U])) ⊤St(Y|X, U) dP(O)
++
+Z
+(X−E[X|U]))(g(E[Y|X, U])−β ⊤X) ⊤St(X, U) dP(O),
+where in the first equality, we apply the product and chain rules (Kennedy, 2024, Section 3.4.3);
+and in the second equality, we use the identityS t(Z) =∂logp t(Z)/∂t= (∂p t(Z)/∂t)/p t(Z) for
+score functions.
+Note that
+St(O) =S t(Y|X, U) +S t(X|U) +S t(U).
+From the zero mean properties of scores andθ(β) = 0, we further have
+∂θ(β)
+∂t
+
+t=0
+=−
+Z
+(X−E[X|U])E[g(E[Y|X, U])−β ⊤X|U] ⊤St(O) dP(O)
++
+Z
+(X−E[X|U]))(g ′(E[Y|X, U])⊙(Y−E[Y|X, U])) ⊤St(O) dP(O)
++
+Z
+(X−E[X|U]))(g(E[Y|X, U])−β ⊤X) ⊤St(O) dP(O)
+=
+Z
+(X−E[X|U]))(η(O)−β ⊤(X−E[X|U])) ⊤St(O) dP(O),
+which implies that (X−E[X|U]))(η(O)−β ⊤(X−E[X|U])) ⊤ is an influence function forθ.
+From a similar argument in the proof of Theorem 1 in Vansteelandt and Dukes (2022), it is also
+the efficient influence function ofθ(β) under the nonparametric model. Consequently, by chain rule
+∂θ/∂t= (∂θ/∂β)(∂β/∂t), the conclusion follows by taking the inverse of∂θ/∂β.
+Remark E.1(Alternative expression of the estimand).Note that the first part of the influence
+function also gives an alternative expression forβ:
+β=E[Cov(X|U)] −1E[(X−E[X|U])η(O) ⊤] (S25)
+because
+E[(X−E[X|U])(g ′(E[Y|X, U])⊙(Y−E[Y|X, U])) ⊤] = 0,(S26)
+by the law of iterated expectation.
+41
+=============================
+Lemma E.2(Doubly robust estimation).Consider the setting in Lemma E.1. Define a plug-in
+estimator ofβ:
+bβ=P n{(X− bE(X|U)) 2}−1Pn{(X− bE(X|U))·(I−P n){g(bE[Y|X, U])} ⊤}
+which depends on empirical measureP n and two nuisance functions bE[X|U]and bE[Y|X, U]
+estimated from independent samples ofP n. Define the population and empirical variance by
+Σ =P{(X−E(X|U)) ⊗2}
+bΣ =P n{(X− bE(X|U)) ⊗2},
+the empirical influence function (forΣβ) by:
+φ(O;bP) = (X− bE[X|U])(bη(O)− bβ⊤(X− bE[X|U])) ⊤.
+Suppose the following conditions hold:
+•(Regularity conditions) There existsσ >0such thatΣ⪰σI d, bΣ⪰σI d.
+•(Bounded moments and consistency) There existsδ∈(0,1]andM >0, such that
+∥β∥2,∞ ∨ ∥X−E[X|U]∥ L2(1+δ−1)
+∨ ∥X− bE[X|U]∥ L2(1+δ−1)
+∨ ∥η(O)∥ L2(1+δ−1)
+< M
+∥E[X|U]− bE[X|U]∥ L2(1+δ)
+,∥∥bη(O)−η(O)∥ ∞∥L2(1+δ)
+=o P(1)
+•(Local Lipshitzness) There existsL >0such that
+∥g(E[Y|X, U])−g( bE[Y|X, U])−g ′(bE[Y|X, U])⊙(E[Y|X, U]− bE[Y|X, U])∥ ∞
+≤L∥E[Y|X, U]− bE[Y|X, U])∥ 2
+∞.(S27)
+Then, it holds that
+√n(bβ−β) = √nΣ−1(Pn −P){φ(O;P)}+ξ,
+where for anyϵ >0, there exists a constantC=C(ϵ, σ, M, L), such that with probability at least
+1−3ϵ, the remainder term satisfies that
+∥ξ∥2,∞ ≤C{∥(P n −P){(X−E[X|U]) ⊗2}∥op +∥E[X|U]− bE[X|U]∥ L2(1+δ)
++∥∥η(O)−bη(O)∥ ∞∥L2(1+δ)
+}
++C √n{∥E[X|U]− bE[X|U]∥ 2
+L2
++M L∥E[Y|X, U]− bE[Y|X, U]∥ 2
+L2 ,∞
++∥E[g(E[Y|X, U])|U]− bE[g(bE[Y|X, U])|U]∥ L2 ,∞∥E[X|U]− bE[X|U]∥ L2 },
+When∥E[X|U]− bE[X|U]∥ 2
+L2
+,∥E[Y|X, U]− bE[Y|X, U]∥ 2
+L2 ,∞, and∥E[g(E[Y|X, U])|
+U]− bE[g(bE[Y|X, U])|U]∥ L2 ,∞∥E[X|U]− bE[X|U]∥ L2 are of ordero P(n− 1
+2 ), we further have that
+∥ξ∥2,∞ =o P(1)and hence
+√n(bβ·j −β ·j)→ N d(0,Σ −1V{φ·j(O;P)})in distribution(j= 1, . . . , p).
+42
+=============================
+of Lemma E.2.From the definition of bβ, we haveP n{φ(O;bP)}= 0. Therefore, bβis also a one-step
+estimator. We begin with a three-term decomposition of the estimation error (see, for example, Du
+et al. (2025b, Equation (2.2)) and Kennedy (2024, Equation (10))):
+bΣ√n(bβ−β) = √n(Pn −P){φ(O;P)}
++ √n(Pn −P){φ(O; bP)−φ(O;P)}+ √n(bΣ− eΣ)(bβ−β)
++ √neΣ(bβ−β) + √nP{φ(O;bP)}
+=C+T 1 +T 2,(S28)
+where eΣ =P{(X− bE[X|U]) ⊗2}. By the central limit theorem, each entry of the first termCis
+OP(1). We next derive finite-sample deviation bounds for the other terms and show that they are
+oP(1) under the extra rate conditions as assumed.
+Part (1) Controlling the empirical process termT 1.We begin by decomposingT 1:
+φ(O;bP)−φ(O;P) + (X− bE[X|U]) ⊗2(bβ−β)
+=(X− bE[X|U])(bη(O)− bβ⊤(X− bE[X|U])) ⊤ −(X−E[X|U])(η(O)−β ⊤(X−E[X|U])) ⊤
++ (X− bE[X|U]) ⊗2(bβ−β)
+=[(X−E[X|U]) ⊗2 −(X− bE[X|U]) ⊗2]β+ [(X− bE[X|U])bη(O) ⊤ −(X−E[X|U])η(O) ⊤]
+= :S 1 +S 2.
+Note that each term above takes the form ofbabb−ab=ba(bb−b) + (ba−a)b, which we will next use
+to derive the upper bound.
+For the first term, we have
+√n∥(Pn −P)S 1∥2,∞
+=√n∥(Pn −P)[(X− bE[X|U]) ⊗2 −(X−E[X|U]) ⊗2]β∥2,∞
+=√n∥(Pn −P){A 1}β∥2,∞,
+where
+A1 = (X− bE[X|U]) ⊗2 −(X−E[X|U]) ⊗2.
+From Lemma E.4, we have
+√n∥(Pn −P)S 1∥2,∞ ≤ϵ − 1
+2 E[∥A1∥2
+op∥β∥2
+2,∞]
+1
+2 ≤ϵ − 1
+2 E[∥A1∥2
+op]
+1
+2 ∥β∥2,∞,
+with probability at least 1−ϵ. Now, it remains to derive the upper bound of the expected squared
+operator norm:
+E[∥A1∥2
+op]
+1
+2 ≤E[∥E[X|U]− bE[X|U]∥ 2
+2(∥X−E[X|U]∥ 2 +∥X− bE[X|U]∥ 2)2]
+1
+2
+≤ ∥E[X|U]− bE[X|U]∥ L2(1+δ)
+(∥X−E[X|U]∥ L2(1+δ−1)
++∥X− bE[X|U]∥ L2(1+δ−1)
+).
+Therefore, we have
+√n∥(Pn −P)S 1∥2,∞ ≤2M 2∥E[X|U]− bE[X|U]∥ L2(1+δ)
+with probability at least 1−ϵ.
+For the second term, similarly, we have
+√n∥(Pn −P)S 2∥2,∞
+43
+=============================
+≤ϵ− 1
+2 max
+j∈[p]
+E[∥(X− bE[X|U])[(bη(O)−η(O)) ⊤]·j + (E[X|U]− bE[X|U])[η(O) ⊤]·j∥2]
+1
+2
+≤ϵ− 1
+2 (∥X− bE[X|U]∥ L2(1+δ−1)
+∥∥(bη(O)−η(O))⊤∥2
+2,∞∥
+1
+2
+L1+δ +∥E[X|U]− bE[X|U]∥ L2(1+δ)
+∥η(O)⊤∥L2(1+δ−1)
+,∞)
+≤ϵ− 1
+2 M(∥∥bη(O)−η(O)∥ ∞∥L2(1+δ)
++∥E[X|U]− bE[X|U]∥ L2(1+δ)
+)
+with probability at least 1−ϵ.
+Combining the above results, with probability at least 1−2ϵ, we have
+∥T1∥2,∞ ≤2M 2∥E[X|U]− bE[X|U]∥ L2(1+δ)
++M(∥∥bη(O)−η(O)∥ ∞∥L2(1+δ)
++∥E[X|U]− bE[X|U]∥ L2(1+δ)
+)
+≤2M(M∨1)∥E[X|U]− bE[X|U]∥ L2(1+δ)
++M∥∥bη(O)−η(O)∥ ∞∥L2(1+δ)
+.(S29)
+Part (2) Controlling the bias termT 2.For the third termT 2 in (S28), we have
+T2 = √neΣ(bβ−β) + √nP{φ(O;bP)}
+= √nP{(X− bE[X|U])bη(O) ⊤} − √neΣβ
+= √nP{(X− bE[X|U])(g ′(bE[Y|X, U])⊙(Y− bE[Y|X, U]) +g( bE[Y|X, U])− bE[g(bE[Y|X, U])|U]) ⊤}
+− √neΣΣ−1Σβ,(S30)
+where the last equality is because of Equations (S25) and (S26). Denote the second-order remaining
+term byQ=g(E[Y|X, U])−g( bE[Y|X, U])−g ′(bE[Y|X, U])⊙(E[Y|X, U]− bE[Y|X, U]). Then,
+we further have
+T2 =− √nP{(X− bE[X|U])(g(E[Y|X, U]) + bE[g(bE[Y|X, U])|U] +Q) ⊤}
++ √nP{(X−E[X|U])(g(E[Y|X, U])−E[g(E[Y|X, U])|U]) ⊤}
++ √n(Id −eΣΣ−1)Σβ
+= √nP{(X− bE[X|U])Q ⊤}
++ √nP{(E[X|U]− bE[X|U])(E[g(E[Y|X, U])|U]− bE[g(bE[Y|X, U])|U]) ⊤}
++ √n(Σ− eΣ)β.(S31)
+Because by the law of iterative expectation,
+P{(X−E[X|U])(E[X|U]− bE[X|U]) ⊤}= 0,(S32)
+we have
+1− eΣΣ−1 = 1−P{(X−E[X|U] +E[X|U]− bE[X|U]) ⊗2}Σ−1
+=−P{(X−E[X|U])(E[X|U]− bE[X|U]) ⊤} −P{(E[X|U]− bE[X|U])(X−E[X|U]) ⊤}
++P{(E[X|U]− bE[X|U]) ⊗2}Σ−1
+=P{(E[X|U]− bE[X|U]) ⊗2}Σ−1
+and
+∥Σ− eΣ∥op =∥(I d −eΣΣ−1)Σ∥op (S33)
+=∥P{(E[X|U]− bE[X|U]) ⊗2}∥op
+≤ ∥P{(E[X|U]− bE[X|U]) ⊗2}∥op (Jensen’s inequality)
+44
+=============================
+≤P{∥(E[X|U]− bE[X|U]) ⊗2∥op}
+=∥E[X|U]− bE[X|U]∥ 2
+L2
+(S34)
+Combining Equations (S27), (S31) and (S34) yields that
+∥T2∥2,∞ ≤ √n∥Q∥L2 ,∞∥X− bE[X|U]∥ L2
++ √n∥E[g(E[Y|X, U])|U]− bE[g(bE[Y|X, U])|U]∥ L2 ,∞∥E[X|U]− bE[X|U]∥ L2
++ √n∥Σ− eΣ∥op∥β∥2,∞
+≤ √nM L∥E[Y|X, U]− bE[Y|X, U]∥ 2
+L2 ,∞
++ √n∥E[g(E[Y|X, U])|U]− bE[g(bE[Y|X, U])|U]∥ L2 ,∞∥E[X|U]− bE[X|U]∥ L2
++M √n∥E[X|U]− bE[X|U]∥ 2
+L2
+.(S35)
+Part (3) Combining the above results.Finally, from Equations (S28), (S29) and (S35)
+bΣ√n(bβ−β) = √n(Pn −P){φ(O;P)}+ς
+for someς∈R d×p with
+∥ς∥2,∞ ≤2M(M∨1)∥E[X|U]− bE[X|U]∥ L2(1+δ)
++ √nM∥E[X|U]− bE[X|U]∥ 2
+L2
++M∥∥bη(O)−η(O)∥ ∞∥L2(1+δ)
++ √nM L∥E[Y|X, U]− bE[Y|X, U]∥ 2
+L2 ,∞
++ √n∥E[g(E[Y|X, U])|U]− bE[g(bE[Y|X, U])|U]∥ L2 ,∞∥E[X|U]− bE[X|U]∥ L2 .
+Note that
+∥Σ−1 −bΣ−1∥op =∥bΣ−1(bΣ−Σ)Σ −1∥op
+≤ ∥bΣ−1∥op∥bΣ−Σ∥∥ op∥Σ−1∥op
+≤σ 2∥bΣ−Σ∥ op
+≤σ 2∥(Pn −P){(X−E[X|U]) ⊗2}∥op +σ 2∥E[X|U]− bE[X|U]∥ 2
+L2
+,
+where the first equality is from bΣ−1(bΣ−Σ)Σ −1 = Σ −1 −bΣ−1, the second inequality is from the
+positivity assumption that∥ bΣ−1∥op ≤σ,∥Σ −1∥op ≤σ, and the last inequality is from (S34). We
+further have
+√n(bβ−β) = √nΣ−1(Pn −P){φ(O;P)}+ξ,
+with
+ξ= √n(bΣ−1 −Σ −1)(Pn −P){φ(O;P)}+ bΣ−1ς.
+By the multidimensional Chebyshev inequality and union bound, with probability at least 1−3ϵ,
+∥ξ∥2,∞ ≤σ 2(∥(Pn −P){(X−E[X|U]) ⊗2}∥op +∥E[X|U]− bE[X|U]∥ 2
+L2
+)
+· ∥E[X|U]− bE[X|U]∥ L2(1+δ−1)
+(∥η(O)∥ L2(1+δ) ,∞ +∥β∥ 2,∞) +σ∥ς∥ 2,∞
+≤2σ 2M 2∥(Pn −P){(X−E[X|U]) ⊗2}∥op
++ 2M(M∨1)∥E[X|U]− bE[X|U]∥ L2(1+δ)
++M∥∥bη(O)−η(O)∥ ∞∥L2(1+δ)
+45
+=============================
++ √n2(σ2 ∨1)M(M∨1)∥E[X|U]− bE[X|U]∥ 2
+L2
++ √nM L∥E[Y|X, U]− bE[Y|X, U]∥ 2
+L2 ,∞
++ √n∥E[g(E[Y|X, U])|U]− bE[g(bE[Y|X, U])|U]∥ L2 ,∞∥E[X|U]− bE[X|U]∥ L2 .
+Under the extra rate conditions as assumed, we further have∥ξ∥ 2,∞ =o P(1). This completes the
+proof.
+Lemma E.3(Multivariate Lindeberg CLT for triangular array).Letm=m n andp=p n be two
+sequences indexed byn. Consider the influence-function-based linear expansion for estimatorbτ j of
+τj ∈R d: √n(bτj −τ j) = √n(Pn −P){φ mnj}+ς mnj (j= 1, . . . , p)
+whereφ mnj is the influence function that depends onmand the residualς j’s satisfy that∥ς mn∥2,∞ =
+oP(1)asn→ ∞. Further assume that (i) there exists a constantc >0, such thatV(φ mnj(O1))≥c,
+and (ii)max k∈[n] E[∥V{φmnj(Ok)}− 1
+2 φmnj(Ok)∥2+ 2
+δ ]≤M, then
+√nV{φmnj}−1/2(bτj −τ j)→ N d(0, Id)in distribution.
+of Lemma E.3.Note thatφ mnj is the centered influence function such thatE[φ mnj(O)] = 0. Let
+Xnk =V{φ mnj(Ok)}− 1
+2 φmnj(Ok). From assumption (ii) that max k∈[n] E[∥Xnk∥2+ 2
+δ ]≤M, we have
+that, for anyξ >0,
+1
+n
+nX
+k=1
+E
+
+∥Xnk∥2 1{∥Xnk∥ ≥ξ √n}
+
+≤ 1
+n1+ 1
+δ
+nX
+k=1
+E
+h
+∥Xnk∥2+ 2
+δ
+i
+≤M n
+n1+ 1
+δ
+→0.
+This verifies Lindeberg’s condition for a triangular array of random variables. From the multivariate
+Lindeberg’s theorem (e.g., Billingsley (1995, Theorem 29.5)), it follows that
+√nV{φmnj}− 1
+2 (Pn −P){φ mnj} → N(0,1) in distribution,
+asn→ ∞. From assumption (i) thatV(φ mnj)≥c >0 and max j∈pn ∥ςmnj∥=o P(1), we further
+have
+max
+j∈pn
+∥V{φmnj}− 1
+2 ςmnj∥=o P(1)
+asn→ ∞. Consequently, the conclusion follows.
+Lemma E.4(Matrix Chebyshev inequality).LetAdenote a random matrix inR d×r andβ∈R r×p
+such thatE[Aβ] = 0 d×p. Then with probability at least1−ϵ, it holds that
+√n∥(Pn −P){Aβ}∥ 2,∞ ≤ϵ − 1
+2 E[∥A∥2
+op∥β∥2
+2,∞]
+1
+2 ,
+and
+√n∥(Pn −P){A}∥ op ≤ϵ − 1
+2 E[∥A∥2
+op]
+1
+2 .
+of Lemma E.4.By Chebyshev’s inequality, we have
+P(√n∥(Pn −P){Aβ}∥ 2,∞ > t)≤ nE[∥(Pn −P){Aβ}∥ 2
+2,∞]
+t2
+≤ nE[∥Aβ−E[Aβ]∥ 2
+2,∞]
+nt2
+=
+E[∥Aβ∥2
+2,∞]
+t2 .
+46
+=============================
+Choosingt=E[∥Aβ∥ 2
+2,∞]
+1
+2 ϵ− 1
+2 yields that, with probability at least 1−ϵ,
+√n∥(Pn −P){Aβ}∥ 2,∞ ≤ϵ − 1
+2 E[∥Aβ∥2
+2,∞]
+1
+2 ≤ϵ − 1
+2 E[∥A∥2
+op∥β∥2
+2,∞]
+1
+2 ,
+which finishes the proof of the first statement.
+Similarly, considering all unit vectors in the unit sphereS r−1 (i.e., the set of vectorv∈R r such
+that∥v∥ 2 = 1), it holds that
+P
+ √n∥(Pn −P){A}∥ op > t
+
+=P
+
+sup
+v∈Sr−1
+√n∥(Pn −P){Av}∥ 2 > t
+
+≤ E[∥A∥2
+op]
+t2 .
+The second conclusion follows by choosingt= (E[∥A∥ 2
+op]/ϵ)
+1
+2 .
+47
+=============================
+F Experiment details and extra results
+F.1 Simulation
+Convergence rateAs in Theorems 3 and E.1, the nuisance functions need to be estimated fast
+enough such that valid inference can be guaranteed.
+For the estimation of the latent embeddingU, we acknowledge your valid point regarding sparse
+loadings in standard factor analysis, which is common in genomics. Our claim relies on using
+methods appropriate for the data type. For sparse count data, as often encountered in single-cell
+studies, one can use generalized factor models (e.g., for Poisson or Bernoulli data), which assume
+a structure likeg(E[Y C |U]) =UΓ ⊤, whereg(·) is a link function. A key advantage is that the
+loadings matrix Γ on the natural parameter scale is not necessarily sparse, even if the observed
+data is. This allows classical results on (generalized) factor analysis (Bai and Li, 2012; Chen et al.,
+2020) to apply, under which the desired rate of∥ bU−U∥ F =O P(m−1/2) can be achieved with a
+sufficiently large number of surrogate control outcomes (m).
+For the nuisance functions, such asf=E[Y|U], our theory requires a rate of∥ bf−f∥=
+oP(n−1/4). This rate is readily satisfied by many modern, flexible machine learning estimators
+under standard assumptions. Below are three concrete examples.
+(1) Smooth functions: If the true functionfiss-smooth and lies in a H¨ older class of dimensiond
+(the dimension ofU), minimax optimal estimators (like local polynomials or kernels) achieve
+a rate of∥ bf−f∥=O P(n−s/(2s+d)) (Kennedy, 2024). This rate is faster thann −1/4 as long as
+the dimension is not excessively large relative to the smoothness (specifically, whend <2s).
+(2) Sparse high-dimensional functions: Iffis approximately sparse withsactive features out
+of a total ofp, estimators like the Lasso can achieve a rate of∥ bf−f∥=O P(
+p
+slogp/n)
+(Kennedy, 2024). This rate is faster thann −1/4 provided the sparsitysis not too large (i.e.,
+whens=o( √n/logp)).
+(3) Random forests: TheL 2 consistency of random forests has been examined in various studies; see, for example, (Biau, 2012; Scornet et al., 2015). The rate of convergence is closely
+related to the minimax rate ofO P(n−2/(q+2)) for nonparametric estimation involvingqfeatures. In a simplified setting, Biau (2012) demonstrated that this rate can be improved to
+OP(n−0.75/(s+0.75)), wheresrepresents the intrinsic dimension, which can be substantially
+smaller than the total feature dimensionq. This often allows random forests to adapt to
+lower-dimensional structure and achieve rates faster thann −1/4 in practice.
+Similar guarantees can be established for other flexible methods, such as neural networks, under
+appropriate regularity conditions.
+Below, we provide a numerical examination of the convergence rate for nuisance estimation
+using random forests withEcv. Our findings indicate aL 2 convergence rate of approximately
+n−1/4 for both nuisance functions on the simulated data, as illustrated in Figure F1. This supports
+the appropriate use of doubly robust estimators.
+MisspecificationTo examine the effect of misspecification of the surrogate control outcomes, we
+contaminated the negative control set by including 5%, 10%, and 20% non-null genes. Furthermore,
+we mimicked our real data analysis by using the least variable genes (based ont-statistics from
+GLMs that adjust for observed covariates) as pseudo-negative controls. The results, presented in
+Figure F2, demonstrate our method’s strong robustness. Even with 20% contamination, the Type I
+error remains well-controlled with only a slight loss of power. Similarly, when using pseudo-controls,
+the method’s performance is nearly identical to the oracle case where the true controls are known.
+Collectively, these simulations confirm that our method is highly robust to two realistic forms of
+negative control misspecification.
+48
+=============================
+0.030
+0.040
+0.050
+0.060Small noise
+Slope: -0.64
+[X U] [X U] 2
+L2
+0.030
+0.040
+Slope: -0.53
+maxj
+[Yj X, U] [Yj X, U] 2
+L2
+100 200 300
+Sample size n
+0.010
+0.020
+0.030
+0.040Large noise
+Slope: -0.53
+100 200 300
+Sample size n
+0.030
+0.040
+0.050
+Slope: -0.43
+Figure F1:Estimation error of the nuisance regression function on simulated data using random forests.
+The axes are shown on a logarithmic scale, and the slope represents the estimated rate of convergence. The
+data-generating process is given in Section 4, and we use the true latent embeddingUso that the ground
+truth regression function is computable. The errors are computed based on 1000 test observations without
+irreducible additive noise.
+Comparison between Pii and Glm-oracleIn Figure 4, we observe thatPiioutperforms
+Glm-oraclein terms of power. Our hypothesis is thatPii’s advantage stems from its twostep, semiparametric nature, which provides a more stable estimation procedure than the one-step
+parametricGlmin the presence of collinearity and model nonlinearity. We can reason through this
+as follows:
+In a simple linear modelY=Xβ+U η+ϵ, the one-step regression (Y∼X+U) and the two-step
+double-residual regression (Y−E[Y|U]∼X−E[X|U]) are known to produce identical point
+estimates forβ. However, the standard error estimates of the two methods satisfy the equation
+(n−p−d)bσ 2
+one−step = (n−p)bσ2
+two−step
+when assuming homoskedasticity (Ding, 2021, Theorem 2). Note that if allowing for heteroskedasticity, the HC0-type variance estimates of the two coincide (Ding, 2021, Theorem 2). In other
+49
+=============================
+nonnull (0.00)nonnull (0.05)nonnull (0.10)nonnull (0.20)least variable
+Surrogate control outcomes
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0Value
+Power
+nonnull (0.00)nonnull (0.05)nonnull (0.10)nonnull (0.20)least variable
+Surrogate control outcomes
+0.0
+0.1
+0.2
+0.3
+0.4
+0.5
+T ype I Error
+nonnull (0.00)nonnull (0.05)nonnull (0.10)nonnull (0.20)least variable
+Surrogate control outcomes
+0.0
+0.1
+0.2
+0.3
+0.4
+0.5
+FDP
+Figure F2:Performance ofPiiunder misspecification of surrogate controls. The setting ‘nonnull (p)’
+shows results when the control set is contaminated with a specified proportion (p∈ {0%,5%,10%,20%}) of
+non-null genes, and the setting ‘least variable’ shows results when controls are selected as the 500 genes with
+the smallest-magnitude Wald statistics from a naive GLM. The simulation setting and evaluation metrics
+are identical to those of Section 4, with noise levelσ ϵ = 1. The method demonstrates strong robustness in
+both misspecification scenarios.
+words, the variance estimate from the two-step procedure is smaller than the one from the one-step
+procedure, which may explain the power gain under linear models.
+In the nonlinear (Logistic) setting, the difference between one-step and two-step procedures can
+be even bigger because of numerical reasons. TheGlm-oracle is a one-step parametric procedure
+that simultaneously estimates the coefficients forXandU. WhenXandUare highly correlated, the information matrix can become near-singular, leading to unstable estimates and high
+variance for bβ, which in turn reduces statistical power. OurPiimethod, in contrast, is a two-step
+semiparametric procedure. It first uses a flexible machine learning model (random forests) to nonparametrically estimate and remove the complex, nonlinear influence ofUfrom bothXand the
+outcomeY. The final step estimatesβusing only the remaining variation (the residuals). This
+orthogonalization procedure effectively mitigates the instability caused by collinearity, resulting
+in a more stable, lower-variance estimator forβand consequently, greater statistical power for
+hypothesis testing.
+In summary, both the difference in variance estimation and numerical stability contribute to
+better power. On the other hand, we also acknowledge thatPiislightly inflates the type-I error,
+as we observe in the simulation for nonlinear models (Figure 4).
+F.2 Real data
+Extended backgroundIn a recent single-cell CRISPR perturbation study, Lalli et al. (2020)
+investigated the molecular mechanisms of genes associated with neurodevelopmental disorders,
+particularly Autism Spectrum Disorder (ASD). Using a modified CRISPR-Cas9 system, they performed gene suppression experiments on 13 ASD-linked genes in the Lund Human Mesencephalic
+(LUHMES) neural progenitor cells. The experiment comprised 14 groups: 13 treatment groups
+with individual gene knockdowns and one control group. Single-cell RNA sequencing was employed to assess gene expression changes resulting from each knockdown. The authors estimated a
+pseudotime trajectory, which approximates the progression of neuronal differentiation. The analysis of Lalli et al. (2020) suggests that some perturbations cause changes in pseudotime (slow or fast
+development); see Figure F3. A scientific question of interest not answered by Lalli et al. (2020)
+is whether some perturbation explains anything beyond the changes in expression levels caused by
+50
+=============================
+cell development.
+In single-cell CRISPR perturbation experiments, confounding factors can significantly impact
+the interpretation of results. Unlike controlled experiments, these studies often resemble observational data, where confounding variables such as cell size, cell cycle stage, or microenvironment
+heterogeneity may influence gene expression patterns. These confounders can mask or mimic the
+effects of the intended genetic perturbations, potentially leading to erroneous conclusions about
+gene function or regulatory networks. Addressing these confounding issues is crucial for the accurate interpretation of CRISPR perturbation data and for distinguishing true biological effects from
+technical artifacts.
+To adjust for possible confounding effects, we may take advantage of the multiple surrogate
+control genes. Even though tens of thousands of genes are measured, one typically restricts the
+differential expression analysis to the top thousands of highly variable genes. For the remaining
+genes with low variations, it is believed that there will not be sufficient power to differentiate the
+response from the null distribution. But even with low power, it is likely that, in total, one can
+detect the impact of confounding. For this reason, we use such genes as “pseudo-surrogate control”;
+even if this choice is incorrect, we still target meaningful statistical estimands, provided that the
+estimated embedding captures the common variability of all cells under control. Alternatively,
+we can also use housekeeping genes as surrogate control outcomes. The main goal here is to
+demonstrate a practical procedure for post-integrated inference and show that our asymptotic
+results are reasonably accurate in real data.
+DataAfter filtering out low-quality cells and genes that expressed in less than 10 cells, we retained
+8320 cells and 13086 genes under 14 perturbation conditions (including control) from Lalli et al.
+(2020). Following the routine selection procedure of highly variable genes in genomics (Hao et al.,
+2021), we select 4163 genes whose standardized variance is larger than 1, and the last 4000 genes
+with the lowest standardized variances are treated as surrogate control outcomes. The covariates
+we measured include the logarithm of library sizes, cell cycle scores (‘S.Score’ and ‘G2M.Score’),
+batches (3 categories), and pseudotime states (normalized to range from 0 to 1). After one-hot
+encoding of the categorical features, we have 19 covariates (including 13 perturbation indicators)
+and 4163 genes for model fitting. For each highly variable gene, we aim to test whether its gene
+expressions vary along the pseudotime state under perturbation conditions.
+When restricted to a small subset of significant genes discovered byPii, their expression levels
+are visualized as a function of pseudotime states and perturbation conditions in Figure F6. We
+observe an increasing trend of the expression and the overexpression in the perturbed group at the
+very late stage of pseudotime. The significance suggests that these genes may be affected not only
+by cell development but also byPTENrepression.NEFMis involved in neurite outgrowth and
+axon caliber (Cheung et al., 2023),TUBB2BandTUBA1Aencode critical structural subunits of
+microtubules that are enriched during brain development (Jaglin et al., 2009),HN1is related to
+cancer and senescence (Jia et al., 2019). Given the role ofPTENon neural differentiation and
+related processes, these genes could be affected. Further research would be needed to establish any
+direct links betweenPTENrepression and the expression or function of these specific genes during
+neural differentiation.
+Sensitivity analysesTo assess the self-consistency of our method with respect to its parameters,
+we perform sensitivity analyses. First, we varied the number of principal components used for the
+PCA-based embedding, runningPiiwith 20, 30, and 50 PCs of the surrogate control outcomes.
+Second, we varied the number of pseudo-negative controls, using the bottom 3000, 4000, and 5000
+lowest-variance genes.
+We compare the pairwise Jaccard similarity indices (defined asJ(A, B) =|A∩B|/|A∪B|for
+two setsAandB) of discoveries under different hyperparameter settings. From Figure F7, we
+51
+=============================
+observe a high Jaccard similarity among different hyperparameters, which indicates high degrees of
+overlap in the significant genes discovered across these different parameter settings. These analyses
+demonstrate that the discoveries made by our method are highly stable across a reasonable range
+of user-specified parameters. This reinforces the reliability of the biological conclusions drawn from
+our data analysis.
+Remark F.1(Hidden confounder versus hidden mediators).A key example of mediation (X→
+U→Y) arises when studying a gene perturbation’s effect on neuronal differentiation, under the
+crucial assumption that cells start from a homogeneous developmental stage. If the initial cell
+states were heterogeneous, the starting state would act as a confounder, influencing both treatment
+efficacy and final outcome.
+In a synchronized population, the treatment (X) is the knockdown of a developmental gene,
+such asPTEN. This perturbation causally alters the cell’s subsequent developmental progress. This
+new differentiation status, captured by the latent embedding, serves as the mediator (U). In turn,
+the change in the cell’s internal state (U) drives the expression of the outcome (Y), such as the
+late-stage neuronal markerMAP2. The effect of the knockdown is therefore mediated through its
+impact on the cell’s progression along the differentiation pathway.
+The causal pathway is as follows: thePTENknockdown (X) alters the cell’s developmental
+program, pushing it along the differentiation trajectory (U). This change in differentiation status,
+in turn, drives the expression of the mature neuronal marker (Y). Therefore, the effect of thePTEN
+knockdown onMAP2expression is mediated through its impact on the cell’s overall developmental
+state.
+Other realistic examples of mediation include a drug treatment (X) inducing a cellular stress
+state (U) that leads to apoptosis (Y), or a CRISPR knockdown of a cell cycle gene (X) altering
+the cell cycle distribution (U), which then affects the expression of phase-specific genes (Y).
+52
+=============================
+0
+1
+2
+3
+MAP2
+0
+1
+2
+3
+DCX
+0
+1
+2
+3
+TP53
+0.0
+0.5
+1.0
+1.5
+2.0
+2.5
+1 2 3 4 5 6
+Pseudotime State
+Expression Level
+CDK4
+1
+2
+3
+4
+5
+6
+Figure F3:Expression levels of marker genes in different estimated pseudotime states. GenesMAP2
+andDCXare neuronal markers (expressed in more differentiated cells) while genesTP53andCDK4are
+progenitor markers (expressed in less differentiated cells).
+Density
+GLM (Naive) RUV4 CATE (NC) CATE (RR)
+5
+ 0 5
+t statistics
+Density
+PII with PCA
+5
+ 0 5
+t statistics
+PII with RUV4
+5
+ 0 5
+t statistics
+PII with CATE (NC)
+5
+ 0 5
+t statistics
+PII with CATE (RR)
+Figure F4:Histogram of test statistics for main effects of pseudotime states on the expressions of 4163 genes.
+Many genes are significant because the expression levels are expected to change during neural differentiation.
+53
+=============================
+GLM
+ADNP knockdown ARID1B knockdown ASH1L knockdown CHD2 knockdown
+4
+ 2
+ 0 2 4
+t statistics
+PII
+4
+ 2
+ 0 2 4
+t statistics
+4
+ 2
+ 0 2 4
+t statistics
+4
+ 2
+ 0 2 4
+t statistics
+GLM
+CHD8 knockdown CTNND2 knockdown DYRK1A knockdown HDAC5 knockdown
+4
+ 2
+ 0 2 4
+t statistics
+PII
+4
+ 2
+ 0 2 4
+t statistics
+4
+ 2
+ 0 2 4
+t statistics
+4
+ 2
+ 0 2 4
+t statistics
+GLM
+MECP2 knockdown MYT1L knockdown POGZ knockdown SETD5 knockdown
+4
+ 2
+ 0 2 4
+t statistics
+PII
+4
+ 2
+ 0 2 4
+t statistics
+4
+ 2
+ 0 2 4
+t statistics
+4
+ 2
+ 0 2 4
+t statistics
+Figure F5:Histogram of test statistics on 4163 genes for 12 different perturbation conditions. Different
+rows represent the results of different methods:Glm: Score tests by generalized linear models with Negative
+Binomial likelihood and log link function. The covariance matrix is estimated using the HC3-type robust
+estimator.Pii: The proposed post-integrated inference with 50 principal components as the estimated
+embeddings.
+54
+=============================
+0
+2
+4Expression
+NEFM
+0
+1
+2
+3
+4
+TUBB2B
+1 2 3 4 5 6
+Pseudotime states
+0
+2
+4
+6Expression
+TUBA1A
+1 2 3 4 5 6
+Pseudotime states
+0
+1
+2
+3
+HN1
+PTEN perturbation condition Control Perturbed
+Figure F6:Gene expressions of significant genes in the control group and thePTENknockdown group. Four
+genes with positive estimated effect sizes are selected with a p-value threshold of 0.01 for both pseudotime
+states andPTENknockdown for threePiimethods in Figure 6(b) and a median expression level larger than
+zero.
+r = 20 r = 30 r = 50
+r = 20r = 30r = 50
+Number of PCs
+1.00 0.76 0.71
+0.76 1.00 0.77
+0.71 0.77 1.00
+| | = 2000
+r = 20 r = 30 r = 50
+Number of PCs
+r = 20r = 30r = 50
+1.00 0.79 0.71
+0.79 1.00 0.78
+0.71 0.78 1.00
+| | = 3000
+r = 20 r = 30 r = 50
+r = 20r = 30r = 50
+1.00 0.77 0.70
+0.77 1.00 0.76
+0.70 0.76 1.00
+| | = 4000
+| | = 2000
+ | | = 3000
+ | | = 4000
+| | = 2000
+| | = 3000
+| | = 4000
+number of control outcomes
+1.00 0.65 0.63
+0.65 1.00 0.65
+0.63 0.65 1.00
+r = 20
+| | = 2000
+ | | = 3000
+ | | = 4000
+number of control outcomes
+| | = 2000
+| | = 3000
+| | = 4000
+1.00 0.66 0.62
+0.66 1.00 0.67
+0.62 0.67 1.00
+r = 30
+| | = 2000
+ | | = 3000
+ | | = 4000
+| | = 2000
+| | = 3000
+| | = 4000
+1.00 0.67 0.63
+0.67 1.00 0.67
+0.63 0.67 1.00
+r = 50
+0.5
+0.6
+0.7
+0.8
+0.9
+1.0
+0.5
+0.6
+0.7
+0.8
+0.9
+1.0
+0.5
+0.6
+0.7
+0.8
+0.9
+1.0
+0.5
+0.6
+0.7
+0.8
+0.9
+1.0
+0.5
+0.6
+0.7
+0.8
+0.9
+1.0
+0.5
+0.6
+0.7
+0.8
+0.9
+1.0
+Jaccard Similarity Analysis
+Figure F7:Sensitivity analysis ofPii’s discoveries using principal components of surrogate control outcomes. The heatmaps show the Jaccard similarity between sets of significant genes (p-values<0.05) when
+varying the number of principal components and the number of pseudo-negative controls.
+55

@@ -1,0 +1,802 @@
+=============================
+AlphaForge: A Framework to Mine and Dynamically Combine Formulaic Alpha
+Factors
+Hao Shi1, Weili Song2, Xinting Zhang1, Jiahe Shi3, Cuicui Luo1*, Xiang Ao5, Hamid Arian6, Luis
+Seco7
+1University of the Chinese Academy of Sciences, Beijing, China
+2Renaissance Era Investment Management Co., Ltd, Beijing, China
+3Shangqiu Normal University, Shangqiu, China
+5Institute of Computing Technology, University of Chinese Academy of Sciences, Beijing, China
+6York University, Toronto, Canada
+7University of Toronto, Toronto, Canada
+{shihao22@mails.ucas.ac.cn, weilisong@hnu.edu.cn, 850446810@qq.com, s2021371@siswa.um.edu.my,
+luocuicui@ucas.ac.cn, aoxiang@ict.ac.cn, harian@yorku.ca, luis.seco@utoronto.ca}
+Abstract
+The complexity of financial data, characterized by its variability and low signal-to-noise ratio, necessitates advanced
+methods in quantitative investment that prioritize both performance and interpretability.Transitioning from early manual extraction to genetic programming, the most advanced
+approach in the alpha factor mining domain currently employs reinforcement learning to mine a set of combination
+factors with fixed weights. However, the performance of resultant alpha factors exhibits inconsistency, and the inflexibility of fixed factor weights proves insufficient in adapting
+to the dynamic nature of financial markets. To address this
+issue, this paper proposes a two-stage formulaic alpha generating framework AlphaForge, for alpha factor mining and
+factor combination. This framework employs a generativepredictive neural network to generate factors, leveraging the
+robust spatial exploration capabilities inherent in deep learning while concurrently preserving diversity. The combination
+model within the framework incorporates the temporal performance of factors for selection and dynamically adjusts
+the weights assigned to each component alpha factor. Experiments conducted on real-world datasets demonstrate that
+our proposed model outperforms contemporary benchmarks
+in formulaic alpha factor mining. Furthermore, our model exhibits a notable enhancement in portfolio returns within the
+realm of quantitative investment and real money investment.
+Introduction
+A central challenge in the field of quantitative investment is
+stock trend forecasting. This difficulty arises from the inherent characteristics of stock data, featuring a low signal-tonoise ratio and considerable noise (Qian, Hua, and Sorensen
+2007). Professionals and researchers commonly employ a
+strategy involving the extraction of Alpha factors from raw
+historical data to predict future returns. The contemporary
+approaches to Alpha factor mining can be broadly categorized into two main methodologies: machine learning methods and formulaic Alpha methods. Deep learning models
+*Corresponding author.
+Copyright © 2025, Association for the Advancement of Artificial
+Intelligence (www.aaai.org). All rights reserved.
+such as LSTM(Hochreiter and Schmidhuber 1997) and Historical Inference Sequence Transformers (HIST)(Xu et al.
+2021a), among others, are commonly employed to generate more complex Alphas, which often lack interpret-ability.
+On the other hand, formulaic Alpha mining aims to identify simple formulas that can replace Alpha factors. Early
+approaches centered on the manual extraction of factors
+with economic significance, such as the Fama three-factor
+model(Fama and French 1992). However, as these factors
+became widely known and used, their ability to predict outcomes started to decrease(Kakushadze 2016a). Over time, to
+overcome the limitations of traditional factors, researchers
+began exploring alternative methods, such as genetic programming, to automatically generate more effective factors.
+(Kakushadze 2016a) conducts an analysis of 101 formulaic Alpha factors within the US market. Employing a genetic programming algorithm, the study systematically explores individual, unrelated factors through genetic variation of formula trees. The current method involves using reinforcement learning algorithms to simultaneously identify
+a combination of Alpha factors along with their associated
+weights(Yu et al. 2023), with the objective of optimizing the
+discovery of the most robust composite factors.
+In investment practice, investment managers often collect
+a large batch of Alpha factors into a factor library. These alpha factors are combined through a combination model to
+form ”Mega-Alpha”, a final signal used for trading. With
+each new data arrival, factor values are recalculated, and
+Mega-Alpha is computed for trading decisions. Due to the financial market’s emphasis on interpretability, the models for
+combining factors typically adopt linear structures. Cuttingedge Reinforcement Learning (RL) methods(Yu et al. 2023)
+integrate the combination model and mining process into a
+unified framework, determining both factor discovery and
+their combination into Mega-Alpha. However, despite extensive factor exploration, only a fixed subset is typically
+utilized in actual investment. Additionally, the cyclic nature
+of each Alpha factor’s stock selection capability, and the potential for reversal over time, must be considered. Fixed factors and weights sometimes render parts of the Mega-Alpha
+arXiv:2406.18394v5 [q-fin.CP] 12 Dec 2024
+=============================
+ineffective or even reverse their effects.
+To address the utilization rate of alpha factors and their
+fluctuations, we propose a two-stage alpha factor mining
+and combination framework. It consists of a generativepredictive neural network for mining factors and a composite model for dynamically selecting and combining factors
+based on their dynamic performance.
+The factor mining model, inspired by (Linder et al. 2020),
+utilizes a surrogate model to learn the distribution of alpha
+factor scores. The generative model is trained to maximize
+the output of the surrogate model, facilitating the generation
+of high-scoring factors. Gradient-based methods ensure the
+generation of desirable factors even in the extremely sparse
+score space, allowing adjustments to the scoring function
+based on previously mined factors to ensure low correlation.
+The composite model forges dynamic Mega-Alpha from
+the alpha factors generated by the mining model. With each
+new trading day, it reassesses the performance of factors,
+selects those providing information for the next day’s trading based on their performance, and calculates the optimal weights for the factor combination to produce that
+day’s Mega-Alpha. This method considers the invalidation
+changes of factors and maximizes the use of Alpha factors
+produced by the mining model within a valid range, achieving a ”mine as much as you use” efficiency. To evaluate our
+Alpha factor mining framework, we conducted a series of
+experiments. The results revealed that, compared to previous methods, our model can produce better Alpha factors
+and achieve higher returns in investment simulations. The
+main contributions of this paper are as follows:
+1. We introduce a generative-predictive factor mining
+model that leverages the powerful spatial exploration capabilities of deep learning to efficiently mine alpha factors even when the target function is sparse and complex. Moreover, the objective function in the factor mining process is variable.
+2. We propose a dynamic alpha factor combining model to
+generate Mega-Alpha. This approach enhances the traditional use of fixed-weight Mega-Alpha by allowing dynamic consideration of the time-varying effects of new
+market data, incorporating real-time dynamic weights.
+3. We conducted a comprehensive set of experiments to
+validate the effectiveness of our proposed methodology.
+Subsequent additional experiments and real investment
+provided evidence that factor timing can result in profitable outcomes.
+Preliminary
+Alpha Factor Definition
+In a market with n stocks, over T trading days where t ∈
+{1, 2, . . . , T}, each stock is associated with a feature vector
+xti ∈ Rmτ on each trading day. The dataset X = {Xt}
+comprises m original features and rolling window data for
+the past τ days. Moreover, for each stock on a given trading day, there exists a corresponding future return yti ∈ R,
+constituting the return matrix Y = {yt}. In this paper, six
+original features, namely open, high, close, low, volume, and
+vwap, are employed. An alpha factor f is defined as a function mapping the original feature matrix Xt ∈ Rn×mτ of n
+stocks on a specific day to a factor value vt = f (X) ∈ Rn.
+Alpha Factor Metrics
+The evaluation metrics includes IC, ICIR, Rank IC and Rank
+ICIR. The IC of factor f represents the time-series average
+of Pearson’s correlation coefficient between the factor value
+vt at time t and the stock returns to be predicted yt:
+IC (f, X, Y ) = Et [ρ (vt, yt)] = 1
+T
+TX
+t=1
+ρ (vt, yt) (1)
+where vt, yt ∈ Rn. The correlation ρ (vt, yt) for each crosssection depicts the relationship between the factor value and
+the subsequent period’s return. The IC describes the overall
+stock-picking ability of the factor, with higher values indicating superior stock-picking performance. In addition, the
+inclusion of RankIC is necessary to complement the measurement indicators because of the instability of pearson correlation. More details about these metrics could be found in
+the supplement materials.
+Formulaic Alpha
+The formalization of the Alpha Factor is represented by a
+mathematical expression formula. The formulaic operator f
+is a function that maps the raw feature matrix Xt ∈ Rn×mτ
+of n stocks on a given day to a factor valuevt = f (X) ∈ Rn
+through a mathematical expression. The raw feature data
+of the i − th stock on day t is denoted as Xt ∈ Rn×mτ .
+The available data includes m basic features for each of the
+preceding τ days. The formula expression consists of operators and operands. The operands consist of m basic features, along with optional constants. The operators encompass unary operators such as ’abs’ and ’log,’ as well as binary operators like +, -, *, /, and operators that account for
+time series considerations, such as Sum($volume,5d), indicating the summation of volume values over the past 5 days.
+The representation of formulas traditionally involves expression trees, where operands are leaf nodes, and operators
+are non-leaf nodes. Initial attempts at formula generation
+employed genetic programming algorithms on these trees.
+In alignment with contemporary deep learning methods, our
+approach follows the methodology introduced in (Yu et al.
+2023). This involves representing formulas using Reverse
+Polish Notation (RPN), acquired through post-order traversal of the formula tree. This facilitates the representation of
+formulas in a one-hot matrix format compatible with deep
+learning networks.
+Methodology
+Our factor mining framework consists of two integral components: (1) Alpha factor mining network employing a
+generative-predictive structure, wherein the Predictor serves
+as a surrogate model tasked with learning the distribution
+of alpha factor fitness, ie., the objective function. The Generator is trained to maximize the predicted values of the
+Predictor, thereby generating factors with elevated fitness.
+=============================
+(2) A factor timing model, designed considering the timeseries attributes of the factor. This model assigns weights to
+the factor, aiming to maximize the Information Coefficient
+(IC) of the Mega-Alpha formed by the combination of factor weights at each cross-section. The proposed framework
+is illustrated in Figure 1.
+Factor Mining Model
+Algorithm 1: Factor Mining Pipeline
+Input: stock data including data and target X = {Xt}, Y = {yt}
+Output: A group of respectively low correlation strong factors which is called factor zoo:
+Z = {f1, . . . , fk}
+Initialize the factor zoo Z = ∅
+Sample a group of randomized factors onehot matrices R = {x1, . . . , xr }
+while |Z|< TargetFactorNum do
+Rfitness = {π(x1, Z, X, Y ), . . . , π (xr , Z, X, Y )}
+θG ← θG||rand(), θP ← θP ||rand()
+Train net P with R and Rfitness
+for each epoch do
+z1, z2 ∼ N (0, 1)Q
+x1 = M (G(z1)), x2 = M (G(z2))
+L(θG) = LG(z1, z2, x1, x2, θP )
+θG ← GradientDescent(L(θG))
+Znew = parse(x1) ∪ parse(x2)
+for fnew in Znew do
+if fnew is qualified and fnew /∈ Z then
+Z ← Z ∪ { fnew}
+end if
+end for
+R ← R ∪ { x1, x2}
+end for
+end while
+return Z
+For demonstration convenience, the batch size dimension is not shown.
+Our factor mining model comprises a generator G and a
+differentiable predictor P , as illustrated in part (A) of Figure 1. The networkP (x) is dedicated to modeling the fitness
+score and undergoes training prior to the training of the network G, where x1 ∈ 0, 1D×S represents an one-hot matrix
+of an alpha factor. Here, S denotes the maximum length of
+the formula, and D denotes the number of all available operators and features. The training objective ofP is to predict
+the fitness score. The training process for the network P is
+relatively straightforward, with training data sourced from
+the evaluation of all existing factor data in the sample library
+R = {x1, . . . , xr}, and Rfitness = { fitness (x1) , . . ., fitness
+(xr)}. The training loss function is formulated as the mean
+squared error between the output of P and the actual fitness
+score:
+LP =
+vuut 1
+n
+nX
+i=1
+(P (xi) − fitness (xi))2. (2)
+The generator network G(z) takes a Q-dimensional normal
+distribution noise z ∈ RQ as input. The output of G(z) is
+a D × S logit matrix, which undergoes transformation into
+a one-hot matrix x = M (G(z)) ∈ { 0, 1}D×S. This transformation involves the application of the operator M () for
+sequence rule mask and gumbel-softmax. It is important to
+note that the M () process maintains differentiability, allowing gradients to be propagated.
+Once P is trained, it serves as an estimation network for
+the formula fitness score. Subsequently, the parameters ofP
+are frozen, and the training objective shifts to maximizing
+the output of P . This training process involves training G to
+generate formulaic alphas capable of maximizing the score
+of P .
+LFitness = −P (M (G(z))) (3)
+However, focusing solely on optimizing for high fitness may
+lead to premature convergence of the network G to a local
+optimum. Therefore, it is necessary to introduce a diversity
+loss to force the generator G to produce a diverse array of
+alpha factor formulas. To achieve this, we introduce a loss
+by generating two sets of factors based on two samplings of
+z1 and z2, subsequently penalizing the correlation between
+these two sets of factors. The final loss function for training
+the generator G is:
+LG = LFitness + LDiversity
+= −P (x1) +λonehot ∗ Similarity onehot (f (z1) , f (z2))
++ λhidden ∗ Similarity hidden (f (z1) , f (z2))
+(4)
+Our framework is designed to identify a set of highly effective strong factors in the factor mining stage for the factor timing combination model. This involves an investigation, including a comparison between strong and weak factor pools. A strict criterion is maintained to ensure that factors included in the library meet specific requirements. Incorporating domain knowledge, our criteria for factor entry
+comprise three fundamental aspects:IC and ICIR are used to
+filter the stock-picking ability and stability, the correlation
+of returns with existing factors in the library avoids overlapping with the stock-picking ability of existing factors. Due
+to the implementation of a generative-predictive architecture
+coupled with gradient-based algorithms, the generator is capable of capturing the essential characteristics of factors in
+a ”directional” manner, even under conditions of significant
+sparsity within the fitness function:
+(5)π(x, Z, X, Y )
+=
+
+Abs (IC (f, X, Y )), f is valid and ψ(f, Z, X, Y ) < CORR′
+0, else
+Where f = parse( x) represents the operational formula
+parsed from the onehot matrix representation x, and Z denotes the existing factor set which is called factor zoo. The
+absolute value of IC is taken because a negative IC factor
+can be transformed into a positive IC factor by reversing the
+value of the factor. The ψ function computes the maximum
+absolute value of the correlation between f and each existing factor in Z. Here, CORR’ is a manually set parameter.
+When |Z|= 0 , π(f, Z, X, Y ) returns the absolute value of
+the factor’s IC. Algorithm 1 provides a detailed description
+of our alpha mining model.
+Alpha Combination
+In the investment process, there exists a significant demand
+for interpretability. Investors commonly find it challenging
+to accept a model that operates as an inexplicable black box.
+A qualified investment manager is required to possess an understanding of the factors influencing portfolio performance.
+This involves exploring the logic behind factors‘ effects, an
+=============================
+Figure 1: The illustration of our overall framework. (A) Alpha Factor Generating Model which generates the factor zoo. (B)
+Demonstrates the process of combining Mega-Alpha on day t, a process iteratively executed for each trading day.
+Algorithm 2: Factor Combining Pipeline
+Input:Factor zoo Z = {f1, . . . , fk}, max factor number N, dataset X =
+{Xt}, Y = {yt}
+Output: Prediction ˆY = { ˆyt}
+ˆY ← −ϕ
+for t ← 1 to T do
+Zt = ϕ
+for all f ∈ Z do
+Calculate ICtρ(f ), ICIR t ˆρ(f )
+if ICtρ(f ) > IC ′ & ICIR t ˆρ(f ) > ICIR ′ then
+Zt ← − Zt ∪ {f }
+end if
+end for
+Sort Zt based on ICtρ(f )
+Select the top N factors from Zt: Z(N )
+t = Top-N(Zt)
+M odel = LinearRegression (Z(N )
+t , yt)
+ˆyt ← −M odel.P redict(Xt)
+ˆY ← −ˆY ∪ ˆyt
+end for
+return ˆY
+assessment of factors prone to failure or change, and the necessity for regular adjustments to the factors incorporated
+into the final model. Additionally, nonlinear combination
+models are susceptible to overfitting in financial datasets.
+Consequently, linear models are typically favored as the primary choice due to their ability to mitigate concerns related
+to overfitting.
+Given the potential periodic or permanent ineffectiveness
+of certain factors due to congestion, shifts in market style,
+etc., the utilization of fixed factor weights proves inadequate
+in promptly adjusting to changes in factor weights. This inadequacy can result in overfitting of the training set. The factor metrics serve as performance indicators over a specific
+time frame. Upon the arrival of new data, the evaluation indicators for factors undergo alterations. Due to the momentum effect observed in factor performance, factors that have
+demonstrated success in the past tend to exhibit positive performance in the future(EHSANI and LINNAINMAA 2022).
+To address these challenges, we have developed a dynamic weight factor combination model. At each time point
+t, leveraging data from the preceding n days, we conduct
+a reassessment of the factors within the factor zoo Z. The
+factors are re-ranked and selected based on their most recent performance metrics, including ICIR, IC, RankIC, etc.
+Subsequently, we employ the latest data to fit the best linear model for predicting the current combination of ‘N’ factors. This model is then utilized to predict the current data
+point. The detailed workings of our combinational model are
+demonstrated in Algorithm 2 and (B) at Figure 1 .
+The combination algorithm we have developed demonstrates the ability to adjust promptly the components and
+composition weights of the final Meta-Alpha in accordance
+with the performance of the factors. This intuitive adaptability enhances its effectiveness in responding to market
+changes while simultaneously upholding the imperative of
+maintaining explainability. These observations are validated
+by the outcomes of our experiments.
+Overview
+The over all AlphaForge framework is shown in Figure 1.
+The initial step involves training a generative model using
+the training set data, aiming to maximize the Information
+Coefficient (IC). This process aims to generate a batch of alpha factors characterized by low correlation and high quality, meeting predefined criteria and encompassing a diverse
+range of price-related information. Subsequently, this collection of factors is archived into a repository referred to as
+the Factor Zoo.
+Once the Alpha Factor Zoo has been extracted,it serves
+as a fixed input to the combination model and remains unchanged thereafter. During the inference and trading phases,
+the combination model utilizes updated historical data at
+=============================
+each time step t to reassess the recent performance of each
+factor within the Factor Zoo. Based on this evaluation, the
+model filters and integrates factors to formulate the MegaAlpha signal for the given day. The hyperparameters could
+be found in supplementary materials and our framework implementation is published on GitHub1.
+Experiments
+The purpose of our experimental design is to answer the following questions:
+Q1: Does our framework outperform the previous formulabased Alpha factor approaches?
+Q2: How does the performance of our model vary with
+changes in the pool size of the factors?
+Q3: Is each component of our model framework effective?
+Q4: How does our framework perform in real-world trading
+scenarios?
+Experiments settings
+Data We choose the CSI300 and CSI500 dataset because
+the constituent stocks of these two indices cover the majority
+of the market capitalization in China’s A-share market. Additionally, the studies we referenced also focused on these
+two datasets(Yu et al. 2023; Xu et al. 2021a; Yang et al.
+2020). The market styles are diverse and ever-changing, potentially leading to over-fitting of models during the training,
+validation, and testing dataset splits. In practical investment
+contexts, over-fitting often yields adverse outcomes. Moreover, in real-world investment practices, it is essential to periodically re-calibrate models with the influx of new realtime data. To mitigate over-fitting and closely emulate the
+actual investment process, we conducted performance testing from 2018 to 2022. The model was retrained annually
+with updated data, using the year preceding the test year
+as the validation dataset, resulting in a total of five training sessions. The first training set, validation set and test
+set are respectively (2010-01-01 to 2016-12-31), (2017-0101 to 2017-12-31) and (2018-01-01 to 2018-12-31). We use
+’Ref(VW AP, -21)/Ref(VW AP, -1) - 1’ as the label because it
+more closely reflects real-world scenarios, although it may
+lead to changes in the metrics. More details on this can be
+found in the supplementary materials. The stock data is public data and we use Qlib(Yang et al. 2020) to download it.
+Compared Methods To assess the distinction of our
+framework in comparison to traditional formulaic Alpha factor generation methods, we designed three methodologies
+for comparison against our approach. These include the Genetic Programming ( GP) method, the Deep Symbolic Optimization DSO method (Landajuela et al. 2022a) and Reinforcement Learning ( RL)(Yu et al. 2023). GP employs
+the Information Coefficient (IC) as the optimization objective, generating formula trees through genetic approaches.
+As a representative method of symbolic regression, theDSO
+method aligns best with our task. RL utilizes reinforcement
+learning techniques to generate a set of alpha factors, with
+the optimization objective being the IC of a Mega-Alpha
+1https://github.com/DulyHao/AlphaForge
+composed of these factors. To avoid the effects of random
+seeds, we repeated the run 5 times for each model.
+We further incorporated three Machine Learning based
+models for benchmarking purposes: XGBoost(Chen and
+Guestrin 2016), an ensemble learning method using gradient boosting with decision trees, effective for capturing nonlinear relationships in stock market data; LightGBM(Ke
+et al. 2017), a highly efficient gradient boosting framework,
+optimized for handling large-scale financial datasets; and
+MLP (Multilayer Perceptron), a neural network model capable of learning complex patterns in financial data through
+multiple interconnected layers of nodes.
+Additional Experiments To answerQ2 we conducted experimental comparisons for different alpha pool size limitations set at [1, 10, 20, 50, 100]. To address Q3 and demonstrate the efficacy of different components within our model,
+we removed the dynamic combination method from our
+model and conducted comparative experiments against the
+complete model. For Q4, we carried out real world data
+simulation trading experiments over a continuous five-year
+dataset for comparison.
+Additionally, due to space constraints, the user survey
+conducted among industry professionals and other supplementary experiments can be found in the supplementary materials.
+Main Results
+Regarding Q1: As shown in Table 1, our method demonstrates superior performance across various metrics, including stock selection ability indicators such as IC and RankIC.
+We conduct comparative experiments with non-formulative
+MLP,LlghtGBM, XGBoost, as well as with formulative
+methods GP, RL and DSO. Table 1 shows that our method
+outperforms all the methods in CSI300 and CSI500 datasets.
+This indicates that the AlphaForge framework has achieved
+notable advancements in stock selection ability compared to
+the baseline methods.
+Table 1: Comparison of Methods on CSI 300 and CSI 500
+CSI 300 CSI 500
+IC(%) RankIC(%) IC(%) RankIC(%)
+XGB 0.41 1.63 0.33 2.87
+MLP 1.22(0.16) 1.75(0.28) 1.94(0.11) 3.31(0.23)
+LGBM 0.84 1.85 1.75 3.81
+GP 1.29(0.44) 2.72(0.58) 0.37(0.76) 2.34(1.07)
+DSO 2.55(0.69) 3.88(1.12) 1.38(0.57) 4.56(0.61)
+RL 2.09(0.26) 2.72(0.42) 1.91(0.49) 4.03(0.62)
+Static 2.43 (0.57) 3.67(0.46) 2.05(0.29) 4.48(0.46)
+Ours 4.40(0.56) 5.89(0.69) 2.84(0.58) 5.57(0.58)
+Effect of the Pool Size
+To answer Q2, we varied the size of the Alpha factor pool
+to [1,10,20,50,100], respectively, to examine the influence
+of factor pool size on performance. As our model dynamically determines factor weights, the composition of ”MegaAlpha” can vary over time, with the total number of factors
+limited to not exceed the pool size. The results in Figure 2
+=============================
+Figure 2: The IC in CSI300 across Different Pool Size
+reveal a non-monotonic relationship between our method’s
+performance and the factor pool size, with the highest performance observed when the pool size is set to 10. We attribute this phenomenon to the dynamic selection of factors
+by the combination model. Not all factors are consistently
+effective, and at any given time, approximately 10 factors
+capture the most relevant price information. Thus, further
+increasing the factor library size could potentially yield diminishing returns for ”Mega-Alpha.”
+Ablation Study
+In addressing Q3, we conducted experiments by selectively
+excluding certain components. Table 1 presents the results.
+Specifically, ”Static” refers to the utilization of our alpha
+factor mining model for generating alpha and composing the
+Mega-Alpha using the same approach as ”RL”. Conversely,
+”Dynamic” involves employing our full model version. Our
+findings indicate that our predictive-generative alpha factor
+mining method achieves superior results compared to the
+previous state-of-the-art algorithm. Furthermore, the superior performance of the ”Dynamic” model over the ”Static”
+model confirms the efficacy of our dynamic factor combining approach.
+Case Study
+Table 2: Factors used on Day 1
+# exprs weight
+1 S log1p(ts cov(high,volume,20)) -0.00092
+2 S log1p(ts min(ts corr(high,volume,5),10)) -0.00180
+3 S log1p((-10.0-ts corr((close+0.01),(0.5+volume),30))) -0.00014
+4 S log1p(ts min(ts cov(high,volume,5),1)) -0.00178
+5 S log1p(ts min(ts corr(close,volume,10),1)) -0.00029
+10 (Inv((Inv(S log1p(ts mad((S log1p(ts corr(high,volume,10))*
+Inv((S log1p(volume)-30.0))),20)))/30.0))+2.0)
+0.00171
+32 Inv((((ts cov(vwap,(((-30.0-S log1p((volume/-2.0)))+10.0)*10.0),30)+5.0)/5.0)-30.0))
+0.00174
+36 ts cov(close,volume,10) -0.00031
+45 ts std((Inv((-2.0-ts mad(S log1p(volume),50)))*2.0),40) -0.00145
+54 (S log1p(((-30.0+(S log1p(ts std(S log1p((volume*10.0)),40))/-0.01))*2.0))–30.0)
+0.00132
+A case study of a composite model was extracted to illustrate our framework’s capability in dynamic factor timing.
+Our generative model produced a factor zoo with 100 alpha
+Table 3: Factors used on Day 2
+# exprs weight
+2 S log1p(ts min(ts corr(high,volume,5),10)) -0.00239
+3 S log1p((-10.0-ts corr((close+0.01),(0.5+volume),30))) 0.00168
+6 (((30.0-ts mad(Ref(ts delta(ts corr(volume,vwap,10),1),10),50))–
+10.0)+-1.0)
+-0.00200
+36 ts cov(close,volume,10) -0.00143
+45 ts std((Inv((-2.0-ts mad(S log1p(volume),50)))*2.0),40) -0.00040
+46 ((((10.0-ts min(((ts corr(volume,(close/-0.01),40)**10.0)*5.0),20))–10.0)*10.0)-5.0)
+-0.00020
+54 (S log1p(((-30.0+(S log1p(ts std(S log1p((volume*10.0)),40))/-0.01))*2.0))–30.0)
+0.00167
+62 Inv(((((ts mad((30.0*(S log1p(ts var(S log1p(volume),50))*5.0)),
+20)+2.0)–0.01)+-1.0)–0.01))
+-0.00018
+63 (Inv(Inv((S log1p(ts std((30.0*(S log1p(ts std(S log1p(volume)
+,50))*-0.01)),20))-0.5)))-10.0)
+-0.00148
+99 (((Inv(((30.0*(S log1p(ts std(S log1p(volume),50))*5.0))0.01))-0.5)+30.0)-5.0)
+0.00127
+factors, while the factor pool limit of the composite model
+was set at 10. Tables 2 and 3 present the composition of the
+”Mega-Alpha” factor and the corresponding weights on two
+distinct trading days, respectively. It is observed that, among
+the 10 alpha factors selected on the first trading day, only 5
+are used on the second trading day. Notably, Factor 3 had
+a weight of -0.00014 on the first trading day, whereas its
+weight shifted to 0.00168 on the second trading day. This
+indicates that the same factor contributed differently to the
+”Mega-Alpha” generated by our model on different dates,
+highlighting the effectiveness of our framework in leveraging diverse Alpha factors to generate signals on various
+dates. This underscores a process of timing selection for alpha factors within our framework.
+Interpret-ability of Alpha Factors
+Taking factor 1 in table 2 as an example, this factor can be
+interpreted as whether the trend of the high price and the
+volume are the same in the past 20 days. The negative weight
+of this factor reflects an underlying investment logic: When
+prices are rising but attract little attention, it may be worth
+considering a purchase. When prices are dropping and the
+crowd is panic selling, it may present an opportunity to buy.
+Another example is the factor ‘-1*ts mean(volume,20)’,
+which represents the opposite of average trading volume
+over the past 20 days. This factor has a strong correlation
+with the stock’s market capitalization. If the weight of this
+factor is too large in the model, it can cause the portfolio
+to lean towards small-cap stocks, leading to dangerous risk
+exposure. Usually, a competent investment manager should
+seek to reduce the weight of this factor or use other methods
+to avoid excessive exposure to small-cap stocks.
+Investment managers could analyze the inherent meaning
+and return sources of each factor in the model and make adjustments based on their understanding of the market. Interpretability helps the investment manager to analyze the
+sources of returns and make adjustments and attributions in
+real-world investments based on their market insights.
+=============================
+Simulated Trading and Real Money Investment
+To assess the practical efficacy of our model, we conducted
+simulated trading based on the prediction results. The simulation trading period spanned from January 1, 2018, to December 31, 2022, utilizing the CSI300 stock pool. We employed the Qlib(Yang et al. 2020) framework, where the
+trading strategy entailed holding the top 50 stocks with the
+highest Mega-Alpha scores on a daily equal-weighted basis. Additionally, a daily limit of changing a maximum of 5
+stocks was imposed to avoid excessive trading costs.
+Figure 3: The Real(top) and simulated(bottom) Trading Result
+The top half shows our actual trading results. A real account was used with an investment of 3 million RMB in
+CSI500. Untill now, after approximately 9 months of investment, it has generated a 21.68% higher excess return compared to CSI500. By tracking the net value of funds in a
+simulated trading account. The bottom half of Figure 3 illustrates the cumulative returns of different algorithms. The
+results show that our framework is able to achieve the best
+net account value in a simulation trade lasting for five years.
+It performs the strongest among all the comparative models.
+Related Work
+Formulaic Alpha Factors : The exploration of Alpha factor formulation encompasses a vast search space. Genetic
+programming algorithm has historically been employed to
+generate factors through tree-based genetic mutations. Early
+advancements, notably within the GPLearn package,(Lin
+et al. 2019a) introduced time series operators, establishing
+the first genetic programming method for mining alpha factors . (Lin et al. 2019b) employed mutual information as
+the objective for factor mining to discover factors based on
+nonlinear relationships. (Zhang et al. 2020a) utilized the IC
+between Alphas to filter overly similar Alphas, enhancing
+the diversity of mined Alpha factors. AlphaEvolv (Cui et al.
+2021a) aimed at improving existing Alpha factors. Presently,
+(Yu et al. 2023) is based on reinforcement learning (RL)
+for synergistic Alpha factor mining, offering a novel approach beyond genetic programming. This method leverages the space exploration capability of reinforcement learning to mine a set of collaborative Alphas. However, current
+methods often fail to account for time-varying factor effects,
+typically adopting fixed factor combination weights and immutable objective functions during mining.
+Machine Learning-based Alpha Factors : Methods for
+predicting stock returns using deep learning are also thriving. Early approaches did not consider interactions between
+stocks, merely using the historical time series data of each
+stock to predict stock prices, including Multilayer Perceptron (MLP), Transformer (Vaswani et al. 2017a), LSTM
+(Hochreiter and Schmidhuber 1997), as well as tree-based
+methods like LightGBM (Ke et al. 2017) and XGBoost
+(Chen and Guestrin 2016). Subsequent developments led to
+models specifically designed for this task, such as HIST (Xu
+et al. 2021a) which enhances traditional time series models
+by incorporating industry and concept graph data to capture the correlation information between different stocks.
+FactorV AE(Duan et al. 2022) combines the dynamic factor model (DFM) and variational autoencoder (V AE) to estimate the variance of the latent space distribution while predicting stock returns. These machine learning-based methods, when compared to the Formulaic Alpha approach, often
+lack interpret-ability.
+Symbolic regression addresses the problem of identifying relationships between different variables, typically aiming to derive a single interpretable mathematical expression
+to solve scientific problems. As one of the few interpretable
+machine learning methods, symbolic regression finds extensive applications in fields such as mathematics, physical equations, and materials science. Early approaches to
+symbolic regression focused on improving genetic programming (GP). For instance, (La Cava, Spector, and Danai 2016)
+used lexicase selection for regression, (Schmidt and Lipson
+2010) introduced the age-layered population structure, and
+(Moraglio, Krawiec, and Johnson 2012) employed semantic
+variation operators to generate offspring. With the advancement of neural network technology, (Champion et al. 2019)
+proposed a new method by combining autoencoder networks
+with symbolic regression. (Biggio et al. 2021) emphasized
+the role of large-scale pre-training based on the transformer
+model, and (Landajuela et al. 2022a) introduced a unified
+framework of neural networks and symbolic regression.
+Discussion: Our framework introduces a novel approach
+for mining formulaic Alpha factors, with a primary focus on
+the stock investment domain. This framework could be expanded to many other domains including but not limited to
+traffic flow prediction(Ji et al. 2023), sales forecasting(Zhao,
+Zuo, and Lin 2022; Zhang and Lv 2023), and customer
+churn prediction(Khattak et al. 2023). Despite the optimization objective of our mining model changing with the increase of the factor zoo, the training objective of our framework’s mining algorithm’s generator is the IC of individual
+alpha factors. Exploring the possibility of incorporating the
+combined IC of the entire batch of factors may enhance the
+efficiency of factor mining.
+=============================
+Conclusion
+This paper introduces a new framework, named AlphaForge,
+for mining and dynamically combining formulaic alpha factors, thereby providing new tools for investors engaged in
+quantitative trading. Our AlphaForge framework is able to
+leverage the powerful space exploration capabilities of deep
+learning models to explore the search space for formulaic
+Alphas. The design of the surrogate model to predict Fitness
+Score ensures that our model can efficiently generate Alpha
+factors using gradient methods, even in scenarios characterized by a sparse search space. We also introduce a composite model capable of dynamically combining factor weights
+at each time slice, allowing the Mega-Alpha generated by
+the model to timely adjust its component factor and their
+weights to adapt to market fluctuations. Through extensive
+experiments, we have demonstrated that our framework can
+achieve better performance compared to previous methods
+of formulaic alpha models. In more realistic trading tests,
+our model consistently delivers higher profits and has already earning us excess returns during real money trading.
+References
+Arnaldo, I.; Krawiec, K.; and O’Reilly, U.-M. 2014. Multiple regression genetic programming. In Proceedings of the
+2014 Annual Conference on Genetic and Evolutionary Computation, 879–886.
+Ashok, A.; Govindarasu, M.; and Ajjarapu, V . 2016. Online detection of stealthy false data injection attacks in power
+system state estimation. IEEE Transactions on Smart Grid,
+9(3): 1636–1646.
+Biggio, L.; Bendinelli, T.; Neitz, A.; Lucchi, A.; and Parascandolo, G. 2021. Neural symbolic regression that scales. In
+International Conference on Machine Learning , 936–945.
+Pmlr.
+Champion, K.; Lusch, B.; Kutz, J. N.; and Brunton, S. L.
+2019. Data-driven discovery of coordinates and governing
+equations. Proceedings of the National Academy of Sciences, 116(45): 22445–22451.
+Chen, T.; and Guestrin, C. 2016. Xgboost: A scalable tree
+boosting system. In Proceedings of the 22nd acm sigkdd
+international conference on knowledge discovery and data
+mining, 785–794.
+Clancey, W. J. 1979. Transfer of Rule-Based Expertise
+through a Tutorial Dialogue. Ph.D. diss., Dept. of Computer
+Science, Stanford Univ., Stanford, Calif.
+Clancey, W. J. 1983. Communication, Simulation, and Intelligent Agents: Implications of Personal Intelligent Machines
+for Medical Education. In Proceedings of the Eighth International Joint Conference on Artificial Intelligence (IJCAI83), 556–560. Menlo Park, Calif: IJCAI Organization.
+Clancey, W. J. 1984. Classification Problem Solving. In
+Proceedings of the Fourth National Conference on Artificial
+Intelligence, 45–54. Menlo Park, Calif.: AAAI Press.
+Clancey, W. J. 2021. The Engineering of Qualitative Models.
+Forthcoming.
+Cui, C.; Wang, W.; Zhang, M.; Chen, G.; Luo, Z.; and Ooi,
+B. C. 2021a. AlphaEvolve: A Learning Framework to Discover Novel Alphas in Quantitative Investment. InProceedings of the 2021 International Conference on Management
+of Data, 2208–2216.
+Cui, C.; Wang, W.; Zhang, M.; Chen, G.; Luo, Z.; and
+Ooi, B. C. 2021b. AlphaEvolve: A Learning Framework
+to Discover Novel Alphas in Quantitative Investment. In
+Proceedings of the 2021 International Conference on Management of Data , SIGMOD ’21, 2208–2216. New York,
+NY , USA: Association for Computing Machinery. ISBN
+9781450383431.
+Deb, C.; Zhang, F.; Yang, J.; Lee, S. E.; and Shah, K. W.
+2017. A review on time series forecasting techniques for
+building energy consumption. Renewable and Sustainable
+Energy Reviews, 74: 902–924.
+Duan, Y .; Wang, L.; Zhang, Q.; and Li, J. 2022. Factorvae: A probabilistic dynamic factor model based on variational autoencoder for predicting cross-sectional stock returns. In Proceedings of the AAAI Conference on Artificial
+Intelligence, volume 36, 4468–4476.
+EHSANI, S.; and LINNAINMAA, J. T. 2022. Factor Momentum and the Momentum Factor.The Journal of Finance,
+77(3): 1877–1919.
+Engelmore, R.; and Morgan, A., eds. 1986. Blackboard Systems. Reading, Mass.: Addison-Wesley.
+Fama, E. F.; and French, K. R. 1992. The cross-section of
+expected stock returns. the Journal of Finance, 47(2): 427–
+465.
+Hasling, D. W.; Clancey, W. J.; and Rennels, G. 1984. Strategic explanations for a diagnostic consultation system. International Journal of Man-Machine Studies, 20(1): 3–19.
+Hasling, D. W.; Clancey, W. J.; Rennels, G. R.; and Test, T.
+1983. Strategic Explanations in Consultation—Duplicate.
+The International Journal of Man-Machine Studies , 20(1):
+3–19.
+Hochreiter, S.; and Schmidhuber, J. 1997. Long short-term
+memory. Neural computation, 9(8): 1735–1780.
+Huang, S.; and Onta ˜n´on, S. 2020. A closer look at invalid
+action masking in policy gradient algorithms.arXiv preprint
+arXiv:2006.14171.
+Ji, J.; Wang, J.; Huang, C.; Wu, J.; Xu, B.; Wu, Z.; Zhang, J.;
+and Zheng, Y . 2023. Spatio-temporal self-supervised learning for traffic flow prediction. In Proceedings of the AAAI
+conference on artificial intelligence, volume 37, 4356–4364.
+Kakushadze, Z. 2016a. 101 formulaic alphas. Wilmott,
+2016(84): 72–81.
+Kakushadze, Z. 2016b. 101 formulaic alphas. Wilmott,
+2016(84): 72–81.
+Ke, G.; Meng, Q.; Finley, T.; Wang, T.; Chen, W.; Ma, W.;
+Ye, Q.; and Liu, T.-Y . 2017. Lightgbm: A highly efficient
+gradient boosting decision tree. Advances in neural information processing systems, 30.
+Khattak, A.; Mehak, Z.; Ahmad, H.; Asghar, M. U.; Asghar,
+M. Z.; and Khan, A. 2023. Customer churn prediction using composite deep learning technique. Scientific Reports,
+13(1): 17294.
+=============================
+La Cava, W.; Spector, L.; and Danai, K. 2016. Epsilonlexicase selection for regression. In Proceedings of the Genetic and Evolutionary Computation Conference 2016, 741–
+748.
+Landajuela, M.; Lee, C. S.; Yang, J.; Glatt, R.; Santiago,
+C. P.; Aravena, I.; Mundhenk, T.; Mulcahy, G.; and Petersen,
+B. K. 2022a. A unified framework for deep symbolic regression. Advances in Neural Information Processing Systems ,
+35: 33985–33998.
+Landajuela, M.; Lee, C. S.; Yang, J.; Glatt, R.; Santiago,
+C. P.; Aravena, I.; Mundhenk, T.; Mulcahy, G.; and Petersen,
+B. K. 2022b. A Unified Framework for Deep Symbolic Regression. In Koyejo, S.; Mohamed, S.; Agarwal, A.; Belgrave, D.; Cho, K.; and Oh, A., eds., Advances in Neural
+Information Processing Systems, volume 35, 33985–33998.
+Curran Associates, Inc.
+Lin, X.; Chen, Y .; Li, Z.; and He, K. 2019a. Revisiting Stock
+Alpha Mining Based On Genetic Algorithm. Technical report, Technical Report. Huatai Securities Research Center.
+https://crm. htsc. com . . . .
+Lin, X.; Chen, Y .; Li, Z.; and He, K. 2019b. Revisiting Stock
+Alpha Mining Based On Genetic Algorithm. Technical report, Technical Report. Huatai Securities Research Center.
+https://crm. htsc. com . . . .
+Linder, J.; Bogard, N.; Rosenberg, A. B.; and Seelig, G.
+2020. A generative neural network for maximizing fitness
+and diversity of synthetic DNA and protein sequences. Cell
+systems, 11(1): 49–62.
+Liu, Q.; Chen, Y .; Chen, B.; Lou, J.-G.; Chen, Z.; Zhou,
+B.; and Zhang, D. 2020. You impress me: Dialogue generation via mutual persona perception. arXiv preprint
+arXiv:2004.05388.
+Moraglio, A.; Krawiec, K.; and Johnson, C. G. 2012. Geometric semantic genetic programming. In Parallel Problem Solving from Nature-PPSN XII: 12th International Conference, Taormina, Italy, September 1-5, 2012, Proceedings,
+Part I 12, 21–31. Springer.
+Mundhenk, T. N.; Landajuela, M.; Glatt, R.; Santiago, C. P.;
+Faissol, D. M.; and Petersen, B. K. 2021. Symbolic regression via neural-guided genetic programming population
+seeding. arXiv preprint arXiv:2111.00053.
+NASA. 2015. Pluto: The ’Other’ Red Planet. https://www.
+nasa.gov/nh/pluto-the-other-red-planet. Accessed: 201812-06.
+Orzechowski, P.; La Cava, W.; and Moore, J. H. 2018.
+Where are we now? A large benchmark study of recent symbolic regression methods. In Proceedings of the genetic and
+evolutionary computation conference, 1183–1190.
+Petersen, B. K.; Landajuela, M.; Mundhenk, T. N.; Santiago, C. P.; Kim, S.; and Kim, J. T. 2021a. Deep symbolic
+regression: Recovering mathematical expressions from data
+via risk-seeking policy gradients. In 9th International Conference on Learning Representations, ICLR 2021, Virtual
+Event, Austria, May 3-7, 2021. OpenReview.net.
+Petersen, B. K.; Landajuela, M.; Mundhenk, T. N.; Santiago, C. P.; Kim, S.; and Kim, J. T. 2021b. Deep symbolic
+regression: Recovering mathematical expressions from data
+via risk-seeking policy gradients. In 9th International Conference on Learning Representations, ICLR 2021, Virtual
+Event, Austria, May 3-7, 2021. OpenReview.net.
+Qian, E. E.; Hua, R. H.; and Sorensen, E. H. 2007. Quantitative equity portfolio management: modern techniques and
+applications. CRC Press.
+Rice, J. 1986. Poligon: A System for Parallel Problem Solving. Technical Report KSL-86-19, Dept. of Computer Science, Stanford Univ.
+Robinson, A. L. 1980a. New Ways to Make Microcircuits
+Smaller. Science, 208(4447): 1019–1022.
+Robinson, A. L. 1980b. New Ways to Make Microcircuits
+Smaller—Duplicate Entry. Science, 208: 1019–1026.
+Sahoo, S.; Lampert, C.; and Martius, G. 2018. Learning
+equations for extrapolation and control. In International
+Conference on Machine Learning, 4442–4450. PMLR.
+Schmidt, M. D.; and Lipson, H. 2010. Age-fitness pareto
+optimization. In Proceedings of the 12th annual conference
+on Genetic and evolutionary computation, 543–544.
+Schrittwieser, J.; Antonoglou, I.; Hubert, T.; Simonyan, K.;
+Sifre, L.; Schmitt, S.; Guez, A.; Lockhart, E.; Hassabis, D.;
+Graepel, T.; et al. 2020. Mastering atari, go, chess and shogi
+by planning with a learned model. Nature, 588(7839): 604–
+609.
+Schulman, J.; Wolski, F.; Dhariwal, P.; Radford, A.; and
+Klimov, O. 2017. Proximal policy optimization algorithms.
+arXiv preprint arXiv:1707.06347.
+Tuarob, S.; Tucker, C. S.; Kumara, S.; Giles, C. L.; Pincus, A. L.; Conroy, D. E.; and Ram, N. 2017. How are you
+feeling?: A personalized methodology for predicting mental
+states from temporally observable physical and behavioral
+information. Journal of biomedical informatics, 68: 1–19.
+Tulchinsky, I. 2019. Finding Alphas: A quantitative approach to building trading strategies. John Wiley & Sons.
+Valipour, M.; You, B.; Panju, M.; and Ghodsi, A. 2021.
+Symbolicgpt: A generative transformer model for symbolic
+regression. arXiv preprint arXiv:2106.14131.
+Vaswani, A.; Shazeer, N.; Parmar, N.; Uszkoreit, J.; Jones,
+L.; Gomez, A. N.; Kaiser, Ł.; and Polosukhin, I. 2017a. Attention is all you need. Advances in neural information processing systems, 30.
+Vaswani, A.; Shazeer, N.; Parmar, N.; Uszkoreit, J.; Jones,
+L.; Gomez, A. N.; Kaiser, L.; and Polosukhin, I. 2017b. Attention Is All You Need. arXiv:1706.03762.
+Wang, S.; Yuan, H.; Zhou, L.; Ni, L. M.; Shum, H.-Y .;
+and Guo, J. 2023. Alpha-GPT: Human-AI Interactive Alpha Mining for Quantitative Investment. arXiv preprint
+arXiv:2308.00016.
+Wang, Z.; Huang, B.; Tu, S.; Zhang, K.; and Xu, L. 2021.
+DeepTrader: a deep reinforcement learning approach for
+risk-return balanced portfolio management with market conditions Embedding. In Proceedings of the AAAI conference
+on artificial intelligence, volume 35, 643–650.
+=============================
+Xu, W.; Liu, W.; Wang, L.; Xia, Y .; Bian, J.; Yin, J.; and Liu,
+T.-Y . 2021a. Hist: A graph-based framework for stock trend
+forecasting via mining concept-oriented shared information.
+arXiv preprint arXiv:2110.13716.
+Xu, W.; Liu, W.; Xu, C.; Bian, J.; Yin, J.; and Liu, T.-Y .
+2021b. Rest: Relational event-driven stock trend forecasting.
+In Proceedings of the Web Conference 2021, 1–10.
+Yang, X.; Liu, W.; Zhou, D.; Bian, J.; and Liu, T.-Y . 2020.
+Qlib: An ai-oriented quantitative investment platform.arXiv
+preprint arXiv:2009.11189.
+Yu, S.; Xue, H.; Ao, X.; Pan, F.; He, J.; Tu, D.; and He,
+Q. 2023. Generating Synergistic Formulaic Alpha Collections via Reinforcement Learning. In Proceedings of
+the 29th ACM SIGKDD Conference on Knowledge Discovery and Data Mining , KDD ’23, 5476–5486. New York,
+NY , USA: Association for Computing Machinery. ISBN
+9798400701030.
+Zhang, L.; Aggarwal, C.; and Qi, G.-J. 2017. Stock price
+prediction via discovering multi-frequency trading patterns.
+In Proceedings of the 23rd ACM SIGKDD international conference on knowledge discovery and data mining , 2141–
+2149.
+Zhang, T.; Li, Y .; Jin, Y .; and Li, J. 2020a. AutoAlpha:
+An efficient hierarchical evolutionary algorithm for mining alpha factors in quantitative investment. arXiv preprint
+arXiv:2002.08245.
+Zhang, T.; Li, Y .; Jin, Y .; and Li, J. 2020b. AutoAlpha:
+An efficient hierarchical evolutionary algorithm for mining alpha factors in quantitative investment. arXiv preprint
+arXiv:2002.08245.
+Zhang, Y .; and Lv, L. 2023. Research on Product Sales
+Forecasting Based on Online Reviews and Data Mining. In
+Proceedings of the 2023 9th International Conference on
+Industrial and Business Engineering , ICIBE ’23, 100–105.
+New York, NY , USA: Association for Computing Machinery. ISBN 9798400708824.
+Zhao, H.; Zuo, X.; and Lin, P. 2022. Sales forecasting for
+Chemical Products by Using SARIMA Model. In Proceedings of the 5th International Conference on Big Data and
+Education, ICBDE ’22, 419–427. New York, NY , USA: Association for Computing Machinery. ISBN 9781450395793.
+Check List
+This paper:
+Includes a conceptual outline and/or pseudocode description of AI methods introduced (yes)
+Clearly delineates statements that are opinions, hypothesis, and speculation from objective facts and results (yes)
+Provides well marked pedagogical references for lessfamiliare readers to gain background necessary to replicate
+the paper (yes)
+Does this paper make theoretical contributions? (no)
+Does this paper rely on one or more datasets? (yes)
+If yes, please complete the list below.
+A motivation is given for why the experiments are conducted on the selected datasets (yes)
+All novel datasets introduced in this paper are included in
+a data appendix. (NA)
+All novel datasets introduced in this paper will be made
+publicly available upon publication of the paper with a license that allows free usage for research purposes. (NA)
+All datasets drawn from the existing literature (potentially
+including authors’ own previously published work) are accompanied by appropriate citations. (yes)
+All datasets drawn from the existing literature (potentially
+including authors’ own previously published work) are publicly available. (yes)
+All datasets that are not publicly available are described in
+detail, with explanation why publicly available alternatives
+are not scientifically satisficing. (NA)
+Does this paper include computational experiments? (yes)
+If yes, please complete the list below.
+Any code required for pre-processing data is included in
+the appendix. (yes).
+All source code required for conducting and analyzing the
+experiments is included in a code appendix. (yes)
+All source code required for conducting and analyzing the
+experiments will be made publicly available upon publication of the paper with a license that allows free usage for
+research purposes. (yes)
+All source code implementing new methods have comments detailing the implementation, with references to the
+paper where each step comes from (yes)
+If an algorithm depends on randomness, then the method
+used for setting seeds is described in a way sufficient to allow replication of results. (yes)
+This paper specifies the computing infrastructure used
+for running experiments (hardware and software), including
+GPU/CPU models; amount of memory; operating system;
+names and versions of relevant software libraries and frameworks. (yes)
+This paper formally describes evaluation metrics used and
+explains the motivation for choosing these metrics. (yes)
+This paper states the number of algorithm runs used to
+compute each reported result. (yes)
+Analysis of experiments goes beyond single-dimensional
+summaries of performance (e.g., average; median) to include
+measures of variation, confidence, or other distributional information. (yes)
+The significance of any improvement or decrease in performance is judged using appropriate statistical tests (e.g.,
+Wilcoxon signed-rank). (yes)
+This paper lists all final (hyper-)parameters used for each
+model/algorithm in the paper’s experiments. (yes)
+This paper states the number and range of values tried per
+(hyper-) parameter during development of the paper, along
+with the criterion used for selecting the final parameter setting. (yes)

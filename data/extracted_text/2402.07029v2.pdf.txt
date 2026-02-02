@@ -1,0 +1,497 @@
+=============================
+USING MATHLINK CUBES TO INTRODUCE DATA WRANGLING
+WITH EXAMPLES IN R
+A PREPRINT
+Lucy D’Agostino McGowan
+Wake Forest University, Department of Statistical Sciences
+Winston-Salem
+mcgowald@wfu.edu
+March 24, 2025
+ABSTRACT
+This paper explores an innovative approach to teaching data wrangling skills to students
+through hands-on activities before transitioning to coding. Data wrangling, a critical aspect
+of data analysis, involves cleaning, transforming, and restructuring data. We introduce the
+use of a physical tool, mathlink cubes, to facilitate a tangible understanding of data sets.
+This approach helps students grasp the concepts of data wrangling before implementing
+them in coding languages such as R. We detail a classroom activity that includes handson tasks paralleling common data wrangling processes such as filtering, selecting, and
+mutating, followed by their coding equivalents using R’sdplyr package.
+1 Introduction
+Understanding how to properly handle and process data is a crucial skill for students learning data analysis, one that can
+lead to more efficient and accurate analyses (1,2). We refer to this process asdata wrangling; it is also referred to as
+data munging, data manipulation, data management, among other names (2). This involves cleaning, transforming, and
+restructuring data sets.
+Working with data and wrangling tasks physically, through tools such as mathlink cubes, before transitioning to abstract
+representations via coding can help enhance students’ understanding of the material. When targeting an abstract
+concept, such as how to manipulate a data set too large to physically see, it can be helpful begin with tangible, concrete
+illustrations (3). Physical materials, or manipulatives, have been used to support a wide variety of education goals
+(4–6), and mathematics specifically (7–11), for decades. A meta-analysis of the efficacy of teaching mathematics
+with concrete manipulatives indicated that the use of manipulatives has a positive impact on learning compared to
+instruction with only abstract mathematical symbols, with the largest impact on learning outcomes of retention (12). In
+computer science there is a history of using physical manipulatives to teach programming, dating back to 1995 with
+arXiv:2402.07029v2 [cs.HC] 21 Mar 2025
+=============================
+A PREPRINT - MARCH 24, 2025
+AlgoBlock (13), and research has shown that manipulatives can be beneficial to student learning (14–16). Additionally,
+the process of learning how to code can be intimidating for beginners; moving away from the computer to engage in
+more accessible, hands-on activities can significantly enhance the learning experience (17). By using physical objects
+like mathlink cubes, students can more easily grasp the concepts of data wrangling, as they can visually and tangibly
+see the effects of their actions. This hands-on approach can help students develop a deeper understanding of the data
+wrangling process, which they can then translate to a more abstract understanding needed to implement the wrangling
+techniques via code. Notably, much of the research in this area is focused on primary and secondary education (K-12);
+we are interested in assessing whether these tools can be useful at the undergraduate level.
+There are many coding languages that can be used for data wrangling; two of the most prominent are SQL and R (18).
+SQL is a standard language for managing and manipulating databases, widely used in industry. Particularly through
+packages such as dplyr and tidyr (19–21), (18) argue that R is capable of rivaling SQL in both processing power and
+the elegance of its syntax. Likewise, once students have a foundation of data wrangling in R, it is straightforward to
+translate these skills to connect with database query languages such as SQL (22,23). Additionally, there are packages
+such as dbplyr which allow the user to write dplyr code in R and translate it automatically into SQL (24). As (2)
+argue, the dplyr package in R includes several simple functions that correspond in name to the most common data
+wrangling tasks, which we will highlight further in Section 3; these tasks will serve as the foundation for the hands-on
+activity that we will describe.
+R community has previously supported the use of virtual manipulatives for teaching data manipulation via TidyBlocks,
+a Scratch-like online tool for learning data manipulation in R (25). This project, begun by Maya Gans (26) and then
+maintained by Greg Wilson, had community support, but is currently no longer under development (27).
+In addition to hands-on activities helping to build a physical connection to coding, integrating collaborative learning,
+where students work in groups to solve data-related problems, can further enhance the learning experience (28).
+Moreover, case-based learning has been shown to enhance practical understanding and application skills (29).
+This paper will be organized as follows. Section 2 will introducing a physical representation of data sets using mathlink
+cubes. Section 3 will then describe common data wrangling tasks. Section 4 will then introduce data wrangling using
+mathlink cubes with clear extensions of these skills to coding data wrangling tasks in R. The methods described here are
+intended for undergraduate students in an introductory course designed to teach data analysis skills. It is not expected
+that the students will have any prior data analysis or computer science courses.
+2
+=============================
+A PREPRINT - MARCH 24, 2025
+2 Mathlink cubes to represent data sets
+Mathlink cubes, such as those created by Learning Resources (30), can be used as a physical representation of a data set.
+The cubes can be arranged in a grid formation, with each row representing an individual observation and each column
+representing a variable (Figure 1). The colors can indicate the variables, while the shapes, visible on the faces of the
+cubes, indicate the values. For example, a red cube with a triangle facing front can denote the value ‘3’ for the first
+variable in the first observation.
+Figure 1: Mathlink cubes arranged to represent a data set, where each cube corresponds to a unique observation and
+the distinct shapes on their faces, ‘triange’, ‘square’, ‘pentagon’, and ‘hexagon’, denote variable values, 3, 4, 5, and 6,
+respectively. This ‘data set’ contains 6 variables, ‘red’, ‘orange’, ‘yellow’, ‘green’, ‘blue’, and ‘purple’.
+Mathlink cubes are designed to interlock both vertically (top to bottom) and horizontally (side to side). A practical
+approach to assembling the cube data set is to use the first column as an anchor. In this anchor column, the cubes
+are connected vertically, from top to bottom. The subsequent columns are then attached horizontally to this anchor.
+3
+=============================
+A PREPRINT - MARCH 24, 2025
+Figure 2: Linear arrangement of mathlink cubes (appearing in the red square), illustrating a single observation in the
+data set represented in Figure 1, with variables differentiated by color and values indicated by the shapes visible on the
+cube sides
+This arrangement not only provides stability but also enables individual observations (rows) to be easily separated and
+examined (Figure 2).
+By handling these cubes, students can learn how to organize, sort, and categorize data physically, mirroring the actions
+they will perform abstractly when coding.
+3 Data wrangling tasks
+Data wrangling involves a variety of tasks that clean, transform, and restructure data into a format that is more suitable
+for analysis. Using the same terminology as the dplyr package (19), some of the most common tasks involved in data
+wrangling include filtering, selecting, mutating, arranging, grouping, and summarizing, as described below.
+4
+=============================
+A PREPRINT - MARCH 24, 2025
+Filtering is the process of selecting rows that meet certain logical conditions. This is analogous to extracting a subset
+of records that share specific characteristics. For instance, an analyst might filter a data set to include only observations
+where the variable age is above a certain value so that an analysis can be completed only on this subset of observations.
+Selecting is the process of choosing specific columns that are relevant to the analysis. This involves focusing on
+particular variables of interest and excluding others that are not pertinent to the analysis question at hand.
+Mutating is the creation or transformation of variables within a data set. This may include adding new variables that are
+functions of existing ones. For example, an analyst might calculate the body mass index (BMI) for a set of observations
+using information in two other columns, height and weight, and add this as a new column to the data set.
+Arranging is the process of sorting a data set by the values within one or more columns. An analyst can order the
+observations in ascending or descending order based on the values of the specified variables.
+Grouping is the process of partitioning a data set into subsets based on the unique values of one or more variables.
+Each group consists of observations that share the same value for the grouping variable(s), facilitating targeted analyses
+within these subsets. Often grouping is used to facilitate the calculation of subsequent summary statistics, for example,
+if an analyst wants to calculate the average BMI within several age groups, they could first group the data by age.
+Summarizing involves the creation of a table of summary statistics from a data set. For example, this could include
+calculating means, medians, counts, or other aggregate metrics across a data set or, if the data set is grouped, within
+each group. Summarizing can be used to check the accuracy data wrangling of tasks, for example if a data set contains
+a variable that has five categories and the analyst mutates the data to created a new categorical variable that collapsed
+this into two categories, they could summarize the data by counting the observations in each unique combination of the
+old and new variable to ensure correct re-categorization took place.
+These common data wrangling tasks are supported by many programming languages. In R, for example, the dplyr
+package offers a suite of functions that correspond to each of these tasks.
+4 Classroom activity
+4.1 Logistics
+This activity was designed for small to medium class sizes (and tested on a class of 30 students, see Section 4.4) to
+be completed in a classroom with either desks or tables for the students to complete the activity on. Scalability of
+the activity will depend on two factors: (1) the number of mathlink cubes needed to complete the activity and (2) the
+5
+=============================
+A PREPRINT - MARCH 24, 2025
+amount of time needed to get the activity started (i.e. pass out the cubes). Prior to the classroom activity, the instructor
+can create 3x6 dimensional mathlink data sets as shown in Figure 1 as well as one set of 6 additional mathlinks cubes
+in a 7th color that can be used for the summary portion. The number of mathlink data sets to create depends on the
+number of students in the class; we created enough so that students could work in groups of 3. We had one student
+from each group come forward at the beginning of the activity to collect the cubes they would need to complete the
+activities. The hands-on activities were completed during one 75-minute class period. Example slides are included in
+the Supplemental Materials.
+4.2 Hands-on activity
+The hands-on activity begins by introducing the students to their mathlink data set. Example questions to ask the
+students after they have their mathlink data sets in hand are:
+Example 4.1.
+(1) How many observations are in your data set? (Answer: 3)
+(2) What are the unique values for observations in this data set? (Answer: 3, 4, 5, 6, corresponding to the “triangle”,
+“square”, “pentagon” and “hexagon” shapes)
+(3) How many columns are in your data set? (Answer: 6)
+(4) What are names would you give the columns? (Answer: “red”, orange, “yellow”, “green”, “blue”, “purple”)
+We then introduce each of the data wrangling tasks described in Section 3, followed by tasks that allow the students to
+manipulate their mathlink data sets.
+4.2.1 Filter
+We begin with filtering. For this first task, we start with a description of the task in plain English:
+Example 4.2. Take your data frame and then filter it (only include rows where) the red column only includes
+observations with three sides (triangles) OR the green column only includes observations with more than 4 sides
+(pentagons, hexagons)
+After students complete this task in their groups, the instructor can ask at least two groups to demonstrate how they
+completed the task and show what their final, filtered, data set looks like. We can then discuss the dimensions of the
+filtered data set. Depending on how their initial mathlink data sets were arranged, groups may have different answers.
+Figure 3 shows how a mathlink data set arranged as in Figure 1 would be correctly filtered according to Example 4.2.
+6
+=============================
+A PREPRINT - MARCH 24, 2025
+(a) Original arrangement
+ (b) Filtered arrangement
+Figure 3: Mathlink cubes filtered according to Example 4.2
+A common pitfall students encounter here is many may both remove rowsand columns (i.e. result in a final data set with
+only the red and green columns, as those were the targets of this task). This is a great opportunity to remind students
+that filtering will never change the dimensions of the columns, it will only (potentially) reduce the number of rows.
+Another common pitfall is students will erroneously try to join the two logical statements with an and operator rather
+than or. This is a good opportunity to remind students of Boolean operators and what they mean.
+Next, we introduce logical and Boolean operator short hand, for example using the information in Table 1.
+Table 1: Logical and Boolean shorthand translated to plain language
+Short hand Meaning
+x < y x is less than y
+x > y x is greater than y
+x <= y x is less than or equal to y
+x >= y x is greater than or equal to y
+x == y x is exactly equal to y
+x != y x is not equal to y
+x %in% y x is contained in y
+is.na(x) x is missing
+!is.na(x) x is not missing
+a & b a and b
+7
+=============================
+A PREPRINT - MARCH 24, 2025
+Short hand Meaning
+a | b a or b
+!a not a
+The instructor can proceed by explaining that rather than having a wall of text, as in Example 4.2, to describe each of
+the tasks, we will use shorthand:
+Example 4.3.
+data |>
+filter(red == 3 |
+green > 4)
+If the instructor is using slides, they can step through each component of Example 4.3 and map them back to the plain
+language in Example 4.2, i.e. data: “take your data frame”, |> “and then”, filter: “filter it (only include rows
+where)”, red == 3 : “the red column only includes observations with three sides (triangles)”, |: “OR”, green > 4 :
+“the green column only includes observations with more than 4 sides (pentagons, hexagons)”. Example slides are
+included in the Supplemental Material. The instructor can proceed using this shorthand (which happens to match the
+R syntax we will teach in a subsequent lesson) to request more filtering tasks, asking different groups each time to
+describe their solution.
+4.2.2 Select
+We then proceed to the select task. The instructor should begin by asking students to return the three observations to the
+data set so they begin with a 3x6 data set again. After explaining the concept, we ask students to complete selection
+tasks using their mathlink data sets, such as those shown in Example 4.4. These can show both selecting columns
+by name (Example 4.4 A) and also removing columns by name (Example 4.4 B) (Figure 4). We can also introduce
+here that if we want to start where we left off (i.e., start with Example 4.4 A and then remove one more column in
+Example 4.4 B), we need to explictly save our work (in this case, by assigning the code in Example 4.4 A to the object
+data_a).
+8
+=============================
+A PREPRINT - MARCH 24, 2025
+Example 4.4.
+A.
+data |>
+select(red, yellow, green)
+B.
+data_a <- data |>
+select(red, yellow, green)
+data_a |>
+select(-green)
+4.2.3 Mutate
+We then introduce the mutate task. Since we previously removed variables using the select we can add these same
+variables back in. Begin by adding in a variable directly, not incorporating information from other columns, for example
+Example 4.5 adds the purple column in with values 4, 4, 5, corresponding to the first three observations (meaning the
+student’s final column should consist of the purple mathlink cubes with the “square”, “square”, “pentagon” facing
+forward, Figure 5).
+Example 4.5.
+data |>
+mutate(purple = c(4, 4, 5))
+After having the students add a few variables directly, verbs that take logical statements into account can be introduced
+(such as “if. . . else” or “case when”). For example, beginning with a plain language explanation, “if. . . else” can be
+explained as:
+Example 4.6. If a logical statement is true, output the following, or else output something else.
+Example 4.6 can then be mapped to short-hand as follows:
+Example 4.7.
+ifelse(logical_test,
+value_if_true,
+value_if_false)
+After showing Example 4.7, it might be a good opportunity to remind students of the logical statement shorthand, such
+as those shown in Table 1. We can then move on to demonstrating how to mutate a data set to build new variables using
+existing columns, as shown in Example 4.8.
+9
+=============================
+A PREPRINT - MARCH 24, 2025
+(a) Original arrangement
+(b) Select according to Example 4.4 A.
+ (c) Select again according to Example 4.4 B.
+Figure 4: Mathlink cubes selected according to Example 4.4
+10
+=============================
+A PREPRINT - MARCH 24, 2025
+(a) Original arrangement
+ (b) Mutate according to Example 4.5.
+Figure 5: Mathlink cubes mutated according to Example 4.5
+Example 4.8.
+A.
+data |>
+mutate(
+blue = ifelse(red > 3, 4, 5)
+)
+B.
+data |>
+mutate(
+orange = ifelse(blue == 6, 4, 3),
+green = orange + 1
+)
+4.2.4 Arrange
+Next, we demonstrate how to arrange a data set, asking the students to sort their data based on the values of specified
+columns. By default, we will arrange in ascending order, but this could be reversed by indicating that descending order
+is preferred, using the shorthand desc (Example 4.9, Figure 6).
+Example 4.9.
+A.
+data |>
+arrange(red)
+B.
+data |>
+arrange(desc(red))
+11
+=============================
+A PREPRINT - MARCH 24, 2025
+(a) Original arrangement
+ (b) Arrange according to the red column in ascending order, as in
+Example 4.9 A.
+Figure 6: Mathlink cubes arranged according to Example 4.9 A.
+4.2.5 Grouping
+Then we demonstrate how to partition the data set into groups based on values in the columns. We can start by showing
+how grouping does not actually change the data set, it just registers what the groups are, then we can show how it can
+be combined with another task like arranging (Example 4.10, Figure 7).
+Example 4.10.
+A.
+data |>
+group_by(purple)
+B.
+data |>
+group_by(purple) |>
+arrange(red)
+12
+=============================
+A PREPRINT - MARCH 24, 2025
+(a) Original arrangement and Example 4.10 A., as grouping
+does not change how the data looks.
+(b) Group by purple and arranged by red, according to Example 4.10.
+Figure 7: Mathlink cubes grouped and arranged according to Example 4.10. Note that (b) has the cubes grouped by
+purple, with the two purple squares in the top rows and the pentagon beneath, and then within each purple grouping, the
+rows are arranged by red (e.g., 3, 4 for the purple squares).
+4.2.6 Summarize
+Next, we can introduce summarizing the data set. For this, a separate set of mathlink cubes in a different color than the
+six in the data set are provided. A table of short hand for common summary functions can be provided, such as shown
+in Table 2.
+Table 2: Common summary functions
+functions Meaning
+min() minimum
+max() maximum
+mean() average
+sd() standard deviation
+sum() addition
+quantile(x, probs = 0.25) quantile, set probs [0 - 1]
+13
+=============================
+A PREPRINT - MARCH 24, 2025
+We begin by introducing summary tasks that will create a single row of summary statistics, as seen in the left example
+in Example 4.11. Then we can extend this to multiple rows by integrating grouping tasks, as seen on the right.
+Example 4.11.
+A.
+data |>
+summarize(
+max(red),
+max(blue),
+min(orange)
+)
+B.
+data |>
+group_by(blue) |>
+summarize(
+min(red),
+max(green)
+)
+4.2.7 Combining tasks
+Finally, we can demonstrate that the previous tasks can be combined, for example asking the students to complete the
+tasks shown in Example 4.12.
+Example 4.12.
+A.
+data |>
+filter(blue > 3) |>
+select(red, yellow, blue)|>
+mutate(green = blue - 1)
+B.
+data |>
+filter(blue > 4) |>
+summarize(max(blue))
+4.3 Coding activity
+After completing the coding activity with students, the subsequent lesson can apply the exact same concepts in R using
+dplyr code. There are several excellent publicly available examples of such lessons; in our case we used a lesson
+that combined Data Science in a Box’s “Grammar of Data Wrangling” (31) with Andrew Heiss’s “Transform data
+with dplyr” lesson (32). The lesson began with reminding students the short hand for each of the data wrangling tasks,
+which happens to exactly map to the dplyr syntax: filter(), select(), mutate(), arrange(), group_by(),
+summarize(). We then followed the same pattern as Section 4.2, requesting that they complete data analysis task,
+followed by a whole-class discussion of the results. Example slides are included in the Supplemental Materials.
+4.4 Student feedback
+This activity was used in an introduction to regression and data science course at Wake Forest University. This is
+a foundational course designed to teach students data analysis through statistical computing in R. After completing
+this lesson, students were invited to complete a short evaluation. The use of this data was approved by Wake Forest
+14
+=============================
+A PREPRINT - MARCH 24, 2025
+(a) Original arrangement
+(b) Summarize according to Example 4.11 A.
+ (c) Group by and summarize according to Example 4.11 B.
+Figure 8: Mathlink cubes summarized according to Example 4.11. Summarizing introduces a new set of mathlink cubes
+in a different color than the ones used for the original data set; in this example, we use pink.
+15
+=============================
+A PREPRINT - MARCH 24, 2025
+University’s Institutional Review Board (IRB00025437). There were 30 students enrolled in this course; 23 completed
+the evaluation of this lesson. Students were first asked to rate the statement “How useful did you find the”hands-on”
+data manipulation lesson?” on a scale from 1 (not very useful) to 5 (very useful). 18 students (78%) indicated the
+activity was useful, with a score of 4 or 5, and the remaining 5 students (22%) responded neutrally, with a score of 3.
+They were then asked, “Which of the following best represents how you feel about”hands-on” lessons?” 20 students
+(87%) responded “I would prefer to see more hands on lessons in the class like the data manipulation lesson”, while
+only 3 students responded “I would prefer to see fewer hands on lessons in class”. Finally we asked if students had any
+other comments to share; two examples of positive comments were “The physical hands-on lesson was very beneficial”,
+and “The colors and shapes really help convey the idea of data having characteristics in a simple way.” Only one student
+provided negative feedback about the lesson, stating, “I felt like I understand it better just doing it on Rstudio, and
+following your example.”
+5 Discussion
+This study demonstrates an innovative pedagogical approach to introducing data wrangling by integrating mathlink
+cubes as a physical representation of a data set. This allows students to wrap their heads around what is ordinarily
+introduced in the abstract, while also facilitating a collaborative and interactive learning environment. In addition to
+providing an activity that can be incorporated in the classroom, we have also demonstrated that this activity can be useful
+and age-appropriate for undergraduate students, as evidenced by the positive survey results reported in Section 4.4.
+Incorporating the hand-on portion of this activity used one additional 75-minute class period that previously covered
+other material. In the case of the particular course this was trialed in, this time was made up across several “lab” days,
+where there was less time for the students to work on their own, and more time covering the material replaced by this
+additional lesson. Based on the student feedback, this hands-on lesson was a worthwhile addition.
+During implementation, I observed several key learning moments. I find that understanding the difference between
+filtering (on rows) and selecting (on columns) has confused my students in the past; during this hands-on lesson,
+students also had this issue the first time they tried filtering when we regrouped to the “sharing” portion of the exercise,
+however since we were taking time to, as a class, notice this issue, it seems they grasped it more quickly than in previous
+years when I simply noted the potential confusion on a slide but they did not spend the time making the mistake (or
+not) themselves. I noticed that the collaborative nature of handling cubes led to productive discussions about data
+transformation logic when we translated what we did with the mathlink cubes to coding in the subsequent lesson.
+16
+=============================
+A PREPRINT - MARCH 24, 2025
+Additionally, I witnessed students teaching and learning from each other while working in their groups of three. Next
+time, I plan to include images of the mathlink cubes in the subsequent coding lesson to tie the concepts more concretely
+to the hands-on lesson they completed during the previous session.
+While the activity consumed additional class time, students appeared to grasp data wrangling concepts more quickly in
+subsequent coding exercises (although this was not formally assessed). The physical nature of the activity encouraged
+collaboration and hopefully reduced the anxiety some students experience when learning to code. Incorporating
+opportunities such as this for students to work together on something that is different from what they typically have
+seen in other statistics classes seems to have made the class more interactive in general, although again this was not
+formally assessed.
+Our case study was limited to a single class of 30 students. We did not formally assess whether this method improved
+learning outcomes compared to traditional instruction. Future research could examine learning outcomes or student
+performance in subsequent data analysis tasks. For large classes, instructors could organize students into groups and
+designate “cube managers” to handle efficient distribution. Although this study focused on undergraduate students,
+these tools and activities could potentially be adapted for both high school and graduate level education. Additional
+research is needed to determine their effectiveness across different academic levels. While we used R’sdplyr package,
+the physical concepts translate well to other programming languages like SQL or Python.
+Our findings contribute to existing literature on hands-on learning in technical disciplines. The mathlink cube approach
+validates theoretical frameworks suggesting that concrete manipulatives can bridge conceptual understanding in complex
+computational domains. By transforming abstract data transformation processes into physical interactions with mathlink
+cubes, we provide a mechanism to implement these learning strategies in an undergraduate classroom.
+Our lesson offers a promising alternative to traditional abstract data manipulation instruction, providing a tangible,
+interactive learning methodology that may enhance students’ conceptual understanding and technical skill acquisition.
+6 Acknowledgements
+We would like to thank Ciaran Evans for a helpful discussion that led to the successful implementation of this activity.
+Funding was provided by Wake Forest University’s Course Enhancement Funds.
+17
+=============================
+A PREPRINT - MARCH 24, 2025
+7 Supplemental Materials
+Slides used to introduce the hands-on activity can be found here: https://docs.google.com/presentation/d/1v43TOEo9
+UAJPn-pdYfwmprKStQ-h2dOF9-sZdCROgVw/
+Slides used to introduce the coding activity can be found here: https://sta-112-s24.github.io/slides/04-datamanipulation#/title-slide
+8 Data Availability
+All of the data are reported in Section 4.4.
+1. Wickham H, Çetinkaya-Rundel M, Grolemund G. R for Data Science [Internet]. Sebastopol, California:
+O’Reilly Media, Inc.; 2023. Available from: https://r4ds.hadley.nz
+2. Horton NJ, Baumer BS, Wickham H. Taking a Chance in the Classroom: Setting the Stage for Data Science:
+Integration of Data Management Skills in Introductory and Second Courses in Statistics. CHANCE. 2015
+Apr;28(2):40–50.
+3. Bruner J. Toward a Theory of Instruction. Cambridge, Massachusetts: Harvard University Press; 1974.
+4. Froebel F. The Education of Man. New York, New York: A. Lovell & Company; 1886.
+5. Montessori M. The Montessori Method. Piscataway, New Jersey: Transaction Publishers; 2013.
+6. Papert SA. Mindstorms: Children, Computers, and Powerful Ideas. New York, New York: Basic books; 2020.
+7. Dienes ZP. Building Up Mathematics. London, England: Hutchinson Educational; 1967.
+8. Sherman J, Bisanz J. Equivalence in Symbolic and Nonsymbolic Contexts: Benefits of Solving Problems with
+Manipulatives. Journal of Educational Psychology. 2009;101(1):88.
+18
+=============================
+A PREPRINT - MARCH 24, 2025
+9. Gürbüz R. The Effect of Activity-Based Instruction on Conceptual Development of Seventh Grade Students in
+Probability. International Journal of Mathematical Education in Science and Technology. 2010;41(6):743–67.
+10. Manches A, O’Malley C, Benford S. The Role of Physical Representations in Solving Number Problems: A Comparison of Young Children’s Use of Physical and Virtual Materials. Computers & Education. 2010;54(3):622–40.
+11. Halford GS, Boulton-Lewis GM. Value and Limitations of Analogues in Teaching Mathematics. In: NeoPiagetian Theories of Cognitive Development. Routledge; 2016. p. 183–209.
+12. Carbonneau KJ, Marley SC, Selig JP. A Meta-Analysis of the Efficacy of Teaching Mathematics with Concrete
+Manipulatives. Journal of Educational Psychology. 2013;105(2):380.
+13. Suzuki H, Kata H. Interaction-level Support for Collaborative :earning: AlgoBlock—An Open Programming
+Language. The First International Conference on Computer Support for Collaborative Learning. 1995;
+14. Aggarwal A, Gardner-McCune C, Touretzky DS. Evaluating the Effect of Using Physical Manipulatives to
+Foster Computational Thinking in Elementary School. In: Proceedings of the 2017 ACM SIGCSE technical
+symposium on computer science education. 2017. p. 9–14.
+15. Ramabu TJ, Sanders I, Schoeman M. Teaching and Learning CS1 with an Assist of Manipulatives. In: 2021
+IST-africa conference (IST-africa). IEEE; 2021. p. 1–8.
+16. Parham-Mocello J, Berliner G, Gupta A. Manipulatives for teaching computer science concepts. In: 2023 IEEE
+frontiers in education conference (FIE). IEEE; 2023. p. 1–9.
+17. Resnick M, Maloney J, Monroy-Hernández A, Rusk N, Eastmond E, Brennan K, et al. Scratch: Programming
+for All. Communications of the ACM. 2009;52(11):60–7.
+19
+=============================
+A PREPRINT - MARCH 24, 2025
+18. Fotache M. Data Processing Languages for Business Intelligence. SQL vs. R. Informatica Economica.
+2016;20(1).
+19. Wickham H, François R, Henry L, Müller K, Vaughan D. dplyr: A Grammar of Data Manipulation [Internet].
+2023. Available from: https://CRAN.R-project.org/package=dplyr
+20. Wickham H, Vaughan D, Girlich M. tidyr: Tidy Messy Data [Internet]. 2023. Available from: https://CRAN.Rproject.org/package=tidyr
+21. Wickham H, Averick M, Bryan J, Chang W, McGowan LD, François R, et al. Welcome to the tidyverse. Journal
+of Open Source Software. 2019;4(43):1686.
+22. Broatch JE, Dietrich S, Goelman D. Introducing Data Science Techniques by Connecting Database Concepts
+and dplyr. Journal of Statistics Education. 2019;27(3):147–53.
+23. Wiley M, Wiley JF, Wiley M, Wiley JF. Other Tools for Data Management. Advanced R: Data Programming
+and the Cloud. 2016;159–79.
+24. Wickham H, Girlich M, Ruiz E. dbplyr: A ’dplyr’ Back End for Databases [Internet]. 2023. Available from:
+https://CRAN.R-project.org/package=dbplyr
+25. Wilson G. Tidyblocks [Internet]. GitHub. 2020. Available from: https://github.com/gvwilson/tidyblocks
+26. Gans M. Tidyblocks: Using the language of the tidyverse in a blocks-based interface [Internet]. Posit. 2020.
+Available from: https://posit.co/resources/videos/tidyblocks-using-the-language-of-the-tidyverse-in-a-blocksbased-interface/
+27. Wilson G. Whatever happened to tidyblocks? [Internet]. The Third Bit. 2021. Available from: https://thirdbit.com/2021/07/22/whatever-happened-to-tidyblocks/
+20
+=============================
+A PREPRINT - MARCH 24, 2025
+28. Laal M, Ghodsi SM. Benefits of Collaborative Learning. Procedia-social and Behavioral Sciences. 2012;31:486–
+90.
+29. Herreid CF, Schiller NA. Case Studies and the Flipped Classroom. Journal of College Science Teaching
+[Internet]. 2013;42(5):62–6. Available from: https://www.jstor.org/stable/43631584
+30. Learning Resources. Learning Resources® | Kids Educational Toys & Learning Games [Internet]. Learning
+Resources US. 2024 [cited 2024 Feb 10]. Available from: https://www.learningresources.com
+31. Data Science in a Box. Grammar of Data Wrangling [Internet]. datasciencebox.org. 2023 [cited 2024 Feb
+10]. Available from: https://datasciencebox.org/course-materials//_slides/u2-d06-grammar-wrangle/u2-d06grammar-wrangle
+32. Heiss A. Transform Data with dplyr [Internet]. 2024 [cited 2024 Feb 10]. Available from: https://evalsp24.class
+es.andrewheiss.com/slides/01-class/_05/_transform-data.html
+21

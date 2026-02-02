@@ -1,0 +1,2043 @@
+=============================
+Bayesian Mapping of Mortality Clusters
+A. Sottosanti, E. Bovo, P. Belloni, G. Boccuzzo
+University of Padova, Department of Statistical Sciences
+August 19, 2025
+Address for correspondence: andrea.sottosanti@unipd.it
+arXiv:2407.19135v3 [stat.ME] 15 Aug 2025
+=============================
+Abstract
+Disease mapping analyses the distribution of several disease outcomes within a territory.
+Primary goals include identifying areas with unexpected changes in mortality rates, studying the relation among multiple diseases, and dividing the analysed territory into clusters
+based on the observed levels of disease incidence or mortality. In this work, we focus on
+detecting spatial mortality clusters, that occur when neighbouring areas within a territory exhibit similar mortality levels due to one or more diseases. When multiple causes
+of death are examined together, it is relevant to identify not only the spatial boundaries
+of the clusters but also the diseases that lead to their formation. However, existing methods in literature struggle to address this dual problem effectively and simultaneously. To
+overcome these limitations, we introduce perla, a multivariate Bayesian model that clusters areas in a territory according to the observed mortality rates of multiple causes of
+death, also exploiting the information of external covariates. Our model incorporates the
+spatial structure of data directly into the clustering probabilities by leveraging the stickbreaking formulation of the multinomial distribution. Additionally, it exploits suitable
+global-local shrinkage priors to ensure that the detection of clusters depends on diseases
+showing concrete increases or decreases in mortality levels, while excluding uninformative diseases. We propose an MCMC algorithm for posterior inference that consists of
+closed-form Gibbs sampling moves for nearly every model parameter, without requiring
+complex tuning operations. This work is primarily motivated by a case study on the
+territory of a local unit within the Italian public healthcare system, known as ULSS6
+Euganea. To demonstrate the flexibility and effectiveness of our methodology, we also
+validate perla with a series of simulation experiments and an extensive case study on
+mortality levels in U.S. counties.
+Keywords: Multinomial stick-breaking; Global-local shrinkage priors; Multivariate areal
+data clustering; Spatial disease mapping
+=============================
+2 Sottosanti et al. (2025)
+1 Introduction
+1.1 Motivation and case studies
+In the analysis of environmental and epidemiological phenomena, researchers often gather
+geolocalised data in the form of multiple outcomes. For example, studies on the effects
+of long-term exposure to air pollution and high temperatures on public health generally
+collect and analyse both multiple environmental and health indicators (K¨ unzli et al.,
+2000, Wong et al., 2008, Lee et al., 2009, Taylor et al., 2015). In epidemiological studies,
+several outcomes are used to determine the frailty characteristics of specific groups of
+patients (Li et al., 2021, Qian et al., 2023). Therefore, analysing the joint distribution
+of multiple outcomes and their interactions is a crucial step to uncover patterns in space
+and relationships that may not be evident when analysing each outcome on its own. This
+approach provides a more comprehensive understanding of the underlying environmental
+and epidemiological processes in a territory.
+Disease mapping, in particular, aims at studying the spatial distribution of health
+phenomena to identify significant changes of diseases incidence or mortality. It therefore
+represents the first step for understanding geographical disparities in health outcomes and
+developing strategies for disease prevention and control. Disease mapping techniques have
+evolved significantly over the last decades, moving from simple representations of a disease
+occurrence to more advanced statistical analyses and models (Waller and Gotway, 2004,
+Lawson, 2013, Banerjee et al., 2015). The use of sophisticated modelling techniques yields
+a more detailed representation of the spatial distribution of phenomena in space and of
+the dependence across outcomes, resulting in more accurate explanatory and predictive
+performances (Aungkulanon et al., 2017, Coker et al., 2023, Griffith, 2023, Tesema et al.,
+2023). One of the main goals of disease mapping is discovering and locating groups
+of spatially proximate areas that show similar levels of the outcomes considered. We
+refer to these groups as spatial clusters. In public health, discovering spatial clusters of
+disease incidence or mortality represents a step forward in the identification of possible
+underlying risk factors in specific areas of the territory (Kulldorff, 1997, Kulldorff et al.,
+2005, Robertson et al., 2010).
+As an example, we consider a study of mortality levels in the Padua province, located
+in northeastern Italy, with data provided by the local healthcare unit ULSS6 Euganea.
+This institution oversees health services across the province, whose territory is divided
+into 106 administrative sub-areas (see the left panel of Figure 1). The city of Padua is
+not considered as a stand-alone municipality but is divided into six districts of size and
+population comparable to other municipalities in the province. The goal of ULSS6 is to
+optimise logistical and financial resources by identifying significant variations in mortality levels across either individual areas or clusters of areas. Their interest is particularly
+focused on the mortality due to three major death causes: diseases of the circulatory
+system, diseases of the respiratory system , and malignant neoplasms. According to Fedeli
+et al. (2021), these three categories collectively represent 70% of the overall mortality rate
+recorded in the province. Mortality data for these death causes are available from 2017
+=============================
+Bayesian Mapping of Mortality Clusters 3
+to 2019, divided by gender. Bovo et al. (2023) made a first attempt to detect mortality
+clusters in this province by analysing each cause of death separately. Nonetheless, this
+approach has some important limitations: treating the outcome variables independently
+does not exploit the relationships across causes of death and can lead to the identification
+of clusters that vary substantially for each cause. In contrast, analysing all causes of
+death simultaneously enables the identification of territorial clusters with specific mortality profiles, i.e., estimated risk levels for each cause.
+The case study of ULSS6 mortality data is relevant due to its depiction of a setting
+where areas have similar territorial characteristics, comparable population sizes and socioeconomic conditions. In other contexts, the territory under consideration may be highly
+heterogeneous in one or more aspects. For instance, in the United States of America (U.S.)
+the administrative division of the territory into counties provides a far different scenario
+from the province of Padua. The distribution of population in space is heterogeneous, as
+well as population density, urbanisation and wealth; in addition, different U.S. states may
+have different health care systems, and this leads to another source of variability. The distribution of U.S. counties in space is displayed in the right panel of Figure 1. The Centres
+for Disease Control and Prevention (CDC) collected data on mortality levels by counties
+in the U.S. from 2016 to 2019, available through the WONDER Online Databases (CDC,
+2021). In such heterogeneous contexts, it is crucial not only to quantify different risk levels
+across areas, but also to determine the existence of possible geographically concentrated
+clusters with specific epidemiological relevance.
+Both the discussed examples reveal the need for a statistical method that can: i.)
+perform multivariate clustering of a territory based on the joint analyses of multiple
+outcomes, exploiting the spatial structure of data and the dependence across diseases;
+ii.) leverage information provided by exogenous variables that influence the outcomes;
+and iii.) identify which outcome variables lead to the formation of spatial clusters. This
+last point becomes more and more relevant as the number of outcomes increases or the
+size of the territory grows, making it essential to identify clusters of disease prevalence
+or excess mortality that are geographically concentrated in small areas while avoiding
+spurious signals.
+1.2 Spatial clustering of mortality levels
+In this article, we consider the problem of clustering areas of a territory based on the
+observed outcomes of multiple diseases. We assume that the territory is divided into
+polygons defined by administrative boundaries, and that the outcome variables are aggregates of measures taken within the boundaries of each area. In both the case studies
+presented in Section 1.1, the outcome variables are measurements of mortality from multiple causes of death. The areas in the Padua province correspond to municipalities or
+administrative districts, while in the U.S. dataset they represent the U.S. counties.
+A common approach for identifying groups of contiguous areas with excess mortality
+is through spatial scan statistics (SSS, Kulldorff, 1997). These techniques detect spatial
+clusters with unexpected changes in outcome levels compared to the rest of the territory
+=============================
+4 Sottosanti et al. (2025)
+using suitable test statistics (Cucala, 2016, Liu et al., 2018, Ahmed and Genin, 2020).
+Over the past twenty years, these methods have been extended to the multivariate framework (Cucala et al., 2017, 2019) and to fit complex data structures, such as multivariate
+functional data (Fr´ event et al., 2023) and spatio-temporal data, in both frequentist (Kulldorff et al., 2005, Robertson et al., 2010, Amini et al., 2023) and Bayesian paradigms
+(Li et al., 2012). For a detailed review of applications of multivariate SSS to different
+contexts, readers can refer to the Introduction section of Fr´ event et al. (2023). Despite
+their extensive use, SSS may fail to detect significant changes in mortality within spatial clusters that exhibit highly irregular shapes (Tango, 2021). Moreover, they are not
+suitable for partitioning the entire map into clusters.
+Another established approach for detecting spatial clusters is through hidden Potts
+models (HPM), an extension of the Gaussian mixture models (GMM) that account for
+the spatial dependence across adjacent neighbours (Potts, 1952). Readers can refer to
+Moores et al. (2020b) for a comprehensive review of HPM estimation methods. Despite
+their popularity, the use of the Potts model presents some relevant drawbacks, particularly
+related to the estimation of the inverse temperature parameter. Recently, Moores et al.
+(2020a) conducted a detailed survey of existing approaches to address such estimation
+challenges, with particular attention to Approximate Bayesian Computation algorithms,
+and proposed their own scalable solution. However, the current statistical literature does
+not adequately address the extension of HPM to the joint analysis of multiple outcomes.
+Moreover, to the best of our knowledge, no software implementation is currently available
+for fitting multivariate HPM, for instance in the R programming language (R Core Team,
+2024).
+To address the need to identify mortality clusters jointly considering multiple causes
+of death, we propose perla (PEnalised Regression with Localities Aggregation), a multivariate Bayesian model that aggregates areas of a territory into spatially informed clusters
+based on different levels of outcome variables, while accounting for the presence of exogenous variables and for the marginal correlation across responses. This is done by
+embedding the data spatial proximity directly into the clustering probabilities using the
+multinomial stick-breaking strategy (Linderman et al., 2015), which consists of rewriting
+a multinomial model as a sequence of binomial random variables. This solution allows
+the use of the well-established P´ olya-gamma data augmentation even with multinomial
+outcomes, and makes it possible to derive the conditional posterior distributions of the
+model parameters in closed form. It also eliminates the need of the Potts model to account
+for the neighbourhood structure and consequently avoiding the known inferential problems associated with it. Alternative approaches to link a probability vector defined on a
+simplex to a series of Gaussian random variables include, for example, the logistic normal
+distribution (Lafferty and Blei, 2005, Russo et al., 2022). In addition, perla regulates
+the clusters intercepts through global-local shrinkage priors (Polson and Scott, 2011), allowing to affirm or inhibit the role of specific diseases in the formation of clusters. The
+shrinkage priors play also a regularising role in the selection of the number of clusters, as
+they help suppressing the effect of excess clusters. The reader can refer to Bhadra et al.
+(2019) and van Erp et al. (2019) for two reviews of global-local shrinkage priors.
+=============================
+Bayesian Mapping of Mortality Clusters 5
+This work is strongly motivated by the two epidemiological case studies presented in
+Section 1.1 and can be of great usefulness in the analysis of several other social and epidemiological phenomena, including the distribution of the level of education, the incidence
+of diseases, and the occurrence of multiple kind of crimes. Nonetheless, perla can be
+applied to any kind of multivariate areal data. Two examples of the numerous possible
+applications outside the epidemiological context are image segmentation (Moores et al.,
+2015) and spatial transcriptomics (Zhao et al., 2021). For these reasons, we implement our
+methodological solution in the software library perla for the R programming language.
+The remainder of this article is structured as follows. Section 2 introduces theperla model,
+highlighting the formulation of the prior distributions and their role in the detection of
+spatial clusters. Section 3 delineates an MCMC algorithm to perform posterior inference
+and explains how to operate model selection and post-processing using the posterior samples. Section 4 presents three simulation experiments. The goal of the first experiment
+is to demonstrate the significant improvements in interpretability of the results and inferential conclusions provided by our global-local shrinkage priors compared to standard,
+non-informative priors. In addition, it performs a comparison of the clustering accuracy
+with other competing methods. The second experiment investigates whether different a
+priori choices on the parameters that handle the spatial correlation of the clustering probabilities have an impact on the final clustering performance, in particular when spatial
+clusters present different levels of spatial association. The third experiment evaluates the
+performance of the proposed methodology against competing methods using data simulated from a different generating mechanism that diverges from perla in several key
+aspects. Section 5 presents the application of perla on the two cases studies described in
+Section 1.1, showing the usefulness of our methodology in responding to specific epidemiological questions. Finally, Section 6 takes some concluding remarks and outlines future
+perspectives.
+2 Model formulation
+2.1 The statistical model
+We assume that data are collected in the form of an n × d matrix Y, where yij ∈ R
+denotes the mortality level due to the j-th disease ( j = 1 , . . . , d) measured at the i-th
+area of a map (i = 1, . . . , n). Data are structured such that yij > 0 represents a mortality
+excess, and yij < 0 represents a mortality deficit. In addition, let X be an n × p matrix
+collecting the values of p exogenous variables for the n areas. We assume that the n areas
+can be divided into K territorial clusters, implying that the average mortality levels in the
+i-th spatial area due to the d diseases considered vary based on the cluster to which the
+i-th area belong. We collect the information about the unknown clusters into an n × K
+matrix Z, where Z ik = 1 if the i-th area belongs to the k-th cluster (with k = 1, . . . , K),
+and 0 otherwise. As each area can belong to only one cluster, every row of Z contains
+exactly one non-zero element. To access the rows and the columns of a generic matrix of
+parameters θ, we use the notation θi. and θ.j to refer to its i-th row and its j-th column,
+=============================
+6 Sottosanti et al. (2025)
+respectively. The same notation is used also for the data matrices Y and X, with the
+only exception that their row and column vectors are denoted with bold lowercase letters.
+We assume that regions within a spatial cluster have similar mortality levels for each
+disease considered, whereas significant variations in mortality levels occur across clusters.
+In addition, we assume that exogenous variables influence the outcomes but do not regulate the formation of clusters (Coker et al., 2023). Based on these considerations, we
+formulate the multivariate regression model
+yi. = ZT
+i. µ + xT
+i. β + ϵi., ϵi.|Σ ∼ N d(0, Σ), (1)
+where Zi. and xi. are the i-th row of Z and X, µ = {µkj}k=1,...,K;j=1,...,d is a matrix containing the cluster- and disease-specific intercepts, β = {βℓj}ℓ=1,...,p;j=1,...,d is the matrix
+of regression coefficients, and ϵi. is the vector of error terms. Σ aims at capturing the
+correlation across the d diseases. The formulation of the regression model in (1) is equivalent to assuming a matrix variate Gaussian distribution on the outcome matrix Y, with
+mean matrix Zµ + Xβ, the identity matrix In as covariance matrix of the rows, and Σ
+as covariance matrix of the columns.
+By definition of Z, we define a cluster as a set of labelled areas of the map with the
+same average levels of the d responses, net of the effects of the covariates X. Since the
+clustering matrix Z is unknown, we assume thatZi. distributes according to a multinomial
+distribution of size 1 and vector of probabilities πi = (πi1, . . . , πiK). To let the clustering draw information by the spatial structure of data, we first express the multinomial
+model as a series of binomial probability functions using the multinomial stick-breaking
+representation of Linderman et al. (2015)
+Pr(Zi.|˜πi) =
+K−1Y
+k=1
+n
+˜πZik
+ik (1 − ˜πik)1−Zik
+oNik
+, (2)
+where Ni1 = 1 (there is only one element in Zi. that is equal to one), ˜πi1 = πi1, and, for
+k > 1,
+Nik = 1 −
+X
+k′<k
+Zik′, ˜πik = πik
+1 −P
+k′<k πik′
+.
+By construction, ˜πiK = 1. Then, for k = 1 , . . . , K − 1, we reparameterise the probabilities ˜πik using the logistic function, thus writing ˜ πik = exp(ψik)/{1 + exp(ψik)}. The
+vector ψ.k = (ψ1k, . . . , ψnk) contains n realisations in space of the transformed conditional
+probabilities of belonging to cluster k, given that the observations were not assigned to
+the previous k − 1 clusters ( ψ.1 simply represents the transformed probabilities of belonging to cluster 1). To introduce spatial dependence across the transformed clustering
+probabilities, we assume that each vector ψ.k distributes according to a conditionally
+autoregressive (CAR) model of the form
+ψ.k|τk, ρk ∼ N n{0, τk(D − ρkW)−1}, (3)
+where W has null diagonal and Wii′ = 1 if regions i and i′ are neighbours, and 0 otherwise,
+D is a diagonal matrix with D ii equals to the number of neighbours of i, τk > 0 and
+ρk ∈ [0, 1).
+=============================
+Bayesian Mapping of Mortality Clusters 7
+Although the model in (3) does not force the areas within the same cluster to be
+connected by a path, therefore allowing even spatially distant areas to belong to the same
+cluster, modelling the transformed probabilities {ψ.k}k=1,...,K−1 with CAR distributions
+as in (3) encourages the identification of spatially separated clusters. The principal role
+of ρk is ensuring that D − ρkW is positive semidefinite. Within the CAR parametrisation
+considered by Assun¸ c˜ ao and Krainski (2009) (which is not the one adopted in this work),
+the positive definiteness is guaranteed with a more restrictive condition that imposes ρk
+to lie between the reciprocals of the maximum and minimum eigenvalues of D−1W. As
+discussed in Section 4.3.1 of Banerjee et al. (2015), ρk cannot be interpreted as a measure
+of spatial correlation of the data, similarly for example to what is expressed by theMoran’s
+I statistic. The only exception is ρk = 0, which denotes the case of independence across
+spatial areas. In addition, Assun¸ c˜ ao and Krainski (2009) highlighted thatρk can assume
+also negative values, which however can still be associated to positive correlation values.
+These inconsistencies were further underlined also by Ver Hoef et al. (2018), who stated
+that, in geostatistics, it is common to set ρk to be positive, as negative values of spatial
+correlation are generally not considered. Therefore, following also Carlin and Banerjee
+(2003), in this work we assume ρk to be only positive. To solve these oddities, Datta et al.
+(2019) proposed an alternative to the CAR formulation, named DAGAR, using a directed
+acyclic graph (DAG) to model the precision matrix of ψ.k. One of the key advantages
+of their approach lies in the interpretation of ρk, which now represents the degree of
+spatial correlation within the data. However, for this study, we have opted to retain
+the CAR formulation for mainly two reasons. Firstly, the DAGAR model necessitates
+the ordering of map areas. While Datta et al. (2019) demonstrate that ordering does
+not heavily impact the final results, it is not clear how the ordering operation should be
+performed when the statistical units, i.e., the spatial areas, are divided into clusters. In
+addition, the concept of ordering spatial data may pose challenges for non-experts in the
+field. Given our intention for perla to be used in epidemiological studies, we prefer to
+maintain a standard framework that does not rely on ordering. Secondly, our decision
+is reinforced by the favourable performance of the CAR model compared to DAGAR, as
+evidenced by Datta et al. (2019). Their study indicates that both models yield comparable
+results from various perspectives, with the interpretability of ρk emerging as the primary
+advantage of DAGAR over CAR. In our application, we employ the spatial model solely
+to incorporate spatial correlation into the reparameterised clustering probabilities ψ.k.
+Thus, we are not using a spatial model for the raw data itself, but rather for a latent
+parameter. Therefore, while interpretable, we believe that the use of the DAGAR would
+offer a few epidemiological insights.
+With the current formulation and assumptions, the stick-breaking construction offers
+a natural ordering of the discovered clusters. In fact, taking E(ψ.k|τk, ρk) = 0 is equivalent
+to assuming that the marginal expected value of ˜πik is E(˜πik|τk, ρk) = 0.5, for i = 1, . . . , n
+and k = 1, . . . , K−1. As a direct consequence, E(πik|τk, ρk) > E(πik′|τk′, ρk′) when k > k ′,
+therefore the average number of observations expected in the k-th cluster decreases as k
+grows, and clusters are naturally interpreted from the most to the least predominant.
+The model in Equation (1) can be rephrased also in terms of a multivariate Gaussian
+=============================
+8 Sottosanti et al. (2025)
+mixture model. In fact, it corresponds to assuming yi.|Zik = 1 ∼ N d(µk. + xT
+i. β, Σ),
+where Pr(Z ik = 1|πik) = πik. Although, at a data level, perla and HPM are practically
+equivalent, they adopt distinct strategies for embedding the spatial structure of data into
+the clustering labels. In fact, HPM works directly with the conditional distributions
+Zik|ZN (i),k, where N (i) denotes the spatial neighbours of region i. Instead, perla assumes that the clustering probabilities are spatially correlated. In Section 3, we show how
+this strategy offers practical advantages in terms of Bayesian posterior inference.
+2.2 Prior specification
+In the Bayesian framework, the prior distributions of the model parameters are used
+either for conveying previous knowledge about the analysed phenomena or for specific
+modelling needs, like bounding the parameter space or performing variable selection. In
+this section, we discuss the a priori assumptions that we make to help our model retrieving the clustering structure of the data, while inferring the underlying epidemiological
+phenomena.
+perla is designed to disentangle spatial clusters based on the variations of diseasespecific mortality in space. The elements in the Formula (1) that differentiate the clusters
+are the intercepts µ = {µkj}k=1,...,K;j=1,...,d. For instance, it is possible that not all considered diseases contribute to the formation of spatial clusters, or that certain diseases
+contribute to the formation of clusters only in specific areas of the map. In practice, we
+state that the j-th disease contributes to the formation of the k-th cluster if µkj deviates
+from zero, either positively or negatively. A positive deviation indicates a mortality excess in the cluster due to disease j, while a negative deviation suggests a mortality deficit.
+Therefore, we design an a priori setting for µ that promotes the clustering only when
+it detects significant deviations from zero of the mean levels of the response variables
+across different areas of the map. For instance, suppose that in an epidemiological study
+comparing the mortality due to two diseases, the mean levels related to the first disease
+(j = 1) are indicative of the presence of two spatial clusters, while the mean levels related
+to the second disease ( j = 2) are close to zero. We aim for a prior distribution on the µkj
+that leverages the diversity between {µk1}k=1,2 to delineate the clusters, while shrinking
+the disparities between {µk2}k=1,2 toward zero, as they do not inform the clustering structure of the territory. We translate these concepts into the following global-local shrinkage
+prior:
+µkj|ϕ, ζj, γkj ∼ N (0, ϕζjγkj) , (4)
+where p
+ϕ ∼ C +(0, 1),
+p
+ζj ∼ C +(0, 1), √γkj ∼ C +(0, 1),
+and C+ denotes the half-Cauchy distribution. While ϕ represents a global shrinkage factor,
+shared among all the µkj, ζj is a disease-specific parameter that is in common with the
+cluster intercepts {µkj}k=1,...,K. A large value of ζj emphasises the contribution of disease
+j to the clustering process, and a small value of ζj diminishes its contribution. Lastly, the
+local factor γkj acts specifically on the kj-th mean component, highlighting or shrinking
+=============================
+Bayesian Mapping of Mortality Clusters 9
+the contribution of disease j to the identification of cluster k. We collect the shrinkage
+parameters appearing in (4) into the vectors ζ = {ζj}j=1,...,d and γ = {γkj}k=1,...,K;j=1,...,d.
+By introducing progressively more local factors in Formula (4), we model the influence
+of each disease on the overall clustering structure of the data through the ζ, and then
+we investigate the contribution of each disease to the formation of individual mortality
+clusters through the γ. The local factors γ become particularly relevant when some
+diseases are informative only of a few, specific clusters. For instance, suppose that a
+disease j is not informative of any cluster but the k-th. We expect the model to impose a
+large shrinkage on disease j through a small value of ζj, and to highlight the contribution
+of the same disease in identifying the k-th cluster through a large value of γkj. The total
+number of shrinkage parameters introduced with the prior model in (4) is Kd + d + 1 .
+Without ζj, our prior distribution reduces to the well-know horseshoe prior of Carvalho
+et al. (2010).
+In alternative to (4), we consider also the prior distribution
+µkj|ϕ, ζj, δk ∼ N (0, ϕδkζj) . (5)
+The parameter √δk ∼ C +(0, 1) highlights or shrinks toward zero the differences across
+diseases within the whole k-th cluster, following a similar rationale of Denti et al. (2023).
+We collect all the shrinkage parameters introduced through Formula (5) into the vector
+δ = {δk}k=1,...,K. Not only does the prior in (5) simplify (4), but it is also more parsimonious than the horseshoe prior when K, d ≥ 2, with at least one of them strictly
+greater than 2. This is because it requires only K + d+1 shrinkage parameters, compared
+to Kd + 1 in the horseshoe prior. The assumption of separability between cluster and
+disease effects allows to quantify the whole contribution of disease j in the formation of
+clusters through ζj, and the amount of variability across diseases in cluster k through
+δk. In addition, despite not operating directly as a model selection method, δk shrinks
+all the coefficients in µk. toward zero if the k-th cluster finds poor evidence from the
+data, allowing for a clearer identification of the number of clusters in the post-processing
+phase. Finally, we can also obtain simpler priors taking only a subset of the shrinkage
+parameters in Formulas (4)-(5). For example, a prior having only the elements ϕ and ζ
+applies a global shrinkage and a local disease-specific shrinkage.
+The use of the half-Cauchy distribution could be potentially extended by allowing its
+scale parameter to differ from 1, thereby enabling the inferential process to incorporate
+some a priori knowledge about the analysed phenomena (Piironen and Vehtari, 2017).
+This extension can, for example, be used to specify which diseases are more likely to
+contribute to the clustering. However, we opt for the C+(0, 1) distribution because, a
+priori, there is often little or no knowledge of how many diseases are responsible of the
+formation of clusters. This is because, in mortality mapping, the primary question is
+whether clusters of mortality excess or deficit exist at all, with the number of clusters
+investigated subsequently (Bivand et al. 2013, Section 10.6). This differs fundamentally
+from other unsupervised analyses: for example, in transcriptomics, cells are clustered
+based on their gene expression levels and there is typically a priori knowledge of both the
+=============================
+10 Sottosanti et al. (2025)
+number of cell types present in a tissue and of the genes known to be primarily linked to
+its biological processes (Zhao et al., 2021).
+The parameters τk and ρk calibrate the spatial distribution of ψ.k. In Supplementary
+Section 1, we discuss the roles of these two parameters on the clustering probabilities. In
+summary, it emerges that τk has no impact on the mean of the values in ψ.k, but it has
+a large impact on their variability: the larger τk, the greater the variability associated
+with each ψik (see for instance Supplementary Figure 4). The inverse gamma distribution
+is conjugate with the Gaussian model; therefore, a natural choice of a prior model for
+τk would be IG(ατ , βτ). However, one could also avoid inferring an extra parameter
+and instead fixing τk sufficiently large to guarantee an adequate level of uncertainty in
+the clustering probabilities. In the simulation experiment proposed in Section 4.3, we
+compare different fixed values of τk with the use of its conjugate prior.
+A second relevant aspect that emerges from the discussion in Supplementary Section 1
+is that only values of ρk close to 1 allow the CAR prior to handle spatially correlated data.
+The limit case ρk = 1 is not admittable because D−W is not a full-rank precision matrix,
+implying that the integral of the joint prior density of ψ.k is not finite. Nonetheless, when
+the CAR model is used as a prior, Banerjee et al. (2015) encourage using the kernel of
+a CAR with ρk = 1, trusting that the posterior distribution will be proper due to the
+contribution of the likelihood function. This solution is known in the literature as intrinsic
+CAR. However, in perla, the CAR serves not as a prior for a likelihood parameter, but
+for a parameter that defines the distribution of Z, which is itself a random variable.
+Therefore, being in a second level of hierarchy in the model structure, we believe that
+the usage of an intrinsic CAR prior should be properly investigated and compared with a
+proper CAR prior that takes for instance ρk = 0.99 for every k. Alternatively, we propose
+also inferring ρk from the data. Carlin and Banerjee (2003) suggest using ρk ∼ B (18, 2),
+where B denotes the beta distribution, to give large probability to values of ρk close to 1.
+It is worth noting that the density of this beta distribution peaks at 0.944 and decreases
+rapidly as values approach 1, thus discouraging the limit case ρk = 1. To construct a prior
+distribution for ρk, first it could be worth evaluating how the estimate of ρk changes with
+respect to different levels of spatial correlation in the data. To do so, we simulated a series
+of spatial datasets using a DAGAR model, based on a map of n = 259 U.S. counties on
+the West side of the U.S. map (see Supplementary Figure 2). The choice of the DAGAR
+as a data generative mechanism allows us to control the level of spatial correlation (called
+ρDAGAR) in the simulations. For every level of ρDAGAR used as input, we produced 200
+realisations from the spatial process, and we estimated the CAR model. Figure 2 reports
+the distribution of the maximum likelihood estimates of ρCAR under different ρDAGAR. We
+notice that a clear correspondence between the estimate of ρCAR and the level of spatial
+correlation ρDAGAR does not emerge. In fact, when ρDAGAR ≥ 0.4, the distributions of the
+estimates of ρCAR concentrate above 0.9, while, when 0 .1 ≤ ρDAGAR ≤ 0.3, the estimates
+of ρCAR span over the whole (0 , 1) interval. Lastly, when ρDAGAR = 0.01, the most likely
+value of ρCAR appears to be 0.01, although some uncertainty is also evident. Based on
+these considerations, a prior distribution for ρk that favours values near 0 or 1 would be
+appropriate to capture a wide range of spatial correlation scenarios. We thus propose the
+=============================
+Bayesian Mapping of Mortality Clusters 11
+following mixture prior:
+ρk ∼ 0.5B(2, 18) + 0.5B(18, 2). (6)
+We choose a symmetric structure to maintain non-informativeness about the value of
+ρk, giving equal probability to very small or very high values. The mixture component
+B(2, 18) reflects the idea of the B(18, 2) component, assigning high probability mass to
+small values of ρk, while discouraging the case of complete independence ρk = 0, which is
+unusual in spatial data modelling. By placing most of the probability mass toward values
+close to zero or one - reflecting the almost absence or large presence of spatial correlation
+- the distribution in (6) retraces the idea of a continuous spike-and-slab prior (Roˇ ckov´ a,
+2018). Notice also that (6) represents a mixture model that integrates out the mixing
+probability θk, whose prior distribution is assumed to be θk ∼ B (cθ, cθ), for any cθ > 0.
+One of the goals of the simulation experiments proposed in Section 4.3 is comparing the
+two prior proposals for ρk, investigating whether they make any difference in terms of
+clustering accuracy and model fitting.
+We complete the model specification with the prior distributions on β and Σ. We
+generically assume the conjugate and poorly informative priors βℓj ∼ N (0, 10) and Σ ∼
+IW (d, Id), where IW denotes the inverse Wishart distribution.
+Figure 3 illustrates the hierarchical structure of perla through a DAG. Note that
+this scheme also includes the augmented variables ω, αϕ, αζ, αδ and αγ, which will be
+introduced in the next section to allow the posterior simulation of some model parameters
+to be performed via Gibbs sampling.
+3 Posterior inference
+3.1 The MCMC algorithm
+We carry out the inference on perla via posterior simulation. We present a Markov
+chain Monte Carlo scheme that allows a direct sampling from the conditional posterior
+distributions of most of the model parameters, requiring a Metropolis-Hastings step only
+for a few of them. This translates into the practical advantage of requiring fewer tuning
+parameters that can be hard to set when either the number of clusters K or the number of
+responses d grow. With respect to HPM, which requires particular attention for sampling
+the inverse temperature parameter, our method presents no critical step.
+As we already mentioned, the stick-breaking representation in (2) allows to rewrite
+the multinomial model as a sequence of Bernoulli probability functions. To facilitate the
+posterior sampling, we introduce the latent variablesωik ∼ PG (Nik, 0), for i = 1, . . . , nand
+k = 1, . . . , K−1, where PG (·, ·) denotes the P´ olya-gamma random variable. Through this
+data augmentation strategy, we can update the transformed probabilities ψ.k by drawing
+values from the conditional posterior distribution of ψ.k|ωk, Z.k, ρk, that is
+π(ψ.k|ωk, Z.k,τk, ρk) ∝
+( nY
+i=1
+exp
+
+κikψik − ωikψ2
+ik
+2
+)
+Nn{ψ.k|0, τk(D − ρkW)−1},
+=============================
+12 Sottosanti et al. (2025)
+where κik = Z ik − Nik/2 and Nq(a|b, C) denotes the density of the q-variate normal
+distribution with mean vector b and covariance matrix C, evaluated in a. As the number
+of spatial areas n grows, and with it the dimension of the neighbour matrixW, it becomes
+more convenient to update the ψik iteratively, rather than generating the full vector ψ.k.
+This can be performed thanks to the Brook’s lemma, which allows to factorise the joint
+distribution in (3) into a series of univariate conditional distributions derived from the
+neighbourhood structure imposed by W (Besag, 1974). The conditional posterior of ψik
+is
+ψik|ψ−i,k, Zik, ωik, τk, ρk ∼ N
+
+ς 2
+ik
+
+κik + ρk
+τk
+WT
+i,−iψ−i,k
+
+, ς2
+ik
+
+,
+where ς 2
+ik = τk/ (τkωik + Dii) and ψ−i,k denotes the vector ψ.k without the i-th element.
+The augmented variableωik is updated drawing from ωik|Zi., ψik ∼ PG (κik, ψik) if Nik = 1,
+or setting ωik = 0 if Nik = 0.
+The parameter ρk under the prior model in (6) is the only case for which a closed-form
+updating scheme is not available. We implement a random walk Metropolis-Hastings on
+the transformed parameter logit( ρk), using a Gaussian distribution centred in the value
+sampled at the previous iteration, and with variance ˜σ2
+ρ = 3, in the role of proposal.
+To update the clustering labels, it is now sufficient to transform the quantities{ψ.k}k=1,...,K−1
+into the clustering probabilities {πi}i=1,...,n, then drawing a value from the multinomial
+distribution whose probabilities are defined as
+Pr(Zik = 1|πik, yi., µk., β, Σ) ∝ πikNd(yi.|µk. + xT
+i. β, Σ).
+Under the prior model in (4), we update the shrinkage parameters ζ, γ and ϕ following the data augmentation strategy of Makalic and Schmidt (2016), which exploits the
+scale mixture representation of the half-Cauchy distribution. We thus introduce a set of
+augmented scale parameters for each shrinkage parameter considered: αζ = {αζj }j=1,...,d,
+αγ = {αγkj }k=1,...,K;j=1,...,d, and αϕ. Each of these augmented parameters is assumed to
+distribute according to an inverse gamma IG(1/2, 1). Then, for j = 1, . . . , d, draw from
+αζj |ζj ∼ IG
+
+1, 1
+ζj
++ 1
+
+, ζ j|µ.j, ϕ, γ.j, αζj ∼ IG
+ 
+K + 1
+2 , 1
+2ϕ
+KX
+k=1
+µ2
+kj
+γkj
++ 1
+αζj
+!
+. (7)
+For k = 1, . . . , K and j = 1, . . . , d, draw from
+αγkj |γkj ∼ IG
+
+1, 1
+γkj
++ 1
+
+, γ kj|µkj, ϕ, ζj, αγkj ∼ IG
+
+1, µ2
+kj
+2ϕζj
++ 1
+αγkj
+
+. (8)
+Lastly, draw from
+aϕ|ϕ ∼ IG
+
+1, 1
+ϕ + 1
+
+, ϕ |µ, ζ, γ, αϕ ∼ IG
+ 
+Kd + 1
+2 ,
+dX
+j=1
+1
+2ζj
+KX
+k=1
+µ2
+kj
+γjk
++ 1
+αϕ
+!
+. (9)
+=============================
+Bayesian Mapping of Mortality Clusters 13
+Let Ck = {i = 1, . . . , n : Zik = 1} be the set denoting which observations are assigned to
+cluster k, and nk = |Ck|. The cluster intercepts are updated drawing from
+µk.|YCk., β, ϕ, ζ, γk., Σ ∼ N d
+
+Σ∗
+k
+
+Σ−1 (YCk. − XCk.β)
+	
+, Σ∗
+k
+
+, (10)
+where Σ∗
+k =
+
+{ϕ diag(ζ1γk1, . . . , ζdγkd)}−1 + nkΣ−1−1
+.
+If instead the prior model in (5) is considered, we introduce the set of augmented scale
+parameters αδ = {αδk}k=1,...,K, each of which distributes according to an inverse gamma
+IG(1/2, 1). Then, for k = 1, . . . , K, draw from
+αδk|δk ∼ IG
+
+1, 1
+δk
++ 1
+
+, δ k|µk., ϕ, ζ, αδk ∼ IG
+ 
+d + 1
+2 , 1
+2ϕ
+dX
+j=1
+µ2
+kj
+ζj
++ 1
+αδk
+!
+.
+The rest of the updates can be performed as in Formulas (7), (9) and (10), just replacing
+γkj with δk.
+Finally, the updates of τ = {τk}k=1,...,K−1, Σ and β are straightforward to perform,
+thanks to the conjugacy between the likelihood and the selected priors. Details can be
+found for example in Marin and Robert (2007).
+In our software implementation, we initialise the MCMC algorithm as follows. The n
+observations are randomly assigned to theK clusters; each element inψ and β is generated
+from N (0, 1); the P´ olya-gamma parameters inω are drawn from a gamma random variable
+G(1, 1); and all shrinkage parameters are drawn from C+(0, 1). The cluster centroids µ
+and the covariance matrix Σ are the only two parameters not randomly initialised. The
+former are taken equal to the ordinary least squares estimate ( ZTZ)−1ZTY, while the
+latter are initialised as Pn
+i=1(yi. − y)T (yi. − y)/(n − 1), where y denotes the vector of
+sample means for the d outcome variables.
+To provide point estimates of the model parameters, we consider the posterior mode.
+With the notation M(θ|data), we denote the posterior mode of a generic model parameter
+θ, given the data. A relevant quantity in mortality mapping analyses is also the posterior
+probability of observing an excess mortality in a specific region, compared to the whole
+territory. Following the considerations of Richardson et al. (2004), we state that cluster
+k shows evidence of mortality excess due to disease j if Pr( µkj > 0|data) ≥ 0.95, and
+a deficit of mortality if Pr( µkj > 0|data) ≤ 0.05. These quantities can be computed
+straightforwardly from the output of the MCMC algorithm.
+3.2 Post-processing and model selection
+The presented MCMC scheme is susceptible to the common label-switching phenomenon,
+which arises due to the unidentifiability of the mixture components and leads the posterior
+distributions of µ to be multimodal, even when the number of mixture components is
+correctly specified. In practice, this makes inference on model parameters challenging.
+To disentangle the mixture components, we explore the ECR algorithm of Papastamoulis
+and Iliopoulos (2013), considering the partition associated to the largest log-likelihood
+=============================
+14 Sottosanti et al. (2025)
+value as the pivotal one. In addition to this method, the R package label.switching
+(Papastamoulis, 2016) implements numerous alternative algorithms. Not only are these
+tools useful to relabel the posterior draws, but they are also designed to return an optimal
+partition of the data based on the MCMC output. This process can also be accomplished
+using other algorithms, such as the SALSO greedy search method proposed by Dahl et al.
+(2022).
+perla can be fitted with different setups, varying the number of clusters K and the
+prior distributions of the model parameters. Therefore, a criterion that allows users to
+evaluate different model setups and determine which is preferable for the analysed data is
+necessary. This approach aligns with the philosophy of parsimonious clustering (Celeux
+and Govaert, 1995, Scrucca et al., 2016), which involves comparing the same type of model
+with different degrees of flexibility and determining the setup that best fits the data.
+We conduct the model selection using the DIC 3 information criterion of Celeux et al.
+(2006), which is recommended for mixture models, and whose properties have been studied
+by Kim (2021). A detailed description on how to compute DIC 3 for perla is given in
+Supplementary Section 2. Models that return smaller DIC 3 values are preferable to those
+producing larger values.
+We already discussed in Section 2.2 that different setups for µ imply different numbers of model parameters. Assuming that the global shrinkage parameter ϕ is always
+inserted into the model, we report in Table 1 the possible combinations of shrinkage factors that we consider for perla, along with the corresponding code notation used in our R
+package perla. Given the model dimension, users can evaluate all the five combinations
+of shrinkage factors shown in the table, starting with simpler models and growing the
+complexity.
+Lastly, it is crucial to underline that model selection cannot rely solely on an information criterion, but must be performed considering also other factors, such as the quality
+of model fitting, evaluated through the MCMC output, and the interpretability of the
+clusters.
+4 Simulation studies
+We study the performance of perla with three simulation experiments that aim at recreating some possible real data scenarios and conditions. The map considered for the
+simulations consists of n = 259 counties of the U.S. map introduced in Section 1, located
+West of the 110 ° W longitude meridian. A representation of this territory is given in
+Supplementary Figure 2.
+Every version of perla considered is fitted running the MCMC algorithm four times
+separately, each for 10,000 iterations, discarding the first half of each run, and merging
+the remaining draws into a unique chain of length 20,000. Finally, the ECR algorithm is
+applied to resolve eventual label switching.
+=============================
+Bayesian Mapping of Mortality Clusters 15
+4.1 Simulation model
+The data generating mechanism that we adopt follows the scheme of perla displayed
+in Figure 3, but using the DAGAR prior in place of the CAR to generate the clustering
+probabilities. This choice allows us to control the amount of spatial correlation simulated
+in each cluster. The use of the DAGAR requires the ordering of the areas. We thus order
+the counties from the most southern to the most northern. If i = 1, . . . ,259 is the index
+denoting the counties, then i = 1 corresponds to the most southern county, and i = 259
+to the most northern. Being K true the true number of clusters in the map, the simulation
+model generates the transformed clustering probabilities as
+ψtrue
+ik |ψtrue
+N (i),k ∼ N
+ 
+ρtrue
+k
+1 + (n<i − 1)ρtrue
+k
+2 , 1 − ρtrue
+k
+2
+1 + (n<i − 1)ρtrue
+k
+2
+!
+where k = 1 , . . . , Ktrue − 1, N (i) denotes the set of spatial areas that are neighbours
+of i and precede i according to the imposed ordering, and n<i = |N (i)|. The quantity
+ρtrue
+k ∈ (0, 1) denotes the amount of spatial correlation of the probabilities of belonging to
+cluster k. For further details on the DAGAR model, the reader can refer to Datta et al.
+(2019).
+By transforming the quantities{ψtrue
+ik }i=1,...,259;k=1,...,Ktrue−1 into {πtrue
+ik }i=1,...,259;k=1,...,Ktrue
+through the inverse transformation of the stick-breaking weights, we would obtain highly
+unbalanced clustering probabilities. To simulate approximately balanced clusters, the inverse transformation of the stick-breaking weights must be applied to {ψtrue
+ik − log(K −
+k)}i=1,...,259;k=1,...,Ktrue−1. Then, the model allocates the spatial areas into clusters, storing
+the labels into the matrix Ztrue. Lastly, given the matrix of centroids µtrue and the covariance matrix of diseases Σtrue, the model generates the observed data in the form of
+the logarithm of mortality rates of d diseases (named also death causes) as
+yi. ∼ N d
+n 
+Ztrue
+i.
+T
+µtrue, Σtrue
+o
+. (11)
+In all the proposed simulation experiments, we take our conclusions using 20 replicates
+of the data generated under the same experimental conditions.
+4.2 Simulation 1
+The first experiment serves a dual purpose. On one hand, it compares perla with some
+competing clustering models, such as mixture models and SSS. On the other hand, it
+examines the gain brought by the use of shrinkage priors, such as those appearing in
+Formulas (4) and (5), in posterior inference compared to using non-informative priors
+when the number of death causes considered in the analysis is large.
+To accomplish this, we propose a scenario where the formation of mortality clusters
+is driven only by a subset of the d diseases considered. We use K true = 3 and d = 10.
+For each of the 20 simulated datasets, we induce large spatial correlation across clustering
+probabilities, taking ρtrue
+k ∼ U (0.8, 1), for k = 1 , 2. Next, we randomly determine the
+=============================
+16 Sottosanti et al. (2025)
+diseases that do not contribute to cluster formation: for j = 1 , . . . , d, we introduce a
+random variable Ij ∼ B e(0.5), which takes value 1 if disease j informs the clustering,
+and 0 if it does not. Then, we draw µtrue
+kj |Ij = 1 ∼ U (−0.5, 0.5), while we set µkj = 0
+if Ij = 0, for all k. To simulate the covariance matrix of the d diseases, we draw from
+the uniform distribution U(−0.1, 0.1) to generate the correlations values, which are used
+to fill the off-diagonal elements of an identity matrix of order d. Then, we check that
+the resulting matrix is semi-positive definite. Finally, we multiply all the elements of
+the correlation matrix by a factor of 0.05 to obtain Σtrue. The 20 synthetic datasets
+are generated following the simulation model described in Section 4.1. The left panel of
+Figure 4 illustrates the distribution of the outcome variables in one of the 20 datasets,
+where Ij = 0 for j = 1, . . . ,5 and j = 7.
+For each of the 20 scenarios, we fit the following models:
+• perla, with shrinkage factors ϕζ, ϕδ, ϕγ, ϕζδ, and ϕζγ. To recall them, we use the
+notation reported in the left column of Table 1;
+• perla, with the non-informative priors µkj ∼ N (0, 10), for all k and j;
+• a multivariate GMM, selected with the BIC criterion, using the R library mclust
+(Scrucca et al., 2016);
+• the k-means algorithm, considered also by Aungkulanon et al. (2017);
+• the SSS of G´ omez-Rubio et al. (2019), implemented in theR library Dclusterm. This
+algorithm fits a series of generalised linear models using the observed death counts
+as outcomes, and the expected death counts as offsets. However, our simulation
+model produces continuous data. Therefore, we apply Dclusterm within a linear
+regression model, rather than a Poisson regression. In addition, this method does
+not handle the analysis of multiple causes of death simultaneously, so it needs to be
+applied to every disease separately.
+To the best of our knowledge, a library software that implements the multivariate
+HPM is not available in the R computing environment. In addition, the current version of
+bayesImageS (Moores et al., 2020a) does not fully support non-regular lattice data. This
+does not allow us to compare perla with HPM.
+We apply perla, GMM and k-means using K = 4 to test how effectively each model
+can retrieve the clustering structure of the data when the number of clusters is incorrectly
+specified. The right panel of Figure 4 displays the adjusted Rand index (ARI, Hubert
+and Arabie 1985) distribution on the 20 datasets given by each model. We notice that all
+the configurations of perla lead to comparable results in terms of classification accuracy.
+This result can be explained by the presence of some µtrue
+kj whose value is close to 0 for
+some k even when Ij = 1. For example, in the left plot of Figure 4 we see that the
+distribution of {yi6 : Z true
+i = 3 }, i.e., the death cause 6 in cluster 3, is much closer to
+zero than the distribution of the same death cause in the two other clusters. Therefore,
+in this simulation context, it is reasonable that different combinations of the shrinkage
+=============================
+Bayesian Mapping of Mortality Clusters 17
+parameters can be equally efficient in retrieving the clustering structure. As expected, all
+the configurations of perla globally perform better than mixture models not informed
+by the spatial data structure. We do not report the results obtained with the Dclusterm
+algorithm, as it failed to retrieve the clustering structure in all of the 20 datasets.
+Despite the ARI values obtained with different perla setups are comparable, we now
+show that the contribute brought by different shrinkage priors extends beyond the overall
+clustering accuracy and consists of retrieving which diseases are truly responsible of the
+formation of mortality clusters. We display in Figure 5 the posterior distributions of the
+µkj parameters across the 20 simulated maps for which Ij = 0. We compare the results
+obtained from the five penalised versions of perla, and perla with non-informative
+priors (denoted ‘Perla NI’ in the figures). Ideally, since the corresponding µtrue
+kj are zero,
+the posterior distributions should be concentrated around zero. Figure 5 a displays the
+posterior modes and the logarithm of the 95% HPD interval lengths. From top-left panel,
+it emerges that ‘Perla NI’ provides highly variable posterior estimates of the µkj, and
+large HPD intervals. This is also evident from the marginal distributions of the posterior
+modes and interval lengths, displayed in Figures 5 b and 5c. We notice that, among the
+estimates provided by ‘Perla NI’, some parameters show very large HPD interval sizes.
+These parameters are associated to the fourth mixture component, which does not find a
+correspondence with a real cluster. This effect is no longer present when usingperla with
+only the cluster-specific shrinkage factors (setup (c)), as seen in the top-central panel of
+Figure 5 a, although the posterior modes remain generally variable. With the setups
+(cd), (d), and (c,d), many posterior modes are shrunk toward zero, while a few of them
+remain insufficiently shrunk, and the HPD interval lengths decrease. In addition, note
+from Figure 5 c that the HPD intervals of perla (cd), which uses the horseshoe prior,
+remain wider that the ones provided by the two other setups. Finally, our proposed prior
+(4), denoted (d,cd), effectively shrinks all posterior modes towards zero, with narrow
+HPD intervals.
+Figure 6 displays the posterior distributions of the µkj parameters for whichh Ij = 1,
+corresponding to diseases that effectively contribute to the formation of mortality clusters.
+Since µtrue
+kj | Ij = 1 ∼ U (−0.5, 0.5), some coefficients may be generated very close to zero,
+and we expect our shrinkage priors to estimate them as null. This is observed in Figure
+6a, where several posterior distributions have mode on zero, especially under the priors
+(cd) and (d,cd). The reason is that these setups employ the factor γkj to apply a
+targeted shrinkage on µkj, without affecting the other elements µ. In contrast, the setup
+(d) applies the same amount of shrinkage to all the coefficients of the same disease, while
+(c,d) applies to µkj a combination of the shrinkage factors δk and ζj, which account for
+all the other elements in µk. and µ.j. Finally, the version (c) effectively shrinks towards
+zero all the coefficients that do not match a real cluster, which is something that ‘Perla NI’
+fails to achieve. Overall, the marginal distributions of the posterior modes and interval
+lengths from the five penalised versions of perla appear similar (see Figures 6 b and 6c).
+We conclude that clustering accuracy is not the only metric to consider for evaluating the model performance. Although perla provides stable results in terms of ARI
+using different prior setups, our results demonstrate that our shrinkage priors improve
+=============================
+18 Sottosanti et al. (2025)
+interpretability by indicating which diseases do, and which do not, contribute to cluster formation. If disease j does not affect the overall clustering, a prior setup that uses
+just its specific shrinkage parameter ζj is sufficient to shrink the means µ.j towards zero
+while recovering the clustering using information from informative diseases. Differently,
+if disease j is informative for only a subset of the K true clusters, then the model requires
+the use of additional cluster-disease shrinkage parameters γkj. Our results also indicate
+that combining disease-specific shrinkage factors ζj with cluster-disease shrinkage factors
+γkj yields better performance in distinguishing between informative and uninformative
+diseases, compared to using cluster-disease shrinkage factors alone. Finally, the clusterspecific factors δk efficiently shrink additional mean parameters, a feature that is particularly useful when the number of mixture components is taken larger than the number of
+clusters in the data.
+Model selection can be guided by the DIC3 criterion, as discussed in Section 3.2. In our
+practical applications presented in Section 5, we select the model based on both the DIC 3
+and an examination of the posterior distributions of the µkj, evaluating which models
+produce well-separated mixture components that can be used to describe the underlying
+epidemiological phenomena.
+4.3 Simulation 2
+The second simulation experiment aims to study the performance of perla when the
+clustering probabilities have different levels of spatial correlation. This setting reflects a
+scenario where some clusters exhibit strong spatial connection, resulting in geographically
+concentrated and interconnected areas, while others may show weak spatial connection,
+with areas scattered across the whole territory. Since perla accounts for the spatial
+structure of the data through the CAR priors in (3), an additional scope of this experiment
+is investigating the effects of different a priori configurations for the parameters τk and
+ρk.
+To accomplish this, we generate 20 simulated maps of mortality rates, considering
+d = 3 death causes and K true = 4 clusters. To induce different levels of spatial correlation among clustering probabilities, we consider three equispaced spatial correlation
+values ρtrue = (0 .01, 0.455, 0.9), that remain fixed across the 20 replicates. To induce
+marginal correlation across causes of death, we generate Σtrue as described in Section 4.2:
+correlation values are drawn from a uniform distribution U(−0.2, 0.2). After ensuring the
+semi-positive definiteness of the correlation matrix, we scale all its elements by a factor
+of 0.07 to obtain the covariance matrix. We generate the cluster- and disease-specific
+intercepts µkj, for k = 1, . . . , Ktrue and j = 1, . . . , d, from U(−1, 1). Lastly, each dataset
+is drawn from the simulation model detailed in Section 4.1. Supplementary Figure 5 displays, on the left panel, the spatial clusters in one of the 20 simulated datasets and, in the
+right panel, the distribution of the three outcomes within each cluster appearing in the
+left panel. The map shows that counties in cluster 1 are spread throughout the territory,
+while those in clusters 2 and 3 are more geographically concentrated due to the larger spatial correlation values employed. From the spatial shape of the clusters, we highlight the
+=============================
+Bayesian Mapping of Mortality Clusters 19
+importance of using a model that leverages spatial information without strictly enforcing
+clusters to be made solely of contiguous areas. For example, cluster 3 (shown in green in
+the left panel) consists of separate agglomerates of contiguous areas that are not directly
+connected. It is essential that the clustering model recognises these separate agglomerates
+as part of a unique cluster, since they share the same epidemiological characteristics.
+First, we study the effects of different a priori assumptions onρk, keeping τk = 1 for all
+k. For this experiment, we consider three prior setups: i.) ρk = 0.99 ∀k, that is a proper
+CAR model with large spatial correlation; ii.) ρk = 1 ∀k, that is an improper CAR;
+and iii.) the prior given in Formula (6) (denoted as ‘S&S’ in the figures). We evaluate
+whether allowing ρk to be learnt from the data offers advantages in clustering accuracy
+and model fitting compared to assuming a constant value, especially in a framework where
+clusters are characterised by different levels of spatial correlation. In addition, we check
+whether assuming a proper or an improper CAR model yields meaningful differences in
+performance. We fit only perla (d,cd), as the evaluation of different prior models for
+µkj is already treated in Section 4.2.
+The left panel of Figure 7 displays the ARI index distribution based on 20 simulated
+datasets. We observe that, when the number of clusters is correctly specified, perla accurately recovers the underlying clustering structure (median ARI > 0.9). As expected,
+the performance is generally worse when the number of clusters is misspecified (median
+ARI ∈ (0.85, 0.9)). All the prior setups perform similarly in terms of clustering accuracy
+for K = 3 and K = 4. Since clusters are characterised by different levels of spatial correlation, we also measure the accuracy in recovering each cluster separately. To do so, letZpost
+be the posterior estimate of the matrix Z, and h(k) = arg maxℓ=1,...,K ARI(Ztrue
+.k , Zpost
+.ℓ ) be
+the index of the estimated cluster that is most associated with the k-th real cluster. The
+top line of Figure 8 displays the ARI distribution between Z true
+.k and Z post
+.h(k), for each true
+cluster k = 1, . . . , Ktrue. These graphs help to visualise which clusters are more challenging to recover. When K = 3, the third cluster remains the most difficult to retrieve, and
+the model employing the spike-and-slab-type prior ‘S&S’ performs worse than the models
+with constant ρk. When K = 4, we do not observe significant differences across clusters
+or models.
+Last, we test if using different prior setups for ρk has an impact or not on model
+fitting. To do so, we display in the second row of Figure 8 the mean squared error (MSE)
+distribution of each real cluster, that is computed as P
+i:Ztrue
+ik =1(yij − Zpost
+i. µpost
+.j )2, where
+µpost
+.j denotes the posterior estimate ofµ.j. When the number of clusters is misspecified, all
+models struggle to fit the data in cluster 3. However, the model denoted ‘S&S’ consistently
+performs poorly in all clusters and causes of death compared to the CAR priors with fixed
+ρk values, which perform similarly. This trend is also observed when K = 4.
+The second step involves studying the effects of different prior models for τk, keeping
+ρk = 1 ∀k. For this experiment, we assume τk = τ ∀k, and we investigate the following
+options: i.) fixing τ respectively to 0.1, 1, and 5, and ii.) allowing τ to be learned from
+the data, assuming the conjugate prior IG(2.1, 3.1), which implies M(τ) = 1 and a 95%
+HPD interval that ranges approximately between 0.3 and 7.85.
+=============================
+20 Sottosanti et al. (2025)
+The right panel of Figure 7 displays the distribution of the ARI across the 20 simulated
+datasets. We observe that any choice of τ leads essentially to equivalent results in terms
+of the overall classification accuracy. We display also in the third row of Figure 8 the
+distribution of the ARI between Z true
+.k and Z post
+.h(k), for each true cluster k = 1 , . . . , Ktrue.
+When K = 3, the third cluster remains the most difficult to recover, and the model
+assuming τ ∼ IG performs slightly worse in recovering it than the models with fixed τ.
+When K = 4, we do not observe significant differences across clusters or across models.
+Finally, the last row of Figure 8 displays the distribution of the mean squared error
+(MSE) within each true cluster. The third cluster remains the most difficult to recover
+when K = 3, while the quality of the model fitting remains stable across every cluster
+when K = 4.
+We conclude that, when the data-generating mechanism presents several clusters with
+different levels of spatial correlation, perla performs well in recovering the clustering
+structure when the number of clusters is correctly specified. In addition, it appears not
+to be influenced by the varying levels of spatial correlation. On the contrary, when the
+assumed number of clusters is lower than the true number, both the clustering accuracy
+and the model fitting are more affected in areas with high spatial correlation. This
+experiment has served also to frame the impact of the hyperparameters values of the
+CAR prior on the model performance. Our simulations show that specifying a prior
+distribution on ρk or fixing it at a constant value yields equivalent results in terms of
+clustering accuracy, while the model fitting is poorer when ρk is not taken as constant.
+In addition, we have observed that assuming an improper CAR ( ρk = 1) is practically
+equivalent to assuming a proper CAR with a sufficiently large ρk. Finally, our model
+appears to be robust to different choices of τk, producing practically equivalent results
+whether τk is assumed variable or fixed in advance.
+4.4 Simulation 3
+In epidemiological studies, data are typically collected as counts. For instance, mortality
+studies rely on the number of deaths attributed to various diseases within each area of the
+analysed territory. However, these raw counts are not meaningful per se unless compared
+with an appropriate reference measure. For example, the observed number of deaths can
+be assessed against the expected number in the territory, which accounts for population
+stratification by age and allows to identify areas with mortality excess or deficit.
+From a statistical modelling perspective, Poisson regression is a natural choice for
+count data, with the chosen reference measure incorporated as an offset. In practice,
+however, while raw counts are often available, suitable comparison measures are frequently
+inaccessible due to privacy restrictions. This limitation motivates us to develop a model
+that works with continuous outcome variables, such as rates, which are both readily
+available and unaffected by privacy constraints. Nonetheless, we believe it is essential
+to assess our model’s performance in scenarios where both observed counts and a valid
+comparison measure are available.
+In this section, we propose an experiment that stressesperla by simulating data using
+=============================
+Bayesian Mapping of Mortality Clusters 21
+a generating mechanism that substantially deviates from our model in three aspects: first,
+it uses Formula (11) to simulate the log-risks, incorporating also three covariates into the
+generative mechanism; then, it simulates the observed deaths from a Poisson model; and
+last, it assumes that different diseases yield different spatial clustering patterns. We
+consider d = 5 causes of death. The first two diseases yield two clusters, obtained by
+dividing the map along a line at latitude 40 °10’33.888” N. This line lies at the midpoint
+of the latitude range, so one cluster occupies the northern part of the map and the other
+the southern part. A representation of these two clusters is provided in the left panel
+of Supplementary Figure 6. We store the clustering information into the n × 2 matrix
+Z(1:2)true
+, and the mean levels of the two diseases observed in the two clusters into the
+2 × 2 matrix µ(1:2)true
+. The next two diseases yield two clusters, obtained by dividing
+the map along a line at longitude 117 °8’2.4” W. As this line lies at the midpoint of
+the longitude range, one cluster occupies the western part of the territory and the other
+the eastern part. A representation of these two clusters is shown in the central panel
+of Supplementary Figure 6. We store the clustering information into the n × 2 matrix
+Z(3:4)true
+, and the mean levels into the 2 × 2 matrix µ(3:4)true
+. The last disease does not
+show any clustering pattern.
+The proposed data-generating scheme simulates the log-risks as
+log(θtrue
+i. ) ∼ N d
+(
+Z(1:2)
+i.
+trueT
+µ(1:2)true
+,
+
+Z(3:4)
+i.
+trueT
+µ(3:4)true
+, 0
+T
++ xT
+i. βtrue, Σtrue
+)
+.
+The independent variables are generated as xiℓ ∼ N (−0.2, 0.52) and the regression coefficients as βℓj ∼ N (0.02, 0.052), for ℓ = 1 , 2, 3. These values were manually tuned to
+avoid unrealistically high mortality risks. The covariance matrix Σtrue is assumed to be
+block diagonal, with the blocks Σtrue
+1:2,1:2 and Σtrue
+3:4,3:4 generated as in Simulation 1, and with
+Σtrue
+55 = 0.05.
+To generate the observed deaths, we consider the expected ones as offset. These are
+obtained from Eij ∼ G (1, 0.03). This distribution was chosen because it assumes that the
+average number of expected deaths is 30 and approximately the 95% of the areas in the
+territory have at most 100 deaths, while the remaining 5% can have much higher values,
+representing a few areas with large population sizes (an consequently more deaths). The
+observed counts in the i-th area of the map and for the j-th cause of death are simulated
+from Oij ∼ P oi(θtrue
+ij Eij). Finally, to analyse these data using perla, we compute the
+logarithm of the standardised mortality rations (SMR) as yij = log( Oij/Eij) or, in case
+Oij = 0, yij = log{(Oij + 1/2)/Eij}, as suggested by Bivand et al. (2013).
+We generate 20 replicates of the experiment, and we apply perla (d,cd) to ensure
+flexibility, incorporating the model covariates. For comparison, we apply the SSS of
+G´ omez-Rubio et al. (2019), already considered in Section 4.2, that must be applied to
+each outcome separately and works directly with counts data Oij. In order to obtain
+a final clustering, we combine the labels obtained on the five outcomes into a unique
+clustering configuration. In addition, we consider also GMM that assumes yi· | Zik = 1 ∼
+Nd
+
+µk·+xT
+i· β, Σk
+
+, with Pr(Zik = 1) = πk and the covariance structureΣk selected using
+=============================
+22 Sottosanti et al. (2025)
+the BIC criterion. Similarly to perla, this model assumes that the covariates are not
+directly related to the clustering. The estimation is performed via maximum likelihood.
+Due to the complex clustering structure used to generate these data, evaluating the
+clustering accuracy of the models is not immediate. By combining Z(1:2)true
+and Z(3:4)true
+,
+we obtain a partition of the territory into four clusters (see the right panel of Supplementary Figure 6) that we use to evaluate the models. We fit perla and GMM using
+K = 2 , 3, 4. The ARI distributions in the left panel of Figure 9 show that the highest
+clustering quality is achieved byperla with K = 4. This result is particularly remarkable
+considering that the SSS works directly with raw counts data. We notice also that both
+perla and GMM perform better when the number of clusters is enlarged. This is due
+to the nested clustering structure that characterises this simulation. The improvement is
+particularly evident when moving from 2 to 3 clusters, as shown by the gain in ARI level,
+and, separately, by the substantial decrease in DIC 3 (see the central panel of Figure 9).
+We conclude that, when different clusters vary with the outcome variables, an effective
+strategy is to increase the number of clusters assumed by the model. In addition, we observe that transforming the outcomes into continuous variables rather that using directly
+the counts data does not lead to any loss in clustering accuracy.
+In addition, we report in the right panel of Figure 9 the distribution of the computational cost of perla as a function of the number of clusters. Each model estimation
+involves running four Markov chains of length 10,000 sequentially using the algorithm
+detailed in Section 3.1 and combining the results with the post-processing algorithm described in Section 3.2. Consequently, the runtime for a single Markov chain of length
+10,000 can be roughly deduced by dividing the values in the graph by four.
+5 Case studies
+In this section, we investigate the existence of mortality clusters in the case studies discussed in Section 1.1. In both scenarios, we apply perla to male and female populations
+separately. We do not include sex as a covariate in the model because, as outlined in
+Section 2.1, perla assumes that exogenous variables influence the outcomes but do not
+regulate the formation of clusters. However, we are interested ing investigating whether
+the mortality clusters based on the three causes of death considered show significant differences between males and females in both maps. This requires us to conduct the analysis
+separately for each group. We consider all the combinations of shrinkage factors shown
+in Table 1, assuming τk = 1 and ρk = 0.99, ∀k. The only setup that we do not consider
+is the one that applies only a global shrinkage to the µ through ϕ. Every model is fitted
+running the MCMC algorithm four times separately, each for 10,000 iterations, discarding
+the first half of each run, and merging the remaining draws into a unique chain of length
+20,000. Lastly, the ECR algorithm is applied to resolve eventual label switching.
+=============================
+Bayesian Mapping of Mortality Clusters 23
+5.1 Mortality in the Padua province
+We investigate the presence of mortality clusters in the Padua province using age-adjusted
+standardised mortality ratios SM Rij = Oij/Eij, derived as the ratio between observed
+death counts ( Oij) and expected death counts ( Eij) in the i = 1 , . . . ,106 areas and for
+the j = 1, 2, 3 diseases considered. The expected number of deaths represents the number
+of deaths per age class that would occur if the mortality rates per age class of the entire
+province were applied. Thus, assuming T age classes, the expected number of deaths due
+to disease j in the i-th area is Eij =PT
+t=1 nitrjt, where rjt is the provincial mortality rate
+of the j-th disease within the t-th age class, and nit is the population size within the i-th
+area and the t-th age class. For our analysis, we consider
+yij = log (SM Rij) .
+The logarithm is applied so that yij = 0 represents the case of concordance between
+observed and expected deaths, yij > 0 denotes a mortality excess compared to the province
+level, and yij < 0 denotes a mortality deficit compared to the province level. In cases where
+Oij = 0 for some i and j, one can apply the alternative formula SM Rij = (Oij + 1/2)/Eij
+to enable the computation of the logarithm (Bivand et al. 2013, Section 5). As discussed
+by M¨ oller and Ahrenfeldt (2021), this approach is preferable to adding 1 to each Oij
+equal to zero, as it reduces distortion of the sample size; however, it does not allow a clear
+probabilistic interpretation, since the resulting counts are not integers. Nonetheless, it is
+important to clarify that, although we know how the standardised mortality ratios are
+computed, the raw data Oij and Eij are not provided by ULSS6 Euganea due to privacy
+considerations; only the SM Rij values are available for the analysis.
+We consider two variables that are representative of the socioeconomic status of individuals in an area to be used as covariates:
+• Deprivation index , quantified through the Caranci’s index (Caranci and Costa,
+2009). It quantifies the deprivation, which represents socio-economic disadvantages,
+by considering various factors affecting residents in the territory. It is calculated
+as the standardised sum of five indicators, with higher scores indicating higher deprivation (Rosano et al., 2020). These five indicators include the level of education
+among individuals aged 15-60, the unemployment status, the condition of singleparent family with underage children, house renting, and housing density per 100
+m2. The index typically ranges between −5 and 40, with most cases between −2 and
+2. The data used to compute the index, sourced from the Italian 2011 census, are
+available at census section level and were aggregated to obtain data at municipality
+level.
+• Sale price of real estate per squared meter , which serves as an indicator of the
+general economic status of municipalities. These price data were scraped from
+www.immobiliare.it, a web portal that collects property sales listings in Italy,
+using the average of the prices in euro/m 2 on January 1st of 2017, 2018, and 2019
+(immobiliare.it, 2022). The specific time frame was chosen as it is characterised by
+stable price trends, without notable increases or decreases.
+=============================
+24 Sottosanti et al. (2025)
+On male data, we fit perla considering K = 2 and K = 3, mainly motivated by
+the relatively small number of areas in the map. Results of the model selection are
+shown in Supplementary Figure 7. The DIC 3 criterion clearly supports K = 3. In
+fact, the plot of the posterior distribution of µ under K = 2 (top panel of Supplementary Figure 8) displays multiple modes, which is a clear indication that a model with
+an additional component should be considered. We thus select perla with K = 3
+and shrinkage factor (c,d), which is more parsimonious than (d,cd) while providing
+in practice the same value of DIC 3. The final classification of the map is reported in
+the top-left plot of Figure 10. While cluster 1 extends over the whole territory, particularly on the northern area of the province, clusters 2 and 3 are prevalently located in
+the south-west. The posterior densities of {exp(µkj)}k=1,2,3;j=1,2,3 are displayed in the
+top-right panel of Figure 10, showing that cluster 1 is characterised by an excess mortality due to respiratory diseases ( M(µ12|data) = 1 .216, Pr {exp(µ12) > 1|data} = 0 .997),
+and cluster 2 by a mortality excess due to circulatory diseases ( M(µ21|data) = 1 .166,
+Pr{exp(µ21) > 1|data} = 0 .966) and by a mortality deficit due to respiratory diseases
+(M(µ22|data) = 0 .318, Pr {exp(µ22) > 1|data} = 0). Lastly, cluster 3 does not show
+evidence of neither excess nor deficit of mortality due to the three causes of death considered. This is visible from the posterior distributions of the elements in {exp(µ3j)}j=1,2,3,
+which are shrank toward one thanks to the cluster-specific shrinkage factor δ3. In Table
+2, we report all the posterior SMR estimates and the probabilities of observing an excess
+mortality. Notice that, according to our model, deaths for tumours appear not to impact
+on the formation of spatial mortality clusters. This is highlighted by the disease-specific
+shrinkage factor ζ3, which collapses the posterior estimates of {exp(µk3)}k=1,2,3 toward
+one. We report also the trace plots of the cluster centroids µ in the top panel of Supplementary Figure 9. Chains appear stable, demonstrating consistency across different
+parallel runs of the MCMC algorithm.
+Figure 11 displays the posterior estimates of the shrinkage factors used in the analysis
+of male data. The plot consists of a K × d matrix, coloured according to the posterior mode of the normalised disease-specific shrinkage factors, {ζj/Pd
+l=1 ζl}j=1,...,d. This
+normalisation allows this quantity to be interpreted as the percentage contribution of
+disease j to the clustering structure. Since ζj either amplifies or shrinks the role of disease j in formation of clusters, in the figure every ζj/Pd
+l=1 ζl remains consistent across
+all clusters. The results indicate that cluster formation is driven primarily by respiratory
+diseases, accounting for roughly 90% of the observed structure. This is further visible
+from the second column of Table 2, where the variability of risk posterior estimates across
+the three clusters in respiratory diseases is higher than in the other two causes of death.
+Thus, while mortality from respiratory diseases varies substantially across the territory,
+leading to distinct spatial clusters, the other two diseases show more stable geographical
+patterns. The shrinkage factors {δk}k=1,...,K quantify the variability in mortality levels
+across different causes of death within each cluster, with larger values indicating greater
+heterogeneity. However, from an epidemiological perspective, we find these parameters
+less interpretable than ζj, and therefore we do not report their graphical representation.
+On female data, all the model setups, except (d), are comparable in terms of DIC 3
+=============================
+Bayesian Mapping of Mortality Clusters 25
+(see the right panel of Supplementary Figure 7). Therefore, we apply perla with K = 4
+and shrinkage factor (c), which is the most parsimonious. In alternative, we could have
+considered the model with three clusters, following the conclusions taken from male data.
+However, the posterior distribution of µ under K = 3 displays multiple modes, as shown
+in the bottom panel of Supplementary Figure 8. The final classification of the map is
+displayed in the bottom-left plot of Figure 10. Some differences emerge with respect to
+male data. Cluster 3 is geographically located in the same area of cluster 2 identified on
+male data, but its composition is rather different; for instance, it does not include any
+municipality in the northern province. Additionally, the model detects a fourth cluster
+consisting of only two separate municipalities. The posterior density of every exp(µkj) are
+displayed in the bottom-right plot of Figure 10, and detailed estimates are reported in the
+bottom part of Table 2. We detect an excess mortality in cluster 1, that corresponds to
+the northern province, due to respiratory diseases, and a deficit of mortality for the same
+cause in clusters 3 and 4. In addition, cluster 4 is characterised by a non-negligible deficit
+of mortality due to tumours. Cluster 3 shows also a probability of excess mortality due to
+circulatory diseases of almost 0.9. We report also the trace plots of the cluster centroids
+µ in the bottom panel of Supplementary Figure 9.
+Although cluster 4 comprises only two municipalities, there is strong evidence of its
+separation from cluster 3. Supplementary Figure 10 illustrates the percentage of times
+each pair of municipalities in clusters 3 and 4 was assigned to the same cluster across the
+MCMC iterations. The estimated probability that the two municipalities finally assigned
+to cluster 4 ( Barbona and Arqu` a Petrarca) belong to the same cluster exceeds 0.9. In
+contrast, the estimated probability of either municipality being placed in the same cluster
+with any of the nine municipalities finally assigned to cluster 3 ranges from 0 to 0.05.
+We also notice that the best partition selected by the ECR algorithm does not include
+cluster 2. Observations assigned to cluster 2 in some MCMC iterations are all part
+of the group of 95 observations denoted as cluster 1 in the final estimate of the data
+partition. We conclude that, although cluster 2 does not have a practical epidemiological
+interpretation, its inclusion in some MCMC iterations help achieve unimodal posterior
+distributions, facilitating the inference on the model parameters and the computation
+of some quantities of interest, such as the probability of mortality excess. Notice also
+that the posterior distributions of each element in {exp(µ2j)}j=1,2,3 is shrank toward one
+thanks to the cluster-specific shrinkage factor δ2. Lastly, it is worth reporting that the
+data partition shown in the bottom-left panel of Figure 10 is equivalent to the partition
+returned by the SALSO algorithm, which confirms the robustness of the results discussed.
+Both male and female mortality data do not show substantial evidence of marginal
+correlation across the three causes of death considered, as shown in Supplementary Table
+1.
+5.2 Mortality in the U.S. counties
+We now investigate the presence of mortality clusters in the U.S. from 2016 to 2019. Due
+to the high diversity of the U.S. territory already mentioned in Section 1.1, we restrict
+=============================
+26 Sottosanti et al. (2025)
+our attention to the north-east and central-east coasts, selecting the U.S. counties whose
+centroids are located east of the 80 ° W longitude meridian. This territory consists of 388
+counties, which are displayed in the right plot of Supplementary Figure 1. We examine the
+relative age-adjusted mortality risks RRij = M Rij/T M Rj, derived as the ratio between
+the age-adjusted mortality rate (M Rij) and the total age-adjusted mortality rate (T M Rj)
+in the i = 1, . . . ,388 counties and for the j = 1, 2, 3 diseases considered. These rates are
+obtained from the Centres for Disease Control and Prevention (CDC) WONDER Online
+Databases CDC (2021). Assuming T age classes, the age-adjusted mortality rates in
+county i are computed as M Rij =PT
+t=1 M RijtPt/P , where P is the size of the standard
+population ( i.e., the U.S. population in 2000) Pt is the size of the standard population
+in the t-th age class, and M Rijt is the age-specific mortality rate in the t-th age class.
+Similarly, T M Rj =PT
+t=1 T M RjtPt/P , where T M Rjt is the total age-specific mortality
+rate in the t-th age class over the entire U.S. territory. Both M Rij and T M Rj are
+directly available in the WONDER Online Databases; however, the specific information
+of age classes ( e.g., the M Rijt) is not.
+In our analysis, we apply
+yij = log (RRij) ,
+so that yij = 0, yij > 0 and yij < 0 represent respectively the cases where the mortality
+in county i due to disease j is equal, larger or smaller than the mortality across the entire
+U.S. territory. To enable the computation of the logarithm of the relative age-adjusted
+mortality risk when M Rij = 0 for some i and j, one can adopt, for example, the approach
+described by M¨ oller and Ahrenfeldt (2021). For counties with at least 10 but fewer than
+20 deaths due to a specific cause, the WONDER database does not report the mortality
+rate directly, but provides a confidence interval instead. In these cases, we impute the
+mortality rate using the Byar’s method (Breslow and Day 1987, Formula 2.13). If the
+number of deaths is fewer than 10, neither the mortality rate nor its confidence interval
+is reported. In the map considered in this section, the mortality level due to respiratory
+causes is not available for the male population in Tyrrell County (NC) and Grand Isle
+County (VT), and it is unavailable for both male and female populations in Highland
+County (VA). In such cases, we impute the missing data using the average mortality
+rates for the same death cause from neighbouring counties. It is worth underlying that,
+although the WONDER Online Databases also provide the number of deaths for every
+county, information of the population size per age class is not available. This prevents us
+from computing a possible measure of comparison of the observed deaths that accounts
+for the age population structure, such as the expected deaths. The use of the crude
+death rate – the ratio between death counts and population size in each county – does
+not account for the age population structure. This motivates the use of the age-adjusted
+mortality rates M Rij (and, consequently, the relative age-adjusted mortality risks RRij)
+in our analysis.
+On male data, we choose the model with K = 3 clusters that exploits cluster-specific
+penalisation factors, denoted (c), as it is the model that returns the smallest DIC 3 value
+(see the left panel of Supplementary Figure 11). Results are shown in the top row of Figure
+12. A predominant cluster that spans the entire territory is characterised by elevated
+=============================
+Bayesian Mapping of Mortality Clusters 27
+mortality rates for all causes of death considered. The second cluster comprises primarily
+large urban areas or their neighbouring counties (including Boston, New York, Long
+Island, Philadelphia, Baltimore, and the urban area around Washington D.C.), along with
+some isolated regions. Mortality levels in these areas are uniformly below 1, indicating
+lower mortality compared to the entire U.S. territory. Lastly, the third cluster consists
+of isolated counties, showing a mortality deficit for respiratory diseases, and a mortality
+excess for circulatory diseases and tumours. Further details are provided in Table 3. It
+also appears that the marginal correlation across causes of death is not negligible. The
+posterior estimates and the corresponding 95% HPD intervals of the marginal correlations
+are: 0.439 (0.319,0.544) between circulatory and respiratory causes, 0.424 (0.307,0.508)
+between circulatory causes and tumours, and 0.363 (0.250,0.478) between respiratory
+causes and tumours.
+On female data, we select the model (d,cd), as it returns the minimum value of DIC3
+(see the right panel of Supplementary Figure 11). The results displayed in the bottom row
+of Figure 12 reveal a spatial distribution of the clusters that mirrors the patterns observed
+in the male data. Once again, cluster 1 spans the entire territory, cluster 2 captures
+prevalently large urban areas, and cluster 3 consists of isolated counties. Additionally,
+cluster 4 comprises only two counties. The posterior distributions in the bottom-right
+plot illustrate the variations in mortality levels across clusters. The mortality rates for
+circulatory and respiratory diseases observed in cluster 4 are similar to those in cluster
+2, while mortality rate for tumours is substantially lower. Unlike the male data, there
+is not a mortality excess due to circulatory diseases in cluster 3. Further details are
+provided in the bottom section of Table 3. The marginal correlation of both diseases with
+tumours appear to be lower in female data than in male data. The posterior estimates
+and corresponding 95% HPD intervals are: 0.301 (0.168, 0.432) between circulatory and
+respiratory causes, 0.357 (0.239, 0.453) between circulatory causes and tumours, and 0.37
+(0.264, 0.486) between respiratory causes and tumours.
+Figure 13 displays the posterior estimates of the shrinkage factors employed by the
+models used for the analysis of female data. Each figure represents a K × d matrix,
+coloured according to the posterior mode of the shrinkage factors. The larger the value
+in the kj-th cell, the more significant the contribution of disease j to the formation of the
+k-th cluster. The results for ζj are displayed as the normalised version ζj/Pd
+l=1 ζl, which
+can be interpreted as the percentage contribution of disease j to the whole clustering
+structure. The left panel shows that territorial mortality clusters are predominantly
+shaped by respiratory diseases ( ∼ 50%) and tumours ( ∼ 40%). The second panel shows
+the joint shrinkage factors γkj. Although this quantity cannot be normalised as ζj, it
+indicates that tumours are particularly responsible for the formation of cluster 4, and
+respiratory diseases significantly contribute to the formation of cluster 3.
+The two clusters denominated ‘cluster 1’ in both male and female data encompass the
+majority of counties on the map and exhibit higher mortality rates compared to the entire
+U.S. territory. The absence of spatial clusters with average mortality levels in keeping
+with national mortality levels might raise concerns about potential systematic biases in
+the data. Therefore, we conduct an additional analysis in a geographically distant area.
+=============================
+28 Sottosanti et al. (2025)
+Specifically, we apply perla to female data from the 259 counties on the West side map of
+the U.S., which is the territory used for the simulation experiments in Section 4. The prior
+setup considered is the same used for the East coast female data. In this region, 27 areas
+have at least one missing data point and their value are imputed similarly to the missing
+data on the East coast territory. The analysis reveals the presence of a predominant cluster
+characterised by lower mortality rates for circulatory diseases and tumours compared to
+the national average. The remaining two clusters do not correspond to major urban areas
+as observed in the East coast data; instead, they include regions with low population
+densities. Detailed plots are provided in Supplementary Figure 12. We conclude that the
+U.S. East coast exhibits higher mortality levels for major causes of death compared to
+the rest of the nation, while the West coast demonstrates generally lower mortality levels.
+6 Discussion
+The analysis of the mortality distribution due to multiple death causes provides an
+overview of the health conditions and disparities within a territory. In particular, detecting mortality clusters means identifying areas with similar levels of mortality and investigating the presence of unknown risk factors. In this work, we have proposedperla, a
+multivariate Bayesian model that addresses the dual problem of detecting spatial mortality
+clusters simultaneously considering multiple death causes, and identifying the diseases responsible for cluster formation. perla integrates the spatial structure of the data directly
+into the clustering probabilities, enabling tractable posterior distributions. Additionally,
+it accounts for the presence of external covariates, if available.
+We have proposed different setups for perla considering different types of globallocal shrinkage priors. These setups help the model avoid the identification of spurious
+clusters, and can be used to quantify which diseases are responsible of the overall clustering
+structure underlying the territory, as well as for the formation of specific mortality clusters.
+Through two different case-studies, we have demonstrated the various insights achievable with our methodology: it partitions the areas of a territory into clusters, it estimates
+the probability of risk excess in each cluster, and it quantifies the marginal correlation
+across mortality levels due to different death causes.
+Although this article has introduced a comprehensive solution to address some key
+questions in the analysis of multivariate areal data, we believe that there is space for
+further extensions. While we have assumed that the data Y are realisations of continuous
+and zero-centred variables, mortality data often come in the form of counts, as discussed
+in Section 4.4. Consequently, following the approach of Green and Richardson (2002),
+the regression specified in Formula (1) could be extended to the generalised linear model
+framework, and considering a prior distribution on β that induces variable selection when
+p grows substantially. This approach should be performed taking into consideration the
+d regressions jointly, as suggested by Deshpande et al. (2019).
+Our simulation experiments have shown that perla can recover the clustering structure of the data even when the clusters are characterised by different levels of spatial cor=============================
+Bayesian Mapping of Mortality Clusters 29
+relation. Nonetheless, in view of potential applications in other frameworks, perla could
+be extended by incorporating an unstructured random component both at the data level
+in Formula (1), mirroring the structure of the BYM model (Besag et al., 1991), and in the
+clustering probabilities. Such an extension, however, complicates the posterior sampling
+since some steps of the simulation scheme would require the use of the Metropolis-Hastings
+algorithm.
+In the case-studies treated in this work, we have performed the model selection looking
+both at the DIC 3 information criterion and the quality of the MCMC samples, preferring
+models with unimodal posterior distributions. However, this approach necessitates running perla multiple times. Alternatively, a simulation algorithm such as the reversible
+jump Markov chain Monte Carlo (RJMCMC, Green 1995) could streamline this process.
+RJMCMC would automatically test multiple model setups and provide a probabilistic
+assessment of the number of clusters and the optimal combination of penalisation parameters that best fit the data. Bayesian nonparametric methods are also valuable for
+selecting the number of mixture components (Rodriguez and M¨ uller, 2013). In our case
+studies, we have observed that a small number of clusters is enough to describe the data.
+However, in other applications, this step may be necessary. In such cases, perla could
+be easily extended to an infinite mixture model by allowing the stick-breaking process in
+(2) to continue without stopping at a fixed number of components, thereby generating
+progressively smaller probability sticks (see, for instance, Jo et al. 2017).
+Finally, as we previously mentioned, inference on the parameters can be performed
+easily via MCMC methods, thanks to multiple data augmentation strategies that allow for
+expressing most conditional posterior distributions in closed form. These computational
+characteristics make it possible to explore potentially more efficient estimation procedures,
+such as variational Bayes methods, which are particularly appealing for the analysis of
+massive datasets.
+7 Supplementary material
+Contains details about the derivation of the DIC3 information criterion, a discussion on the
+role of the CAR parameters in the variation of the clustering probabilities, and additional
+figures and tables related to both the simulation experiments and case studies.
+8 Software
+The methodology presented in this work is implemented in the R package perla, which
+can be accessed online at https://github.com/andreasottosanti/perla. This package
+allows to reproduce the analyses conducted on both simulated data and the publicly
+available mortality U.S. data. Data from the Italian health care system are not accessible
+due to privacy concerns.
+=============================
+30 Sottosanti et al. (2025)
+9 Competing interests
+No competing interest is declared.
+10 Funding
+This work was supported by Next Generation EU, in the context of the National Recovery
+and Resilience Plan, Investment PE8 – Project Age-It: “Ageing Well in an Ageing Society”, CUP C93C22005240007 [DM 1557 11.10.2022]. The views and opinions expressed
+are only those of the authors and do not necessarily reflect those of the European Union or
+the European Commission. Neither the European Union nor the European Commission
+can be held responsible for them. Additionally, GB and PB acknowledge funding from
+PRIN SOcial and health Frailty as determinants of Inequality in Aging. (SOFIA), project
+n. 020KHSSKE, CUP C93C22000270001, directorial decree ministry of university n. 222
+dated February 18, 2022.
+11 Acknowledgments
+The authors are grateful to the editorial board and the three anonymous referees for their
+constructive comments and valuable suggestions, which greatly improved the quality of
+this work. In addition, the authors extend their gratitude to C. Castiglione (Bocconi
+University) and P. Onorati (University of Padua) for the helpful discussions about globallocal shrinkage priors, to F. Denti (University of Padua), for precious suggestions after
+reading the first draft of the manuscript, and to B. Bezzon (University of Padua) for
+linguistic support. Authors also acknowledge ULSS6 Euganea, particularly L. Benacchio,
+for providing the aggregated SMR used in this study, within the framework of the STHEP
+(State of Health in Padua) collaboration between ULSS6 Euganea and the Department
+of Statistical Sciences of the University of Padua.
+References
+M.-S. Ahmed and M. Genin. A functional-model-adjusted spatial scan statistic. Stat Med,
+39(8):1025–1040, 2020. ISSN 1097-0258. doi: 10.1002/sim.8459.
+M. Amini, M. Azizmohammad Looha, S. Rahimi Pordanjani, H. Asadzadeh Aghdaei,
+and M. A. Pourhoseingholi. Global long-term trends and spatial cluster analysis of
+pancreatic cancer incidence and mortality over a 30-year period using the global burden
+of disease study 2019 data. PloS One, 18(7), 2023.
+R. Assun¸ c˜ ao and E. Krainski. Neighborhood dependence in bayesian spatial models.Biom
+J, 51(5):851–869, 2009. ISSN 1521-4036. doi: 10.1002/bimj.200900056.
+=============================
+Bayesian Mapping of Mortality Clusters 31
+S. Aungkulanon, V. Tangcharoensathien, K. Shibuya, K. Bundhamcharoen, and
+V. Chongsuvivatwong. Area-level socioeconomic deprivation and mortality differentials in Thailand: results from principal component analysis and cluster analysis. Int J
+Equity Health, 16:1–12, 2017.
+S. Banerjee, B. P. Carlin, and A. E. Gelfand. Hierarchical modeling and analysis for
+spatial data , volume 135 of Monographs on Statistics and Applied Probability . CRC
+Press, Boca Raton, FL, second edition, 2015. ISBN 978-1-4398-1917-3.
+J. Besag. Spatial interaction and the statistical analysis of lattice systems. J R Stat Soc
+Ser B Stat Methodol , 36(2):192–236, 1974. ISSN 0035-9246.
+J. Besag, J. York, and A. Molli´ e. Bayesian image restoration, with two applications
+in spatial statistics. Ann Inst Stat Math , 43(1):1–20, 1991. ISSN 1572-9052. doi:
+10.1007/BF00116466.
+A. Bhadra, J. Datta, N. G. Polson, and B. Willard. Lasso meets horseshoe: a survey.
+Stat Sci, 34(3):405–427, 2019. ISSN 0883-4237.
+R. S. Bivand, E. Pebesma, and V. G´ omez-Rubio. Applied spatial data analysis with R .
+Springer, New York, NY, 2013. ISBN 978-1-4614-7617-7 978-1-4614-7618-4.
+E. Bovo, P. Belloni, A. Sottosanti, and G. Boccuzzo. Territorial clusters of mortality and
+role of social and environmental factors: the case of ULSS 6 Euganea (Italy). In 2023
+IEEE Conference on Computational Intelligence in Bioinformatics and Computational
+Biology (CIBCB), pages 1–5. IEEE, 2023.
+N. Breslow and N. Day. Statistical methods in cancer research. Volume II-The design and
+analysis of cohort studies . International agency for research on cancer, 1987.
+N. Caranci and G. Costa. Un indice di deprivazione a livello aggregato da utilizzare su
+scala nazionale: giustificazioni e composizione. Salute Soc. Fascicolo 1, 2009 , pages
+1000–1021, 2009.
+B. P. Carlin and S. Banerjee. Hierarchical multivarite CAR models for spatio-temporally
+correlated survival data. Bayesian Statistics, 7(7):45–63, 2003.
+C. M. Carvalho, N. G. Polson, and J. G. Scott. The horseshoe estimator for sparse signals.
+Biometrika, 97(2):465–480, 2010. ISSN 0006-3444.
+CDC. National vital statistics system, mortality 1999-2020 on CDC WONDER online
+database, 2021. Accessed on: Apr 11, 2024. http://wonder.cdc.gov/mcd-icd10.
+html.
+G. Celeux and G. Govaert. Gaussian parsimonious clustering models. Pattern Recognit,
+28(5):781–793, 1995. ISSN 0031-3203. doi: 10.1016/0031-3203(94)00125-6.
+=============================
+32 Sottosanti et al. (2025)
+G. Celeux, F. Forbes, C. P. Robert, and D. M. Titterington. Deviance information criteria
+for missing data models. Bayesian Anal, 1(4):651–673, 2006. ISSN 1936-0975, 19316690. doi: 10.1214/06-BA122.
+E. S. Coker, J. Molitor, S. Liverani, J. Martin, P. Maranzano, N. Pontarollo, and S. Vergalli. Bayesian profile regression to study the ecologic associations of correlated environmental exposures with excess mortality risk during the first year of the Covid-19
+epidemic in Lombardy, Italy. Environ Res, 216, 2023.
+L. Cucala. A Mann–Whitney scan statistic for continuous data. Commun Stat Theory
+Methods, 45(2):321–329, Jan. 2016. ISSN 0361-0926. doi: 10.1080/03610926.2013.
+806667.
+L. Cucala, M. Genin, C. Lanier, and F. Occelli. A multivariate Gaussian scan statistic for
+spatial data. Spat Stat, 21:66–74, Aug. 2017. ISSN 2211-6753. doi: 10.1016/j.spasta.
+2017.06.001.
+L. Cucala, M. Genin, F. Occelli, and J. Soula. A multivariate nonparametric scan statistic
+for spatial data. Spat Stat, 29:1–14, Mar. 2019. ISSN 2211-6753. doi: 10.1016/j.spasta.
+2018.10.002.
+D. B. Dahl, D. J. Johnson, and P. M¨ uller. Search algorithms and loss functions for
+Bayesian clustering. J Comput Graph Stat , 31(4):1189–1201, 2022. ISSN 1061-8600.
+doi: 10.1080/10618600.2022.2069779.
+A. Datta, S. Banerjee, J. S. Hodges, and L. Gao. Spatial disease mapping using directed
+acyclic graph auto-regressive (DAGAR) models. Bayesian Anal , 14(4), 2019. ISSN
+1936-0975. doi: 10.1214/19-BA1177.
+F. Denti, R. Azevedo, C. Lo, D. G. Wheeler, S. P. Gandhi, M. Guindani, and B. Shahbaba.
+A horseshoe mixture model for Bayesian screening with an application to light sheet
+fluorescence microscopy in brain imaging. Ann Appl Stat, 17(3):2639–2658, Sept. 2023.
+ISSN 1932-6157, 1941-7330. doi: 10.1214/23-AOAS1736.
+S. K. Deshpande, V. Roˇ ckov´ a, and E. I. George. Simultaneous variable and covariance
+selection with the multivariate spike-and-slab LASSO. J Comput Graph Stat , 28(4):
+921–931, 2019. ISSN 1061-8600. doi: 10.1080/10618600.2019.1593179.
+U. Fedeli, E. Schievano, F. Avossa, T. Baruffa, A. Rampado, A. Lucia, M. Veronese,
+N. Gennaro, M. Pellizzari, E. Pinato, E. Ferroni, C. Basso, S. T. Netti, L. Cestari, A. D.
+Paoli, M. Dotto, S. Pierobon, V. Casotto, M. Costa, M. Braggion, M. R. Lamattina,
+and V. Zabeo. La mortalit` a nella Regione del Veneto. Periodo 2016-2019, 2021.
+C. Fr´ event, M.-S. Ahmed, S. Dabo-Niang, and M. Genin. Investigating spatial scan
+statistics for multivariate functional data. J R Stat Soc Ser C Appl Stat , 72(2):450–
+475, May 2023. ISSN 0035-9254. doi: 10.1093/jrsssc/qlad017.
+=============================
+Bayesian Mapping of Mortality Clusters 33
+P. J. Green. Reversible jump Markov chain Monte Carlo computation and Bayesian
+model determination. Biometrika, 82(4):711–732, 1995. ISSN 0006-3444. doi: 10.1093/
+biomet/82.4.711.
+P. J. Green and S. Richardson. Hidden Markov models and disease mapping. J Am Stat
+Assoc, 97(460):1055–1070, 2002. ISSN 0162-1459.
+D. A. Griffith. Spatial autocorrelation mixtures in geospatial disease data: an important
+global epidemiologic/public health assessment ingredient? Trans GIS, 27(3):730–751,
+2023.
+V. G´ omez-Rubio, P. Moraga, J. Molitor, and B. Rowlingson. DClusterm: model-based
+detection of disease clusters. J Stat Softw , 90:1–26, Aug. 2019. ISSN 1548-7660. doi:
+10.18637/jss.v090.i14.
+L. Hubert and P. Arabie. Comparing partitions. J Classif, 2(1):193–218, Dec. 1985. ISSN
+1432-1343. doi: 10.1007/BF01908075.
+immobiliare.it. Real estate price data in Italy, 2022. Accessed on: Dec 19, 2022. https:
+//www.immobiliare.it/mercato-immobiliare.
+S. Jo, J. Lee, P. M¨ uller, F. A. Quintana, and L. Trippa. Dependent species sampling
+models for spatial density estimation. Bayesian Anal , 12(2), June 2017. ISSN 19360975. doi: 10.1214/16-BA1006.
+C. Kim. Deviance information criteria for mixtures of distributions. Commun Stat
+Simul Comput, 50(10):2935–2948, 2021. ISSN 0361-0918. doi: 10.1080/03610918.2019.
+1617878.
+M. Kulldorff. A spatial scan statistic. Commun Stat Theory Methods , 26(6):1481–1496,
+1997.
+M. Kulldorff, R. Heffernan, J. Hartman, R. Assun¸ cao, and F. Mostashari. A space–time
+permutation scan statistic for disease outbreak detection. PLoS Med, 2(3):e59, 2005.
+N. K¨ unzli, R. Kaiser, S. Medina, M. Studnicka, O. Chanel, P. Filliger, M. Herry, F. Horak, V. Puybonnieux-Texier, P. Qu´ enel, J. Schneider, R. Seethaler, J.-C. Vergnaud,
+and H. Sommer. Public-health impact of outdoor and traffic-related air pollution: a
+European assessment. Lancet, 356(9232):795–801, Sept. 2000. ISSN 0140-6736. doi:
+10.1016/S0140-6736(00)02653-2.
+J. Lafferty and D. Blei. Correlated topic models. In Advances in Neural Information
+Processing Systems, volume 18. MIT Press, 2005.
+A. B. Lawson. Statistical methods in spatial epidemiology . John Wiley & Sons, 2013.
+D. Lee, C. Ferguson, and R. Mitchell. Air pollution and health in Scotland: a multicity
+study. Biostatistics, 10(3):409–423, 2009.
+=============================
+34 Sottosanti et al. (2025)
+G. Li, N. Best, A. L. Hansell, I. Ahmed, and S. Richardson. BaySTDetect: detecting
+unusual temporal patterns in small area data via Bayesian model choice. Biostatistics,
+13(4):695–710, 2012. ISSN 1465-4644. doi: 10.1093/biostatistics/kxs005.
+Y. Li, D. V. Nguyen, S. Banerjee, C. M. Rhee, K. Kalantar-Zadeh, E. K¨ ur¨ um, and
+D. S ¸ent¨ urk. Multilevel modeling of spatially nested functional data: spatiotemporal
+patterns of hospitalization rates in the U.S. dialysis population. Stat Med , 40(17):
+3937–3952, July 2021. ISSN 0277-6715. doi: 10.1002/sim.9007.
+S. W. Linderman, M. J. Johnson, and R. P. Adams. Dependent multinomial models
+made easy: stick breaking with the P´ olya-gamma augmentation. In Proceedings of the
+28th International Conference on Neural Information Processing Systems - Volume 2 ,
+NIPS’15, pages 3456–3464, Cambridge, MA, USA, 2015. MIT Press.
+Y. Liu, Y. Liu, and T. Zhang. Wald-based spatial scan statistics for cluster detection.
+Comp Stat Data Anal , 127:298–310, Nov. 2018. ISSN 0167-9473. doi: 10.1016/j.csda.
+2018.06.002.
+E. Makalic and D. F. Schmidt. A simple sampler for the horseshoe estimator. IEEE
+Signal Processing Letters , 23(1):179–182, 2016. ISSN 1558-2361. doi: 10.1109/LSP.
+2015.2503725.
+J.-M. Marin and C. P. Robert. Regression and variable selection. In Bayesian Core: A
+Practical Approach to Computational Bayesian Statistics , pages 47–84. Springer, New
+York, NY, 2007. ISBN 978-0-387-38983-7.
+M. Moores, G. Nicholls, A. Pettitt, and K. Mengersen. Scalable Bayesian inference for
+the inverse temperature of a hidden Potts model. Bayesian Anal, 15(1):1–27, 2020a.
+ISSN 1936-0975, 1931-6690. doi: 10.1214/18-BA1130.
+M. T. Moores, C. C. Drovandi, K. Mengersen, and C. P. Robert. Pre-processing for
+approximate Bayesian computation in image analysis. Stat and Comput , 25(1):23–33,
+2015. ISSN 1573-1375. doi: 10.1007/s11222-014-9525-6.
+M. T. Moores, A. N. Pettitt, and K. L. Mengersen. Bayesian computation with intractable
+likelihoods. In K. L. Mengersen, P. Pudlo, and C. P. Robert, editors, Case Studies in
+Applied Bayesian Data Science: CIRM Jean-Morlet Chair, Fall 2018 , pages 137–151.
+Springer International Publishing, Cham, 2020b. ISBN 978-3-030-42553-1.
+S. M¨ oller and L. J. Ahrenfeldt. Estimating relative risk when observing zero
+events—frequentist inference and Bayesian credibility intervals. Int J Environ Res
+Public Health, 18(11):5527, May 2021. ISSN 1661-7827. doi: 10.3390/ijerph18115527.
+P. Papastamoulis. label.switching: an R package for dealing with the label switching
+problem in MCMC outputs. J Stat Softw , 69:1–24, 2016. ISSN 1548-7660. doi: 10.
+18637/jss.v069.c01.
+=============================
+Bayesian Mapping of Mortality Clusters 35
+P. Papastamoulis and G. Iliopoulos. On the convergence rate of random permutation
+sampler and ECR algorithm in missing data models. Methodol Comput Appl Probab ,
+15(2):293–304, 2013. ISSN 1573-7713. doi: 10.1007/s11009-011-9238-7.
+J. Piironen and A. Vehtari. Sparsity information and regularization in the horseshoe and
+other shrinkage priors. Electron J Stat , 11(2):5018–5051, Jan. 2017. ISSN 1935-7524,
+1935-7524. doi: 10.1214/17-EJS1337SI.
+N. G. Polson and J. G. Scott. Shrink globally, act locally: sparse Bayesian regularization
+and prediction. In J. M. Bernardo, M. J. Bayarri, J. O. Berger, A. P. Dawid, D. Heckerman, A. F. M. Smith, and M. West, editors, Bayesian Statistics 9 , page 0. Oxford
+University Press, Oct. 2011. ISBN 978-0-19-969458-7.
+R. B. Potts. Some generalized order-disorder transformations. Math Proc Camb
+Philos Soc , 48(1):106–109, 1952. ISSN 1469-8064, 0305-0041. doi: 10.1017/
+S0305004100027419.
+Q. Qian, D. V. Nguyen, D. Telesca, E. Kurum, C. M. Rhee, S. Banerjee, Y. Li, and
+D. Senturk. Multivariate spatiotemporal functional principal component analysis for
+modeling hospitalization and mortality rates in the dialysis population. Biostatistics,
+2023.
+R Core Team. R: A language and environment for statistical computing. R Foundation for
+Statistical Computing, Vienna, Austria, 2024. URL https://www.R-project.org/.
+S. Richardson, A. Thomson, N. Best, and P. Elliott. Interpreting posterior relative risk
+estimates in disease-mapping studies. Environ Health Perspect, 112(9):1016–1025, 2004.
+doi: 10.1289/ehp.6740.
+C. Robertson, T. A. Nelson, Y. C. MacNab, and A. B. Lawson. Review of methods
+for space–time disease surveillance. Spat Spatiotemporal Epidemiol, 1(2):105–116, July
+2010. ISSN 1877-5845. doi: 10.1016/j.sste.2009.12.001.
+A. Rodriguez and P. M¨ uller. Nonparametric Bayesian inference. NSF-CBMS Reg Conf
+Ser Probab Stat, 9:i–110, 2013. ISSN 1935-5920.
+A. Rosano, B. Pacelli, N. Zengarini, G. Costa, C. Cislaghi, and N. Caranci. Aggiornamento
+e revisione dell’indice di deprivazione italiano 2011 a livello di sezione di censimento.
+Epidemiol Prev, 44(2-3):162–70, 2020.
+V. Roˇ ckov´ a. Bayesian estimation of sparse signals with a continuous spike-and-slab
+prior. Ann Stat , 46(1):401–437, Feb. 2018. ISSN 0090-5364, 2168-8966. doi:
+10.1214/17-AOS1554.
+M. Russo, B. H. Singer, and D. B. Dunson. Multivariate mixed membership modeling:
+inferring domain-specific risk profiles. Ann Appl Stat, 16(1):391–413, 2022. ISSN 19326157. doi: 10.1214/21-aoas1496.
+=============================
+36 Sottosanti et al. (2025)
+L. Scrucca, M. Fop, T. B. Murphy, and A. E. Raftery. mclust 5: clustering, classification
+and density estimation using Gaussian finite mixture models. R J, 8(1):289–317, 2016.
+ISSN 2073-4859.
+T. Tango. Spatial scan statistics can be dangerous. Stat Methods Med Res , 30(1):75–86,
+2021.
+J. Taylor, P. Wilkinson, M. Davies, B. Armstrong, Z. Chalabi, A. Mavrogianni,
+P. Symonds, E. Oikonomou, and S. I. Bohnenstengel. Mapping the effects of urban
+heat island, housing, and age on excess heat-related mortality in London. Urban Clim,
+14:517–528, 2015.
+G. A. Tesema, Z. T. Tessema, S. Heritier, R. G. Stirling, and A. Earnest. A systematic
+review of joint spatial and spatiotemporal models in health research. Int J Environ Res
+Public Health, 20(7):5295, 2023.
+S. van Erp, D. L. Oberski, and J. Mulder. Shrinkage priors for Bayesian penalized regression. J Math Psychol , 89:31–50, Apr. 2019. ISSN 0022-2496. doi:
+10.1016/j.jmp.2018.12.004.
+J. M. Ver Hoef, E. E. Peterson, M. B. Hooten, E. M. Hanks, and M.-J. Fortin. Spatial
+autoregressive models for statistical inference from ecological data. Ecol Monogr, 88
+(1):36–59, 2018. ISSN 1557-7015. doi: 10.1002/ecm.1283.
+L. A. Waller and C. A. Gotway. Applied spatial statistics for public health data . John
+Wiley & Sons, 2004.
+C.-M. Wong, N. Vichit-Vadakan, H. Kan, Z. Qian, and the PAPA Project Teams. Public
+health and air pollution in Asia (PAPA): a multicity study of short-term effects of air
+pollution on mortality. Environ Health Perspect , 116(9):1195–1202, Sept. 2008. doi:
+10.1289/ehp.11257.
+E. Zhao, M. R. Stone, X. Ren, J. Guenthoer, K. S. Smythe, T. Pulliam, S. R. Williams,
+C. R. Uytingco, S. E. B. Taylor, P. Nghiem, J. H. Bielas, and R. Gottardo. Spatial
+transcriptomics at subspot resolution with BayesSpace. Nat Biotechnol, 39(11):1375–
+1384, 2021. ISSN 1546-1696. doi: 10.1038/s41587-021-00935-2.
+=============================
+Bayesian Mapping of Mortality Clusters 37
+Figure 1: Left: map of the Padua province territory, which covers about 2,144 km 2 with
+a population of approximately 936,000 residents. The geographical position of the Padua
+province in Italy is shown in the left panel of Supplementary Figure 1. Right: map of the
+U.S. divided into counties. We highlight in black the 388 counties on the U.S. East coast
+that we analyse in Section 5.2. Maps are not shown on the same scale.
+0.01
+0.1
+0.2
+0.3
+0.4
+0.5
+0.6
+0.7
+0.8
+0.9
+0.99
+0.01 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 0.99
+Estimated ρCAR
+True ρDAGAR
+Figure 2: Distribution of the maximum likelihood estimates of ρCAR obtained under
+different realisations of a DAGAR spatial process. Data are simulated using different
+values of spatial correlation ρDAGAR that appear of the y-axis. For every ρDAGAR, we
+simulate 200 spatial realisations and we estimate the CAR. Red crosses have been inserted
+to help visualising the discrepancy between the true true ρDAGAR and the estimated ρCAR.
+Simulations are based on the map displayed in Supplementary Figure 2.
+=============================
+38 Sottosanti et al. (2025)
+Y
+Σ µ
+Z
+ψ
+ω
+ρ
+β
+ζφ
+αζαφ
+γδ
+αδ αγ
+τ
+Figure 3: Directed acyclic graph (DAG) illustrating the structure of PERLA, including
+also the augmented variables. Grey circles represent observed data, while white circles
+represent random variables. Notice that this graph contains the parameters from both
+the prior formulations (4) and (5) considered for µ. Hyperparameters are omitted as they
+have been pre-set.
+−1.0
+−0.5
+0.0
+0.5
+1.0
+Cause 1
+Cause 2
+Cause 3
+Cause 4
+Cause 5
+Cause 6
+Cause 7
+Cause 8
+Cause 9
+Cause 10
+Cause of death
+ y
+Cluster
+1
+2
+3
+0.00
+0.25
+0.50
+0.75
+1.00
+k−means
+GMM BIC
+Perla NI
+Perla (c)
+Perla (cd)
+Perla (d)
+Perla (c,d)
+Perla (d,cd)
+Method
+Adjusted Rand Index
+Figure 4: Data and results from Simulation 1. Left: boxplots representing the distribution
+of d = 10 outcomes in K true = 3 clusters, as they appear in one of the 20 simulated maps.
+Death causes 1-5 and 7 are not informative of the clustering structure. Right: boxplots
+distribution of the ARI obtained from several models on the 20 simulated datasets, using
+K = 4. ‘Perla NI’ denotes the implementation of PERLA that uses non-informative
+priors. We do not report any results obtained with Dclusterm as it never identifies any
+cluster.
+=============================
+Bayesian Mapping of Mortality Clusters 39
+Perla (d) Perla (c,d) Perla (d,cd)
+Perla NI Perla (c) Perla (cd)
+−0.2 −0.1 0.0 0.1 0.2 −0.2 −0.1 0.0 0.1 0.2 −0.2 −0.1 0.0 0.1 0.2
+−3
+−2
+−1
+0
+1
+2
+−3
+−2
+−1
+0
+1
+2
+Posterior mode
+HPD interval log(length)
+a.
+−0.1
+0.0
+0.1
+0.2
+Perla NI
+Perla (c)
+Perla (cd)
+Perla (d)
+Perla (c,d)
+Perla (d,cd)
+Posterior mode
+b.
+−3
+−2
+−1
+0
+1
+2
+Perla NI
+Perla (c)
+Perla (cd)
+Perla (d)
+Perla (c,d)
+Perla (d,cd)
+HPD interval log(length)
+c.
+Figure 5: Results from Simulation 1 based on 20 simulated maps. The graphs display the
+posterior modes and of logarithm of the 95% HPD interval lengths of the µkj for those
+j such that Ij = 0, obtained with six versions of PERLA under study. The top row
+displays the joint values, while the bottom row displays their marginal distributions using
+boxplots. ‘Perla NI’ denotes the implementation of PERLA that uses non-informative
+priors.
+=============================
+40 Sottosanti et al. (2025)
+Perla (d) Perla (c,d) Perla (d,cd)
+Perla NI Perla (c) Perla (cd)
+−0.6 −0.3 0.0 0.3 0.6 −0.6 −0.3 0.0 0.3 0.6 −0.6 −0.3 0.0 0.3 0.6
+−3
+−2
+−1
+0
+1
+2
+−3
+−2
+−1
+0
+1
+2
+Posterior mode
+HPD interval log(length)
+a.
+−0.6
+−0.3
+0.0
+0.3
+Perla NI
+Perla (c)
+Perla (cd)
+Perla (d)
+Perla (c,d)
+Perla (d,cd)
+Posterior mode
+b.
+−3
+−2
+−1
+0
+1
+2
+Perla NI
+Perla (c)
+Perla (cd)
+Perla (d)
+Perla (c,d)
+Perla (d,cd)
+HPD interval log(length)
+c.
+Figure 6: Results from Simulation 1 based on 20 simulated maps. The graphs display the
+posterior modes and of logarithm of the 95% HPD interval lengths of the µkj for those
+j such that Ij = 1, obtained with six versions of PERLA under study. The top row
+displays the joint values, while the bottom row displays their marginal distributions using
+boxplots. ‘Perla NI’ denotes the implementation of PERLA that uses non-informative
+priors.
+=============================
+Bayesian Mapping of Mortality Clusters 41
+0.00
+0.25
+0.50
+0.75
+1.00
+K=3 K=4
+Adjusted Rand Index
+ρk prior
+Fixed at 0.99
+Fixed at 1
+S&S
+0.00
+0.25
+0.50
+0.75
+1.00
+K=3 K=4
+Adjusted Rand Index
+τk prior
+Fixed at 0.1
+Fixed at 1
+Fixed at 5
+~IG
+Figure 7: Results from Simulation 2 based on 20 simulated datasets. The two panels
+display the ARI distributions obtained with different a priori configurations forρk, keeping
+τk = 1 ∀k (left panel) and with different a priori configurations for τk, keeping ρk = 1 ∀k
+(right panel). The model is estimated with K = 3 and K = 4 clusters.
+=============================
+42 Sottosanti et al. (2025)
+Figure 8: Results from Simulation 2 based on 20 simulated datasets. The first two rows
+give the results obtained with different prior configurations for ρk, keeping τk = 1 ∀k, and
+the last two rows with different prior configurations for τk, keeping ρk = 1 ∀k. The first
+and the third lines show the ARI distribution of each of the four true clusters. The second
+and the fourth lines show the MSE distribution within each of the four true clusters and
+for the three causes of death. The left column displays the results obtained using K = 3
+estimated clusters, and the right column using K = 4 clusters.
+=============================
+Bayesian Mapping of Mortality Clusters 43
+0.00
+0.25
+0.50
+0.75
+1.00
+2 3 4
+Number of clusters
+Adjusted Rand Index
+Method GMM BIC Perla (d,cd) SSS
+1800
+1900
+2000
+2 3 4
+Number of clusters
+DIC3
+0
+5
+10
+15
+20
+2 3 4
+Number of clusters
+Computational time (in minutes)
+Figure 9: Results from Simulation 3 based on 20 simulated datasets. Left: comparison
+of the ARI distribution obtained using PERLA with prior setup (d,cd) with covariates,
+GMM with covariates, and the SSS of G´ omez-Rubio et al. (2019). Centre: distribution of
+the DIC3 information criterion for PERLA with K = 2, 3, 4 clusters. Right: distribution
+of computational time (in minutes) required to run four Markov chains of length 10,000
+sequentially using our MCMC algorithm using PERLA with setup (d,cd).
+=============================
+44 Sottosanti et al. (2025)
+Males
+Circulatory Respiratory Tumours
+0.5 1.0 1.5 2.0 0.5 1.0 1.5 2.0 0.5 1.0 1.5 2.0
+0
+25
+50
+75
+100
+exp(µkj)
+Density
+Cluster
+1
+2
+3
+Females
+Circulatory Respiratory Tumours
+0 1 2 3 0 1 2 3 0 1 2 3
+0
+5
+10
+exp(µkj)
+Density
+Cluster
+1
+2
+3
+4
+Figure 10: Results on the Padua province data, divided for males (top line) and females
+(bottom line). Left plots display the 106 areas coloured according to the best partition
+returned by the ECR relabelling algorithm. Right plots display the posterior densities of
+the {exp(µkj)}, based on 20,000 posterior draws, obtained from the model with K = 3
+(males) and K = 4 (females).
+=============================
+Bayesian Mapping of Mortality Clusters 45
+k = 1
+k = 2
+k = 3
+Circulatory
+(j = 1)
+Respiratory
+(j = 2)
+Tumours
+(j = 3)
+Cause of death
+Cluster
+ζj ∑
+l
+ζl
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Males
+Figure 11: Posterior estimates of the shrinkage factors applied to the intercepts µkj for
+each cluster k = 1, . . . , K and each disease j = 1, . . . , d, obtained from the Padua male
+data. The graph is coloured according to ζj/Pd
+l=1 ζl, the normalised version of the disease
+shrinkage factors ζj. The j-th factor applies the same amount of shrinkage to every element
+of µ.j.
+=============================
+46 Sottosanti et al. (2025)
+Males
+Circulatory Respiratory Tumours
+0.3 0.6 0.9 1.2 1.50.3 0.6 0.9 1.2 1.50.3 0.6 0.9 1.2 1.5
+0
+10
+20
+30
+exp(µkj)
+Density
+Cluster
+1
+2
+3
+Females
+Cluster 1
+Cluster 2
+Cluster 3
+Cluster 4
+Circulatory Respiratory Tumours
+0.5 1.0 0.5 1.0 0.5 1.0
+0
+10
+20
+30
+exp(µkj)
+Density
+Cluster
+1
+2
+3
+4
+Figure 12: Results on the U.S. East coast data, divided for males (top line) and females
+(bottom line). Left plots display the 388 counties coloured according to the best partition
+returned by the ECR relabelling algorithm. Right plots display the posterior densities of
+the {exp(µkj)}, based on 20,000 posterior draws, obtained from the model with K = 3
+(males) and K = 4 (females).
+=============================
+Bayesian Mapping of Mortality Clusters 47
+k = 1
+k = 2
+k = 3
+k = 4
+Circulatory
+(j = 1)
+Respiratory
+(j = 2)
+Tumours
+(j = 3)
+Cause of death
+Cluster
+ζj ∑
+l
+ζl
+0.0
+0.1
+0.2
+0.3
+0.4
+0.5
+k = 1
+k = 2
+k = 3
+k = 4
+Circulatory
+(j = 1)
+Respiratory
+(j = 2)
+Tumours
+(j = 3)
+Cause of death
+Cluster
+γkj
+0.0
+2.5
+5.0
+7.5
+10.0
+12.5
+Females
+Figure 13: Posterior estimates of the shrinkage factors applied to the intercepts µkj for
+each cluster k = 1, . . . , K and each disease j = 1, . . . , d, obtained from the U.S. female
+data. The left panel is coloured according to ζj/Pd
+l=1 ζl, the normalised version of the
+disease shrinkage factors ζj. The j-th factor applies the same amount of shrinkage to
+every element of µ.j. The right panel is coloured according to the cluster-disease shrinkage
+factors γkj, for k = 1 , . . . , K and j = 1 , . . . , d, so the shrinkage level varies across both
+clusters and diseases.
+Table 1: List of the combinations of shrinkage parameters considered for the prior models
+for µ. The first column reports the R code used to denote the different prior setups in
+our library perla, the second lists the model parameters, and the third describes the
+shrinkage effects.
+Code in perla Shrinkage Descriptionparameters
+(1) ϕ global shrinkage
+(c) ϕ global shrinkage;
+δ cluster shrinkage
+(d) ϕ global shrinkage;
+ζ disease shrinkage
+(cd) ϕ global shrinkage;
+γ cluster-disease shrinkage
+(c,d)
+ϕ global shrinkage;
+δ cluster shrinkage;
+ζ disease shrinkage
+(d,cd)
+ϕ global shrinkage;
+ζ disease shrinkage;
+γ cluster-disease shrinkage
+=============================
+48 Sottosanti et al. (2025)
+Table 2: Results on the Padua province, divided for males and females. Each cell of the
+table displays the posterior modal value of exp( µkj) and the probability of observing a
+mortality excess Pr {exp(µkj) > 1|data}. Values for which the probability of mortality
+excess is larger than 0.95 or smaller than 0.05 are reported in bold.
+Circulatory (j = 1) Respiratory ( j = 2) Tumours ( j = 3)
+Males
+k = 1 1.000 (0.393) 1.216 (0.997) 1.000 (0.511)
+k = 2 1.166 (0.966) 0.318 (0.000) 1.000 (0.638)
+k = 3 1.000 (0.580) 0.999 (0.677) 1.000 (0.476)
+Females
+k = 1 1.001 (0.461) 1.098 (0.953) 1.001 (0.69)
+k = 2 1.000 (0.588) 1.002 (0.523) 0.999 (0.637)
+k = 3 1.154 (0.898) 0.229 (0.000) 1.042 (0.768)
+k = 4 1.061 (0.704) 0.614 (0.034) 0.295 (0.003)
+Table 3: Results on the U.S. East coast data, divided for males and females. Each cell of
+the table displays the posterior modal value of exp( µkj) and the probability of observing
+a mortality excess Pr {exp(µkj) > 1|data}. Values for which the probability of mortality
+excess is larger than 0.95 or smaller than 0.05 are reported in bold.
+Circulatory (j = 1) Respiratory ( j = 2) Tumours ( j = 3)
+Males
+k = 1 1.033 (0.995) 1.098 (1.000) 1.095 (1.000)
+k = 2 0.887 (0.001) 0.802 (0.000) 0.919 (0.002)
+k = 3 1.128 (0.967) 0.483 (0.000) 1.135 (0.999)
+Females
+k = 1 1.034 (0.975) 1.079 (1.000) 1.072 (1.000)
+k = 2 0.878 (0.007) 0.793 (0.000) 0.939 (0.006)
+k = 3 0.998 (0.445) 0.494 (0.000) 1.22 (1.000)
+k = 4 0.883 (0.067) 0.707 (0.004) 0.374 (0.000)

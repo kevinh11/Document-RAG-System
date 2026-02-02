@@ -1,0 +1,629 @@
+=============================
+A microsimulation model of behaviour change calibrated to
+reversal learning data ∗
+Roben Delos Reyes,1 Hugo Lyons Keenan,1 and Cameron Zachreson1, †
+1School of Computing and Information Systems,
+The University of Melbourne, Parkville, Victoria, Australia
+Abstract
+Behaviour change lies at the heart of many observable collective phenomena such as the transmission and control of infectious diseases, adoption of public health policies, and migration of animals
+to new habitats. Representing the process of individual behaviour change in computer simulations
+of these phenomena remains an open challenge. Often, computational models use phenomenological implementations with limited support from behavioural data. Without a strong connection to
+observable quantities, such models have limited utility for simulating observed and counterfactual
+scenarios of emergent phenomena because they cannot be validated or calibrated. Here, we present
+a simple stochastic microsimulation model of reversal learning that captures fundamental properties
+of individual behaviour change, namely, the capacity to learn based on accumulated reward signals,
+and the transient persistence of learned behaviour after rewards are removed or altered. The model
+has only two parameters, and we use approximate Bayesian computation to demonstrate that they
+are fully identifiable from empirical reversal learning time series data. Finally, we demonstrate
+how the model can be extended to account for the increased complexity of behavioural dynamics
+over longer time scales involving fluctuating stimuli. This work is a step towards the development
+and evaluation of fully identifiable individual-level behaviour change models that can function as
+validated submodels for complex simulations of collective behaviour change.
+Keywords: microsimulation, behavioural change, reversal learning, calibration, approximate Bayesian computation
+∗ Published as: Delos Reyes, R., Lyons Keenan, H., & Zachreson, C. (2025). A Microsimulation Model
+of Behaviour Change Calibrated to Reversal Learning Data. Journal of Artificial Societies & Social
+Simulation, 28(3).
+† cameron.zachreson@unimelb.edu.au
+1
+arXiv:2406.14062v2 [q-bio.QM] 31 Aug 2025
+=============================
+I. INTRODUCTION
+Behavioural changes are fundamental to many real-world phenomena we seek to understand or predict through computer simulations. Such computational models describe how
+the actions of individuals in a system change in response to events caused by internal or
+external factors. Variation in behaviour over time affects the dynamics of the modelled
+real-world systems and the phenomena that emerge from them, from how infectious diseases
+spread in a population to how animals adapt to new habitats [4, 20, 28, 30]. However, in
+many computer simulations, these individual-level submodels are based on strong assumptions about the underlying factors that influence behaviour and the conditions that drive
+behaviour change, with limited empirical support. Hence, such models cannot be validated
+or calibrated based on behavioural data, raising concerns about the verifiability of their results [28, 30]. There remains a need for explicit computational representations of behaviour
+change that are supported by quantitative empirical evidence while maintaining the mechanistic adequacy to simulate observed and counterfactual scenarios. To help address this
+need, we present a simple (two-parameter) stochastic model of individual behaviour change
+and demonstrate that its parameters are identifiable from empirical time series data from
+reversal learning experiments.
+To introduce our model, we begin with the general premise that individual decisions
+about behaviour map available information (stimuli) to a set of actions (responses). As a
+motivating example, consider endogenous protective behaviours during an infectious disease
+outbreak: The choice of some individuals to adopt social distancing practices depends on
+external information from their environment which could be globally available from (e.g.)
+government and media reports of disease statistics [8, 33]. Additional local information
+may also be available from communication and observations involving neighbours, friends,
+and family [1]. Such external information can support or contradict information internal
+to individuals, such as their perceived risks and benefits. How individuals then incorporate
+this information into their decision-making process may vary from person to person. Such
+variation often correlates with observable factors such as age, occupation, or socioeconomic
+status, which may reflect different capabilities and considerations that individuals have when
+making decisions [13, 14, 35]. Thus, when modelling behaviour in computer simulations,
+2
+=============================
+design choices are often made about the types of information individuals can use to make
+decisions and the mechanisms by which they translate that information into actions (see,
+e.g., [9]).
+In behaviour change models, environmental stimulus could be the number of infected
+people in an infectious disease model [5, 9, 23], the physical features of prey in an animal
+foraging model [10, 20], or a reward indicating the desirability of a chosen action from the
+perspective of a global observer with complete knowledge [19, 32]. In simulations, there are
+two general approaches to modelling how individuals act on this information: rule-based
+or learning-based. Rule-based approaches condition an individual’s behaviour on external
+information based on predefined threshold criteria or logical relationships [5, 9]. In contrast, learning-based approaches assume that individuals are rational and behave optimally
+by choosing actions that maximize an objective function. The objective functions can be
+elaborate and may incorporate computing the costs and benefits of multiple strategies or
+examining past experiences [10, 23].
+All studies in which such models are developed must make assumptions on the factors that
+drive behaviour change, but many do so without being calibrated or validated from empirical
+data [28, 30]. In those studies that use behavioural data, the information is often in the form
+of surveys which are costly to conduct and typically quantify behavioural intentions rather
+than actual behaviours. Additionally, most previous modelling studies do not draw from the
+rich body of literature that examines and describes the psychology behind behaviour change
+whichhasthepotentialtoprovideastrongertheoreticalfoundationforcomputationalmodels
+[31]. By designing a computational representation of behaviour that is informed by both
+experimental data and behavioural change theories, we can improve the validity, reliability,
+and practicality of computer simulations.
+To develop our microsimulation model of behaviour change, we aim to simulate the reversal learning experiment that is often conducted in neuroscience, psychology, and ecology to
+study how individuals adapt their behaviour to changes in their environment. An overview
+of the reversal learning experiment setup is shown in Figure 1. In a typical reversal learning experiment, an individual is tasked to choose between two options: a rewarded and a
+non-rewarded option. The experiment is repeated in a series of trials and examines whether
+the individual can learn which of the two options is rewarded. After some time, the reward
+3
+=============================
+reversal point 
+rewarded option
+option Aoption B
+1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20
+stimulus
+trialselected optionunselected option
+1 0 1 1 0 0 1 1 1 1 0 0 1 0 1 0 11 1 1A A A A A A A A A A BB B B B B B B B B
+FIG. 1. General setup for a reversal learning experiment. An individual selects between two options:
+A and B. Initially, one option is associated with a positive stimulus and the other option with no
+stimulus. After the reversal point, this reward association switches. The experiment tests the
+individual’s ability to adapt its behaviour to the reversal of the reward signal.
+association is reversed, but the individual is unaware of this reversal. The individual’s response to this change in stimulus is then recorded over a second set of repeated trials over
+which the new reward association may be learned [10, 16, 19, 20, 24, 32].
+By simulating reversal learning, we developed a microsimulation model of behaviour
+change with parameters that are fully identifiable from actual behavioural data. To identify the values of these parameters, we used approximate Bayesian computation which is an
+established approach for calibrating individual-level models to empirical data [15, 27]. We
+show that this model satisfies three characteristics of a good behavioural change model: (1)
+mechanistic adequacy, (2) tangibility, and (3) tractability. By mechanistic adequacy, we refer
+to the degree to which the model’s underlying processes are relatable to the features of the
+behaviour change process (in this case those characterising reversal learning). Tangibility
+means the model is tangible: its parameters have intuitive meaning and it produces output
+that can be directly compared to observable quantities or patterns. Tractability means the
+model is tractable: its parameters are identifiable based on comparison with experiments
+and it can be calibrated efficiently in practice with sufficiently low computational cost. In
+addition, we explain how our microsimulation model relates to the COM-B model of behaviour change, a theoretical framework describing that capability (C), opportunity (O),
+and motivation (M) are the three components necessary for a behaviour (B) to occur.
+Below, we provide a detailed description of our agent-based model and reversal learning
+simulations (Methods, Section II). We then present the calibration and validation results
+(Results, Section III), followed by a discussion of the implications of our study (Discussion,
+4
+=============================
+Section IV). We conclude by giving a summary of our findings (Conclusion, Section V).
+II. METHODS
+In this section, we discuss how our microsimulation model represents reversal learning
+behaviour. We then describe the experimental data we used to understand and evaluate this
+behaviour and the experiments that generated the data. Finally, we describe how calibration
+was performed.
+A. Model description
+We developed a simple microsimulation model of behaviour change where an individual’s
+behaviour mimics that which is observed in reversal learning experiments. An overview of
+our microsimulation model is shown in Figure 2. Abstractly, individuals represent any entity
+capable of making decisions that could produce reward signals. In the model, the individual
+decides on an actiona from a given set of possible actions at every iteration of the simulation.
+Here, we consider only binary choices for simplicity, but the model can be extended to relax
+this constraint (see Discussion).
+We created the individual to be capable of sensing its environment and remembering its
+past experiences which enable it to acquire and learn information for deciding which action
+to choose, resembling decision-making entities in the real world. Suppose that at the current
+time step t, the individual chooses actionat. The information from the environment comes
+in the form of a stimulusst that encapsulates the impact of the individual’s actionat on the
+environment. How the environment provides this stimulusst depends on the specific context
+the model is used for. In the context of reversal learning experiments, we set it up as:
+st =
+
+
+
++1 if at is the rewarded action
+0 if at is the non-rewarded action.
+(1)
+Ineverysimulationofthereversallearningexperiment, theenvironmentperiodicallyswitches
+the stimulus associated with the individual’s actions and observes the individual’s probability
+of choosing the rewarded actions over time.
+5
+=============================
+action procedure 1 action 𝑎!at time step 𝑡2 stimulus 𝑠!←	environment_reward(𝑎!)3 memory 𝑚!←	get_memory([(𝑎!"#,𝑠!"#),…,(𝑎#,𝑠#)],𝜏,𝑎!)4 utility 𝑢!←	sum(𝑠!,𝑚!)5 probability 𝑝$!"#←	logistic(𝑢!,𝑘)6 action 𝑎!%#←	sample(𝑎!,𝑝$!"#)
+11+𝑒!"#𝑒!	#$%
+individual’s internal dynamics
+individual
+environment
+stimulus 𝑠!action 𝑎!%#
+action 𝑎!
+a
+b
+FIG. 2. Schematic of the decision-making process in the microsimulation model. (a) The individual
+chooses an actionat at time stept and receives a corresponding stimulusst from the environment.
+(b) In choosing the next actionat+1, the individual considers the utilityut of its current actionat.
+This utility is the sum of the instantaneous stimulusst from the environment and the individual’s
+internal memory mt of past actions and stimuli with a timescale determined by the memory decay
+τ. The individual decides the next actionat+1 using a logistic function with a steepnessk, which
+indicates the individual’s certainty on the informational value of any given utility.
+The information internal to the individual is encoded as a memory valuemt that quantifies
+the desirability of an actionat based on the individual’s past experiences. We assume that
+the individual’s past actions and stimuli have an exponentially decaying influence on the
+individual’s memory. If we consider some previous time stepi = t − ∆t, the influencewi of
+the experience at the previous time stepi to the memory mt at the current time stept is
+6
+=============================
+expressed as:
+wi =
+
+
+
+sie−∆t/τ if ai = at
+−sie−∆t/τ if ai ̸= at
+(2)
+where at is the individual’s action at the current time stept, ai is the individual’s action
+at the previous time step i, si is the corresponding stimulus that the individual received
+for action ai, ∆t is the elapsed time between time stepst and i, and τ is the timescale of
+memory. Note that the sign of the influencewi in Equation 2 is relative to the current action
+at. Hence, positive values influence the individual tostay with the current actionat while
+negative values influence the individual tochange the current actionat in the next time step
+t + 1. The memory mt of all past actions and stimuli is then computed as:
+mt =
+t−1X
+i=1
+wi. (3)
+We note that the current experience at time stept is excluded from the memory calculation
+to enable the instantaneous stimulusst to be weighed differently from the memorymt of
+past actions and stimuli.
+Together, the external stimulusst from the environment and the internal memorymt of
+the individual describe the utilityut of the individual’s current actionat at the current time
+step t:
+ut = st + mt. (4)
+This utility ut is the combination of all factors that the individual considers when making
+a decision. Here, we expressed the utilityut as a sum of the instantaneous stimulusst and
+the internal memorymt to keep the utility calculation simple. However, other combinations
+of these two factors can also be considered. Likewise, the model can be extended to account
+for additional factors that are relevant to an individual’s decision-making process.
+The individual chooses its next actionat+1 at the next time stept+ 1based on the utility
+ut. The utilityut is passed to a logistic decision function:
+pat+1 = 1
+1 + e−k(ut−b) (5)
+7
+=============================
+where the steepnessk indicates the individual’s certainty on the informational value of any
+given utility andb is the midpoint of the function which we set to 0. The logistic decision
+function returns a probabilitypat+1 indicating the individual’s likelihood of staying with the
+current action at in the next time stept + 1. Hence, the individual’s next actionat+1 will
+be the same as the current actionat with probability pat+1 or will be the other action with
+probability 1 − pat+1.
+The individual’s behavioural tendencies are characterised by two parameters. The first
+parameter is the memory decayτ which specifies the timescale of the individual’s memory
+and hence determines how much information the individual can recall from its past experiences. A higher τ indicates longer memory, while a smallerτ means shorter memory. The
+second parameter that characterises the individual’s behavioural tendencies is the logistic
+decision function’s steepnessk which indicates the individual’s certainty about the value of
+the information it has accumulated. Given a piece of information, an individual with higher
+k is more certain about its value, while an individual with lowerk is less certain.
+B. Relationship to COM-B model of behaviour change
+In designing the components of individual behaviour in our microsimulation model, we
+used as a basis the components of the COM-B model, a behavioural change theory that has
+been used to design and implement real-world policies to drive positive changes in people’s
+health behaviour [21]. The COM-B model proposes that capability (C), opportunity (O),
+and motivation (M) are the three components that influence an individual’s behaviour (B).
+Capability refers to an individual’s psychological and physical abilities to enact a behaviour.
+Opportunity refers to the external factors that make it possible to enact the behaviour.
+Motivation refers to the cognitive processes involved in enacting this behaviour. Each component of our microsimulation model was motivated to provide a minimalistic representation
+of these three COM-B components.
+In any computational model, there has to be an explicit mathematical formulation of how
+an individual makes decisions for behaviour to be specified. Hence, the individual must have
+a decision function. Without this decision function, then there is no behaviour. Here, we
+used a logistic function as the decision function, which by design, naturally represents the
+8
+=============================
+individual’s capability (C) to choose between two actions. While other formulations of the
+decision function can be used, the logistic decision function provides a simple mechanism
+for incorporating the capability of an individual to choose an action based on the available
+information (in the form of the utility). It also allows an infinite span of behaviours to be
+specified based on how the logistic decision function’s steepnessk is selected, where a higherk
+indicates that an individual is more capable of discerning the value of information and a lower
+k means that the individual is less capable. Hence, the logistic decision function not only
+conceptualises the capability of an individual in principle but also characterises the degree
+of this capability. The utilityut passed to this logistic decision function represents a form
+of motivation (M). This utility captures the combined effect of instantaneous reward signals
+(via the stimulusst) and reflective evaluations of past actions (via the memorymt). With
+higher utility values, the individual becomes more motivated to choose one action over the
+other. Opportunity (O) is represented in the experimental setup where the reversal of reward
+signals provides an opportunity for the individual to change its behaviour, as mediated by
+the environment. Should barriers to learning this desired behaviour be included in the
+experiment, the way the environment provides the stimulusst can be changed or the logistic
+decision function’s midpointb can be biased to make it easier or harder for an individual to
+change its behaviour.
+C. Reversal learning experiments
+We examined the individual’s behaviour using a simulation of single and serial reversal
+learning experiments. We followed the experimental setup in [7] and [6] and used their
+empirical data to calibrate and validate our model. In the single reversal learning experiment
+on guppies in [7], there were two trial periods with 30 trials in the first trial period and 66
+trials in the second trial period. Here, we set the second trial period to 30 for uniformity
+as done similarly in [6]. We note that we used their empirical data on the large-brained
+guppies only to make a 1-to-1 comparison with the results they presented in the paper. At
+every trial, the individual (or the guppy) was given two discs to choose from. During the
+first trial period, one of the discs had a food reward underneath while the other had none,
+but during the second trial period, the reward associated with each disc was reversed. We
+9
+=============================
+simulated this empirical setup by giving the individual in our model two actions to choose
+from: A and B. For the first trial period, we set the stimuluss to +1 for action A, signifying
+the presence of the food reward, and 0 for action B, indicating the absence of the food
+reward. We then switched the stimulus associated with each action after the reversal point
+to mimic the reward reversal. The model dynamics of one simulation run of this experiment
+are illustrated in Figure 3. We also simulated a serial reversal learning experiment which
+extends the single reversal to a series of reversals as conducted in [6]. The configurations of
+the serial reversal learning experiment were similar to the single reversal learning but instead
+of having only two trial periods separated by one reversal, there were 11 trial periods with
+ten reversals. These microsimulation model parameters are summarized in Table I. Similar
+to [7] and [6], we report the success rate or the fraction of individuals that successfully chose
+the rewarded disc at every trial. To validate the results, we compare the success rate in
+the simulations (N = 100) with the success rate in the empirical single (N = 24) and serial
+(N = 48) reversal learning experiments.
+D. Extended model for serial reversal learning
+Theresultoftheserialreversallearningexperimentsin[6]revealedanotablecharacteristic
+in the individuals’ behaviour wherein the individuals’ success rate at the end of each trial
+period decreases over reversals. In our initial simulation runs of the serial reversal learning,
+we found that our simple two-parameter model was inadequate in capturing this observed
+phenomenon. Hence, we introduced a third parameterθ that controls the decay per reversal
+of the steepnessk of the individual’s decision function. Specifically, we decreased the value
+of k by a factor ofθ ∈ [0, 1] after every reversal periodj:
+kj+1 = kj(1 − θ). (6)
+We can interpret this decay as reducing the impact of information on the individual’s decision
+by decreasing the steepness of its decision function, which means that higher values of utility
+u are needed to produce the same probabilitypa.
+10
+=============================
+a
+b
+c
+d
+reversal point
+FIG. 3. Model dynamics of one simulation run of one individual with a memory decayτ = 5 and
+a logistic function steepness k = 0 .5. (a) The individual selects an action at (either A or B) at
+every time stept. Highlighted in grey are instances when the individual switches actions. (b) The
+individual initially receives a stimulusst = +1 for actionA and a stimulusst = 0 for actionB before
+the reversal point, but this reward association switches after the reversal. (c) The individual has
+a memory mt indicating the individual’s preference for each action over time. (d) The individual
+chooses action A with probability pA based on the stimulusst and memory mt.
+E. Calibration: Approximate Bayesian computation
+Similar to previous works, we used approximate Bayesian computation (ABC) to calibrate
+our microsimulation model to empirical data [15, 27]. ABC rejection sampling is a method
+for estimating the model parameters’ posterior distributions using repeated simulations.
+Initially, the range of values that each parameter can have is assumed to follow some prior
+distribution. An ensemble ofN models with the parameter values sampled from those priors
+is then run and the summary statistics of the ensemble are compared with those of the
+empirical data based on a distance metric. The sampled parameter values are accepted if
+the distance between the two summary statistics is within the prespecified error thresholdδ;
+otherwise, they are rejected. New parameter values are sampled from the prior distributions
+and the process repeats untill samples are accepted. These accepted samples characterise
+11
+=============================
+Symbol Description V alue
+(Single reversal)
+V alue
+(Serial reversal)
+Microsimulation Model
+n Number of trial periods 2 11
+r Number of trials per trial period 30 30
+τ Memory decay See Figure 5b See Figure 6b
+k Steepness of the logistic decision function See Figure 5b See Figure 6b
+θ Decay factor applied to k per trial period 0 See Figure 6d
+Approximate Bayesian Computation
+N Ensemble count 100 100
+δ Error threshold 0.01 0.01
+l Sample count 1,000 1,000
+U (τmin, τmax) Prior distribution of τ U (0, 50) U (0, 50)
+U (kmin, kmax) Prior distribution of k U (0, 1) U (0, 1)
+U (θmin, θmax) Prior distribution of θ U (0, 0) U (0, 1)
+TABLE I. Parameters of the microsimulation model and the approximate Bayesian computation
+used for the single and serial reversal learning simulations.
+the posterior distributions of the model parameters which can be utilised to simulate the
+observed behaviours from the empirical data. Here, we assumed a uniform prior distribution
+for each parameter, used the success rate over trials as the summary statistics, and chose the
+mean squared error as the distance metric. We set the ensemble countN to 100, the error
+threshold δ to 0.01, and the sample countl to 1,000. A summary of our ABC parameters is
+listed in Table I.
+For the serial reversal learning simulations, the calibration was performed in two stages.
+The first stage of the calibration process is identical to the one we used for the single reversal
+learning simulations where the posterior distributions of the memory decayτ and the steepness k are calculated for the first two trial periods (separated by a single reversal). In the
+second stage, we computed the posterior distribution ofθ that captures the behaviour across
+multiple reversals, with the τ and k parameter values fixed at the maximum a posteriori
+(MAP) parameter estimate obtained from the first stage. The MAP parameter estimate
+specifies the mode of the ABC posterior distributions, representing the most likely value of
+the parameters given the data. We note that this two-stage calibration procedure is not
+guaranteed to converge to a maximum likelihood posterior over the joint distribution of
+k, τ, and θ, but nevertheless performs well enough to allow adequate reproduction of the
+observations after calibration.
+12
+=============================
+III. RESUL TS
+Here, we present the posterior distributions of the model parameters obtained from the
+calibration process using ABC and compare the simulated behaviours given those parameters
+with real behaviours observed from empirical reversal learning experiments.
+A. Synthetic reversal learning
+To first demonstrate that the ABC algorithm is able to identify ground-truth parameter
+values, we performed ABC on a synthetic single reversal learning experiment whereτ = 5
+and k = 0.5. Using theseτ and k parameter values, we ran 24 simulations (representing the
+24 large-brained guppies in the single reversal learning experiment in [7]) and calculated their
+success rate which is shown in a solid black line in Figure 4a. We then executed ABC with
+a configuration similar to that listed in Table I for single reversal learning. As exhibited in
+Figure 4b, the posterior distribution identified by the ABC encapsulates the true parameter
+values ofτ = 5 and k = 0.5 (marked in black), and the MAP parameter estimate is close to
+these parameter values whereτ = 5.1 and k = 0.56 (marked in orange). The success rate
+trajectory from this calibrated model also fits the success rate trajectory from the synthetic
+data well as shown in Figure 4a, with a mean squared error of 0.006. On the other hand,
+Figure 4 also illustrates that uncalibrated models withτ and k parameter values outside the
+ABC posterior distribution show success rate trajectories that do not fit the success rate
+trajectory from the synthetic data, with mean squared errors ranging from 0.015 to 0.079.
+B. Single reversal learning
+The simulations recovered the observed trajectory of the success rate given parameter
+valuesdrawnfromtheposteriordistributionsofthememorydecay τ andsteepness k obtained
+from the ABC as shown in Figure 4. The success rate shows the average success across 100
+individuals with the sameτ = 9.7 and k = 0.26 parameters. At the start of the first trial
+period, the success rate is only about 50% because the individuals are still unaware of the
+task at hand. The individuals eventually learn which option has the reward after about 20
+trials wherein the success rate reaches 80%, which is the criterion set in [7] to indicate that
+13
+=============================
+a b
+FIG. 4. Model calibration to a synthetic single reversal learning experiment withτ = 5 and k = 0.5.
+The trajectories in (a) show the success rate when using theτ and k parameter values marked in
+(b), where the black mark indicates the ground-truth parameter values, the orange mark indicates
+the MAP parameter estimate, and the other coloured marks indicate parameter values outside the
+ABC posterior distribution.
+a b
+FIG. 5. Model calibration to single reversal learning experiments. The trajectory in (a) shows the
+success rate over an ensemble of 100 individuals in a single reversal learning experiment in which
+the reward reversal occurs after 30 trials. The black trace is the experimental data from [7], the
+grey traces are the simulation results using all accepted ABC samples, and the orange trace is the
+simulation result using the MAP parameter estimate. The ABC posterior is shown in (b) with the
+MAP parameter estimate indicated by the orange point.
+an individual learned to discriminate the rewarded and non-rewarded options. When the
+reward is reversed after the first trial period, the success rate drops from about 90% to 10%.
+This drop in performance indicates the effect of memory on the individuals’ decision-making
+process. Despite the change in the stimulus from the environment, the individuals’ memory
+still favours the previously rewarded option. The individuals eventually learn the new reward
+association over time such that the success rate steadily increases back to 80%. The mean
+squared error between the observed and simulated success rate trajectories is 0.007.
+14
+=============================
+a b
+c d
+FIG. 6. Two-stage model calibration to serial reversal learning experiments. The trajectories in
+(a) and (c) show the success rate over an ensemble of 100 individuals in the first reversal after
+the first calibration stage and in all ten reversals of a serial reversal learning experiment after the
+second calibration stage, respectively. The black traces are the experimental data from [6], the grey
+traces are the simulation results using all accepted ABC samples, and the orange traces are the
+simulation results using the MAP parameter estimate. The ABC posterior is shown in (b) for the
+first calibration stage and (d) for the second calibration stage with the MAP parameter estimate
+indicated by the orange point.
+C. Serial reversal learning
+As shown in Figure 5a, the first calibration stage of the serial reversal learning simulations
+also recovered the observed success rate in the first of ten reversals from the experimental
+data from [6]. The individuals’ success rate goes beyond 80% after several trials, exhibits
+a huge drop right after the reversal point, and then rises to about 90% eventually. With
+θ = 0.12 obtained from the posterior distribution ofθ after the second calibration stage, the
+simulated data captures the decline in success rate in the succeeding reversals as depicted
+in Figure 5c. The success rate after the first reversal goes back up to about 90% but only
+reaches about 70% after the tenth reversal. The mean squared error between the observed
+and simulated success rate trajectories is 0.008.
+15
+=============================
+IV. DISCUSSION
+Representation of individual behaviour change in computational models of real-world
+systems is essential to understanding and predicting phenomena emerging from collective
+behaviour. All these models must make assumptions on how behaviour changes, but many
+rely on assumptions with limited support from quantitative empirical data which may limit
+the validity of simulation results. Here, we demonstrated a simple model of behaviour change
+that can simulate actual behaviours observed in single reversal learning experiments. We
+further showed that the model can be easily extended to simulate more complex behaviours
+in serial reversal learning experiments with longer time scales.
+We developed a microsimulation model wherein an individual’s behaviour is characterised
+by three parameters: (1) the memory decayτ that indicates the extent to which an individual
+uses past experiences to make decisions, (2) the steepnessk of the logistic decision function
+that determines an individual’s certainty on the value of given information, and (3) the factor
+θ that specifies the decay of an individual’s certainty about information value over multiple
+reward reversals. We calibrated these model parameters using ABC given the empirical
+data from [7] and [6]. As shown in Figures 4 and 5, the simulated behaviours using those
+identified parameters are well-matched to the ensemble statistics observed in the empirical
+experiments.
+These results indicate that our proposed behavioural change model satisfies mechanistic
+adequacy, tangibility, and tractability. First, with only two parameters, our model was able
+to simulate the following qualitative patterns observable in reversal learning data: (1) the
+capacity to learn associations between decisions and rewards, (2) stochasticity in the decision process, and (3) transient persistence of learned behaviours after the original stimulus is
+reversed. Further, by adding one additional parameter, our model reproduced the long-term
+behaviour observed in experiments with multiple reversals. In all cases, calibration to observed behaviour located compact regions in the parameter spaces of our models, indicating
+that the parameters can be efficiently identified from empirical data. Our work thus demonstrates the feasibility of modelling and simulating real-world behaviours using behavioural
+data.
+Individual behaviours in reversal learning experiments demonstrate a balance between
+16
+=============================
+behavioural flexibility (adaptation in response to changing stimuli) and persistence (the tendency for learned behaviour to persist even when rewards are inconsistent). Such a balance
+is essential for individuals to survive in a dynamically changing world, so it is not surprising
+that the observed behaviour in guppies in the single reversal learning experiment examined
+here is consistent with observations of bees [10], birds [24], rodents [19], monkeys [16], and
+humans [24, 32]. The decline in success rate observed in the serial reversal experiments
+we studied suggests a complex mechanism of information processing in which the perceived
+value of information appears to decay after many fluctuations in the reward signal. During
+the COVID-19 pandemic where non-pharmaceutical interventions were repeatedly imposed,
+lifted, and reinstated, a similar decline in adherence to costly behaviours such as physical
+distancing was observed [22]. Designing computational models to have the mechanistic adequacy to simulate such general and specific behavioural change processes could, for example,
+help better understand animal foraging behaviour [10] or enable the design of more effective
+policy interventions during infectious disease outbreaks [22]. However, to be useful, such
+models need to have tractable computational complexity and cost, while also maintaining
+tangible sets of observable inputs and outputs.
+In order to calibrate and validate the model to reproduce such real-world behaviours, there
+is a need for suitable behavioural data. However, because those data are difficult to collect,
+many existing models rely on assumptions with limited empirical support. Models that do
+incorporate behavioural data rely mainly on behavioural surveys [5, 9, 12, 18, 36], which are
+difficult to scale to larger populations and often characterise individuals’ behavioural intentions that are not necessarily consistent with their actual behaviours [28, 31]. Behavioural
+data capturing individuals’ actual actions provides a more accurate representation of realworld behaviours. For example, mobility data such as GPS trajectories from mobile phones
+can be readily collected under different scenarios and conditions [3, 17, 34]. Other indicators of behaviour such as television viewing duration [25] or home internet usage [35] can
+also help quantify ensembles of discrete individual choices. Developing models of individual
+decision making that can be calibrated to such ensemble data is important for ensuring that
+simulated behaviours are tangible and valid in the context of the collective behaviour of
+interest such as the endogenous response to infectious disease outbreaks.
+Beyond reproducing real-world behaviours, ensuring that the model parameters that gen17
+=============================
+erated such behaviours are identifiable from empirical data is also crucial when designing
+behavioural change models. Because models are often used to inform decision making, it is
+desirable to have full and explicit information on what drives a model’s dynamics to improve
+its interpretability and reliability. By using ABC to calibrate the model, we can characterise
+the posterior distributions of the model parameters and demonstrate the uncertainty in the
+model’s dynamics and predictions. Quantifying this model uncertainty could make the analysis and utilisation of models more robust and effective because it provides information on
+how to interpret their results and on which instances they should be relied on [11].
+Previous reviews of behavioural change models have also highlighted that many computational models are not informed by behavioural change theories which provide foundations
+for understanding, predicting, and influencing individual behaviours. Despite such theories
+being used in designing and implementing nationwide public health policies and disaster
+preparedness and response strategies [2, 21, 29], they are rarely incorporated into models
+that are also developed to support decision making in those scenarios [31]. We designed
+behaviour in our microsimulation model based on the COM-B model of behaviour change
+which states that capability (C), opportunity (O), and motivation (M) are the three key
+components that influence behaviour (B) [21]. Our proposed microsimulation model provides a simple computational representation of behaviour whose components can be mapped
+to those of the COM-B model, and which can be modified or extended to account for the
+multiple other factors described in psychological theories of behaviour change.
+Our study has several limitations. The first is that we only considered a binary set of actions, which many decision-making processes can be reduced to. However, the model can be
+extended to incorporate more than two actions using other decision functions like a softmax
+function [26]. The second limitation is that we used an aggregate behavioural measure to
+calibrate the model parameters. While those parameters may not be characteristic of each
+individual’s behaviour, our approach could be extended to represent ensembles of individuals
+with values of individual-level model parameters drawn from population-level hyperdistributions. In practical terms, the approach presented here can be viewed as a technique for
+building individual-level models that are consistent with ensemble observations. This approach is consistent with typical observables of real-world systems, which are often quantified
+in aggregate for subpopulations such as communities or demographic strata [3, 17, 25, 34].
+18
+=============================
+V. CONCLUSION
+In summary, we developed a simple yet extensible microsimulation model of behaviour
+change that is mechanistically adequate to simulate reversal learning. We calibrated the
+parameters of our model from empirical behavioural data using approximate Bayesian computation and validated that the model reproduces behaviours observed in single and serial
+reversal learning experiments given those parameters. This work is a step towards developing computational models of behaviour change whose parameters are fully identifiable from
+actual behavioural data and are grounded in psychological theories. Such models are essential for understanding and predicting how behavioural changes affect emergent real-world
+phenomena with better accuracy, reliability, and practicality.
+CODE A V AILABILITY
+The code used for this work is available at:https://github.com/rddelosreyes/abmbehaviour-change
+REFERENCES
+[1] Andrews, M.A.andBauch, C.T.(2015). DiseaseInterventionsCanInterferewithOneAnother
+through Disease-Behaviour Interactions.PLOS Computational Biology, 11(6):e1004291.
+[2] Angus, K., Cairns, G., Purves, R. I., Bryce, S., Macdonald, L., and Gordon, R. (2013).Systematic Literature Review to Examine the Evidence for the Effectiveness of Interventions That Use
+Theories and Models of Behaviour Change: Towards the Prevention and Control of Communicable Diseases: Insights into Health Communication. European Centre for Disease Prevention
+and Control, Stockholm.
+[3] Badr, H. S., Du, H., Marshall, M., Dong, E., Squire, M. M., and Gardner, L. M. (2020). Association between mobility patterns and COVID-19 transmission in the USA: A mathematical
+modelling study.The Lancet Infectious Diseases, 20(11):1247–1254.
+[4] Bauer, S. and Klaassen, M. (2013). Mechanistic models of animal migration behaviour – their
+diversity, structure and use.Journal of Animal Ecology, 82(3):498–508.
+19
+=============================
+[5] Bayham, J., Kuminoff, N. V., Gunn, Q., and Fenichel, E. P. (2015). Measured voluntary
+avoidance behaviour during the 2009 A/H1N1 epidemic.Proceedings of the Royal Society B:
+Biological Sciences, 282(1818):20150814.
+[6] Boussard, A., Buechel, S. D., Amcoff, M., Kotrschal, A., and Kolm, N. (2020). Brain size
+does not predict learning strategies in a serial reversal learning test.Journal of Experimental
+Biology, page jeb.224741.
+[7] Buechel, S. D., Boussard, A., Kotrschal, A., Van Der Bijl, W., and Kolm, N. (2018). Brain size
+affects performance in a reversal-learning test.Proceedings of the Royal Society B: Biological
+Sciences, 285(1871):20172031.
+[8] Collinson, S., Khan, K., and Heffernan, J. M. (2015). The Effects of Media Reports on Disease
+Spread and Important Public Health Measurements.PLOS ONE, 10(11):e0141423.
+[9] Durham, D. P. and Casman, E. A. (2012). Incorporating individual health-protective decisions
+into disease transmission models: A mathematical framework.Journal of The Royal Society
+Interface, 9(68):562–570.
+[10] Dyer, A., Dorin, A., Reinhardt, V., Garcia, J., and Rosa, M. (2014). Bee reverse-learning
+behavior and intra-colony differences: Simulations based on behavioral experiments reveal
+benefits of diversity.Ecological Modelling, 277:119–131.
+[11] Edeling, W., Arabnejad, H., Sinclair, R., Suleimenova, D., Gopalakrishnan, K., Bosak, B.,
+Groen, D., Mahmood, I., Crommelin, D., and Coveney, P. V. (2021). The impact of uncertainty
+on predictions of the CovidSim epidemiological code.Nature Computational Science, 1(2):128–
+135.
+[12] Fierro, A. and Liccardo, A. (2013). Lattice Model for Influenza Spreading with Spontaneous
+Behavioral Changes.PLoS ONE, 8(12):e83641.
+[13] Gauvin, L., Bajardi, P., Pepe, E., Lake, B., Privitera, F., and Tizzoni, M. (2021). Socioeconomic determinants of mobility responses during the first wave of covid-19 in italy: from
+provinces to neighbourhoods.Journal of The Royal Society Interface, 18(181):20210092.
+[14] Gozzi, N., Tizzoni, M., Chinazzi, M., Ferres, L., Vespignani, A., and Perra, N. (2021). Estimating the effect of social inequalities on the mitigation of COVID-19 across communities in
+Santiago de Chile.Nature Communications, 12(1):2429.
+20
+=============================
+[15] Grazzini, J., Richiardi, M. G., and Tsionas, M. (2017). Bayesian estimation of agent-based
+models. Journal of Economic Dynamics and Control, 77:26–47.
+[16] Hassett, T. C. and Hampton, R. R. (2017). Change in the relative contributions of habit
+and working memory facilitates serial reversal learning expertise in rhesus monkeys.Animal
+Cognition, 20(3):485–497.
+[17] Ilin, C., Annan-Phan, S., Tai, X. H., Mehra, S., Hsiang, S., and Blumenstock, J. E. (2021).
+Public mobility data enables COVID-19 forecasting and management at local and global scales.
+Scientific Reports, 11(1):13531.
+[18] Karimi, E., Schmitt, K., and Akgunduz, A. (2015). Effect of individual protective behaviors on
+influenza transmission: An agent-based model.Health Care Management Science, 18(3):318–
+333.
+[19] Le, N. M., Yildirim, M., Wang, Y., Sugihara, H., Jazayeri, M., and Sur, M. (2023). Mixtures
+of strategies underlie rodent behavior during reversal learning.PLOS Computational Biology,
+19(9):e1011430.
+[20] Leimar, O., Quiñones, A. E., and Bshary, R. (2024). Flexible learning in complex worlds.
+Behavioral Ecology, 35(1):arad109.
+[21] Michie, S., van Stralen, M. M., and West, R. (2011). The behaviour change wheel: A new
+method for characterising and designing behaviour change interventions.Implementation Science, 6(1):42.
+[22] Petherick, A., Goldszmidt, R., Andrade, E. B., Furst, R., Hale, T., Pott, A., and Wood, A.
+(2021). A worldwide assessment of changes in adherence to COVID-19 protective behaviours
+and hypothesized pandemic fatigue.Nature Human Behaviour, 5(9):1145–1160.
+[23] Poletti, P., Ajelli, M., and Merler, S. (2011). The Effect of Risk Perception on the 2009 H1N1
+Pandemic Influenza Dynamics.PLoS ONE, 6(2):e16460.
+[24] Rayburn-Reeves, R. M., Molet, M., and Zentall, T. R. (2011). Simultaneous discrimination
+reversal learning in pigeons and humans: Anticipatory and perseverative errors.Learning &
+Behavior, 39(2):125–137.
+[25] Springborn, M., Chowell, G., MacLachlan, M., and Fenichel, E. P. (2015). Accounting for
+behavioral responses during a flu epidemic using home television viewing. BMC Infectious
+Diseases, 15(1):21.
+21
+=============================
+[26] Sutton, R. S. and Barto, A. G. (2018).Reinforcement Learning: An Introduction. The MIT
+Press, second edition.
+[27] Van Der Vaart, E., Beaumont, M. A., Johnston, A. S., and Sibly, R. M. (2015). Calibration and
+evaluation of individual-based models using Approximate Bayesian Computation.Ecological
+Modelling, 312:182–190.
+[28] Verelst, F., Willem, L., and Beutels, P. (2016). Behavioural change models for infectious
+disease transmission: A systematic review (2010–2015).Journal of The Royal Society Interface,
+13(125):20160820.
+[29] West, R., Michie, S., Rubin, G. J., and Amlôt, R. (2020). Applying principles of behaviour
+change to reduce SARS-CoV-2 transmission.Nature Human Behaviour, 4(5):451–459.
+[30] Weston, D., Hauck, K., and Amlôt, R. (2018). Infection prevention behaviour and infectious
+disease modelling: A review of the literature and recommendations for the future.BMC Public
+Health, 18(1):336.
+[31] Weston, D., Ip, A., and Amlôt, R. (2020). Examining the application of behaviour change
+theories in the context of infectious disease outbreaks and emergency response: A review of
+reviews. BMC Public Health, 20(1):1483.
+[32] Xia, L., Master, S. L., Eckstein, M. K., Baribault, B., Dahl, R. E., Wilbrecht, L., and Collins,
+A. G. E. (2021). Modeling changes in probabilistic reinforcement learning during adolescence.
+PLOS Computational Biology, 17(7):e1008524.
+[33] Xiao, Y., Tang, S., and Wu, J. (2015). Media impact switching surface during an infectious
+disease outbreak. Scientific Reports, 5(1):7838.
+[34] Xiong, C., Hu, S., Yang, M., Luo, W., and Zhang, L. (2020). Mobile device data reveal
+the dynamics in a positive relationship between human mobility and COVID-19 infections.
+Proceedings of the National Academy of Sciences, 117(44):27087–27089.
+[35] Zachreson, C., Martino, E., Tomko, M., Shearer, F. M., Bentley, R., and Geard, N. (2021).
+Mapping home internet activity during COVID-19 lockdown to identify occupation related
+inequalities. Scientific Reports, 11(1):21054.
+[36] Zhong, W., Kim, Y., and Jehn, M. (2013). Modeling dynamics of an influenza pandemic with
+heterogeneous coping behaviors: Case study of a 2009 H1N1 outbreak in Arizona.Computational and Mathematical Organization Theory, 19(4):622–645.
+22

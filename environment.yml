@@ -1,0 +1,24 @@
+name: rag_conda
+channels:
+  - pytorch
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.10
+
+  # PyTorch (CPU, Windows-safe)
+  - pytorch=2.1
+  - cpuonly
+
+  # HF stack
+  - sentence-transformers=2.2.2
+  - transformers=4.36.2
+  - huggingface_hub=0.19.4
+
+  # Rest
+  - faiss-cpu
+  - pyarrow=14.0.2
+  - poppler
+  - pytesseract
+  - pdf2image
+  - pypdf

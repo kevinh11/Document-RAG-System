@@ -1,0 +1,4486 @@
+=============================
+Optimal rates for estimating the covariance kernel from
+synchronously sampled functional data
+Max Berger and Hajo Holzmann ∗
+Department of Mathematics and Computer Science
+Philipps-Universit¨ at Marburg
+{mberger, holzmann}@mathematik.uni-marburg.de
+Abstract
+We obtain minimax-optimal convergence rates in the supremum norm, including informationtheoretic lower bounds, for estimating the covariance kernel of a stochastic process which is
+repeatedly observed at discrete, synchronous design points. We focus on the supremum norm
+instead of the simpler L2 norm, since it corresponds to the visualization of the estimation
+error and forms the basis for the construction of uniform confidence bands. For dense design,
+assuming H¨ older-smooth sample paths we obtain the√n-rate of convergence in the supremum
+norm without additional logarithmic factors which typically occur in the results in the literature.
+Surprisingly, in the transition from dense to sparse design the rates do not reflect the twodimensional nature of the covariance kernel but correspond to those for univariate mean function
+estimation. Our estimation method can make use of higher-order smoothness of the covariance
+kernel away from the diagonal, and does not require the same smoothness on the diagonal
+itself. Hence, our results cover covariance kernels of processes with rough, non-differentiable
+sample paths. Moreover, the estimator does not use mean function estimation to form residuals,
+and no smoothness assumptions on the mean have to be imposed. In the dense case we also
+obtain a central limit theorem in the supremum norm, which can be used as the basis for the
+construction of uniform confidence sets. Extensions to estimating partial derivatives as well as
+to asynchronous designs are also discussed. Simulations and real-data applications illustrate the
+practical usefulness of the methods.
+Keywords. Covariance kernel, functional data, optimal rates of convergence, supremum norm, synchronously sample data
+1 Introduction
+Mean function and covariance kernel are the two most-important parameters of a stochastic process
+having finite second moments. Estimates of the covariance kernel of a repeatedly observed stochastic
+process allow to assess its variability, in particular through the associated principle component
+functions (Cai and Yuan, 2010; Hall and Hosseini-Nasab, 2009; Ramsay and Silvermann, 1998).
+Further, the smoothness of the paths of a Gaussian process is closely related to the smoothness of
+∗Corresponding author. Prof. Dr. Hajo Holzmann, Department of Mathematics and Computer Science, PhilippsUniversit¨ at Marburg, Hans-Meerweinstr., 35043 Marburg, Germany
+1
+arXiv:2407.13641v2 [math.ST] 1 Sep 2025
+=============================
+the covariance kernel on the diagonal (Azmoodeh et al., 2014). Therefore, estimates of the covariance
+kernel allow to draw conclusions on the path properties of the observed process.
+In the setting of functional data analysis, stochastic processes are repeatedly observed at discrete
+locations and potentially with additional observation errors (Wang et al., 2016; Cai and Yuan, 2011).
+A deterministic, synchronous design refers to fixed, non-random observation points which are equal
+across functions. It typically arises for machine recorded data, such as weather data at regular time
+intervals at weather stations. In contrast, in random, asynchronous designs observation points are
+realizations of independent random variables.
+Estimating the covariance kernel has been intensely investigated for random asynchronous design.
+Here, Li and Hsing (2010); Zhang and Wang (2016); Hall et al. (2006); Xiao (2020); Mohammadi and
+Panaretos (2024) obtain rates of convergence in L2 and also in the supremum norm under H¨ older
+smoothness assumptions on the covariance kernel. Cai and Yuan (2010) derive optimal rates in the
+random design setting under the assumptions that the sample paths of the process are contained in
+a particular reproducing kernel Hilbert space. Estimates of the covariance kernel from functional
+snippets under a semiparametric specification are obtained and analysed in Lin and Wang (2022).
+For fixed synchronous design there are fewer contributions. Cardot et al. (2013) give a consistency
+result in the supremum norm, and Xiao (2020) presents rates in L2 and in the sup-norm for spline
+estimators over H¨ older smoothness classes.
+In the present paper we comprehensively analyse estimates of the covariance kernel for fixed synchronous design. We obtain optimal rates of convergence in a minimax sense over H¨ older smoothness
+classes, including information-theoretic lower bounds. In our analysis we focus on the supremum
+norm instead of the simpler L2 norm, since it corresponds to the visualization of the estimation
+error and forms the basis for the construction of uniform confidence bands. In particular, for dense
+design we obtain the √n rate of convergence in the supremum norm and also the associated central
+limit theorem without the additional logarithmic factors, which are prevalent in the literature (Xiao,
+2020; Li and Hsing, 2010; Zhang and Wang, 2016; Mohammadi and Panaretos, 2024). Our method
+can make use of higher-order smoothness of the covariance kernel away from the diagonal, and does
+not require the same amount of smoothness on the diagonal itself. Thus, as in Mohammadi and
+Panaretos (2024) our results apply to covariance kernels of processes with relatively rough, in particular non-differentiable sample paths. Notably, our estimator does not require mean estimation and
+forming residuals. Hence virtually no smoothness assumptions on the mean function are required,
+in contrast to e.g. Xiao (2020). In the transition from dense to sparse design the optimal rates
+that we obtain do not reflect the two-dimensional nature of the covariance kernel but correspond to
+those for univariate mean function estimation as recently obtained in Berger et al. (2025). A similar
+phenomenon has been observed in Cai and Yuan (2010); Hall et al. (2006) but for somewhat different
+settings. The matching lower bounds, in particular in the sparse-to-dense transition regime, require
+technically involved arguments.
+The paper is organized as follows. In Section 2 we introduce the model as well as our estimator,
+a modification of the local polynomial estimator restricted to observation pairs above the diagonal.
+Section 3 contains our main results: upper and matching lower bounds for the rate of convergence in
+the supremum norm. These are complemented by a central limit theorem in the space of continuous
+functions in Section 3.3. In Section 4 we discuss extensions of our method to estimating partial
+derivatives of the covariance kernel, as well as to asynchronous designs, in which a preliminary
+estimate of the mean is required.
+Section 5 contains simulations and a real-data application. In the simulations in Section 5.1
+we investigate the effect of the choice of the bandwidth and propose a cross-validation scheme
+for bandwidth selection. Further we simulate the contribution to the sup-norm error of various
+components in the error decomposition, thus illustrating our theoretical analysis. Moreover we
+2
+=============================
+demonstrate numerically the need to leave out empirical variances of the data points and to restrict
+smoothing to the upper triangle for covariance kernels which are not globally smooth. In Section
+5.2 we provide an application to a data set of daily temperature series, and discuss how estimates of
+the standard deviation curves and the correlation functions vary over the year. Section 6 concludes.
+Proofs of the main results are gathered in Section 7. The supplementary appendix contains further
+technical material. An R package biLocPol can be found on Github, together with the R-Code used
+for the data in this paper.
+We conclude the introduction by introducing some relevant notation. For sequences ( pn), (qn)
+tending to infinity, we write pn ≲ qn, if pn = O (qn), pn ≃ qn if pn ≲ qn and qn ≲ pn, and pn ≪∼ qn,
+if pn = o(qn). OP,h∈(h1,h0] denotes stochastic convergence uniformly for h ∈ (h1, h0]. Finally, ∥ · ∥∞
+denotes the supremum norm, where the domain becomes clear from the context.
+2 The model, smoothness classes and linear estimators
+Let the observed data ( Yi,j, xj) be distributed according to the model (Berger et al., 2025; Cai and
+Yuan, 2011)
+Yi,j = µ(xj) + Zi(xj) + ϵi,j , i = 1, . . . , n , j = 1, . . . , p , (1)
+where Yi,j are real-valued response variables and the xj ∈ [0, 1] are known non-random design points
+with x1 < . . . < x p.The processes Z1, . . . , Zn are i.i.d. copies of a mean-zero, square integrable
+random process Z with an unknown covariance kernel
+Γ(x, y) = E[Z(x) Z(y)], x, y ∈ [0, 1],
+the estimation of which we shall focus on in this paper. The errors ϵi,j are independent with mean
+zero and are also independent of the Zi, and the mean function µ is unknown. The number of design
+points p ..= pn as well as the design points xj = xj(p, n) themselves depend on the number n of
+functions which are observed.
+Following the ideas in Mohammadi and Panaretos (2024), by symmetry Γ( x, y) = Γ( y, x) it
+suffices to estimate Γ on the upper triangle
+T ..= {(x, y) ∈ [0, 1]2 | x ≤ y}. (2)
+As estimator for Γ at ( x, y) ∈ T we consider
+ˆΓn(x, y; h) ..=
+pX
+j<k
+wj,k(x, y; h) zj,k;n, where zj,k;n ..= 1
+n − 1
+nX
+i=1
+ 
+Yi,jYi,k − ¯Yn,j ¯Yn,k
+
+(3)
+with ¯Yn,j = n−1Pn
+i=1 Yi,j, j, k ∈ {1, . . . , p}. The are the entries of the empirical covariance matrix;
+h > 0 is a bandwidth parameter and wj,k(x, y; h) = wj,k;p(x, y; h; x1, . . . , xp) are weights which
+satisfy the assumptions listed in Section 3. Note that we leave out the diagonal ( j = k) in order
+to avoid bias induced by the squared errors ϵ2
+i,j, and furthermore that following Mohammadi and
+Panaretos (2024) we build the estimator with observation pairs above the diagonal j < k to avoid
+the potential lower smoothness of the covariance kernel on the diagonal. Let us also stress that the
+estimator does not require an estimator ˆµn of the mean function µ to form residuals Yi,j − ˆµn(xj).
+Indeed, the entries zj,k;n of the empirical covariance matrix and hence ˆΓn(x, y; h) are independent of
+3
+=============================
+µ. Therefore no assumptions on µ are required, see also the discussion in Remark 5. For x′, y′ ∈ [0, 1]
+with x′ > y ′ we simply set ˆΓn(x′, y′; h) := ˆΓn(y′, x′; h). Then
+ˆΓn(·; h) − Γ
+
+∞ = sup
+x,y∈[0,1]
+ˆΓn(x, y; h) − Γ(x, y)
+ = sup
+(x,y)∈T
+ˆΓn(x, y; h) − Γ(x, y)
+,
+so that we may focus on the analysis of the estimator on T .
+Example 1 (Local polynomial estimator) . We shall show that restricted bivariate local polynomial
+estimators of order m ∈ N0, that is the first coordinate ( ˆϑ(x, y))1 of the vector
+ˆϑ(x, y) = argmin
+ϑ
+pX
+j<k
+
+zj,k;n − ϑ⊤Um
+
+(xj − x)/h
+(xk − y)/h
+ 2
+K
+
+(xj − x)/h
+(xk − y)/h
+
+, x ≤ y, (4)
+are linear estimators under mild assumptions and satisfy our requirements in Assumption 1 in the
+next section. Here, K is a bivariate non-negative kernel, h > 0 is a bandwidth and Um : R2 → RNm
+with Nm ..= (m+1)(m+2)
+2 is a vector containing the monomials up to order m, with the constant as
+first entry, that is
+Um(u1, u2) ..=
+ 
+1, P1(u1, u2), . . . , Pm(u1, u2)
+⊤
+, u 1, u2 ∈ [0, 1] ,
+where
+Pl(u1, u2) ..=
+ ul
+1
+l! , ul−1
+1 u2
+(l − 1)! , ul−2
+1 u2
+2
+(l − 2)!2! , . . . , ul
+2
+l!
+
+, u 1, u2 ∈ [0, 1] .
+Now let us turn to the assumptions that we impose on the process Z and its covariance function.
+A function f : T → R is H¨ older-smooth with orderγ > 0 if for all indices s = (s1, s2) ∈ N2
+0 with
+|s| = s1 + s2 ≤ ⌊ γ⌋ = max {k ∈ N0 | k < γ } =.. k, the partial derivatives Dsf(w) = ∂s1
+1 ∂s2
+2 f(v),
+v ∈ T exist and if the H¨ older-norm given by
+∥f ∥H,γ;T
+..= max
+|s|≤k
+sup
+v∈T
+|Dsf(v)| + max
+|s|=k
+sup
+v,w∈T, v ̸=w
+|Dsf(v) − Dsf(w)|
+∥v − w∥γ−k
+∞
+is finite. Define the H¨ older class with parametersγ > 0 and L > 0 on T by
+HT (γ, L) =
+
+f : T → R | ∥f ∥H,γ;T ≤ L
+	
+. (5)
+For a function f on [0 , 1]2, ∥f ∥H,γ;[0,1]2 and H[0,1]2(γ, L) are defined analogously. Note that a
+symmetric function f on [0 , 1]2, if restricted to T can be contained in HT (γ, L) for γ > 1 even
+if f is not partially differentiable on the diagonal of [0 , 1]2 and hence not H¨ older smooth of order
+greater than 1 on [0 , 1]2. Indeed, while f ∈ H T (γ, L) for γ ≤ 1 implies f ∈ H[0,1]2(γ, 2 L), for γ > 1
+it only implies f ∈ H [0,1]2(1, 2 L). For covariance functions of second order stochastic processes,
+roughly speaking existence of the partial derivatives up to order 2 k of the covariance kernel of a
+centered Gaussian process in a neighborhood of the diagonal of [0 , 1]2 implies that the paths are
+a.s. differentiable in mean square of order k, which together with some small additional assumptions
+implies that the paths are a.s.k-times continuously differentiable (Aza¨ ıs and Wschebor, 2009, Section
+1.4). Thus, as stressed in Mohammadi and Panaretos (2024) processes with relatively rough sample
+paths such as the Brownian motion do not have covariance kernels which are smooth on [0 , 1]2.
+However, as is the case for Brownian motion, these kernels can still be smooth on T , and our
+estimator will be able to make use of higher order smoothness of Γ restricted to T .
+4
+=============================
+For the process Z we further assume that E[Z(0)4] < ∞ and that the paths are H¨ older continuous
+of some potentially low order: there exists 0 < β ≤ 1 and a random variable M = MZ > 0 with
+E[M4] < ∞ such that
+Z(x) − Z(y)
+ ≤ M |x − y|β, x, y ∈ [0, 1] almost surely. (6)
+Given CZ > 0 and 0 < β0 ≤ 1, we consider the class of processes
+P(γ) ..= P(γ; L, β0, CZ) =
+
+Z : [0, 1] → R centered random process | ∃ β ∈ [β0, 1] and M
+s.th. E[M4] + E[Z(0)4] ≤ CZ, (6) holds and Γ |T ∈ H T (γ, L)
+	
+. (7)
+Example 2 (Gaussian processes) . If Z has covariance function Γ which satisfies Γ |T ∈ H T (γ, L),
+then
+dZ(x, y) ..= E
+
+(Z(x) − Z(y))2
+≤
+Γ(x, y) − Γ(x, x)
+ +
+Γ(x, y) − Γ(y, y)
+
+≤ 2 L |x − y|min(γ,1)
+by using the mean value theorem in case γ > 1. Hence Theorem 1 in Azmoodeh et al. (2014)
+implies that for a (centered) Gaussian process Z with Γ |T ∈ H T (γ, L) the sample paths satisfy (6)
+for each β < min(γ, 1)/2, and the fourth moment of the H¨ older constantM can be bounded in terms
+of β, γ and L. Since the rate of convergence for estimating Γ will not depend on β0, our results
+therefore also apply to the class
+PG(γ) ..= PG(γ; L) =
+
+Z : [0, 1] → R centered Gaussian process | Γ|T ∈ H T (γ, L)
+	
+. (8)
+3 Optimal rates of convergence for covariance kernel estimation and asymptotic normality
+3.1 Upper bounds
+To derive the upper bounds consider the following assumptions on the weights of the linear estimator
+in (3), on the distribution of the errors and on the design.
+Assumption 1. There is a c > 0 and a h0 > 0 such that for sufficiently large p, for the weights
+wj,k(x, y; h) the following holds for all h ∈ (c/p,h0] for constants C1, C2 > 0 which are independent
+of n, p, h and (x, y) ∈ T .
+(W1) The weights reproduce polynomials of a degree ζ ≥ 0, that is for (x, y) ∈ T ,
+pX
+j<k
+wj,k(x, y; h) = 1 ,
+pX
+j<k
+(xj − x)r1(xk − y)r2 wj,k(x, y; h) = 0 ,
+for r1, r2 ∈ N0 s.t. 1 ≤ r1 + r2 ≤ ζ.
+(W2) We have wj,k(x, y; h) = 0 if max(|xj − x|, |xk − y|) > h with (x, y) ∈ T .
+(W3) For the absolute values of the weights it holds maxj<k
+wj,k(x, y; h)
+ ≤ C1(p h)−2, x ≤ y.
+5
+=============================
+(W4) For a Lipschitz constant C2 > 0 it holds that
+wj,k(x, y; h) − wj,k(x′, y′; h)
+ ≤ C2
+(p h)2
+max(|x − x′|, |x − y′|)
+h ∧ 1
+
+, x ≤ y, x ′ ≤ y′ .
+These are checked in Section C of the supplementary appendix for the restricted form of the
+local polynomial weights of Example 1 for designs with a continuous, non-zero design density, see
+Assumption 5 in the supplement.
+Assumption 2 (Sub-Gaussian errors). The random variables {ϵi,j | 1 ≤ i ≤ n, 1 ≤ j ≤ p} are
+independent and independent of the processes Z1, . . . , Zn. Further we assume that the distribution
+of ϵi,j is sub-Gaussian, and setting σ2
+ij
+..= E[ϵ2
+i,j] we have that σ2 ..= supn maxi,j σ2
+ij < ∞ and that
+there exists κ ≥ 1 such that κ2σ2
+i,j is an upper bound for the squared sub-Gaussian norm of ϵi,j.
+Assumption 3 (Design Assumption). There is a constant C3 > 0 such that for each x ∈ T and
+h > 0 we have that
+card
+
+j ∈ {1, . . . , p} | xj ∈ [x − h, x + h]
+	
+≤ C3 p h .
+Assumption 3, which is from Tsybakov (2009, Assumptions (LP), p. 37), implies that an hneighborhood of any x ∈ [0, 1] can only contain up to order p h design points. It is satisfied for
+designs with a Lipschitz-continuous design density (Berger et al., 2025, Lemma 7). When additionally
+imposing high-level assumptions on the weights in (3) which we collect in Assumption 1, Assumption
+3 can be used to bound the variance of the estimator. The construction of appropriate weights, see
+Section C of the supplementary appendix, requires stronger design assumptions. There we use
+designs with a continuous, non-zero design density, see Assumption 5 in the supplement, which also
+implies a lower bound on the number of design points in h-neighborhoods.
+Theorem 1. Consider model (1) under Assumptions 3 and 2. Suppose that for given γ > 0 the
+weights in the linear estimator ˆΓn(·; h) for the covariance kernel Γ in (3) satisfy Assumption 1 with
+ζ = ⌊γ⌋. Then for 0 < β0 ≤ 1 and L, CZ > 0 we have that
+sup
+h∈(c/p,h0]
+sup
+Z∈P(γ;L,β0,CZ)
+a−1
+n,p,hE
+hˆΓn(·; h) − Γ
+
+∞
+i
+= O(1) ,
+where
+an,p,h = max
+
+hγ,
+log(h−1)
+n p h
+1/2
+, n−1/2
+
+. (9)
+Hence by setting h⋆ ∼ max
+
+c/p,
+
+log(n p)
+n p
+ 1
+2γ+1
+
+we obtain
+sup
+Z∈P(γ;L,β0,CZ)
+E
+hˆΓn(·; h⋆) − Γ
+
+∞
+i
+= O
+
+max
+
+p−γ,
+log(n p)
+n p
+ γ
+2γ+1
+, n−1/2
+
+. (10)
+Furthermore, in both upper bounds the class P(γ) = P(γ; L, β0, CZ) can be replaced by PG(γ) =
+PG(γ; L) in (8).
+The proof is given in Section 7.1.
+6
+=============================
+Remark 3 (Comments on the assumptions and the rate of convergence) . The rate in (10) consists
+of a discretization bias p−γ, which dominates the rate in the sparse regime for relatively small p;
+the 1 /√n rate arising from the contribution of the processes Zi dominating in the dense regime
+with large p, as well as the intermediate term involving the errors which is specific to the use of
+the supremum norm. To achieve the parametric 1 /√n-rate without additional logarithmic terms, in
+contrast to e.g. Li and Hsing (2010); Zhang and Wang (2016) we additionally require some H¨ older
+smoothness for the sample paths in (6). Overall (10) is analogous to the rate obtained for the
+mean function in one dimension d = 1 in Berger et al. (2025). Somewhat surprisingly, the fact
+that ˆΓn(x, y; h) is a bivariate function neither influences the rate arising from the discretization
+bias p−γ nor that from the observation errors, (log( n p)/(n p))γ/(2γ+1), where a factor 2 γ + 2 would
+be expected in the denominator of the exponent. This seems to be an improvement of the rates
+of covariance kernel estimation obtained in Li and Hsing (2010); Zhang and Wang (2016), and is
+reminiscent of the one-dimensional rates obtained in Cai and Yuan (2010); Hall et al. (2006) for the
+principal component functions. Let us mention that this improvement comes at the cost of assuming
+sub-Gaussian errors in Assumption 2, which is more restrictive than the moment assumptions used
+e.g. in Li and Hsing (2010); Zhang and Wang (2016). Overall, the discussions regarding the regimes
+in the rate (10) as well as a choice of h independently of the smoothness γ from Berger et al. (2025,
+Remarks 4 and 5) apply to this setting as well.
+Remark 4 (Error decomposition and proof techniques) . In Lemma 7 in the appendix we derive an
+error decomposition of the form
+ˆΓn(x, y; h) − Γ(x, y) =
+pX
+j<k
+wj,k(x, y; h)
+ 
+Γ(xj, xk) − Γ(x, y)
+
++
+pX
+j<k
+wj,k(x, y; h) 1
+n
+nX
+i=1
+ϵi,jϵi,k (11)
++
+pX
+j<k
+wj,k(x, y; h) 1
+n
+nX
+i=1
+ 
+Zi(xj)Zi(xk) − Γ(xj, xk)
+
++
+pX
+j<k
+wj,k(x, y; h) 1
+n
+nX
+i=1
+ 
+Zi(xj)ϵi,k + Zi(xk)ϵi,j
+
++ higher order terms
+=.. A1 + A2 + A3 + A4 + higher order terms.
+The term A1 in (11) is bounded by hγ by using the property (W1) of the weights and standard
+estimates. The term A3 in (11) induces the 1 /√n rate by using
+E
+
+∥n−1Pn
+i=1 Zi(·)Zi(·) − Γ∥∞
+
+= O(n−1/2) as well as the boundedness of sums of absolute values
+of the weights. The term A2 involving products of errors is analyzed using the Hanson-Wright
+inequality and can be bounded by (log( h−1)/(n (p h)2))1/2, and since p−1 ≲ h is negligible. Intuitively, apart from the logarithmic factor this arises from weighted averaging of order ( p h)2 terms
+n−1Pn
+i=1 ϵi,jϵi,k, which themselves are of order 1 √n and approximately independent. Finally, the
+intermediate term A4 which captures the interplay between processes and errors gives the rate
+(log(h−1)/(n p h))1/2, resulting in the overall bound (9). Intuitively, averaging the Zi gives a n−1/2,
+and the sum over the weights effecting the errors is an average of order ( p h) terms, resulting in
+p h)−1/2. These effect the rate multiplicatively by independence of Zi and the errors ϵi,k. A
+detailed proof is contained in Section 7.
+Remark 5 (Effect of mean function estimation) . The mean function µ cancels out when forming
+the empirical covariance matrix in (3). Therefore, formally no assumptions are required on µ, and
+we could of course include a sup µ in the statements of the upper bounds. This is in contrast
+7
+=============================
+to most approaches in the literature which rely on an initial estimate of the mean and forming
+residuals (Zhang and Wang, 2016; Li and Hsing, 2010; Xiao, 2020). However, this feature seems
+to be particular to the synchronous design that we consider. If design points are asynchronous, it
+appears that also estimating the mean cannot be avoided. In Section 4.2 and in Section E of the
+supplementary appendix we give an extension of our method to this situation. However, the precise
+effect of mean function estimation on covariance kernel estimation in a minimax sense, similar to
+nonparametric variance function estimation in nonparametric regression (Wang et al., 2008), has to
+the best of our knowledge not been investigated in the literature. Also note that the observed sample
+paths µ + Zi include the mean, and H¨ older-continuity of these paths requires H¨ older-continuity of
+the mean µ.
+3.2 Lower Bounds
+Now let us turn to corresponding lower bounds. Intuitively since covariance kernel estimation should
+be at least as hard as mean function estimation, and since the rate in (10) corresponds to the optimal
+rate for mean function estimation in one dimensions d = 1 (Berger et al., 2025), optimality of the
+rates is not surprising. However, the proofs in particular for the intermediate term in (10) are much
+more involved than for the mean function.
+Theorem 2. Assume that in model (1) the errors ϵi,j are i.i.d. N (0, σ2
+0) - distributed, σ2
+0 > 0. Then
+setting
+an,p = max
+
+p−γ,
+log(n p)
+n p
+ γ
+2γ+1
+, n−1/2
+
+we have that
+lim inf
+n,p→∞
+inf
+ˆGn,p
+sup
+Z∈PG(γ;L)
+a−1
+n,p E
+h ˆGn,p − Γ
+
+∞
+i
+> 0 ,
+where the infimum is taken over all estimators ˆGn,p of Γ.
+The proof is provided in Section 7.2.
+3.3 Asymptotic normality
+To derive the asymptotic normality of the estimator (3) we need the following smoothness assumption
+on the forth moment function.
+Assumption 4 (Forth moment function). The forth moment function
+R(x, y, s, t) ..= E[Z(x)Z(y)Z(s)Z(t)] − Γ(x, y)Γ(s, t), x, y, s, t ∈ [0, 1] , (12)
+of the process Z is H¨ older smooth of some positive order: R ∈ H[0,1]4(ζ, ˜L) for some 0 < ζ ≤ 1 and
+˜L > 0.
+Theorem 3. In model (1) under Assumptions 2 and 4, consider the linear estimator in (3) with
+weights satisfying Assumption 1 with ζ = ⌊γ⌋. Further suppose that for some δ > 0 we have that
+p ≳ n1/(2γ) log(n)1+2δ. Then for all sequences of smoothing parameters hn for which
+hn ∈ Hn ..=
+
+log(n)1+δ/p , n −1/(2γ) log(n)−δ
+, n ∈ N,
+it holds that √n
+  ˆΓn(·; hn) − Γ )
+D
+→ G ( 0, R), (13)
+where G is a real-valued Gaussian process on [0, 1]2 with covariance operator R given in (12).
+8
+=============================
+The proof is deferred to Section B in the supplementary appendix.
+Remark 6. The asymptotic covariance operator R is as in the case with continuous and error-free
+observations, see e.g. Dette et al. (2020, Theorem 2.1).
+4 Extensions to derivative estimation and asynchronous designs
+4.1 Derivative estimation
+Local polynomial estimators also yield estimates of derivatives. Derivative estimation of the mean
+function in model (1) is discussed in Berger and Holzmann (2025).
+Suppose that Γ ∈ H T (γ, L), s = (s1, s2) ∈ N2
+0 with |s| ≤ ⌊ γ⌋, and we aim to estimate the partial
+derivative Ds of order s of Γ when restricted to the upper triangle T . To this end, linear estimators
+can be set up analogously to (3) as
+ˆΓ(s)
+n,p(x, y; h) ..=
+pX
+j<k
+w(s)
+j,k(x, y; h) zj,k;n, (x, y) ∈ T , (14)
+where the weights now reproduce the partial derivative of bivariate polynomials of order s. A
+particular estimator arises from the restricted bivariate local polynomials in Example 1 of order at
+least |s|, where the coordinate corresponding to s in ˆϑ(x, y) is chosen and multiplied by h−|s| to yield
+the estimator. Precise assumptions and upper bounds for the rates of convergence are presented in
+the supplementary appendix, Section D, while proofs can be found in Berger (2025).
+As applications of derivative estimation of Γ, if the process Z has continuously differentiable
+sample paths, then under some additional regularity (e.g. Gaussianity) the derivative process Z ′ has
+covariance kernel∂1∂2Γ. See also Dai et al. (2018) for a discussion relating to the principle component
+basis functions of the covariance kernel ∂1∂2Γ of Z ′. In particular, the variance function of Z ′ is
+given by Var(Z ′(x)) = ∂1∂2Γ(x, x), which occurs e.g. in the construction of uniform confidence bands
+based on the Kac-Rice formula (Liebl and Reimherr, 2023).
+Moreover, estimates of the partial derivatives of Γ can be used to assess differentiability of the
+sample paths of Z as follows. Suppose that Z is a-priori only assumed to be H¨ older-continuous
+as in (6), and that Γ ∈ H T (γ, L) with γ > 1. Then the partial derivatives ∂1Γ and ∂2Γ of Γ restricted to T can be estimated using (14). Now if Γ is actually smooth also on the diagonal, so that
+Γ ∈ H[0,1]2(γ, L), then using the symmetry of Γ it can be checked that ∂1Γ(x, x) = ∂2Γ(x, x). Therefore, comparing the restricted estimates ˆΓ(1,0)
+n,p (x, x; h) and ˆΓ(0,1)
+n,p (x, x; h) allows to check whether a
+covariance kernel Γ ∈ H T (γ, L) is globally differentiable. But differentiability of the sample paths of
+Z implies (under some regularity) global differentiability of the covariance kernel, so this also gives
+a method to assess the former property. For further discussion and an application see Berger and
+Holzmann (2025, Sections 2.3, 3.2).
+4.2 Asynchronous designs
+We briefly discuss how our estimation approach may be extended to an asynchronous design, in
+which the non-random design points xi,1 < . . . < x i,p may differ for each row i. For notational
+simplicity we assume the same number p in each row, but extensions to pi depending on i would
+9
+=============================
+be possible. As an estimator for Γ we consider an average of row-wise estimates centered at the
+estimated mean,
+ˆΓa
+n,p(x, y; h) = 1
+n
+nX
+i=1
+pX
+j<k
+wi;j,k(x, y; h)ˆzj,k;i, ˆzj,k;i =
+ 
+Yi,j − ˆµ(xi,j)
+ 
+Yi,k − ˆµ(xi,k)
+
+. (15)
+Here ˆµ is some preliminary estimate of the mean, as e.g. discussed in Berger et al. (2025, Section
+7), and the weights wi;j,k(x, y; h) = wi;j,k(x, y; xi,1, . . . , xi,p, h) are assumed to satisfy the conditions
+of Assumption 1 with constants that are uniform in i. These may be obtained by applying the
+restricted local polynomial approach of Example 1 separately for each i, with zj,k;n replaced by
+ˆzj,k;i. In the supplementary appendix, Section E, we analyze this estimator, and in particular show
+that if ˆµ is formed independently of the data Yi,j used in (15) (say by sample splitting, which does
+not effect the rates but of course the constants), then we retain the upper bound an,p,h in (9) for
+the sup-norm distance with an additional term ∥ˆµ − µ∥2
+∞. Thus the estimation effect of the mean
+only effects the upper bound quadratically, and therefore is negligible except in the relatively sparse
+case with small p compared to n, and a mean function which is much rougher than the covariance
+kernel.
+5 Simulations and real-data illustration
+In this section we present simulation results for our methods and give a real-data application. First
+in Section 5.1 we illustrate the finite sample effect of the choice of the bandwidth and propose
+and investigate a cross validation procedure to select a bandwidth. Further we simulate the size
+in the sup-norm of the terms in the error decomposition in (11) which the rate in Theorem 1
+relies on. Finally we compare the proposed estimator which uses only the empirical covariances
+above the diagonal to a more conventional bivariate local polynomial estimator which still leaves
+out the diagonal terms to reduce variability resulting from the errors but otherwise smooths over
+the diagonal. In Section 5.2 we give an illustration to daily temperature curves in Nuremberg, in
+which we show how standard deviation and correlation functions resulting from our estimate of the
+covariance vary over the year. The R-code regarding the simulations and the real data examplae can
+be found in the Github repository mbrgr/Optimal-Rates-Covariance-Estimation-in-FDA. The
+implementation of the calculation of the weights of the bivariate local polynomial estimator and
+the estimator itself can be found in the biLocPol package, which is also available on Github in the
+repository mbrgr/biLocPol.
+5.1 Simulations
+For most of the simulations we consider the Ornstein-Uhlenbeck process
+Zt = σ
+Z t
+0
+exp(−θ (t − s)) dBs
+with parameters θ = 3 and σ = 2, and where ( Bs)s≥0 is a standard Brownian motion. It has
+covariance kernel given by
+ΓOU(s, t) = σ2
+2 θ
+ 
+exp(−θ |t − s|) − exp(−θ (s + t))
+
+, (16)
+10
+=============================
+which has a kink on the diagonal. The mean function µ in model (1) is set to 0 since it is ancillary in
+forming the estimator, and the errors ϵi,j are centered, normally distributed with standard deviation
+σϵ = 0.75. The grid points are equidistant at xj = (j − 1/2)/p, j = 1, . . . , p.
+Figure 1 contains two plots of the covariance kernel in (16) together with a scatter plot (xj, xk, zj,k)
+of the empirical covariances zj,k = (n − 1)−1Pn
+i=1(Yi,jYi,k − ¯Yj ¯Yk), 1 ≤ j, k ≤ p of the observations,
+for a particular sample with p = 40 and n = 100. One observes that the covariance kernel (16) is
+not smooth on the diagonal, and that the empirical covariances deviate strongly from the underlying
+covariance kernel on the diagonal due to the additional variance from the observation errors ϵi,j.
+For this sample, our variant of the local polynomial estimator (4) of order m = 1 (local linear) with
+bandwidth h = 0 .3 is displayed in Figure 2a together with the true underlying covariance kernel.
+For comparison in Figure 2b we display the result for the estimator
+ˆΓ̸=
+n (x, y; h) ..= 1
+n − 1
+nX
+i=1
+pX
+j̸=k
+wj,k(x, y; h)
+ 
+Yi,jYi,k − ¯Yn,j ¯Yn,k
+
+, (17)
+with local polynomial weights, which only excludes empirical variances but otherwise smooths over
+the diagonal. We again use m = 1 (local linear) and h = 0.2. This estimator displays a substantial
+bias due to the kink of the true covariance kernel along the diagonal.
+(a) Front view.
+ (b) Back view.
+Figure 1: Covariance kernel Γ OU in (16) with parameters θ = 3 and σ = 2. The scatter plot shows
+(xj, xk, zj,k) with p = 40 and n = 100, and normally distributed errors with standard deviation 0.75.
+The influence of the additional error variance is clearly visible on the diagonal of the covariance
+kernel.
+11
+=============================
+(a) Estimation with ˆΓ100,40(·; 0.3).
+ (b) Estimation with ˆΓ̸=
+100,40(·; 0.2).
+Figure 2: Comparison of the estimators (blue to red plane) ˆΓ100,40(·; 0.3) and ˆΓ̸=
+100,40(·; 0.2), both with local
+linear weights, of the covariance kernel Γ OU (green) based on the observations of Figure 1.
+Bandwidth selection
+First we investigate the effect of bandwidth selection on the performance of our variant (4) of the
+local polynomial estimator, where we restrict ourselves to order m = 1, for sample size n = 400
+and p ∈ { 15, 25, 50, 75, 100}. For each value of p we use N = 1000 repetitions and calculate the
+supremum norm error of ˆΓn,p for h varying over a grid of bandwidths up to 1. The results are
+displayed as curves in h in Figure 3. Similar results for n = 50, n = 100 and n = 200 are given in
+the supplementary material (Berger and Holzmann, 2024, Figure 2). One observes that smoothing
+is an important part of estimation but should not be overdone. In our setting, for n = 400 the
+bandwidths that lead to the smallest overall error become slightly smaller with increasing p and are
+always between 0.2 and 0 .4.
+Next we investigate a K-fold cross validation procedure for selecting h. We proceed as follows:
+The n observed curves are split randomly into K groups of approximately the same size. One of the
+groups is used as test data from which we calculate the empirical covariance matrix (Ztest,r
+jk )j,k=1,...,p.
+The empirical covariance matrix ( Ztrain,−r
+jk )j,k=1,...,p, r = 1 , . . . , K, based on the remaining K − 1
+groups will be used as input data to our estimator. The procedure requires a grid of bandwidths hl,
+l = 1, . . . , m and for every bandwidth hl we evaluate the local polynomial estimator in (4) K-times
+with each group once as the test set. We take the mean of the K sup norm errors for each bandwidth
+12
+=============================
+0.0
+0.2
+0.4
+0.6
+0.8
+0.25 0.50 0.75 1.00
+h
+sup.err scaled
+p
+15
+25
+50
+75
+100
+n = 400
+Figure 3: Scaled supremum norm error
+∥ˆΓn,p − ΓOU∥∞/∥ΓOU∥∞ of our estimator with
+m = 1 for estimating the covariance kernel of the
+OU-process (16) with different bandwidths h.
+0.00
+0.25
+0.50
+0.75
+1.00
+15 25 50 75 100
+p
+h
+p
+15
+25
+50
+75
+100
+n = 400
+Figure 4: Boxplots of the selected bandwidths with
+the five-fold cross validation procedure in the simulation setup of Figure 3.
+hl,
+CV(hl) = 1
+K
+KX
+r=1
+max
+1≤j<k≤p
+ˆΓn,p(xj, xk; hl, Ztrain,−r
+j,k ) − Ztest,r
+j,k
+ .
+Finally we choose the bandwidth with the minimal average sup-norm error,
+hcv = argmin
+
+CV(hl) | hl, l = 1, . . . , m
+	
+.
+We repeat this procedure N = 1000 times for n = 400 and each p ∈ {15, 25, 50, 75, 100}. The results
+are displayed in Figure 4. Overall, when compared to the optimal bandwidths visible in Figure 3, the
+cross-validation procedure chooses reasonable but somewhat large bandwidths, which may reflect
+the additional variability from the estimate in the test data.
+Contribution of terms in the error decomposition
+Next we empirically examine the order that the various terms in the error decomposition (11) have
+in the supremum norm. Again for each combination of n ∈ {100, 200, 400} and p ∈ {15, 25, 50, 100}
+we simulate N = 1000 repetitions, where we use optimal bandwidths hn,p for the overall supremumnorm error determined by a grid search. The results are displayed in Figure 5. Overall, the main
+contribution to the sup-norm error is from the term involving the processes Zi, which of course
+decays in n but is not sensitive to p. The other terms also decrease somewhat with increasing p.
+Note that individual errors do not add up to but exceed the overall error. This is plausible since
+they correspond to individual terms in an upper bound for the overall sup-norm error that arises
+from (11) by applying the triangle inequality.
+Comparison of ˆΓn and ˆΓ̸=
+n in (17)
+Finally let us compare our estimator ˆΓn in more detail with the estimator ˆΓ̸=
+n in (17) which uses
+smoothing over the diagonal. In addition to the Ornstein-Uhlenbeck process which has a kink on
+13
+=============================
+15 25 50 100
+100 200 300 400 100 200 300 400 100 200 300 400 100 200 300 400
+0.00
+0.25
+0.50
+0.75
+1.00
+n
+sup.error
+term
+dsc
+eps
+mix
+prc
+sup
+Figure 5: Error Decomposition of ∥ˆΓn − ΓOU∥∞/∥ΓOU∥∞ where dsc is (19), eps is (18), mix is (21), prc is
+(20) and sup is the overall supremum error of the estimator. The terms in (22) are not included.
+(a) Estimation with ˆΓ100,40(·; 0.2).
+ (b) Estimation with ˆΓ̸=
+100,40(·; 0.2).
+Figure 6: Estimates (red) and the true covariance kernel ˜Γ (green / yellow). For ˆΓ100,40(·; 0.2) a small
+artificial kink appears on the diagonal of the estimator. The overall estimation quality is about equal.
+14
+=============================
+the diagonal we also consider simulations from the following process
+˜Z(x) ..= 2
+3 N1 sin(π x) +
+√
+2 2
+3 N2 cos(5 π x/5) ,
+where N1 and N2 are independent standard normal distributed random variables. ˜Z has a smooth
+covariance kernel given by
+˜Γ(x, y) = 4
+9 sin(π x) sin(π y) + 8
+9 cos(4 π x/5) cos(4 π y/5) .
+Figure 6 displays estimates of the kernel ˜Γ for a particular sample with n = 100 and p = 40 using
+ˆΓ100,40(·; 0.2) (Figure 6a) as well as using ˆΓ̸=
+100,40(·; 0.2) (Figure 6b), both with local linear weights.
+While the overall quality of estimation appears be similar, ˆΓ100,40(·; 0.2) has a slight artificial kink
+on the diagonal.
+Finally we use N = 1000 repeated simulations for n = 100 and p = 50 for estimating ΓOU as well
+as ˜Γ with both ˆΓn,p and ˆΓ̸=
+n,p for a grid of bandwidths and orders m = 0, 1, 2 of the local polynomial
+weights. The results are display in Figure 7a for estimating Γ OU and in Figure 7b for ˜Γ. For the
+Ornstein-Uhlenbeck process Γ OU the estimators perform similarly for m = 0 but there are major
+differences for the local linear ( m = 1) and local quadratic ( m = 2) case. In particular using the
+local linear estimator Γ ̸=,1
+n is way worse then ˆΓ1
+n. Note that in this case not much smoothing is
+necessary. In Figure 7b the target kernel is smooth on the whole of [0 , 1]2 and needs more smoothing
+to obtain good results. Here both estimators should have the same rates of convergence, which is
+confirmed in the numerical example. A further advantage of ˆΓn in comparison to ˆΓ̸=
+n is the lower
+computational cost, since only p (p − 1)/2 observations (instead of p (p − 1)) are needed.
+5.2 Weather data in Nuremberg
+We consider daily temperature curves in each month from the years 2002 up to 2022. The data is
+obtained from the Deutscher Wetter Dienst (DWD) at [Link]. This particular data set was already
+0.00
+0.25
+0.50
+0.75
+1.00
+1.25
+0.25 0.50 0.75 1.00
+h
+sup.err
+estimator
+mir
+wd
+m
+0
+1
+2
+n = 100, p = 50
+Ornstein−Uhlenbeck
+(a) Estimation of Γ OU.
+0.0
+0.3
+0.6
+0.9
+0.25 0.50 0.75 1.00
+h
+sup.err
+estimator
+mir
+wd
+m
+0
+1
+2
+n = 100, p = 50
+Process 2 (b) Estimation of ˜Γ.
+Figure 7: Estimation of ˜Γ with ˆΓn (‘mir’: mirrored) and with ˆΓ̸=
+n (‘wd’: without diagonal) for different
+bandwidths, and orders m of the local polynomial weights.
+15
+=============================
+used in Berger et al. (2025) to investigate the effect of sparse or dense design on the mean estimation.
+The observations on each day are taken on a ten minute grid. To reduce the day to day time-series
+dependency only every third or fourth day, the 1 , 4, 8, 12, 15, 18, 22, 25 and 29 th of every month,
+was used. This results in around n = 180 observations for each month, except for February where
+n = 165. Figure 8 shows the daily weather curves for January and August.
+We use our estimator in (3) for the covariance kernel and derive estimatesˆΓ1/2(x, x; h) of the standard deviation curves x 7→ Γ1/2(x, x) as well as of the correlation surfaces Γ(x, y)/
+ 
+Γ(x, x) Γ(y, y)
+1/2
+.
+Results for the standard deviation curves with the bandwidths 144 , 288, 720 for the months January
+and August can be seen in Figure 9. Since a day has 1440 minutes the bandwidths 144 , 288, 720 are
+equivalent to 0.1, 0.2, 0.5 on the unit interval.
+Next to the notable temperature difference the standard deviation structure seems to be different
+as well: The winter days have higher standard deviations at night, while the summer days vary more
+across day time. Although the smoothing with h = 720 seems a little much, the results are still
+reasonable. Overall the months from February to April have the highest standard deviations. Warm
+days are the reason for the characteristic bump in the summer months, which are not visible in the
+cold months from December to February. In December and January the highest standard deviation
+is in the night due to extremely cold nights, which can be seen in Figure 8a.
+In Figure 10 we display estimates of the correlation function with bandwidthh = 288 for January
+and August. The winter days in January have a higher correlation of the temperature during the
+night and day compared to the summer month August. However in August the temperature in the
+morning correlates highly with the day time temperature. Again this is in line with Figure 8. When
+making these estimations it is crucial to take care of the dependency structure of consecutive days,
+otherwise a high additional time-series correlation in the corners is captured in the estimate.
+−10
+0
+10
+00:00:00 10:00:00 20:00:00
+hours
+Temp. in C°
+year
+2005
+2010
+2015
+2020
+Temp. in January
+(a) January.
+10
+20
+30
+00:00:00 10:00:00 20:00:00
+hours
+Temp. in C°
+year
+2005
+2010
+2015
+2020
+Temp. in August (b) August.
+Figure 8: Temperature curves in January measured in 10 minute intervals from 2002 until 2022. Note that
+the y-axis differ.
+16
+=============================
+Sep Oct Nov Dec
+May Jun Jul Aug
+Jan Feb Mar Apr
+06:00 14:00 22:00 06:00 14:00 22:00 06:00 14:00 22:00 06:00 14:00 22:00
+0
+2
+4
+6
+0
+2
+4
+6
+0
+2
+4
+6
+h (min)
+144
+288
+720
+Figure 9: Estimation of the standard deviation of the temperatures with three different bandwidths.
+(a) January
+ (b) August
+Figure 10: Estimation of the correlation of the temperature during the day. Note that the z-axis on the
+left ranges from 0 .6 to 1 and on the right from 0 .4 to 1.
+17
+=============================
+6 Conclusions and discussion
+As the real-data example shows, extensions of our method to time series data would be of quite
+some interest. Parameter estimation of mean and covariance kernel and related inference methods
+under the supremum norm have been intensely investigated in recent years (Dette et al., 2020; Dette
+and Wu, 2021; Dette and Kokot, 2022). Here however it is commonly assumed that full paths of the
+processes are observed without errors, and results for discrete observations covering the time series
+setting seem to be missing in the literature. A time-series setting also requires estimation of the
+cross-covariance kernels Cov(Z1(x), Z1+h(y)), h ∈ N, and of the long-run covariance kernel.
+Estimates of the covariance kernel serve as the basis for estimating the principle component
+functions. Here most results are in L2 (Cai and Yuan, 2010; Hall et al., 2006; Xiao, 2020; Zhou
+et al., 2022; Belhakem et al., 2025). Li and Hsing (2010) and Zhou et al. (2022) also have rates in
+the supremum norm, The expansions developed in Hall and Hosseini-Nasab (2009) can be helpful for
+this problem. Rate optimality in L2 has recently been discussed in Belhakem et al. (2025). However,
+rates in the supremum norm and a CLT in the space of continuous functions for synchronous design
+still seem to be lacking, and would certainly be of interest when estimating the principle component
+functions.
+7 Proofs
+7.1 Proof of Theorem 1
+First let us make the error decomposition in Remark 4 precise.
+Lemma 7 (Error decomposition). For the estimator ˆΓn(·, ·; h) in (3), if the weights satisfy (W1)
+for some ζ > 0 then we have the error decomposition
+ˆΓn(x, y; h) − Γ(x, y) =
+pX
+j<k
+wj,k(x, y; h)
+ 1
+n
+nX
+i=1
+ϵi,jϵi,k (18)
++ Γ(xj, xk) − Γ(x, y) (19)
++ 1
+n
+nX
+i=1
+ 
+Zi(xj)Zi(xk) − Γ(xj, xk)
+
+(20)
++ 1
+n
+nX
+i=1
+ 
+Zi(xj)ϵi,k + Zi(xk)ϵi,j
+
+(21)
+− 1
+n(n − 1)
+nX
+i̸=l
+ 
+ϵi,jϵl,k + Zi(xj)Zl(xk) + Zi(xj)ϵl,k + ϵi,jZl(xk)
+
+. (22)
+The proof of Lemma 7 is provided in the supplementary appendix in Section A.
+Next observe that combining (W3) and Assumption 3 yields for ( x, y) ∈ T that
+(W5) For a constant C4 > 0 the sum of the absolute values of the weights
+pX
+j<k
+wj,k(x, y; h)
+ ≤ C4.
+Lemma 8 (Upper Bounds for the rates of convergence) . Given 0 < β 0 ≤ 1 and γ, L, CZ > 0, for
+the estimator ˆΓn(·, ·; h) in (3) with n and p large enough the following rates of convergence hold,
+where we abbreviate P(γ) = P(γ; L, β0, CZ).
+18
+=============================
+i). If the weights satisfy (W1) with ζ = ⌊γ⌋, (W2) of Assumption 1 and (W5), then
+sup
+h∈(c/p,h0]
+sup
+Z∈P(γ)
+sup
+(x,y)∈T
+h−γ
+pX
+j<k
+wj,k(x, y; h)
+ 
+Γ(xj, xk) − Γ(x, y)
+ = O
+ 
+1
+
+,
+with constants h0, c > 0 according to Assumption 1.
+ii). If the weights satisfy (W2), (W3) and (W4), then under Assumption 3 we have that
+E
+h
+sup
+(x,y)∈T
+
+pX
+j<k
+wj,k(x, y; h) 1
+n
+nX
+i=1
+ϵi,jϵi,k
+
+i
+= O
+s
+log(n p)
+n (p h)2
+
+,
+E
+h
+sup
+(x,y)∈T
+
+pX
+j<k
+wj,k(x, y; h)
+nX
+i,l=1
+ϵi,jϵl,k
+n(n − 1)
+
+i
+= O
+log(n p)
+n p h
+
+,
+where the constants in the O terms can chosen uniformly for h ∈ (c/p, h0].
+iii). If the weights satisfy (W5), then
+sup
+h∈(c/p,h0]
+sup
+Z∈P(γ)
+E
+h
+sup
+(x,y)∈T
+ 1
+n
+pX
+j<k
+wj,k(x, y; h)
+nX
+i=1
+ 
+Zi(xj)Zi(xk) − Γ(xj, xk)
+
+i
+= O
+ 
+n− 1
+2
+
+,
+sup
+h∈(c/p,h0]
+sup
+Z∈P(γ)
+E
+h
+sup
+(x,y)∈T
+ 1
+n
+pX
+j<k
+wj,k(x, y; h)
+nX
+i,l=1
+Zi(xj)Zl(xk)
+n − 1
+
+i
+= O
+ 
+n−1
+.
+iv). If the weights satisfy (W2), (W3) and (W4) and Assumption 3, then
+sup
+Z∈P(γ)
+E
+h
+sup
+(x,y)∈T
+
+pX
+j<k
+wj,k(x, y; h) 1
+n
+nX
+i=1
+Zi(xj)ϵi,k
+
+i
+= O
+s
+log(h−1)
+n p h
+
+,
+sup
+Z∈P(γ)
+E
+h
+sup
+(x,y)∈T
+
+pX
+j<k
+wj,k(x, y; h)
+nX
+i̸=l
+Zi(xj)ϵl,k
+n(n − 1)
+
+i
+= O
+s
+log(h−1)
+n p h
+
+,
+where the constants in the O terms can chosen uniformly for h ∈ (c/p, h0].
+Proof of Lemma 8. i). The rate of bias term (19) is obtained by standard arguments. For convenience these are detailed in the supplementary appendix, Section A.
+ii). We show the bound for the first term in ii), the second is dealt with in the supplementary
+appendix, Section A. To deal with the quadratic form
+En,p,h(v) =
+pX
+j<k
+wj,k(v; h) 1
+n
+nX
+i=1
+ϵi,jϵi,k , v ∈ T , (23)
+the main ingredient is the higher dimensional Hanson-Wright inequality (Vershynin, 2018, p. 142)
+which is stated in Lemma 9 at the end of this section. This is combined with a discretisation
+technique and the Lipschitz-continuity of the weights, property (W4).
+19
+=============================
+Given δ > 0 choose a δ-cover Iδ = {τ1, . . . , τ⌊
+√CI /δ⌋}2 of T of cardinality CT/δ2 for an appropriate
+constant CT > 0. We estimate
+∥En,p,h∥∞ = sup
+v′∈Iδ
+sup
+v∈T,
+∥v−v′∥∞≤δ
+En,p,h(v)
+ ≤ sup
+v′∈Iδ
+sup
+v∈T,
+∥v−v′∥∞≤δ
+En,p,h(v) − En,p,h(v′)
+ +
+En,p,h(v′)
+
+
+≤ sup
+v,v ′∈T,
+∥v−v′∥∞≤δ
+En,p,h(v) − En,p,h(v′)
+ + sup
+v′∈Iδ
+En,p,h(v′)
+. (24)
+For the first term, setting ϵj ..= (ϵ1,j, . . . , ϵn,j)⊤, by (W4) and Assumption 3 we have
+E
+"
+sup
+v,v ′∈T,
+∥v−v′∥∞≤δ
+En,p,h(v) − En,p,h(v′)
+
+#
+= 1
+n E
+"
+sup
+v,v ′∈T,
+∥v−v′∥∞≤δ
+
+pX
+j<k
+ 
+wj,k(v; h) − wj,k(v′; h)
+
+ϵj, ϵk
+
+#
+≤ 2 C2 C3 δ h−1 E
+n−1 max
+j<k
+
+ϵj, ϵk
+
+(by (W4) and Assumption 3)
+= O
+s
+log(p)
+n (p h)2
+
+, (25)
+where for the last inequality we take δ ..= 1/(np) if n ≳ log(p) and δ = 1/(
+p
+log(p)n p) if log( p) ≳ n
+and used the result from Lemma 10 in the supplementary Appendix which bounds the expected
+value.
+As for the second term in (24), in order to apply the Hanson-Wright inequality, Lemma 9, we need
+to find upper bounds for the Frobenius and operator norm of the matrixA = (wj,k(x, y; h) 1j<k)j,k=1,...,p
+∈ Rp×p. From the properties (W3) and (W5) of the weights the Frobenius-norm satisfies
+∥A∥2
+F =
+pX
+j<k
+wj,k(x, y; h)2 ≤ C1 C4
+(p h)2 , (26)
+For the operator-norm ∥A∥op = maxj=1,...,p sj, where sj, j = 1, . . . , p, are the singular values of A,
+we have that
+∥A∥op ≤
+ 
+∥A∥1 ∥A∥∞
+1/2
+≤ C1 C3
+p h (27)
+by the bounds
+∥A∥1 = max
+k
+X
+j
+|wj,k(v; h) 1j<k | ≤ C1 C3
+p h , ∥A∥∞ = max
+j
+X
+k
+|wj,k(v; h) 1j<k | ≤ C1 C3
+p h
+by Assumption 3 and (W5). See (Turkmen and Civciv, 2007) for a proof of the first inequality in
+(27). Then the statement of the Hanson-Wright inequality (Lemma 9) yields for every ( x, y) ∈ T
+P
+En,p,h(x, y)
+ ≥ t
+
+≤ 2 exp
+ 
+− ˜c min
+ t2 n (p h)2
+K4 C1 C4
+, t n p h
+K2 C1 C3
+!
+,
+and therefore
+P
+s
+n (p h)2
+log(n p)
+En,p,h(x, y)
+ ≥ t
+
+≤ 2 exp
+
+− t
+C min
+
+log(n p),
+p
+n log(n p)
+
+(28)
+20
+=============================
+with C ..= K4 C1 max(C4, C3)/˜c and t ≥ 1. First we consider the case log( n p) ≲ n. Taking η ≥ 1
+yields
+E
+"
+sup
+(x,y)∈Iδ
+
+s
+n (p h)2
+log(n p) En,p,h(x, y)
+
+#
+=
+Z ∞
+0
+P
+
+sup
+(x,y)∈Iδ
+s
+n (p h)2
+log(n p)
+En,p,h(x, y)
+ ≥ t
+
+dt
+≤ η +
+X
+(x,y)∈Iδ
+Z ∞
+η
+P
+s
+n (p h)2
+log(n p)
+En,p,h(x, y)
+ ≥ t
+
+dt ≤ η + 2 CI (np)2
+Z ∞
+η
+exp
+
+− t log(n p)
+C
+
+dt
+= η + 2 CI C (np)2−η/C
+log(n p) = O
+
+1 + 1
+log
+ 
+n p
+
+
+, (29)
+by choosing η = 2 C. Together with (25) we conclude that
+E
+hEn,p,h
+
+∞
+i
+= O
+s
+log(n p)
+n (p h)2
+
+. (30)
+In the case where p grows exponentially in n, meaning log( n p) ≃ n, the same calculations with
+δ = 1/(
+p
+log(p) n p) lead to
+E
+"
+sup
+(x,y)∈Iδ
+
+s
+n (p h)2
+log(n p) En,p,h(x, y)
+
+#
+= O
+
+1 + 1
+n
+
+By choosing η large enough such that p2 ≲ exp(n η/c) we get (30). If p is of even higher order
+limiting the amount of observation points concludes the proof of the first statement of ii).
+iii). Again we focus on the first bound, the second can be obtained similarly, details are provided
+in Section A in the supplementary appendix. First note that by (W5), we may bound
+E
+
+sup
+(x,y)∈T
+ 1√n
+pX
+j<k
+wj,k(x, y; h)
+nX
+i=1
+ 
+Zi(xj)Zi(xk) − Γ(xj, xk)
+
+
+≤C4 E
+
+sup
+(x,y)∈T
+ 1√n
+nX
+i=1
+(Zi(x)Zi(y) − Γ(x, y))
+
+
+. (31)
+To bound (31) we shall apply the maximal inequality Pollard (1990, Section 7, display (7.10)), see
+also Berger et al. (2025, Lemma 4). By definition of the class of processes Zi ∈ P (γ; L, β0, CZ), we
+have Γ ∈ H T (γ, L) so that Γ is uniformly upper bounded by L, and |Zi(x)| ≤ | Zi(0)|+Mi. Therefore
+a square-intergable envelope Φ n,i of (Zi(x)Zi(y) − Γ(x, y))/√n is given by
+1√n |Zi(x)Zi(y) − Γ(x, y)| ≤ 1√n
+ 
+2 Z2
+i (0) + 2M2
+i + L
+
+=.. Φn,i.
+To check the assumption of manageability of (Zi(x)Zi(y) − Γ(x, y))/√n in the sense of (Pollard,
+1990, see Definition 7.9, p. 38), see also Berger et al. (2025, Section 8.3), we note that from the
+H¨ older continuity of Γ as well as of the paths ofZi in (6) the triangle inequality gives
+1√n
+Zi(x)Zi(y) − Γ(x, y) −
+ 
+Zi(x′)Zi(y′) − Γ(x′, y′)
+ ≤ 2 Φn,i max
+ 
+|x − x′|, |y − y′|
+min(β,γ)
+.
+21
+=============================
+Then Berger et al. (2025, Lemma 3) implies manageability.
+Now Pollard (1990, Section 7, display (7.10)), see also Berger et al. (2025, Lemma 4), implies that
+(31) is upper bounded by 1
+n
+Pn
+i=1 E[Φi,n] ≤ const. uniformly over the function class P(γ; L, β0, CZ).
+iv). Again we focus on the first bound, for the second details are provided in Section A in the
+appendix. Given z = (zi,j), i = 1, . . . , n, j = 1, . . . , p let
+S|z(x, y) ..=
+pX
+j<k
+wj,k(x, y; h) 1
+n
+nX
+i=1
+zi,jϵi,k.
+By conditioning on Z = (Zi(xj)) we obtain
+E
+
+E[sup|S|Z(x, y)||Z]
+
+= g(Z), g (z) = E
+
+sup
+(x,y)∈T
+|S|z(x, y)|
+
+.
+To apply Dudley’s entropy bound (van der Vaart and Wellner, 1996, p. 100) we show that for
+given z the process S|z(x, y) is sub-Gaussian with respect to the semi norm
+d|z
+ 
+(x, y), (x′, y′)
+
+= ζ E[(S|z(x, y) − S|z(x′, y′))2]1/2, (x, y), (x′, y′) ∈ T,
+where ζ > 0 is as in Assumption 2. From Assumption 2, for λ ∈ R
+E
+h
+exp
+ 
+λ
+ 
+S|z(x, y) − S|z(x′, y′)
+i
+=
+nY
+i=1
+pY
+k=2
+E
+"
+exp
+
+λ
+ k−1X
+j=1
+ 
+wj,k(x, y; h) − wj,k(x′, y′; h)
+ zi,j
+n
+
+ϵi,k
+#
+≤ exp
+ λ2
+2 σ2ζ2
+nX
+i=1
+pX
+k=2
+ k−1X
+j=1
+ 
+wj,k(x, y; h) − wj,k(x′, y′; h)
+ zi,j
+n
+2
+= exp
+ λ2
+2 d2
+|z
+ 
+(x, y), (x′, y′)
+
+.
+To upper bound d2
+|z
+ 
+(x, y), (x′, y′)
+
+, note that by Assumption 3 and (W2) for at most 2 C3ph indices
+j and k respectively the increment of the weights can be non-zero. Using the property (W4) for
+these differences we obtain the bound
+d2
+|z
+ 
+(x, y), (x′, y′)
+
+≤ ζ2 σ2
+nX
+i=1
+2C3ph
+
+2C3ph 1
+(p h)2 C2
+max(|x − x′|, |y − y′|)
+h ∧ 1
+ mi
+n
+2
+≤ 8 C2
+2 C3
+3
+ζ2 σ2
+n2 p h
+nX
+i=1
+m2
+i
+max(|x − x′|, |y − y′|)
+h ∧ 1
+2
+. (32)
+The diameter of [0 , 1]2 under d|z is then upper bounded by
+diamd|z([0, 1]2)2 = sup
+x,x′,y,y ′∈[0,1]
+d2
+|z
+ 
+(x, y), (x′, y′)
+
+≤ 8 C2
+2 C3
+3
+ζ2 σ2
+n2 p h
+nX
+i=1
+m2
+i
+..= ∆m ,
+where m = ( m1, . . . , mn)⊤, and the packing number is upper bounded by D
+ 
+[0, 1]2, δ; d|z
+
+≤
+∆m(δ h)−2.
+22
+=============================
+Dudley’s entropy bound for sub-Gaussian processes (van der Vaart and Wellner, 1996, p. 100)
+yields for ( x0, y0) ∈ T that
+g(z) = E
+h
+sup
+(x,y)∈T
+S|z(x, y)
+
+i
+≤ E
+hS|z(x0, y0)
+
+i
++ K
+Z diamd|z ([0,1]2)
+0
+r
+log
+
+D
+ 
+[0, 1]2, δ
+
+dδ . (33)
+Using
+R a
+0
+p
+log(x−1)dx = a
+p
+− log(a) + a/(2
+p
+− log(a)) for 0 < a < 1 and the above bound on the
+packing number we get that
+Z diamd|z ([0,1]2)
+0
+r
+log
+
+D
+ 
+[0, 1]2, δ
+
+dδ ≤
+Z ∆1/2
+m
+0
+q
+log
+ 
+∆m · (δh)−2
+dδ
+=
+p
+2 ∆m
+p
+− log(h) + 1
+2
+p
+− log(h)
+
+. (34)
+A computation to that leading to (32) gives the bound
+E
+
+|S|z(x0, y0)|
+
+≤
+ 
+E
+
+|S|z(x0, y0)|21/2
+≤ ∆1/2
+m , (35)
+Inserting this bound and (34) into (33) yields
+g(z) ≤
+p
+∆m + K ·
+p
+2 ∆m ·
+p
+− log(h) − 1
+2
+p
+log(h)
+
+Now from (6) it follows that Zi(xj) ≤ |Zi(0)| + Mi a.s.. Replacing the deterministic mi by |Zi(0)| +
+Mi, using E[(|Zi(0)| + Mi)2] ≤ 2E[Zi(0)2 + M2
+i ] ≤ 2 CZ < ∞ and Jensen’s inequality gives
+E
+q
+∆|Z(0)|+M
+
+≤
+
+C2
+2 C3
+3
+nX
+i=1
+E[(|Zi(0)| + Mi)2]
+n2
+σ2
+p h
+1/2
+≤
+2 CZ C2
+2 C3
+3 σ2
+n p h
+1/2
+= O
+ 
+(n p h)−1/2
+,
+so that overall
+E
+h
+E
+
+sup
+x,y
+S(x, y)
+ | Z
+i
+≤ E
+hq
+∆|Z(0)|+M
+i
++ E
+hq
+2∆|Z(0)|+M
+ip
+− log(h) − 1
+2
+p
+log(h)
+
+= O
+ 1√n p h +
+s
+log(h−1)
+n p h
+
+.
+Proof of Theorem 1. Follows by the upper bounds for the rates of convergence from Lemma 8 with
+h = O(p−1) for any feasible sequence h.
+To conclude this section we state the Hanson-Wright-Inequality used in the above proof, and
+give an upper bound for the maximal singular value of a matrix A ∈ Rp×p in terms of matrix norms.
+23
+=============================
+Lemma 9 (Higher dimensional Hanson-Wright inequality). Let X1, . . . , Xp be independent, meanzero, sub-Gaussian random vectors in Rn. Further let A = (aj,k)j,k ∈ Rp×p be a matrix. For any
+t ≥ 0 we have
+P
+
+pX
+j,k=1
+aj,k
+
+Xj, Xk
+
+−
+pX
+j=1
+aj,jE
+
+Xj, Xj
+ ≥ t
+
+≤ 2 exp
+ 
+− ˜c min
+ t2
+n K4 ∥A∥2
+F
+, t
+K2 ∥A∥op
+!
+, (36)
+where the Orlicz-norm maxi ∥Xi∥ϕ2 = K < ∞, ∥A∥2
+F =Pp
+j,k a2
+j,k=1 and ∥A∥op = max i si, where
+si, i = 1 . . . , p, are the singular values of A and ˜c > 0 is a constant.
+Proof. Follow the proof of (Vershynin, 2018, Theorem 6.2.1, p. 139ff) and replace X ⊤AX and λ by
+X ⊤
+k AXk and λ/d respectively. Make use of independence then.
+7.2 Proof of Theorem 2
+Proof of Theorem 2. In the proof we rely on the reduction to hypothesis testing as presented e.g. in
+Tsybakov (2009, section 2). In all hypothesis models we set µ = 0.
+For the lower bound p−γ, using the method of two sequences of hypotheses functions we set
+Zi;0 = 0 and construct Zi;1,p such that its covariance kernel, Γ 1,p, satisfies ∥Γ1,p∥∞ ≥ c p−γ for
+some constant c > 0 and that Zi;1,p(xj) = 0 at all design points xj, so that the distribution of the
+observations for Zi;0 and Zi;1,p coincide. Set x0 = 0, xp+1 = 1. Then there is an l ∈ {0, 1, . . . , p} for
+which xl+1 − xl ≥ (p + 1)−1, choose such an l. For a constant ˜L > 0 to be specified we then set
+f(x) = ˜L p−γ/2 ˜f
+ 
+2 (p + 1) (x − (xl + xl+1) / 2)
+
+, where ˜f(x) = exp
+ 
+− 1
+1 − x2
+
+1 {|x|<1}.
+Note that f has support in [ xl, xl+1] and vanishes at xl and xl+1. Then let Zi;1,p(x) = Wi f(x),
+where Wi ∼ N (0, 1), which are taken independent over i, and note that Zi;1,p(xj) = 0 at all design
+points. Furthermore, the covariance kernel of Zi;1,p is
+Γ1,p(x, y) = f(x) f(y) = ˜L2 p−γ ˜f
+ 
+2 (p + 1) (x − (xl + xl+1) / 2)
+ ˜f
+ 
+2 (p + 1) (y − (xl + xl+1) / 2)
+
+.
+At x = y = (xl+xl+1) / 2 this results in a value of Γ1,p
+ 
+(xl+xl+1) / 2, (xl+xl+1) / 2
+
+= ˜L2 p−γ e−2, so
+that ∥Γ0 − Γ1,p∥∞ ≥ c p−γ holds true. Finally, using the chain rule and the fact that all derivatives
+of the bump function in the definition of ˜f are uniformly bounded, Γ 1,p is γ-H¨ older smooth with
+constant proportional to ˜L2, which can be adjusted to yield the H¨ older normL. This concludes the
+proof for the lower bound p−γ.
+For the remaining two settings we take σ2
+0 = 1.
+For the lower bound of order n−1/2, consider Zi,0;n(x) = Wi with Wi ∼ N (0, 1), i = 1, . . . , n, and
+Zi,1;n(x) = σ1;n Wi, σ1;n = 1 + n−1/2. These have constant covariance kernels = 1 and = σ2
+1;n with
+distance n−1/2 (2 + n−1/2) of order n−1/2. Now consider the p-dimensional normal distributions
+Np(0, Σj) of ( Z1,j;n(x1) + ϵ1,1, . . . , Z1,j;n(xp) + ϵ1,p), j = 0 , 1, with Σ 0 = 1p1⊤
+p + Ip and Σ 1 =
+σ2
+1;n 1p1⊤
+p + Ip, where 1p = (1, . . . ,1)⊤. Then Σ −1
+1 = Ip −
+σ2
+1;n
+1+p σ2
+1;n
+1p 1⊤
+p , and for the Kullback-Leiber
+divergence we have that
+KL
+ 
+Np(0, Σ0)||Np(0, Σ1)
+
+= 1
+2
+
+trace
+ 
+Σ−1
+1 Σ0
+
+− p − log
+det(Σ0)
+det(Σ1)
+
+(37)
+24
+=============================
+= 1
+2
+
+trace
+
+Ip +
+ 
+1 − σ2
+1;n
+1 + p
+1 + σ2
+1;n p
+
+1p1⊤
+p
+
+− p − log
+ 1 + p
+1 + σ2
+1;n p
+
+= 1
+2
+ 
+θn − log(1 + θn) ( θn = p
+1+σ2
+1;n p (1 − σ2
+1;n))
+≤ c θ2
+n ≲ n−1, (n ≥ 2, for some c > 0)
+as required.
+Finally, let us turn to the lower bound of order (log( n p)/(np))γ/(2γ+1). Since we have already
+shown a lower bound of order p−γ we may assume that
+p−γ ≲ (log(n p)/(np))γ/(2γ+1). (38)
+We will use (Tsybakov, 2009, Theorem 2.7). To specify the hypotheses functions, for sufficiently
+small ci, i = 0, 1 we take Nn,p =
+
+c0 (np/(log(np)))1/(2γ+1)
+, h n,p = N −1
+n,p and sn,p ..= c1 hγ
+n,p (the
+desired lower bound for the rate) and for ˜L to be specified we let
+˜g(x) = ˜L(hn,p / 2)γ exp
+
+−
+ 
+1 − x2−1
+1 {|x|<1}
+Then for l ∈ {1, . . . , Nn,p} we set Zi;l(x) = Wi
+ 
+1 + ˜g(2 (x − zl)/hn,p)
+
+and zl = (l − 1/2)/Nn,p,
+where Wi are independent, standard normally distributed random variables, and Zi;0(x) = Wi. By
+setting
+gl(x) ..= ˜g(2 (x − zl)/hn,p) , (39)
+the covariance kernel of Zi;l can be written as Γ l(x, y) =
+ 
+1 + gl(x)
+ 
+1 + gl(y)
+
+. Using the chain
+rule one checks γ-H¨ older smoothness of each Γl(x, y) for suitable choice of ˜L (depending on L and
+c0). Further, by construction it holds that supp(Γ l) = [ l/Nn,p, (l + 1)/Nn,p]2 with Γ l vanishing at
+the boundary points of its support. Therefore ∥Γl − Γr∥∞ ≥ 2 sn,p for all l ̸= r, and c1 sufficiently
+small (depending on c0).
+To show that sn,p is a lower bound for the rate of convergence, let Np(0, Σl) denote the joint
+normal distribution of the (Z1;l(x1)+ ϵ1,1, . . . , Z1,l(xp)+ ϵ1,p), so Σ0 = 1p×p +I p, and Σl = vl v⊤
+l +I p,
+l ∈ {1, . . . , Nn,p}, with ( vl)j = 1 + gl(xj), j = 1, . . . , p, where gl is defined in (39). Then, similar to
+(37),
+KL
+ 
+Np(0, Σl)||Np(0, Σ0)
+
+= 1
+2
+
+trace
+
+Ip − (1 + p)−1 1p1⊤
+p + vl v⊤
+l − (1 + p)−1 (1⊤
+p vl) 1pv⊤
+l
+
+− p − log
+1 + ∥v∥2
+2
+1 + p
+
+= 1
+2
+
+∥vl∥2
+2 − p
+p + 1 − (1⊤
+p vl)2
+p + 1 − log
+1 + ∥vl∥2
+2
+1 + p
+
+= 1
+2
+ p∥vl∥2
+2 − (1⊤
+p vl)2
+p + 1 + ∥vl∥2
+2 − p
+p + 1 − log
+
+1 + ∥vl∥2
+2 − p
+p + 1
+
+.
+Now
+p∥vl∥2
+2 − (1⊤
+p vl)2
+p + 1 = p
+p + 1
+pX
+k=1
+g2
+l (xk) − 1
+p + 1
+ pX
+k=1
+gl(xk)
+2
+≤
+pX
+k=1
+g2
+l (xk). (40)
+25
+=============================
+Further,
+∥v∥2
+2 − p
+p + 1 = 1
+p + 1
+pX
+k=1
+g2
+l (xk) + 2
+p + 1
+pX
+k=1
+gl(xk), (41)
+which is small for n, p large enough, so that
+∥vl∥2
+2 − p
+p + 1 − log
+
+1 + ∥vl∥2
+2 − p
+p + 1
+
+≤ c
+ ∥vl∥2
+2 − p
+p + 1
+2
+≤ ˜c p−1
+pX
+k=1
+g2
+l (xk) (42)
+by bounding the square of the first term on the right of (41) by
+ Pp
+k=1 g2
+l (xk)
+2
+≤ 2 pPp
+k=1 g2
+l (xk),
+and by using the Schwartz-inquality on the square of the second term.
+Let P⊗n
+l be the joint normal distribution of the observations ( Z1;l(x1) + ϵ1,1, . . . , Z1,l(xp) +
+ϵ1,p), . . . , (Zn;l(x1) + ϵn,1, . . . , Zn;l(xp) + ϵn,p). We obtain
+1
+Nn,p
+Nn,pX
+l=1
+KL(P⊗n
+l ||P⊗n
+0 ) = 1
+Nn,p
+Nn,pX
+l=1
+n KL
+ 
+Np(0, Σl)||Np(0, Σ0)
+
+≤ n
+Nn,p
+c1
+pX
+k=1
+Nn,pX
+l=1
+g2
+l (xk) ((40) and (42))
+≤ n c2 h2γ+1
+n,p
+pX
+k=1
+Nn,pX
+l=1
+1 {2|xk−zl|<hn,p} (constr. of gl)
+≤ n c2 h2γ+1
+n,p p ≤ c2 log(np) ≲ log(Nn,p)
+as required in Tsybakov (2009, Theorem 2.7).
+References
+Aza¨ ıs, J.-M. and M. Wschebor (2009).Level sets and extrema of random processes and fields . John
+Wiley & Sons.
+Azmoodeh, E., T. Sottinen, L. Viitasaari, and A. Yazigi (2014). Necessary and sufficient conditions
+for H¨ older continuity of gaussian processes.Statist. Probab. Lett. 94, 230–235.
+Belhakem, R., F. Picard, V. Rivoirard, and A. Roche (2025). Minimax estimation of functional principal components from noisy discretized functional data. Scandinavian Journal of Statistics 52 (1),
+38–80.
+Berger, M. (2025). From dense to sparse design: Optimal rates under the supremum norm in
+functional data analysis. Dissertation, Philipps-Universit¨ at Marburg.
+Berger, M., P. Hermann, and H. Holzmann (2025). From dense to sparse design: optimal rates under
+the supremum norm for estimating the mean function in functional data analysis.Bernoulli 31 (3),
+1858–1888.
+26
+=============================
+Berger, M. and H. Holzmann (2024). Supplementary material to ”optimal rates for estimating the
+covariance kernel from synchronously sampled functional data”.
+Berger, M. and H. Holzmann (2025). Smooth and rough paths in mean derivative estimation for
+functional data. arXiv preprint arXiv:2503.24066 .
+Cai, T. and M. Yuan (2010). Nonparametric covariance function estimation for functional and
+longitudinal data. University of Pennsylvania and Georgia Inistitute of Technology .
+Cai, T. T. and M. Yuan (2011). Optimal estimation of the mean function based on discretely sampled
+functional data: Phase transition. Ann. Statist. 39 (5), 2330–2355.
+Cardot, H., D. Degras, and E. Josserand (2013). Confidence bands for Horvitz-Thompson estimators
+using sampled noisy functional data. Bernoulli 19 (5A), 2067–2097.
+Dai, X., H.-G. M¨ uller, and W. Tao (2018). Derivative principal component analysis for representing
+the time dynamics of longitudinal and functional data. Stat. Sinica 28 (3), 1583–1609.
+Dette, H. and K. Kokot (2022). Detecting relevant differences in the covariance operators of functional time series: a sup-norm approach. Ann. Inst. Statist. Math. 74 (2), 195–231.
+Dette, H., K. Kokot, and A. Aue (2020). Functional data analysis in the banach space of continuous
+functions. Ann. Statist. 48 (2), 1168–1192.
+Dette, H. and W. Wu (2021). Confidence surfaces for the mean of locally stationary functional time
+series. Preprint, arXiv:2109.03641 [math.ST] (2021).
+Hall, P. and M. Hosseini-Nasab (2009). Theory for high-order bounds in functional principal components analysis. In Mathematical Proceedings of the Cambridge Philosophical Society , Volume
+146, pp. 225–256. Cambridge University Press.
+Hall, P., H.-G. M¨ uller, and J.-L. Wang (2006). Properties of principal component methods for
+functional and longitudinal data analysis. Ann. Statist., 1493–1517.
+Li, Y. and T. Hsing (2010). Uniform convergence rates for nonparametric regression and principal
+component analysis in functional/longitudinal data. Ann. Statist. 38 (6), 3321–3351.
+Liebl, D. and M. Reimherr (2023). Fast and fair simultaneous confidence bands for functional
+parameters. J. R. Stat. Soc., Ser. B, Stat. Methodol. 85 (3), 842–868.
+Lin, Z. and J.-L. Wang (2022). Mean and covariance estimation for functional snippets. Journal of
+the American Statistical Association 117 (537), 348–360.
+Mohammadi, N. and V. M. Panaretos (2024). Functional data analysis with rough sample paths?
+J. Nonparametr. Stat. 36 (1), 4–22.
+Pollard, D. (1990). Empirical processes: theory and applications. In NSF-CBMS regional conference
+series in probability and statistics , pp. i–86. JSTOR.
+Ramsay, J. and B. Silvermann (1998). Functional data analysis. springer series in statistics.
+Tsybakov, A. B. (2009). Introduction to nonparametric estimation . Springer Ser. Stat. New York,
+NY: Springer.
+27
+=============================
+Turkmen, R. and H. Civciv (2007). Some bounds for the singular values of matrices. Appl. Math.
+Sci. 1 (49), 2443–2449.
+van der Vaart, A. and J. Wellner (1996).Weak convergence and empirical processes: with applications
+to statistics. Springer Science & Business Media.
+Vershynin, R. (2018). High-dimensional probability: An introduction with applications in data science, Volume 47. Cambridge university press.
+Wang, J.-L., J.-M. Chiou, and H.-G. M¨ uller (2016). Functional data analysis. Annu. Rev. Stat.
+Appl. 3, 257–295.
+Wang, L., L. D. Brown, and T. Cai (2008). Effect of mean on variance function estimation in
+nonparametric regression. Ann. Statist. 36 (2), 646–664.
+Xiao, L. (2020). Asymptotic properties of penalized splines for functional data. Bernoulli 26 (4),
+2847–2875.
+Zhang, X. and J.-L. Wang (2016). From sparse to dense functional data and beyond. Ann.
+Statist. 44 (5), 2281–2321.
+Zhou, H., D. Wei, and F. Yao (2022). Theory of functional principal component analysis for discretely
+observed data. arXiv preprint arXiv:2209.08768 .
+A Proofs for Lemma 7 and 8.
+Proof of Lemma 7. Plugging the representation of the observations Yi,j and ¯Yn,j into the estimator
+ˆΓn(x, y; h) in (3) we get
+ˆΓn(x, y; h) = 1
+n − 1
+ nX
+i=1
+pX
+j<k
+wj,k(x, y; h)
+ 
+Yi,jYi,k − ¯Yn,j ¯Yn,k
+
+.
+= 1
+n − 1
+nX
+i=1
+pX
+j<k
+wj,k(x, y; h)
+
+Zi,jZi,k + ϵi,jϵi,k + Zi,jϵi,k + ϵi,jZi,k
++ µ(xj)
+ 
+Zi,k + ϵi,k
+
++
+ 
+Zi,j + ϵi,j
+
+µ(xk)
+
+−
+
+¯Zn,j ¯Zn,k + ¯ϵn,j¯ϵn,k + ¯Zn,j¯ϵn,k + ¯ϵn,j ¯Zn,k
++ µ(xj)
+  ¯Zn,k + ¯ϵn,k
+
++
+  ¯Zn,j + ¯ϵn,j
+
+µ(xk)
+
+= 1
+n − 1
+nX
+i=1
+pX
+j<k
+wj,k(x, y; h)
+h 
+ϵi,jϵi,k − ¯ϵn,j¯ϵn,k
+
++
+ 
+Zi,jZi,k − ¯Zn,j ¯Zn,k
+
++
+ 
+Zi,jϵi,k − ¯Zn,j¯ϵn,k
+
++
+ 
+ϵi,jZi,k − ¯ϵn,j ¯Zn,k
+
++ µ(xj)
+ 
+Zi,k − ¯Zn,k + ϵi,k − ¯ϵn,k
+
++
+ 
+Zi,j − ¯Zn,j + ϵi,j − ¯ϵn,j
+
+µ(xk)
+i
+.
+28
+=============================
+Let Ui,j be a placeholder for ϵi,j or Zi,j. In order to summarize the last display we use
+1
+n − 1
+nX
+i=1
+Ui,k − n
+n − 1
+¯Un,k = 0
+and therefore the last row vanishes. For the first three rows we use
+1
+n − 1
+nX
+i=1
+Ui,jUi,k − 1
+n(n − 1)
+nX
+l,r=1
+Ul,jUr,k = 1
+n
+nX
+i=1
+Ui,jUi,k − 1
+n(n − 1)
+nX
+l̸=r
+Ul,jUr,k,
+for Zi,jZi,k, ϵi,jϵi,k and Zi,jϵi,k respectively. By adding ±Γ(xj, xk) this yields the decomposition
+ˆΓn(x, y; h) =
+pX
+j<k
+wj,k(x, y; h)
+" 1
+n
+nX
+i=1
+ϵi,jϵi,k − 1
+n(n − 1)
+nX
+l̸=r
+ϵl,jϵr,k
+
++ 1
+n
+nX
+i=1
+ 
+Zi,jZi,k − Γ(xj, xk)
+
+− 1
+n(n − 1)
+nX
+i̸=l
+Zi,jZl,k + Γ(xj, xk)
++
+ 1
+n
+nX
+i=1
+(Zi,jϵi,k + Zi,kϵi,j) − 1
+n(n − 1)
+nX
+l̸=r
+(Zl,jϵr,k + Zl,kϵr,j)
+#
+.
+Subtracting Γ(x, y) yields the claim together with (W1).
+Proof of Lemma 8, i). For the bias we use a Taylor expansion and the fact that the weights of the
+estimator reproduce polynomials of the certain degree ζ = ⌊γ⌋. We get for certain θ1,k, θ2,k ∈ [0, 1]
+s.t. τ (1)
+j
+..= x + θ1,k(xj − x) ∈ [0, 1] and τ (2)
+k
+..= y + θ2,k(xk − y) ∈ [0, 1]
+pX
+j<k
+wj,k(x, y; h)Γ(xj, xk) − Γ(x, y) =
+pX
+j<k
+wj,k(x, y; h)
+ 
+Γ(xj, xk) − Γ(x, y)
+
+(by (W1))
+=
+pX
+j<k
+wj,k(x, y; h)
+ ζ−1X
+|r|=1,
+r=(r1,r2)
+∂|r|Γ(x, y)
+(∂x)r1(∂y)r2
+(xj − x)r1(xk − y)r2
+r1!r2!
++
+X
+|r|=ζ
+r=(r1,r2)
+∂|r|Γ(τ (1)
+j , τ(2)
+k )
+(∂x)r1(∂y)r2
+(xj − x)r1(xk − y)r2
+r1!r2!
+
+=
+pX
+j<k
+wj,k(x, y; h)
+ X
+|r|=ζ
+ ∂|r|Γ(x, y)
+(∂x)r1(∂y)r2
+−
+∂|r|Γ(τ (1)
+j , τ(2)
+k )
+(∂x)r1(∂y)r2
+(xj − x)r1(xk − y)r2
+r1!r2!
+!
+(by (W1))
+≤
+pX
+j<k
+wj,k(x, y; h)
+X
+|r|=ζ
+max(xj − x, xk − y)γ−ζ (xj − x)r1(xk − y)r2
+r1!r2!
+≤
+pX
+j<k
+wj,k(x, y; h) max(xj − x, xk − y)γ X
+|r|=ζ
+1
+r!
+≤ hγ X
+|r|=ζ
+C1
+r! = O
+ 
+hγ) . (by (W5))
+29
+=============================
+Proof of Lemma 8 ii), second bound. We rewrite the term
+pX
+j<k
+wj,k(x, y; h) 1
+n(n − 1)
+nX
+l̸=r
+ϵl,jϵr,k = 1
+n(n − 1)
+pX
+j<k
+wj,k(x, y; h)
+ nX
+i,l=1
+ϵi,jϵl,k −
+nX
+i=1
+ϵi,jϵi,k
+
+= 1
+n − 1
+pX
+j<k
+wj,k(x, y; h) ˜Xj,n ˜Xk,n − 1
+n − 1 En,p,h(x, y),
+where En,p,h(x, y) is the process defined in (23) and ˜Xj,n = √n ¯Xj,n = n−1/2Pn
+i=1 ϵi,j. By the first
+statement of ii) we obtain
+E
+
+sup
+(x,y)⊤∈D
+1
+n − 1
+En,p,h(x, y)
+
+
+= O
+ p
+log(n p)
+n3/2 p h
+!
+. (43)
+Simple calculations show that ˜Xj,n ∼ subG(σ2) and its Orlicz-Norm is given by ∥ ˜Xj,n∥ψ2
+= K,
+where K > 0 is constant not depending on n. Defining A ..= wj,k(x, y; h)1j<k as before, using the
+estimates (26) and (27) and the Hanson-Wright inequality (Lemma 9) we obtain, analogously to
+(28),
+P
+(n − 1) p h
+log(n p)
+
+pX
+j<k
+wj,k(x, y; h)
+˜Xj,n ˜Xk,n
+n − 1
+ ≥ t
+
+≤ 2 exp
+
+− ˜c min
+ t2 log2(n p)
+K4 C1 C4
+, t log(n p)
+K2C1 C3
+
+≤ 2 exp
+ 
+− t log(n p)/C
+
+for t ≥ 1 and C ..= K4C1 max(C3, C4). The same calculations as in (29) then lead to
+E
+
+sup
+x,y∈[0,1]
+1
+n(n − 1)
+pX
+j<k
+wj,k(x, y; h)
+nX
+i,l=1
+ϵi,jϵl,k
+
+= O
+log(n p)
+n p h
+
+. (44)
+Proof of Lemma 8 iii), second bound. Set
+Rn,p,h(x, y) ..= 1
+n(n − 1)
+pX
+j<k
+wj,k(x, y; h)
+nX
+i̸=l
+Zi(xj)Zl(xk)
+and consider the envelope Φn ∈ Rn(n−1) with entries ϕn,(i,l), i, l = 1, . . . , n, with i ̸= l given by
+1p
+n(n − 1)
+|Zi(x)Zj(y)| ≤ 1p
+n(n − 1)
+ 
+Mi + |Zi(0)|
+ 
+Ml + |Zl(0)|
+
+.
+This leads to
+E
+
+∥
+p
+n(n − 1) Rn,p,h∥∞
+
+≤ C4 E
+
+sup
+x,y∈[0,1]
+
+nX
+i̸=l
+Zi(x)Zl(y)p
+n(n − 1)
+
+
+≤ C4 E
+
+sup
+x,y∈[0,1]
+
+nX
+i̸=l
+Zi(x)Zl(y)p
+n(n − 1)
+
+21/2
+30
+=============================
+≤ 2 C4 K2 Λ(1)2E
+ 
+M1 + |Z1(0)|
+ 
+M2 + |Z2(0)|
+21/2
+≤ 4 C4 K2 Λ(1)2
+
+2E
+
+M2
+1
+
++ 2E
+
+Z1(0)2
+< ∞.
+Proof of Lemma 8 iv), second bound. For ˜S(x, y) ..=Pp
+j<k wj,k(x, y; h) 1
+n
+Pn
+i̸=l
+Zi(xj)ϵl,k
+n−1 we shall proceed analogously as for the first term. Let
+˜S|z(x, y) ..=
+pX
+j<k
+wj,k(x, y; h) 1
+n(n − 1)
+nX
+i̸=l
+zi,jϵl,k.
+Again we can show that ˜S|z is a sub-Gaussian process with respect to the semi-norm E[( ˜S|z(x, y) −
+˜S|z(x′, y′))2]1/2. This semi-norm is given by
+d ˜S
+ 
+(x, y)⊤, (x′, y′)⊤2
+= E[( ˜S|z(x, y) − ˜S|z(x′, y′))2]
+= E
+ pX
+j<k
+ 
+wj,k(x, y; h) − wj,k(x′, y′; h)
+ nX
+i<l
+zi,j ϵl,k
+n(n − 1)
+2
+= σ2
+n − 1
+pX
+k=2
+ k−1X
+j=1
+ 
+wj,k(x, y; h) − wj,k(x′, y′; h)
+ nX
+i=1
+zi,j
+n
+2
+,
+and further we have that
+E
+
+exp( ˜S|z(x, y) − ˜S|z(x′, y′))
+
+=
+pY
+k=2
+E
+
+exp
+ k−1X
+j=1
+ 
+wj,k(x, y; h) − wj,k(x′, y′; h)
+ nX
+i=1
+zi,j
+n
+nX
+l=1,l̸=i
+ϵl,k
+n − 1
+
+≤ exp
+ σ2
+2(n − 1)
+pX
+k=2
+ k−1X
+j=1
+ 
+wj,k(x, y; h) − wj,k(x′, y′; h)
+ nX
+i=1
+zi,j
+n
+2
+.
+Therefore ˜S|z is a sub-Gaussian process with respect to the semi-norm d ˜S. With the same arguments
+as for the first part we can bound the diameter of the semi-norm by
+diam ˜S([0, 1]2) ≤ C2
+2 C3
+3
+(n − 1) p h
+ nX
+i=1
+mi
+n
+2
+σ2 =.. ˜∆ = O
+ 1
+n p h
+
+.
+From here the result follows analogously to (33), (34) and (35).
+Lemma 10. For the independent, mean zero, sub-Gaussian errors ϵi,j, i = 1, . . . , n, j = 1, . . . , p it
+holds
+E
+
+max
+1≤j<k≤p
+1
+n
+nX
+i=1
+|ϵi,jϵi,k|
+
+= O
+r
+log(p)
+n + log(p)
+n
+
+. (45)
+Proof. By the independence we have ϵi,jϵi,k ∼ subExp(σ4, σ2). Together with the Jensen inequality
+we get
+E
+
+max
+j<k
+1
+n
+nX
+i=1
+|ϵi,jϵi,k|
+
+≤ 1
+λ E
+
+log
+X
+j<k
+exp
+ λ
+n
+nX
+i=1
+|ϵi,jϵi,k|
+
+31
+=============================
+≤ 1
+λ log
+
+E
+X
+j<k
+nY
+i=1
+exp
+  λ
+n |ϵi,jϵi,k|
+
+= 1
+λ log
+X
+j<k
+nY
+i=1
+E
+
+exp
+  λ
+n |ϵi,jϵi,k|
+
+≤ 1
+λ log
+X
+j<k
+exp
+ σ4 λ2
+2 n
+
+= 1
+λ log
+ p (p − 1)
+2
+
++ σ4 λ
+2 n ,
+for all |λ|/n ≤ σ−2. If log( p) ≲ n choosing λ ≃
+p
+n log(p) gives an upper bound of order
+p
+log(p)/n
+and if log( p) ≳ choosing λ ≃ n gives the bound log( p)/n.
+B Proof for the asymptotic normality.
+Proof of Theorem 3. We make use of the functional central limit theorem Pollard (1990, Theorem
+10.6). For the proof let
+Xn,i(x, y) ..= 1√n
+pX
+j<k
+wj,k(x, y; h)Z ⊗2
+i;j,k, Z ⊗2
+i;j,k
+..= Zi(xj)Zi(xk) − Γ(xj, xk),
+and
+Sn(x, y) ..=
+nX
+i=1
+Xn,i(x, y), ρ n(x, y, s, t) ..=
+ nX
+i=1
+E
+h
+|Xn,i(x, y) − Xn,i(s, t)|2
+i1/2
+.
+To apply Pollard (1990, Theorem 10.6) we need to check the following.
+i). Xn,i is manageable (Pollard, 1990, Definition 7.9) with respect to the envelope Φ n ..=
+(ϕn,1, . . . , ϕn,n) with
+ϕn,i ..= C4√n
+ 
+2 Z2
+i (0) + 2M2
+i + L
+
+. (46)
+ii). R(x, y, s, t) ..= lim
+n→∞
+E
+
+Sn(x, y)Sn(s, t)
+
+, x, y, s, t ∈ [0, 1].
+iii). lim sup
+n→∞
+nX
+i=1
+E[ϕ2
+n,i] < ∞.
+iv). lim
+n→∞
+nX
+i=1
+E
+
+ϕ2
+n,i 1ϕn,i>ϵ
+
+= 0, ϵ > 0.
+v). The limit
+ρ(x, y, s, t) ..= lim
+n→∞
+ρn(x, y, s, t), x, y, s, t ∈ [0, 1] ,
+is well-defined and for all deterministic sequences ( xn, yn)n∈N, (sn, tn)n∈N ∈ [0, 1]2 with
+ρ(xn, yn, sn, tn) → 0 it also holds ρn(xn, yn, sn, tn) → 0.
+32
+=============================
+Ad i): As in the proof of Lemma 8, iii), the random vector Φ n is an envelope of Xn ..=
+(Xn,1, . . . , Xn,n) since
+Xn,i(x, y)
+ ≤ 1√n
+pX
+j<k
+|wj,k(x, y; h)|
+ 
+2 Z2
+i (0) + 2M2
+i + L
+
+≤ C4√n
+ 
+2 Z2
+i (0) + 2M2
+i + L
+
+,
+by using (W5), where we may assume C4 ≥ 1. We make use of Berger et al. (2025, Lemma 3). We
+need to show that there exist constants K1, K2 and b ∈ R+ such that for all ( x, y), (x′, y′) ∈ [0, 1]2
+it holds
+
+ x
+y
+
+−
+ x′
+y′
+
+∞
+≤ K1ϵb ⇒
+Xn,i(x, y) − Xn,i(x′, y′)
+ ≤ K2 ϵ ϕn,i, ∀ i = 1, . . . , n . (47)
+Since Xn,i(x, y) = Xn,i(y, x), we can assume that ( x, y), (x′, y′) ∈ T .
+We distinguish the cases ϵ ≥ hγ and ϵ < h γ. For the first case ϵ ≥ hγ consider
+1√n
+
+pX
+j<k
+ 
+wj,k(x, y; h) − wj,k(x′, y′; h)
+
+Z ⊗2
+i;j,k
+ ≤ 1√n
+
+pX
+j<k
+wj,k(x, y; h)Z ⊗2
+i;j,k − Z ⊗2
+i (x, y)
+
++ 1√n
+Z ⊗2
+i (x, y) − Z ⊗2
+i (x′, y′)
+ + 1√n
+Z ⊗2
+i (x′, y′) −
+pX
+j<k
+wj,k(x′, y′; h)Z ⊗2
+i;j,k
+,
+we shall check (47) for K1 = 1 , K2 = 3 and b = 1 /γ. Take ( x, y)⊤, (x′, y′)⊤ such that max {|x −
+x′|, |y − y′|} ≤ ϵ1/γ. By Assumption 2 the second term can be estimated by
+1√n
+Z ⊗2
+i (x, y) − Z ⊗2
+i (x′, y′)
+ ≤
+ 
+2 Z2
+i (0) + 2M2
+i + L
+
+√n
+
+ x
+y
+
+−
+ x′
+y′
+
+γ
+∞
+≤ ϕn,iϵ.
+For the first and similarly the third term one gets that
+1√n
+
+pX
+j<k
+wj,k(x, y; h)Z ⊗2
+i;j,k − Z ⊗2
+i (x, y)
+ ≤ 1√n
+pX
+j<k
+wj,k(x, y; h)
+Z ⊗2
+i;j,k − Z ⊗2
+i (x, y)
+
+≤ C4
+  
+2 Z2
+i (0) + 2M2
+i + L
+
+√n hγ ≤ ϕn,i ϵ,
+since the weights vanish for max {|xj − x|, |xk − y|} ≥ h. Adding the three terms concludes (47) for
+the first case ϵ ≥ hγ .
+For the second case ϵ < h γ, again take max {|x − x′|, |y − y′|} ≤ ϵ1/γ. By (W4) we get
+1√n
+
+pX
+j<k
+ 
+wj,k(x, y; h) − wj,k(x′, y′; h)
+
+Z ⊗2
+i;j,k
+ ≤
+pX
+j<k
+wj,k(x, y; h) − wj,k(x′, y′; h)
+ ϕn,i
+≤ 2C2 C3
+h
+
+
+x
+y
+
+−
+
+x′
+y′
+
+∞
+ϕn,i
+≤ 2C2 C3
+h ϵ1−1/γ ϕn,i ,
+which yields (47) in the second case. Berger et al. (2025, Lemma 3) then yields manageability.
+33
+=============================
+Ad ii).
+E[Sn(x, y)Sn(x′, y′)] = 1
+n
+nX
+i,l=1
+pX
+j<k
+pX
+r<s
+wj,k(x, y; h)wr,s(x′, y′; h)E
+
+Z ⊗2
+i;j,kZ ⊗2
+l;r,s
+
+=
+pX
+j<k
+pX
+r<s
+wj,k(x, y; h)wr,s(x′, y′; h)R(xj, xk, xr, xs).
+By Assumption 4, R ∈ H D2(ζ, ˜L) and therefore we get by the same calculations as for the bias
+in the supplementary appendix A
+sup
+x,y,x′,y′
+
+pX
+j<k
+pX
+r<s
+wj,k(x, y; h)wr,s(x′, y′; h)R(xj, xk, xr, xs) − R(x, y, x′, y′)
+ = O(hζ) .
+Ad iii). Follows since Z and M have finite fourth moments.
+Ad iv). Follows by by the finite fourth moments of Z and M and the dominated convergence
+theorem.
+Ad v).
+ρ2
+n(x, y, x′, y′) =
+pX
+j<k
+pX
+r<s
+ 
+wj,k(x, y; h) − wj,k(x′, y′; h)
+ 
+wr,s(x, y, h) − wr,s(x′, y′; h)
+
+E
+h
+Z ⊗2
+1;j,kZ ⊗2
+1;r,s
+i
+=
+pX
+j<k
+pX
+r<s
+
+wj,k(x, y; h)wr,s(x, y; h) − wj,k(x, y; h)wr,s(x′, y′; h)
+− wj,k(x′, y′; h)wr,s(x, y; h) + wj,k(x′, y′; h)wr,s(x′, y′; h)
+
+R(xj, xk, xr, xs)
+
+n→∞
+− → R(x, y, x, y) − 2R(x, y, x′, y′) + R(x′, y′, x′, y′),
+by the same argument as for ii). Therefore the limit is well defined in R for all x, y, x′, y′ ∈ [0, 1].
+Given the deterministic sequences ( xn, yn) and ( x′
+n, y′
+n) such that ρ(xn, ynx′
+n, y′
+n) → 0, n → ∞ , we
+get
+0 ≤ ρn(xn, yn, x′
+n, y′
+n) ≤
+ρn(xn, yn, x′
+n, y′
+n) − ρ(xn, yn, x′
+n, y′
+n)
+ +
+ρ(xn, yn, x′
+n, y′
+n)
+
+≤ sup
+x,y,x′,y′
+ρn(x, y, x′, y′) − ρ(x, y, x′, y′)
+ +
+ρ(xn, yn, x′
+n, y′
+n)
+ n→∞
+− → 0,
+since the convergence in ii) holds uniformly and hence similarly also the convergence in the first
+calculation.
+C Proofs related to restricted local polynomial estimation.
+From Example 1 recall the notation
+Um(u1, u2) ..=
+ 
+1, P1(u1, u2), . . . , Pm(u1, u2)
+⊤
+, u 1, u2 ∈ [0, 1],
+34
+=============================
+where for l = 1, . . . , m we set
+Pl(u1, u2) ..=
+ ul
+1
+l! , ul−1
+1 u2
+(l − 1)! , ul−2
+1 u2
+2
+(l − 2)!2! , . . . , ul
+2
+l!
+
+, u 1, u2 ∈ [0, 1].
+Moreover for a non-negative kernel function K : R2 → [0, ∞) and a bandwidth h > 0 we set
+Kh(x1, x2) ..= K(x1/h, x2/h) and Um,h(u1, u2) ..= Um(u1/h, u2/h).
+Given an order m ∈ N and observations ((xj, xk), zj,k), 1 ≤ j < k ≤ p, we consider
+cLP(x, y) ..= argmin
+ϑ∈RNm
+pX
+j<k
+
+zj,k − ϑ⊤ Um,h
+ xj − x
+xk − y
+ 2
+Kh
+ xj − x
+xk − y
+
+, 0 ≤ x ≤ y ≤ 1 , (48)
+and define the local polynomial estimator of the target function with order m at (x, y) as
+cLP1(x, y) ..=
+(  cLP(x, y)
+⊤
+Um(0, 0), x ≤ y, cLP(y, x)
+⊤
+Um(0, 0), otherwise,
+for (x, y)⊤ ∈ [0, 1]2 , (49)
+since Um(0, 0) is the first unit vector in Nm dimensions.
+We require the following more restrictive design assumption.
+Assumption 5 (Design). Let the points x1, . . . , xp be given by the equations
+Z xj
+0
+f(t) dt = j − 0.5
+p , j = 1, . . . , p ,
+where f : [0, 1] → R is a Lipschitz continuous density that is bounded by 0 < fmin ≤ f(t) ≤ fmax < ∞
+for all t ∈ [0, 1].
+In Berger et al. (2025) it is shown that Assumption 5 implies Assumption 3. Note that the
+assumption only asserts the existence and not the knowledge of such a functionf. For the equidistant
+design with xj = (j − 0.5)/p, j = 1, . . . , p, choose f ≡ 1.
+Lemma 11. Let the kernel function K : R2 → [0, ∞) have compact support in [−1, 1]2 and satisfy
+Kmin1 {−∆≤u1,u2≤∆} ≤ K(u1, u2) ≤ Kmax for all u1, u2 ∈ R , (50)
+for a constants ∆ ∈ R+, Kmin, Kmax > 0. Then under Assumption 5 there exist a sufficiently large
+p0 ∈ N and a sufficiently small h0 > 0 such that for all p ≥ p0 and h ∈ (c/p, h0], where c > 0 is a
+sufficiently large constant, the local polynomial estimator in (49) with any order m ∈ N is unique.
+Moreover, the corresponding weights in (52) satisfy Assumption 1 with γ = m.
+Let us proceed to preparations of the proof of Lemma 11.
+For x ≤ y, x, y ∈ [0, 1] set
+Bp,h(x, y) ..= 1
+(p h)2
+pX
+j<k
+Um,h
+
+xj − x
+xk − y
+
+U ⊤
+h
+
+xj − x
+xk − y
+
+Kh
+ xj − x
+xk − y
+
+∈ RNm×Nm (51)
+and
+ap,h(x, y) ..= 1
+(p h)2
+pX
+j<k
+Um,h
+ xj − x
+xk − y
+
+Kh
+ xj − x
+xk − y
+
+zj,k ∈ RNm,
+35
+=============================
+then (48) is the solution to the weighted least squares problem
+cLP(x, y) = argmin
+ϑ∈RNm
+ 
+− 2ϑ⊤ap,h(x, y) + ϑ⊤Bp,h(x, y)ϑ
+
+.
+The solution is determined by the normal equations
+ap,h(x, y) = Bp,h(x, y)ϑ.
+In particular, if Bp,h(x, y) is positive definite, the solution in (48) is uniquely determined and we
+obtain
+cLP1(x, y) =
+pX
+j<k
+wj,k(x, y; h) zj,k
+with (now stating both cases)
+wj,k(x, y; h) ..= 1
+(p h)2 U ⊤
+ 0
+0
+
+·
+
+
+
+B−1
+p,h(x, y) Um,h
+ xj − x
+xk − y
+
+Kh
+ xj − x
+xk − y
+
+, for x ≤ y,
+B−1
+p,h(y, x) Um,h
+
+xj − y
+xk − x
+
+Kh
+
+xj − y
+xk − x
+
+, for x > y,
+(52)
+so that the local polynomial estimator is a linear estimator.
+The more challenging part is to prove (LP1) now for a sufficiently large numberp of design points
+and an uniformly choice of the bandwidth h.
+Lemma 12. Suppose that the kernel K suffices (50) in Lemma 11 and Assumption 5 is satisfied.
+Then there exist a sufficiently large p0 ∈ N and a sufficiently small h0 ∈ R+ such that for all
+p ≥ p0 and h ∈ (c/p, h0], where c ∈ R+ is a sufficiently large constant, the smallest eigenvalues
+λmin
+ 
+Bp,h(x, y)
+
+of the matrices Bp,h(x, y), which are given in (51), are bounded below by a universal
+positive constant λ0 > 0 for any x, y ∈ [0, 1] with x < y .
+An immediate consequence of Lemma 12 is the invertibility of Bp,h(x, y) for all p ≥ p0, h ∈
+(c/p, h0] and x < y, x, y ∈ [0, 1], and hence also the uniqueness of the local polynomial estimator for
+these p and h. In Tsybakov (2009, Lemma 1.5) the lower bound for the smallest eigenvalues has only
+be shown for a fixed sequence hp (for d = 1) of bandwidths which satisfies hp → 0 and p hp → ∞.
+In contrast, we allow an uniformly choice of h which results, in particular, in the findings of Section
+3.
+Proof of Lemma 12. In the following let v ∈ RNm. We show that there exist a sufficiently large
+p0 ∈ N and a component wise sufficiently small h0 ∈ R+ such that the estimate
+inf
+p≥p0
+inf
+h∈(c/p,h0]
+inf
+x,y∈[0,1]
+x<y
+inf
+∥v∥2=1
+v⊤Bp,h(x, y) v ≥ λ0 (53)
+is satisfied. Then we obtain for these choices of p and h, and any x, y ∈ [0, 1] also
+λmin
+ 
+Bp,h(x, y)
+
+= e⊤
+min
+ 
+Bp,h(x, y)
+
+Bp,h(x, y) emin
+ 
+Bp,h(x, y)
+
+≥ inf
+∥v∥2=1
+v⊤Bp,h(x, y) v ≥ λ0 ,
+36
+=============================
+where emin
+ 
+Bp,h(x, y)
+
+∈ Rm+1 is a normalised eigenvector ofλmin
+ 
+Bp,h(x, y)
+
+. Let E1 ..= {(x, y)⊤ ∈
+R2 | x, y ∈ [0, ∆), x ≤ y}, E2 ..= {(x, y)⊤ ∈ R2 | x ∈ (−∆, 0], y ∈ [0, ∆)} and E3 ..= {(x, y)⊤ ∈ R2 |
+x, y ∈ (−∆, 0], x ≤ y}, where ∆ ∈ R+ is given in (50). We set
+λi(v) ..= f2
+min Kmin
+Z
+Ei
+ 
+v⊤Um(z)
+2
+dz , λ i ..= inf
+∥v∥2=1
+λi(v)
+for all i = 1, 2, 3. Applying Tsybakov (2009, Lemma 1) with K(z) = 1 Ei(z), z ∈ R2, leads to λi(v) ≥
+λi > 0. Therefore we find a λ0 > 0 such that min( λ1, λ2, λ3) > λ0 > 0, e.g. λ0 ..= min(λ1, λ2, λ3)/2.
+Now we want to specify a partition S1 ∪ S2 ∪ S3 = {(x, y)⊤ | 0 ≤ x ≤ y ≤ 1} and functions
+A(1)
+p,h(x, y; v), A(2)
+p,h(x, y; v) and A(3)
+p,h(x, y; v) such that
+v⊤Bp,h(x, y) v ≥ A(i)
+p,h(x, y; v) , (x, y)⊤ ∈ Si , i = 1, 2, 3, (54)
+and
+sup
+(x,y)⊤∈Si
+sup
+∥v∥2=1
+A(i)
+p,h(x, y; v) − λi(v)
+ ≤ c1
+p h , i = 1, 2, 3, (55)
+hold true for a positive constant c1 > 0. Consider h ∈ (c/p, h0] with c ..= c1/(min(λ1, λ2, λ3) − λ0)
+yields c1/(p h) < c1/c ≤ λi − λ0 for all i = 1, 2, 3. Hence, it follows by (54) and (55) that
+inf
+(x,y)⊤∈Si
+inf
+∥v∥2=1
+v⊤Bp,h(x, y) v = inf
+(x,y)⊤∈Si
+inf
+∥v∥2=1
+ 
+λi(v) + v⊤Bp,h(x, y) v − λi(v)
+
+≥ λi + inf
+(x,y)⊤∈Si
+inf
+∥v∥2=1
+ 
+A(i)
+p,h(x, y; v) − λi(v)
+
+= λi − sup
+(x,y)⊤∈Si
+sup
+∥v∥2=1
+ 
+λi(v) − A(i)
+p,h(x, y; v)
+
+≥ λi − sup
+(x,y)⊤∈Si
+sup
+∥v∥2=1
+A(i)
+p,h(x, y; v) − λi(v)
+
+≥ λi − c1
+p h ≥ λ0 ,
+which leads to (53) because of
+inf
+p≥p0
+inf
+h∈(c/p,h0]
+inf
+0≤x≤y≤1
+inf
+∥v∥2=1
+v⊤Bp,h(x, y) v
+= inf
+p≥p0
+inf
+h∈(c/p,h0]
+min
+i=1,2,3
+
+inf
+(x,y)⊤∈Si
+inf
+∥v∥2=1
+v⊤Bp,h(x, y) v
+
+≥ λ0 .
+Next we show (54) and (55). Let I0 ..=
+
+0, 1−∆h−1/(2fmin p)
+
+and I1 ..=
+
+1−∆h−1/(2fmin p), 1
+
+.
+We define S1 ..= {(x, y)⊤ ∈ I2
+0 | x ≤ y}, S 2 ..= {(x, y)⊤ ∈ I0 × I1} and S3 ..= {(x, y)⊤ ∈ I2
+1 | x ≤ y}.
+It is clear that S3
+i=1 Si = {(x, y)⊤ | 0 ≤ x ≤ y ≤ 1}. Define ˜ xj ..= ( xj − x)/h, x ∈ [0, 1] and
+˜yj ..= (xj − y)/h for all 1 ≤ j ≤ p, where x1, . . . , xp are the design points.
+We have to differentiate two different cases. At first let x ∈ I0. Then we get
+˜x1 ≤ 1
+2fmin p h − x
+h ≤ 1
+2fmin p h ,
+˜xp ≥
+1 − 1
+2fmin p − x
+h ≥ 1 −
+ 
+1 − ∆h − (2fmin p)−1
+h − 1
+2fmin p h = ∆
+37
+=============================
+by (59) in Lemma 13. For appropriate p and h ∈ (c/p, h0] the quantity (2 fmin p h)−1 gets small if
+c is chosen large enough. Consequently, the points ˜ x1, . . . ,˜xp form a grid which covers an interval
+containing at least
+
+1/(2fmin p h), ∆
+
+. Hence, there exist 1 ≤ j∗ ..= j∗(x) < j ∗ ..= j∗(x) ≤ p such
+that ˜xj∗ ≥ 0 ∧ (j∗ = 1 ∨ ˜xj∗−1 < 0) and ˜xj∗ ≤ ∆ ∧ ˜xj∗+1 > ∆ are satisfied. Here ∧ denotes the
+logical and, and ∨ the logical or. For the second case let x ∈ I1. Then we obtain the estimates
+˜x1 ≤ 1
+2fminp h − x
+h ≤ ∆ − 1
+h ≤ −∆ , ˜xp ≥ − 1
+2fminp h ,
+since h has to be sufficiently small andp sufficiently large. Consequently, the points ˜x1, . . . ,˜xp form a
+grid which covers an interval containing [−∆, −1/(2fminp h)]. Define ˜j∗ and ˜j∗ in the same manner.
+Of course this also holds for ˜y1, . . . ,˜yp.
+We set gv(x, y) ..= (v⊤U(x, y))2, v ∈ RNm. For 0 ≤ x ≤ y ≤ 1 we can further estimate
+v⊤Bp,h(x, y) v = 1
+(p h)2 v⊤
+ pX
+j<k
+Um
+ ˜xj
+˜yk
+
+U ⊤
+m
+ ˜xj
+˜yk
+
+K
+ ˜xj
+˜yk
+
+v
+≥ f2
+minKmin
+f2
+min (p h)2
+pX
+j<k
+
+v⊤Um
+ ˜xj
+˜yk
+2
+1 [−∆,∆]2
+ 
+˜xj, ˜yk
+
+≥ f2
+minKmin
+p−1X
+j<k
+gv
+
+˜xj
+˜yk
+ 
+˜xj+1 − ˜xj
+ 
+˜yk+1 − ˜yk
+
+1 [0,∆)2(˜xj, ˜yk)
+≥ f2
+minKmin
+j∗
+X
+j=j∗
+k∗
+X
+k=k∗
+j<k
+gv
+ ˜xj
+˜yk
+ 
+˜xj+1 − ˜xj
+ 
+˜yk+1 − ˜yk
+
+=.. A(i)
+p,h(x, y; v), i = 1, 2, 3,
+for (x, y)⊤ ∈ S1 by Assumption 5, inequality (60) in Lemma 13 for the ˜ xj, ˜yk and the presentation
+of Bp,h(x, y) in (51). We start with the case ( x, y)⊤ ∈ S1 = I0 × I0. By inserting this function in
+(55), dropping the scalar f2
+minKmin and oppressing the sups the object of interest is given by
+
+j∗
+X
+j=j∗
+k∗
+X
+k=k∗
+j<k
+gv
+ ˜xj
+˜yk
+ 
+˜xj+1 − ˜xj
+ 
+˜yk+1 − ˜yk
+
+−
+Z
+E1
+gv(z) dz
+ (56)
+In order to bound these terms of the sum separately we note that gv(z) =
+ 
+v⊤Um(z)
+2
+is a bivariate
+polynomial function and therefore Lipschitz-continuous on E1, E2 and E3 respectively. By Lemma
+13 it holds |˜xj+1 − ˜xj| ≤ (fmin p h)−1. Therefore the difference of every point of z = (z1, z2)⊤ ∈ E1
+to a design point (˜xj, ˜yk) is of order ( p h)−1. Figure 11 illustrates this step. The amount of points
+(˜xj, ˜yk)⊤, j∗ ≤ j ≤ j∗, k∗ ≤ k ≤ k∗, j < k, is bounded by Lemma 14
+pX
+j,k=1
+1E1(˜xj, ˜yk) ≤
+
+2fmax max
+ 
+∆ p h,1
+2
+= O
+ 
+(p h)2
+.
+Therefore the sum approximates the integral in form of a Riemann-sum of a Riemann-integrable,
+since it is Lipschitz-continuous, function with the error rate getting small with order ( p h)−1. This
+concludes the proof via the previous steps.
+38
+=============================
+˜x1 ˜xj⋆ ˜xj⋆ ˜xp
+˜y1
+˜yk⋆
+˜yk⋆
+˜yp
+−x/h
+−y/h
+∆
+∆
+0 1
+1
+x1
+xp
+x1 xp
+E1
+˜x1 ˜xj⋆ ˜xj⋆ ˜xp
+˜y1
+˜yk⋆
+˜yk⋆
+˜yp
+−x/h
+−y/h
+−∆
+−∆ 0
+−1
+−1
+E3
+Figure 11: Illustration to the approximation in (56). On the left the first and on the right the third
+case.
+Now we can prove Lemma 11.
+Proof of Lemma 11. By Lemma 12 there exist a sufficiently large p0 ∈ N and a sufficiently small
+h0 ∈ R+ such that for all p ≥ p0 and h ∈ (c/p, h0], where c > 0 is a sufficiently large constant such
+that the local polynomial estimator in (49) with any order m ∈ N is unique and a linear estimator
+with weights given in (52). We make use of Lemma 12 by
+∥B−1
+p,h(x, y)∥M,2 ≤ λ−1
+0 (57)
+for all p ≥ p0, h ∈ (c/p, h0] and x ≤ y ∈ [0, 1], where ∥M ∥M,2 is the spectral norm of a symmetric
+matrix M ∈ RNm×Nm.
+(W1): Let Q be a bivariate polynomial of degree ζ ≥ 1 with r1 + r2 = ζ, r1, r2 ∈ N. By the bivariate
+Taylor expansion we have
+Q(xj, xk) = Q(x, y) +
+r1X
+i=1
+r2X
+l=1
+(xj − x)i (xk − y)l
+i! l! · ∂i+l
+∂ix∂ly Q(xj, xk) = q(x, y)⊤Uh
+ xj − x
+xk − y
+
+,
+where q(x, y) ..= (q0(x, y), . . . , qζ(x, y))⊤, with
+ql(x, y) ..=
+ ∂l
+∂lx
+q(x, y)
+l! , ∂l
+∂l−1x∂y
+q(x, y)
+(l − 1)! , . . . , ∂l
+∂ly
+q(x, y)
+l!
+
+.
+Setting zj,k = Q(xj, xk), we get for x ≤ y
+cLP(x, y) = argmin
+ϑ∈RNζ
+pX
+j<k
+
+Q(xj, xk) − ϑ⊤Um,h
+ xj − x
+xk − y
+ 2
+Kh
+ xj − x
+xk − y
+
+= argmin
+ϑ∈RNζ
+pX
+j<k
+ 
+q(x, y) − ϑ
+⊤
+Um,h
+ xj − x
+xk − y
+ 2
+Kh
+ xj − x
+xk − y
+
+39
+=============================
+= argmin
+ϑ∈RNζ
+ 
+q(x, y) − ϑ
+⊤
+Bp,h(x, y)
+ 
+q(x, y) − ϑ
+
+= q(x, y),
+since Bp,h(x, y) is positive definite.
+(W2): This follows directly by the support of the kernel function K and the display (52).
+(W3): If design points are dispersed according to Assumption 5, then by Lemma 14 and the fact
+∥Uh(0, 0)∥2 = 1 we get
+|wj,k(x, y; h)| ≤ 1
+(p h)2
+Uh(0, 0)
+
+2
+B−1
+p,h
+
+M,2
+Um,h
+ xj − x
+xk − y
+
+Kh
+ xj − x
+xk − y
+
+2
+≤ Kmax
+(p h)2 λ0
+Um,h
+ xj − x
+xk − y
+
+2
+1max{xj −x,xk−y}≤h
+≤ 4 Kmax
+(p h)2 λ0
+.
+(W4): We divide the proof in three cases with respect to the fact whether the weights vanish or not.
+In the following let 1 ≤ j ≤ p and x, y ∈ [0, 1].
+Let min
+ 
+max(|x − xj|, |y − xk|), max(|y′ − xk|, |y′ − xk|)
+
+> h , then by (W2) both weights
+wj,k(x, y; h) and wj,k(x′, y′; h) vanish, and hence (W4) is clear.
+Let max
+ 
+max(|x−xj|, |y −xk|), max(|y′ −xk|, |y′ −xk|)
+
+> h. We assume max(x−xj, y−xj) > h
+and max(y − xk, y − xj) ≤ h without loss of generality. Once again (W2) leads to wj,k(x, y; h) = 0,
+and hence the Cauchy-Schwarz inequality, ∥U(0, 0)∥2 = 1 and (57) imply
+wj,k(x, y; h) − wj,k(x′, y′; h)
+ = 1
+p h
+U ⊤(0, 0) B−1
+p,h(x, y) Um,h
+ x − xj
+y − xk
+
+Kh
+ x − xj
+y − xk
+
+≤ 1
+p1h1
+U(0, 0)
+
+2
+B−1
+p,h(x, y) Um,h
+ x − xj
+y − xk
+
+2
+Kh
+ x − xj
+y − xk
+
+≤ 1
+p h∥B−1
+p,h(x, y)∥M,2
+Um,h
+ x − xj
+y − xk
+
+2
+Kh
+ x − xj
+y − xk
+
+≤ 1
+λ0 p h
+Kh
+ x − xj
+y − xk
+
+ mX
+|r|=0,
+r=(r1,r2)∈N2
+(xj − x)r1(xk − y)r2
+hrr1!r2!
+21/2
+≤ c1
+λ0 p h
+Kh
+
+x − xj
+y − xk
+
+for a positive constant c1 > 0. In the last step we used the fact that the sum can not get arbitrarily
+large, also for component wise small h, because the kernel K has compact support in [ −1, 1]. If
+max(x − y, x′ − y′) > h, we use the upper bound of the kernel function in (50) and obtain
+wj,k(x, y; h) − wj,k(x′, y′; h)
+ ≤ c1 Kmax
+λ0 p h .
+Conversely, if max(x − y, x′ − y′) ≤ h, we add Kh(xj − x′, xk − y′) = 0 and estimate
+wj,k(x, y; h) − wj,k(x′, y′; h)
+ ≤ c1
+λ0 p1h1
+Kh
+ x − xj
+y − xk
+
+− Kh
+ x′ − xj
+y′ − xk
+
+40
+=============================
+≤ c1 LK
+λ0 p1h1
+max(|x − y|, |x′ − y′|)
+h ,
+because of the Lipschitz continuity of the kernel. In total we get
+wj,k(x, y; h) − wj,k(x′, y′; h)
+ ≤ c1 max(Kmax, LK)
+λ0 p h
+max(|x − y|, |x′ − y′|)
+h ∧ 1
+
+. (58)
+Let max
+ 
+max(|x − xj|, |y − xk|), max(|y′ − xk|, |y′ − xk|)
+
+≤ h, then both weights doesn’t vanish
+and we have to show a proper Lipschitz property for
+wj,k(x, y; h) = 1
+p hU ⊤(0, 0) B−1
+p,h(x, y) Um,h
+ x − xj
+y − xk
+
+Kh
+ x − xj
+y − xk
+
+.
+The kernel K and polynomials on compact intervals are Lipschitz continuous, hence it suffices to
+show that B−1
+p,h(x, y) has this property as well. Then the weights are products of bounded Lipschitz
+continuous functions and, thus, also Lipschitz continuous. The entries of the matrix Bp,h(x, y),
+which is defined in (51), considered as functions from [0 , 1] to R are Lipschitz continuous. Indeed they are of order one by using Assumption 3 and Lemma 14. Hence, the row sum norm
+∥Bp,h(x, y) − Bp,h(x′, y′)∥M,∞ is a sum of these Lipschitz continuous functions and, in consequence,
+there exists a positive constants L∞ > 0 such that
+∥Bp,h(x, y) − Bp,h(x′, y′)∥M,∞ ≤ (Nm + 1)L∞
+max(|x − y|, |x′ − y′|)
+h
+is satisfied. Since the matrices are symmetric the column sum norm is equal to the row sum norm
+and we obtain
+∥Bp,h(x, y) − Bp,h(x′, y′)∥M,2 ≤ ∥Bp,h(x, y) − Bp,h(x′, y′)∥M,∞ ≤ (Nm + 1)L∞
+max(|x − y|, |x′ − y′|)
+h .
+This leads together with (57) and the submultiplicativity of the spectral norm to
+B−1
+p,h(x, y) − B−1
+p,h(x′, y′)
+
+M,2 =
+B−1
+p,h(x′, y′)
+ 
+Bp,h(x′, y′) − Bp,h(x, y)
+
+B−1
+p,h(x, y)
+
+M,2
+≤
+B−1
+p,h(x, y)
+
+M,2 ∥Bp,h(x′, y′) − Bp,h(x, y)∥M,2 ∥B−1
+p,h(x, y)∥M,2
+≤ (Nm + 1)L∞
+λ2
+0
+max(|x − y|, |x′ − y′|)
+h ,
+which is the Lipschitz continuity of B−1
+p,h(x, y) with respect to the spectral norm. So finally there
+exists a positive constant c2 > 0 such that
+wj,k(x, y; h) − wj,k(x′, y′; h)
+ ≤ c2
+2 p h
+max(|x − y|, |x′ − y′|)
+h ≤ c2
+p h
+is satisfied. Here we used in the last step that max
+ 
+max(|x−xj|, |y −xj|), max(|y −xk|, |y −xj|)
+
+≤ h
+implies max(|x − y|, |x′ − y′|) ≤ 2 h .
+In the end we choose C3 ≥ max
+ 
+c1 max(Kmax, LK)/λ0, c2
+
+and obtain Assumption (W4).
+Here we state two auxiliary Lemmas which result as a consequence of Assumption 5 and which
+were used in the proof of Lemma 11. For their proofs see (Berger et al., 2025, Proofs of Lemma 6
+and 7).
+41
+=============================
+Lemma 13. Let Assumption 5 be satisfied. Then for all j = 1, . . . , p it follows that
+j − 0.5
+fmax p ≤ xj ≤ j − 0.5
+fmin p and 1 − p − j + 0.5
+fmin p ≤ xj ≤ 1 − p − j + 0.5
+fmax p , (59)
+and for all 1 ≤ j < l ≤ p that
+l − j
+fmax p ≤ xl − xj ≤ l − j
+fmin p . (60)
+Lemma 14. Suppose that Assumption 5 is satisfied. Then we obtain for all p ≥ 1 and any set
+S = [a1, b1] × [a2 × b2] ⊆ [0, 1]2 the estimate
+pX
+j,k=1
+1 {(xk,xj)⊤∈S} ≤ 4 f2
+max max
+ 
+p(b1 − a1), 1
+
+max
+ 
+p(b2 − a2), 1
+
+.
+In particular Assumption 3 is satisfied.
+D Derivative estimation
+For the weights of the linear derivative estimator in (14) we require the following properties.
+Assumption 6. There is a c > 0 and a h0 > 0 such that for sufficiently large p, the following holds
+for all h ∈ (c/p,h0] for constants C1, C2 > 0, which are independent of n, p, h and (x, y) ∈ T . Then
+the weights w(s)
+j,k , 1 ≤ j < k ≤ p for a s = (s1, s2) ∈ N2
+0 satisfy the following assumptions.
+(C1) For polynomials up to order ζ the weights reproduce the sth partial derivative. That is
+pX
+j<k
+(xj − x)r1(xj − y)r2
+r1! r2! w(s)
+j,k(x, y; h) = δ(r1,r2),s, (x, y) ∈ T,
+for r1, r2 ∈ N0 s.t. r1 + r2 ≤ ζ and δ(r1,r2),s = 1 if (r1, r2) = s and 0 otherwise.
+(C2) We have w(s)
+j,k(x, y; h) = 0 if max(|xj − x|, |xk − y|) > h for (x, y) ∈ T .
+(C3) For the absolute values of the weights max
+1≤j<k≤p
+w(s)
+j,k(x, y; h)
+ ≤ C1
+p2 h2+|s| for (x, y) ∈ T .
+(C4) For a Lipschitz constant C2 > 0 and (x, y), (x′, y′) ∈ T it holds that
+w(s)
+j,k(x, y; h) − w(s)
+j,k(x′, y′; h)
+ ≤ C2
+p2 h2+|s| min
+max(|x − x′|, |x − y′|)
+h , 1
+
+.
+Given γ > 0, CZ > 0, β > 0 and L > 0, we consider the class of processes
+P(γ, CZ, β, L) =
+
+Z : [0, 1] → R centered random process | a.s. differentiable paths
+up to order ≤ ⌊β⌋, ∃ random variable M s.th. ∥Z∥H,β;[0,1] ≤ M a.s.
+with E[M4] ≤ CZ and Γ ∈ H T (γ, L).
+	
+(61)
+If Z ∈ P (γ, CZ, β, L) and l ≤ ⌊β⌋ we obtain
+∂lZ(x)∂lZ(y) − ∂lZ(x′)∂lZ(y′)
+
+∞ ≤ 4 M2 max
+ 
+|x − x′|, |y − y′|
+min(1,β−l)
+. (62)
+42
+=============================
+Theorem 4. Consider model (1) under Assumption 3 and the distribution Assumption 2 for the
+errors with Z ∈ P (γ, CZ, β, L) with γ, β, CZ, LΓ > 0. Given s = ( s1, s2) ∈ N2
+0 with |s| ≤ ⌊ γ⌋
+consider the linear estimators ˆΓ(s)
+n of the partial derivative DsΓ of the covariance kernel Γ restricted
+to T in (14) with weights satisfying Assumption 6 with ζ = ⌊γ⌋. Then for sufficiently large p and n,
+sup
+h∈(c/p,h0]
+sup
+Z∈P(γ,CZ ,β,L)
+a−1
+n,p,hE
+hˆΓ(s)
+n (·; h) − DsΓ
+
+∞
+i
+= O(1) ,
+where
+an,p,h = max
+
+hγ−|s|,
+s
+log(h−1)
+n p h1+2|s| , 1√n h|s|−η
+
+, (63)
+with η ..= min(|s|, β1) for any β1 with 0 < β1 < β .
+Corollary 5 (Rates of convergence). Under the assumptions of Theorem 4 we have the following.
+Depending on the smoothness β > 0 of the processes Z ∈ P (γ, β) = P(γ, CZ, β, L),
+i) (Smooth processes) if β > |s|, then setting
+h⋆ ≃ max
+1
+p ,
+log(np)
+n p
+ 1
+2γ+1
+
+, (64)
+yields
+sup
+Z∈P(γ,β)
+E
+hˆΓ(s)
+n (·; h⋆) − DsΓ
+
+∞
+i
+= O
+
+max
+
+p−(γ−|s|),
+log(np)
+n p
+ γ−|s|
+2γ+1
+, n− 1
+2
+
+, (65)
+ii) (Rough processes) if β ≤ |s|, then for any fixed 0 < β1 < β , setting
+h⋆
+β1 ≃ max
+1
+p ,
+log(np)
+n p
+ 1
+2γ+1
+, n− 1
+2(γ−β1 )
+
+, (66)
+yields
+sup
+Z∈P(γ,β)
+E
+hˆΓ(s)
+n (·; h⋆
+β1) − DsΓ
+
+∞
+i
+= O
+
+max
+
+p−(γ−|s|),
+log(np)
+n p
+ γ−|s|
+2γ+1
+, n− γ−|s|
+2(γ−β1 )
+
+.
+(67)
+For the proofs and further discussion see Berger (2025).
+E Asynchronous Design
+Let the design points{xi,j}i=1,...,n, j=1,...,p be different for each of then observed curves. For technical
+simplicity we assume that the amount of design points in each row is equal to p. Since it is not
+possible to take the average at the design points any more it is mandatory to estimate the mean
+function. For a pre-estimation ˆµ of the mean function µ let the estimator of the covariance kernel
+be given by
+43
+=============================
+ˆΓa
+n,p(x, y; h) = 1
+n
+nX
+i=1
+pX
+j<k
+wi;j,k(x, y; h)
+ 
+Yi,j − ˆµ(xi,j)
+ 
+Yi,k − ˆµ(xi,k)
+
+. (68)
+For the error decomposition we subtract the target function
+Γ(x, y) = 1
+n
+nX
+i=1
+pX
+j<k
+wi;j,k(x, y; h) Γ(x, y)
+and with ± 1
+n
+Pp
+j<k wi;j,k(x, y; h)Γ(xi,j, xi,k) we obtain the error terms
+ 
+Yi,j − ˆµ(xi,j)
+ 
+Yi,k−ˆµ(xi,k)
+
+− Γ(x, y)
+=
+ 
+µ(xi,j) − ˆµ(xi,j)
+ 
+µ(xi,k) − ˆµ(xi,k)
+
+(I)
++
+ 
+µ(xi,j) − ˆµ(xi,j)
+
+Zi(xi,k) +
+ 
+µ(xi,k) − ˆµ(xi,k)
+
+Zi(xi,j) (II)
++
+ 
+µ(xi,j) − ˆµ(xi,j)
+
+ϵi,k +
+ 
+µ(xi,k) − ˆµ(xi,k)
+
+ϵi,j (III)
++ Zi(xi,j)Zi(xi,k) − Γ(xi,j, xi,k) (IV)
++ ϵi,jϵi,k (V)
++ Zi(xi,j)ϵi,k + Zi(xi,k)ϵi,j (VI)
++ Γ(xi,j, xi,k) − Γ(x, y) . (VII)
+Theorem 6. Consider model (1) with asynchronous design points under Assumption 2 and Assumption 3 and the estimator ˆΓa
+n,p in (68) for the covariance kernel Γ with a pre-estimation ˆµ = ˆµ(i)
+of the mean function µ leaving out the ith curve. Further we assume that the weights wi;j,k(x, y; h)
+suffice Assumption 1 uniformly for all i = 1 , . . . , n with ζ = ⌊γ⌋ and h ∈ (c/p, h0]. Then for
+0 ≤ β0 ≤ 1 and L, CZ > 0 we have the following upper bounds
+sup
+h∈(c/p,h0]
+sup
+Z∈P(γ;L,β0,CZ)
+E
+
+a−1
+n,p,h∥ˆΓa
+n,p − Γ∥∞
+
+= O(1) ,
+with
+an,p,h = max
+
+E
+
+∥ˆµ − µ∥2
+∞
+
+, E
+
+∥ˆµ − µ∥∞
+s
+log(1/h)
+p h ∨ 1
+
+, hγ,
+s
+log(h−1)
+n p h , n−1/2
+
+.
+If we assume the pre-estimation ˆµ to be fully independent of the data Yi,j, i = 1, . . . , n, j = 1, . . . , p
+used for the covariance kernel estimation (e.g. by sample splitting), then the rate of convergence is
+upper bounded by
+an,p,h = max
+
+E
+
+∥ˆµ − µ∥2
+∞
+
+, hγ,
+ 
+1 +
+q
+E
+
+∥ˆµ − µ∥2
+∞
+
+s
+log(h−1)
+n p h , n−1/2
+
+,
+Proof. The rate of (I) is bounded by E
+
+∥ˆµ − µ∥2
+∞
+
+, since
+1
+n
+nX
+i=1
+pX
+j<k
+wi;j,k(x, y; h)
+ 
+µ(xi,j) − ˆµ(xi,j)
+ 
+µ(xi,k) − ˆµ(xi,k)
+
+≤ const.
+n
+nX
+i=1
+C4 ∥ˆµ − µ∥2
+∞ ,
+44
+=============================
+by (W5) and Berger et al. (2025, Theorem 1).
+For the term (II) we estimate
+E
+
+sup
+(x,y)∈T
+
+1
+n
+nX
+i=1
+pX
+j<k
+wi;j,k(x, y; h)
+ 
+µ(xi,j) − ˆµ(xi,j)
+
+Zi(xi,k)
+
+
+≤ E
+
+sup
+(x,y)∈T
+1
+n
+nX
+i=1
+pX
+j<k
+wi;j,k(x, y; h)
+µ(xi,j) − ˆµ(xi,j)
+Zi(xi,k)
+
+
+≤ 1
+n
+nX
+i=1
+E
+h
+sup
+x∈[0,1]
+µ(x) − ˆµ(x)
+
+i
+E
+h
+sup
+x∈[0,1]
+Zi(x)
+
+i
+sup
+(x,y)∈T
+pX
+j<k
+wi;j,k(x, y; h)
+
+≤ E
+
+∥ˆµ − µ∥∞
+
+E
+
+M1 + Z1(0)
+
+C1 C3 .
+For the term (III) we proceed analogously while taking care of the sub-Gaussian error distribution.
+E
+
+sup
+(x,y)∈T
+ 1
+n
+nX
+i=1
+pX
+j<k
+wi;j,k(x, y; h)
+ 
+µ(xi,j) − ˆµ(xi,j)
+
+ϵi,k
+
+
+≤ E
+
+sup
+(x,y)∈T
+1
+n
+nX
+i=1
+p−1X
+j=1
+µ(xi,j) − ˆµ(xi,j)
+
+pX
+k=j+1
+wi;j,k(x, y; h)ϵi,k
+
+
+≤ 1
+n
+nX
+i=1
+p−1X
+j=1
+E
+h
+sup
+x∈[0,1]
+µ(x) − ˆµ(x)
+
+i
+E
+
+sup
+(x,y)∈T
+
+pX
+k=j+1
+wi;j,k(x, y; h)ϵi,k
+
+
+= O
+
+E
+
+∥ˆµ − µ∥∞
+
+s
+log(1/h)
+p h
+
+,
+where the rate E[supx,y|Pp
+k=j+1 wi;j,k(x, y; h)ϵi,k|] =
+p
+log(1/h)/(p h)3 for all i = 1 , . . . , n, j =
+1, . . . , p−1 follows analogously as the rate for the second error term in the mean function estimation
+in Berger et al. (2025, Theorem 1).
+The upper bounds for the term (IV) is more involved then the analysis for ii) of Lemma 8, because the maximal inequality from Pollard (1990) needs to be applied to the smoothed versions of
+the processes. However in the proof for the asymptotic normality of the estimator we show that the
+smoothed version is also manageable. Using the fact that the weights suffice Assumption 1 uniformly
+shows that the envelope is also given by (46) and therefore the maximal inequality Pollard (1990,
+Section 7,display (7.10)) yields the 1 /√n rate.
+Term (V) and (VI) again rely on the fact that the weights suffice Assumption 1 uniformly for all
+i = 1, . . . , n and therefore following the steps of the proofs ii) and iv) of Lemma 8 lead to the ratep
+log(n p)/(n p2 h2) and
+p
+log(h−1)/(n p h) respectively.
+The discretization error in term (VII) becomes small with the rate hγ for each i = 1, . . . , n and
+therefore the mean of the errors also decreases with this rate.
+Now, we assume that the pre-estimation ˆµ of the mean function µ is independent of the observations Yi,j used for the covariance estimation with the aim to show lower upper bounds for the rates
+45
+=============================
+of the terms (II) and (III). First we consider term (II) which we denote by T (2)
+n,p(x, y) such that for
+Xn,i(x, y) ..= 1√n
+pX
+j<k
+wi;j,k(x, y; h)
+ 
+µ(xi,j) − ˆµ(xi,j)
+
+Zi(xi,k)
+we have T (2)
+n,p(x, y) = n−1/2Pn
+i=1 Xn,i(x, y). For the conditioned version on µ(xi,j) − ˆµ(xi,j) = ∆i,j
+we write
+Xn,i(x, y)|µ(xi,j)−ˆµ(xi,j)=∆i,j
+..= 1√n
+pX
+j<k
+wi;j,k(x, y; h) ∆i,j Zi(xi,k)
+For given µ(xi,j) − ˆµ(xi,j) = ∆i,j we can show that this process is manageable with respect to the
+envelope Φn,∆ = (ϕn,1,∆, . . . , ϕn,p,∆) with
+ϕn,i,∆ = C1 C3√n max
+j=1,...,p
+∆i,j
+ 
+|Zi(0)| + Mi
+
+,
+by using (W5). Now, following the steps of the proof of asymptotic normality in Theorem 2 of
+Berger et al. (2025) we can use the maximal inequality of Pollard (1990, Section 7, display (7.10))
+and Jensen to upper bound the conditional expected value with
+E
+√n∥T (2)
+n,p∥∞
+ {µ(xi,j) − ˆµ(xi,j) | i = 1, . . . , n, j = 1, . . . , p}
+
+≤ ˜C1 Λ(1) C1 C3
+ 1
+n2
+nX
+i=1
+max
+j=1,...,p
+∆2
+i,j 2 E
+
+|Zi(0)|2 + M2
+i
+1/2
+All in all we obtain with then Jensen inequality
+E
+
+∥T (2)
+n,p∥∞
+
+= E
+h
+E
+
+∥T (2)
+n,p∥∞
+ {µ(xi,j) − ˆµ(xi,j) | i = 1, . . . , n, j = 1, . . . , p}
+i
+≤ ˜C1 Λ(1) C1 C3√n
+
+E
+
+∥µ − ˆµ∥2
+∞
+1/2
+2
+
+E
+
+|Z1(0)|2 + M2
+1
+1/2
+= O
+ s
+E
+
+∥ˆµ − µ∥2
+∞
+
+n
+!
+.
+For upper bound of term (III) let
+T (3)
+n,p,h(x, y) = 1
+n
+nX
+i=1
+pX
+j<k
+wi;j,k(x, y; h)
+ 
+ˆµ(xi,j) − µ(xi,j)
+
+ϵi,k .
+We proceed similar to the proof of Lemma 8 iv). Instead of conditioning on Zi(xj) = zi,j we
+condition on ˆµ(xi,j) − µ(xi,j) = ∆i,j. Setting
+W ..= σ2 C2
+2 C2
+3
+n2 p h
+nX
+i=1
+max
+j=1,...,p
+∆2
+i,j
+and following the exact same steps as in the referenced proof we obtain the bound
+E
+
+∥T (3)
+n,p,h∥∞
+
+= E
+h
+E
+
+∥T (3)
+n,p,h∥∞
+ {ˆµ(xi,j) − µ(xi,j) = ∆i,j, i = 1, . . . , n, j = 1, . . . , p}
+i
+46
+=============================
+≤ E
+√
+W
+
++ E
+√
+W
+p
+log(h−1) + 1
+2
+p
+log(h)
+
+= O
+ s
+log(h−1) E[∥ˆµ − µ∥2
+∞]
+n p h
+!
+since E
+√
+W
+
+= O
+ 
+(E[∥ˆµ − µ∥2
+∞]/(n p h))−1/2
+.
+F Additional numerical results.
+Figure 12: Supremum error of the estimation of the covariance kernel of an Ornstein Uhlenbeck process
+with θ = 3 and σ = 2. The additional Gaussian noise has standard deviation σϵ = 0.75. The graphics show
+the supremum error for n = 50, 100, 200, 400 curves for different p. The points on the x-axis indicate which
+bandwidth led to the minimal empirical supremum error.
+47
+=============================
+15 25 50 75 100
+0.25 0.50 0.75 1.00 0.25 0.50 0.75 1.00 0.25 0.50 0.75 1.00 0.25 0.50 0.75 1.00 0.25 0.50 0.75 1.00
+0.00
+0.03
+0.06
+0.09
+0.12
+h
+n = 400
+Figure 13: Y-axis shows the percentage of cases in which the bandwidth on the x-axis was selected by the
+five fold cross validation as in Figure 4.
+Figure 14: Results from N = 1000 times using the 5-fold cross validation for n = 100 and various p. The
+procedure does not perform as well as for n = 400 in Figure 13, which is explainable by Figure 12.
+48

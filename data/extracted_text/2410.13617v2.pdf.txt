@@ -1,0 +1,918 @@
+=============================
+W eyl group symmetries of the toric variety associated with W eyl
+chambers
+Tao Gui, Hongsheng Hu, and Minhua Liu
+Abstract. For any crystallographic root system, let W be the associated
+Weyl group, and let WP be the weight polytope (also known as the W permutohedron) associated with an arbitrary strongly dominant weight. The
+action of W on WP induces an action on the toric variety X(WP) associated
+with the normal fan of WP, and hence an action on the rational cohomology
+ring H ∗ (X(WP)). Let P be the corresponding dominant weight polytope,
+which is a fundamental region of the W -action on WP. We give a type uniform algebraic proof that the fixed subring H ∗ (X(WP))W is isomorphic to
+the cohomology ring H ∗ (X(P )) of the toric variety X(P ) associated with
+the normal fan of P . Notably, our proof applies to all finite (not necessarily
+crystallographic) Coxeter groups, answering a question of Horiguchi–Masuda–
+Shareshian–Song about noncrystallographic root systems.
+1. Introduction
+Let Φ be a (reduced finite) crystallographic root system of rank r in the Euclidean space E and W be the corresponding Weyl group. Let λ be any strongly
+dominant integral weight and WP := Conv(W λ) be the convex hull of the W -orbit
+W λ in E, known as the weight polytope or W -permutohedron associated with λ.
+The normal fan of WP is the complete simplicial fan with cones given by Weyl
+chambers and their faces, hence it determines a (smooth) projective toric variety
+X(WP). The variety X(WP) can also be realized as the generic orbit closure of the
+maximal torus action on the corresponding flag variety [20] and it is also a special
+kind of Hessenberg variety [12]. In type A, the corresponding variety is usually
+called the permutohedral variety and it is crucial in the recent development of the
+combinatorial algebraic geometry around matroids, see [18] and [4] for instance.
+The reflection action of W on E preserves WP and so induces an action of W
+on X(WP). The induced (graded) representation of W on the rational cohomology
+ring H ∗ (X(WP)) has been well-studied, see [24], [26], [13] and [21]. Each of these
+papers provides a different perspective.
+On the other hand, one can consider the fundamental region WP /W of the
+W -action on WP, which can be identified with the dominant weight polytope P ,
+defined as
+P := Conv(W λ) ∩ C+ ⊂ E,
+where C+ is the closure of the dominant Weyl chamber C+. That is, P is also
+a convex polytope obtained from intersecting the cone C+ with the convex set
+Conv(W λ). See [9, fig. 1] for some examples. The polytope P is studied in a
+2020 Mathematics Subject Classification. Primary 13A50; Secondary 14M25, 17B22, 52B05.
+Key words and phrases. cohomology of toric varieties, root systems, Weyl group actions, permutohedra, dominant weight polytopes.
+1
+arXiv:2410.13617v2 [math.AT] 19 Jul 2025
+=============================
+2 TAO GUI, HONGSHENG HU, AND MINHUA LIU
+previous work [9], where the authors showed that P is also a rational (with respect
+to the root lattice) simple polytope and it is combinatorially equivalent to the rdimensional cube. Therefore, its normal fan is also an complete simplicial fan which
+also determines a projective toric variety X(P ), which is usually not smooth (it is
+actually a toric orbifold). It natural to ask the following question (which is a special
+case of [17, Question 8.3]).
+Question 1.1. Is the quotient X(WP)/W isomorphic to X(P )?
+In [6], Blume studied X(P ) (in which he called it the toric orbifold associated
+to the Cartan matrix) and showed that the above question has positive answers in
+types Ar, Br, and Cr by investigating variant moduli stacks of pointed chains of
+P1 related to the Losev–Manin moduli spaces.
+Note that we have the classical well-known result
+H ∗(X/W; k) ∼= H ∗(X; k)W
+for any locally compact Hausdorff W -space for some finite group W and for any
+field k of characteristic prime to the order of W . One purpose of this paper is to
+give a type uniform proof of the following theorem, which provides cohomological
+evidence of the above question.
+Theorem 1.2. Let Φ be a root system of any Lie type, then there exists an explicit
+graded ring isomorphism
+(1.1) H ∗ (X(P ); Q) ∼= H ∗ (X(WP); Q)W .
+The above theorem is proved for the classical types Ar, Br, Cr, and Dr case by
+case in [17] (actually, they proved a more general parabolic version), and it is proved
+for rank-2 root systems (moreover, for any reflection symmetry of them) in [25].
+Furthermore, it can be deduced for any root system from the fact that both sides of
+Eq. (1.1) are isomorphic to the rational cohomology of the corresponding so-called
+Peterson variety, see for example, [3] and [2]. Actually, in a recent preprint [15],
+the author constructed a homotopy equivalence between the underlying topological
+spaces X(WP)/W and X(P ) (and also for a more general parabolic version), hence
+it induces an isomorphism on their cohomologies. However, we do not know how
+to make this isomorphism explicit and do not know whether it agrees with the
+isomorphism constructed in the proof of Theorem 1.2. We emphasize that our aim
+is to provide a type uniform algebraic proof not depending on the classification of
+root systems and understand it in the world of toric varieties without introducing
+the Peterson varieties, which in fact works for noncrystallographic root systems (see
+Section 4). As in that case there is no variety to apply the geometric or topological
+technique, our algebraic point of view focusing on the rings with presentations
+provides a different useful perspective.
+Our proof relies on an explicit and type uniform presentation of H ∗ (X(P ); Q).
+This result follows from analyzing the normal fan of the dominant weight polytope
+P and then applying Danilov’s theorem on the presentation of the cohomology of
+arbitrary toric orbifolds [11].
+Theorem 1.3. The torus equivariant cohomology ring H ∗
+T (X(P ); Q) has the following presentation
+(1.2) H ∗
+T (X(P ); Q) = Q [x1, . . . , xr, y1, . . . , yr] /I,
+=============================
+WEYL GROUP SYMMETRIES 3
+and the cohomology ring H ∗ (X(P ); Q) has the following presentation
+(1.3) H ∗ (X(P ); Q) = Q [x1, . . . , xr, y1, . . . , yr] / (I + J ) ,
+where I is the ideal generated by
+{xiyi | i ∈ [r]},
+and J is the ideal generated by( rX
+i=1
+⟨q, ϖ∨
+i ⟩ xi +
+rX
+i=1
+⟨q, −βi⟩ yi
+ q ∈ Λr
+)
+.
+Here Λr denotes the root lattice and βi denotes the primitive vector in the coweight
+lattice Λ∗
+r in the same direction as α∨
+i .
+Using the above presentation, we define an explicit homomorphism fromH ∗(X(P ); Q)
+to H ∗(X(WP); Q)W , and prove that it is indeed an isomophism using results of
+Procesi [24] and Lehrer [21].
+Remark 1.4.
+(1) The presentations in Theorem 1.3 are already known in [3, section 6.5],
+although they only work with the fan and do not involve the dominant
+weight polytope. Here we point our that the fan in their paper is indeed
+the normal fan of a dominant weight polytope. We also note that they do
+not use the primitive vectors βi’s. However, by replacing yi by a suitable
+multiple, it is easy to see that our presentation is equivalent to theirs.
+(2) As mentioned, H ∗(X(P ); Q) is isomorphic to the cohomologyH ∗(Pet; Q) of
+the corresponding Peterson varietyPet. In [16], a presentation of H ∗(Pet; Q)
+is given. The relationship between this presentation and the one in (1.3) is
+discussed in [3, section 6.5].
+(3) As mentioned above, Question 1.1 is a special case of [17, Question 8.3]:
+is the quotient X(WP)/WK isomorphic to X(WP /WK) for any parabolic
+subgroup WK ⊂ W ? It is desirable to consider its cohomology version,
+that is, Theorem 1.2 for parabolic subgroups. However, this might be more
+difficult. In the full Weyl group case, we have the presentations in Theorem
+1.3 thanks to the result [9] on the combinatorial structure of the polytope P
+(= WP /W ). The combinatorics and the corresponding cohomology rings
+for parabolic cases are more complicated, which might be appropriately
+pursued in future work.
+The crystallographic condition on the root systems allows the construction of the
+toric varieties X(P ) and X(WP). However, it is well-known that one can construct
+the “virtual cohomology ring” for any complete simplicial fan which is a quotient of
+the corresponding Stanley–Reisner ring by a linear ideal, see (4.1) and (4.2). It is
+natural to ask whether Theorem 1.2 holds in this general setting, see [17, Question
+8.2]). Our algebraic proof of Theorem 1.2 actually works in this generality after
+minor modifications, see Section 4.
+Acknowledgments
+The authors would like to thank Connor Simpson and Haozhi Zeng for useful
+discussions. The authors are grateful to the anonymous referee for constructive
+suggestions which helped to improve this paper. The second author is supported by
+the Fundamental Research Funds for the Central Universities (No. 531118010972).
+=============================
+4 TAO GUI, HONGSHENG HU, AND MINHUA LIU
+2. Preliminaries
+2.1. Notations
+In this section, we collect our notations for later use.
+E: The r-dimensional Euclidean space where the root system Φ lives.
+E∗: The dual space of E, where the coweight lattice lives.
+Λr: The root lattice ZΦ.
+Λ∗
+r: The coweight lattice, which is dual to Λ r.
+⟨·, ·⟩: The natural pairing between E and E∗, as well as between Λ r and Λ∗
+r.
+α1, . . . , αr: Simple roots, which form a basis of Λ r.
+ϖ1, . . . , ϖr: fundamental weights.
+α∨
+1 , . . . , α∨
+r : Simple coroots.
+ϖ∨
+1 , . . . , ϖ∨
+r : Fundamental coweights, which form a basis of Λ ∗
+r.
+β1, . . . , βr: βi denotes the primitive vector in Λ ∗
+r in the same direction as α∨
+i .
+For a rational (with respect to the root lattice Λ r) polytope Y in E and a facet
+F of Y , let η(F ) ∈ Λ∗
+r denote the outward primitive normal vector of F .
+[r] := {1, . . . , r}.
+e: The identity element of the Weyl group W .
+2.2. Cohomology rings of toric orbifolds
+A toric variety is an algebraic variety containing an algebraic torus as an open
+dense subset, such that the action of the torus on itself extends to the whole variety. One can construct a normal toric variety from a fan, which is a collection of
+polyhedral rational cones closed under taking intersections and faces.
+Let Y be a rational simple convex polytope in E with facets F1, . . . , Fm. Let
+η(Fi) ∈ Λ∗
+r be the outward primitive normal vector of Fi. The (outer) normal fan
+ΣY of Y consists of rational convex polyhedral cones in E∗ generated by those sets
+{η(Fi1), . . . , η(Fik)} for which the intersection Fi1 ∩· · ·∩ Fik is nonempty. Note that
+ΣY is a rational simplicial fan, that is, each i-dimensional cone is generated by i
+rational vectors. Let X(Y ) be the complex projective toric variety associated with
+ΣY of complex dimension r, which is a rationally smooth orbifold. See, for example,
+[10, sections 2.3 and 5.1] for explicit definitions and constructions of X(Y ).
+According to the Jurkiewicz–Danilov theorem, the homomorphism
+Q[x1, . . . , xm] → H ∗(X(Y ); Q)
+sending xi to the class [ Di] of the torus-invariant divisor associated with Fi is
+surjective and induces an isomorphism of rings as follows.
+Theorem 2.1 ([11, Theorem 10.8 and Remark 10.9]). The cohomology ring H ∗(X(Y ); Q)
+is given by
+H ∗(X(Y ); Q) ≃ Q[x1, . . . , xm]/(I + J ),
+where each variable x1, . . . , xm is of degree 2, I is the square-free monomial ideal
+generated by xi1 · · · xis with ij distinct and Fi1 ∩ · · · ∩ Fis = ∅ and J is the ideal
+generated by the linear forms Pm
+i=1⟨q, η(Fi)⟩xi where q ranges over Λr.
+Theorem 2.2 (See, e.g., [10, section 12.4]) . Let H ∗
+T (X(Y ); Q) be the torus equivariant cohomology of X(Y ), then we have the following isomorphism of rings
+H ∗
+T (X(Y ); Q) ≃ Q[x1, . . . , xm]/I.
+=============================
+WEYL GROUP SYMMETRIES 5
+The ring Q[x1, . . . , xm]/I is the well-known Stanley–Reisner ring (or face ring )
+associated with the simplicial fan Σ Y and it has a canonical Q-vector space basis
+of the monomials supported on the cones of Σ Y [23, pp. 3–5].
+2.3. T oric orbifolds associated with dominant weight polytopes
+Note that in [9], the dominant weight polytope P is showed to be a rational
+simple polytope, hence the associated toric variety X(P ) is an orbifold and we can
+apply Danilov’s Theorem 2.1 to compute the cohomology of this toric orbifold.
+The normal fan of P is the complete simplicial fan given by the cones
+σJ,K := cone
+ 
+−α∨
+j | j ∈ J
+	
+∪ {ϖ∨
+k | k ∈ K}
+
+for disjoint subsets J, K ⊆ [r].
+We refer to [3, sections 3 and 4] for an explicit construction and a proof of
+projectivity of X(P ) and [9] for the combinatorics of the dominant weight polytopes.
+3. Proof of Main Theorems
+3.1. Proof of Theorem 1.3
+Suppose Φ is an irreducible root system first. As λ is strongly dominant, by
+the results in [9], the polytope P is combinatorially equivalent to an r-dimensional
+cube. The 2 r facets (that is, codimension-one faces) of P are
+Qi :=
+
+
+p ∈ P
+ p = λ −
+X
+k̸=i
+akαk, ak ∈ R≥0
+
+
+ , i ∈ [r],
+and
+Ci :=
+
+
+p ∈ P
+ p =
+X
+k̸=i
+bkϖk, bk ∈ R≥0
+
+
+ , i ∈ [r].
+Recall that the standard r-dimensional cube [0 , 1]r has 2r facets
+Hi,ε := {(a1, . . . , ar) ∈ [0, 1]r | ai = ε} , i ∈ [r], ε ∈ {0, 1}.
+The aforementioned combinatorial equivalence between P and [0 , 1]r sends Qi to
+Hi,1 and Ci to Hi,0.
+Recall that for j = 1 , . . . , r, α∨
+j = P
+1≤i≤r⟨αi, α∨
+j ⟩ϖ∨
+i . That is, the column
+vectors of the Cartan matrix ( ⟨αi, α∨
+j ⟩)i,j of the root system Φ are the coordinate
+vectors of α∨
+j ’s with respect to the basis ϖ∨
+1 , . . . , ϖ∨
+r of Λ ∗
+r. By an examination of
+Cartan matrices (see, e.g., [7, Plate I–IX]), one can see that for an irreducible root
+system, all the simple coroots are primitive in the lattice Λ ∗
+r except when Φ is of
+type A1 or type Br (r ≥ 2). In A1 case, α∨
+1 = 2ϖ∨
+1 ; In Br case, α∨
+1 , . . . , α∨
+r−1 are
+primitive while α∨
+r = −2ϖ∨
+r−1 + 2ϖ∨
+r . In other words, βr = 1
+2 α∨
+r if Φ is of type A1
+or Br (r ≥ 2), and βi = α∨
+i otherwise.
+Let S be a set of facets of P . The intersection T
+F ∈S F is empty if and only
+if Qi, Ci ∈ S for some i ∈ [r], that is, in S there is a pair of facets in opposite
+positions. By Theorem 2.2, we get the presentation of H ∗
+T (X(P ); Q). Clearly, the
+outward primitive normal vector of Qi is ϖ∨
+i and the outward primitive normal
+vector of Ci is −βi. Therefore, by Theorem 2.1, we know that Theorem 1.3 holds
+if the root system is irreducible. In this presentation of H ∗ (X(P ); Q), the variable
+xi corresponds to the facet Qi, and yi to Ci.
+=============================
+6 TAO GUI, HONGSHENG HU, AND MINHUA LIU
+The general case follows easily from the irreducible case as “everything” can be
+factored as a direct product, see, for example, [14, p. 19–20]. The proof of Theorem
+1.3 is complete.
+3.2. Combinatorial description of WP and H ∗ (X(WP); Q) by the W eyl
+group
+To begin with, for i ∈ [r], let
+eQi :=
+
+
+p ∈ WP
+ p = λ −
+X
+k̸=i
+akαk, ak ∈ R≥0
+
+
+ .
+Note that η(eQj) = η(Qj) = ϖ∨
+i , aseQj and Qj are contained in the same hyperplane.
+Let Wi be the maximal parabolic subgroup of W excluding si (the simple reflection
+with respect to αi) and W i be the set of minimal representatives for the cosets
+W/Wi. We have the following lemma.
+Lemma 3.1.
+(1) The stabilizer of eQi is Wi.
+(2) If weQi = eQj where w ∈ W and i, j ∈ [r], then i = j and w ∈ Wi.
+Proof. The item (1) is a standard fact following from ⟨αi, ϖ∨
+j ⟩ = δij.
+If weQi = eQj, then
+wϖ∨
+i = wη(eQi) = η(weQi) = η(eQj) = ϖ∨
+j .
+This implies i = j and w ∈ Wi. This proves (2). □
+By definition, the facets of WP are those eQi’s and their W -translations. More
+explicitly, it is easy to see from the above lemma that they are
+{weQi | i ∈ [r], w ∈ W i}.
+The outward primitive normal vector of the facet weQi is wϖ∨
+i . By Theorem 2.1
+again, we have
+Corollary 3.2. The ring H ∗ (X(WP); Q) has the following presentation
+(3.1) H ∗ (X(WP); Q) = Q
+
+Xi,w | i ∈ [r], w ∈ W i
+/(eI + eJ ),
+whereeI is the ideal generated by
+
+
+
+Y
+1≤j≤k
+Xij ,wj
+ k ∈ N, ij ∈ [r], wj ∈ W ij ,
+\
+j
+wjeQij = ∅
+
+
+ ,
+and eJ is the ideal generated by
+
+
+
+X
+i∈[r],w∈W i
+⟨q, wϖ∨
+i ⟩ Xi,w
+ q ∈ Λr
+
+
+ .
+In the above presentation of H ∗ (X(WP); Q), the variable Xi,w corresponds to
+the facet weQi.
+=============================
+WEYL GROUP SYMMETRIES 7
+Notation 3.3. By abuse of notation, for an arbitrary element w ∈ W , we write
+Xi,w to denote the variable Xi, ew where ew ∈ W i ∩ wWi is the minimal element in
+wWi.
+The W -action on WP induces an action of W on H ∗ (X(WP); Q). By definition,
+we have
+w′Xi,w = Xi,w′w.
+Note that the ideals eI and eJ are preserved by the W -action. For eI, this is because
+\
+j
+w′wjeQij = w′
+
+\
+j
+wjeQij
+
+ = ∅
+ifT
+j wjeQij = ∅. For eJ , this is because
+X
+i,w
+⟨q, wϖ∨
+i ⟩ w′Xi,w =
+X
+i,w
+⟨w′q, w′wϖ∨
+i ⟩ Xi,w′w
+where w′q ∈ Λr and w′w can be replaced by the minimal element in w′wWi.
+Recall that λ is strongly dominant and the vertices of WP are {wλ | w ∈ W }.
+The following is a crucial lemma.
+Lemma 3.4.
+(1) If the vertex λ lies in weQi for some w ∈ W and some i ∈ [r], then eQi =
+weQi, that is, w ∈ Wi.
+(2) For any w ∈ W and i ∈ [r], if eQi ̸= weQi, then eQi ∩ weQi = ∅.
+Proof. Suppose λ ∈ weQi. Then, weQi = eQj for some j ∈ [r], as eQ1, . . . ,eQr are all
+the facets containing λ. By Lemma 3.1(2), we have i = j and w ∈ Wi. The item
+(1) is proved.
+Suppose now eQi ∩ weQi ̸= ∅. Then, there is a vertex of WP, say, w′λ, belonging
+to eQi ∩ weQi. Equivalently, λ ∈ w′−1eQi ∩ w′−1weQi. By (1), this implies eQi =
+w′−1eQi = w′−1weQi. By Lemma 3.1(1), we have w′−1, w′−1w ∈ Wi. Therefore,
+w ∈ Wi and hence weQi = eQi. The item (2) is proved. □
+3.3. Proof of Theorem 1.2
+Recall that η(Ci) = −βi, η(weQi) = wϖ∨
+i , and {η(Ci) | i ∈ [r]} is a basis for the
+space E∗. For any j ∈ [r] and w ∈ W j, we have
+(3.2) η(weQj) − η(eQj) =
+X
+i∈[r]
+ci,j,wη(Ci) for some ci,j,w ∈ Q.
+To prove Theorem 1.2, we shall construct an isomorphism
+φ : H ∗ (X(P ); Q)
+∼
+− →H ∗ (X(WP); Q)W .
+To this end, we use the presentations (1.3) and (3.1) and define a ring homomorphism
+ϕ : Q[x1, . . . , xr, y1, . . . , yr] → H ∗ (X(WP); Q)
+=============================
+8 TAO GUI, HONGSHENG HU, AND MINHUA LIU
+by setting
+(3.3)
+ϕ(xi) :=
+X
+w∈W i
+Xi,w,
+ϕ(yi) :=
+X
+j∈[r],w∈W j
+ci,j,wXj,w.
+Proposition 3.5. The image of ϕ is contained in H ∗ (X(WP); Q)W .
+Proof. It is clear that ϕ(xi) belongs to H ∗ (X(WP); Q)W .
+Next we show that ϕ(yi) ∈ H ∗ (X(WP); Q)W . For each i ∈ [r], fix a qi ∈ Λr such
+that ⟨qi, η(Cj)⟩ = 0 for all j ̸= i and ⟨qi, η(Ci)⟩ ̸= 0. For example, qi can be chosen
+to be cϖi, where c is the determinant of the Cartan matrix. In H ∗ (X(WP); Q) we
+have
+0 =
+X
+j∈[r],w∈W j
+D
+qi, η(weQj)
+E
+Xj,w
+=
+X
+j∈[r],w∈W j
+*
+qi, η(eQj) +
+X
+k∈[r]
+ck,j,wη(Ck)
++
+Xj,w
+=
+X
+j∈[r],w∈W j
+D
+qi, η(eQj) + ci,j,wη(Ci)
+E
+Xj,w
+=
+X
+j∈[r],w∈W j
+D
+qi, η(eQj)
+E
+Xj,w + ⟨qi, η(Ci)⟩
+X
+j∈[r],w∈W j
+ci,j,wXj,w.(3.4)
+Note that the first term in (3.4) is W -invariant. Therefore, the second term, which
+is a nonzero multiple of ϕ(yi), is also W -invariant. □
+Proposition 3.6. The kernel of ϕ contains the ideals I and J .
+Proof. First, we show that I ⊆ ker ϕ, that is,
+ϕ(xiyi) = 0
+for each i ∈ [r]. By Proposition 3.5, ϕ(yi) is W -invariant. Thus we have
+ϕ(xiyi) =
+ X
+w∈W i
+Xi,w
+!
+· ϕ(yi)
+=
+X
+w∈W i
+Xi,w · (wϕ(yi))
+=
+X
+w∈W i
+w (Xi,eϕ(yi))
+=
+X
+w∈W i
+w
+
+ X
+j∈[r],w∈W j
+ci,j,wXi,eXj,w
+
+ .
+We claim that
+if Xi,eXj,w ̸= 0, or equivalently, if eQi ∩ weQj ̸= ∅, then ci,j,w = 0
+(and thus ϕ(xiyi) = 0). Suppose eQi ∩ weQj ̸= ∅. Then, there is a vertex of WP,
+say, w′λ (w′ ∈ W ), belonging to eQi ∩ weQj. Note that λ is a vertex of eQi and
+=============================
+WEYL GROUP SYMMETRIES 9
+w′−1eQi simultaneously. Thus, w′ ∈ Wi by Lemma 3.4(1). Moreover, we have
+w′λ ∈ weQj ∩ w′eQj. Therefore, weQj = w′eQj by Lemma 3.4(2). Consequently, we
+have
+η(weQj) − η(eQj) = η(w′eQj) − η(eQj)
+= w′η(eQj) − η(eQj)
+∈
+X
+k̸=i
+Rα∨
+k =
+X
+k̸=i
+Rη(Ck).
+(3.5)
+Comparing Equations (3.5) and (3.2), we see that ci,j,w = 0 as claimed.
+It remains to show J ⊆ ker ϕ. For this, we need to show that for any q ∈ Λr,
+(3.6) ϕ
+
+X
+i∈[r]
+⟨q, η(Qi)⟩ xi +
+X
+i∈[r]
+⟨q, η(Ci)⟩ yi
+
+ = 0.
+By definition, we have
+Left-hand side of (3.6) =
+X
+i∈[r]
+⟨q, η(Qi)⟩
+X
+w∈W i
+Xi,w +
+X
+i∈[r]
+⟨q, η(Ci)⟩
+X
+j∈[r],w∈W j
+ci,j,wXj,w
+=
+X
+j∈[r],w∈W j
+*
+q, η(Qj) +
+X
+i∈[r]
+ci,j,wη(Ci)
++
+Xj,w
+=
+X
+j∈[r],w∈W j
+D
+q, η(weQj)
+E
+Xj,w ∈ eJ .
+Thus, Eq. (3.6) holds. □
+Proposition 3.7. The image of ϕ is exactly H ∗ (X(WP); Q)W .
+Proof. Recall that the T -equivariant cohomology ring H ∗
+T (X(WP); Q) has a presentation
+H ∗
+T (X(WP); Q) = Q
+
+Xi,w | i ∈ [r], w ∈ W i
+/eI
+(see Theorem 2.2). We have a natural projection
+p : H ∗
+T (X(WP); Q) ↠ H ∗ (X(WP); Q) .
+This projection is W -equivariant (that is, a homomorphism of W -modules), as the
+ideal eJ is preserved by the W -action. Therefore, the restriction to the W -fixed part
+H ∗
+T (X(WP); Q)W → H ∗ (X(WP); Q)W is also surjective by a standard averaging
+argument. Then, this proposition follows from the following Lemma 3.8, which
+implies that H ∗ (X(WP); Q)W is generated by all the ϕ(xi)’s. □
+We have the following lemma, whose proof leverages the Weyl group action on
+the face structure of WP.
+Lemma 3.8. The algebra H ∗
+T (X(WP); Q)W is generated by
+X
+w∈W i
+Xi,w, i ∈ [r].
+=============================
+10 TAO GUI, HONGSHENG HU, AND MINHUA LIU
+Proof. The elements in H ∗
+T (X(WP); Q) are polynomials in the variables Xi,w. Suppose f ∈ H ∗
+T (X(WP); Q)W and f ̸= 0. Let X n1
+i1,w1 · · · X nk
+ik,wk be a nonzero monomial
+appearing in f, that is,
+f = cX n1
+i1,w1 · · · X nk
+ik,wk + other terms, with c ̸= 0.
+Then by definition, w1eQi1 ∩ · · · ∩ wkeQik ̸= ∅. There is a vertex of WP, say, w0λ,
+lying in this intersection. Then,
+λ ∈ w−1
+0 w1eQi1 ∩ · · · ∩ w−1
+0 wkeQik .
+By Lemma 3.4(1), this implies w−1
+0 wjeQij = eQij for each j. In particular,
+w−1
+0 X n1
+i1,w1 · · · X nk
+ik,wk = X n1
+i1,e · · · X nk
+ik,e.
+As f is W -invariant, the monomial X n1
+i1,e · · · X nk
+ik,e also appears in f and we can
+assume i1, · · · , ik are mutually distinct.
+Let I := [ r] \ {i1, . . . , ik}, WI := ⟨si | i ∈ I⟩ (the parabolic subgroup of W
+corresponding to I), and W I be the set of minimal representatives for left cosets
+W/WI. Then,
+Stab(X n1
+i1,e · · · X nk
+ik,e) =
+\
+1≤j≤k
+Stab(Xij ,e) =
+\
+1≤j≤k
+Wij = WI .
+The first equality is due to the fact that eQi and eQj belong to different W -orbit
+whenever i ̸= j (see Lemma 3.1(2)).
+Because f is W -invariant, all the W -translations of X n1
+i1,e · · · X nk
+ik,e must appear
+in f with the same coefficient. Therefore,
+f = c
+X
+w∈W I
+X n1
+i1,w · · · X nk
+ik,w + other terms, with c ̸= 0.
+By induction, it suffices to prove the following equality in H ∗
+T (X(WP); Q) :
+(3.7)
+X
+w∈W I
+X n1
+i1,w · · · X nk
+ik,w =
+
+ X
+w∈W i1
+Xi1,w
+
+
+n1
+· · ·
+
+ X
+w∈W ik
+Xik,w
+
+
+nk
+.
+By Lemma 3.1(2), weQi and w′eQi have empty intersection whenever w ̸= w′. Thus,
+we have (P
+w∈W i Xi,w)n =P
+w∈W i X n
+i,w, and Eq. (3.7) is equivalent to
+(3.8)
+X
+w∈W I
+X n1
+i1,w · · · X nk
+ik,w =
+X
+w1∈W i1 ,...,wk∈W ik
+X n1
+i1,w1 · · · X nk
+ik,wk .
+Note that the summands in the left-hand side of Eq. (3.8) are different to each
+other, that is, appear only once. On the other hand, each summand in the righthand side of Eq. (3.8), if nonzero, appears only once as well. Therefore, it suffices
+to show that all the summands in the left-hand side appear in the right-hand side,
+and vice versa.
+For anyw ∈ W I and j ∈ [k], let wj denote the minimal representative in the coset
+wWij. Then, the summand X n1
+i1,w · · · X nk
+ik,w in the left-hand side of Eq. (3.8) equals
+X n1
+i1,w1 · · · X nk
+ik,wk, which appears in the right-hand side of Eq. (3.8). Conversely,
+suppose X n1
+i1,w1 · · · X nk
+ik,wk (wj ∈ W ij) is a nonzero monomial. Then, as above, there
+is a vertex of WP, say, w′λ, belonging to w1eQi1 ∩ · · · ∩ wkeQik. Equivalently, we
+have
+λ ∈ (w′)−1w1eQi1 ∩ · · · ∩ (w′)−1wkeQik .
+=============================
+WEYL GROUP SYMMETRIES 11
+By Lemma 3.4(1) again, we have wj ∈ w′Wij for each j, and hence Xij ,wj = Xij ,w′.
+Let w ∈ W I be the minimal representative in the coset w′WI. Then,
+X n1
+i1,w1 · · · X nk
+ik,wk = X n1
+i1,w′ · · · X nk
+ik,w′ = X n1
+i1,w · · · X nk
+ik,w,
+which is a summand in the left-hand side of Eq. (3.8). The proof is complete. □
+By Propositions 3.6 and 3.7, the homomorphism ϕ induces a surjective homomorphism
+φ : H ∗ (X(P ); Q) ↠ H ∗ (X(WP); Q)W .
+The following lemma indicates that φ is in fact an isomorphism.
+Lemma 3.9. dim H ∗ (X(P ); Q) = 2r = dim H ∗ (X(WP); Q)W .
+Proof. As the odd-degree cohomology of X(P ) vanishes (see Theorem 2.1), the
+leftmost term dim H ∗ (X(P ); Q) equals the Euler characteristic of X(P ). It is wellknown that the Euler characteristic of a toric variety X(P ) equals the number of
+full dimensional cones in the defining fan (see [11, sections 11 and 12] or [14, sections
+3.2 and 4.5]). This also equals the number of vertices of the polytope P , which is
+2r as P is combinatorially equivalent to the r-dimensional cube. This proves the
+first equality. For the second equality, see [21, Theorem 3.5(ii)]. □
+Remark 3.10. One can also use the fact that H ∗ (X(P ); Q) is a Poincar´ e duality
+algebra to show that the surjection ϕ is indeed an isomorphism (cf., [17, 25]). See,
+for example, [1, Definition 10.4, Lemma 10.5].
+From the definition of ϕ, one sees that the isomorphism φ preserves the grading.
+The proof of Theorem 1.2 is complete.
+4. A generalization to finite Coxeter groups
+Let W be a finite Coxeter group with the finite set S = {s1, · · · , sr} of simple
+reflections, that is,
+W = ⟨s ∈ S | (st)mst = id for any s, t ∈ S with mst < ∞⟩ ,
+where mss = 1 for each s ∈ S, and mst = mts. It follows that mst is precisely the
+order of the element st. It is known that all finite Weyl groups have a structure of
+Coxeter group, but not all finite Coxeter groups can be realized as the Weyl group
+of some Lie algebra. For example, among the irreducible Coxeter groups, H3, H4,
+and dihedral group I2(m) for m ̸= 3, 4, 6 are not Weyl groups (see [19]).
+Any Coxeter group W has a geometric representation on V :=L
+s∈S Rαs, which
+is defined by the action of each simple reflection s ∈ S,
+s(λ) = λ − 2 (λ, αs) αs, ∀λ ∈ V,
+where the symmetric bilinear form ( −, −) on V is determined by
+(αs, αt) = − cos π
+mst
+.
+Note that ( αs, αs) = 1. It follows that the symmetric bilinear form ( −, −) on V is
+W -invariant for the geometric representation. It is known that for finite Coxeter
+group W , the bilinear form (−, −) is positive definite, hence it defines aW -invariant
+inner product on V . It is also know that the geometric representation is faithful for
+any Coxeter group, thus realizing a finite Coxeter group as a finite reflection group
+on a Euclidean space. We denote the dual basis of {αs, s ∈ S} under the inner
+=============================
+12 TAO GUI, HONGSHENG HU, AND MINHUA LIU
+product (−, −) as ϖ1, . . . , ϖr. That is, ( αsi , ϖj) = δij, where δij is the Kronecker
+delta.
+We maintain the notation of Wi to be the maximal parabolic subgroup of W
+excluding si and W i be the set of minimal representatives for the cosets W/Wi.
+Define the graded R-algebra R (P ) to be
+(4.1) R (P ) = R [x1, . . . , xr, y1, . . . , yr] / (I + J ) ,
+where I is the ideal generated by
+{xiyi | i ∈ [r]},
+and J is the ideal generated by( rX
+i=1
+(αsj , ϖi)xi +
+rX
+i=1
+(αsj , −αsi)yi
+ j ∈ [r]
+)
+=
+(
+xj −
+rX
+i=1
+(αsj , αsi)yi
+ j ∈ [r]
+)
+.
+Define the graded R-algebra R (WP) to be
+(4.2) R (WP) = R
+
+Xi,w | i ∈ [r], w ∈ W i
+/(eI + eJ ),
+whereeI is the ideal generated by
+
+
+Y
+1≤j≤k
+Xij ,wj
+ k ∈ N, ij ∈ [r], wj ∈ W ij ,
+\
+j
+wjeQij = ∅
+
+
+ ,
+and eJ is the ideal generated by
+
+
+X
+i∈[r],w∈W i
+(αj, wϖi)Xi,w
+ j ∈ [r]
+
+
+ .
+Remark 4.1. When W is a Weyl group, one can define a representation of W over
+Z rather than over R by modifying the αs’s in the geometric representation with
+possibly different lengths (e.g., simple roots of non-simply-laced type Lie algebras).
+This integral representation can be realized on the Cartan subalgebra of the corresponding complex semisimple Lie algebra using the Cartan matrix. However,
+as W -representations, this representation is isomorphic to the geometric representation over R. It is not difficult to see that in this case, the above graded rings
+are isomorphic to base change of H ∗ (X(P ); Q) and H ∗ (X(WP); Q), respectively.
+However, if a finite Coxeter group W is not a Weyl group, then there is no W invariant lattice in the geometric representation V . Consequently, there are no
+corresponding toric variety in this case, although these rings “behave as the cohomology of a toric variety”. For example, McMullen [22] proved the polytope algebra
+of any complete simplicial fan (which is isomorphic to R (P ) and R (WP) for the
+normal fan of P and WP, respectively) satisfies the analog of the hard Lefschetz
+and Hodge–Riemann bilinear relations in Hodge theory for rationally smooth projective varieties, while Brion [8] proved these polytope algebras are Poincar´ e duality
+algebras and studied the Hodge structures of them.
+Theorem 4.2. Let Φ be a reduced (not necessarily crystallographic) root system,
+let W be the finite Coxeter group generated by the simple reflections along the
+simple roots, and let P be the dominant weight polytope associated with any strongly
+dominant weight. Then there exists an explicit graded ring isomorphism
+(4.3) R (P ) ∼= R (WP)W .
+=============================
+WEYL GROUP SYMMETRIES 13
+Proof. The proof of Theorem 1.2 works for noncrystallographic root systems with
+suitable minor modifications. Here we only point out necessary modifications.
+First, the ci,j,w ∈ Q in Eq. (3.2) need be replaced by ci,j,w ∈ R. Then one
+can construct the map eϕ : R (P ) − →R (WP)W with the same definition in (3.3).
+The proof of that the image of eϕ is contained in R (WP)W is the same as the
+proof of Proposition 3.5. The proof of the kernel of eϕ contains the ideals eI and
+eJ is the same as the proof of Proposition 3.6. The proof of that the image of
+eϕ is exactly R (WP)W is the same as the proof of Proposition 3.7 because one
+can easily check that the proof of Lemma 3.8 works for the Stanley–Reisner ring
+R (WP) = R
+
+Xi,w | i ∈ [r], w ∈ W i
+/eI. Finally we have an analog of Lemma 3.9,
+that is,
+dim R (P ) = 2r = dim R (WP)W .
+The first equality follows from a simple computation of the h-vector of the simplicial normal fan of P and the fact that P is combinatorially equivalent to the
+r-dimensional cube, while the second one is proved in [26, p. 258]. More precisely,
+both R (P ) and R (WP)W has the same Poincar´ e polynomial (1 +q)r. The proof
+is completed. □
+Remark 4.3. For a comparison, note that the Poincar´ e polynomial of R (WP),
+which is the Poincar´ e polynomial of the cohomology of the toric varietyX(WP) in
+the crystallographic case, is the h-polynomial of WP, given by
+hW (q) =
+X
+w∈W
+qdes(w),
+where des( w) denotes the number of (right) descents of the element w. See, for
+example, [5]. This polynomial is known as the W -Eulerian polynomial, which does
+not only depend on the rank of W .
+References
+[1] Hiraku Abe, Megumi Harada, Tatsuya Horiguchi, and Mikiya Masuda, The cohomology rings
+of regular nilpotent Hessenberg varieties in Lie type A , Int. Math. Res. Not. IMRN (2019),
+no. 17, 5316–5388.
+[2] Hiraku Abe and Tatsuya Horiguchi, A survey of recent developments on Hessenberg varieties,
+Schubert calculus and its applications in combinatorics and representation theory. Selected
+papers presented at the “International Festival in Schubert Calculus”, Guangzhou, China,
+November 6–10, 2017, Singapore: Springer, 2020, pp. 251–279 (English).
+[3] Hiraku Abe and Haozhi Zeng, Peterson varieties and toric orbifolds associated to Cartan
+matrices, arXiv:2310.02818, 2023.
+[4] Matthew Baker, Hodge theory in combinatorics , Bull. Amer. Math. Soc. (N.S.) 55 (2018),
+no. 1, 57–80.
+[5] Anders Bj¨ orner,Some combinatorial and algebraic properties of Coxeter complexes and Tits
+buildings, Adv. Math. 52 (1984), 173–212 (English).
+[6] Mark Blume, Toric orbifolds associated to Cartan matrices , Ann. Inst. Fourier (Grenoble)
+65 (2015), no. 2, 863–901.
+[7] Nicolas Bourbaki, Lie Groups and Lie Algebras. Chapters 4–6 , Elements of Mathematics,
+Springer, Berlin, 2002, Translated from the 1968 French original by Andrew Pressley.
+[8] Michel Brion, The structure of the polytope algebra , Tohoku Math. J. (2) 49 (1997), no. 1,
+1–32.
+[9] Gaston Burrull, Tao Gui, and Hongsheng Hu, Strongly dominant weight polytopes are cubes ,
+preprint, arXiv:2311.16022v2, 2024.
+[10] David A. Cox, John B. Little, and Henry K. Schenck, Toric varieties, Graduate Studies in
+Mathematics, vol. 124, American Mathematical Society, Providence, RI, 2011.
+=============================
+14 TAO GUI, HONGSHENG HU, AND MINHUA LIU
+[11] Vladimir I. Danilov, The geometry of toric varieties , Russ. Math. Surv. 33 (1978), no. 2,
+97–154.
+[12] Filippo De Mari, Claudio Procesi, and Mark A. Shayman, Hessenberg varieties, Trans. Amer.
+Math. Soc. 332 (1992), no. 2, 529–534.
+[13] Igor Dolgachev and Valery Lunts, A character formula for the representation of a Weyl group
+in the cohomology of the associated toric variety , J. Algebra 168 (1994), no. 3, 741–772.
+[14] William Fulton, Introduction to toric varieties , Annals of Mathematics Studies, vol. 131,
+Princeton University Press, Princeton, NJ, 1993.
+[15] Tao Gong, Homotopy types of toric orbifolds from Weyl polytopes , arXiv:2407.16070, 2024.
+[16] Megumi Harada, Tatsuya Horiguchi, and Mikiya Masuda, The equivariant cohomology rings
+of Peterson varieties in all Lie types , Canad. Math. Bull. 58 (2015), no. 1, 80–90.
+[17] Tatsuya Horiguchi, Mikiya Masuda, John Shareshian, and Jongbaek Song, Toric orbifolds
+associated with partitioned weight polytopes in classical types, Selecta Math. (N.S.) 30 (2024),
+no. 5, Paper No. 84, 37.
+[18] June Huh, Rota’s conjecture and positivity of algebraic cycles in permutohedral varieties ,
+Ph.D. thesis, University of Michigan, 2014.
+[19] James E. Humphreys, Reflection groups and Coxeter groups, Cambridge Studies in Advanced
+Mathematics, vol. 29, Cambridge University Press, Cambridge, 1990.
+[20] Aleksandr Anatol’evich Klyachko, Orbits of a maximal torus on a flag space , Funct. Anal.
+Appl. 19 (1985), 65–66.
+[21] Gustav I. Lehrer, Rational points and Coxeter group actions on the cohomology of toric
+varieties, Ann. Inst. Fourier (Grenoble) 58 (2008), no. 2, 671–688.
+[22] Peter McMullen, The polytope algebra, Adv. Math. 78 (1989), no. 1, 76–130.
+[23] Ezra Miller and Bernd Sturmfels, Combinatorial commutative algebra , Graduate Texts in
+Mathematics, vol. 227, Springer, New York, 2005.
+[24] Claudio Procesi, The toric variety associated to Weyl chambers , Mots, Lang. Raison. Calc.,
+Herm` es, Paris, 1990, pp. 153–161.
+[25] Jongbaek Song, Toric surfaces with reflection symmetries, Tr. Mat. Inst. Steklova318 (2022),
+177–192, English translation in Proc. Steklov Inst. Math. 318 (2022), no. 1, 161–174.
+[26] John R. Stembridge, Some permutation representations of Weyl groups associated with the
+cohomology of toric varieties , Adv. Math. 106 (1994), no. 2, 244–301.
+(Tao Gui)
+Beijing International Center for Mathematical Research, Peking University, No. 5
+Yiheyuan Rd, Haidian District, Beijing 100871, China
+Email address: guitao18(at)mails(dot)ucas(dot)ac(dot)cn
+(Hongsheng Hu)
+School of Mathematics, Hunan University, Changsha 410082, China
+Email address: huhongsheng(at)hnu(dot)edu(dot)cn
+(Minhua Liu)
+School of Mathematical Sciences, Shanghai Jiao Tong University, 800 Dongchuan
+RD, Minhang District, Shanghai 200240, China
+Email address: mliu8646(at)gmail(dot)com

@@ -1,0 +1,1091 @@
+=============================
+Can you trust your experiments?
+Generalizability of Experimental Studies
+Federico Matteucci federico.matteucci@kit.edu
+Karlsruhe Institute of Technology
+Vadim Arzamasov vadim.arzamasov@gmail.com
+Karlsruhe Institute of Technology
+Jose Cribeiro-Ramallo jose.cribeiro@kit.edu
+Karlsruhe Institute of Technology
+Marco Heyden marco.heyden@kit.edu
+Karlsruhe Institute of Technology
+Kostantin Ntounas
+Karlsruhe Institute of Technology
+Klemens Böhm klemens.boehm@kit.edu
+Karlsruhe Institute of Technology
+Abstract
+Experimental studies are a cornerstone of Machine Learning (ML) research. A common and
+often implicit assumption is that the study’s results will generalize beyond the study itself,
+e.g., to new data. That is, repeating the same study under different conditions will likely
+yield similar results. Existing frameworks to measure generalizability, borrowed from the
+casual inference literature, cannot capture the complexity of the results and the goals of
+an ML study. The problem of measuring generalizability in the more general ML setting
+is thus still open, also due to the lack of a mathematical formalization of experimental
+studies. In this paper, we propose such a formalization, use it to develop a framework to
+quantify generalizability, and propose an instantiation based on rankings and the Maximum
+Mean Discrepancy. We show how this latter offers insights into the desirable number of
+experiments for a study. Finally, we investigate the generalizability of two recently published
+experimental studies.
+1 Introduction
+Experimental studies are a cornerstone of Machine Learning (ML) research. Due to their importance, the
+community advocates for high methodological standards when performing, evaluating, and sharing studies (Hothorn et al., 2005; Huppler, 2009; Montgomery, 2017).
+The quality of an experimental study depends on multiple aspects. First, the experimenter should properly
+define thescopeand thegoals of the study. Particular attention must be given to the choice of benchmarked
+methods and experimental conditions (Boulesteix et al., 2015; Bouthillier et al., 2021; Dehghani et al., 2021).
+Second, the study should bereproducibleby independent parties and hence contain the necessary documentation. This aspect has recently drawn much attention due to the so-called reproducibility crisis (Baker,
+2016; Gundersen et al., 2023; Peng, 2011; Raff, 2023; 2021). Third, the results of the study should be sensibly
+analyzed to draw conclusions regarding, for instance, thesignificanceof the findings (Benavoli et al., 2017;
+Corani et al., 2017; Demsar, 2006). Finally, thegeneralizability of a study concerns how well its results are
+replicated under unseen experimental conditions, such as datasets not considered in the study (National
+1
+arXiv:2406.17374v2 [cs.LG] 8 Apr 2025
+=============================
+Academies of Science (2019); Findley et al., 2021; Pineau et al., 2021). The latter two aspects are also
+known as the internal and external validity of a study. Generalizability and significance, although sometimes
+confused, are two independent aspects of a study (Findley et al., 2021). On the one hand, significant findings
+may not generalize to other conditions; on the other hand, results might consistently be not significant.
+Generalizability captures how close the results arebetween two different samples of experiments. Generalizability is, conceptually, closely related to model replicability. A model isρ-replicable if, given i.i.d. samples
+from the same data distribution, the trained models are the same with probability1−ρ(Impagliazzo et al.,
+2022). An experimental study is generalizable if, when repeated under different experimental conditions,
+the results are similar with high probability (National Academies of Science (2019)). A quantifiable notion
+of generalizability thus requires a formalization of experimental studies, of their results, and of similarity
+between results.
+Significance, instead, captures how strong the findings arewithin the specific sample of experiments performed. Multiple publications have shown how different choices of experimental conditions can lead to very
+different results (Benavoli et al., 2017; Boulesteix et al., 2017; Bouthillier et al., 2021; Dehghani et al., 2021;
+Gundersen et al., 2022; Mechelen et al., 2023). Some recent experimental studies have also reported this
+phenomenon. Matteucci et al. (2023) discuss how previous studies on categorical encoders disagree on the
+best-performing ones, even when the results are significant. Similarly, Lu et al. (2023) re-evaluated coreset
+learning methods and found that all of the methods they considered did not beat a naïve baseline.
+Quantifying generalizability can also help determine the appropriate size of experimental studies. While one
+dataset is intuitively not enough to draw generalizable conclusions (unless all experiments have the same
+outcome), 106 datasets likely are. Of course, such large studies are usually not practical: it is crucial to
+determine the minimum amount of data needed to achieve generalizability. This principle also applies to
+other experimental factors, such as initialization seed, task, or quality metric.
+Our contributions are the following:
+1. We introduce a novel measure-theoretic formalization of experimental studies.
+2. We propose a quantifiable definition of the generalizability of experimental studies.
+3. We develop an algorithm to estimate the size of a study to obtain generalizable results.
+4. We analyze two recent experimental studies, Matteucci et al. (2023); Srivastava et al. (2023), and
+show how well their results generalize.
+5. We publish thegenexpy12 Python module to repeat our analysis in other studies.
+Paper outline: Section 2 discusses the related work, Section 3 formalizes experimental studies, Section 4
+defines generalizability and provides the algorithm to estimate the required size of a study for generalizability,
+Section 5 contains the case studies, and Section 6 describes the limitations and concludes.
+2 Related work
+We first discuss the literature related to the problem we are tackling, i.e., why experimental studies may
+not generalize. Second, we overview the existing concept of model replicability, closely related to our work.
+Finally, we show other meanings that these words can assume in other domains.
+Non-generalizable results. It is well known that experimental results can significantly vary based on
+design choices (Lu et al., 2023; Matteucci et al., 2023; Qin et al., 2023; McElfresh et al., 2022). Possible
+reasons include an insufficient number of datasets (Dehghani et al., 2021; Matteucci et al., 2023; Alvarez
+et al., 2022; Boulesteix et al., 2015) as well as differences in hyperparameter tuning (Bouthillier et al., 2021;
+Matteucci et al., 2023), initialization seed (Gundersen et al., 2023), and hardware (Zhuang et al., 2022).
+As a result, the statistical benchmarking literature advocates for experimenters to motivate their design
+choices (Bartz-Beielstein et al., 2020; Mechelen et al., 2023; Boulesteix et al., 2017; Bouthillier et al., 2021;
+1https://anonymous.4open.science/r/genexpy-B94D
+2The module will be published on PyPI after acceptance.
+2
+=============================
+Figure 1: Generalizability of the “checkmate-in-one” task (Example 3.1), as the probability that two substudies yield similar results. A result is a distribution of rankings. Note that the design factor (m) is fixed,
+while the generalizability factor (position) varies.
+Montgomery, 2017) and clearly state the hypotheses they are attempting to test with their study (BartzBeielstein et al., 2020; Moran et al., 2023).
+Replicability and generalizability in ML.Our work formalizes and extends the definitions of replicability and generalizability given in Pineau et al. (2021) and National Academies of Science (2019). Intuitively,
+replicable work consists of repeating an experiment on different data, while generalizable work varies other
+factors as well—e.g., task, seed. In ML, these terms are usually associated to learning algorithms rather
+than experimental studies. A generalizable model has small generalization error on unseen data (McElfresh
+et al., 2022), while a replicable model learns the same parameters from different i.i.d. samples (Impagliazzo
+et al., 2022). Model replicability is also linked to model stability, differential privacy, generalization error,
+and global stability (Bun et al., 2023; Chase et al., 2023; Ghazi et al., 2023; Moran et al., 2023; Dixon et al.,
+2023).
+External validity. The external validity of a study is a well-studied concept in the context of causal
+inference, its main applications being in the social and political sciences (Campbell, 1957). In general, the
+external validity of a study performed concerns whether repeating a study on different samples affects the
+validity of its findings. Generalizability, opposed to transportability, concerns the external validity of results
+when the samples come from the same population (Findley et al., 2021). Existing methods assess the signand effect-generalization of the treatment on some response variable (Egami & Hartman, 2023). They are
+thus not applicable to our use-case of ML experimental studies, for which there is—arguably—no treatment
+and no response variable.
+3 Experiments and experimental studies
+An experimental studyis a collection ofexperiments comparing the samealternatives under differentexperimental conditions. An experimental condition is a tuple oflevels of experimental factors, the parameters
+defining the experiments. The study aims at answering aresearch question, which defines itsscopeand goals.
+Example 3.1. (The “checkmate-in-one” task, cf. Figure 1) An experimenter wants to compare three Large
+Language Models (LLMs), thealternatives, on the “checkmate-in-one” task (Srivastava et al., 2023; Ammanabrolu et al., 2019; 2020; Dambekodi et al., 2020). The assignment is to find the unique checkmating
+move from a position of pieces on a chessboard: an LLM succeeds if and only if it outputs the correct move.
+The experimenter considers twoexperimental factors: the number of shots,m, and the initial position on
+the chessboard,pl.
+The experimenter wants to find if LLMa1 ranks consistently (in the same position) against the other two
+LLMs when changing the initial position, for a fixed number of shots.
+3
+=============================
+3.1 Experiments
+Anexperimentevaluatesallthe alternatives undera valid experimental condition. Theresultofanexperiment
+is an element of someresult space.
+Alternatives. An alternativea∈A is an object evaluated in the study, like an LLM in Example 3.1. We
+call A the finite set of alternatives considered in the study, with cardinalityna.
+Experimental factors. An experimental factor isanything that may affect the result of an experiment.
+We usei to denote a factor,Ci the (possibly infinite) set oflevels that i can take,c∈Ci a level ofi, andI
+the set of all factors.
+WeadaptMontgomery’sclassificationofexperimentalfactors(Montgomery,2017, Chapter1)anddistinguish
+between theheld-constant, design, andgeneralizability factors of a study.
+• Held-constant factorsare presumed not to significantly impact the results, they are hence out of the
+study’s scope and are fixed to a single level; examples are “programming language” or “number of
+cross-validated folds”.
+• Design factors are expected to significantly impact the results and have a relatively small set of
+levels; examples are “quality metric” or “number of shots”.
+• Generalizability factors
+(Igen) have a larger number of levels. The experimenter wants to obtain results that generalize to
+unseen levels
+of these factors; examples are “dataset” or “chessboard position”.
+The same factor may play different roles in different studies, according to the studies’ objectives (Montgomery, 2017, Chapter 1). For instance, “seed” is a generalizability factor in reinforcement learning studies
+such as Nauman et al. (2024), as it typically plays a large role in determining the performance of such
+algorithms. On the other hand, “seed” is a held-constant factor in Matteucci et al. (2023), as the effect of
+changing the seed is not of interest for the experimenters.
+Experimental conditions. An experimental condition c is a tuple of levels of all experimental factors,
+c = (ci)i∈I∈C⊆∏
+i∈ICi.
+We endowC with the product probability measureµC = ⨂
+i∈Iµi, whereµi is a probability measure onCi.
+For instance, ifi is “dataset” andCi⊆Rk×d for somek,d∈N, thenµi measures the probability of subsets
+of Rk×d.
+If, instead, i is a held-constant factor withCi ={c}, then µi is µi :{c} ↦→1. The probability space
+(C,FC,µC) is the universe of valid experimental conditions. In our formalization, it plays the role of the
+sample space for the experiment functionEQ (Section 3.2).
+We finally assume that one can fix the levels of the experimental factors independently, as long as the
+resulting experimental condition is inC.
+Example 3.1 (Continued). C ={(pl,m )}l,m, wherepl is a legal configuration of pieces on a chessboard and
+m is the non-negative number of shots.
+Experimental results. We define theresult spaceas (X,BX ), whereX is a separable topological space
+andBX is the Borelσ-algebra onX. For instance, if the experimenter is interested in the raw performances
+of the alternatives on some learning task,(X,BX ) = (Rna,BRna ).
+Example 3.1 (Continued). As the goal of the experiment involves ranking the LLMs, the experimenter defines
+the result of an experiment on(pl,m ) as a ranking of the three LLMs, according to whether or not they
+output the checkmating move. Suppose that onlya1 and a2 output the correct move. Then, the result is
+(0, 0, 1), wherea1 and a2 are tied best.
+4
+=============================
+3.2 Experimental studies
+A study is defined by itsresearch questionQ, i.e., itsscope and goals. The scope consists of the alternatives
+A, the valid experimental conditionsC, the generalizability factorsIgen, and the result spaceX. The goal
+specifies the kind of conclusion one is attempting to draw from the study. We propose a model of the goals
+in Section 4.2.
+Definition 3.1(Research question). The research questionis a tupleQ = (A,C,I gen,X,goals).
+Example 3.1 (Continued). The research question of the “checkmate-in-one” study is as follows. Thescopeis
+given byA ={a1,a 2,a 3},C ={(pl,m )}l,m,Igen ={“position”}, andX the set of rankings of 3 alternatives.
+The goal is “Isa1 consistently in the same position of the ranking?”
+To model the results, we introduce theexperiment functionEQ :
+(
+C,FC,µC)
+→(X,BX ), which evaluates
+all of the alternatives inA under a valid experimental condition. We also assume thatEQ is a measurable
+function or, equivalently, a random variable with sample spaceC. We can thus sample fromEQ. Theresult
+of the study on a research questionQ is then the distribution ofEQ: since EQ is not necessarily injective,
+we assign higher probability to those results that appear more often.
+Definition 3.2(Result of a study). The result of the study onQ is the pushforward probability induced by
+the experiment functionEQ,
+PQ :=EQ
+∗µC :BX→[0, 1]
+Y↦→µC
+(
+EQ−1
+(Y )
+)
+,
+where EQ−1
+(Y ) =
+{
+c :EQ(c)∈Y
+}
+∈FC is the preimage ofY.
+In practice, asC might be infinite or too large, one can only run experiments undernexperimental conditions
+and obtain a sample ˆEQ
+n ∼PQ of sizen. We call this anempirical study of sizen on Q and denote the
+empirical distribution of ˆEQ
+n with ˆPQ
+n. To keep the notation clean and unless necessary, we omitQ.
+4 Generalizability of experimental studies
+The currently accepted definition of generalizability is the property of two independent studies with the same
+research question to yield similar results, see National Academies of Science (2019) and Pineau et al. (2021).
+Although intuitive, this notion is not practically useful as it cannot be assessed objectively.
+We thus propose the following quantifiable definition of generalizability based on our framework (cf. Section 3.1)
+Definition 4.1(Generalizability). Let Q = (A,C,I gen,X,goals) be a research question, letP be the result
+of the corresponding study, and letd be a distance between probability distributions. Then-generalizability
+of the study onQ is
+n-Gen (Q;ε) := Pn⊗Pn
+(
+(Xj)n
+j=1, (Yj)n
+j=1 :d(X,Y )≤ε
+)
+, (1)
+where ε∈R+ is a dissimilarity threshold.
+Intuitively, then-generalizability is the probability for any two empirical studies of sizen on Q to yield
+“similar” results, as defined byd andε. We discuss in Section 4.4 how to interpretably choose a value forε.
+Definition 4.1 is very flexible and allows for different choices of the result spaceX, the goals, and the
+distance d. The rest of this section proposes a particular instantiation, base on the Maximum Mean Discrepancy (Gretton et al., 2006), which allows for different choices of the experimental spaceX and goals.
+5
+=============================
+4.1 Experimental results: Rankings with ties
+Experimental results can be formalized in different ways, such as raw performance metrics, time series, or
+rankings. Among these, rankings are arguably one of the most natural forms:
+(i) Rankings are already widely used for non-parametric tests such as Friedman, Nemenyi, and ConoverIman (Demsar, 2006; Conover & Iman, 1982).
+(ii) Rankings do not suffer from experimental-condition-fixed effects, such as a dataset being inherently
+easier to solve than another one. Even though there are multiple ways to deal with these effects, there
+is no preferred one in the literature. See, for instance, the consensus ranking problem (Matteucci
+et al., 2023; Nießl et al., 2022).
+(iii) Rankings allow the definition of interpretable kernels to formalize different goals of a study, as we
+illustrate in Section 4.2.
+We define rankings (with ties) in the following way.
+Definition 4.2(Ranking). A rankingr onA is a transitive and reflexive binary endorelation onA. Equivalently,r is a totally ordered partition ofA into tiers of equivalent alternatives.r(a) denotes the rank of
+a∈A, i.e., the position of the tier ofa in the ordering. W.l.o.g., we useRna for the space of rankings ofna
+alternatives.
+4.2 Goals: Kernels
+Goals act as lenses, focusing on specific aspects of the results that are of interest for the experimenter. For
+instance, consider the goal in Example 3.1:
+“Isa1 consistently in the same position of the ranking?”. In this case, the goal solely focuses ona1’s position
+in the rankings, ignoring the positions ofa2 and a3. Changing the goal of a study can thus heavily impact
+how the results are analyzed. Within our framework, we formalize for goals as kernels on the result space,
+i.e., positive definite symmetric functions. In the following, we describe three kernels for rankings, covering
+three representative goals.
+Borda kernel. The Borda kernel is suitable for goals in the form“Is alternativea∗consistently ranked the
+same?”.
+It uses the Borda count, defined as the number of alternatives (weakly) dominated by a given one (Borda,
+1781). For a pair of rankings, we compute the Borda counts ofa∗and then take their difference.
+κa∗,ν
+b (r1,r 2) =e−ν|b1−b2|,
+where bl =|{a∈A :rl(a)≥rl(a∗)}|
+is the number of alternatives dominated bya∗inrl andν∈R+. The Borda kernel takes values in[e−νna, 1].
+If νis too large compared to1/|b1−b2|,
+the kernel is oversensitive and will heavily penalize even small differences. On the contrary, ifνis too small,
+the kernel is undersensitive and will not penalize deviations unless they are very large. As|b1−b2|∈[0,na],
+we recommendν= 1/na.
+Jaccard kernel. The Jaccard kernel is suitable for goals in the form“Are the best alternatives consistently
+the same ones?”. As it measures the similarity between sets (Gärtner et al., 2006; Bouchard et al., 2013),
+we use it to compare the top-k tiers of two rankings.
+κk
+j (r1,r 2) =
+⏐⏐r−1
+1 ([k])∩r−1
+2 ([k])
+⏐⏐
+⏐⏐r−1
+1 ([k])∪r−1
+2 ([k])
+⏐⏐,
+wherer−1([k]) ={a∈A :r(a)≤k}is the set of alternatives with rank lower than or equal tok. The Jaccard
+kernel takes values in[0, 1].
+6
+=============================
+Mallows kernel. The Mallows kernel is suitable for goals in the form“Are the alternatives ranked consistently?”. It measures the overall similarity between rankings (Jiao & Vert, 2018; Mania et al., 2018; Mallows,
+1957). We adapt the original definition in (Mallows, 1957) for ties,
+κν
+m(r1,r 2) =e−νnd,
+where nd = ∑
+a1,a2∈A|sign (r1(a1)−r1(a2))−sign (r2(a1)−r2(a2))|is the number of discordant pairs and
+ν∈R+. If a pair is tied in one ranking but not in the other, one counts it as half a discordant pair.
+The Mallows kernel takes values in
+[
+exp
+(
+−2ν
+(na
+2
+))
+, 1
+]
+. If νis too large compared to 1/nd, the kernel is
+oversensitive and it will heavily penalize even small differences. On the contrary, ifνis too small, the kernel
+is undersensitive and will not penalize deviations unless they are very large. Asnd∈
+[
+0,
+(na
+2
+)]
+, we recommend
+ν= 1/(
+na
+2 ).
+The following example illustrates the three kernels.
+Example 4.1. Consider two rankingsr = (0, 0, 0) and s = (0, 1, 1), wherexj is the rank of thej-th alternative.
+To understand their impact on generalizability, consider a study whose result is a distribution assigning both
+r and s probability 1/2.
+For the goal corresponding to the Borda kernel,r and s answer the research question consistently asa1
+weakly dominates all alternatives in both rankings. Hence, the Borda kernel takes a value of 1 and the
+study is perfectly generalizable. For the Jaccard and Mallows goals, instead, the two rankings are either very
+different (κ1
+j(r1,r 2)≈0.33) or slightly different (κ
+1/na 2
+m (r1,r 2)≈0.72). Thus, we conclude that the study is
+more generalizable w.r.t. the Mallows kernel than the Jaccard kernel.
+4.3 Distance between experimental results: Maximum Mean Discrepancy
+In the previous sections, we have formalized an experimental study, its results, and its goals. The last open
+point before applying (1) in practice is a definition ofd, a distance between probability distributions. Such a
+distance should satisfy the following requirements. First, it should take into consideration the goal of a study.
+Second, it should handle sparse distributions well: empirical studies are typically very small compared to
+the number of all possible rankings, which grows super-exponentially in the number of alternatives.3 Third,
+it should provide a way to indicate the amount of experiments needed to achieven-generalizable results. A
+distance satisfying the above requirements is the Maximum Mean Discrepancy (MMD) (Gretton et al., 2006;
+2012).
+Definition 4.3(MMD). LetX be a set with a kernelκ, and letQ1 and Q2 be two probability distributions
+onX. Let x = (xi)n
+i=1∼Q1, y = (yi)m
+i=1∼Q2.
+MMD (x, y)2 := 1
+n2
+n∑
+i,j=1
+κ(xi,xj) + 1
+m2
+m∑
+i,j=1
+κ(yi,yj)−2
+mn
+∑
+i=1...n
+j=1...m
+κ(xi,yj).
+Finally, there remains the choice of an appropriateε∗to use in (1), which is hardly interpretable. The
+following result relates the range of the MMD and the infimum and supremum of the kernel.
+Proposition 4.1. The MMD takes values in
+[
+0,
+√
+2·(κsup−κinf)
+]
+, where κsup = supx,y∈Xκ(x,y ) and
+κinf = infx,y∈Xκ(x,y ).
+Using a similar approach, we propose to replaceε∗with a condition on the desired minimum expected value
+of the kernel:
+ε∗(δ∗) =
+√
+2 (κsup−fκ(δ∗)), (2)
+where fκis a kernel-specific function andδ∗is an interpretable parameter. We now discuss them for the
+three kernels discussed in Section 4.2 with their recommended parameters.
+3Fubini or ordered Bell numbers, https://oeis.org/A000670.
+7
+=============================
+• Borda kernel. δ∗is the difference between the fraction of dominated alternatives between two
+rankings; fκb(x) =e−x.
+• Jaccard kernel.δ∗is the Jaccard coefficient between the top-k tiers of two rankings;fκj(x) = 1−x.
+• Mallows kernel. δ∗is the fraction of discordant pairs;fκm(x) =e−x.
+As a concrete example, achieving(α∗= 0.90,δ∗= 0.05)-generalizable results for the Jaccard kernel means
+that, w.p. 0.90, the average Jaccard coefficient between two rankings drawn from the results is at least0.95.
+4.4 How many experiments ensure generalizability?
+When designing a study, the experimenter has to decide how many experiments to run in order to obtain
+generalizable results. In other words, they need to choose a (minimum) sample sizen∗that achieves the
+desired generalizabilityα∗for a given thresholdε∗.
+n∗= min{n∈N :n-Gen (Q;ε∗)≥α∗}. (3)
+Example 4.2. The experimenter wants to obtain results in which, with probability0.99, a1 dominates the
+same number of alternatives up to a difference of 1. They therefore choose the Borda kernel withν= 1/na,
+δ∗= 1/3, andε∗=
+√
+2
+√
+1−e−0.33 as in (2).How many experiments are enough?
+Let nowεα∗
+n be theα∗-quantile of the MMD. To estimaten∗, we use a linear dependency betweenlog(n)
+and log(εα∗
+n ), which we have observed in our experiments; see, for instance, Figure 2. In particular, for any
+distribution P and choice ofα∗∈[0, 1], there existβ0,β1∈R, βi =βi(α∗, P), s.t.
+log(n) =β1 log
+(
+εα∗
+n
+)
++β0. (4)
+Appendix A.3.1 provides a proof for the distribution-free case. Equation (4) suggests that one can use a
+small set ofN preliminary experiments to estimaten∗. The estimate can then be improved by adding more
+experiments. On this result is based Algorithm 1, whose working is illustrated in Figure 2.
+5 Case studies
+5.1 Case Study 1: A benchmark of categorical encoders
+We now evaluate the generalizability of a recent study (Matteucci et al., 2023) that analyzes the performance
+of encoders for categorical data. The performance of an encoder is approximated by the quality of a model
+trained on the encoded data.
+The design factorsare the model, the tuning strategy for the pipeline, and the quality metric for the model,
+while the onlygeneralizability factoris the dataset.
+We impute missing values in the results of the study by assigning the worst rank.
+We evaluate how well the results of the study generalize w.r.t. three goals:
+(g1) Find out if the one-hot encoder (a popular encoder) ranks consistently amongst its competitors,
+using the Borda kernel withν= 1/na.
+(g2) Investigate if some encoders outperform all the others using the Jaccard kernel withk = 1.
+(g3) Evaluatewhethertheencodersarerankedinasimilarorder, usingtheMallowskernelwith ν= 1/(
+na
+2 ).
+Figure 3 shows the predictedn∗for different choices ofα∗and δ∗, the other one fixed at0.95 and 0.05
+respectively. The variance in the boxes comes from variance in the design factors. For example, the results
+for the design factors “decision tree, full tuning, accuracy” have a different(α∗,δ∗)-generalizability than the
+results for “SVM, no tuning, accuracy”. We observe on the left that—as expected—obtaining generalizable
+results requires more experiments as the desired generalizabilityα∗increases. We can also see that the
+8
+=============================
+Algorithm 1Run the necessary amount of experiments
+Require: α∗ ▷desired generalizability
+Require: δ∗ ▷similarity threshold on rankings
+Require: Q ▷ research question,Q = (A,C,I gen,κ)
+Require: N ▷ number of initial experiments
+Require: Nstep ▷number of additional experiments
+Require: nrep ▷number of repetitions to estimate the distribution of the MMD
+procedure EstimateNstar(α∗,δ∗,Q,N,n max,n rep)
+n∗
+N←∞
+while N <n∗
+N do
+RunN experiments and get their resultsˆPN
+ε∗←fκ(δ∗) ▷cf. Section 4.4
+nmax←⌊N/2⌋ ▷we need two disjoint samples of sizenmax from ˆPN
+for n = 1...nmax do
+mmds←empty list
+for n = 1...nrep do
+sample without replacement(xj)2n
+j=1∼ˆPN
+x←(xj)n
+j=1 ▷split into disjoint samples
+y←(xj)2n
+j=n+1
+append MMD(x, y) to mmds
+end for
+εα∗
+n ←α∗-quantile of mmds
+end for
+fit a linear regressionlog(n) =β1 log
+(
+εα∗
+n
+)
++β0
+n∗
+N←β1 log(ε∗) +β0
+N←N +Nstep
+end while
+return n∗
+N
+end procedure
+variance of the boxes increases withα∗, meaning that the choice of the design factors has a larger influence
+on the achieved generalizability. This is also possibly due to tail effects in the estimation of the MMD.
+We observe the same when decreasingδ∗, as it corresponds to a stricter similarity condition on the rankings.
+In the rather extreme cases ofα∗= 0.7 or δ∗= 0.3,
+even less than 10 datasets are enough to achieve(α∗,δ∗)-generalizability.
+Consider now goalg2 for two different choices of design factors: (A): “decision tree, full tuning, accuracy” and
+(B): “SVM, full tuning, balanced accuracy”. Furthermore, let(α∗,δ∗) = (0.95, 0.05): we estimaten∗= 28
+for (A) andn∗= 34 for (B), corresponding to the bottom and top whiskers of the corresponding box in
+Figure 3. As both (A) and (B) were evaluated usingn = 30 experiments, we conclude that the results of (A)
+are (barely) (0.95, 0.05)-generalizable, while those of (B) are not. Hence, one should run more experiments
+with fixed factors (B) to make the study generalizable.
+5.2 Case study 2: BIG-bench — A benchmark of Large Language Models
+We now evaluate the generalizability of BIG-bench (Srivastava et al., 2023), a collaborative benchmark of
+Large Language Models (LLMs). The benchmark compares LLMs on different tasks, such as the “checkmatein-one” task (cf. Example 3.1), and for different numbers of shots. Task and number of shots are thedesign
+factors. Every task has a number of subtasks, which is thegeneralizability factor. We stick to the preferred
+scoring for each subtask.
+9
+=============================
+0.00
+0.25
+0.50
+0.75
+1.00
+n-Gen
+N = 10 N = 20 N = 50
+100
+εα ∗
+n
+101
+102
+n
+100
+εα ∗
+n
+100
+εα ∗
+n
+n
+Figure 2: Estimation of the required number of experimentsn∗(marked with ▲) from different amountsN
+of preliminary experiments. The dashed lines representα∗= 0.9 (horizontal) andε∗=
+√
+2/10 (vertical). We
+used real data from Matteucci et al. (2023) and the Jaccard kernel (Section 4.2).
+0.7 0.8 0.9 0.95 0.99
+α ∗
+10
+20
+30
+40n∗
+0.01 0.05 0.1 0.2 0.3
+δ ∗
+g1
+g2
+g3
+Figure 3: Number of necessary experimentsn∗to achieve generalizability for categorical encoders, for different desired generalizabilityα∗, similarity thresholdδ∗, goalsgi. The variation in the plot is due to the
+combinations of design factors.
+As the results have too many missing values to impute them, we only consider the experimental conditions
+where at least 80% of the LLMs had results, and to the LLMs whose results cover at least80% of the
+conditions.
+As before, we define three goals:
+(g1) Find out if GPT3 (to date, one of the most popular LLMs) ranks consistently amongst its competitors, using the Borda kernel withν= 1/na.
+(g2) Investigate if some encoders outperform all the others using the Jaccard kernel withk = 1.
+(g3) Evaluate whether the LLMs are ranked in a similar order, using the Mallows kernel withν= 1/(
+na
+2 ).
+10
+=============================
+0.7 0.8 0.9 0.95 0.99
+α ∗
+0
+20
+40
+60n∗
+0.01 0.05 0.1 0.2 0.3
+δ ∗
+g1
+g2
+g3
+Figure 4: Number of necessary experimentsn∗to achieve generalizability for LLMs, for different desired
+generalizabilityα∗, similarity thresholdδ∗, goalsgi. The variation in the plot is due to the combinations of
+design factors.
+Figure 4 shows the predictedn∗for different choices ofα∗and δ∗, the other one fixed at0.95 and 0.05
+respectively. Again, the variance in the boxes comes from variance in the design factors, i.e., the task and
+the number of shots. As before, increasingα∗or decreasingδ∗leads to highern∗. Unlike in the previous
+section, n∗for g2 greatly depends on the combination of fixed factors, as we now detail.
+Consider now goalg2 for two different choices of design factors: (A): “conlang_translation, 0 shots”, and (B):
+“arithmetic, 2 shots”. Furthermore, let(α∗,δ∗) = (0.95, 0.05). For this choice of parameters, we estimate
+n∗= 44 for (A), corresponding to the top whisker of the corresponding box in Figure 3. As the study
+evaluates (A) on 10 subtasks, it is therefore not(0.95, 0.05)-generalizable. In fact, we estimate that this
+would require 34 more subtasks. For (B), on the other hand, we estimaten∗= 1: the best 2-shot LLM for
+the observed subtasks is alwaysPaLM 535b. Hence, the result of a single experiment is enough to achieve
+(0.95, 0.05)-generalizability.
+Note that, although we correctly estimatedn∗= 1 for (B), this estimate relies on 10 preliminary experiments.
+In other words, our algorithm was able to quantifyin hindsight that a single experiment would have been
+enough to obtain generalizable results. Of course, however, one cannot trust an estimate ofn∗based on only
+one experiment. The next section thus investigates how the number of preliminary experiments influences
+the estimate ofn∗.
+5.3 How many preliminary experiments?
+We assess the accuracy of our method (cf. Section 4.4) for estimatingn∗from N independent experiments.
+Our procedure is as follows. First, we select a probability distribution P on the set of rankingsRna,
+representing the true distribution of outcomes. Second, for various values ofn, we bootstrap the distribution
+of MMD(Pn, Pn) by repeatedly sampling independently fromP. We computen∗with its definition in (3).
+To evaluate our estimate, we generateN∈{10, 20, 40, 80}samples and we estimaten∗from ˆPN, calling it
+n∗
+N. This procedure is repeated across multiple distributions, with 100 repetitions per distribution.
+Figure 5 displays the relative error(n∗
+N−n∗)/n∗: when greater (lower) than zero, it indicates the overestimation (underestimation) ofn∗. Although the specific results vary with the target objective (with goalg2,
+corresponding to the Jaccard kernel, being particularly challenging to estimate), in general,n∗
+N approximates n∗within 50% in more than 75% of cases, even whenN = 10. Consequently, our method provides
+a reliable estimate ofn∗(or at least of its order of magnitude) from as few as 10 preliminary experiments.
+Appendix B.1 contains additional details regarding the distributions and the results, as well as an application
+to real data.
+11
+=============================
+10 20 40 80
+N
+□1.0
+□0.5
+0.0
+0.5
+1.0
+(n∗
+N □ n∗)/n∗
+g1
+g2
+g3
+Figure 5: Relative error of the prediction ofn∗from N preliminary experiments (n∗
+N) for the goalsgi.
+6 Conclusion
+Limitations. We only investigated the instantiation of our framework based on the MMD, rankings, and
+kernels for rankings. Keeping the MMD as the cornerstone of an instantation allows different result spaces
+and goals while potentially maintaining crucial properties such as (4). In this regard, a close formula for
+the coefficients in (4) would greatly benefit the computational efficiency and the theoretical understanding
+of our framework.
+Future work. First, incorporating information about the experimental conditions into the framework.
+This would allow to study other aspects of external validity, such as transportability, as well as allow for
+active learning to choose the next experiments to run. Second, based on our experiments in Section 5.3,
+we intend to provide guarantees and confidence intervals on the convergence ofn∗
+N to n∗. Third, we dealt
+with missing evaluations by imputing them. Having kernels that can handle missing evaluations might
+be beneficial. Fourth, rankings, despite their advantages, do not consider the raw performance difference
+between alternatives. On the other hand, kernels for raw performances (i.e., for vectors inRna) lack an
+obvious interpretation as the goals of a study. Fuzzy rankings may bridge this gap: performance differences
+are incorporated into the ranking and the existing kernels for rankings might be adapted to them.
+Conclusions. An experimental study is generalizable if, with high probability, its findings will hold under
+different experimental conditions, e.g., with unseen datasets. Non-generalizable studies might be of limited
+use or even misleading. This paper is, to our knowledge, the first to develop a quantifiable notion for the
+generalizability of experimental studies. To achieve this, we formalize experiments, experimental studies,
+and their results, as well as define an instantiation—rankings and distributions over rankings. Our approach
+allows us to estimate the number of experiments needed to achieve a desired level of generalizability in new
+experimental studies. We demonstrate its utility showing generalizable and non-generalizable results in two
+recent experimental studies.
+Acknowledgments
+...
+References
+Maxime Alvarez, Jean-Charles Verdier, D’Jeff K. Nkashama, Marc Frappier, Pierre-Martin Tardif, and
+Froduald Kabanza. A revealing large-scale evaluation of unsupervised anomaly detection algorithms.
+CoRR, abs/2204.09825, 2022.
+12
+=============================
+Prithviraj Ammanabrolu, William Broniec, Alex Mueller, Jeremy Paul, and Mark O Riedl. Toward automated quest generation in text-adventure games.arXiv preprint arXiv:1909.06283, 2019.
+Prithviraj Ammanabrolu, Wesley Cheung, Dan Tu, William Broniec, and Mark Riedl. Bringing stories alive:
+Generating interactive fiction worlds. InProceedings of the AAAI Conference on Artificial Intelligence
+and Interactive Digital Entertainment, 2020.
+Monya Baker. 1,500 scientists lift the lid on reproducibility.Nature, 533(7604), 2016.
+Thomas Bartz-Beielstein, Carola Doerr, Jakob Bossek, Sowmya Chandrasekaran, Tome Eftimov, Andreas
+Fischbach, Pascal Kerschke, Manuel López-Ibáñez, Katherine M. Malan, Jason H. Moore, Boris Naujoks,
+Patryk Orzechowski, Vanessa Volz, Markus Wagner, and Thomas Weise. Benchmarking in optimization:
+Best practice and open issues.CoRR, abs/2007.03488, 2020.
+Alessio Benavoli, Giorgio Corani, Janez Demsar, and Marco Zaffalon. Time for a change: a tutorial for
+comparing multiple classifiers through bayesian analysis.J. Mach. Learn. Res., 18:77:1–77:36, 2017.
+Jean-Charles de Borda. Memoire sur les elections au scrutin.Histoire de l’Academie Royale des Sciences,
+1781.
+Mathieu Bouchard, Anne-Laure Jousselme, and Pierre-Emmanuel Doré. A proof for the positive definiteness
+of the jaccard index matrix.International Journal of Approximate Reasoning, 54(5):615–626, 2013.
+Anne-Laure Boulesteix, Robert Hable, Sabine Lauer, and Manuel JA Eugster. A statistical framework for
+hypothesis testing in real data comparison studies.The American Statistician, 69(3):201–212, 2015.
+Anne-Laure Boulesteix, Rory Wilson, and Alexander Hapfelmeier. Towards evidence-based computational
+statistics: lessons from clinical research on the role and design of real-data benchmark studies.BMC
+Medical Research Methodology, 17:1–12, 2017.
+Xavier Bouthillier, Pierre Delaunay, Mirko Bronzi, Assya Trofimov, Brennan Nichyporuk, Justin Szeto,
+Nazanin Mohammadi Sepahvand, Edward Raff, Kanika Madan, Vikram Voleti, Samira Ebrahimi Kahou,
+Vincent Michalski, Tal Arbel, Chris Pal, Gaël Varoquaux, and Pascal Vincent. Accounting for variance in
+machine learning benchmarks. InMLSys. mlsys.org, 2021.
+Mark Bun, Marco Gaboardi, Max Hopkins, Russell Impagliazzo, Rex Lei, Toniann Pitassi, Satchit Sivakumar, and Jessica Sorrell. Stability is stable: Connections between replicability, privacy, and adaptive
+generalization. In STOC, pp. 520–527. ACM, 2023.
+Donald T Campbell. Factors relevant to the validity of experiments in social settings.Psychological Bulletin,
+1957.
+Zachary Chase, Shay Moran, and Amir Yehudayoff. Stability and replicability in learning. InFOCS, pp.
+2430–2439. IEEE, 2023.
+William J Conover and Ronald L Iman. Analysis of covariance using the rank transformation.Biometrics,
+1982.
+Giorgio Corani, Alessio Benavoli, Janez Demsar, Francesca Mangili, and Marco Zaffalon. Statistical comparison of classifiers through bayesian hierarchical modelling.Mach. Learn., 106(11):1817–1837, 2017.
+Sahith Dambekodi, Spencer Frazier, Prithviraj Ammanabrolu, and Mark O Riedl. Playing text-based games
+with common sense.arXiv preprint arXiv:2012.02757, 2020.
+Mostafa Dehghani, Yi Tay, Alexey A. Gritsenko, Zhe Zhao, Neil Houlsby, Fernando Diaz, Donald Metzler,
+and Oriol Vinyals. The benchmark lottery.CoRR, abs/2107.07002, 2021.
+Janez Demsar. Statistical comparisons of classifiers over multiple data sets.J. Mach. Learn. Res., 7:1–30,
+2006.
+13
+=============================
+Peter Dixon, Aduri Pavan, Jason Vander Woude, and N. V. Vinodchandran. List and certificate complexities
+in replicable learning. InNeurIPS, 2023.
+Naoki Egami and Erin Hartman. Elements of external validity: Framework, design, and analysis.American
+Political Science Review, 2023.
+Michael G Findley, Kyosuke Kikuta, and Michael Denly. External validity. Annual Review of Political
+Science, 2021.
+Thomas Gärtner, Quoc Viet Le, and Alex J Smola. A short tour of kernel methods for graphs.Under
+Preparation, 2006.
+Badih Ghazi, Pritish Kamath, Ravi Kumar, Pasin Manurangsi, Raghu Meka, and Chiyuan Zhang. On userlevel private convex optimization. InICML, volume 202 ofProceedings of Machine Learning Research, pp.
+11283–11299. PMLR, 2023.
+Arthur Gretton, Karsten M. Borgwardt, Malte J. Rasch, Bernhard Schölkopf, and Alexander J. Smola. A
+kernel method for the two-sample-problem. InNIPS, pp. 513–520. MIT Press, 2006.
+Arthur Gretton, Karsten M. Borgwardt, Malte J. Rasch, Bernhard Schölkopf, and Alexander J. Smola. A
+kernel two-sample test.J. Mach. Learn. Res., 13:723–773, 2012.
+Odd Erik Gundersen, Kevin L. Coakley, and Christine R. Kirkpatrick. Sources of irreproducibility in machine
+learning: A review.CoRR, abs/2204.07610, 2022.
+Odd Erik Gundersen, Saeid Shamsaliei, Håkon Sletten Kjærnli, and Helge Langseth. On reporting robust
+and trustworthy conclusions from model comparison studies involving neural networks and randomness.
+In ACM-REP, pp. 37–61. ACM, 2023.
+Torsten Hothorn, Friedrich Leisch, Achim Zeileis, and Kurt Hornik. The design and analysis of benchmark
+experiments. Journal of Computational and Graphical Statistics, 14(3):675–699, 2005.
+Karl Huppler. The art of building a good benchmark. InTPCTC, volume 5895 ofLecture Notes in Computer
+Science, pp. 18–30. Springer, 2009.
+Russell Impagliazzo, Rex Lei, Toniann Pitassi, and Jessica Sorrell. Reproducibility in learning. InSTOC,
+pp. 818–831. ACM, 2022.
+Yunlong Jiao and Jean-Philippe Vert. The kendall and mallows kernels for permutations.IEEE Trans.
+Pattern Anal. Mach. Intell., 40(7):1755–1769, 2018.
+Fred Lu, Edward Raff, and James Holt. A coreset learning reality check. InAAAI, pp. 8940–8948. AAAI
+Press, 2023.
+Colin L Mallows. Non-null ranking models. i.Biometrika, 44(1/2):114–130, 1957.
+Horia Mania, Aaditya Ramdas, Martin J Wainwright, Michael I Jordan, and Benjamin Recht. On kernel
+methods for covariates that are rankings.Electron. J. Statist., 2018.
+Federico Matteucci, Vadim Arzamasov, and Klemens Böhm. A benchmark of categorical encoders for binary
+classification. InNeurIPS, 2023.
+Duncan C. McElfresh, Sujay Khandagale, Jonathan Valverde, John Dickerson, and Colin White. On the
+generalizability and predictability of recommender systems. InNeurIPS, 2022.
+Iven Van Mechelen, Anne-Laure Boulesteix, Rainer Dangl, Nema Dean, Christian Hennig, Friedrich Leisch,
+Douglas L. Steinley, and Matthijs J. Warrens. A white paper on good research practices in benchmarking:
+The case of cluster analysis.WIREs Data. Mining. Knowl. Discov., 13(6), 2023.
+Douglas C Montgomery.Design and analysis of experiments. John wiley & sons, 2017.
+14
+=============================
+Shay Moran, Hilla Schefler, and Jonathan Shafer. The bayesian stability zoo. InNeurIPS, 2023.
+Michal Nauman, Mateusz Ostaszewski, Krzysztof Jankowski, Piotr Miłoś, and Marek Cygan. Bigger,
+regularized, optimistic: scaling for compute and sample-efficient continuous control. arXiv preprint
+arXiv:2405.16158, 2024.
+Christina Nießl, Moritz Herrmann, Chiara Wiedemann, Giuseppe Casalicchio, and Anne-Laure Boulesteix.
+Over-optimism in benchmark studies and the multiplicity of design and analysis options when interpreting
+their results. WIREs Data Mining Knowl. Discov., 12(2), 2022.
+National Academies of Science.Reproducibility and replicability in science. National Academies Press, 2019.
+Roger D Peng. Reproducible research in computational science.Science, 334(6060):1226–1227, 2011.
+Joelle Pineau, Philippe Vincent-Lamarre, Koustuv Sinha, Vincent Larivière, Alina Beygelzimer, Florence
+d’Alché-Buc, Emily B. Fox, and Hugo Larochelle. Improving reproducibility in machine learning research(a
+report from the neurips 2019 reproducibility program).J. Mach. Learn. Res., 22:164:1–164:20, 2021.
+ZhenQin, RolfJagerman, RamaKumarPasumarthi, HongleiZhuang, HeZhang, AijunBai, KaiHui, LeYan,
+and Xuanhui Wang. Rd-suite: A benchmark for ranking distillation. InNeurIPS, 2023.
+Edward Raff. Research reproducibility as a survival analysis. InAAAI, pp. 469–478. AAAI Press, 2021.
+Edward Raff. Does the market of citations reward reproducible work? In ACM-REP, pp. 89–96. ACM,
+2023.
+IsaacJSchoenberg. Metricspacesandpositivedefinitefunctions. Transactions of the American Mathematical
+Society, 44(3):522–536, 1938.
+Bernhard Schölkopf. The kernel trick for distances.Advances in neural information processing systems, 13,
+2000.
+J Laurie Snell and John G Kemeny.Mathematical models in the social sciences. MIT Press, Cambridge,
+Massachusetts, 1962.
+Aarohi Srivastava, Abhinav Rastogi, Abhishek Rao, Abu Awal Md Shoeb, and et al. Beyond the imitation
+game: Quantifying and extrapolating the capabilities of language models. Transactions on Machine
+Learning Research, 2023.
+Donglin Zhuang, Xingyao Zhang, Shuaiwen Song, and Sara Hooker. Randomness in neural network training:
+Characterizing the impact of tooling. InMLSys. mlsys.org, 2022.
+15
+=============================
+A Details for Section 4
+A.1 Details for Section 4.2
+This section contains the proofs to show that the functions introduced in Section 4.2 are kernels, i.e.,
+symmetric and positive definite. As symmetry is a clear property of all of them, we only discuss their
+positive definiteness. Our proofs for the Borda and Mallows kernels follow Jiao & Vert (2018): we define a
+distanced on the set of rankingsRna and show that(Rna,d ) is isometric to anL2 space. This ensures that
+d is a conditionally positive definite (c.p.d.) function and, thus, thate−νdis positive definite (Schoenberg,
+1938; Schölkopf, 2000). Our proof for the Jaccard kernel, instead, follows without much effort from previous
+results. For ease of reading, we restate the definitions as well.
+Definition A.1(Borda kernel).
+κa∗,ν
+b (r1,r 2) =e−ν|b1−b2|, (5)
+where bl = #{a∈A :rl(a)≥rl(a∗)}is the number of alternatives dominated bya∗in rl and ν∈R.
+Proposition A.1. The Borda kernel as defined in(5) is a kernel.
+Proof. Define a distance
+d :Rna×Rna→R+
+(r1,r 2)↦→∥b1−b2∥,
+where bl ={a∈A :rl(a)≥rl(a∗)}is the number of alternatives dominated bya∗in rl. Now, (Rna,d ) is
+isometric to (R,∥·∥2) via the maprl↦→bl. Hence,d is c.p.d. andκb is a kernel.
+Definition A.2(Jaccard kernel).
+κk
+j (r1,r 2) =
+⏐⏐r−1
+1 ([k])∩r−1
+2 ([k])
+⏐⏐
+⏐⏐r−1
+1 ([k])∪r−1
+2 ([k])
+⏐⏐, (6)
+where r−1([k]) ={a∈A :r(a)≤k}is the set of alternatives whose rank is better than or equal tok.
+Proposition A.2. The Jaccard kernel as defined in(6) is a kernel.
+Proof. It is already know that the Jaccard coefficients for sets is a kernel (Gärtner et al., 2006; Bouchard
+et al., 2013). As the Jaccard kernel for rankings is equivalent to the Jaccard coefficient for thek-best tiers
+of said rankings, the former is also a kernel.
+Definition A.3(Mallows kernel).
+κν
+m(r1,r 2) =e−νnd, (7)
+where nd = ∑
+a1,a2∈A|sign (r1(a1)−r1(a2))−sign (r2(a1)−r2(a2))|is the number of discordant pairs and
+ν∈R.
+Proposition A.3. The Mallows kernel as defined in(7) is a kernel.
+Proof. The number of discordant pairsnd is a distance onRna (Snell & Kemeny, 1962). Consider now the
+mapping of a ranking into its adjacency matrix,
+Φ :Rna→{0, 1}na×na
+r↦→(1 (r(i)≤r(j)))na
+i,j=1,
+where 1 is the indicator function. Then,
+nd =∥Φ(r1)−Φ(r2)∥1 =∥Φ(r1)−Φ(r2)∥2
+2
+16
+=============================
+where∥·∥p indicates the entry-wise matrixp-norm and the equality holds because the entries of the matrices
+are either 0 or 1. As a consequence,(Rna,nd) is isometric to(Rna×na,∥·∥2) via Φ. Hence,nd is c.p.d. and
+κm is a kernel.
+A.2 Details for Section 4.3
+Proposition 4.1. The MMD takes values in
+[
+0,
+√
+2·(κsup−κinf)
+]
+, where κsup = supx,y∈Xκ(x,y ) and
+κinf = infx,y∈Xκ(x,y ).
+Proof.
+0≤MMDκ(x, y)2 = 1
+n2
+n∑
+i,j=1
+κ(xi,xj) + 1
+m2
+m∑
+i,j=1
+κ(yi,yj)−2
+mn
+∑
+i=1...n
+j=1...m
+κ(xi,yj)
+≤1
+n2
+n∑
+i,j=1
+κsup + 1
+m2
+n∑
+i,j=1
+κsup−2
+mn
+∑
+i=1...n
+j=1...m
+κinf = 2(κsup−κinf)
+A.3 Details for Section 4.4
+A.3.1 Distribution-free linear relation
+Proposition A.4. Letεα
+n be theα-quantile of the distribution of the MMD for samples of sizen. For any
+α∈[0, 1], there existβ0,β1∈R, βi =βi(α), s.t., for any distributionP,
+log(n) =β1 log (εα
+n) +β0.
+Proof. We use the distribution-free upper bound on the MMD defined in Gretton et al. (2012, Theorem 8).
+Let X and Y be samples of sizen from P and define MMDn = MMD(X,Y ).
+Pn⊗Pn
+(
+MMDn−
+√
+2κsup
+n >ε
+)
+< exp
+(
+−nε2
+4κsup
+)
+(1)
+= =⇒Pn⊗Pn (MMDn >ε′)< exp
+
+−
+n
+(
+ε′−
+√
+2κsup
+n
+)2
+4κsup
+
+
+(2)
+= =⇒Pn⊗Pn
+(
+MMDn >n−1
+2
+(√
+−log (1−α) 4κsup
+)
++
+√
+2κsup
+)
+< 1−α
+(3)
+= =⇒Pn⊗Pn
+(
+MMDn≤n−1
+2
+(√
+−log (1−α) 4κsup
+)
++
+√
+2κsup
+)
+≥α
+where:
+(1) Defineε′=ε+
+√
+2κsup/n.
+(2) Define 1−α= exp
+(
+−
+n
+(
+ε′−
+(2κsup
+n
+))2
+4κsup
+)
+and ε′=n−1
+2
+(√
+−log (1−α) 4κsup + √2κsup
+)
+.
+(3) Take the complementary event.
+17
+=============================
+Now, let
+εα
+n =n−1
+2
+(√
+−log (1−α) 4κsup
+)
++
+√
+2κsup
+⇒n = (εα
+n)−2
+(√
+−4κsup log (1−α) +
+√
+2κsup
+)2
+⇒log(n) =−2 log(εα
+n) + 2 log
+(√
+−4κsup log (1−α) +
+√
+2κsup
+)
+.
+The proof is conclude by defining
+β0 = log (2κsup) + log
+(√
+−2 log (1−α) + 1
+)
+β1 =−2.
+Remark. Proposition A.4 leads to overconservative estimates ofn∗, usually one or two orders of magnitude
+greater than the empirical estimate.
+B Details for Section 5
+B.1 Estimation of n∗from N preliminary experiments
+In this section, we discuss how accurately our method estimatesn∗from N independent experiments (cf.
+Section 4.4). Recall that, for a research questionQ with corresponding resultsP,
+n∗= min
+{
+n∈N : Pn⊗Pn
+(
+(Xj)n
+j=1, (Yj)n
+j=1 : MMD(X,Y )≤ε
+)
+≥α∗
+}
+,
+where α∗and ε∗are the desired generalizability and dissimilarity respectively. We estimaten∗by running
+N preliminary experiments and using their resultsˆPN as an approximation forP (cf. Algorithm 1). We call
+the obtained estimaten∗
+N.
+We evaluate our approach with the relative error(n∗−n∗
+N )/n∗. A relative error greater (lower) than 0 means
+that we are overestimating (underestimating)n∗.
+B.1.1 Synthetic data
+We experimented with two families of distributions.
+Uniformna The uniform distribution assigns the same probability to every ranking inRna. In our experiments, we variedna from 2 to 15. Perhaps surprisingly, our estimate improved with the number of
+alternatives, despite the distribution becoming more "complex".
+m-Degeneratena The degenerate distribution assigns the same probability tom rankings inRna. As m
+approaches|Rna|, them-degenerate distribution becomes closer to a uniform. In our experiments, we fixed
+na = 4 (|Rna|= 75) and experimented withm ranging from 75/8≈9 to 75/2≈37. This parameter doesn’t
+seem to affect the results.
+Figure 6 shows that there are no major discrepancies in the behavior of our estimate.
+B.1.2 Real data
+This section evaluates the influence of the number of preliminary experimentsN on n∗. We consider, for
+both case studies (cf. Section 5), the design factor combinations for which we have at least50 experiments.
+This results in 23 out of 48 combinations for the categorical encoders and 9 out of 24 combinations for the
+18
+=============================
+10 20 40 80
+N
+□1.0
+□0.5
+0.0
+0.5
+1.0
+(n∗
+N □ n∗)/n∗
+1-Degeneratena=4
+10 20 40 80
+N
+9-Degeneratena=4
+10 20 40 80
+N
+□1.0
+□0.5
+0.0
+0.5
+1.0
+(n∗
+N □ n∗)/n∗
+18-Degeneratena=4
+10 20 40 80
+N
+37-Degeneratena=4
+10 20 40 80
+N
+□1.0
+□0.5
+0.0
+0.5
+1.0
+(n∗
+N □ n∗)/n∗
+Uniformna=2
+10 20 40 80
+N
+Uniformna=4
+10 20 40 80
+N
+□1.0
+□0.5
+0.0
+0.5
+1.0
+(n∗
+N □ n∗)/n∗
+Uniformna=6
+10 20 40 80
+N
+Uniformna=8
+10 20 40 80
+N
+□1.0
+□0.5
+0.0
+0.5
+1.0
+(n∗
+N □ n∗)/n∗
+Uniformna=10
+10 20 40 80
+N
+Uniformna=15
+κ0,1/n
+b κ1
+j κ
+1/(n
+2)
+m
+Figure 6: Relative error of the prediction ofn∗fromN preliminary experiments (n∗
+N) for multiple synthetic
+distributions and the three kernels introduced in Section 4.2.
+19
+=============================
+10 20 30 40
+N
+□1.0
+□0.5
+0.0
+0.5
+1.0
+(n∗
+N □ n∗)/n∗
+g1
+g2
+g3
+(a) Categorical encoders
+10 20 30 40
+N
+□1.0
+□0.5
+0.0
+0.5
+1.0
+(n∗
+N □ n∗)/n∗
+g1
+g2
+g3 (b) LLMs
+Figure 7: Relative error between the estimate ofn∗from N preliminary experiments andn∗
+50.
+LLMs. For each of those combinations and as we do not have access to the true valuen∗, we consider the
+estimaten∗
+50 as the ground truth and observe how the estimates ofn∗forN <50 differ. Figure 7 shows that
+evenN = 10 preliminary experiments provide an estimate within of50% ofn∗
+50, validating the fact that our
+method can return reasonably good estimates even for very small sample size.
+20

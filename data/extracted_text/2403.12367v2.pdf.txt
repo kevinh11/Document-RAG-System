@@ -1,0 +1,1561 @@
+=============================
+Submitted to the Annals of Applied Statistics
+LEARNING COV ARIA TE IMPORTANCE FOR MA TCHING IN
+POLICY-RELEV ANT OBSERV A TIONAL RESEARCH
+BY HONGZHE ZHANG 1,a, JIASHENG SHI2,c AND JING HUANG 1,b
+1Department of Biostatistics, Epidemiology and Informatics, Perelman School of Medicine at the University of Pennsylvania,
+Philadelphia, PA ahongzhe.zhang@pennmedicine.upenn.edu; bjing14@pennmedicine.upenn.edu
+2School of Data Science, The Chinese University of Hong Kong, Shenzhen (CUHK-Shenzhen), China
+cshijiasheng@cuhk.edu.cn
+Matching methods are widely used to reduce confounding effects in observational studies, but conventional approaches often treat all covariates as
+equally important, which can result in poor performance when covariates differ in their relevance to the study. We propose the Priority-Aware one-to-one
+Matching Algorithm (PAMA), a novel semi-supervised framework that learns
+a covariate importance measure from a subset data of units that are paired by
+experts and uses it to match additional units. It optimizes a weighted quadratic
+score that reflects the relevance between each covariate and the study, and
+iteratively updates the covariate importance measure in the score function using unlabeled data. PAMA is model-free, but we have established that the
+covariate importance measure—the learned weights—is consistent when the
+oracle matching rule aligns with the design. In addition, we introduce extensions that address imbalanced data, accommodate temporal covariates, and
+improve robustness to mispaired observations.
+In simulations, PAMA outperforms standard methods, particularly in
+high-dimensional settings and under model misspecification. Applied to a
+real-world study of in-person schooling and COVID-19 transmission, PAMA
+recovers nearly twice as many expert-designated matches as competing methods using baseline covariates. A self-taught learning extension improves performance in simulations, though its benefit is context-dependent.
+To our knowledge, PAMA is the first framework to apply semi-supervised
+learning to observational matching with covariates of unequal relevance. It
+offers a scalable and interpretable tool for incorporating expert insight into
+policy-relevant observational research.
+1. Introduction. Matching methods play a vital role in public health policy research
+by enabling researchers to create comparable groups in observational studies, mimicking
+the conditions of randomized experiments. In settings where randomization is infeasible
+or unethical—such as evaluating the effects of school closures, vaccine mandates, or mask
+policies—matching helps control for confounding by balancing covariates between treated
+and control units. Accurate and effective matching improves the validity of causal inferences
+drawn from real-world data—an especially important consideration for informing timely and
+equitable public health decisions.
+A wide range of matching methods have been developed, including propensity score
+matching, linear discriminant analysis, and more recent machine learning-based approaches
+such as distance metric learning. These methods differ in how they assess similarity between units—some rely on balancing summary scores, while others attempt to minimize
+distance across all covariates. While these approaches have proven useful in certain specific
+circumstances, they often assume all covariates are equally important in determining matching quality, rely on arbitrary prespecified weighting schemes that may not reflect domain
+Keywords and phrases: Matching, Semisupervised, Model-free, Self-taught learning, Covariate importance
+measure, Temporal covariates.
+1
+arXiv:2403.12367v2 [stat.ML] 29 Aug 2025
+=============================
+2
+knowledge or policy relevance, are not tailored for contemporary observational studies with
+a vast number of covariates, or fall short in interpretability. These shortcomings, however, can
+be particularly detrimental in the context of public health applications. For example, when
+evaluating school reopening policies during a pandemic, not all variables carry equal importance and experts may agree that community transmission rate, school type, and student
+density should take precedence over socioeconomic indicators or regional location indicators.
+Existing methods offer limited ability to encode such structured preferences in the matching
+process. As a result, important contextual priorities may be overlooked, and matching quality
+may not align with substantive policy considerations.
+To address this gap, we propose a novel matching method that prioritizes critical covariates
+through a learned weighted quadratic score, while progressively accommodating less significant ones. By integrates expert-informed or data-driven variable ordering into the matching
+algorithm, this approach enables more interpretable, transparent, and policy-relevant comparisons. Furthermore, to account for the sparsely distributed nature of most real-world data applications in high-dimensional space, we focus on refining and adapting our proposed matching algorithm to effectively address one-to-one, also known as bigraph or bipartite graph,
+matching tasks. By bridging the divide between expert judgment and algorithmic matching,
+while carefully giving considerations to data characteristics in high-dimensional contexts,
+our method advances the methodological toolkit for evaluating complex public health interventions.
+In addition to resolving the aforementioned inadequacies in existing algorithms, this work
+also delves into a distinct challenge: the imbalance between labeled and unlabeled observations. This issue, frequently encountered in public health research, arises from the prohibitive cost of expert manual labeling and compels us to further introduce a self-taught
+learning extension. By exploiting information from both labeled and unlabeled groups in the
+semi-supervised dataset, we embedded the self-taught learning into the matching algorithm,
+reducing overfitting and mitigating over-reliance on minority-labeled samples in imbalanced
+public health datasets.
+The remainder of the paper is organized as follows. We introduce the motivating example
+and its data strcture in section 2 and review the related methods in section 3. The proposed
+matching algorithm PAMA, its properties, and extensions, are explained in detail in section
+4. Simulations are presented in section 5 to evaluate PAMA’s matching performance, while
+its application to a real-world public health dataset are carried out in section 6. Miscellaneous
+discussions are left to section 7.
+2. Motivating Examples. The COVID-19 pandemic created an unprecedented natural
+experiment in public health policymaking. Across states, cities, school districts, and healthcare systems, a wide range of non-pharmaceutical interventions—such as lockdowns, mask
+mandates, business restrictions, and school reopening policies—were implemented at different times and under varying local conditions. In the aftermath, researchers and policymakers
+continue to struggle with evaluating the effectiveness and equity of these interventions: were
+certain policies beneficial, for whom, and under what contextual conditions?
+A core challenge in answering these questions is identifying appropriate comparators for
+policy adopters. Study units in such evaluations are often large jurisdictions—states, cities, or
+organizations—that vary across numerous dimensions, including population demographics,
+healthcare infrastructure, economic indicators, political preferences, comorbidity burdens,
+and climate patterns. Further adding to the complexity, in one of our motivating examples—
+a real-world public health study estimating the association between in-person and virtual
+education and community COVID-19 case incidence following school reopenings during
+the first year of the pandemic—some covariates within the semi-supervised dataset (e.g.,
+=============================
+LEARNING COV ARIATE IMPORTANCE FOR MATCHING IN POLICY-RELEV ANT OBSERV ATIONAL RESEARCH3
+local transmission rate) are time-varying, while others (e.g., population density or hospital
+capacity) may exhibit extreme heterogeneity or sparsity across regions.
+Crucially, another challenge is, the relevance of each covariate varies depending on the
+specific policy under evaluation. For instance, when assessing mask mandates in schools,
+factors such as student age distribution, classroom density, and ventilation are likely more
+significant than median income or regional political leanings. Conversely, when evaluating
+statewide lockdown policies, economic resilience and employment structure may take precedence. Moreover, many of these covariates are continuous and sparse, making exact matching infeasible and forcing compromises in matching precision. In this context, attempting to
+match all covariates equally is often impractical and risks diluting the matching quality for
+the most substantively important variables.
+These challenges underscore the need for matching methods that can accommodate variable prioritization—enabling high-relevance covariates to be matched first while flexibly incorporating less critical ones as data permit. A matching framework capable of learning or
+encoding such prioritization has the potential to yield more meaningful and policy-relevant
+comparisons, particularly in complex, high-dimensional observational settings such as pandemic response evaluation.
+3. Review of Related Methods. The challenges outlined in the previous section highlight the need for flexible, data-driven matching frameworks. Existing approaches such as
+Distance Metric Learning (DML) and Linear Discriminant Analysis (LDA) provide foundational tools for learning similarity structures from labeled data, but they fall short in addressing key requirements for policy-relevant matching.
+DML seeks to learn a transformation of the covariate space that minimizes distances between similar pairs and maximizes distances between dissimilar ones. Letxi, xj ∈ Rp be two
+observations in a p-dimensional covariate space. A common formulation of DML, introduced
+by Xing et al. (2002), aims to learn a Mahalanobis distance associated with a symmetric positive semi-definite matrix A ∈ Rp×p, such that similar pairs are close and dissimilar pairs
+are far apart. Let S denote a set of similar pairs (e.g., matched units), and D denote a set of
+dissimilar pairs. The learning objective can be formulated as,
+min
+A⪰0
+X
+(xi,xj)∈S
+dA(xi, xj) subject to
+X
+(xi,xj)∈D
+dA(xi, xj) ≥ 1,
+where
+dA(xi, xj) =
+q
+(xi − xj)T A(xi − xj).
+This framework is highly flexible and can accommodate supervision to tailor distances for
+downstream tasks such as clustering, retrieval, or matching.
+To improve robustness, subsequent methods introduced regularization. Si et al. (2006)
+added a Frobenius norm penalty on the Mahalanobis distance generating matrixA, while Hoi,
+Liu and Chang (2010) proposed a Laplacian regularizer independent of S and D. Globerson
+and Roweis (2005) introduced an alternative probabilistic formulation that minimized the
+Kullback-Leibler divergence between empirical pairing indicators and a distance-induced
+conditional distribution,
+min
+A⪰0
+X
+i,j
+KL
+h
+1 (xj paired with xi)
+ PA(xj | xi)
+i
+,
+where PA(xj | xi) ∝ exp(−dA(xi, xj)) given xi. This formulation treats metric learning as a
+probabilistic matching problem, bridging metric learning and soft clustering.
+=============================
+4
+Meanwhile, LDA, originally developed by Fisher (1936) and further advanced by a series
+of works at the end of last century (Hastie, Tibshirani and Buja (1994), Hastie, Buja and Tibshirani (1995), Hastie and Tibshirani (1995), Hastie and Tibshirani (1996), etc.), also learns
+a transformation of the feature space. In contrast, its goal is to identify a low-dimensional
+projection that maximizes the separation between groups while minimizing within-group
+variance. LDA can be interpreted as an approximation of the Bayes classifier, which yield
+the smallest possible total number of misclassified observations (Gareth et al., 2023). Nevertheless, LDA prioritizes directions that maximize class separability, potentially at the expense
+of incorporating domain-informed variable importance or other contextual insights.
+An alternative similar in spirit to LDA, but offering slightly greater flexibility, was introduced by Bar-Hillel et al. (2005) and is known as Relevant Component Analysis (RCA). This
+approach estimates a task-relevant covariance matrix using equivalence constraints derived
+from groups of similar observations. RCA was subsequently extended by Hoi et al. (2006)
+through Discriminative Component Analysis (DCA), which learns a projection by optimizing
+the ratio of between-group to within-group norms of scatter matrices, thereby establishing
+connections to both DML and LDA in formulation.
+While both DML and LDA provide foundational frameworks for learning similarity metrics, they share key limitations in the context of policy evaluation studies. Specifically, they
+do not allow for the explicit prioritization of variables based on domain knowledge or policy relevance, are not well-suited for contemporary observational studies involving a vast
+number of covariates, and often fall short in terms of interpretability. Our proposed method
+builds on the strengths of these approaches while addressing their limitations, enabling more
+interpretable, structured, and policy-relevant matching in complex observational studies.
+4. The Proposed Priority-Aware one-to-one Matching Algorithm (PAMA). We propose the Priority-Aware one-to-one Matching Algorithm (PAMA), a semi-supervised framework that deals with a training set consisting of partially expert-labeled matched pairs and applies this knowledge to match previously unpaired observations within the training set and in
+incoming task set data streams. PAMA is designed for policy-relevant observational datasets
+with a large number of covariates, where not all variables are equally relevant for matching. In many applications, experts informally prioritize certain covariates based on domain
+knowledge, but these priorities are often not explicitly encoded or quantified in traditional
+matching approaches.
+We consider a semi-supervised learning scenario in which a small portion of observation
+are matched by experts, while a large number remain unpaired due to the prohibitive cost of
+expert manual matching. We assume that expert pairing, conducted by a panel of health policy experts, is guided by a latent, unobserved function over covariates, informed by domain
+knowledge and experience. Our goal is to first learn variable importance and then recover
+this pairing logic from the labeled pairs and use it to perform matching among the unpaired
+observations in the training set and in an incoming task set.
+The training set consists of four subsets of observations:
+• ˙Xc = { ˙xc,i} ˙ℓ
+i=1 and ˙Xt = { ˙xt,i} ˙ℓ
+i=1: control and treated observations that have been
+matched by experts. We organize them such that thei-th control observation ˙xc,i is matched
+to the i-th treated observation ˙xt,i, forming the set of matched pairs
+S0 = {( ˙xc,i, ˙xt,i)}
+˙ℓ
+i=1 ,
+where ˙ℓ is the number of matched pairs.
+• ¨Xc = {¨xc,i}
+¨ℓc
+i=1 and ¨Xt = {¨xt,i}
+¨ℓt
+i=1: control and treated observations available in the training set that are not paired by experts.
+=============================
+LEARNING COV ARIATE IMPORTANCE FOR MATCHING IN POLICY-RELEV ANT OBSERV ATIONAL RESEARCH5
+The task set contains two sets of unpaired observations that require matching:
+• ˜Xc = {˜xc,i}
+˜ℓc
+i=1 and ˜Xt = {˜xt,i}
+˜ℓt
+i=1: unpaired control and treated observations, unavailable
+during model training phase.
+For notational convenience, we define
+˙X =
+ ˙Xc
+˙Xt
+
+, ¨X =
+ ¨Xc
+¨Xt
+
+, ˜X =
+ ˜Xc
+˜Xt
+
+, where ˙Xc =
+
+
+˙xT
+c,1
+...
+˙xT
+c, ˙ℓ
+
+ ,
+and similar for ˙Xt, ¨Xc, ¨Xt, ˜Xc, and ˜Xt, where ˙X denotes the set of expert-matched observations, ¨X denotes the set of unpaired observations in the training set, and ˜X denotes the
+task set requiring matching. We do not require the number of unpaired control and treated
+observations to be equal in either the training or task sets. That is, ¨ℓc ̸= ¨ℓt and ˜ℓc ̸= ˜ℓt are
+allowed. However, we impose the following assumption to ensure that the matching problem
+is well-posed:
+CONDITION 4.1. Under the true data-generating mechanism, each observation in the
+population has a potential counterpart that constitutes a meaningful match. The training and
+task sets are random subsamples from this population and may only include subsets of the
+true pairs. Therefore, within any given dataset, each observation either has a valid match or
+does not; unmatched units may occur due to random sampling or incomplete data.
+This condition ensures the existence of a meaningful underlying structure to recover, even
+when expert pairing is partial and the data is imbalanced. It does not imply that every treated
+observation must be matched, nor that control units outnumber treated ones; instead, it provides the conceptual foundation for learning a pairing logic that generalizes beyond the labeled pairs. In addition, the condition ensures that the distribution of each covariate is consistent across the paired and unpaired datasets for both the control and treated groups. Specifically, for each covariate k = 1, . . . , p, the marginal distribution of xc,i,k is assumed to be the
+same across ˙Xc, ¨Xc, and ˜Xc; similarly for xt,i,k across ˙Xt, ¨Xt, and ˜Xt.
+In practice, it is often reasonable to assume that the expert-based matching rule (pairing
+logic) can be approximated by a smooth distance or score function. Accordingly, the proposed
+Priority-Aware one-to-one Matching Algorithm(PAMA) learns a quadratic score function to
+quantify the dissimilarity between control and treatment observations and and performs oneto-one matching based on a tunning threshold.
+4.1. PAMA with Paired Observations. For simplicity of illustration, we begin with a setting where the number of expert-paired observations is comparable to the number of unpaired
+observations in the training set, that is, ℓ ≍ min{ ˙ℓc, ˙ℓt}. We denote the quadratic score function used to approximate the expert matching rule as
+Sβ(xi, xj) = βT (xi − xj)(xi − xj)T β,
+where xi and xj are two observations and β ∈ Rp reflects the importance of each covariate.
+Heuristically, the learned covariate importance measure β should lead to small score differences for expert-matched pairs and, conversely, larger score differences for unmatched pairs.
+Leveraging this intuition, we construct an objective function combining a loss term, penalizing large distances among expert-paired observations, and a reward term, encouraging
+large distances among unmatched observations. To formalize this, we define two adjacency
+=============================
+6
+matrices, W w and W b, which identify matched pairs and unmatched control-treatment pairs
+among the 2 ˙ℓ expert-reviewed observations, respectively,
+W w = (W w
+ij )1≤i,j≤2 ˙ℓ, where W w
+ij = 1 (|i − j| = ˙ℓ),
+W b = (W b
+ij)1≤i,j≤2 ˙ℓ, where W b
+ij = 1 (|i − j| ̸= ˙ℓ) ·
+
+1 (i ≤ ˙ℓ < j) + 1 (i > ˙ℓ ≥ j)
+
+.
+With ˙xT
+i be the i−th row of ˙X, the loss and reward functions are then defined as,
+Lossw(β) = 1
+2 ˙ℓ
+2 ˙ℓX
+i,j=1
+Sβ( ˙xi, ˙xj)W w
+ij = 1
+˙ℓ
+( ˙Xβ)T (I2 ˙ℓ − W w)( ˙Xβ)
+≜ 1
+˙ℓ
+( ˙Xβ)T Lw( ˙Xβ),
+Rewardb(β) = 1
+2 ˙ℓ2
+2 ˙ℓX
+i,j=1
+Sβ( ˙xi, ˙xj)W b
+ij = 1
+˙ℓ2 ( ˙Xβ)T
+
+( ˙ℓ − 1)I2 ˙ℓ − W b
+
+( ˙Xβ)
+≜ 1
+˙ℓ2 ( ˙Xβ)T Lb( ˙Xβ),
+where Lw and Lb are commonly referred to as Laplacian matrices in graph theory. To balance
+loss minimization and reward maximization, we define the following objective,
+g(β) = Rewardb(β)
+Lossw(β) + P enal(β) ,
+where P enal(β) = λ∥β∥2
+2 is an ℓ2 regularization term to prevent overfitting, with λ ≥ 0 denoting a tuning parameter. The estimator ˆβ for the covariate importance measure is obtained
+by solving
+(4.1) ˆβ = arg max
+β∈Mp×1
+g(β) subject to ∥β∥2 = 1,
+where Ma×b is the set of matrices with sizea×b. Readily, we have the following proposition,
+PROPOSITION 4.2. Let Σb = ˙X T Lb ˙X and Σw = ˙X T Lw ˙X/ ˙ℓ+ λIp. Then, ˆβ is the eigenvector corresponding to the largest eigenvalue ofΣ−1
+w Σb.
+4.2. Incorporating Unpaired Observations. The optimization problem (4.1) initially
+uses only expert-matched pairs. While PAMA can still operate when the number of expert
+matched pairs is relatively small, i.e., ˙ℓ ≪ min{¨ℓc, ¨ℓt}, relying solely on a small number of
+expert-matched pairs may yield an unstable or biased estimate of β. This challenge becomes
+more acute when the empirical distribution of covariates differs notably across ˙X, ¨X and ˜X.
+In such a scenario, we would want PAMA to utilize both ˙X and ¨X so that its training data
+encompasses a broader range of distributions.
+We propose a self-taught learning procedure to leverage the unpaired observations ¨X in
+the training set by iteratively imputing pairing among them. At the (k + 1)-th iteration,
+1. Using the current estimate ˆβ(k), search among unpaired observations ¨Xc and ¨Xt for the
+pair with the smallest score difference.
+2. Add the best-matched pair into ˙X and remove them from ¨X.
+3. Update ˆβ(k+1) by re-solving (4.1).
+=============================
+LEARNING COV ARIATE IMPORTANCE FOR MATCHING IN POLICY-RELEV ANT OBSERV ATIONAL RESEARCH7
+More generally, one can repeat this process for a fixed number τ1 of additions per iteration,
+or until a convergence criterion is met. While within PAMA,
+• What if the smallest score difference is large among unpaired observations? Except
+for the extreme case where none of the observations in ¨X should be paired, we can adjust
+the smallest score differences among unpaired observations to be comparable to the score
+differences among matched pairs in ˙X by introducing a reasonable pairing threshold and
+a tunable matching critical value ϵ (details provided later in Algorithm 1).
+• How to choose τ1? τ1 is a tuning parameter that trades off between the stability of each
+update and the speed of convergence. It can be set as a small proportion of the unpaired
+pool size or determined adaptively based on improvements in g(β).
+The proposed PAMA is presented in detail in Algorithm 1.
+4.3. Fortifying the Robustness of PAMA. The iterative structure and the inherently exclusive nature of a one-to-one matching algorithm like PAMA make it vulnerable to error
+accumulation if incorrectly paired observations are included in early iterations. Even the
+best-scoring pairs selected at each step may not be an underlying true match, and these errors can degrade the quality of the learned β over time. This issue is particularly pronounced
+when the initial estimate ˆβ(0) is suboptimal or when the data are highly noisy.
+To enhance robustness, we propose adding an exclusion step alongside the inclusion step,
+inspired by forward-backward selection methods commonly used in variable selection procedures. This additional step increases variability in the iterative pairing process, preventing
+overfitting and enhancing stability. Specifically, in thek-th iteration,
+1. Inclusion Step: Identify the top τ1 candidate pairs with the smallest score differences,
+(¨xc,i1, ¨xt,j1), (¨xc,i2, ¨xt,j2), . . . ,(¨xc,iτ1
+, ¨xt,jτ1
+).
+2. Leave-One-Out Re-Estimation: For each candidate pair, leave it out and re-estimate β
+using the remaining pairs,
+ˆβ(k,s) = arg max
+∥β∥2=1,β∈Mp×1
+P
+s′̸=s Sβ(¨xc,is′ , ¨xt,js′)
+λ∥β∥2
+2 +P
+s1̸=s2,s1&s2̸=s Sβ(¨xc,is1
+, ¨xt,js2
+) .
+3. Pairing Adjustment: Using ˆβ(k,s), find the best new match for the left-out observation,
+¨xt,j′
+s = arg min
+˙xt,u∈ ¨X
+(k)
+t
+Sˆβ(k,s)(¨xc,is, ¨xt,u),
+¨xc,i′
+s = arg min
+¨xc,u∈ ¨X
+(k)
+c
+Sˆβ(k,s)(¨xc,u, ¨xt,js).
+4. Exclusion Step: Exclude the original pair (¨xc,is, ¨xt,js) if either best match differs, i.e., if
+i′
+s ̸= is or j′
+s ̸= js.
+5. Stop Criterion: The iterative procedure terminates either when the critical convergence
+threshold ∆0 is reached, or if all τ1 candidate pairs are excluded during an iteration,
+indicating insufficient pairing quality.
+The exclusion step serves as a safeguard against including unreliable pairs, thereby improving the overall robustness of PAMA. However, it should be used judiciously to prevent
+excessive computational burden.
+=============================
+8
+Algorithm 1: Priority-Aware one-to-one Matching Algorithm (PAMA)
+Input: Training set
+
+˙XTc , ˙XT
+t , ¨XTc , ¨XT
+t
+T
+1 Initialize: Set iteration counter k = 0. Estimate initial ˆβ(0) by solving (4.1) using the
+expert-paired observations ˙X = ( ˙XTc , ˙XT
+t )T . Define ˙ℓ(0) = ˙ℓ, ˙X(0)
+c = ˙Xc, ˙X(0)
+t = ˙Xt,
+¨X(0)
+c = ¨Xc, ¨X(0)
+t = ¨Xt. Set a small threshold ∆0 > 0 and a tuning integer τ1 > 0 (number of
+pairs added per iteration).
+2 while ∥ ˆβ(k+1) − ˆβ(k)∥∞ > ∆0 do
+3 for s = 1 to τ1 do
+4 Find the control-treatment pair (¨xc,is , ¨xt,js) from ¨X(k)
+c and ¨X(k)
+t minimizing
+Sˆβ(k)(·, ·):
+(¨xc,is , ¨xt,js) = arg min
+¨xc,i∈ ¨X (k)
+c , ¨xt,j ∈ ¨X (k)
+t
+Sˆβ(k)(¨xc,i, ¨xt,j).
+Update the unpaired sets: ¨X(k)
+c ← ¨X(k)
+c \ {¨xc,is }, ¨X(k)
+t ← ¨X(k)
+t \ {¨xt,js }.
+5 end
+6 Augment the paired set:
+˙X(k+1)
+c =
+
+˙X(k)
+c
+T
+, ¨xc,i1 , . . . ,¨xc,iτ1
+T
+, ˙X(k+1)
+t =
+
+˙X(k)
+t
+T
+, ¨xt,j1 , . . . ,¨xt,jτ1
+T
+,
+and define ˙X(k+1) =
+
+˙X(k+1)
+c
+T
+,
+
+˙X(k+1)
+t
+TT
+.
+7 Update ˆβ(k+1) by re-solving (4.1) with ˙X(k+1). Increment k ← k + 1.
+8 end
+9 Set final estimate ˆβ = ˆβ(k).
+Input: Task set
+
+˜XTc , ˜XT
+t
+T
+10 Initialize: Set ˜X(0)
+c = ˜Xc, ˜X(0)
+t = ˜Xt, Mout = ∅. Specify a matching threshold ϵ > 0.
+11 for s = 1, 2, . . .do
+12 Find the control-treatment pair (˜xc,is , ˜xt,js) minimizing Sˆβ(·, ·):
+(˜xc,is , ˜xt,js) = arg min
+˜xc,i∈ ˜X (s−1)
+c , ˜xt,j ∈ ˜X (s−1)
+t
+Sˆβ(˜xc,i, ˜xt,j).
+if (s ≤ min{˜ℓc, ˜ℓt}) and (Sˆβ(˜xc,is , ˜xt,js) ≤ ϵ) then
+13 Update Mout = Mout ∪ {(˜xc,is , ˜xt,js)}.
+14 Remove ˜xc,is from ˜X(s−1)
+c to form ˜X(s)
+c , and similarly, Remove ˜xt,js from ˜X(s−1)
+t
+to form ˜X(s)
+t .
+15 else
+16 Break the loop.
+17 end
+18 end
+Output: Final variable importance vector ˆβ and matched pairs Mout from the task set.
+4.4. Incorporating Time-Dependent Features and Matching Unequal Size Matrices. In
+many observational studies, study units are observed over different durations, resulting in
+time-varying covariates with irregular observation periods. In this subsection, we describe
+how to extend PAMA to manage such time-dependent data.
+=============================
+LEARNING COV ARIATE IMPORTANCE FOR MATCHING IN POLICY-RELEV ANT OBSERV ATIONAL RESEARCH9
+Suppose an observation ˙xc,i from the control group ˙Xc is measured over kc,i time points.
+It can be represent in a matrix:
+˙xc,i =
+
+
+˙xc,i,1,1 · · · ˙xc,i,1,p
+... ... ...
+˙xc,i,kc,i,1 · · · ˙xc,i,kc,i,p
+
+ ,
+where each row corresponds to a p-dimensional covariate vector observed at a specific time
+point. Since observations may differ in the number and timing of measurements, the loss and
+reward functions in PAMA must be adapted to compare multivariate time series of unequal
+length. To address this, we apply Dynamic Time Warping (DTW) (e.g., Müller, 2007) to
+measure similarity between the time-dependent features.
+To elaborate, we project the covariate matrix onto a one-dimensional feature space determined by the variable importance measure β, which is yet to be learned,
+zc,i,r = ˙xc,i,r · β, r = 1, . . . , kc,i,
+resulting in a sequence Zc,i = (zc,i,1, . . . , zc,i,kc,i) for each unit. For arbitrary (i, j), the distance between the two sequences Zc,i and Zt,j (from the control and the treated groups,
+respectively) can be defined using either,
+DTW(Zc,i, Zt,j) = min
+A∈A(kc,i,kt,j)
+⟨DZc,i,Zt,j , A⟩F ,
+or DTWγ(Zc,i, Zt,j) = −γ log
+X
+A∈A(kc,i,kt,j)
+exp
+
+− 1
+γ ⟨DZc,i,Zt,j , A⟩F
+
+.
+Here, DZc,i,Zt,j ∈ Mkc,i×kt,j is the cost matrix with entries Drs = (zc,i,r − zt,j,s)2, 1 ≤ r ≤
+kc,i and 1 ≤ s ≤ kt,j. The set A(kc,i, kt,j) ⊂ M kc,i×kt,j denotes the allowable alignment
+matrices. Specifically, for arbitrary A ∈ A(kc,i, kt,j), we require that Ar,s ∈ {0, 1} and the
+set {(r, s) : Ars = 1, 1 ≤ r ≤ kc,i, 1 ≤ s ≤ kt,j} forms a path connecting (1, 1) and (kc,i, kt,j)
+(e.g., Wang and Gasser, 1997). Additionally, ⟨·, ·⟩F represents the inner product induced by
+the Frobenius norm.
+Heuristically, by substituting the DTW distance into PAMA, the loss and reward functions
+become,
+Lossw(β) = 1
+ℓ
+2ℓX
+i,j=1
+min
+Aij∈A(kc,i,kt,j)
+⟨DZc,i,Zt,j , Aij⟩F · W w
+ij ,
+Rewardb(β) = 1
+ℓ2
+2ℓX
+i,j=1
+min
+Aij∈A(kc,i,kt,j)
+⟨DZc,i,Zt,j , Aij⟩F · W b
+ij.
+Thus, the variable importance measure β can still be estimated by maximizing the reward-toloss-and-penalty ratio, as described previously, while naturally incorporating time-dependent
+features through DTW alignment.
+4.5. Asymptotic Properties of ˆβ. Notably, the proposed PAMA is model-free. It makes
+no assumptions regarding the existence of a "true" oracle variable importance measureβ, nor
+does it assume a specific form for the underlying matching rule.
+Accordingly, we assess the quality of the learned ˆβ based on certain relative consistency
+rather than oracle recovery. That is, we evaluate how closelyˆβ, learned from a limited expertmatched pairs, approximates ˆβ∗, which would have been obtained if the full expert pairing
+structure were available.
+=============================
+10
+4.5.1. Recovering Experts’ Knowledge from the Master Database. Consider a setting
+where the expert-labeled dataset ˙X is a subsample of a largermaster database containing the
+full matching structure. For notational convenience, we denote the master database as
+X T = (X T
+c , XT
+t ) = ( ˙X T
+c , ¨X
+′T
+c , ˙X T
+t , ¨X
+′T
+t ),
+where ˙X T = ( ˙X T
+c , ˙X T
+t ) refers to the observations included in the expert-labeled training set,
+and ¨X
+′T = ( ¨X
+′T
+c , ¨X
+′T
+t ) is a subset of ¨X representing the remaining paired observations. We
+emphasize that all observations in the master database X are paired, contrast to the training
+data sets ( ˙X T , ¨X T ).
+Extending from the previous notion and setting, the matrices ˙Xc, ˙Xt ∈ M ˙ℓ×p contain ˙ℓ
+control-treatment pairs labeled by experts, forming the set
+S0 = {( ˙xc,i, ˙xt,i)}
+˙ℓ
+i=1 .
+Similarly, ¨X
+′
+c, ¨X
+′
+t ∈ M ¨ℓ×p contain ¨ℓ additional control-treatment pairs from the master
+database, which could be accessed by putting aside the prohibitive cost of expert manual
+labeling, and are assumed to form the set
+S ′
+0 = {(¨xc,i, ¨xt,i)}
+¨ℓ
+i=1 .
+The union S1 = S0 ∪ S ′
+0 represents the full set of matched pairs in the master database. Let
+ˆβ(0) denote the variable importance measure estimated from ˙X according to (4.1), and let ˆβ∗
+denote the counterpart estimated from the full master database X. Thus, under the following
+moment constraint on the covariate vectors, we establish the relative consistency result,
+ASSUMPTION 1. For all random observations in the master database {Xc,k, Xt,k, k =
+1, · · · , ˙ℓ + ¨ℓ}, we assume
+(i) For some non-degenerate covariance matrixΣ with eigenvalues λ1 ≥ · · · ≥ λp > 0,
+E(Xc,k) = E(Xt,k) = 0, and Var(Xc,k) = Var(Xt,k) = Σ.
+(ii) The leading eigengap of Σ is bounded away from zero, i.e., ∃c > 0, s.t., (λ1 − λ2) ≥ c.
+(iii) (1 +λ1)6p = min{o( ˙ℓ), o(¨ℓ)}, i.e., the spectral norm of Σ would not increase too rapid
+compare to the sample size.
+(iv) Xc and Xt are row-wise σ-sub-Gaussian.
+THEOREM 4.3. Under assumption 1, as p, ˙ℓ, ¨ℓ → ∞ with ˙ℓ/¨ℓ → C for some C ∈ (0, 1],
+the estimator ˆβ(0) satisfies
+dist( ˆβ(0), ˆβ∗) ≜
+ ˆβ(0) ˆβ(0)T − ˆβ∗( ˆβ∗)T
+
+2
+= O
+
+(1 + λ1)3
+r p
+˙ℓ
+
+,
+which measures the difference between the subspaces spanned by the eigenvectors obtained
+using only the labeled data and those obtained using the whole master dataset.
+The proof is deferred to the Appendix.
+5. Simulations. We applied PAMA, along with RCA (Bar-Hillel et al., 2005), DCA
+(Hoi et al., 2006), Euclidean distance matching, and propensity score matching (denoted as
+PCM), to both synthetic and real-world datasets. Empirical results demonstrate that PAMA
+consistently achieves higher matching accuracy compared with existing methods. We also
+investigate the robustness of PAMA under model misspecifications and assess the potential
+benefits of the self-taught learning extension.
+=============================
+LEARNING COV ARIATE IMPORTANCE FOR MATCHING IN POLICY-RELEV ANT OBSERV ATIONAL RESEARCH11
+To provide context for the simulation results, we briefly sketch the baseline performance
+of a uniformly random matching procedure before presenting the results. We emphasize that
+achieving high matching accuracy in bipartite (one-to-one) matching problems is intrinsically difficult, especially in large candidate pools. Unlike binary classification, where random
+guessing yields 50% accuracy, bipartite matching problems are closely associated with derangements in combinatorial mathematics. Under a uniformly random matching procedure,
+the limiting probability of observing a derangement is e−1, the expected number of correct
+pairs is always one, and the probability of correctly pairing even a few observations decreases
+exponentially, as illustrated in Table 1. Consequently, in our simulation evaluation (for the
+aforementioned matching algorithms), we expect a matching accuracy ranging from 30% to
+80%, rather than the 90+% accuracy typically observed in other types of matching tasks.
+Number of Pairs Matching Accuracy Probability of Derangements (No Correct Matches)
+5 0.2 0.328
+10 0.1 0.356
+15 0.066 0.362
+20 0.05 0.358
+30 0.033 0.365
+50 0.02 0.370
+TABLE 1
+Performance of Random Matching Procedures
+In the synthetic simulations, we assume that “expert knowledge” comprises known matching rules. PAMA is trained on a training dataset, where a small portion of observations are
+paired by “experts”, and is evaluated on held-out test observations generated according to
+the same matching rules. In the simulation, the tuning parameter λ is selected via four-fold
+cross-validation over a grid of nine logarithmically spaced values spanning [10−4, 105]. Performance is measured by matching accuracy, defined as the proportion of correctly matched
+pairs relative to the ground-truth expert matching. In contrast to methods that evaluate covariate balance (Austin, 2014), we directly assess the algorithms based on matching fidelity.
+5.1. Matching Accuracy Comparison.
+5.1.1. When the matching rule coincides with the modeling. We first simulate data where
+the true matching rule is a weighted quadratic score function. Control observations {xc
+i }ℓ
+i=1
+are generated from N (µc
+i , 0.25 · Ip) with µc
+i = (i, . . . , i)T . Treated observations {xt
+j}ℓ
+j=1 are
+generated from N (µt
+i, 0.25 · Ip) with µt
+i = µc
+i +( b, 0, . . . ,0)T , where b = 0.5 controls the bias
+between treatment and control groups. The rationale behind this data generation setup stems
+from the fact that any two multivariate normal distributions, N (µ1, Σ1) and N (µ2, Σ2), can
+be transformed via an affine mapping into N ((b, 0, . . . ,0)T , Ip) and N (0, Ip), making this a
+general applicable framework (Schmee, 1986). Building on the generated observations, we
+designate the first two covariates as "principal confounders" by assigning them large weights
+0.9/(1.7+0 .05p), while the remaining covariates are given small weights0.05/(1.7+0 .05p)
+to serve as noisy variables.
+5.1.2. When the matching rule does not coincide with the modeling. In this alternative
+scenario, we adopt the same local data-generating process as above; however, instead of
+using the quadratic score matching rule, we assume that the expert matches pairs via conjunctive thresholding: two observations are matched only if their differences on the principal
+confounders (i.e., the first and second coordinates of the observation) fall within a specified
+=============================
+12
+threshold c, which is set to 1.5 in the simulation. In other words, the corresponding score
+function can be defined as
+˜S(xi, xj) =
+h
+(xi1 − xj1)2 + (xi2 − xj2)2
+i
+·
+h
+1
+ 
+|xi1 − xj1| < c
+
+· 1
+ 
+|xi2 − xj2| < c
+i−1
+.
+5.1.3. Results. Figures 1 and 2 show boxplots of matching accuracy across 100 simulation replications. Different aspect ratio, defined as the number of matched pairs divided by
+the covariate dimension p, have been used in the evaluation. In both scenarios—where the
+matching rule is correctly specified and where it is misspecified—RCA, DCA and the proposed semi-supervised method PAMA all benefit from higher aspect ratios, while Euclidean
+distance matching and propensity score matching show no improvements. In the correctly
+specified (linear) scenario, PAMA significantly outperforms other competitors, particularly
+as p grows. In the thresholded (nonlinear) setting, although all algorithms are affected by
+misspecification, PAMA maintains competitive matching accuracy and robustness. Overall,
+PAMA exhibits two desirable properties:
+• Matching accuracy improves as the aspect ratio increases.
+• Matching accuracy remains stable even as dimensionality increases, provided the aspect
+ratio is fixed.
+Figure 1: Matching Accuracy in Quadratic Score Setting
+5.2. Algorithm Robustness. We next investigate the robustness of PAMA to two types of
+model deviations: covariate correlation and interaction effects. In all settings, the number of
+covariates is fixed at p = 12.
+• Covariate Correlation: Correlations among covariates may obscure the contribution of
+the principal confounders, potentially leading the learned weightsβ to diffuse across noisy
+=============================
+LEARNING COV ARIATE IMPORTANCE FOR MATCHING IN POLICY-RELEV ANT OBSERV ATIONAL RESEARCH13
+Figure 2: Matching Accuracy in Thresholding Rule Setting
+variables. To examine this, we gradually increase the pairwise correlations among covariates while holding all other settings constant. As shown in Figure 3, PAMA’s matching
+accuracy remains stable across a wide range of correlation strengths, indicating resilience
+to moderate levels of collinearity.
+Figure 3: Matching accuracy under varying covariate correlation.
+=============================
+14
+• Interaction Effects : To examine whether PAMA can detect signals arising from interactions between principal confounders and noisy covariates, we introduce second-order
+interaction terms between randomly selected pairs of these variables and incorporate them
+into the true matching logic. These terms are not included as explicit features, and thus act
+as unmodeled nonlinearities in the data-generating process.
+Figure 4 shows that interaction effects reduce the maximum attainable matching accuracy and slow the rate of improvement with additional training pairs. Nonetheless, PAMA
+continues to improve with more labeled data, demonstrating its capacity to model and learn
+from unspecified nonlinear structures like interaction-driven patterns.
+Figure 4: Matching accuracy in the presence of interaction effects.
+Furthermore, to understand how PAMA adjusts to these latent signals, we extract the
+estimated weights for the noisy covariates and compare the average magnitude of those
+involved in interaction terms to those that are not. The results, summarized in Table 2,
+show a consistent upward shift in the weights assigned to variables involved in interactions, suggesting that PAMA partially reallocates attention toward relevant but unmodeled
+structure.
+5.3. Self-Taught Learning Evaluation. Finally, we evaluate PAMA’s self-taught learning
+extension. In the correctly specified scenario with 15 initial matched pairs, we vary the number of unmatched observations and track performance over 10 iterations, repeated across 50
+trials. In each trial, the initial matching accuracy refers to the accuracy for unmatched observations using weights trained exclusively on matched pairs (i.e., weights obtained from
+(4.1)). The improvement in matching accuracy, as a function of initial accuracy, is recorded
+and presented in Figure 5. Notably, apart from rare cases of negative improvement, the gain
+curves exhibit a quadratic shape, with self-taught learning being most beneficial when initial
+performance is moderate.
+To operationalize self-taught learning, we propose two complementary calibration strategies.
+=============================
+LEARNING COV ARIATE IMPORTANCE FOR MATCHING IN POLICY-RELEV ANT OBSERV ATIONAL RESEARCH15
+# Training Pairs # Interactions Average Weight Difference (×10)
+15 1 1.39
+15 2 1.04
+15 3 0.44
+15 5 0.41
+24 1 2.62
+24 2 1.30
+24 3 0.95
+24 5 0.75
+36 1 2.66
+36 2 1.17
+36 3 1.64
+36 5 0.86
+TABLE 2
+Average weight increase for interaction-involved variables.
+• Simulation-Based Calibration: Apply self-taught learning when the initial cross-validated
+performance falls within a moderate range, and terminate the procedure once accuracy exceeds a predetermined threshold.
+• Transfer Learning Calibration: When related but not identical pre-training data are available, transfer learning can be leveraged to inform the choice of the number of unmatched
+versus matched observations to include in the self-taught learning phase. Pretraining on
+related domains enables better estimation of gain curves and facilitates selection of the ratio that yields maximal improvement, potentially enhancing the quadratic-shaped benefits
+observed in self-taught learning.
+Figure 5: Self-Taught Learning Gains
+6. Application of Matching in School Reopening Policy Evaluation. We apply
+PAMA to one step of a real-world public health study aimed at estimating the association
+=============================
+16
+between in-person and virtual education and community COVID-19 case incidence following school reopenings during the first year of the COVID-19 pandemic. The study sample
+consists of 229 U.S. counties selected according to pre-specified inclusion criteria. From this
+sample, domain experts manually matched 51 pairs of counties based on their substantive
+knowledge of local policies and epidemiological contexts. Our goal is to evaluate how well
+PAMA can replicate the experts’ pairing decisions using only the available baseline covariates. The covariates considered for matching include:
+• Geographical information (state, Bureau of Economic Analysis (BEA) region),
+• The resumption of school district-level fall sports activity,
+• Mask enforcement strength,
+• Pre-intervention COVID-19 incidence rates,
+• Additional socio-demographic and policy-related features,
+for a total of 13 baseline variables.
+Since PAMA requires numerical inputs, we preprocess categorical geographical indicators
+by extracting the first two principal coordinates via multidimensional scaling (MDS) (Cox
+and Cox, 2008), ensuring compatibility with the matching algorithm.
+6.1. Performance Evaluation. We perform 5-fold cross-validation to compare PAMA
+with Euclidean distance matching, RCA, and DCA. In each fold, a subset of expert-paired
+observations is held out for evaluation, while the remaining pairs are used to train the matching algorithms. Given the limited test-set size, we reran the full training-evaluation pipeline
+20 times with independent cross-validation splits to reduce random error. We report the mean
+matching accuracy, along with the standard deviation across runs in Table 3. Notably, PAMA
+almost doubles the matching accuracy compared to baseline methods, demonstrating its ability to capture expert-driven pairing logic in a complex real-world setting.
+Euclidean
+Distance RCA DCA PAMA
+Matching Accuracy 0.233 (0.045) 0.257 (0.038) 0.286 (0.040) 0.395 (0.054)
+TABLE 3
+Cross-validated Matching Accuracy for County Pairing in Studies of School Reopenings and COVID-19
+Transmission
+6.2. Evaluation of Self-Taught Learning. Beyond the 51 initially matched county pairs,
+127 additional unmatched counties are available, 37 of which implemented virtual education.
+For the bipartite matching task, we therefore investigate whether the self-taught learning
+extension can improve performance by leveraging these unpaired counties.
+For this simulation-based diagnostics pipeline, we draw a bootstrap sample with replacement from the 51 labeled pairs to form a training set, while the out-of-bag labeled pairs serve
+as the test set. The set of unlabeled counties used by self-taught learning is held fixed across
+each bootstrap replication. Figure 6 plots improvement versus baseline accuracy and shows
+a modest average gain over 50 replications. The result fits our impression from the simulation in Figure 5, indicating that self-taught learning provides limited additional benefit when
+baseline initial accuracy is already high or raletive low, but is helpful for most replications.
+Applying self-taught learning with the protocol above yields a mean (SD) initial matching
+accuracy of 0.399 (0.074) across the 50 replications. Therefore, as a result of this simulationbased diagnostic, these real-world experiments support the utility of the self-taught learning
+version of PAMA for recovering complex expert matching behavior and suggest that it is
+likely to provide additional benefits.
+=============================
+LEARNING COV ARIATE IMPORTANCE FOR MATCHING IN POLICY-RELEV ANT OBSERV ATIONAL RESEARCH17
+Figure 6: Self-taught learning on the county-matching dataset. Each point corresponds to one
+bootstrap iteration; the vertical axis shows the improvement in matching accuracy relative to
+the model fitted using only paired observations.
+7. Discussion. This paper proposes the Priority-Aware one-to-one Matching Algorithm
+(PAMA), a semi-supervised framework that leverages limited expert-labeled pairs to learn
+covariate importance for matching in observational studies. PAMA addresses key challenges
+in policy evaluation—including high-dimensional covariates, difficulty in model specification, and data imbalance—by prioritizing covariates according to an approxiamted matching
+rule. Simulation studies and a real-world application on the impact of in-person schooling
+on COVID-19 transmission show that PAMA achieves higher matching accuracy and better
+recovers expert-driven matching logic than standard approaches, demonstrating robustness
+even when model assumptions are moderately violated. These findings highlight PAMA’s
+practical utility when expert manual labeling is valuable but resource-intensive, and the selftaught extension further enhances this utility by leveraging unpaired units, though simulationbased diagnostics may be needed for practical guidance. Altogether, PAMA offers a scalable and interpretable solution for matching in complex, policy-relevant datasets, and, to our
+knowledge, is the first framework to integrate expert knowledge through supervised metric
+learning in a semi-supervised context.
+Despite its strong empirical performance, PAMA has certain limitations and opportunities
+for methodological refinement. First, PAMA assumes the matching rule can be approximated
+by a weighted Euclidean distance in the original feature space. While our simulations demonstrate robustness to this assumption, the framework could be extended by lifting the covariates into a higher-dimensional space, e.g., through inclusion of indicator functions, interaction terms, or employing a more flexible, kernelized version of PAMA, to better approximate
+thresholding or nonlinear expert matching logics. Second, the conditionp < ℓ is required only
+for theoretical identifiability and interpretability of the weight vector β. If practitioners are
+interested solely in prediction rather than inference and interpretation, PAMA can be applied
+though this scenario was not evaluated in our simulations due to extensive computational
+burden. When variable importance is desired for interpretation, dimension reduction, regularization, or non-negativity constraints on β may be helpful, especially in domains where
+=============================
+18
+negative weights are difficult to justify. Third, while matching accuracy is the primary evaluation metric, we did not provide a formal theoretical analysis of asymptotic matching error,
+as our framework is intentionally model-free. But under mild conditions, our consistency result for ˆβ implies that matching accuracy approaches one as the number of expert-labeled
+pairs increases. In practice, we believe simulation-based evaluation offers greater flexibility
+and practical guidance, particularly in settings where the expert matching process is only
+partially observed or nonlinear.
+APPENDIX A: COLLECTION OF TECHNICAL PROOFS
+In the appendix, we collect the proofs of lemmas, propositions and theorems presented in
+the paper, together with detailed explanation of some contents that might be tedious for the
+earlier sections.
+A.1. Lemma and Propositions.
+PROOF OF PROPOSITION 4.2. Notice that both Lw and Lb are positive semidefinite
+and symmetric, so for the positive definite and symmetric matrix Σw = ˙X T Lw ˙X/ ˙ℓ + λI,
+we may decompose it to Σw = Γ T
+σwΛσwΓσw where Γσw is orthonormal and Λσw =
+diag(λw1, · · · , λwp) is a diagonal matrix with λwi ≥ 0, i = 1 , · · · , p. Define Λ1/2
+σw =
+diag(λ1/2
+w1 , · · · , λ1/2
+wp ), Σ1/2
+w = ΓT
+σwΛ1/2
+σw Γσw, and ηw = Σ1/2
+w β/∥Σ1/2
+w β∥2, we have
+g(β) = βT ˙X T Lb ˙Xβ/ ˙ℓ2
+βT  ˙X T Lw ˙X/ ˙ℓ + λI
+
+β
+= 1
+˙ℓ2 ηT
+w
+ 
+Σ−1/2
+w
+T ΣbΣ−1/2
+w ηw.
+Since the matrix
+ 
+Σ−1/2
+w
+T ΣbΣ−1/2
+w is again positive semidefinite and symmetric, we may
+decompose it to ΓT ΛΓ and define η = Γηw, where Γ is an orthonormal matrix and Λ =
+diag(λ1, · · · , λp) is a diagonal matrix with λ1 ≥ λ2 ≥ · · · ≥ λp ≥ 0. Hence
+(A.1) g(β) = 1
+˙ℓ2 ηT
+wΓT ΛΓηw = 1
+˙ℓ2 ηT Λη ≤ λ1
+˙ℓ2 ∥η∥2
+2 = λ1
+˙ℓ2 .
+The equality sign of equation (A.1) holds if and only if η = (1, 0, · · · , 0)T , which means ηw
+is the eigenvector of
+ 
+Σ−1/2
+w
+T ΣbΣ−1/2
+w corresponding to its largest eigenvalue, and leads to
+the fact that β is the eigenvector of Σ−1
+w Σb correspondingly to its largest eigenvalue.
+LEMMA A.1. Under assumption 1, as p, ˙ℓ, ¨ℓ → ∞, the leading eigengap of
+ˆΣ ˙ℓ ≜ 1
+2 ˙ℓ
+˙ℓX
+k=1
+ 
+˙xc,k − ˙xt,k
+ 
+˙xc,k − ˙xt,k
+T
+is bounded from below. Moreover,
+∥ˆΣ ˙ℓ − Σ∥2 = Op
+r p
+˙ℓ
+
+, and
+
+˙X T ˙X
+2 ˙ℓ
+− Σ
+
+2
+= Op
+r p
+˙ℓ
+
+.
+The same results hold when replacing ˆΣ ˙ℓ, ˙ℓ and ˙X T ˙X with ˆΣ¨ℓ, ¨ℓ and ¨X T ¨X respectively.
+PROOF. Under assumption 1, the second statement follows directly from Theorem 6.5 of
+Wainwright (2019). We now prove the first statement.
+ˆΣ ˙ℓ = 1
+2 ˙ℓ
+˙ℓX
+k=1
+h 
+˙xc,k − ˙xt,k
+ 
+˙xc,k − ˙xt,k
+T − 2Σ
+i
++ Σ :=K + Σ
+=============================
+LEARNING COV ARIATE IMPORTANCE FOR MATCHING IN POLICY-RELEV ANT OBSERV ATIONAL RESEARCH19
+By Weyl’s Inequality and Theorem 6.5 of Wainwright (2019), we conclude that
+(A.2) λ1(ˆΣ ˙ℓ) − λ2(ˆΣ ˙ℓ) ≥
+ 
+λ1 − λ2
+
+− 2||K||2 =
+ 
+λ1 − λ2
+
+− Op(
+q
+p/ ˙ℓ)
+where λ1(·) and λ2(·) denotes the largest and second largest eigenvalues of the corresponding
+p × p matrix, respectively, and since p = o( ˙ℓ), (A.2) implies that the smallest eigenvalue of
+ˆΣ ˙ℓ is bounded away from zero.
+LEMMA A.2. Suppose P ≜ (P0, P1) and Q ≜ (Q0, Q1) are square orthonormal matrices. where P0, Q0 ∈ M p×1 and P1, Q1 ∈ M p×(p−1). Then for dist(P0, Q0) defined as
+dist(P0, Q0) ≜ ∥P0P T
+0 − Q0QT
+0 ∥2, we have
+dist(P0, Q0) = ∥P T
+1 Q0∥2 = ∥QT
+1 P0∥2
+PROOF OF LEMMA A.2. Define P T
+0 Q0 = cosθ with some θ ∈ [0, π] since P0 and Q0 are
+unit vectors. Thus
+∥P T
+1 Q0∥2 =
+ 
+QT
+0 P1P T
+1 Q0
+1/2
+=
+ 
+QT
+0
+ 
+I − P0P T
+0
+
+Q0
+1/2
+(A.3)
+= (1 − cos2 θ)1/2 = sinθ.
+The singular value decomposition further implies that, there exist an orthonormal matrix ˜U
+such that, QT
+0 P1 = (sinθ, 0, · · · , 0) · ˜U T . Therefore,
+P0P T
+0 − Q0QT
+0 = P0P T
+0 − (P0, P1)
+
+P T
+0
+P T
+1
+
+Q0QT
+0 (P0, P1)
+
+P T
+0
+P T
+1
+
+= P0P T
+0 − (P0, P1)
+
+
+cos θ
+˜U ·
+ sin θ
+0(p−1)×1
+
+
+ 
+cos θ, (sin θ, 01×(p−1)) · ˜U T
+P T
+0
+P T
+1
+
+= (P0, P1)
+1 0
+0 ˜U
+
+
+
+sin2 θ − cos θ sin θ
+− cos θ sin θ − sin2 θ
+
+02×(p−2)
+0(p−2)×2 0
+
+
+1 0
+0 ˜U T
+
+P T
+0
+P T
+1
+
+.
+Hence
+(A.4) ∥P0P T
+0 − Q0QT
+0 ∥2 =
+
+
+sin2 θ − cos θ sin θ
+− cos θ sin θ − sin2 θ
+
+2
+= sinθ
+Combine (A.4) with equation (A.3) leads to the result and we proved the lemma.
+A.2. Theorems.
+THEOREM A.3 (Restatement of the Davis-Kahan sin(θ) Theorem). Consider two symmetric positive definite matrix G, ˆG = G + H ∈ Mp×p, with eigen-decompositions
+G = UΞU T =
+ U0 U1
+
+ξ1 0
+0 Ξ 2
+
+U T
+0
+U T
+1
+
+ˆG = ˆU ˆΞ ˆU T =
+  ˆU0 ˆU1
+ˆξ1 0
+0 ˆΞ2
+ ˆU T
+0
+ˆU T
+1
+
+where ξ1 ≥ · · · ≥ ξp are the ordered eigenvalues of G and Ξ2 = diag(ξ2, · · · , ξp); ˆξ1 and ˆΞ2
+are similarly defined. Then
+dist(U0, ˆU0) =
+U0U T
+0 − ˆU0 ˆU T
+0
+
+2 ≤ ∥H∥2
+ξ1 − ξ2 − ∥H∥2
+.
+if the denominator is bounded away from zero.
+=============================
+20
+PROOF OF THEOREM A.3. Notice that ∥ˆΞ2 − Ξ2∥2 ≤ ∥H∥2 by Weyl’s theorem, thus,
+ ˆU T
+1 HU0
+
+2 =
+ ˆU T
+1 ( ˆU ˆΞ ˆU T − UΞU T )U0
+
+2 =
+ˆΞ2 ˆU T
+1 U0 − ˆU T
+1 U0ξ1
+
+2
+≥
+ ˆU T
+1 U0ξ1
+
+2 −
+Ξ2 ˆU T
+1 U0
+
+2 −
+(ˆΞ2 − Ξ2) ˆU T
+1 U0
+
+2
+≥
+ ˆU T
+1 U0
+
+2ξ1 −
+ ˆU T
+1 U0
+
+2
+ Ξ2
+
+2 +
+ˆΞ2 − Ξ2
+
+2
+
+≥
+ ˆU T
+1 U0
+
+2 ·
+ 
+ξ1 − ξ2 − ∥H∥2
+
+.
+Therefore, by Lemma A.2, we have
+dist(U0, ˆU0) = ∥ ˆU T
+1 U0∥2 ≤ ∥ ˆU T
+1 HU0∥2
+ξ1 − ξ2 − ∥H∥2
+≤ ∥ ˆU1∥2 · ∥H∥2 · ∥U0∥2
+ξ1 − ξ2 − ∥H∥2
+≤ ∥H∥2
+ξ1 − ξ2 − ∥H∥2
+.
+PROOF OF THEOREM 4.3. Define S(Z) = {zc,i, zt,i ∈ Z : (zc,i, zt,i)}i≥1 be the set of
+matching pairs of Z, and correspondingly, define G(Z) = Σ−1
+ωZΣbZ, where
+ΣωZ = λI + 1
+˙ℓ
+X
+(zc,i,zt,i)∈S(Z)
+(zc,i − zt,i)(zc,i − zt,i)T ,
+ΣbZ =
+X
+zc∈Zc,zt∈Zt,(zc,zt) /∈S(Z)
+(zc − zt)(zc − zt)T .
+Then according to Proposition 4.2, ˆβ(0) is the eigenvector of G( ˙X) corresponding to its
+largest eigenvalue and ˆβ∗ is the eigenvector of G(X) corresponding to its largest eigenvalue.
+Therefore, according to Davis-Kahan sin(θ) theorem, we only need to investigate the order
+of ∥H∥2 = ∥G( ˙X) − G(X)∥2 and the leading eigengap of G( ˙X).
+(i) For the leading eigengap of G( ˙X):
+Notice that
+G( ˙X) = 1
+˙ℓ
+
+˙X T Lw ˙X + λ ˙ℓI
+−1
+˙X T
+
+− Lw + ˙ℓI + E
+
+˙X(A.5)
+= −1
+˙ℓ
+
+˙X T Lw ˙X + λ ˙ℓI
+−1
+˙X T Lw ˙X +
+
+˙X T Lw ˙X + λ ˙ℓI
+−1
+˙X T ˙X
++
+
+˙X T Lw ˙X + λ ˙ℓI
+−1 1
+˙ℓ
+˙X T E ˙X ≜ G1( ˙X) + G2( ˙X) + G3( ˙X),
+where
+E =
+
+0 1 · 1 T
+1 · 1 T 0
+
+, with 1 = (1, · · · , 1)T ∈ M ˙ℓ×1.
+By central limit theorem, it’s trivial that
+ 1p
+˙ℓ
+1 T ˙Xc
+
+2
+= Op(√p), and
+ 1p
+˙ℓ
+1 T ˙Xt
+
+2
+= Op(√p).
+Therefore,
+∥G3( ˙X)∥2 =
+
+
+˙X T Lw ˙X + λ ˙ℓI
+−1 1
+˙ℓ
+˙X T E ˙X
+
+2
+(A.6)
+=
+
+
+˙X T Lw ˙X + λ ˙ℓI
+−1 1
+˙ℓ
+
+˙X T
+c 11 T ˙Xt + ˙X T
+t 11 T ˙Xc
+
+2
+≤ 2
+λ ˙ℓ
+ 1p
+˙ℓ
+1 T ˙Xc
+
+2
+·
+ 1p
+˙ℓ
+1 T ˙Xt
+
+2
+= Op
+ p
+˙ℓ
+
+.
+=============================
+LEARNING COV ARIATE IMPORTANCE FOR MATCHING IN POLICY-RELEV ANT OBSERV ATIONAL RESEARCH21
+Because
+ˆΣ ˙ℓ − Σ
+
+2 =
+ 1
+2 ˙ℓ
+˙X T Lw ˙X − Σ
+
+2
+=
+ 1
+2 ˙ℓ
+˙ℓX
+i=1
+( ˙xc,i − ˙xt,i)( ˙xc,i − ˙xt,i)T − Σ
+
+2
+= Op
+r p
+˙ℓ
+
+,
+and
+ 1
+2 ˙ℓ
+˙X T ˙X − Σ
+
+2
+= Op
+r p
+˙ℓ
+
+,
+according to Lemma A.1. Thus, by Weyl’s theorem, we have
+(A.7) ∥G1( ˙X)∥2 ≤ 1
+˙ℓ
+λ1 + Op
+q
+p
+˙ℓ
+
+λp + λ
+2 − Op
+q
+p
+˙ℓ
+ = Op
+1 + λ1
+˙ℓ
+
+.
+Meanwhile, we further decompose G2( ˙X),
+G2( ˙X) =
+ 1
+2 ˙ℓ
+˙X T Lw ˙X + λ
+2 I
+−1 1
+2 ˙ℓ
+˙X T ˙X
+
+(A.8)
+=
+h 1
+2 ˙ℓ
+˙X T Lw ˙X + λ
+2 I
+−1
+−
+
+Σ + λ
+2 I
+−1i 1
+2 ˙ℓ
+˙X T ˙X
+
++
+
+Σ + λ
+2 I
+−1 1
+2 ˙ℓ
+˙X T ˙X − Σ
+
++
+
+Σ + λ
+2 I
+−1
+Σ
+≜ G4( ˙X) + G5( ˙X) + G6.
+Since
+G4( ˙X) =
+ 1
+2 ˙ℓ
+˙X T Lw ˙X + λ
+2 I
+−1
+Σ + λ
+2 I
+
+−
+ 1
+2 ˙ℓ
+˙X T Lw ˙X + λ
+2 I
+
+Σ + λ
+2 I
+−1
+·
+h
+Σ +
+ 1
+2 ˙ℓ
+˙X T ˙X − Σ
+i
+=
+
+ˆΣ ˙ℓ + λ
+2 I
+−1
+Σ − ˆΣ ˙ℓ
+
+Σ + λ
+2 I
+−1h
+Σ +
+ 1
+2 ˙ℓ
+˙X T ˙X − Σ
+i
+,
+so
+∥G4( ˙X)∥2 ≤
+
+
+ˆΣ ˙ℓ + λ
+2 I
+−1
+Σ − ˆΣ ˙ℓ
+
+Σ + λ
+2 I
+−1h
+Σ +
+ 1
+2 ˙ℓ
+˙X T ˙X − Σ
+i
+2
+(A.9)
+≤
+Op
+q
+p
+˙ℓ
+
+λp + λ
+2 − Op
+q
+p
+˙ℓ
+ ·
+
+λ1 + Op
+q
+p
+˙ℓ
+
+λp + λ
+2
+= Op
+
+(1 + λ1)
+r p
+˙ℓ
+
+.
+Similarly,
+(A.10) ∥G5( ˙X)∥2 ≤
+Op
+q
+p
+˙ℓ
+
+λp + λ
+2
+= Op
+r p
+˙ℓ
+
+.
+Because Σ is symmetric and positive definite, so we have the decompositionΣ = UΣΛU T
+Σ ,
+where Λ = diag(λ1, · · · , λp) and UΣ is a orthonormal matrix. Hence
+G6 = UΣ · diag
+ λ1
+λ1 + λ
+2
+, · · · , λp
+λp + λ
+2
+
+· U T
+Σ
+=============================
+22
+since x/(x + λ/2) is a increasing function of x, so the leading eigengap of G6 is
+(A.11) λ1
+λ1 + λ
+2
+− λ2
+λ2 + λ
+2
+= λ(λ1 − λ2)
+2
+ 
+λ1 + λ
+2
+ 
+λ2 + λ
+2
+ = O
+ 1
+(1 + λ1)2
+
+.
+Combine (A.5) ∼(A.11), by Weyl’s theorem, we conclude that the leading eigengap of
+G( ˙X), denoted as ˜λ1 − ˜λ2, satisfy
+(A.12) ˜λ1 − ˜λ2 ≥ O
+ 1
+(1 + λ1)2 + (1 +λ1)
+r p
+˙ℓ
+
+= O
+ 1
+(1 + λ1)2
+
+.
+(ii) For the perturbation H = G( ˙X) − G(X):
+With same decomposition of (A.5) and (A.8), we have
+H = G( ˙X) − G(X) =
+X
+i∈{1,3,4,5}
+ 
+Gi( ˙X) − Gi(X)
+
+where G6 cancels out. Because X behave similar to ˙X except for having a larger sample
+size (number of rows), (A.6), (A.7), (A.9) and (A.10) remian true when replacing ˙X and
+˙ℓ with X and ˙ℓ + ¨ℓ, respectively. Therefore,
+∥H∥2 ≤
+X
+i∈{1,3,4,5}
+
+∥Gi( ˙X)∥2 + ∥Gi(X)∥2
+
+(A.13)
+= O
+
+(1 + λ1)
+r p
+˙ℓ
+
++ O
+
+(1 + λ1)
+r p
+˙ℓ + ¨ℓ
+
+= O
+
+(1 + λ1)
+r p
+˙ℓ
+
+.
+Therefore, according to Davis-Kahan sin(θ) theorem and combine (A.12), (A.13), we
+conclude that
+dist( ˆβ(0), ˆβ∗) ≤ ∥H∥2
+˜λ1 − ˜λ2 − ∥H∥2
+= O
+
+(1 + λ1)3
+r p
+˙ℓ
+
+.
+REFERENCES
+AUSTIN , P. C. (2014). A comparison of 12 algorithms for matching on the propensity score.Statistics in medicine
+33 1057–1069.
+BAR-HILLEL , A., H ERTZ , T., S HENTAL , N., W EINSHALL , D. and R IDGEWAY, G. (2005). Learning a Mahalanobis metric from equivalence constraints. Journal of machine learning research 6.
+COX, M. A. and C OX, T. F. (2008). Multidimensional scaling. In Handbook of data visualization 315–347.
+Springer.
+FISHER , R. A. (1936). The use of multiple measurements in taxonomic problems.Annals of eugenics 7 179–188.
+GARETH , J., W ITTEN , D., H ASTIE , T., T IBSHIRANI , R. and T AYLOR , J. (2023). An introduction to statistical
+learning: With applications in python. Springer International Publishing: Cham, Switzerland.
+GLOBERSON , A. and R OWEIS , S. (2005). Metric learning by collapsing classes. Advances in neural information
+processing systems 18.
+HASTIE , T., B UJA, A. and T IBSHIRANI , R. (1995). Penalized discriminant analysis. The Annals of Statistics 23
+73–102.
+HASTIE , T., T IBSHIRANI , R. and B UJA, A. (1994). Flexible discriminant analysis by optimal scoring. Journal
+of the American statistical association 89 1255–1270.
+HASTIE , T. and T IBSHIRANI , R. (1995). Discriminant adaptive nearest neighbor classification and regression.
+Advances in neural information processing systems 8.
+HASTIE , T. and T IBSHIRANI , R. (1996). Discriminant analysis by Gaussian mixtures. Journal of the Royal
+Statistical Society Series B: Statistical Methodology 58 155–176.
+HOI, S. C., L IU, W. and CHANG , S.-F. (2010). Semi-supervised distance metric learning for collaborative image
+retrieval and clustering. ACM Transactions on Multimedia Computing, Communications, and Applications
+(TOMM) 6 1–26.
+=============================
+LEARNING COV ARIATE IMPORTANCE FOR MATCHING IN POLICY-RELEV ANT OBSERV ATIONAL RESEARCH23
+HOI, S. C., L IU, W., LYU, M. R. and M A, W.-Y. (2006). Learning distance metrics with contextual constraints
+for image retrieval. In 2006 IEEE Computer Society Conference on Computer Vision and Pattern Recognition
+(CVPR’06)2 2072–2078. IEEE.
+MÜLLER , M. (2007). Information retrieval for music and motion. Springer.
+SCHMEE , J. (1986). An introduction to multivariate statistical analysis.
+SI, L., J IN, R., H OI, S. C. and L YU, M. R. (2006). Collaborative image retrieval via regularized metric learning.
+Multimedia Systems 12 34–44.
+WAINWRIGHT , M. J. (2019). High-dimensional statistics: A non-asymptotic viewpoint 48. Cambridge university
+press.
+WANG , K. and G ASSER , T. (1997). Alignment of curves by dynamic time warping. The annals of Statistics 25
+1251–1276.
+XING , E., J ORDAN , M., R USSELL , S. J. and N G, A. (2002). Distance metric learning with application to clustering with side-information. Advances in neural information processing systems 15.

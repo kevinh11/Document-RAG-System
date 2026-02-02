@@ -1,0 +1,1439 @@
+=============================
+Image segmentation of treated and untreated tumor spheroids by Fully Convolutional
+Networks
+Matthias Streller, 1, 2 Soˇ na Michl´ ıkov´ a,3, 4 Willy Ciecior, 1, 2 Katharina L¨ onnecke,1, 2
+Leoni A. Kunz-Schughart, 3, 5 Steffen Lange, 1, 3, ∗ and Anja Voss-B¨ ohme1, 2, ∗
+1DataMedAssist Group, HTW Dresden-University of Applied Sciences, 01069 Dresden, Germany
+2Faculty of Informatics/Mathematics, HTW Dresden-University of Applied Sciences, 01069 Dresden, Germany
+3OncoRay - National Center for Radiation Research in Oncology,
+Faculty of Medicine and University Hospital Carl Gustav Carus,
+TUD Dresden University of Technology, Helmholtz-Zentrum Dresden-Rossendorf, Dresden, Germany
+4Helmholtz-Zentrum Dresden-Rossendorf, Institute of Radiooncology - OncoRay, Dresden, Germany
+5National Center for Tumor Diseases (NCT), NCT/UCC Dresden, Germany
+Background and objectives Multicellular tumor spheroids (MCTS) are advanced cell culture
+systems for assessing the impact of combinatorial radio(chemo)therapy as they exhibit therapeutically relevant in-vivo-like characteristics from 3D cell-cell and cell-matrix interactions to radial
+pathophysiological gradients. State-of-the-art assays quantify long-term curative endpoints based
+on collected brightfield image time series from large treated spheroid populations per irradiation
+dose and treatment arm. This analyses require laborious spheroid segmentation of up to 100.000
+images per treatment arm to extract relevant structural information from the images, e.g., diameter, area, volume and circularity. While several image analysis algorithms are available for spheroid
+segmentation, they all focus on compact MCTS with clearly distinguishable outer rim throughout
+growth. However, they often fail for the common case of treated MCTS, which may partly be
+detached and destroyed and are usually obscured by dead cell debris.
+Results To address these issues, we successfully train two Fully Convolutional Networks, UNet
+and HRNet, and optimize their hyperparameters to develop an automatic segmentation for both
+untreated and treated MCTS. We extensively test the automatic segmentation on larger, independent data sets and observe high accuracy for most images with Jaccard indices around 90%. For
+cases with lower accuracy, we demonstrate that the deviation is comparable to the inter-observer
+variability. We also test against previously published datasets and spheroid segmentations.
+Conclusion The developed automatic segmentation cannot only be used directly but also integrated into existing spheroid analysis pipelines and tools. This facilitates the analysis of 3D spheroid
+assay experiments and contributes to the reproducibility and standardization of this preclinical invitro model.
+I. INTRODUCTION
+One of the most challenging problems in oncology is the
+development of therapeutic approaches for tumor growth
+suppression and eradication, as well as designing and optimizing treatment protocols. In this context, threedimensional (3D) multicellular tumor spheroids (MCTS) are
+an advocated pre-clinical, in-vitro model to systematically
+study possible means of tumor suppression, assess the curative effect of combinatorial radio(chemo)therapy, and predict the response of in-vivo tumors [1–8]. In contrast to
+two-dimensional (2D) clonogenic survival assays, which are
+known to reflect the therapeutic response of cancer cells in
+the tissue comparatively poorly [9], multicellular spheroids
+are reproducible 3D avascular clusters of several thousand
+tumor cells without or in advanced settings with stromal
+cell compartments mimicking the pathophysiological milieu
+of tumor microareas or micrometastases. Due to their more
+or less radial 3D histomorphology and structure, they exhibit
+many characteristic features affecting tumor growth dynamics, including 3D reciprocal cell-cell and cell-extracellular∗ These authors contributed equally to this work and share last authorship.
+matrix interactions as well as metabolic gradients of oxygen, nutrients and waste products, which strongly impair
+the cells’ proliferative activity and therapy response [4–8], in
+particular oxygen deficiency (hypoxia), which is associated
+with substantial radioresistance [10–13]. After a long phase
+in which spheroids were used only in specialized laboratories,
+methodological advances in serial culturing and live imaging
+have led to an exponential spread of this in-vitro model system over the past two decades [7, 8, 14].
+While 3D tumor spheroids provide a physiologically more
+realistic in-vitro framework to study tumor growth dynamics
+and therapeutic outcomes, the analysis of the experiments
+is much more complex than for traditional 2D cultures. 3D
+tumor spheroids’ dynamics with and without treatment are
+most frequently monitored via microscopy imaging. Stateof-the-art long-term spheroid-based assays assess therapy
+response from these image time series by classifying each
+spheroid within a population as either controlled or relapsed
+based on their growth kinetics. By averaging the therapeutic
+response over ensembles of spheroids for each treatment dose,
+the spheroid control probabilities and spheroid control doses
+are computed as analytical endpoints [15–18], analogous to
+the tumor control dose employed in in-vivo radiotherapy experiments with tumor-bearing mice [19, 20]. Moreover, time
+points of relapse are identified to quantify growth recovery in
+terms of Kaplan-Meier curves. These metrics depend on the
+arXiv:2405.01105v3 [cs.CV] 27 Mar 2025
+=============================
+2
+spheroid type (cell line), the size of the spheroids at the onset of treatment, and the applied treatment and often require
+the extraction of growth curves, i.e., spheroid volume over
+time, from the image time series of all individual spheroids.
+The associated data analysis poses a significant, interdisciplinary challenge: A single, typical experimental series of
+a long-term spheroid-based assay, i.e., 2-3 cell models at ten
+different doses with 3-5 agents and 30 spheroids per treatment arm monitored up to 60 days after treatment, generates up to 10 5 images. In the past, several tools were developed for spheroid image analysis [21–26], including SpheroidSizer [27], AnaSP [28, 29], TASI [30], SpheroidJ [31], and
+INSIDIA [25, 32]. The most crucial part of spheroid image
+analysis is the identification of the set of pixels in an image
+that corresponds to the spheroid, as this forms the basis for
+the extraction of spheroid characteristics like diameter, volume, and circularity as well as other morphologic features.
+This identification or classification of pixels in a given image
+is denoted semantic image segmentation [33] and represents
+the greatest challenge in spheroid image analysis. Previous
+spheroid segmentations were based on classical segmentation techniques, including thresholding methods (Yen [34],
+Otsu [28, 35]), watershed algorithm [36], shape-based detections (Hough transform algorithms [37], active contour models/snake [38]), or edge detection (Canny, Sobel [31]), and
+are also available as ImageJ plugins [22, 25], Matlab packages [27, 28, 30], or dedicated segmentation programs [39–
+41]. Since the characteristics of spheroid images, including
+the size, shape, and texture of the actual spheroid, vary with
+cell line, treatment, and microscopy method (e.g., brightfield [25, 29, 31, 32, 42], fluorescence [25, 26, 31, 32, 43, 44],
+differential, interference contrast [45]), most of these approaches and tools are specialized for specific experimental
+conditions or even selected microscopes [43, 44] and often fail
+to generalize to arbitrary conditions. In recent years, databased methods, especially deep-learning models, have been
+increasingly employed for spheroid segmentation to tackle
+this issue of generalization [29, 31, 42, 45–49]. Deep-learning
+segmentation also allows more complex analysis, e.g., identification of time-lapse migratory patterns [45] or distinction
+of the spheroids’ core and invasive edge [32].
+However, these segmentation and analysis tools have primarily been developed for experimental conditions where the
+resulting images are relatively clean with well-visible, unobscured MCTS. In contrast, radiotherapy, one of the most
+common cancer treatments, regularly causes spheroids to
+shed dead cells or even to detach completely. Consequently,
+dead cell debris often obscures the remaining shrunk MCTS
+and the 3D cultures putatively regrowing from surviving
+viable cells after detachment, see Fig. 1 for two examples.
+This debris can cover a much larger domain than the actual
+spheroid and can be locally even thicker and thus darker,
+which makes segmentation difficult even for human experts.
+Both classical segmentation techniques and previous deeplearning models typically fail in these cases and require manual adjustments. We illustrate this challenge of spheroid
+segmentation by applying the four most recently proposed
+deep-learning models [29, 31, 48] to images with and without severe cell debris, see App. Fig. A.1 for representative
+examples and A.2 for statistical results.
+We train deep-learning models to segment spheroid images
+after radiotherapy based on annotated images from a previous experiment assessing the radioresponse of human headand-neck squamous cell carcinoma (HNSCC). After systematic optimization of hyperparameters and pre-processing for
+two selected network architectures, U-Net and HRNet, the
+automatic segmentation exhibits high accuracy for images of
+both treated and untreated spheroids. We further validate
+the automatic segmentation with the optimized U-Net on
+larger, independent data sets of two cell types of head-andneck cancer exposed to both radiotherapy and hyperthermia.
+For the majority of images, we find excellent overlap between manual and automatic segmentation, even in the case
+of small, heavily obscured spheroids, see Fig. 1. In particular, we compare segmentations of different biological experts
+and find that imprecisions of the automatic segmentation are
+comparable to variations across different humans. The optimized automatic segmentation is provided in a minimal tool
+with a graphical user interface.
+II. MATERIALS
+The original data is compiled from several data sets of time
+images of FaDu cell line spheroids, one of the two head-andneck cancer cell types from the previously published study on
+combinatorial radioresponse in human head-and-neck squamous cell carcinoma spheroid models [16]: Spheroid populations were irradiated with X-rays at single doses of either
+2.5 Gy, 5.0 Gy, 7.5 Gy or 10.0 Gy, with each dose being represented approximately equally in the data set. Spheroids
+were imaged for up to 60 days after treatment with brightfield microscopy, i.e., at different times after treatment and
+with potentially different lighting conditions. 1095 spheroids
+were manually segmented by a biological expert (human H1)
+to train and test the fully convolutional networks (FCNs).
+We use the train-validation-test-split technique for validation
+during training, which is appropriate for the large datasets
+and commonly used to train spheroid segmentation models [29, 31, 48]. We split the annotated data into 3 separate
+data sets: 883 images for training, 108 for validation, and 104
+for testing (Hold-out test set). Images from a single spheroid
+are exclusively assigned to one of the groups to rule out unwanted correlations and data leakage between training, validation, and testing data sets. For further testing, another
+set of 6574 images of head-and-neck cancer (FaDu and SAS)
+spheroids from the same study [16], treated with different
+combinations and doses of X-ray irradiation and hyperthermia, is manually segmented by several independent biological experts (humans H2-H5). Note that while the automatic
+segmentation is performed on individual images, biological
+experts always take precedent and subsequent images of a
+spheroid into account for manual segmentation.
+The original images were taken with a Zeiss Axiovert
+200M at a resolution of 1300 × 1030 pixels, representing
+2.04 µm/pixel with 16-bit gray-scale per pixel [16]. Images
+are converted to 8-bit images to ensure compatibility with
+the employed libraries FastAi [50] and SemTorch [51]. While
+=============================
+3
+(a) Treated - 10 Gy
+ (b) Zoom of white box in (a)
+ (c) Segmentation
+(d) Treated - 10 Gy
+ (e) Zoom of white box in (d)
+ (f) Segmentation
+FIG. 1. Representative examples of images for automatic segmentation with the optimized U-Net (blue) compared to the manual
+segmentation (green) for 3D tumor spheroids after treatment. The overlap with the manual segmentation is excellent for standard size
+and larger spheroids obscured by cell debris (top row) and sufficient for small, heavily obscured spheroids (bottom row). Displayed
+are (a,d) the original images, which are also the input for the U-Net, (b,d) magnified image details around the spheroids as indicated
+by the white box in (a,d) for visibility, and (c,e) corresponding contours from the segmentations. The metrics for evaluation of the
+automatic segmentation are: the top row - JCD = 7 .6%, RDD = 3 .7% and RCD = 1 .6%; bottom row - JCD = 22 .7%, RDD = 7 .5%
+and RCD = 14.7%, see text for details.
+this conversion, in principle, reduces the contrast level, the
+effect is negligible as only a small fraction of the 16-bit range
+is utilized during imaging, e.g., the mean gray-scale value in
+the images is 1300 ± 130, and values are rescaled such that
+smallest gray-scale value of the original image becomes 0 and
+the biggest value becomes 255.
+As deep-learning models, we use FCNs, a particular group
+of convolutional neural networks intended for semantic image segmentation [52], in particular the U-Net [53] and the
+HRNet [54]. The U-Net is one of the most established FCN
+frameworks. The HRNet has a special architecture compared
+to other typical FCN models and has already been successfully employed in the case of clean images with clearly visible
+spheroids [31]. The pipeline to train the models employs FastAi [50] for the U-Net and its backbones and SemTorch [51]
+for the HRNet. Before each training, a suitable learning rate
+is picked using LR Range [55]. The training follows the 1cycle policy: the learning rate is cycled once between two
+bounds, allowing fast convergence [55]. During training we
+use validation-based early stopping, where the JCD is the underlying metric. The models are trained on a GPU NVIDIA
+GeForce RTX 3080 with a mini-batch size of 2. For training
+on images with higher resolution or to compare some specific
+backbones, online learning is used instead of mini-batches to
+avoid memory overflow, i.e., the batch size, the amount of
+data used in each sub-epoch weight change, is reduced to
+one.
+=============================
+4
+(a) Valid spheroid segmentation
+ (b) Ambiguous spheroid segmentation
+ (c) Invalid spheroid segmentation
+FIG. 2. Exemplary evaluation of the automatic segmentation (blue) with respect to the manual one (green) for (a) standard case and
+(b),(c) rare artifacts, see text for details: (a) Correctly segmented spheroid: no contribution to ISF or ASF; JCD, RDD and RCD
+are well defined. (b) Excessive spheroids are detected beyond the actual spheroid: no contribution to ISF, one count added to ASF;
+JCD, RDD and RCD are well defined and computed for the larger, upper spheroid. (c) No overlap between automatic and manual
+segmentation: one count added to ISF, no contribution to ASF; JCD, RDD and RCD are set to one.
+III. METHODS
+The segmentation is evaluated via several metrics (Section III A: Jaccard Distance (JCD), Relative Diameter Deviation (RDD), Relative Circularity Deviation (RCD), Ambiguous Spheroid Fraction (ASF), Invalid Spheroid Fraction
+(ISF)) additional to the standard accuracy quantified by the
+Jaccard coefficient of the whole data set, which is used during
+training. These metrics are computed for individual images
+to report not only their mean values but also their deviations,
+and thus reliability, across the test data set. These metrics
+are used to optimize the hyperparameters, Section III B, and
+data augmentation, Section III C, of the selected FCN models U-Net and HRNet for maximal accuracy.
+A. Evaluation metrics
+Several metrics are employed to asses the accuracy of the
+segmentation. The most important one is the Jaccard Distance (JCD), which measures the relative difference between
+two sets of pixel P and T ,
+JCD = 1 − IoU = 1 − |P ∩ T |
+|P ∪ T | . (1)
+with the automatically segmented (predicted) pixel set P
+from the FCN and the (target) pixel set T of the manually segmented spheroid. Note that in the literature often
+the opposite metric Intersection over Union IoU = 1 − JCD
+also called Jaccard index, or Jaccard similarity coefficient, is
+used. The JCD takes values between 0 (automatic segmentation perfectly overlaps with the manual one) and 1 (no
+intersection between the two segmentations). The JCD can
+be understood as the relative area error of the segmentation,
+i.e., in the example of Fig. 2a JCD = 0.042 is obtained, which
+means 4.2% error in the segmented area. A selection of sample images with different JCDs is displayed in Figs. A.2-A.4
+to give an optical reference for this metric. From these sample images and in accordance with the biological experts, it
+may be concluded that a JCD below 0 .2 is justifiable and
+such a deviation is observed between segmentations of different humans, see also Section IV C.
+It is possible that the spheroid is correctly segmented,
+but additionally another non-existent spheroid is detected,
+see Fig. 2b, where additionally to the manually segmented
+spheroid in the top right another contour in the bottom left
+is suggested by the automatic segmentation. In this case,
+the JCD would be below 1 but differ from 0. The fraction of
+these cases among all images are additionally denoted Ambiguous Spheroid Fraction (ASF). Furthermore, a JCD of 1
+can mean that the spheroid is found in the wrong place or
+the spheroid is not found at all, see Fig. 2c. The fraction of
+these cases is denoted Invalid Spheroid Fraction (ISF).
+In practice, only the average diameter dT = 2
+p
+|T |/π of
+the segmented spheroid is extracted to estimate the threedimensional volume πd3
+T /6 of the spheroid under the assumption of a spherical shape. Additionally, the circularity
+4π|T |/L2 of the spheroid is computed from its area |T | and
+perimeter L to assess the validity of this assumption. Note
+that this is just a common assumption in the field, although
+even a circular projection does not imply a spherical shape.
+Thus, we also assess the automatic segmentation by the resulting error of these two values and measure the Relative
+Diameter Deviation (RDD) and Relative Circularity Deviation (RCD) between the segmentations
+RDD, RCD = |cP − cT |
+cT
+(2)
+where cP is either mean diameter or circularity based
+on the automatic segmentation and cT is the corresponding characteristic calculated based on the manual segmentation. In the rare case that several spheroids are detected
+in an image, the largest one is chosen for computation of
+the JCD. This strategy is in accordance with experimental
+=============================
+5
+(a) Probability heatmap
+ (b) Segmentation map
+ (c) Final polygonal chain
+FIG. 3. Post-processing steps for the output of the FCN model to transform probability heatmap to spheroid contour: (a) Probability
+heatmap as output of the FCN model. Each pixel takes probability values between 0 (black) and 1 (white) predicting the target
+(spheroid). Note that due to the steep gradient the gradual change from black to white is hard to see. (b) By using a threshold of 0.5,
+the pixels are classified into outside spheroid (black) and inside spheroid (white). (c) Contour of the spheroid border extracted as a
+polygonal chain (blue line displayed on original image).
+standard practice for single spheroid-based assays with curative analytical endpoints, as the largest regrowing spheroid
+is sufficient to detect relapse after treatment. Note that if
+there were several spheroids present and of interest, also all
+of them could be segmented. In the case of JCD = 1, which
+corresponds to an invalid spheroid, RDD and RCD are also
+set to 1. The combination of the JCD, ASF, ISF, RDD,
+and RCD quantify the accuracy of the segmentation with
+the FCN, where always a value closer to zero means higher
+agreement between the segmentations.
+The spheroid’s pixel set and perimeter are required to
+calculate the metrics. Thus, probability heatmaps, created
+by the Softmax function in the last layer of the FCN, are
+transformed into binary images and polygonal chains as illustrated in Fig. 3. First, the binary image is created. For
+this purpose, every pixel with a probability value higher or
+equal to 50% will be counted as a spheroid pixel and set to
+1. Values of the other pixels are set to 0. The coordinates
+from the outer border of the emerged shape in the binary
+image can be extracted by the algorithm proposed in [56],
+thereby creating the final polygonal chain.
+B. Hyperparameter optimization
+Several hyperparameters and pre-processing methods can
+be adjusted to improve the accuracy of the selected FCN
+models. We successively optimize the most relevant parameters, starting from the ones with the most significant expected impact on accuracy to the one with the lowest impact, i.e., backbone, transfer learning , data augmentation ,
+input resolution, loss function, and optimizer: The backbone
+defines the exact architecture of the FCN model and is accordingly the most important hyperparameter. For transfer learning , the ImageNet [57] data set is utilized. The
+data augmentation techniques are described in Section III C.
+Furthermore, the impact of changing the input resolution
+is investigated. Afterward, the loss function for quantifying the FCN’s error is optimized, particularly by comparing
+distribution-based loss and a region-based loss. We pick the
+Dice loss for region-based loss and the Cross-Entropy loss
+as a distribution-based loss function. We also test the Focal
+loss, which is a variation of Cross-Entropy and suitable for
+imbalanced class scenarios [33]. Finally, two different optimizers for minimizing the loss function are evaluated. One is
+Adam [58], a very common optimizer, and the other one is a
+combination of some more modern optimizers, RAdam [59]
+and Lookahead [60]. For the backbone, the optimization is
+initiated with a default setting, i.e., transfer learning, no
+data augmentation, input resolution half of original image,
+Cross-Entropy loss function, and Adam optimizer. These
+initial parameters are then individually optimized in consecutive order.
+C. Data Augmentation
+Data augmentation is a method to generate additional
+training data via transformations of the original data set.
+Since this increases the total amount of training data, data
+augmentation can improve performance and avoid overfitting [61]. In our case, every original training image is
+transformed once, doubling the size of the original training data set. For each image in the training data set, one
+of three transformations is picked randomly using Albumentations [61], i.e., vertical flip, horizontal flip, or rotation by
+180◦. These transformations are valid, since the spheroids
+do not have a specific orientation within an image. Note that
+each of these transformation conserves the original rectangular resolution of the image. This avoids extrapolating pixels
+on the border of the image, which would be necessary for
+arbitrary rotation angles and which can lead to additional
+image artifacts the FCN model would have to be trained for.
+=============================
+6
+IV. RESULTS
+A. Hyperparameter optimization
+For each hyperparameter set and pre-processing method a
+model is trained and the performance of these trained models is compared for the validation data set based on the proposed evaluation metrics from Section III A. For JCD, RDD,
+and RCD not only the average value but also the standard
+deviation over the whole validation data set is reported to
+estimate reliability of the segmentation. For the ISF and the
+ASF the standard error of the mean of the corresponding binomial distribution is reported. All results of the optimization are listed in the supplemental material (Figs. A.5-A.14)
+and briefly discussed in the following.
+1. Backbones
+For the U-Net, the ResNet 34 and the VGG 19-bn architecture perform best, see App. Fig. A.5, with a JCD three times
+smaller than the worst performing backbones, like AlexNet
+or SqueezeNet1.0. The two ResNet backbones stand out with
+a very low ASF. Note that the accuracy of the VGG architectures is improving with increasing number of used layers.
+The ResNet 34 is the optimal backbone as it not only performs best in virtually every metric, but also requires less
+computational time than the VGG 19-bn. Note that a previous study on deep-learning models for spheroid segmentation observed a higher performance for ResNet 18 compared
+to VGG 19 and ResNet 50 [29]. For the HRNet, the backbones differ in the number of kernels used and the accuracy
+increases with the number of kernels, see App. Fig. A.6. The
+W48 backbone is preferred, as for the majority of metrics it
+performs best and has the lowest standard deviations.
+2. Data augmentation and transfer learning
+The combination of data augmentation and transfer learning leads to the best performance for both U-Net and HRNet,
+see App. Fig. A.7 and App. Fig. A.8. While this is in principle expected, the improvement is substantial as the JCD is
+more than halved when both transfer learning and data augmentation is introduced. Note that for the U-Net, transfer
+learning improves accuracy more than data augmentation,
+while the opposite is true for the HRNet.
+3. Resolution
+Using input images with half the resolution 650 × 515
+of the original images leads to the best performance, see
+App. Fig. A.9 and App. Fig. A.10. This input resolution
+is already used to optimize the previous parameters. Higher
+resolution (3/4, 1) reduces accuracy, presumably because the
+increase in details makes generalization of the appearance of
+spheroids more difficult, and the receptive fields of the kernels are getting smaller relative to the whole image. Lower
+resolution (1/4) also reduces accuracy, presumably due to
+the loss of relevant information. Half resolution displays the
+best accuracy and lowest standard deviations across the validation data set.
+4. Loss
+We find the Dice loss to be the optimal loss function for
+the U-Net, see App. Fig. A.11. Note that Dice is considered
+the default loss parameter when using the U-Net for cell segmentation, i.e., binary classification concerned with the accuracy of the edge. However, the advantage is much smaller
+than for previous hyperparameters. It does not suggest a
+general advantage of region-based loss for the segmentation
+of spheroids by the U-Net. For the HRNet, there is a more
+significant difference between the region-based loss and the
+distribution-based loss, see App. Fig. A.12. The Focal loss
+and the Cross-Entropy loss perform better than the Dice loss
+- especially, the standard deviations differ by a factor of up
+to three. One reason for this behavior may be that the Dice
+loss provides less detailed feedback during training than the
+distribution-based losses. Cross-Entropy loss and Focal loss
+achieve nearly the same results, and we choose the default
+Cross-Entropy loss.
+5. Optimizer
+In case of the U-Net the difference between the tested optimizers is marginal, see App. Fig. A.13. We choose the
+slighly better performing RAdam combined with Lookahead
+over the default optimizer Adam. In contrast, the accuracy
+of the HRNet is much worse for the combined optimizer, see
+App. Fig. A.14. The Adam optimizer is optimal with evaluation metrics 1.5 times better than for the RAdam combined
+with Lookahead.
+B. U-Net vs HRNet
+The automatic segmentations with the final optimized UNet and HRNet model are applied to the test data set. While
+this test data set is not taken into account during training
+of the models, the segmentations display virtually the same
+high accuracy on these new images as for the validation data
+set, see see Tab. IIa and App. Fig. A.15 cf. App. Fig. A.13
+and App. Fig. A.14. Mostly, the standard deviations of the
+metrics are higher in the test data set, though the JCD remains even with this deviation well below 20%. As for the
+validation data set, the U-Net performs slightly better than
+the HRNet on the test data. The JCD and RDD for the
+HRNet are 0.01 higher, and their standard deviation is 0.04
+higher. Two representative examples of the automatic segmentation by the U-Net are shown in Fig. 1: The overlap
+with the manual segmentation is excellent for standard size
+and larger spheroids obscured by cell debris, see Fig. 1 top
+=============================
+7
+TABLE I. (a) Evaluation of the segmentation with the optimized
+U-Net and HRNet models on the test data set shows higher accuracy of the U-Net. Note that all metrics can range between zero
+and one, where lower values mean higher accuracy and zero means
+perfect agreement with the manual segmentation. (b) Evaluation
+of the optimized segmentations on images of untreated (not irradiated) spheroids shows high accuracy also for the case of clean
+images without cell debris. The optimized U-Net and HRNet
+achieve almost equal accuracy. (c) The optimal hyperparameter
+configurations.
+(a) Segmentation test data set
+Model JCD RDD RCD ISF ASF
+U-Net 0.062 0.020 0.040 0.000 0.010
+± 0.060 0.026 0.034 0.000 0.010
+HRNet 0.072 0.028 0.036 0.000 0.010
+± 0.100 0.080 0.029 0.000 0.010
+(b) Segmentation images without cell debris
+Model JCD RDD RCD ISF ASF
+U-Net 0.028 0.008 0.034 0.000 0.000
+± 0.010 0.008 0.032 0.000
+HRNet 0.029 0.008 0.033 0.000 0.000
+± 0.011 0.007 0.026 0.000
+(c) Optimized parameters
+Parameter U-Net HRNet
+Backbone ResNet 34 W48
+Transfer learning Yes
+Data augmentation Yes
+Resize factor 1/2
+Loss function Dice Cross-Entropy
+Optimizer RAdam & Lookahead Adam
+row, and sufficient for small, heavily obscured spheroids, see
+bottom row. In the latter case, the model does not segment
+the spheroid boundary accurately but detects the spheroid
+at the correct position JCD = 23% with a comparable size
+RDD = 7.5% within the much larger and often darker cloud
+of surrounding cell debris. In such difficult cases, similar
+variations are observed upon manual segmentation by different biological experts.
+While the models are mainly trained on images with
+treated spheroids which are obscured by cell debris, they also
+accurately segment untreated spheroids with clear boundary
+and clean background, see Tab. IIb: On a test set of 100 images of untreated spheroids, the accuracy of both models is
+nearly the same with a JCD below 3%. In comparison, a recent deep-learning approach for spheroids with clear boundary and clean background with focus on generalizability to
+different experimental conditions and microscopes, achieved
+a mean JCD of 8% with a standard deviation of 12% for
+bright-field microscopic images [31]. This suggests that the
+standard case of clean images without cell debris is included
+in our training of images with heavily obscured spheroids.
+The final U-Net model has a size of 158 MB and the final
+HRNet model a size of 251 MB. For both models, it takes
+about 1.8 seconds to segment one image on the CPU (Intel(R) Core(TM) i7-4770). When the segmentation is performed serially on the GPU (NVIDIA GeForce RTX 3080)
+the U-Net needs only 0.03 seconds per image and the HRNet
+0.08 seconds. As computation time for both models is comparable, the U-Net is chosen for the automatic segmentation
+due to its slightly higher accuracy in our setting. Note that
+in a recently published deep-learning approach, the comparison of HRNet and U-Net implied that HRNet achieved the
+highest accuracy [31].
+C. Further independent validation
+In addition to the standard check with the Hold-out test
+data set, we systematically validate the automatic segmentation with the optimized U-Net on larger, independent
+Hold-out test data sets of two cell types of head-and-neck
+cancer, see Fig. 4. This data set contains 6574 images
+of FaDu or SAS spheroids treated with different combinations and doses of X-ray irradiation and hyperthermia [16].
+These images were manually segmented by another biological expert (human H2) independent from the original
+training/validation/test-data set used to develop the automatic segmentation (human H1). For the majority of images, we find excellent overlap between this manual and the
+automatic segmentation, quantified by a JCD around 0.1,
+see Fig. 4a. Larger deviations are mostly observed for images with smaller spheroids, i.e., below the size of standard
+spheroids for treatment (diameter 370 − 400 µm according
+to [15–17]). To make the evaluation intuitive for the biological experts, who are less familiar with the JCD defined
+in Eq. (1), we additionally introduce a measure of the average radial error ∆ r based on the automatically segmented
+(predicted) domain P and the manually segmented (target)
+domain T
+∆r =
+r
+π−1 (|P ∪ T | − |P ∩ T |) + d2
+T
+4 − dT
+2 (3)
+with the average (target) diameter dT of the manually
+segmented domain. The error ∆ r quantifies the thickness a circular layer with the size of the mismatched area
+|P ∪ T | − | P ∩ T | = |P \ T | + |T \ P | around a circle with
+the target area |T | would have, see App. Fig. A.16 for an
+illustration. Since additional P \ T and missing areas T \ P
+do not compensate each other in Eq. (3), the error ∆ r is
+considerably larger than the radial error implied by the relative difference between target and predicted diameter RDD,
+see App. Fig. A.17. The average radial error ∆ r reported
+in Fig. 4b assesses the segmentation analogous to the JCD
+with majority of errors ∆ r < 20 µm and larger deviations
+mostly for spheroids with diameter clearly smaller than before treatment (dT ≤ 370−400 µm). For reference, note that
+the resolution of the images is 2.04 µm/px, i.e., a deviation of
+20 µm corresponds to 10px ( < 1% deviation with respect to
+the original 1300 × 1030 image) or 5px in the half-resolution
+image for application of the U-Net.
+Only a few images with larger spheroids exhibit JCD bigger than 0 .2. Most of these are ambiguous cases, with two
+spheroids attached to each other, which are inconsistently
+recognized as either one or two spheroids even by the human, see examples with JCD = 0 .28 − 0.34 and 0 .42 in
+=============================
+8
+(a)
+0 200 400 600 800 1000 1200
+target diameter [ m]
+10 1
+100
+JCD
+H1 FaDu
+H2 FaDu
+H2 SAS
+(b)
+0 200 400 600 800 1000 1200
+target diameter [ m]
+101
+102
+average radial error r [ m]
+H2 FaDu
+H2 SAS
+FIG. 4. Validation of the automatic segmentation with the optimized U-Net on larger, independent data sets shows high accuracy for the majority of cases. (a) JCD and (b) average radial error ∆ r over diameter of the manually segmented (target)
+spheroid dT for 6574 images of FaDu (blue triangles) and SAS
+(green stars) spheroids treated with different combinations and
+doses of X-ray irradiation and hyperthermia [16]. Manual segmentation is performed by a second biological expert (human H2,
+blue triangles and green stars) independently from the manual
+segmentation (human H1, red dots) of the training, validation
+and test data sets. (Results for 104 images of test data set is
+displayed as red dots for comparison.) Note that the segmentation is developed only based on images of FaDu spheroids. The
+majority of deviations are small (JCD < 0.2, ∆ r < 20 µm, red
+horizontal lines as guide to the eye), average (median) values are
+JCD = 0.17(0.09) ± 0.2, ∆r = 25(15) ± 32 µm for the whole data
+set and JCD = 0.1(0.07)±0.09, ∆r = 18(13)±17 µm for spheroids
+larger dT ≥ 400 µm (red vertical lines as guide to the eye) than
+the initial, standard size of spheroids. Larger imprecisions for
+smaller spheroids are due to biologically difficult, unclear, or ambiguous cases, see text.
+App. Fig. A.4. While the training data set did not contain
+such double-spheroid cases, the optimized U-Net often segments them correctly, see examples with JCD = 0 .08, 0.12
+in Figs. A.2 and A.3, respectively. Apart from this particular case, most images with larger deviations between the
+segmentations refers to smaller spheroids with surrounding
+cell debris. Note that smaller spheroids without cell debris,
+i.e., untreated or shortly after treatment, do not exhibit such
+deviations but are accurately segmented. To thoroughly examine these larger deviations in more detail, three biological experts independently segmented 101 randomly selected
+images with spheroid diameter dT ≤ 400 µm. For these 101
+images the JCDs between the humans and the U-Net and between different humans are compared in Fig. 5. We find that
+on average the discrepancies between humans and U-Net are
+comparable to the variations across segmentations from different humans. This implies that these images represent biologically difficult, unclear, or ambiguous cases. It suggests
+that the larger JCD observed for some smaller spheroids
+rather reflects this uncertainty and not a low performance
+of the U-Net. Accordingly, the evaluation in Fig. 4 refers
+to a worse-case scenario, as for each spheroid, the biological
+expert intentionally segmented all images over time, while in
+practice, segmentation is only required and performed for a
+fraction of these images, in particular for clearly distinguishable and larger spheroids.
+Finally, we also test the automatic segmentation with the
+optimized U-Net on eight published test data sets from previous deep-learning approaches [22, 29, 31], see A.3. Note that
+the total of 496 images originates from different conditions,
+including brightfield and fluorescence microscopy, RGB and
+16-bit gray-scale, and different microscopes, magnifications,
+image resolutions, and cell models, but do not contain significant cell debris. While our automatic segmentation performs
+well on roughly half of the data sets, sometimes surpassing
+the original model corresponding to the data set, two types
+of images turn out problematic: (i) images with ambiguous
+ground truth and (ii) images on which the spheroids appears
+semi-transparent, with individual cells being visible throughout the spheroid. However, classical segmentation techniques
+work sufficiently well for both types of images (i) and (ii),
+making the use of deep-learning approaches in these cases
+unnecessary. In detail, images of type (i) contain spheroids
+with peculiar intensity profiles, i.e., with a compact spherelike core surrounded by a flat patch. The corresponding published ground truth just defines the outer boundary of these
+patches as the boundary of the spheroid, while our automatic
+segmentation restricts the spheroid to the compact core. Either choice may be unreasonable depending on the goal of
+the analysis. The outer boundary of the patches allows computation of the projected area of the spheroid while ignoring
+the considerable variations in thickness encoded in the intensity across the spheroid. Accordingly, it is not suited to
+estimate the spheroid volume necessary to evaluate volume
+growth. Presumably, the compact core contains most of the
+three-dimensional organized cells and cellular volume. It is
+the main component exhibiting metabolic gradients affecting
+therapy response [4–8], but certainly, it underestimates the
+total cell volume. Segmentation of such incompletely formed
+=============================
+9
+H2~U-net H3~U-net H4~U-net H5~U-net H2~H3 H2~H4 H2~H5 H3~H4 H3~H5 H4~H5
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0JCD
+FIG. 5. For treated spheroids smaller than the initial, standard size before treatment ( d ≤ 400 µm) deviations from the manual
+segmentation are not higher than variations across segmentations by different humans, suggesting that the segmentation of images
+with small spheroids surrounded by heavy debris is often difficult or ambiguous: Compared are segmentations from the optimized U-Net
+and 4 independent human experts (H2-H5) for the same 101 images, which are randomly selected from the pool of small spheroids of
+the extended Hold-out test data set, see Fig. 4. The Friedman test score of all JCDs 217.2 ( p ≪ 0.001) indicates significant differences
+among the pairwise segmentation deviations. The order according to the average JCD is (from low to high values) H5 ∼U-Net, H3∼UNet, H3 ∼H5, H2 ∼H5 < H4∼H5, H4 ∼U-Net, H2 ∼U-Net, H3 ∼H4, H2 ∼H4, H2 ∼H3, where the < indicates a significant ( p < 0.005)
+difference between the sets of JCDs according to a Dunn-Bonferroni pairwise post-hoc test.
+spheroids is debatable, even biologically, as the formation of
+proliferative and metabolic gradients remains ambiguous and
+may depend on the question pursued with the experiment.
+For images of type (ii), the apparent visibility of individual
+cells throughout the spheroid may be due to its small size or
+the chosen microscopy method.
+V. DISCUSSION
+We develop an automatic segmentation for images of
+3D tumor spheroids both with and without (radio)therapy.
+We systematically validate the automatic segmentation on
+larger, independent Hold-out test data sets of two cell types
+of head-and-neck cancer spheroid types, including combinations with hyperthermia treatment. For most images, we find
+excellent overlap between manual and automatic segmentation. These include clearly discernable spheroids and the
+previously neglected cases of spheroids critically obscured
+by cell debris. For images showing poor overlap of the segmentations, we demonstrate that this error is comparable to
+the variations between segmentations from different biological experts (inter-observer variability). This suggests that
+considerable deviations between automatic and manual segmentations do not necessarily reflect a low performance of
+the former but rather a general uncertainty or ambiguity in
+spheroid identification.
+While the accuracy of (spheroid) segmentations is usually
+only quantified in terms of the JCD or Jaccard index (IoU),
+we choose to additionally report the corresponding implications on the spheroid diameter derived from the segmentation by ∆ r and RDD. This makes the evaluation more intuitive for biological experts, as the spheroid diameter is the
+central metric for analysis. For instance, the spheroid volume
+required for growth curve documentation and growth delay
+is estimated from this diameter, which is connected to the
+projected area of the spheroid. We do not explicitly translate the evaluation to the corresponding spheroid area and
+volume. However, this may be estimated from basic scaling
+arguments, i.e., area and volume scale square and cubic with
+the diameter. The circularity of the spheroid, as quality control for its desired spherical shape, is taken into account by
+the RCD. All of these metrics will converge to their correct
+value, when the JCD goes to 0 (or Jaccard index to 1).
+In fact, it should be pointed out that the imprecisions of
+the segmentation have a smaller effect on the quantification
+of therapy response than suggested by the reported JCD:
+As most informative parameters in long-term spheroid-based
+assays are the average diameters, volumes, and circularities of the spheroids. Thus, the relevant metric to estimate the error of the automatic analysis is not the JCD
+but the RDD and RCD, which are considerably smaller as
+even an imprecise segmentation can result in the correct
+size or shape of the spheroid. Furthermore, higher deviations are primarily observed for for treated 3D cultures with
+diameters below the initial diameter of standard spheroids
+dT = 370 − 400 µm before treatment. These are usually
+images of spheroids in the final steps of detachment or before cell re-aggregation, growth recovery, and spheroid relapse. In experimental practice, such cases are typically not
+segmented as they are less relevant for the analytical endpoints. For instance, computation of growth delay requires
+accuracy of the spheroid segmentation immediately before
+treatment (for images without obscuring cell debris) and at
+large spheroid sizes dT > 600 µm, while the images in between have no impact on the growth delay. Moreover, the
+validation in Fig. 4 is based on images from the time series
+of relapsed and controlled spheroids. However, in practi=============================
+10
+cal routine, segmentations of complete time series are only
+performed for growth curves and growth delay assessment in
+spheroid populations at 100 % growth recovery. The average
+JCD is substantially smaller if the validation is restricted to
+these cases.
+It is important to note that the initial automatic segmentation is driven by images of only one HNSCC spheroid model
+(FaDu) with and without treatment. However, we show that
+it works equally well for spheroids from another cell type
+(SAS), although these SAS spheroids display a different peripheral shape during regrowth after treatment. Beyond the
+systematic validation highlighted herein, the automatic segmentation has been continuously tested and applied by several biological/biomedical experts and researchers for over
+a year during their ongoing experiments and to retrospectively reanalyze MCTS from earlier studies. So far, it has
+been reported that resegmentation is only necessary in a
+small fraction of cases, mainly due to optical artifacts, like
+out-of-focus images. Overall, the segmentation has in the
+meantime been successfully applied to numerous untreated
+multicellular spheroid types of different tumor entities and
+cell lines, respectively (FaDu, SAS - head and neck; Panc02(mouse), Panc-1, PaTu 8902 - pancreas; HCT-116, HT29
+- colon; A549, NCI-H23, NCI-H460 - lung; BT474 - breast;
+LNCap, DU145 - prostate; U87-MG, U138-MG, U251-MG
+- brain/GBM; Hek293 - kidney). These spheroids ranged
+between 200 − 1000 µm in diameter and images were taken
+at different magnifications and resolutions (e.g., 1300×1030,
+1388×1040 1920×1440, 1920 ×1216 and 1.6−2.6 µm/pixel)
+as single or Z-stack images at diverse microscopic devices
+(Axiovert 200M, AxioObserver Z1 - both from Zeiss; BioTek
+Cytation 5 Cell Imaging Multimode Reader - Agilent). Many
+more spheroid types are in the pipeline for implementation.
+The developed automatic segmentation has also already been
+applied to contour the images of selected spheroid types, e.g.,
+FaDu, SAS, Panc-02 or DU145, after various treatments such
+as radiotherapy (X-ray, proton), hyperthermia, chemotherapy and combinatorial treatment.
+We also test the automatic segmentation on eight published test data sets from previous deep-learning approaches [22, 29, 31]. We observe a high accuracy, except
+for special cases, which, however, turn out to be well segmentable by classical techniques. While the automatic segmentation has been continuously tested for over a year on
+different cell lines, microscopes, and treatments, it does not
+necessarily generalize to arbitrary experimental conditions
+and imaging, which will be the focus of future improvements.
+However, this problem of domain shift, which can always
+arise when a model is applied to data sets with a different
+data distribution than the training data, is also an ongoing
+challenge for deep-learning models focused on images with
+clear spheroids and clean background [49]. In contrast, the
+focus of this study is the inclusion of the case of treated
+spheroids surrounded by severe cell debris, which is frequent
+after treatment but often neglected in automatic segmentation.
+Note that the automatic segmentation’s accuracy and reliability may not be exclusive to the finally chosen network
+architecture and hyperparameters. Indeed, we find that
+two very different network architectures, U-Net and HRNet,
+achieve very similar performance, which is consistent with
+previously reported optimizations of deep-learning models
+[31, Tab. 2] [29, Tab. 3]. The segmentation’s accuracy also
+seems relatively insensitive to the choice of several hyperparameters, e.g., loss function, optimizer function, and, to
+some extent, the resize factor. Instead, it is plausible, that
+applying challenging training data, i.e., images with extensive, severe debris, is crucial for the performance of the resulting automatic segmentation. The network trained primarily on such images also works on images with clearly
+visible spheroids. Hence, the data sets compiled and annotated for this work are also publicly provided to support
+future improvements of spheroid segmentations. This data
+set can facilitate the development of more individual, more
+customized models, e.g., using the recently introduced nnUNet tool [62].
+The automatic segmentation can be incorporated into existing or future tools for spheroid analysis or medical image analysis as basis for further feature extraction including perimeter, complexity, and multiparametric analysis [47].
+The segmentation provides a basis for the development of
+an automatic classification of spheroid image time series
+into control and relapse and could support machine learning methods to forecast tumor spheroid fate early. To make
+the deep-learning model available, we provide a minimal tool
+with graphical user interface. The ONNX Runtime [63] is
+used to compile the model and to take it into production.
+VI. AVAILABILITY OF SOURCE CODE AND
+REQUIREMENTS (OPTIONAL, IF CODE IS
+PRESENT)
+• Project name: Spheroidsegdedeb (Spheroid segmentation despite debris)
+• Project home page: https://igit.informatik.
+htw-dresden.de/aagef650/spheroidsegdedeb
+• Operating system(s): Platform independent
+• Programming language: Python ¿3.8.10
+• Other requirements: Additionally download the
+model from https://wwwpub.zih.tu-dresden.de/
+~s6079592/SEGMODEL.onnx. Requirements and usage
+are documented in the provided README and some
+example images for testing are included in the corresponding folder.
+• License: GNU GPL
+• BioTool ID: spheroidsegdedeb
+• SciCrunch ID: SpheroidSegDeDeb, RRID:SCR 026409
+• SpheroidSegDeDeb is also archived in Software Heritage [64].
+VII. DATA AVAILABILITY
+Training, validation, and test data used for this work are
+available [65] including data on clean spheroids and the ex=============================
+11
+tended dataset as well as the code to train and evaluate
+the model (see above repo training scripts/). All additional
+supporting data are available in the GigaScience repository,
+GigaDB [66], i.e. all networks optimized for different hyperparameters in the .pth format. DOME-ML annotations are
+available in DOME registry [67].
+VIII. DECLARATIONS
+A. List of abbreviations
+Ambiguous Spheroid Fraction (ASF), fully convolutional
+network (FCN), Invalid Spheroid Fraction (ISF), Jaccard
+Distance (JCD), Multicellular tumor spheroids (MCTS),
+Relative Circularity Deviation (RCD), Relative Diameter
+Deviation (RDD), Supplemental material (SM)
+B. Competing Interests
+The authors declare that they have no competing interests.
+C. Funding
+The authors acknowledge that this research has been cofinanced by the EU, the European Social Fund (ESF), and
+by tax funds on the basis of the budget passed by the
+Saxon state parliament (project SAB-Nr. 100382145) and
+the Bundesministerium f¨ ur Bildung und Forschung (BMBF
+16dkwn001a/b). The publication of this article is funded by
+the Open Access Publication Fund of Hochschule f¨ ur Technik und Wirtschaft Dresden – University of Applied Sciences. The funders had no role in study design, data collection and analysis, decision to publish, or preparation of
+the manuscript.
+D. Author’s Contributions
+Conceptualization, A.V.-B., L.A.K.-S., and S.L.; methodology, A.V.-B., S.L., S.M., L.A.K.-S., and M.S..; software,
+M.S., K.L., and S.L.; validation, W.C., K.L., S.M., and S.L.;
+formal analysis, M.S., A.V.-B., and S.L.; investigation, M.S.,
+K.L., and S.L.; resources, L.A.K.-S., and A.V.-B.; data curation, M.S., W.C., K.L., and S.L.; writing – original draft
+preparation, M.S., A.V.-B. and S.L.; writing – review and
+editing, A.V.-B., W.C., S.L., S.M., and L.A.K.-S.; visualization, M.S., W.C., and S.L.; supervision, L.A.K.-S., A.V.B. and S.L.; project administration, L.A.K.-S. and A.V.-B.;
+funding acquisition, L.A.K.-S. and A.V.-B. All authors have
+read and agreed to the published version of the manuscript.
+IX. ACKNOWLEDGEMENTS
+We are grateful to M. Wondrak, S. Al-Jamei, N. El-Refai,
+R. Joseph, and S. L. Prieto for sharing their expertise on
+tumor spheroid contouring.
+[1] F. Franke, S. Michl´ ıkov´ a, S. Aland, L. A. Kunz-Schughart,
+A. Voss-B¨ ohme, and S. Lange,Efficient Radial-Shell Model
+for 3D Tumor Spheroid Dynamics with Radiotherapy , Cancers 15, 5645 (2023).
+[2] S. C. Br¨ uningk, P. Ziegenhein, I. Rivens, U. Oelfke, and
+G. ter Haar, A cellular automaton model for spheroid response to radiation and hyperthermia treatments , Sci. Rep.
+9, 17674 (2019).
+[3] S. C. Br¨ uningk, I. Rivens, C. Box, U. Oelfke, and G. ter
+Haar, 3D tumour spheroids for the prediction of the effects
+of radiation and hyperthermia treatments, Sci. Rep. 10, 1653
+(2020).
+[4] S. Riffle and R. S. Hegde, Modeling tumor cell adaptations to
+hypoxia in multicellular tumor spheroids , Journal of Experimental & Clinical Cancer Research 36, 102 (2017).
+[5] R. Leek, D. R. Grimes, A. L. Harris, and A. McIntyre, Methods: Using Three-Dimensional Culture (Spheroids) as an In
+Vitro Model of Tumour Hypoxia , in C. Koumenis, L. M.
+Coussens, A. Giaccia, and E. Hammond (editors) ”Tumor
+Microenvironment”, Advances in Experimental Medicine and
+Biology, 167–196, Springer International Publishing (2016).
+[6] F. Hirschhaeuser, H. Menne, C. Dittfeld, J. West,
+W. Mueller-Klieser, and L. A. Kunz-Schughart, Multicellular tumor spheroids: An underestimated tool is catching up
+again, Journal of Biotechnology 148, 3–15 (2010).
+[7] J. Friedrich, R. Ebner, and L. A. Kunz-Schughart, Experimental anti-tumor therapy in 3-D: Spheroids - old hat or
+new challenge? , International Journal of Radiation Biology
+83, 849–871 (2007).
+[8] L. A. Kunz-Schughart, J. P. Freyer, F. Hofstaedter, and
+R. Ebner, The Use of 3-D Cultures for High-Throughput
+Screening: The Multicellular Spheroid Model , J Biomol
+Screen 9, 273–285 (2004).
+[9] V. M. P´ erez-Garc´ ıa, G. F. Calvo, J. J. Bosque, O. Le´ onTriana, J. Jim´ enez, J. P´ erez-Beteta, J. Belmonte-Beitia,
+M. Valiente, L. Zhu, P. Garc´ ıa-G´ omez, P. S´ anchez-G´ omez,
+E. Hern´ andez-San Miguel, R. Hortig¨ uela, Y. Azimzade,
+D. Molina-Garc´ ıa, A. Mart´ ınez, A. Acosta Rojas, A. Ortiz de Mendivil, F. Vallette, P. Schucht, M. Murek, M. P´ erezCano, D. Albillo, A. F. Honguero Mart´ ınez, G. A. Jim´ enez
+Londo˜ no, E. Arana, and A. M. Garc´ ıa Vicente, Universal
+scaling laws rule explosive growth in human cancers , Nature
+Physics 16, 1–6 (2020).
+[10] P. Howard-Flanders and T. Alper, The Sensitivity of Microorganisms to Irradiation under Controlled Gas Conditions, Radiat. Res. 7, 518–540 (1957).
+[11] B. Muz, P. d. l. Puente, F. Azab, and A. K. Azab, The role of
+hypoxia in cancer progression, angiogenesis, metastasis, and
+resistance to therapy, Hypoxia med. j. 3, 83–92 (2015).
+[12] A. Rakotomalala, A. Escande, A. Furlan, S. Meignan, and
+E. Lartigau, Hypoxia in Solid Tumors: How Low Oxy=============================
+12
+genation Impacts the “Six Rs” of Radiotherapy , Front. Endocrinol. 12, 742215 (2021).
+[13] C. Li, L. Wiseman, E. Okoh, M. Lind, R. Roy, A. W. Beavis,
+and I. M. Pires, Exploring hypoxic biology to improve radiotherapy outcomes, Expert Rev. Mol. Med. 24, e21 (2022).
+[14] A. Peirsman, E. Blondeel, T. Ahmed, J. Anckaert, D. Audenaert, T. Boterberg, K. Buzas, N. Carragher, G. Castellani, F. Castro, V. Dangles-Marie, J. Dawson, P. De Tullio,
+E. De Vlieghere, S. Dedeyne, H. Depypere, A. Diosdi, R. I.
+Dmitriev, H. Dolznig, S. Fischer, C. Gespach, V. Goossens,
+J. Heino, A. Hendrix, P. Horvath, L. A. Kunz-Schughart,
+S. Maes, C. Mangodt, P. Mestdagh, S. Michl´ ıkov´ a, M. J.
+Oliveira, F. Pampaloni, F. Piccinini, C. Pinheiro, J. Rahn,
+S. M. Robbins, E. Siljam¨ aki, P. Steigemann, G. Sys,
+S. Takayama, A. Tesei, J. Tulkens, M. Van Waeyenberge,
+J. Vandesompele, G. Wagemans, C. Weindorfer, N. Yigit,
+N. Zablowsky, M. Zanoni, P. Blondeel, and O. De Wever,
+MISpheroID: a knowledgebase and transparency tool for minimum information in spheroid identity , Nat Methods 18,
+1294–1303 (2021).
+[15] O. Chen, F. Manig, L. Lehmann, N. Sorour, S. L¨ ock, Z. Yu,
+A. Dubrovska, M. Baumann, B. M. Kessler, O. Stasyk, and
+L. A. Kunz-Schughart, Dual role of ER stress in response to
+metabolic co-targeting and radiosensitivity in head and neck
+cancer cells, Cell. Mol. Life Sci. 78, 3021–3044 (2021).
+[16] O. Chen, S. Michl´ ıkov´ a, L. Eckhardt, M. Wondrak,
+A. M. De Mendoza, M. Krause, D. D. McLeod, and
+L. A. Kunz-Schughart, Efficient Heat Shock Response Affects Hyperthermia-Induced Radiosensitization in a Tumor
+Spheroid Control Probability Assay, Cancers 13, 3168 (2021).
+[17] C. N. Hinrichs, M. Ingargiola, T. K¨ aubler, S. L¨ ock,
+A. Temme, A. K¨ ohn-Luque, A. Deutsch, O. Vovk, O. Stasyk, and L. A. Kunz-Schughart, Arginine Deprivation Therapy: Putative Strategy to Eradicate Glioblastoma Cells by
+Radiosensitization, Mol Cancer Ther 17, 393–406 (2018).
+[18] B. Vynnytska-Myronovska, Y. Bobak, Y. Garbe, C. Dittfeld,
+O. Stasyk, and L. A. Kunz-Schughart, Single amino acid
+arginine starvation efficiently sensitizes cancer cells to canavanine treatment and irradiation , International Journal of
+Cancer 130, 2164–2175 (2012).
+[19] B. Kummer, S. L¨ ock, K. Gurtner, N. Hermann, A. Yaromina,
+W. Eicheler, M. Baumann, M. Krause, and C. Jentsch,Value
+of functional in-vivo endpoints in preclinical radiation research, Radiotherapy and Oncology 158, 155–161 (2021).
+[20] M. Baumann, C. Petersen, and M. Krause, TCP and NTCP
+in preclinical and clinical research in Europe , Rays 30, 121–
+126 (2005).
+[21] M. T. Hoque, L. C. E. Windus, C. J. Lovitt, and V. M.
+Avery, PCaAnalyser: A 2D-Image Analysis Based Module
+for Effective Determination of Prostate Cancer Progression
+in 3D Culture , PLoS ONE 8, e79865 (2013).
+[22] D. P. Ivanov, T. L. Parker, D. A. Walker, C. Alexander,
+M. B. Ashford, P. R. Gellert, and M. C. Garnett,Multiplexing
+Spheroid Volume, Resazurin and Acid Phosphatase Viability
+Assays for High-Throughput Screening of Tumour Spheroids
+and Stem Cell Neurospheres , PLoS ONE 9, e103817 (2014).
+[23] F. Monjaret, M. Fernandes, E. Duchemin-Pelletier, A. Argento, S. Degot, and J. Young, Fully Automated One-Step
+Production of Functional 3D Tumor Spheroids for HighContent Screening, SLAS Technology 21, 268–280 (2016).
+[24] C. T. Rueden, J. Schindelin, M. C. Hiner, B. E. DeZonia,
+A. E. Walter, E. T. Arena, and K. W. Eliceiri, ImageJ2:
+ImageJ for the next generation of scientific image data, BMC
+Bioinformatics 18, 529 (2017).
+[25] C. Moriconi, V. Palmieri, R. Di Santo, G. Tornillo, M. Papi,
+G. Pilkington, M. De Spirito, and M. Gumbleton, INSIDIA: A FIJI Macro Delivering High-Throughput and HighContent Spheroid Invasion Analysis , Biotechnology Journal
+12, 1700140 (2017).
+[26] M. E. Boutin, T. C. Voss, S. A. Titus, K. Cruz-Gutierrez,
+S. Michael, and M. Ferrer, A high-throughput imaging and
+nuclear segmentation analysis protocol for cleared 3D culture
+models, Sci Rep 8, 11135 (2018).
+[27] W. Chen, C. Wong, E. Vosburgh, A. J. Levine, D. J. Foran,
+and E. Y. Xu, High-throughput Image Analysis of Tumor
+Spheroids: A User-friendly Software Application to Measure the Size of Spheroids Automatically and Accurately ,
+J. Vis. Exp. 51639 (2014).
+[28] F. Piccinini, AnaSP: A software suite for automatic image
+analysis of multicellular spheroids , Computer Methods and
+Programs in Biomedicine 119, 43–52 (2015).
+[29] F. Piccinini, A. Peirsman, M. Stellato, J.-C. Pyun, M. M.
+Tumedei, M. Tazzari, O. De Wever, A. Tesei, G. Martinelli,
+and G. Castellani, Deep learning-based tool for morphotypic
+analysis of 3d multicellular spheroids , J. Mech. Med. Biol.
+23, 2340034 (2023).
+[30] Y. Hou, J. Konen, D. J. Brat, A. I. Marcus, and L. A. D.
+Cooper, TASI: A software tool for spatial-temporal quantification of tumor spheroid dynamics , Sci Rep 8, 7248 (2018).
+[31] D. Lacalle, H. A. Castro-Abril, T. Randelovic,
+C. Dom´ ınguez, J. Heras, E. Mata, G. Mata, Y. M´ endez,
+V. Pascual, and I. Ochoa, SpheroidJ: An Open-Source Set
+of Tools for Spheroid Segmentation , Comput. Methods Programs Biomed. 200, 105837 (2021).
+[32] G. Perini, E. Rosa, G. Friggeri, L. Di Pietro, M. Barba,
+O. Parolini, G. Ciasca, C. Moriconi, M. Papi, M. De Spirito, and V. Palmieri, INSIDIA 2.0 High-Throughput Analysis of 3D Cancer Models: Multiparametric Quantification of
+Graphene Quantum Dots Photothermal Therapy for Glioblastoma and Pancreatic Cancer, International Journal of Molecular Sciences 23, 3217 (2022).
+[33] S. Jadon, A survey of loss functions for semantic segmentation, in ”2020 IEEE Conference on Computational
+Intelligence in Bioinformatics and Computational Biology
+(CIBCB)”, 1–7, IEEE (2020).
+[34] J.-C. Yen, F.-J. Chang, and S. Chang, A new criterion for
+automatic multilevel thresholding, IEEE Transactions on Image Processing 4, 370–378 (1995).
+[35] N. Otsu, A Threshold Selection Method from Gray-Level Histograms, IEEE Transactions on Systems Man and Cybernetics 9, 62–66 (1979).
+[36] J. B. T. M. Roerdink and A. Meijster, The Watershed Transform: Definitions, Algorithms and Parallelization Strategies ,
+Fundamenta Informaticae 41, 187–228 (2000).
+[37] R. O. Duda and P. E. Hart, Use of the Hough transformation
+to detect lines and curves in pictures , Commun. ACM 15,
+11–15 (1972).
+[38] V. Caselles, R. Kimmel, and G. Sapiro, Geodesic Active Contours, International Journal of Computer Vision 22, 61–79
+(1997).
+[39] L. R. Cisneros Castillo, A.-D. Oancea, C. St¨ ullein, and
+A. R´ egnier-Vigouroux,A Novel Computer-Assisted Approach
+to evaluate Multicellular Tumor Spheroid Invasion Assay, Sci
+Rep 6, 35099 (2016).
+[40] M. Vinci, S. Gowan, F. Boxall, L. Patterson, M. Zimmermann, W. Court, C. Lomas, M. Mendiola, D. Hardisson,
+and S. A. Eccles, Advances in establishment and analysis of
+three-dimensional tumor spheroid-based functional assays for
+target validation and drug evaluation , BMC Biology 10, 29
+=============================
+13
+(2012).
+[41] F. Cornelissen, M. Cik, and E. Gustin, Phaedra, a ProtocolDriven System for Analysis and Validation of High-Content
+Imaging and Flow Cytometry , SLAS Discovery 17, 496–508
+(2012).
+[42] S. K. Sadanandan, J. Karlsson, and C. W¨ ahlby, Spheroid
+Segmentation Using Multiscale Deep Adversarial Networks ,
+in ”2017 IEEE International Conference on Computer Vision
+Workshops (ICCVW)”, 36–41, IEEE (2017).
+[43] J. P. Celli, I. Rizvi, A. R. Blanden, I. Massodi, M. D. Glidden,
+B. W. Pogue, and T. Hasan, An imaging-based platform for
+high-content, quantitative evaluation of therapeutic response
+in 3D tumour models , Sci Rep 4, 3751 (2014).
+[44] F. Piccinini, A. Tesei, M. Zanoni, and A. Bevilacqua, ReViMS: Software tool for estimating the volumes of 3-D multicellular spheroids imaged using a light sheet fluorescence
+microscope, BioTechniques 63, 227–229 (2017).
+[45] T. K. N. Ngo, S. J. Yang, B.-H. Mao, T. K. M. Nguyen,
+Q. D. Ng, Y.-L. Kuo, J.-H. Tsai, S. N. Saw, and T.-Y. Tu,
+A deep learning-based pipeline for analyzing the influences of
+interfacial mechanochemical microenvironments on spheroid
+invasion using differential interference contrast microscopic
+images, Materials Today Bio 23, 100820 (2023).
+[46] Z. Chen, N. Ma, X. Sun, Q. Li, Y. Zeng, F. Chen, S. Sun,
+J. Xu, J. Zhang, H. Ye, J. Ge, Z. Zhang, X. Cui, K. Leong,
+Y. Chen, and Z. Gu, Automated evaluation of tumor spheroid
+behavior in 3D culture using deep learning-based recognition,
+Biomaterials 272, 120770 (2021).
+[47] M. Zhuang, Z. Chen, H. Wang, H. Tang, J. He, B. Qin,
+Y. Yang, X. Jin, M. Yu, B. Jin, T. Li, and L. Kettunen,
+AnatomySketch: An Extensible Open-Source Software Platform for Medical Image Analysis Algorithm Development , J
+Digit Imaging 35, 1623–1633 (2022).
+[48] A. Akshay, M. Katoch, M. Abedi, N. Shekarchizadeh,
+M. Besic, F. C. Burkhard, A. Bigger-Allen, R. M. Adam,
+K. Monastyrskaya, and A. H. Gheinani, SpheroScan: a userfriendly deep learning tool for spheroid image analysis , GigaScience 12, giad082 (2023).
+[49] M. Garc´ ıa-Dom´ ınguez, C. Dom´ ınguez, J. Heras, E. Mata,
+and V. Pascual, Deep style transfer to deal with the domain shift problem on spheroid segmentation , Neurocomputing 569, 127105 (2024).
+[50] J. Howard and S. Gugger, Fastai: A Layered API for Deep
+Learning, Information 11, 108 (2020).
+[51] D. L. Castillo, SemTorch, (2020).
+[52] J. Long, E. Shelhamer, and T. Darrell, Fully convolutional
+networks for semantic segmentation , 3431–3440, IEEE Computer Society (2015).
+[53] O. Ronneberger, P. Fischer, and T. Brox, U-Net: Convolutional Networks for Biomedical Image Segmentation , in
+N. Navab, J. Hornegger, W. M. Wells, and A. F. Frangi (editors) ”Medical Image Computing and Computer-Assisted
+Intervention - MICCAI 2015”, Lecture Notes in Computer
+Science, 234–241, Springer International Publishing (2015).
+[54] J. Wang, K. Sun, T. Cheng, B. Jiang, C. Deng, Y. Zhao,
+D. Liu, Y. Mu, M. Tan, X. Wang, W. Liu, and B. Xiao, Deep
+High-Resolution Representation Learning for Visual Recognition, IEEE Trans. Pattern Anal. Mach. Intell. 43, 3349–3364
+(2021).
+[55] L. N. Smith, A disciplined approach to neural network hyperparameters: Part 1 – learning rate, batch size, momentum,
+and weight decay, (2018), 1803.09820 [cs, stat].
+[56] S. Suzuki and K. be, Topological structural analysis of digitized binary images by border following , Computer Vision,
+Graphics, and Image Processing 30, 32–46 (1985).
+[57] J. Deng, W. Dong, R. Socher, L.-J. Li, K. Li, and L. Fei-Fei,
+Imagenet: A large-scale hierarchical image database, in ”2009
+IEEE conference on computer vision and pattern recognition”, 248–255, Ieee, IEEE (2009).
+[58] D. P. Kingma and J. Ba, Adam: A Method for Stochastic
+Optimization, (2017), arXiv:1412.6980 [cs].
+[59] L. Liu, H. Jiang, P. He, W. Chen, X. Liu, J. Gao, and J. Han,
+On the Variance of the Adaptive Learning Rate and Beyond ,
+(2021), arXiv:1908.03265 [cs, stat].
+[60] M. Zhang, J. Lucas, J. Ba, and G. E. Hinton, Lookahead
+Optimizer: k steps forward, 1 step back , in ”Advances in
+Neural Information Processing Systems”, volume 32, Curran
+Associates, Inc. (2019).
+[61] A. Buslaev, V. I. Iglovikov, E. Khvedchenya, A. Parinov,
+M. Druzhinin, and A. A. Kalinin, Albumentations: Fast and
+Flexible Image Augmentations , Information 11, 125 (2020).
+[62] F. Isensee, P. F. Jaeger, S. A. A. Kohl, J. Petersen, and
+K. H. Maier-Hein, nnU-Net: a self-configuring method for
+deep learning-based biomedical image segmentation , Nature
+Methods 18, 203–211 (2021).
+[63] O. R. developers, ONNX Runtime , https://onnxruntime.
+ai/ (2021), version: 1.11.1.
+[64] M. Streller, S. Michl´ ıkov´ a, W. Ciecior, K. L¨ onnecke,
+L. A. Kunz-Schughart, S. Lange, and A. VossB¨ ohme, SpheroidSegDeDeb - Spheroid segmentation
+despite cell debris (Version 1). [Computer software]. ,
+https://archive.softwareheritage.org/swh:1:snp:
+af532d77aceb700f32bf345739efc164c634e14d (2025),
+Software Heritage.
+[65] M. Streller, S. Michl´ ıkov´ a, W. Ciecior, K. L¨ onnecke, L. A.
+Kunz-Schughart, S. Lange, and A. Voss-B¨ ohme, Segmentation of brightfield microscopy images of treated spheroids. ,
+https://www.ebi.ac.uk/biostudies/bioimages/studies/
+S-BIAD1637 (2025), BioStudies, S-BIAD1637.
+[66] M. Streller, S. Michl´ ıkov´ a, W. Ciecior, K. L¨ onnecke, L. A.
+Kunz-Schughart, S. Lange, and A. Voss-B¨ ohme,Supporting
+data for ”Image segmentation of treated and untreated tumor
+spheroids by Fully Convolutional Networks”. , https://doi.
+org/10.5524/102664 (2025), GigaScience Database.
+[67] M. Streller, S. Michl´ ıkov´ a, W. Ciecior, K. L¨ onnecke, L. A.
+Kunz-Schughart, S. Lange, and A. Voss-B¨ ohme, Image
+segmentation of treated and untreated tumor spheroids by
+Fully Convolutional Networks. [DOME-ML Annotations]. ,
+https://registry.dome-ml.org/review/0g2i3j2hzg
+(2025), DOME-ML Registry.
+Appendix A: Supplemental figures
+=============================
+14
+(a) Untreated spheroid w/o cell debris
+U-Net
+Manual
+SpheroidJ
+SpheroScan (Incucyte)
+SpheroScan (Microscope)
+AnaSP (b) Treated spheroid with cell debris
+FIG. A.1. Example images illustrating the current challenge of segmenting tumor spheroids: (a) While previously developed deeplearning models generalize excellently to new image data with well-distinguished, unobscured spheroids, typical for untreated cultures,
+(b) these models fail for cases of detached/relapsing spheroids after radiotherapy (one of the most common cancer treatments) due to
+debris and dead cells obscuring the spheroid. Shown are representative images of FaDu spheroids (a) without treatment and (b) several
+days after radiotherapy. Different segmentations are indicated by their outer contours. In particular, the manually set ground truth
+(green solid line) is compared to the four most recent deep-learning models provided by SpheroidJ [31] (HRNet-Seg with HRNet W30
+backbone, yellow close-dashed line), SpheroScan [48] (Region-based Convolutional Neural Network trained on images from IncuCyte
+Live-Cell Analysis System (purple dashed line) and ordinary microscope (torquoise dashed line) with recommended threshold 0.8), and
+AnaSP [29] (ResNet18, red dotted line). Only the U-Net presented in this manuscript (blue solid line) performs sufficiently in both
+scenarios. Size of each image corresponds to 2650 µm × 2100 µm with a resolution of 1300 × 1030 pixel.
+TABLE A.2. Statistical results reflecting the current challenge of segmenting tumor spheroids, corroborating App. Fig. A.1: While
+previously developed deep-learning models generalize excellently to new image data with well-visible, unobscured spheroids (top line),
+these models fail for typical cases of detached/relapsing spheroids with debris of dead cells (bottom lines). Intersection over Union
+(IoU or Jaccard index) is reported (average (median) ± standard deviation) for each of the four most recent deep-learning models
+(provided by SpheroidJ [31], SpheroScan [48] (with recommended threshold 0.8), and AnaSP [29]) and each of our data sets. Only the
+U-Net presented in this manuscript performs sufficiently in both scenarios. Bold values highlight the optimum for each dataset.
+Data set #Images Intersection over Union (IoU = 1-JCD)
+U-Net SpheroidJ [31] SpheroScan (Incu) [48] SpheroScan (Micro) [48] AnaSP [29]
+Spheroids without
+cell debris 200 0.97(0.97) ± 0.01 0.89(0.90) ± 0.05 0.90(0.94) ± 0.16 0.72(0.92) ± 0.38 0.81(0.87) ± 0.22
+Training 883 0.94(0.95) ± 0.05 0.51(0.53) ± 0.27 0.68(0.86) ± 0.34 0.48(0.59) ± 0.37 0.46(0.44) ± 0.28
+Validation 108 0.95(0.96) ± 0.04 0.31(0.29) ± 0.19 0.59(0.80) ± 0.39 0.36(0.26) ± 0.32 0.28(0.25) ± 0.19
+Test 104 0.94(0.96) ± 0.06 0.41(0.38) ± 0.27 0.66(0.88) ± 0.36 0.48(0.50) ± 0.38 0.35(0.33) ± 0.24
+=============================
+15
+TABLE A.3. Further validation of the trained U-Net on wide variety of published test data sets from previous deep-learning models.
+While the trained U-Net performs well on on roughly half of the data sets or 38% of the images (with average IoU above 0.8), sometimes
+surpassing the original model corresponding to the data set, two types of images turn out problematic: (i) images with ambiguous
+ground truth (20% of images) for which the U-Net may actually segment reasonably, see main text for detailed discussion, and (ii)
+images on which the spheroids appears semi-transparent (42% of images), with individual cells being visible throughout the spheroid,
+potentially due to its small size or the chosen microscopy method. However, classical segmentation techniques work sufficiently well
+for both types of images (i) and (ii), making the use of deep-learning approaches in these cases unnecessary. For demonstration,
+the last two columns report the performance of the classical approach from the original publication and simple Otsu thresholding
+(sometimes after some image erosion for (ii)) performed by us for images of types (i) and (ii). Note that the notation for data sets
+from Refs. [22, 31] stands for brightfield/fluorescence microscopy (B/F), Nikon Eclipse/Leica DMi8/Olympus microscope (N,L,O),
+2x/5x/10x magnification (2/5/10), and suspension/collagen culture (S/C). Bold values highlight the optimum for each dataset.
+Data set #Images Comments
+Intersection over Union (IoU = 1-JCD)
+deep-learning model classical segmentation
+Original U-Net Original Otsu thresholding
+BO10S [22] 66 0.92 ± 0.03 [31] 0.97(0.98) ± 0.05 0.94 ± 0.03 [31]
+BN10S [31] 21 0.97 ± 0.01 0.89(0.89) ± 0.01 0.95 ± 0.01 0 .84(0.85) ± 0.1384 ambiguous ground truth 0.61(0.62) ± 0.15
+BN2S [31] 154 semi-transparent 0.96 ± 0.01 0.30(0.27) ± 0.22 0.94 ± 0.02 0 .87(0.95) ± 0.27
+BL5S [31] 50 semi-transparent 0.75 ± 0.25 0.37(0.13) ± 0.39 0.64 ± 0.30 0.85(0.93) ± 0.20
+FN2S [31] 30 0.78 ± 0.20 0.91(0.94) ± 0.08 0.82 ± 0.174 semi-transparent 0 0.83(0.83) ± 0.02
+FL5C[31] 4 0.71 ± 0.30 0.92(0.91) ± 0.01 0.67 ± 0.1715 ambiguous ground truth 0.45(0.45) ± 0.16 0.80(0.85) ± 0.11
+FL5S [31] 50 0.70 ± 0.26 0.91(0.91) ± 0.05 0.89 ± 0.07
+AnaSP [29] 16 ∼ 0.92 0.97(0.98) ± 0.02
+2 semi-transparent 0.01(0.01) ± 0.01 0.97(0.97) ± 0.00
+=============================
+16
+JCD = 0.02
+JCD = 0.03
+JCD = 0.04
+JCD = 0.05
+JCD = 0.06
+JCD = 0.07
+JCD = 0.08
+JCD = 0.09
+JCD = 0.1
+FIG. A.2. Selection of representative images as optical reference for JCD ≤ 0.1 with automatic segmentation from the optical U-Net
+(orange) and manual segmentation from biological expert H2 (green). From the tested images, 52% fall into this range of JCD≤ 0.1 and
+67% when only spheroids beyond the standard size dT > 400 µm are considered. Size of each image corresponds to 2650 µm ×2100 µm.
+Note that the U-Net is trained on an independent manual segmentations from another biological expert H1. Images are selected from
+the extended validation data set (Fig. 4), in particular, from the subset of larger, better discriminated spheroids at intermediate levels
+of debris for illustration. Note that in the example for JCD = 0 .08, the two attached spheroids are correctly segmented, although the
+training data set does not contain such cases.
+=============================
+17
+JCD = 0.12
+JCD = 0.13
+JCD = 0.14
+JCD = 0.15
+JCD = 0.16
+JCD = 0.17
+JCD = 0.18
+JCD = 0.19
+JCD = 0.2
+FIG. A.3. Selection of representative images as optical reference for 0 .1 < JCD ≤ 0.2 with automatic segmentation from the optical
+U-Net (orange) and manual segmentation from biological expert H2 (green), analogous to App. Fig. A.2. From the tested images, 22%
+fall into the range 0 .1 < JCD ≤ 0.2 and 23% when only spheroids beyond the standard size dT > 400 µm are considered. Note that in
+the example of JCD = 0 .12, the two attached spheroids are correctly segmented, although the training data set does not contain such
+cases.
+=============================
+18
+JCD = 0.21
+JCD = 0.23
+JCD = 0.24
+JCD = 0.27
+JCD = 0.28
+JCD = 0.29
+JCD = 0.34
+JCD = 0.38
+JCD = 0.42
+FIG. A.4. Selection of representative images as optical reference for larger deviations JCD > 0.2 of the automatic segmentation from
+the optical U-Net (orange) and manual segmentation from biological expert H2 (green), analogous to App. Fig. A.2. From the tested
+images, 26% fall into the range JCD > 0.2, but merely 10% when only spheroids beyond the standard size dT > 400 µm are considered.
+Note that deviations at larger spheroids are often due to cases of double-spheroids, e.g., JCD = 0 .27, 0.28, 0.29, 0.34, 0.42, which are
+inconsistently recognized as either one or two spheroids even by the human.
+=============================
+19
+JCD RDD RCD ISF ASF
+0.0
+0.2
+0.4
+0.6
+0.8
+ResNet 18
+ResNet 34
+xResNet 18
+xResNet 34
+SqueezeNet1.0
+SqueezeNet1.1
+VGG 11-bn
+VGG 13-bn
+VGG 16-bn
+VGG 19-bn
+AlexNet
+Backbone JCD RDD RCD ISF ASF
+ResNet 18 0.192 0.131 0.142 0.074 0.028
+± 0.282 0.275 0.258 0.025 0.016
+ResNet 34 0.100 0.046 0.055 0.009 0.000
+± 0.133 0.116 0.100 0.009 0.000
+xResNet 18 0.312 0.193 0.376 0.074 0.880
+± 0.303 0.300 0.268 0.025 0.031
+xResNet 34 0.228 0.155 0.174 0.083 0.065
+± 0.297 0.292 0.268 0.027 0.024
+SqueezeNet1.0 0.317 0.215 0.316 0.130 0.491
+± 0.292 0.315 0.282 0.032 0.048
+SqueezeNet1.1 0.237 0.148 0.207 0.056 0.352
+± 0.281 0.271 0.237 0.022 0.046
+VGG 11-bn 0.170 0.096 0.247 0.028 0.315
+± 0.210 0.193 0.186 0.016 0.045
+VGG 13-bn 0.161 0.089 0.248 0.019 0.315
+± 0.193 0.170 0.173 0.013 0.045
+VGG 16-bn 0.157 0.088 0.256 0.028 0.287
+± 0.185 0.173 0.162 0.016 0.044
+VGG 19-bn 0.118 0.057 0.213 0.000 0.287
+± 0.117 0.090 0.133 0.000 0.044
+AlexNet 0.375 0.280 0.361 0.074 0.398
+± 0.265 0.346 0.219 0.025 0.047
+FIG. A.5. Values of evaluation metrics for different backbones of
+the U-Net. Bold values highlight the optimum in each column.
+The other hyperparameters are fixed at Optimizer: Adam, Loss:
+Cross-Entropy, Resize factor: 1/2, Transfer learning: Yes, Data
+augmentation: No. Overall the ResNet 34 achieved the best results and is picked as the backbone for the U-Net.
+=============================
+20
+JCD RDD RCD ISF ASF
+0.0
+0.1
+0.2
+0.3
+0.4
+0.5
+0.6
+W18
+W30
+W32
+W48
+Backbone JCD RDD RCD ISF ASF
+W18 0.290 0.185 0.196 0.065 0.241
+± 0.311 0.291 0.249 0.024 0.041
+W30 0.211 0.139 0.130 0.056 0.028
+± 0.271 0.266 0.231 0.022 0.016
+W32 0.289 0.201 0.258 0.102 0.111
+± 0.320 0.330 0.290 0.029 0.030
+W48 0.165 0.064 0.131 0.009 0.167
+± 0.132 0.111 0.143 0.009 0.036
+FIG. A.6. Values of evaluation metrics for different backbones of
+the HRNet. Bold values highlight the optimum in each column.
+The other hyperparameters are fixed at Optimizer: Adam, Loss:
+Cross-Entropy, Resize factor: 1/2, Transfer learning: Yes, Data
+augmentation: No. Overall the W48 achieved the best results
+and is picked as the backbone for the HRNet.
+=============================
+21
+JCD RDD RCD ISF ASF
+0.00
+0.05
+0.10
+0.15
+0.20
+0.25
+0.30
+None
+Transfer learning
+Data augmentation
+Transfer learning &
+Data augmentation
+Extension JCD RDD RCD ISF ASF
+None 0.151 0.058 0.069 0.000 0.028
+± 0.170 0.086 0.084 0.000 0.016
+Transfer learning 0.078 0.028 0.043 0.000 0.000
+± 0.058 0.034 0.037 0.000 0.000
+Data augmentation 0.121 0.048 0.050 0.000 0.000
+± 0.130 0.072 0.066 0.000 0.000
+Transfer learning & 0.074 0.026 0.041 0.000 0.000
+Data augmentation ± 0.053 0.027 0.035 0.000 0.000
+FIG. A.7. Values of evaluation metrics for different extensions of
+the training data set, which is used by the U-Net. Bold values
+highlight the optimum in each column. The other hyperparameters are fixed at Backbone: ResNet 34, Optimizer: Adam, Loss:
+Cross-Entropy, Resize factor: 1/2. The accuracy of the U-Net is
+highest when transfer learning and data augmentation is used.
+=============================
+22
+JCD RDD RCD ISF ASF
+0.00
+0.05
+0.10
+0.15
+0.20
+0.25
+0.30
+0.35
+None
+Transfer learning
+Data augmentation
+Transfer learning &
+Data augmentation
+Extension JCD RDD RCD ISF ASF
+None 0.169 0.078 0.071 0.000 0.019
+± 0.196 0.135 0.103 0.000 0.013
+Transfer learning 0.109 0.041 0.062 0.000 0.009
+± 0.123 0.069 0.082 0.000 0.009
+Data augmentation 0.113 0.040 0.043 0.000 0.000
+± 0.115 0.052 0.040 0.000 0.000
+Transfer learning & 0.067 0.022 0.043 0.000 0.000
+Data augmentation ± 0.046 0.022 0.032 0.000 0.000
+FIG. A.8. Values of evaluation metrics for different extensions
+of the training data set, which is used by the HRNet. Bold values highlight the optimum in each column. The other hyperparameters are fixed at Backbone: W48, Optimizer: Adam, Loss:
+Cross-Entropy, Resize factor: 1/2. The accuracy of the HRNet is
+highest when transfer learning and data augmentation is used.
+=============================
+23
+JCD RDD RCD ISF ASF
+0.00
+0.05
+0.10
+0.15
+0.20
+0.25
+0.30
+0.35
+0.40
+ 1/4
+1/2
+3/4
+1
+Resize factor JCD RDD RCD ISF ASF
+1/4 0.085 0.029 0.121 0.000 0.000
+± 0.071 0.042 0.101 0.000 0.000
+1/2 0.074 0.026 0.041 0.000 0.000
+± 0.053 0.027 0.035 0.000 0.000
+3/4 0.076 0.028 0.046 0.000 0.000
+± 0.075 0.047 0.036 0.000 0.000
+1 0.163 0.094 0.140 0.028 0.130
+± 0.232 0.231 0.192 0.016 0.032
+FIG. A.9. Values of evaluation metrics for different image sizes.
+Bold values highlight the optimum in each column. The other
+hyperparameters are fixed at Backbone: ResNet 34, Optimizer:
+Adam, Loss: Cross-Entropy, Transfer learning: Yes, Data augmentation: Yes. The U-Net can achieve the highest accuracy
+when the original image size is reduced by half.
+=============================
+24
+JCD RDD RCD ISF ASF
+0.0
+0.1
+0.2
+0.3
+0.4
+0.5
+1/4
+1/2
+3/4
+1
+Resize factor JCD RDD RCD ISF ASF
+1/4 0.091 0.035 0.125 0.000 0.009
+± 0.090 0.058 0.106 0.000 0.009
+1/2 0.067 0.022 0.043 0.000 0.000
+± 0.046 0.022 0.032 0.000 0.000
+3/4 0.094 0.037 0.045 0.000 0.019
+± 0.118 0.086 0.045 0.000 0.013
+1 0.264 0.171 0.226 0.065 0.269
+± 0.282 0.274 0.235 0.024 0.043
+FIG. A.10. Values of evaluation metrics for different image sizes.
+Bold values highlight the optimum in each column. The other hyperparameters are fixed at Backbone: W48, Optimizer: Adam,
+Loss: Cross-Entropy, Transfer learning: Yes, Data augmentation:
+Yes. The HRNet can achieve the highest accuracy when the original image size is reduced by half.
+=============================
+25
+JCD RDD RCD ISF ASF
+0.00
+0.02
+0.04
+0.06
+0.08
+0.10
+0.12
+0.14
+ Cross-Entropy
+Focal
+Dice
+Loss function JCD RDD RCD ISF ASF
+Cross-Entropy 0.074 0.026 0.041 0.000 0.000
+± 0.053 0.027 0.035 0.000 0.000
+Focal 0.076 0.025 0.058 0.000 0.000
+± 0.059 0.031 0.042 0.000 0.000
+Dice 0.067 0.022 0.041 0.000 0.000
+± 0.048 0.023 0.035 0.000 0.000
+FIG. A.11. Values of evaluation metrics for different loss functions, used by the U-Net. Bold values highlight the optimum in
+each column. The other hyperparameters are fixed at Backbone:
+ResNet 34, Optimizer: Adam, Resize factor: 1/2, Transfer learning: Yes, Data augmentation: Yes. The U-Net can achieve the
+highest accuracy when the Dice loss is used.
+=============================
+26
+JCD RDD RCD ISF ASF
+0.00
+0.05
+0.10
+0.15
+0.20
+Cross-Entropy
+Focal
+Dice
+Loss function JCD RDD RCD ISF ASF
+Cross-Entropy 0.067 0.022 0.043 0.000 0.000
+± 0.046 0.022 0.032 0.000 0.000
+Focal 0.067 0.022 0.040 0.000 0.000
+± 0.047 0.023 0.032 0.000 0.000
+Dice 0.100 0.038 0.053 0.009 0.000
+± 0.125 0.099 0.105 0.009 0.000
+FIG. A.12. Values of evaluation metrics for different loss functions, used by the HRNet. Bold values highlight the optimum in
+each column. The other hyperparameters are fixed at Backbone:
+W48, Optimizer: Adam, Resize factor: 1/2, Transfer learning:
+Yes, Data augmentation: Yes. The HRNet can achieve the highest accuracy, if the Cross-Entropy or the Focal loss is used.
+=============================
+27
+JCD RDD RCD ISF ASF
+0.00
+0.02
+0.04
+0.06
+0.08
+0.10
+0.12
+Adam
+RAdam & Loockahead
+Optimizer function JCD RDD RCD ISF ASF
+Adam 0.067 0.022 0.041 0.000 0.000
+± 0.048 0.023 0.035 0.000 0.000
+RAdam & Lookahead 0.066 0.024 0.038 0.000 0.000
+± 0.046 0.026 0.033 0.000 0.000
+FIG. A.13. Values of evaluation metrics for different optimizers, used by the U-Net. Bold values highlight the optimum in
+each column. The other hyperparameters are fixed at Backbone:
+ResNet 34, Loss: Dice, Resize factor: 1/2, Transfer learning: Yes,
+Data augmentation: Yes. The U-Net can achieve the highest accuracy when the optimization is done by RAdam combined with
+Lookahead.
+JCD RDD RCD ISF ASF
+0.00
+0.05
+0.10
+0.15
+0.20
+0.25
+ Adam
+RAdam & Loockahead
+Optimizer function JCD RDD RCD ISF ASF
+Adam 0.067 0.022 0.043 0.000 0.000
+± 0.046 0.022 0.032 0.000 0.000
+RAdam & Lookahead 0.106 0.047 0.061 0.000 0.000
+± 0.142 0.112 0.083 0.000 0.000
+FIG. A.14. Values of evaluation metrics for different optimizers,
+used by the HRNet. Bold values highlight the optimum in each
+column. The other hyperparameters are fixed at Backbone: W48,
+Loss: Cross-Entropy, Resize factor: 1/2, Transfer learning: Yes,
+Data augmentation: Yes. The HRNet can achieve the highest
+accuracy when the optimization is done by Adam.
+=============================
+28
+JCD RDD RCD ISF ASF
+0.000
+0.025
+0.050
+0.075
+0.100
+0.125
+0.150
+0.175
+ U-Net
+HRNet
+Model JCD RDD RCD ISF ASF
+U-Net 0.062 0.020 0.040 0.000 0.010
+± 0.060 0.026 0.034 0.000 0.010
+HRNet 0.072 0.028 0.036 0.000 0.010
+± 0.100 0.080 0.029 0.000 0.010
+FIG. A.15. Evaluation of the segmentation with the optimized
+U-Net and HRNet models on the test data set shows higher accuracy of the U-Net. The optimal hyperparameter configuration
+for the U-Net is Backbone: ResNet 34, Optimizer: RAdam &
+Lookahead, Loss: Dice, Resize factor: 1/2, Transfer learning:
+Yes, Data augmentation: Yes. The final hyperparameter configuration for the HRNet is Backbone: W48, Optimizer: Adam, Loss:
+Cross-Entropy, Resize factor: 1/2, Transfer learning: Yes, Data
+augmentation: Yes.
+(a) Image with segmentations
+(b) Segmentations with mismatched (gray)
+areas
+ (c) Corresponding circle with rim of width ∆ r
+FIG. A.16. Illustration of the average radial error ∆ r defined in Eq. (3) (example with large JCD > 0.2 for visibility). (a) Zoom
+of image from App. Fig. A.4 with JCD = 0 .24 with corresponding automatic (orange line containing predicted area P ) and manual
+segmentation (green line containing target area T ). (b) Segmentations from (a) with mismatched areas shown in gray (missing area
+T \ P in bright and dark gray, additional area P \ T in intermediate gray). (c) Circle (green line) and added rim (gray areas) with areas
+corresponding to (b): Area within green circle is equal to area within manual segmentation in (b) and gray areas within the adjacent
+rim are equal to corresponding mismatched areas in (b). Then the radial thickness of the rim is equal to the average radial error ∆ r
+defined in Eq. (3).
+=============================
+29
+(a) RDD over spheroid diameter
+0 200 400 600 800 1000 1200
+target diameter [ m]
+10 5
+10 4
+10 3
+10 2
+10 1
+100
+RDD
+H1 FaDu
+H2 FaDu
+H2 SAS
+(b) Comparison diameters from manual and automatic segmentation
+0 200 400 600 800 1000 1200 1400 1600 1800
+target diameter [ m]
+0
+200
+400
+600
+800
+1000
+1200
+1400
+1600
+1800
+predicted diameter [ m]
+FIG. A.17. Validation based on diameter of automatic segmentation with the optimized U-Net on larger, independent data
+sets, analogous to Fig. 4. (a) RDD shows that majority of deviations are below 10% and higher deviations occur mostly below
+dT < 400 µm. (b) Direct comparison of diameters (gray points)
+resulting from automatic segmentation (predicted diameter) and
+manual segmentation (target diameter) shows high accuracy (red
+line represents perfect match) with larger deviations mostly at
+dT < 400 µm.

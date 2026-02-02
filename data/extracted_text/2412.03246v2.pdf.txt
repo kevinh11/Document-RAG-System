@@ -1,0 +1,1698 @@
+=============================
+Nonparametric estimation of the Patient Weighted While-Al ive
+Estimand
+Alessandra Ragni 1,∗ , Torben Martinussen 2,∗∗ and Thomas Scheike 2,∗∗∗
+1MOX, Department of Mathematics, Politecnico di Milano
+2Section of Biostatistics, University of Copenhagen, Copenhagen, Denmark
+∗ alessandra.ragni@polimi.it, ∗∗ tma@sund.ku.dk, ∗∗∗ thsc@sund.ku.dk
+Abstract
+In clinical trials with recurrent events, such as repeated hospit alizations terminating with
+death, it is important to consider the patient events overall histor y for a thorough assessment
+of treatment eﬀects. The occurrence of fewer events due to early d eaths can lead to misinterpretation, emphasizing the importance of a while-alive strategy as suggested in Schmidli et
+al. (2023). In this study, we focus on the patient weighted while-alive estimand, represented
+as the expected number of events divided by the time alive within a target window, and develop eﬃcient estimation for this estimand. Speciﬁcally, we deriv e the corresponding eﬃcient
+inﬂuence function and develop a one-step estimator initially applie d to the simpler irreversible
+illness-death model. For the broader context of recurrent events, due to the increased complexity, this one-step estimator is practically intractable due to likely misspeciﬁcation of the
+needed conditional transition intensities that depend on a patient’ s unique history. Therefore,
+we suggest an alternative estimator that is expected to have high eﬃcie ncy, focusing on the
+randomized treatment setting. Additionally, we apply our proposed est imator to two real-world
+case studies, demonstrating the practical applicability of this sec ond estimator and beneﬁts of
+this while-alive approach over currently available alternatives.
+Keywords: causal inference; eﬃcient inﬂuence function; recurrent event s; terminal event;
+while-alive estimand.
+1 Introduction
+Recurrent events, such as repeated hospitalizations or episodes of a chronic condition, commonly
+occur in clinical studies and signiﬁcantly impact patient outcomes an d overall health trajectories.
+In clinical trials and randomized experiments, it is important to con sider the entire history of
+patient events to accurately assess clinical treatment eﬀects. Th e European Medicines Agency
+(EMA) in a qualiﬁcation opinion emphasized that treatments are expecte d to impact not only the
+ﬁrst event, but also subsequent ones, advocating for clinically me aningful measures of treatment
+eﬀect based on recurrent event endpoints, allowing more insightfu l statistical analyzes compared
+to those focusing solely on the ﬁrst event (Akacha et al., 2018). Many stati stical methods have
+been proposed for analyzing recurrent event data, such as Prentice et al. (1981); Andersen and
+Gill (1982); Lin and Wei (1989); Wei et al. (1989); Lin et al. (2000); Liu et al. (2004); Mao and
+Lin (2016). However, the development of estimands for recurrent events with a causal clinical
+interpretation has not yet been thoroughly explored (Imbens and Rubin , 2015; Lipkovich et al.,
+2020). For clarity, we refer to causal estimands as those deﬁned within th e potential outcomes
+framework, which requires envisioning the outcomes for a patient if assigned to the test treatment
+versus the outcomes if assigned to the control treatment (Imbens and R ubin, 2015; Pearl et al.,
+2016).
+1
+arXiv:2412.03246v2 [stat.ME] 5 Sep 2025
+=============================
+Recently, Roger et al. (2019) proposed an estimator for the treatment-policy estimand for
+recurrent event data, and Schmidli et al. (2023), building on the EMA’s r equest, presented an
+overview of diﬀerent estimands for recurrent events terminated by death. Among these, the
+while-alive (or while-on-treatment) strategy was proposed. While-al ive estimands which are the
+focus of this paper aim to examine the treatment eﬀect while patien ts are alive or, in other
+words, while intercurrent events —such as treatment discontinuat ion, death, intake of rescue
+medication, or change of background medication— have not occurred (Schmi dli et al., 2023; Mao,
+2023). Speciﬁcally, the aim is to consider the time alive when aiming to compare the number of
+recurrent events. When death occurs, the time during which pat ients can experience recurrent
+events is shortened, making the rate of these events more clinicall y meaningful than the total
+count. Consequently, in a clinical trial, if we consider the extre me case where most patients die
+immediately under the control treatment while no patients die und er the test treatment, almost
+no events will be observed for the control group but potentially many for the test treatment
+group. This discrepancy can lead to misinterpretation of the treatmen t eﬀect, highlighting the
+need for a while-alive strategy.
+While the average number of events observed in the presence of death as a semi-competing
+risk has earned much attention (Gray, 1988; Cook and Lawless, 1997; Ghosh and Lin, 2000;
+Schaubel and Zhang, 2010; Mao and Lin, 2016; Cortese and Scheike, 2022; Baer et al., 2023;
+Rytgaard and van der Laan, 2024), few developments have been proposed in the li terature regarding the while-alive strategy. Wei et al. (2023), in a paper related to t he EMA request,
+approached the while-alive estimand proposed by Schmidli et al. (2023) mai nly under parametric assumptions. Speciﬁcally, they derived the analytical expres sion for the while-alive event
+rate using a gamma frailty model. Instead, Mao (2023) developed a general non parametric
+estimator for the Exposure-Weighted While-Alive (EWW A) estimand within a robust inference
+framework. In particular, the focus is on a general class of while-alive estimands, which measure the instantaneous loss incurred by the incident (i.e., new) events with weights possibly
+dependent on past experience averged over the Restricted Mean Su rvival Time (RMST) within
+a target time window. For the computation of a nonparametric estimator, te chniques similar
+to those from the Ghosh and Lin (2000) for the numerator and the Kaplan-Meier pl ug-in estimator for the RMST for the denominator are employed. By adjusting for exp osure time using
+the RMST in the denominator, the EWW A estimand does not distinguish between patients,
+and, as a consequence, may overlook individual-level relationship between events occurrence
+and survival time.
+In this paper, we develop a semiparametrically eﬃcient estimation f or the Patient Weighted
+While-Alive (PWW A) estimand, deﬁned in Schmidli et al. (2023) as the expected numb er of
+events divided by the time alive up to a target time window. To the best of our knowledge,
+this estimand has not been explored in detail before. We ﬁrst derive the corresponding eﬃcient
+inﬂuence function (EIF) allowing us to develop the one-step esti mator (Van der Vaart, 2000;
+Laan and Robins, 2003; Kennedy, 2022) in a general form and discuss its robustness property.
+This estimator is semiparametrically eﬃcient only if all required w orking models are correctly
+speciﬁed. However, this is practically infeasible in the general r ecurrent events setting, given
+the need to implement and specify all required conditional transit ion intensities that depend
+on the patient’s unique history. This is only feasible in simpler c ases, such as the illnessdeath setting. Therefore, we alternatively propose a feasible eﬃcie nt estimator focusing on
+the randomized treatment setting with a correctly speciﬁable cen soring pattern, such as the
+common administrative censoring. In this setting, the PWW A estimand can still be estimated
+consistently and the proposed estimator is guaranteed to have superior performance compared to
+the standard inverse probability weighted complete case estimator (I PWCC), see Tsiatis (2006).
+The remainder of this paper is organized as follows. In Section 2, we deﬁn e the PWW A
+estimand in a causal setting, recalling key concepts of recurrent ev ents multi-state models. In
+Section 3, we compute the eﬃcient inﬂuence function presenting t he irreversible illness-death
+model as a subcase of the recurrent events setting. In Section 4, afte r general considerations
+related to the estimation and inference, we propose a consistent and p ractically feasible estimator with high eﬃciency. In Section 5, we set up the simulation study separately for the
+2
+=============================
+irreversible illness-death model, where the one-step estimat or and the proposed estimator are
+compared, and recurrent events case, where results employing th e proposed estimator are shown.
+The performance of the estimator for the PWW A estimand is compared to th at of the EWW A
+estimand. Furthermore, two applications to case studies related to patients with chronic heart
+failure and metastatic colorectal cancer are presented, respectivel y, in Section 6 and Web Appendix D. Section 7 contains a discussion with some concluding remar ks as well as possible
+future developments. Technical derivations are relegated to the App endix and Web Appendices. The proposed estimator is implemented in the WA recurrent-function, in the mets R
+package (Holst et al., 2016) and a demonstration version of the employed code is available at
+https://github.com/alessandragni/PWW Aestimand.
+2 The Patient Weighted While Alive Estimand
+We consider a recurrent events multi-state model in a semi-comp eting risk setting, i.e., where
+non-terminal events compete with a terminal event (Fine et al., 2001; An dersen et al., 2012).
+Given a stochastic process {X(t)}t∈ [0,τ ], τ < ∞ , with right-continuous sample paths, let
+{0, 1, 2,...,K,D } be the ﬁnite state space, where 0 may be considered as healthy state, 1, 2,...,K
+states corresponding to recurrent non-terminal events (e.g., ill nesses, relapses) and D stands for
+the terminal event (death). We assume that X(0) = 0 and the only possible transitions are
+0 → 1, 0 → D, 1 → D, 1 → 2, 2 → D, . . . , as depicted in Figure 1.
+0 
+Events-free
+1 
+Event
+2 
+Events
+D 
+Death
+λ 01 . . .
+λ 12
+λ 1D λ 2D
+λ 0D
+λ 23
+Figure 1: Recurrent events multi-state model with the λ jk ’s denoting the transition intensities
+between the diﬀerent states.
+LetT1,T 2,...,T K be the times to the non-terminal events and TD be the time to the terminal
+event since zero, respectively, and δk = I (Tk ≤ TD) for k = 1,...,K , where I (·) denotes the
+indicator function. If the non-terminal event k is not experienced before the terminal event,
+we deﬁne Tk = + ∞ (i.e., δk = 0). Employing the standard notation for counting processes,
+we deﬁne N (t ∧ TD) = ∑K
+k=1 I (Tk ≤ t,δ k = 1), which denotes the number of events before the
+terminal event in a target time window [0 ,t ] and where a ∧ b = min{a,b }.
+Let A ∈ { 0, 1} denote the treatment indicator and L is a p-dimensional vector of baseline
+covariates. We assume X ∼ P , where X = (A,L ) and P is a probability distribution belonging
+to a nonparametric statistical model P. The patient-weighted while-alive causal estimand may
+be expressed as ψt(P ) = E (Ya
+t ), where Yt = g {N (t ∧ TD)/ (TD ∧ t)}. Let Ya
+t be the potential
+outcome of Yt had treatment been set to a. Further, g(·) is a known function such as the
+identity function. However, with this speciﬁc choice of g, as pointed out by Schmidli et al.
+(2023), the distribution of ψt(P ) is typically skewed due to early deaths. We present therefore
+the methodology with a general g(·). We assume that the set of covariates L is suﬃcient for
+identiﬁcation of the estimand ψt(P ) via the G-formula:
+ψt(P ) = E {E (Yt|A =a,L )}. (1)
+The causal contrast that we study is E (Y 1
+t − Y 0
+t ), which is referred to as an individual-level
+3
+=============================
+estimand because it provides a summarization of the causal eﬀect deﬁn ed at the individual level
+(Fay and Li, 2024). The EWW A estimand is based on E {N (t ∧ TD)}/ E (TD ∧ t) leading to a
+contrast that cannot be written as a mean of two potential outcomes (treatme nt vs. control)
+and is therefore not an individual-level causal estimand.
+3 Eﬃcient inﬂuence function
+We ﬁrst give the full data EIF and then generalize it to the observed d ata case allowing for rightcensoring. Let Z = {TK ∧ TD,δ K,T D,
+TK− 1,X } denote the full data meaning no censoring,
+with TK− 1 = (T1,...,T K− 1) and X = (A,L ). The EIF corresponding to the patient-weighted
+while-alive causal estimand in (1) is
+D∗
+ψ (P ;Z) = I (A =a)
+P (A =a |L)
+{
+Yt − Ht(P ;L)
+}
++Ht(P ;L) − ψt(P ) (2)
+=ω (A,L )Ht(P ;L) +bt(P ;Z) − ψt(P ), (3)
+where Ht(P ;L) = E (Yt|A = a,L ), ω (A,L ) =
+[
+P (A = a |L) − I (A = a)
+]
+/ P (A = a |L) and
+bt(P ;Z) = Yt ·I (A = a)/ P (A = a |L). It is clear from (2) that E {D∗
+ψ (Pn;Z)} = 0 if we can
+correctly specify Ht(Pn;L) while it is seen from (3) that E {D∗
+ψ (Pn;Z)} = 0 if we are able to
+correctly specify the propensity score model Pn(A = a|L). Throughout, we use Pn to indicate
+that working models have been applied to estimate unknown quantit ies.
+We deal now with the observed data case allowing for right-censoring b y ˜C. Let ˜TD =TD ∧ ˜C,
+δD = I (TD ≤ ˜C), ˜Tk = Tk ∧ ˜TD and δk = I (Tk ≤ ˜TD). Then O = { ˜TD,δ D, ˜TK, δK,X } ∼ P
+is the observed data where P belongs to the non-parametric statistical model P. Let ˜N (t) =∑K
+k=1 I ( ˜Tk ≤ t,δ k = 1) denote the number of observed recurrent events at time point t. We
+assume that data consist of n iid replicatesO1,...,O n. The observed data is a result of monotone
+coarsening of the full data. To be speciﬁc, we introduce the coarsen ing variable C such that
+when C = r we only get to see a coarsened version Gr(Z) of the full data. The observed data
+is thus equivalently expressed as O = {C,G C(Z)}. Let K{r |Gr(Z)} = P ( ˜C > r|Gr(Z)) =
+exp{−
+∫r
+0 λ ˜C{s;Gs(Z)}ds} be the survival function corresponding to the censoring distribu tion,
+and dM ˜C{r |Gr(Z)} =dN ˜C(r) − I ( ˜TD ≥ r)dΛ ˜C{r |Gr(Z)} be the increment of the censoring
+martingale, where Λ ˜C{r |Gr(Z)} =
+∫r
+0 λ ˜C{s;Gs(Z)}ds and N ˜C(r) = I ( ˜TD ≤ r,δ D = 0). The
+observed data eﬃcient inﬂuence function is then given by
+D∗
+ψ (P ;O) = δDbt(P ;Z)
+K{TD|GTD (Z)} − ψt(P ) +ω (A,L )Ht(P ;L)
++
+∫
+E {bt(P ;Z)|Gr(Z)}dM ˜C{r|Gr(Z)}
+K{r|Gr(Z)} , (4)
+which follows using Tsiatis (2006), formula (10.76), see the Appendix for m ore details. Note that
+Gr(Z) always contains ( A,L ) so E {bt(P ;Z)|Gr(Z)} = E {Yt|Gr(Z)} ·I (A = a)/ P (A = a |L).
+Because of the structure of the eﬃcient inﬂuence function (4), we s ee that the one-step estimator
+(Kennedy, 2022) is given by
+ˆψos
+t = P n ˜Dψ (Pn;O), (5)
+where ˜Dψ (P ;O) = D∗
+ψ (P ;O) + ψt(P ) and P n{v(Z)} = n− 1 ∑
+iv(Zi) denotes the empirical
+measure. In the next subsection, we give the speciﬁc expression f or D∗
+ψ (P ;O) in the illnessdeath setting that is a special case of the recurrent events settin g with a terminal event.
+Remarks
+(i) It is seen from (4) that we obtain consistent estimation if the worki ng models for the
+propensity score and censoring are correctly speciﬁed as then E {D∗
+ψ (Pn;O)} = 0.
+4
+=============================
+(ii) In the Appendix, we give two equivalent expressions for D∗
+ψ (P ;O). From there it is seen,
+(A1) and (A2), that we also get consistent estimation if the working model f or E {Yt|Gr(Z)}
+is correctly speciﬁed and either the model for censoring or the prop ensity score are correctly
+speciﬁed.
+(iii) We will argue in a moment that it is practically challenging to cor rectly specify a model
+for E {Yt|Gr(Z)} or to otherwise obtain consistent estimation of this quantity.
+3.1 Irreversible illness-death model
+We consider here the irreversible illness-death model that is a special case of the recurrent
+events case. For this simpler case it is possible to derive an expli cit form of the EIF (4),
+which shows all the terms needed to estimate in order to obtain the on e-step estimator (5).
+The state space is reduced to {0, 1,D } and the full data is Z = {T1 ∧ TD,δ 1,T D,X }. The
+hazard and cumulative hazard functions for the illness-death model are deﬁned respectively as
+λ 01(t1) and Λ 01(t1) =
+∫t1
+0 λ 01(s)ds; λ 0D(tD) and Λ 0D(tD) =
+∫tD
+0 λ 0D(s)ds; λ 1D(tD |t1) and
+Λ 1D(tD |t1) =
+∫tD
+0 λ 1D(s |t1)ds. The observed data are O = { ˜TD = TD ∧ ˜C,δ D = I (TD ≤
+˜C), ˜T1 =T1 ∧ ˜TD,δ 1 = I (T1 ≤ ˜TD),X }. For this special case, we have that the last term in (4)
+has the explicit form (see Web Appendix A for details):
+∫ ˜T1∧t
+0
+exp{Λ ·(r)}
+[ ∫ t
+r
+∫ t
+t1
+1
+g(u)f1D(t1,u |t1)du exp{− Λ ·(t1)}dΛ 01(t1)
++ 1
+g(t)
+∫ τ
+r
+∫ τ
+t1∨t
+f1D(t1,u |t1)du exp{− Λ ·(t1)}dΛ 01(t1)
+]
+dM ˜C{r}
+K ˜C{r}
++δ1I ( ˜T1 ≤ t)
+[ ∫ ˜TD∧t
+˜T1
+∫ τ
+r
+1
+g(u ∧ t)f1D(r,u |T1)dudM ˜C{r |T1}
+K ˜C{r |T1}
++ I (t< ˜TD)
+g(t)
+∫ ˜TD
+t
+∫ τ
+r
+f1D(r,u |T1)dudM ˜C{r |T1}
+K ˜C{r |T1}
+]
+, (6)
+where Λ ·(·) = Λ 01(·) + Λ 0D(·), f1D(r,u |s) = exp
+{
+−
+∫u
+r dΛ 1D(v |s)
+}
+λ 1D(u |s), a ∨ b =
+max{a,b } and any distributional quantity depending on P needs to be conditioned on A =a,L ,
+which we have suppressed for notational convenience. Moreover, the Ht(P ;L) may be rewritten
+as (see Web Appendix A for details)
+Ht(P ;L) =
+∫ t
+0
+∫ ∞
+t1
+f1D(t1,u |t1,A =a,L )du
+g(u ∧ t) exp
+{
+− Λ ·(t1 |A =a,L )
+}
+dΛ 01(t1 |A =a,L ).
+If we were able to correctly specify all the required working mode ls, then the one-step estimator
+(5) is semiparametrically eﬃcient, and its variance can be estimated c onsistently using the
+variance of the corresponding EIF. In Section 5, we examine the numeri cal performance of the
+one-step estimator by referring to the standard decomposition of the on e-step estimator into
+the plug-in term (i.e., P n{Ht(Pn;L)}) and debiasing term, which can be easily retrieved by
+decomposing in (4), the term ω (A,L ) deﬁned in (3).
+It is also clear from (6) that this speciﬁc quantity is challenging to m odel correctly because
+it involves the cumulative hazard functions Λ 01, Λ 0D and Λ 1D with the latter conditional on
+(A,L ) and T1.
+4 Estimation and inference in the recurrent events setting
+when treatment is randomized
+As shown in Section 3.1, the fully eﬃcient estimator involves conditi onal hazard functions that
+depend on a history unique to each patient. This becomes very comple x in the general recurrent
+5
+=============================
+events setting making computation and practical implementation of the fully eﬃcient estimator
+very challenging and often unfeasible. To address this issue, we pr opose an alternative strategy
+aiming for a feasible estimator that is still expected to have high eﬃ ciency. As pointed out
+earlier, despite incorrect models are applied for the complicated c omponent E {bt|Gr(Z)}, we
+still obtain a consistent estimator if the propensity score and the ce nsoring model are correctly
+speciﬁed.
+This is feasible in speciﬁc yet important cases in which these mod els can be accurately speciﬁed, such as in randomized studies with simple censoring mechanis ms such as progressive type 1
+censoring (administrative censoring), where censoring occurs sol ely because patients remain alive
+by the time the data are analyzed. In such scenarios, we can estimate th e proposed estimand
+consistently despite the complicated structure of eﬃcient inﬂu ence function. Further, as we shall
+see, we are able to develop the corresponding inﬂuence function of th e suggested estimator, which
+facilitates computation of standard errors. We emphasize that the same st rategy can be applied
+in more general settings, see Remark (ii) below Theorem 4.1. The key to the development of the
+proposed estimator is the following representation: D∗
+ψ (P ;O) =
+{
+ω (A,L )Ht(P ;L) +bt(P ;Z) −
+ψt(P )
+}
+−
+∫
+[bt(P ;Z) − E {bt(P ;Z)|Gr(Z)}]dM ˜C{r|Gr(Z)}/K {r|Gr(Z)}, where the ﬁrst term
+on the right-hand side of the latter equation (curly brackets) and the c ensoring martingale term
+are orthogonal. If we replace the unknown and involved terms Ht(P ;L) and E {bt(P ;Z)|Gr(Z)}
+by linear functions we can the estimate these so that the variance of th e two terms in the
+EIF are minimized separately. In what follows we restrict to the si tuation with a randomized
+treatment, which leaves the EIF unchanged as it lies in the (reduc ed) tangent space and thus
+still is the EIF. Now, deﬁne a q-dimensional time-dependent covariate vector Wr containing
+(A,L ) but also ˜N (r− ) or some (other) known function of ˜N (r− ) and let Jr = I(r ≤ ˜TD) denote
+the at risk indicator. We then replace E {bt(P ;Z)|Gr(Z)} with γT (r)Wr where γ(r) denotes
+a q-dimensional time-dependent coeﬃcient, and we also replace Ht(P ;L) with θTL. We then
+choose these regression coeﬃcients so that the variance of the two te rms in the EIF is minimial.
+We further assume that the censoring is independent as in the progre ssive type 1 censoring case.
+We also use the logistic model for the propensity score P (A = 1|L) even though it is known by
+design as this procedure results in an estimator with smaller varianc e. We show in the Appendix
+and Web Appendix B that this leads to the following estimator:
+ˆψt = ˜ψt + P n
+[
+ωn(A,L )θT
+nL +
+∫
+γT
+n (r)Wr
+dMn
+˜C{r}
+Kn{r}
+]
+, (7)
+where
+˜ψt = P n
+[ δDbt(Pn;Z)
+Kn{TD}
+]
+, (8)
+γn(r) =
+{
+P nJr(Wr − Wr)(Wr − Wr)T }− 1
+P n
+{JrδDbt(Pn;Z)(Wr − Wr)
+Kn{TD}
+}
+,
+θn = −
+[
+P n{ω 2
+n(A,L )LLT }
+] − 1
+P n
+{δDbt(Pn;Z)ωn(A,L )L
+Kn{TD}
+}
+withWr = {P nJrWr}/ {P nJr}. As we use the Kaplan-Meier estimator for Kn, the second term
+on the right hand side of (7) can be written as
+P n
+∫
+γT
+n (r){Wr − Wr}dM ˜C{r}
+Kn{r} = P n
+∫
+γT
+n (r){Wr − Wr}dN ˜C{r}
+Kn{r} .
+Theorem 4.1 Consider i.i.d. replicates of O = { ˜TD,δ D, ˜TK, δK,X } such that the treatment
+is randomized, and K{r|Gr(Z)} =K(r). Then n1/ 2( ˆψt − ψt) = n− 1/ 2 ∑n
+i=1ϕψ (P,O i) +oP (1)
+6
+=============================
+where the explicit expression of the inﬂuence function ϕψ (P,O ) is
+ϕψ (P,O ) =δDbt(P ;Z)
+K(TD) +ω (A,L )θTL − ψt + {E DαV (α )}ϕα (A,L )
++
+∫ {
+γT (r)(Wr − wr) + E(bt(P ;Z)|TD ≥ r)
+}dM ˜C(r)
+K(r)
+Thus, n1/ 2( ˆψt − ψt) converges in distribution to a normal distribution with zero-mean a nd a
+variance that can be consistently estimated by P nϕψ (Pn,O )2.
+□
+The proof is given in the Web Appendix B.
+Remark
+(i) The proposed estimator ˆψt = ˆψt{θn,γ n(·)} is guaranteed to be more eﬃcient than the
+IWPCC estimator ˜ψt as the latter results when θ = 0 and γ(·) = 0, while the proposed θn
+andγn(·) are chosen so that the variance of the estimator ˆψt{θ,γ (·)} is minimized; see the
+proof of Theorem 4.1. We further show in Web Appendix B that estimating the propensity
+score model, even when known, leads to improved eﬃciency.
+(ii) In this section, we have restricted to the randomized treatm ent setting and also assumed
+simple random censoring but the same strategy can be applied in more gene ral scenarios
+as long as both the propensity score and censoring models can be correctl y speciﬁed. We
+have outlined this in the Web Appendix B.
+5 Simulation Studies
+In this section, we demonstrate the numerical performances of the es timators described above.
+In Web Appendix C, we consider the irreversible illness-death m odel setting and demonstrate
+the robustness properties of the one-step estimator. We also make a com parison to the estimator
+proposed in Section 4. The simulation results show that the one-step e stimator is more eﬃcient;
+however, there are no major diﬀerences between the estimators in the considered setting.
+We next consider the case of recurrent events, where we adopt the con sistent estimator
+with high eﬃciency as described in (7). We ﬁrst generate data with re current events and the
+terminal event that mimics that of the HF-Action trial (O’Connor et al., 2011) , which we return
+to in Section 6. Speciﬁcally, we use the observed rate of hospitalizati on (the recurrent events)
+and the rate of terminal event (death) from ﬁtting Andersen-Gill rate models adjusting for
+treatment. The study had 4 years of follow up. The rate of hospitalization was roughly speaking
+approximately constant (0 . 78 per year) and the rate for terminal event was approximately
+0. 07 per year. These are the baseline rates in our data generating model tak ing using rates:
+Zλ 1(t) exp(Aβ1 +LβL) for the recurrent events process, and Zvλd(t) exp(Aβd +Lβd,L ) for time
+to death. Here, A andL are binary covariates drawn independently from Bernoulli distrib ution
+with success probability 0.5. Coeﬃcients are set to β1 =βd = − 0. 3 and βL =βd,L = 0. 3, and
+Z, the frailty, is a gamma-distributed random variable with mean 1 and vari anceθ. The power
+v is 1 or 0 to generate dependence between D and the recurrent events or not, respectively.
+Whenv = 1 the frailty introduces dependence between the recurrent e vents and death. A large
+variance introduces high dependence and when the variance is 0 then Z ≡ 1 and the two datagenerating processes are independent. Finally, the censoring ti me is given by ˜C ∼ Exp(λ ˜C) with
+λ ˜C =k ˜C/ 4.
+The results, using g(·) = 3√
+·, are evaluated at t = 3, denoting the number of years since
+the start of the observation at which the response is evaluated. We consi der both independent
+events and scenarios with shared random eﬀects with θ = {0. 5, 1, 2}. Additionally, diﬀerent
+censoring rates k ˜C = {1, 2} are analyzed. The obtained results for the case where v = 1 are
+summarized in Table 1, obtained through WA recurrent() in the mets R package (Holst et al.,
+7
+=============================
+ˆψt in (7) – (i) with Z ˆψt in (7) – (ii) without Z ˜ψt in (8)
+θ k ˜C A Mean SD SE Cov Mean SD SE Cov Mean SD SE Cov
+0. 5
+1
+0 0.770 0.023 0.023 0.941 0.772 0.024 0.025 0.955 0.776 0.028 0.029 0.953
+1 0.663 0.023 0.023 0.945 0.666 0.025 0.025 0.945 0.669 0.029 0.029 0.948
+0-1 0.106 0.031 0.031 0.950 0.106 0.035 0.035 0.953 0.107 0.040 0.040 0.952
+2
+0 0.756 0.029 0.030 0.911 0.763 0.031 0.032 0.941 0.776 0.040 0.040 0.946
+1 0.651 0.030 0.030 0.912 0.657 0.032 0.032 0.936 0.669 0.041 0.040 0.943
+0-1 0.106 0.041 0.042 0.949 0.106 0.044 0.045 0.947 0.107 0.058 0.057 0.945
+1
+1
+0 0.702 0.025 0.025 0.943 0.704 0.028 0.028 0.943 0.709 0.032 0.032 0.945
+1 0.605 0.025 0.024 0.938 0.607 0.027 0.027 0.944 0.611 0.032 0.031 0.946
+0-1 0.097 0.032 0.032 0.945 0.097 0.039 0.039 0.950 0.098 0.046 0.045 0.944
+2
+0 0.688 0.033 0.032 0.914 0.696 0.035 0.035 0.938 0.708 0.046 0.045 0.951
+1 0.593 0.032 0.032 0.908 0.600 0.035 0.034 0.927 0.611 0.045 0.044 0.942
+0-1 0.095 0.044 0.044 0.951 0.096 0.049 0.049 0.948 0.096 0.064 0.064 0.944
+2
+1
+0 0.604 0.026 0.027 0.945 0.607 0.030 0.030 0.949 0.611 0.035 0.036 0.951
+1 0.522 0.026 0.025 0.947 0.524 0.029 0.029 0.943 0.528 0.033 0.034 0.948
+0-1 0.081 0.032 0.033 0.957 0.083 0.042 0.042 0.950 0.083 0.048 0.049 0.952
+2
+0 0.590 0.034 0.034 0.911 0.598 0.038 0.038 0.938 0.611 0.049 0.050 0.950
+1 0.509 0.033 0.033 0.906 0.516 0.036 0.036 0.931 0.528 0.048 0.048 0.943
+0-1 0.081 0.044 0.045 0.955 0.082 0.051 0.052 0.951 0.083 0.068 0.069 0.947
+Table 1: Simulation results for the consistent estimator with high eﬃciency ˆψ t in the recurrent
+events setting with g(·) = 3√ ·, evaluated across diﬀerent values of θ and k ˜C. Two augmentation
+model speciﬁcations are considered: (i) including Z, and (ii) excluding Z. For ˆψ t, we report
+the mean across simulations (Mean), standard deviation (SD), empirical standard error (SE), and
+coverage at 95% conﬁdence level (Cov). Results for its component ˜ψ t (from Eq. 8) are shown for
+comparison. Each scenario is based on 5000 replications with a sample size of 1000.
+2016), see also https://github.com/alessandragni/PWW Aestimand. The estim ator in the table
+was derived using two augmentation model speciﬁcations: (i) a model that included ˜N (r− ),
+L, and Z for censoring augmentation and both L and Z for the mean ratio model, and (ii) a
+simpler model that included only ˜N (r− ) and L for censoring augmentation and only L for the
+mean ratio model. The estimation procedure was replicated 5000 times an d the sample size is
+set to 1000.
+We see that ˆψt has smaller standard errors than ˜ψt, reﬂecting eﬃciency gain from the augmentation. Furthermore, incorporating Z into the augmentation models leads to additional
+reductions in standard errors, indicating further eﬃciency gain by accounting for the heterogeneity. Across all scenarios, empirical standard deviations closely mat ched the average standard errors with coverage rates near the nominal 0.95 level. The standard e rrors increase with
+increasing θ and censoring rate, with a larger increase in ˜ψt than in ˆψt.
+5.1 Dependence
+We now contrast the PWW A approach and the EWW A approach. Speciﬁcally, we focus on how
+diﬀerent types of dependence between D and the recurrent events aﬀect the estimands. Indeed,
+one key challenge in this context is that early deaths result in shorte r risk periods for observing
+8
+=============================
+events when the recurrent events and the terminal event are negati vely correlated (their underlying hazards being positively correlated), which is often the case in practical settings. If we
+focus on situations with constant rates, the PWW A estimand, which nor malizes N (t ∧ TD) by
+TD ∧ t at the individual level, eﬀectively accounts for this challenge, hi ghlighting more diﬀerences as the dependence between events and survival time increas es, in contrast to the EWW A
+estimand, that is the ratio of exposure-weighted event rates, E {N (TD ∧ t)}/ E {TD ∧ t}.
+We ﬁrst considered a scenario corresponding to the HF-Action trial se tting, as used in the
+previous simulations. We refer to this as scenario (a). We then intr oduced two alternative
+scenarios: (b) the baseline hazard for the recurrent events is piec ewise constant with values 0.5
+for t ≤ 1 and 0.89 for 1 < t ≤ 4. 31, and (c) the baseline hazard for the recurrent events is
+piecewise constant with values 2.5 for t ≤ 1 and 0.29 for 1 < t ≤ 4. 31. The hazard for the
+terminal event is kept the same as in the HF-Action setting. In all scen arios, we varied the
+event rates using the scaling factor sD = {1, 4} for the terminal event. As described above,
+we consider two diﬀerent types of dependence in the data: v = 1 and v = 0. In both cases,
+we augment with ˜N (r− ), L and Z. We focus on t = 3, k ˜C = 1, θ = {1, 2}, β1 = βd = − 0. 3
+and βL = βd,L = 0. 3, replicating the estimation procedure 5000 times. Results for the c ausal
+contrast (0-1) are shown in Table 2.
+Generally, when v = 0, that is, the frailty only aﬀects the intensity of the recurrent e vents, the
+EWW A is more powerful than the PWW A. On the other hand, when the frail ty is fully shared
+across all event intensities (v = 1) then the PWW A is generally more powerful than the EWW A
+especially with increasing value of the variance θ of the frailty variable. Also, an early high
+recurrent event rate (scenario (c)) favors the PWW A compared to th e EWW A in the case where
+there is dependence between the two processes ( v = 1). Generally, increasing the rate of death
+means a drop in power for both procedures, except in scenario (c) wi th v = 1 and θ = 2, where
+the PWW A has a (slight) increase in power while the power still dr ops for the EWW A.
+We also examine the null case β1 = βd = 0, assuming no causal eﬀect of the treatment;
+results are reported in Web Table 3. In all scenarios, both estimators ha ve a power at the
+nominal level of 0.05, as expected.
+6 HF-Action randomized controlled trial
+We illustrate our proposal using data from the HF-Action randomized control led trial (O’Connor
+et al., 2011), a study aimed at investigating the eﬀect of exercise traini ng (treatment) compared
+to usual care in patients aﬀected by chronic heart failure (HF) due to s ystolic dysfunction.
+More speciﬁcally, the objective was to determine whether aerobic- type exercise training reduces
+all-cause hospitalization and improves quality of life. The study was c onducted as a multicenter
+covariate stratiﬁed block-randomized study, with strata given by c enters and heart failure etiology (ischemic vs non-ischemic). We here consider only those patient s with the ischemic etiology
+(500 patients in each arm), and augmented our estimator using the covariate s: sex, center, age,
+beck depression (score), and previous heart hospitalizations in 6 mont hs prior to study (at baseline). The estimated mean number of hospitalizations along with 95% conﬁd ence intervals are
+shown in Figure 2 for the two treatment arms that do not show a signiﬁcan t eﬀect of exercise
+training. However, survival improved in the treatment group (HR 0 . 72, 95% CI (0 . 52, 1. 01)),
+making the interpretation of the mean number of hospitalizations subtl e, since a prolonged life
+span creates more opportunities for recurrent hospitalizations. This motivates us to use instead
+the PWW A estimand. For this application, we took g(·) as the identity and thus consider the
+eﬀect of exercise training on the mean number of hospitalizations per y ear before the terminal
+event over the time window [0 ,t ] years, with t = 0. 5,..., 3. 9. The estimate is shown in Figure
+3, left panel.
+We see from Figure 3, left panel, that the mean number of hospitalizations per year before the
+terminal event is roughly constant over time but at a lower level in t he exercise training arm
+than in the control arm. At some of the time-points there is suﬃcient e vidence to reject the
+null hypothesis, allowing us to conclude that treatment strategies have a statistically signiﬁcant
+9
+=============================
+PWW A EWW A
+v θ s D Mean SD SE Power Mean SD SE Power
+(a)
+1
+1 1 0.098 0.032 0.032 0.864 0.204 0.068 0.067 0.864
+4 0.084 0.035 0.035 0.680 0.152 0.060 0.059 0.737
+2 1 0.082 0.032 0.033 0.706 0.178 0.077 0.077 0.637
+4 0.070 0.034 0.034 0.538 0.111 0.060 0.059 0.457
+0
+1 1 0.096 0.032 0.032 0.854 0.241 0.077 0.074 0.900
+4 0.079 0.034 0.033 0.661 0.239 0.081 0.080 0.849
+2 1 0.080 0.032 0.033 0.688 0.240 0.097 0.096 0.709
+4 0.066 0.033 0.033 0.505 0.239 0.103 0.102 0.646
+(b)
+1
+1 1 0.091 0.033 0.033 0.801 0.187 0.066 0.065 0.819
+4 0.070 0.036 0.035 0.512 0.124 0.055 0.055 0.619
+2 1 0.075 0.033 0.033 0.621 0.160 0.073 0.075 0.574
+4 0.059 0.035 0.034 0.410 0.089 0.055 0.054 0.382
+0
+1 1 0.090 0.032 0.032 0.801 0.226 0.074 0.073 0.873
+4 0.064 0.034 0.033 0.487 0.203 0.075 0.077 0.761
+2 1 0.075 0.032 0.033 0.628 0.227 0.095 0.094 0.676
+4 0.054 0.032 0.033 0.366 0.204 0.100 0.099 0.549
+(c)
+1
+1 1 0.122 0.031 0.032 0.975 0.318 0.089 0.087 0.957
+4 0.135 0.034 0.035 0.973 0.325 0.097 0.096 0.926
+2 1 0.105 0.033 0.034 0.888 0.296 0.107 0.108 0.790
+4 0.115 0.035 0.036 0.904 0.262 0.105 0.105 0.713
+0
+1 1 0.118 0.031 0.032 0.963 0.347 0.092 0.090 0.973
+4 0.132 0.035 0.035 0.968 0.446 0.111 0.110 0.986
+2 1 0.100 0.034 0.035 0.826 0.348 0.116 0.117 0.853
+4 0.111 0.036 0.037 0.867 0.448 0.141 0.142 0.895
+Table 2: Results comparing PWW A and EWW A estimands across diﬀerent si mulation settings
+(a–b-c), dependence structures, and scaling factors, setting β1 = βd = − 0. 3. For each estimand,
+we report the average estimated causal eﬀect for the contrast (0-1) (Mean) , the standard deviation
+(SD), the empirical standard error (SE) and observed power, compute d testing the null hypothesis
+of no causal contrast between groups, using a signiﬁcance level of 0.05. The sample size is set to
+1000 and the estimation procedure is replicated 5000 times.
+10
+=============================
+0.5 1.0 1.5 2.0 2.5 3.0 3.5 4.0
+0.0 0.5 1.0 1.5 2.0 2.5 3.0
+Time (years)
+E[N(t ∧ TD)]
+usual care
+trainingFigure 2: HF-Action randomized controlled trial . Graphical visualization of E {N (t ∧ TD)} (and
+95% conﬁdence intervals) over 7 semesters.
+0.5 1.0 1.5 2.0 2.5 3.0 3.5 4.0
+0.5 0.6 0.7 0.8 0.9 1.0 1.1 1.2
+Time (years)
+PWWA estimand
+*** ** *
+*** ** *
+usual care
+training
+(i) PWW A estimand.
+0.5 1.0 1.5 2.0 2.5 3.0 3.5 4.0
+0.5 0.6 0.7 0.8 0.9 1.0 1.1 1.2
+Time (years)
+EWWA estimand
+usual care
+training
+(ii) EWW A estimand.
+Figure 3: HF-Action randomized controlled trial . Graphical visualization of PWW A and EWW A
+estimands (and their 95% conﬁdence intervals) over 7 semesters. Ast erisks indicate a p-value < 0. 05
+for the test with null hypothesis “no diﬀerence among usual care and tr aining”.
+11
+=============================
+impact, and exercise training should be preferred.
+We also estimated the EWW A, shown in Figure 3, right panel, which reve als notable diﬀerences between the two estimands in this study. The EWW A, which c ompares the average events
+with restricted mean survival for those in training versus those re ceiving usual care, shows no
+signiﬁcant diﬀerence (Table 3) However, when employing the PWW A, a signiﬁcant diﬀerence
+emerges, particularly for time points beyond two years. This highligh ts the potential long-term
+beneﬁts of the training versus the usual care, that can be better capt ured by an individual-level
+estimand such as the PWW A.
+t = 2. 3 t = 3. 3 t = 3. 9
+Est (SE) p-val Est (SE) p-val Est (SE) p-val
+Numerator
+usual care (0) 1.584 (0.104) 0 2.212 (0.137) 0 2.545 (0.164) 0
+training (1) 1.474 (0.109) 0 1.998 (0.150) 0 2.371 (0.200) 0
+Diﬀerence (0 - 1) 0.110 (0.150) 0.463 0.214 (0.203) 0.291 0.175 (0.259) 0.500
+Denominator
+usual care (0) 2.146 (0.020) 0 2.979 (0.035) 0 3.458 (0.046) 0
+training (1) 2.201 (0.016) 0 3.076 (0.030) 0 3.581 (0.040) 0
+Diﬀerence (0 - 1) -0.055 (0.026) 0.033 -0.097 (0.046) 0.036 -0.124 (0.061) 0.042
+Ratio (EWW A) Diﬀerence (0 - 1) 0.068 (0.070) 0.329 0.093 (0.068) 0.174 0.074 (0.075) 0.322
+Table 3: HF-Action randomized controlled trial . Results for the EWW A estimand. Numerator,
+mean number of recurrent events up to time t and is computed through Ghosh-Lin IPCW Coxtype model. Denominator, RMST and is computed through IPCW regression . Est, respective
+estimate; SE, standard error.
+7 Discussion
+In this work, we investigated the patient-weighted while-alive es timand within a nonparametric
+framework, addressing the presence of right-censoring to reﬂect r eal-world scenarios where patients may drop out. We derived the eﬃcient inﬂuence function and proposed two estimators.
+The ﬁrst estimator is fully eﬃcient in theory. While its performan ce can be readily assessed
+through simulation studies in the speciﬁc case of the illness-death model, practical challenges
+arise in the broader context of recurrent events. Indeed, the full y eﬃcient estimator involves conditional hazard functions that depend on a history unique to each patien t, resulting in high risk
+of misspeciﬁcation of the needed working models. To mitigate this pr oblem, we also proposed
+a feasible estimator. While it allows for potential misspeciﬁcation of the conditional hazard
+functions that depends on patient’s history, it remains consistent as long as both the propensity score and the censoring model are correctly speciﬁed. Moreove r, it is expected to achieve
+high eﬃciency and, importantly, is guaranteed to outperform the standar d IPWCC estimator in
+terms of eﬃciency. This estimator, applied to the recurrent even ts setting, demonstrates good
+performance in simulations. Furthermore, two real-world randomized trials showcased the utility of the patient-weighted while-alive approach, highlighting its p ractical relevance in diverse
+clinical contexts when compared to other state-of-the-art methods. Indeed, a key advantage
+of this method is its ability to account for the time each patient remai ns alive, instead of the
+average one, enabling to accurately capture its dynamic relationship w ith recurrent events and
+treatment eﬀects.
+It is of interest to study summary measures other than the mean of the p atient-weightedwhile-alive distribution, as this distribution is typically righ t-skewed. Such measures could
+include speciﬁc quantiles; however, this is left for future wor k.
+12
+=============================
+Competing interests
+No competing interest is declared.
+Data availability
+The HF-Action study data analyzed in Section 6 that support the ﬁndings of this study are
+available from the Biologic Specimen and Data Repository Information Coord inating Center (BioLINCC) of the National Heart, Lung, and Blood Institute. Restrictions apply to the availability
+of these data, which were used under license for this study. The col orectal cancer dataset analyzed in Web Appendix D is instead available at https://github.com/alessandragni/PWW Aestimand.
+Online Supporting Information
+With this paper are also available: Web Appendix A (referenced in Se ction 3.1), Web Appendix
+B (referenced in Section 4), Web Appendix C (referenced in Secti on 5), Web Appendix D
+(referenced in Section 1) and Web Table 3 (referenced in Section 5.1) . A demonstration version
+of the code used in the paper is available at https://github.com/alessan dragni/PWW Aestimand.
+Acknowledgements
+The HF-Action trial data were kindly made available by the Biologic Speci men and Data Repository Information Coordinating Center (BioLINCC) of the National Heart, Lung, and Blood
+Institute.
+A Diﬀerent representation of D∗
+ψ (P ; 0)
+The observed data eﬃcient inﬂuence function can be expressed in d iﬀerent ways:
+D∗
+ψ (P ;O) =
+I (A =a)
+P (A =a |L)
+{
+Yt − Ht(P ;L)
+}
++Ht(P ;L) − ψt(P )
+−
+∫
+[bt(P ;Z) − E {bt(P ;Z)|Gr(Z)}]dM ˜C{r|Gr(Z)}
+K{r|Gr(Z)} (A1)
+=ω (A,L )Ht(P ;L) +bt(P ;Z) − ψt(P )
+−
+∫
+[bt(P ;Z) − E {bt(P ;Z)|Gr(Z)}]dM ˜C{r|Gr(Z)}
+K{r|Gr(Z)} , (A2)
+The full data EIF can be written as in (3) and it forms the basis for constr ucting estimating
+equations by inverse probability weighting it and adding elements f rom the so-called augmentation space Γ A =
+{
+ht(r;Gr(Z)) :
+∫
+ht(r;Gr(Z))dM ˜C{r|Gr(Z)}/K {r|Gr(Z)}
+}
+(AIPWCC), see
+Tsiatis (2006):
+ϕ(P ;O) =
+δDD∗
+ψ (P ;Z)
+K{TD,G TD (Z)} +
+∫
+ht(r;Gr(Z))dM ˜C{r|Gr(Z)}
+K{r|Gr(Z)} . (A3)
+By varying the element in the augmentation space gives a class of inﬂuen ce functions deﬁned
+byD∗
+ψ (P ;Z) with the eﬃcient one being
+− Π
+( δDD∗
+ψ (P ;Z)
+K{TD,G TD (Z)}
+⏐
+⏐
+⏐
+⏐Γ A
+)
+13
+=============================
+corresponding to ht(r;Gr(Z)) = E {D∗
+ψ (P ;Z)|Gr(Z)} with (A3) then giving D∗
+ψ (P ;O). As
+we have argued in Section 4, this optimal choice leads in general to an intr actable estimator,
+however. We will therefore seek an optimal solution in a restricted class of inﬂuence function
+in order to obtain a feasible estimator with high eﬃciency. In fact, it is guaranteed to have
+superior performance compared to the standard IPWCC estimator.
+References
+Akacha, M., B. Binkowitz, F. Bretz, A. Fritsch, P. Hougaard, A. Jahn-Eime rmacher, F. Mendolia, H. Ravn, J. Roger, P. Schl¨ omer, et al. (2018). Request for chmp quali ﬁcation opinion:
+clinically interpretable treatment eﬀect measures based on recur rent event endpoints that
+allow for eﬃcient statistical analyses. Recurrent Event Qualiﬁcation Opinion Consortium.
+Accessed January 31 , 2024.
+Andersen, P. K., O. Borgan, R. D. Gill, and N. Keiding (2012). Statistical models based on
+counting processes. Springer Science & Business Media.
+Andersen, P. K. and R. D. Gill (1982). Cox’s regression model for countin g processes: A large
+sample study. The Annals of Statistics 10 (4), 1100–1120.
+Baer, B. R., R. L. Strawderman, and A. Ertefaie (2023). Causal inference for the expected number of recurrent events in the presence of a terminal event. arXiv p reprint arXiv:2306.16571.
+Cook, R. J. and J. F. Lawless (1997). Marginal analysis of recurrent events an d a terminating
+event. Statistics in medicine 16 (8), 911–924.
+Cortese, G. and T. H. Scheike (2022). Eﬃcient estimation of the marginal mean of recurrent
+events. Journal of the Royal Statistical Society Series C: Applied Statis tics 71 (5), 1787–1821.
+Fay, M. P. and F. Li (2024). Causal interpretation of the hazard ratio in randomi zed clinical
+trials. Clinical Trials 21 (5), 623–635.
+Fine, J. P., H. Jiang, and R. Chappell (2001). On semi-competing risks dat a. Biometrika 88 (4),
+907–919.
+Ghosh, D. and D. Lin (2000). Nonparametric analysis of recurrent events and de ath. Biometrics 56 (2), 554–562.
+Gray, R. J. (1988). A class of k-sample tests for comparing the cumulative incidence of a
+competing risk. The Annals of Statistics 16 (3), 1141–1154.
+Holst, K. K., T. H. Scheike, and J. B. Hjelmborg (2016). The liability thre shold model for
+censored twin data. Computational Statistics and Data Analysis 93 , 324–335.
+Imbens, G. W. and D. B. Rubin (2015). Causal inference in statistics, social, and biomedical
+sciences. Cambridge university press.
+Kennedy, E. H. (2022). Semiparametric doubly robust targeted double machi ne learning: a
+review. arXiv preprint arXiv:2203.06469.
+Laan, M. J. and J. M. Robins (2003). Uniﬁed methods for censored longitudinal data and
+causality. Springer.
+Lin, D. Y. and L.-J. Wei (1989). The robust inference for the cox proportional hazards model.
+Journal of the American statistical Association 84 (408), 1074–1078.
+14
+=============================
+Lin, D. Y., L.-J. Wei, I. Yang, and Z. Ying (2000). Semiparametric regression f or the mean
+and rate functions of recurrent events. Journal of the Royal Statistical Society: Series B
+(Statistical Methodology) 62 (4), 711–730.
+Lipkovich, I., B. Ratitch, and C. H. Mallinckrodt (2020). Causal inferen ce and estimands in
+clinical trials. Statistics in Biopharmaceutical Research 12 (1), 54–67.
+Liu, L., R. A. Wolfe, and X. Huang (2004). Shared frailty models for recurrent e vents and a
+terminal event. Biometrics 60 (3), 747–756.
+Mao, L. (2023). Nonparametric inference of general while-alive estimands for r ecurrent events.
+Biometrics 79 (3), 1749–1760.
+Mao, L. and D. Lin (2016). Semiparametric regression for the weighted composite endpoint of
+recurrent and terminal events. Biostatistics 17 (2), 390–403.
+O’Connor, C. M., R. J. Mentz, and D. J. Whellan (2011, October). Covariate adjustment in
+heart failure randomized controlled clinical trials: a case analysis of t he hf-action trial. Heart
+failure clinics 7 , 497–500.
+Pearl, J., M. Glymour, and N. P. Jewell (2016). Causal inference in statistics: A primer . John
+Wiley & Sons.
+Prentice, R. L., B. J. Williams, and A. V. Peterson (1981). On the regressi on analysis of
+multivariate failure time data. Biometrika 68 (2), 373–379.
+Roger, J. H., D. J. Bratton, B. Mayer, J. J. Abellan, and O. N. Keene (2019). Tr eatment
+policy estimands for recurrent event data using data collected afte r cessation of randomised
+treatment. Pharmaceutical Statistics 18 (1), 85–95.
+Rytgaard, H. C. and M. J. van der Laan (2024). Nonparametric eﬃcient causal estimati on of
+the intervention-speciﬁc expected number of recurrent event s with continuous-time targeted
+maximum likelihood and highly adaptive lasso estimation. arXiv prepri nt arXiv:2404.01736.
+Schaubel, D. E. and M. Zhang (2010). Estimating treatment eﬀects on the m arginal recurrent
+event mean in the presence of a terminating event. Lifetime data analysis 16 , 451–477.
+Schmidli, H., J. H. Roger, and M. Akacha (2023). Estimands for recurrent eve nt endpoints in
+the presence of a terminal event. Statistics in Biopharmaceutical Research 15 (2), 238–248.
+Tsiatis, A. A. (2006). Semiparametric theory and missing data , Volume 4. Springer.
+Van der Vaart, A. W. (2000). Asymptotic statistics , Volume 3. Cambridge university press.
+Wei, J., T. M¨ utze, A. Jahn-Eimermacher, and J. Roger (2023). Properties of two while-alive
+estimands for recurrent events and their potential estimators. Statistics in Biopharmaceutical
+Research 15 (2), 257–267.
+Wei, L.-J., D. Y. Lin, and L. Weissfeld (1989). Regression analysis of multiv ariate incomplete
+failure time data by modeling marginal distributions. Journal of the American statistical
+association 84 (408), 1065–1073.
+15
+=============================
+Supplementary Materials for “Nonparametric estimation of t he
+Patient Weighted While-Alive Estimand”
+Alessandra Ragni 1, ∗ , Torben Martinussen 2, ∗∗ and Thomas Scheike 2, ∗∗∗
+1MOX, Department of Mathematics, Politecnico di Milano
+2Section of Biostatistics, University of Copenhagen, Copenhagen, Denmark
+∗ alessandra.ragni@polimi.it, ∗∗ tma@sund.ku.dk, ∗∗∗ thsc@sund.ku.dk
+A Web Appendix A
+Computation of the EIF with right-censored data in the illness-death set ting
+Following Chapters 7.1 and 9.3 in Tsiatis (2006), introduce a coarsening v ariable C, i.e., a continuous
+random variable equal to the censoring time when ˜C <T1 ∧ TD or T1 < ˜C ≤ TD, and equal to ∞
+when the data is uncensored. Let τ be a time horizon chosen such that there exists ϵ >0 with
+P ( ˜C >τ)>ϵ> 0. Then ∀r ∈ [0,τ ], we deﬁne a many-to-one function of the full data
+Gr(Z) =
+
+
+
+
+
+(T1 ∧ TD ≥ r,X ) if ( ˜T1 = ˜TD = ˜C,δ 1 = 0,δ D = 0)
+(δ1 = 1,T 1<r ≤ TD,T 1,X ) if ( ˜T1 =T1, ˜TD = ˜C,δ 1 = 1,δ D = 0)
+(T1 ∧ TD,δ 1,T D,X ) if full-data case ( r = ∞ )
+(1)
+where the ﬁrst case corresponds to “censored before any event”, while the second one to “nonterminal event then censored prior to terminal event”. This leads t o a situation of monotone
+coarsening since Gr(Z) ⊆ Gr′(Z) for r > r′. The observed data may now be expressed as O =
+{C,G C(Z)}.
+The full-data EIF D∗
+ψ (P ;Z) may be mapped into the observed-data one D∗
+ψ (P ;O) by the linear
+operator that transforms terms of the EIF aﬀected by coarsening (because observed) and leaves
+unchanged terms that are functions of the full data, giving (by Theorems 10.1 and 10.4 in Tsiatis
+(2006))
+I (A =a)
+P (A =a |L) ·
+[
+at(P ;O) − Ht(P ;L)
+]
++Ht(P ;L) − ψt(P ).
+where
+at(P ;O) = δDat(P ;Z)
+K ˜C{ ˜TD;G ˜TD
+(Z)}
++
+∫ E
+[
+at(P ;Z) |Gr(Z)
+]
+K ˜C{r;Gr(Z)} dM ˜C{r;Gr(Z)} (2)
+being K ˜C{r;Gr(Z)} = P ( ˜C > r|Gr(Z)) = exp {−
+∫r
+0 λ ˜C{s;Gs(Z)}ds} the conditional survival
+function and dM ˜C{r;Gr(Z)} =dN ˜C(r) − I ( ˜TD ≥ r)dΛ ˜C{r;Gr(Z)} the increment of the censoring
+martingale where Λ ˜C{r;Gr(Z)} =
+∫r
+0 λ ˜C{s;Gs(Z)}ds and N ˜C(r) = I ( ˜TD ≤ r,δ D = 0). We aim to
+1
+=============================
+compute
+at(P ;O) = g(Y (1)
+t ) ·δD
+K ˜C{ ˜TD;G ˜TD
+(Z)}
++
+∫
+E
+[
+g(Y (1)
+t )
+⏐
+⏐Gr(Z)
+]dM ˜C{r;Gr(Z)}
+K ˜C{r;Gr(Z)}
+= g(Y (1))
+t ·δD
+K ˜C{ ˜TD;G ˜TD
+(Z)}
++
+∫ ˜T1
+0
+E
+[
+g(Y (1)
+t )
+⏐
+⏐(T1 ∧ TD ≥ r,X )
+]
+·dM ˜C{r; (T1 ∧ TD ≥ r,X )}
+K ˜C{r; (T1 ∧ TD ≥ r,X )} +δ1
+∫ ˜TD
+˜T1
+E
+[
+g(Y (1)
+t )
+⏐
+⏐(δ1 = 1,T 1<r ≤ TD,T 1,X )
+]
+·dM ˜C{r; (δ1 = 1,T 1<r ≤ TD,T 1,X )}
+K ˜C{r; (δ1 = 1,T 1<r ≤ TD,T 1,X )} (3)
+where the ﬁrst equality is given by result in Eq.(2) and the second on e is due to monotone coarsening
+in Eq. (1). The expectations within the two integrals may be compute d separately. For ease of
+notation, the conditioning with respect to X will be omitted in the following. Moreover, we recall
+data are observed in the interval [0 ,τ ], where τ refers to the end of the study. For the ﬁrst integral
+in [0, ˜T1], we get
+E
+[ I (T1 ≤ t,δ 1 = 1)
+g(TD ∧ t)
+⏐
+⏐(T1 ∧ TD ≥ r)
+]
+=
+∫ ∫ I (t1 ≤ t,δ 1 = 1)
+g(tD ∧ t)
+P (T1 =t1,T D =tD,T 1 ≥ r,T D ≥ r)
+P (T1 ≥ r,T D ≥ r) dt1dtD
+= I (r ≤ t)
+∫ τ
+r
+∫ tD
+r
+I (t1 ≤ t,δ 1 = 1)
+g(tD ∧ t)
+P (T1 =t1,T D =tD)
+P (T1 ≥ r,T D ≥ r) dt1dtD
+= I (r ≤ t)
+∫ τ
+r
+1
+g(tD ∧ t)
+∫ tD∧t
+r
+f (t1,t D)
+S(r,r ) dt1dtD
+= I (r ≤ t)
+∫ τ
+r
+1
+g(tD ∧ t)
+∫ tD∧t
+r
+S(t1,t 1)λ 01(t1)λ 1D(tD |t1) exp
+{
+−
+∫tD
+t1
+λ 1D(u |t1)du
+}
+S(r,r ) dt1dtD
+= I (r ≤ t)
+exp
+{
+− Λ. (r)
+}
+∫ τ
+r
+1
+g(tD ∧ t)
+∫ tD∧t
+r
+exp
+{
+− Λ. (t1)
+}
+λ 01(t1)λ 1D(tD |t1)
+·exp
+{
+−
+∫ tD
+t1
+λ 1D(u |t1)du
+}
+dt1dtD
+= I (r ≤ t)
+exp
+{
+− Λ. (r)
+}
+[ ∫ t
+r
+∫ t
+t1
+1
+g(tD) exp
+{
+−
+∫ tD
+t1
+dΛ 1D(u |t1)
+}
+dΛ 1D(tD |t1)
+·exp
+{
+− Λ. (t1)
+}
+dΛ 01(t1)+
++ 1
+g(t)
+∫ τ
+r
+∫ τ
+t1∨t
+exp
+{
+−
+∫ tD
+t1
+dΛ 1D(u |t1)
+}
+dΛ 1D(tD |t1) exp
+{
+− Λ. (t1)
+}
+dΛ 01(t1)
+]
+where for fourth equality we used Eq. (4), in ﬁfth equality we used E q. (5), and in sixth equality
+we changed the order of integration (where max {a,b } =a ∨ b). For the second integral in [ ˜T1, ˜TD],
+2
+=============================
+we get
+E
+[ I (T1 ≤ t,δ 1 = 1)
+g(tD ∧ t)
+⏐
+⏐(δ1 = 1,T 1<r ≤ TD,T 1)
+]
+=
+∫ ∫ I (t1 ≤ t)I (t1 ≤ tD)
+g(tD ∧ t) P (T1 =t1,T D =tD |T1,T 1<r,T D ≥ r)dt1dtD
+= I (r<t )
+∫ τ
+r
+1
+g(tD ∧ t) P (TD =tD |T1,T D ≥ r)dtD+
++ I (r ≥ t)I (T1 ≤ t)
+∫ τ
+r
+1
+g(t) P (TD =tD |T1,T D ≥ r)dtD
+= I (r<t )
+∫ τ
+r
+1
+g(tD ∧ t) exp
+{
+−
+∫ tD
+r
+dΛ 1D(v |T1)
+}
+dΛ 1D(tD |T1)+
++ I (r ≥ t)I (T1 ≤ t)
+∫ τ
+r
+1
+g(t) exp
+{
+−
+∫ tD
+r
+dΛ 1D(v |T1)
+}
+dΛ 1D(tD |T1)
+where for last equality we employed the following result
+P (TD =tD |T1 =u,T D >r ) = λ 1D(tD |u) exp
+{
+−
+∫ tD
+r
+λ 1D(v |u)dv
+}
+.
+which follows from the fact that transition probabilities in an illnes s-death model are known and
+can be expressed in terms of the hazards of the transitions Putter et al . (2007). Summing up these
+two terms within Eq. (3), we get the desired result.
+Computation of Ht(P ; L) in the illness-death setting
+Letf (t1,t D) be the joint density of T1 andTD in the upper wedge 0 <t 1 ≤ tD,f∞ (tD) the density
+of TD along t1 = +∞ for tD > 0, and S(t1,t D) the bivariate survival function of T1 and TD in the
+upper wedge Xu et al. (2010). Following Xu et al. (2010); Lee et al. (2015); Zhang et al. ( 2024), it
+can be proven that
+f (t1,t D) = lim
+∆ → 0
+lim
+δ→ 0
+P (T1 ∈ [t1,t 1 +δ),T D ∈ [tD,t D + ∆))
+∆ ·δ
+=S(t1,t 1)λ 01(t1)λ 1D(tD |t1) exp
+{
+−
+∫ tD
+t1
+λ 1D(u |t1)du
+}
+(4)
+where
+S(t,t ) = exp
+{
+− [Λ 01(t) + Λ 0D(t)]
+}
+:= exp
+{
+− Λ. (t)
+}
+. (5)
+Employing these results, the expectation Ht(P ;L) = E
+[
+g(Y (1)
+t )
+⏐
+⏐A =a,L
+]
+can be computed as
+3
+=============================
+follows:
+E
+[ I (T1 ≤ t,δ 1 = 1)
+g(TD ∧ t)
+⏐
+⏐A =a,L
+]
+=
+∫ ∫ I (t1 ≤ t,δ 1 = 1)
+g(tD ∧ t) f (t1,t D |A =a,L )dt1dtD
+=
+∫ ∫ I (t1 ≤ t)I (t1 ≤ tD)
+g(tD ∧ t) exp
+{
+− Λ. (t1 |A =a,L )
+}
+λ 01(t1 |A =a,L )
+·λ 1D(tD |t1,A =a,L ) exp
+{
+−
+∫ tD
+t1
+λ 1D(u |t1,A =a,L )du
+}
+dt1dtD
+=
+∫ t
+0
+∫ ∞
+t1
+1
+g(tD ∧ t) exp
+{
+−
+∫ tD
+t1
+λ 1D(u |t1,A =a,L )du
+}
+λ 1D(tD |t1,A =a,L )dtD
+·exp
+{
+− Λ. (t1 |A =a,L )λ 01(t1 |A =a,L )
+}
+dt1
+where for the second equality we used Eq. (4-5) and in third equality i ndicator functions were
+employing for setting up the extremes of integrations and terms hav e been reordered.
+4
+=============================
+B Web Appendix B
+Proof of Theorem 4.1
+Let η = (θT,γ T )T suppressing the dependency of time in the notation, and denote the p ropensity
+score model by
+P n(A = 1|L) = π (L) = eα TL/ (1 +eα TL) (here letting L include an intercept term)
+withαn denoting the MLE of α . The proposed estimator is ˆψt =ψt(ˆη), where we choose ˆη so that
+the variance of ˆψt(η) is minimized at ˆη. For ﬁxed η, we have
+ˆψt(η) = P n
+[
+δDbt(Pn;Z)
+Kn{TD} +ωn(A,L )θTL +
+∫
+γT (r)Wr
+dMn
+˜C{r}
+Kn{r}
+]
+,
+which, following (Bang and Tsiatis, 2000), can be rewritten as
+n1/ 2{ ˆψt(η) − ψt} = n1/ 2P n
+[
+bt(Pn;Z) +ωn(A,L )θTL − ψt
+]
++n1/ 2P n
+[ ∫ {
+γT (r)(Wr − Wr) −
+(
+bt(Pn;Z)
+− P n
+I( ˜TD ≥ r)δDbt(Pn;Z)
+Sn(r)Kn(TD)
+)} dM ˜C(r)
+K(r)
+]
++op(1)
+= n1/ 2P n
+[
+bt(P ;Z) +ω (A,L )θTL − ψt
+]
++ {E DαV (α )}n1/ 2{αn − α }
++n1/ 2P n
+[ ∫ {
+γT (r)(Wr − wr) −
+(
+bt(P ;Z)
+− E(bt(P ;Z)|TD ≥ r)
+)} dM ˜C(r)
+K(r)
+]
++op(1)
+= Bn
+1 +Bn
+2 +Bn
+3 +op(1),
+where Wr = {P nJrWr}/ {P nJr}, Jr = I(r ≤ ˜TD), V (α ) = bt(Pn;Z) +ωn(A,L )θTL − ψt and wr is
+the limit in probability of Wr. Furthermore, n1/ 2{αn − α } =n− 1/ 2 ∑
+iϕα (Ai,L i) +op(1) with
+ϕα (A,L ) = −E[{A − π (L)}2LLT ]− 1L{A − π (L)}
+the inﬂuence function corresponding to the estimator αn. The two ﬁrst terms on the right hand
+side of the latter display are independent of the third term. Also, as ymptotically, var(Bn
+2 ) =
+− E (Bn
+1Bn
+2 ) so that var( Bn
+1 +Bn
+2 ) = var(Bn
+1 ) − var(Bn
+2 ), which shows that we get a more eﬃcient
+estimator by estimating the propensity score. Asymptotically, the v ariance of n1/ 2{ ˆψt(η) − ψt} is
+var(Bn
+1 ) + var(Bn
+3 ) − var(Bn
+2 ) with the latter term not depending on η. Thus, the optimal θ is found
+by minimizing
+E{(bt(P ;Z) +ω (A,L )θTL − ψt)2}
+giving
+θt = E {ω (A,L )2LLT }− 1E {bt(Z)ω (A,L )L}
+and we can further exploit that
+E {bt(Z)ω (A,L )L} = E
+{δDbt(Z)ω (A,L )L
+K(TD)
+}
+.
+Using martingale calculus, one similarly ﬁnds that the optimal γt(r) is the one that solves
+0 = E
+[{
+γT (r)(Wr − Wr) − (bt(P ;Z) − E(bt(P ;Z)|TD ≥ r))
+}
+(Wr − Wr)TJr
+dΛ ˜C(r)
+K2(r)
+]
+,
+5
+=============================
+with Jr = I(r ≤ ˜TD) the at risk indicator. This leads to the optimal
+γt(r) = E
+{
+(Wr − Wr)(Wr − Wr)TJr
+}− 1
+E
+{
+bt(P ;Z)(Wr − Wr)Jr
+}
+.
+Let ˆη denote this optimalη and let ˆψt =ψt(ˆη). It follows by simple calculations that n1/ 2{ ˆψt(η)−ψt}
+andn1/ 2{ ˆψt − ψt} has the same limiting distribution because of the censoring and prope nsity score
+models being correctly speciﬁed. The inﬂuence function of ˆψt is
+ϕψ (P,O ) =δDbt(P ;Z)
+K(TD) +ω (A,L )θTL − ψt + {E DαV (α )}ϕα (A,L )
++
+∫ {
+γT (r)(Wr − wr) + E(bt(P ;Z)|TD ≥ r)
+}dM ˜C(r)
+K(r) (6)
+This concludes the proof. □
+We now outline how to use the same estimation strategy as above in the se tting where the treatment
+is not randomized and where censoring is diﬀerent from simple random c ensoring. However, it
+requires that we correctly specify the propensity score model π (L) and the censoring model. We
+consider a situation in which we have independent censoring, given X = (A,L T )T and where the
+censoring hazard is given by λ ˜C(r|X) = XTβ (r). We use the Aalen least squares estimator ˆB(r), see
+(Martinussen and Scheike, 2006), to estimate the cumulative regressi on function B(r) =
+∫r
+0 β (s)ds.
+For ﬁxed η, we have
+ˆψt(η) = P n
+[
+δDbt(Pn;Z)
+Kn{TD|X} +ωn(A,L )θTL +
+∫
+γT (r)Wr
+dMn
+˜C{r|X}
+Kn{r|X}
+]
+,
+and we are seeking ˆη so that the variance of ˆψt(η) is minimized at ˆη. The optimal θ turns out to be
+unchanged except that we need to use Kn(TD|X) instead of Kn(TD) in the ﬁnal expression for the
+optimal θ to take into account that the censoring depends on X. We now sketch how to ﬁnd the
+optimal γ(r). Let Yr be the matrix with ith row JirXT
+i . Using a Taylor expansion we then have
+δDbt(Pn;Z)
+Kn{TD|X} = δDbt(Pn;Z)
+K{TD|X} + δDbt(Pn;Z)XT
+Kn{TD|X}
+∫
+Jr
+(
+YT
+r Yr
+) − 1
+YT
+r d⃗M ˜C(r|⃗X)
+plus a lower order term. We use the notation ⃗M ˜C for the (n× 1) vector consisting of the n individual
+censoring martingale terms, and similarly with ⃗X. Also,
+δDbt(Pn;Z)
+K{TD|X} =bt(Pn;Z) −
+∫
+bt(Pn;Z)dM ˜C(r|X)
+K{r|X}
+which gives
+P n
+δDbt(Pn;Z)
+Kn{TD|X} =P nbt(Pn;Z)
+− P n
+∫ {
+bt(Pn;Z) − P n
+( JrδDbt(Pn;Z)XT
+Kn{TD|X}
+)
+V − 1
+r XK {r|X}
+} dM ˜C(r|X)
+K{r|X}
+with Vr the limit in probability of P n(JrXXT ). We also have
+P n
+∫
+γT (r)Wr
+dMn
+˜C{r|X}
+Kn{r|X} = P n
+∫
+γT (r)
+{
+Wr − P n
+( JrWrXT
+Kn{r|X}
+)
+V − 1
+r XK {r|X}
+} dM ˜C{r|X}
+K{r|X}
+6
+=============================
+Collecting terms and minimizing the variance of the resulting mart ingale term leads to the following
+optimal γ(r):
+γ(r) =
+(
+E
+[{
+Wr − DrV − 1
+r XK (r|X)
+} {
+Wr − DrV − 1
+r XK (r|X)
+}T
+Jr
+λ ˜C(r|X)
+K(r|X)2
+]) − 1
+× E
+[{
+bt(Pn,Z ) − Ht
+rV − 1
+r XK (r|X)
+} {
+Wr − DrV − 1
+r XK (r|X)
+}T
+Jr
+λ ˜C(r|X)
+K(r|X)2
+]
+where
+Dr =E
+( JrWrXT
+K{r|X}
+)
+; Ht
+r =E
+{
+bt(P,Z )JrXT }
+.
+7
+=============================
+C Web Appendix C
+We focus here on the irreversible illness-death model.
+Data are sampled from the following data-generating process: A |L ∼ Ber(expit(− 0. 5 +β ·L))
+with L ∼ Unif(0, 1); T ∗ |A,L ∼ Exp(λ 01 +λ 0D) with λ 01 = 0. 04 ·exp(γ ·L +A) and λ 0D =
+0. 02 ·exp(log(2) ·L +A); δ1 ∼ Ber
+( λ 01
+λ 01+λ 0D
+)
+; TD = T ∗ +δ1 ·U with U ∼ Exp(λ 1D) and λ 1D =
+0. 05·exp(γ·L+A);T1 =T ∗ ifδ1 = 1; ˜C |L ∼ Exp(λ ˜C) withλ ˜C =α ·exp(A+θ·I (L> 0. 5)). We recall
+that expit(x) := exp(x)/ [1 + exp(x)], and we set β = 1, γ = log(2), θ = 1 and α = {0. 01, 0. 03, 0. 05},
+which correspond approximately to a censoring proportion of about 27%, 54% and 67%. We then
+compute the fully eﬃcient one-step estimator in (5) under diﬀeren t scenarios, the estimator with
+high eﬃciency in (7) and we compare the obtained results.
+C.1 The fully eﬃcient one-step estimator
+The propensity score is estimated through a logistic regression model , while the transition and
+censoring hazards are estimated using a Cox regression model. With t he aim of showing the double
+robustness and asymptotic properties of the one-step estimator deriv ed in (5), wherein (4) we
+employ (6) and Ht(P ;L) when ﬁtting the working models we consider the following scenar ios: (i)
+All models correctly speciﬁed ( β ̸= 0, γ ̸= 0, θ ̸= 0); (ii) Propensity score misspeciﬁed ( β = 0,
+γ ̸= 0, θ ̸= 0); (iii) Λ 01 and Λ 1D misspeciﬁed (β ̸= 0, γ = 0, θ ̸= 0); (iv) Λ 01, Λ 1D and propensity
+score misspeciﬁed ( β = 0, γ = 0, θ ̸= 0); (v) Λ ˜C misspeciﬁed (β ̸= 0, γ ̸= 0, θ = 0); (vi) Λ ˜C, Λ 01,
+Λ 1D and propensity score misspeciﬁed ( β = 0, γ = 0, θ = 0). For each scenario, we set the sample
+size to 1000, the time horizon to t = 10 and we replicate the estimation procedure 1000 times.
+In Table 1 we report results for computed one-step estimator ˆψos
+t , along with its building blocks,
+the plug-in estimator and the de-biasing term, across scenarios (i)-( vi) and diﬀerent censoring
+hazards; results are shown for g(·) = 3√
+·because, among the simplest transformations, it eﬀectively
+addresses the issue of skewed distributions caused by early deaths mentioned earlier.
+In scenarios (i) and (ii), both one-step and plug-in estimators are consi stent, with coverage
+rates closely aligning with the nominal level. In scenario (iii), th e one-step estimator remains
+consistent, while the plug-in estimator exhibits bias. Nonetheles s, the coverage rate remains close
+to the nominal level, demonstrating alignment with the double robust ness property. As expected,
+in scenario (iv), both estimators yield biased estimates. For scenar io (v), both one-step and plug-in
+estimators demonstrate consistency and results mirror those of scenar io (ii). Lastly, in scenario
+(vi), both one-step and plug-in estimators display bias. As a general tr end across scenarios, higher
+censoring rates correspond to higher standard errors.
+C.2 The consistent estimator with high eﬃciency
+Focusing now only on scenario (i), in Table 2 we showcase results obt ained by the estimator ˆψt
+given in (7). Also in this case, we present results for g(·) = 3√
+· across diﬀerent censoring hazards,
+we set the sample size to 1000, the time horizon to t = 10 and replicate the estimation 1000 times.
+We report the computed consistent estimator with high eﬃciency ˆψt presented in (7), along with
+its component ˜ψt in (8) for comparison. The reported estimates are obtained using a model for
+the outcome that includes A, L, and their interaction term. Similar results were obtained when
+the interaction was omitted, thus they are not reported. For the censor ing model, a stratiﬁed Cox
+model based on A and binary L is employed.
+The results indicate that higher censoring rates correspond to highe r standard errors and reduced coverage. Moreover, for the illness-death model, the impro vement due to the censoring
+8
+=============================
+ˆψ os
+t Bias SD SE Cov
+Plug-in De-bias
+(i) All correct
+α = 0. 01 A = 1 0.342 0.348 -0.006 0.000 0.015 0.015 0.949
+A = 0 0.192 0.191 0.001 0.001 0.012 0.012 0.954
+α = 0. 03 A = 1 0.341 0.348 -0.007 -0.002 0.018 0.019 0.956
+A = 0 0.191 0.188 0.003 -0.001 0.015 0.015 0.963
+α = 0. 05 A = 1 0.337 0.346 -0.009 -0.005 0.033 0.027 0.952
+A = 0 0.188 0.183 0.005 -0.004 0.019 0.019 0.951
+(ii) Propen. score (PS) missp.
+α = 0. 01 A = 1 0.342 0.348 -0.006 -0.001 0.015 0.015 0.949
+A = 0 0.192 0.191 0.001 0.001 0.012 0.012 0.944
+α = 0. 03 A = 1 0.340 0.348 -0.008 -0.002 0.019 0.019 0.960
+A = 0 0.191 0.188 0.003 0.000 0.015 0.015 0.955
+α = 0. 05 A = 1 0.337 0.346 -0.009 -0.006 0.034 0.028 0.954
+A = 0 0.188 0.183 0.005 -0.003 0.018 0.018 0.949
+(iii) Λ 01 and Λ 1D missp.
+α = 0. 01 A = 1 0.342 0.350 -0.008 0.000 0.015 0.015 0.947
+A = 0 0.192 0.186 0.006 0.001 0.012 0.012 0.953
+α = 0. 03 A = 1 0.341 0.345 -0.005 -0.002 0.018 0.019 0.953
+A = 0 0.191 0.180 0.010 -0.001 0.015 0.015 0.957
+α = 0. 05 A = 1 0.337 0.340 -0.003 -0.005 0.032 0.027 0.952
+A = 0 0.187 0.172 0.015 -0.004 0.019 0.019 0.945
+(iv) Λ 01, Λ 1D and PS missp.
+α = 0. 01 A = 1 0.349 0.350 -0.001 0.006 0.015 0.015 0.928
+A = 0 0.188 0.186 0.002 -0.004 0.012 0.012 0.945
+α = 0. 03 A = 1 0.347 0.345 0.002 0.005 0.019 0.019 0.936
+A = 0 0.186 0.180 0.006 -0.005 0.015 0.015 0.946
+α = 0. 05 A = 1 0.343 0.340 0.004 0.001 0.034 0.028 0.942
+A = 0 0.183 0.172 0.011 -0.008 0.019 0.018 0.927
+(v) Λ ˜C missp.
+α = 0. 01 A = 1 0.339 0.348 -0.009 -0.003 0.015 0.015 0.942
+A = 0 0.192 0.191 0.001 0.001 0.012 0.012 0.948
+α = 0. 03 A = 1 0.333 0.348 -0.015 -0.010 0.019 0.019 0.930
+A = 0 0.193 0.188 0.005 0.002 0.014 0.014 0.957
+α = 0. 05 A = 1 0.325 0.346 -0.021 -0.018 0.027 0.026 0.921
+A = 0 0.194 0.183 0.011 0.002 0.018 0.017 0.957
+(vi) Λ ˜C, Λ 01, Λ 1D and PS mis.
+α = 0. 01 A = 1 0.345 0.350 -0.005 0.002 0.015 0.015 0.938
+A = 0 0.185 0.186 -0.001 -0.006 0.012 0.012 0.928
+α = 0. 03 A = 1 0.335 0.345 -0.010 -0.007 0.018 0.018 0.935
+A = 0 0.181 0.180 0.001 -0.010 0.015 0.015 0.876
+α = 0. 05 A = 1 0.324 0.340 -0.016 -0.018 0.025 0.024 0.900
+A = 0 0.177 0.172 0.004 -0.015 0.018 0.018 0.840
+Table 1: Results for the one-step estimator ˆψos
+t in the illness-death case at time point t = 10, with
+g(·) = 3√ · across scenarios (i)-(vi) and diﬀerent censoring hazards. With resp ect to the one-step
+estimator ˆψos
+t , we report its building blocks (plug-in and de-biasing terms), i ts bias with respect
+to the true value (Bias), its standard deviation (SD), its empirical standard error (SE), and its
+coverage at the 95% conﬁdence level (Cov). The sample size is set to 1000 an d the estimation
+procedure is replicated 1000 times.
+9
+=============================
+ˆψ t in (8) ˜ψ t in (9)
+Mean Bias SD SE Cov Mean Bias SD
+(i) All correct
+α = 0. 01 A = 1 0.342 0.000 0.015 0.015 0.950 0.342 -0.001 0.016
+A = 0 0.193 0.002 0.012 0.012 0.943 0.192 0.000 0.012
+α = 0. 03 A = 1 0.343 0.001 0.020 0.019 0.946 0.342 0.000 0.021
+A = 0 0.197 0.005 0.014 0.014 0.933 0.193 0.001 0.014
+α = 0. 05 A = 1 0.345 0.002 0.031 0.028 0.907 0.343 0.000 0.032
+A = 0 0.199 0.007 0.016 0.016 0.929 0.193 0.001 0.018
+Table 2: Results for the consistent estimator with high eﬃciency ˆψt in the illness-death case at
+time point t = 10, with g(·) = 3√ · for scenario (i) across diﬀerent censoring hazards. With respect
+to ˆψt, we report its mean obtained across iterations (Mean), its bias with res pect to the true value
+(Bias), its standard deviation (SD), its empirical standard error (SE ), and its coverage at the 95%
+conﬁdence level (Cov). For comparison, we report Mean, Bias and SD for it s component ˜ψt. The
+sample size is set to 1000 and the estimation procedure is replicated 1000 times.
+augmentation (transitioning from ˜ψt to ˆψt) is small but noticeable, with a slightly lower SD for
+ˆψt. The beneﬁt increases as the parameter α increases, as expected. Furthermore, results obtained
+in Table 2 are very comparable to those in Table 1. We notice that standard er rors are slightly
+lower when the fully eﬃcient estimator is employed, as expected . The diﬀerence in this scenario is,
+however, negligible.
+10
+=============================
+D Web Appendix D
+Colorectal cancer study
+We employ the proposed estimator to analyze follow-up data for 150 metastat ic colorectal cancer
+patients, randomly selected from the FFCD 2000-05 multicenter phase II I clinical trial originally
+including 410 patients (Ducreux et al., 2011). Speciﬁcally, we examine the times of new lesion
+appearance, censored by terminal events (death or right-censoring). P atients were randomized into
+two therapeutic strategies: combination (C) and sequential (S). Out of 150 patients, 73 (48.67%)
+received the former, 77 (51.33%) the latter. The dataset includes the b aseline characteristics age
+(< 50, 50-69 or > 69 years), WHO performance status (0, 1 or 2), and previous resection of the
+primary tumor (Yes or No).
+A graphical inspection of the marginal mean of new lesion appearances over ti me, stratifying
+by various baseline characteristics, is possible in Figure 1.
+0.5 1.0 1.5 2.0 2.5
+0.0 0.5 1.0 1.5
+Time (years)
+Marginal Mean
+treatment:S
+treatment:C
+treatment:S
+treatment:C
+(i) Stratiﬁcation by treatment
+0.5 1.0 1.5 2.0 2.5
+0.0 0.5 1.0 1.5
+Time (years)
+Marginal Mean
+prev.resection:No
+prev.resection:Y es
+prev.resection:No
+prev.resection:Y es
+(ii) Stratiﬁcation by prev.resection
+0.5 1.0 1.5 2.0 2.5
+0.5 1.0 1.5
+Time (years)
+Marginal Mean
+age:<60 years
+age:60−69 years
+age:>69 years
+age:<60 years
+age:60−69 years
+age:>69 years
+(iii) Stratiﬁcation by age
+0.5 1.0 1.5 2.0 2.5
+0.0 0.5 1.0 1.5 2.0
+Time (years)
+Marginal Mean
+who.PS:0
+who.PS:1
+who.PS:2
+who.PS:0
+who.PS:1
+who.PS:2
+(iv) Stratiﬁcation by who.PS
+Figure 1: Colorectal cancer study. Graphical visualization of the marginal mean of expected number
+of recurrent events (and its 95% conﬁdence interval), stratiﬁed by ( i) treatment, (ii) previous
+resection of primate tumor, (iii) age and (iv) WHO performance status.
+Over a median follow-up of 1.2 years, 64 patients (83.11%) receiving treat ment S died with an
+average of 1.03 new lesions per patient. In comparison, 57 patients (78.08%) re ceiving treatment
+11
+=============================
+0.5 1.0 1.5 2.0 2.5
+0.2 0.4 0.6 0.8 1.0 1.2
+Time (years)
+PWWA estimand
+*
+* treatment:S
+treatment:C
+(i) PWW A estimand.
+0.5 1.0 1.5 2.0 2.5
+0.2 0.4 0.6 0.8 1.0 1.2
+Time (years)
+EWWA estimand
+*
+*
+*
+*
+treatment:S
+treatment:C
+(ii) EWW A estimand.
+Figure 2: Colorectal cancer study . Graphical visualization of PWW A and EWW A estimands (and
+their 95% conﬁdence intervals) over 5 semesters. Asterisks indic ate a p-value < 0. 05 for the test
+with null hypothesis “no diﬀerence among S and C”.
+C died, with an average of 0.82 new lesions per patient. This preliminar y analysis suggests that
+patients undergoing treatment S experience a slightly higher aver age number of new lesion appearances and have a higher mortality rate compared to those receiving treat ment C. However, when
+assessing the eﬀect of treatment on new lesion appearances, it is cruc ial to account for the diﬀerential survival rates. Failing to do so could lead to incomplete or mis leading conclusions. Notably,
+the consistent position of the black curve of group S above the dashed red line in Figure 1, coupled
+with the higher mortality for S, suggests that patients in arm S may have less time to develop
+more lesions due to earlier death. This observation could indicate a pot entially better outcome for
+treatment C. Further analysis is needed to properly adjust for thes e survival diﬀerences and ensure
+an accurate and signiﬁcant assessment of treatment eﬀects.
+Thus, we employ the proposed estimator to estimate the eﬀect of the t reatment on the average
+number of new lesions appearances before the terminal event over the time window [0 ,t ] years,
+with t = 0. 5,..., 2. 9. The results at various time points are displayed in Figure 2i, along wi th
+their respective 95% conﬁdence intervals, being g(·) chosen as the identity. Asterisks indicate the
+time points at which the two therapeutic strategies show statistic ally signiﬁcant diﬀerences at a
+signiﬁcance level of 0 . 05. The reported estimates are derived using both a model for the outcom e
+and a Cox model for censoring that include treatment, baseline covar iates, and their interaction
+terms.
+Results for t > 0. 5 suggest that there is not suﬃcient evidence to reject the null hy pothesis,
+which posits no diﬀerence between the two therapeutic strategie s, leading to the conclusion that
+treatment strategies do not have a statistically signiﬁcant diﬀeren t impact on the expected value
+for the number of new lesion appearances over the time-alive up to t years. Only at t = 0. 5 there
+is enough evidence at 0.05 to reject the null, allowing to conclude th at treatment strategies have a
+statistically signiﬁcant diﬀerent impact, and treatment C should be preferred.
+12
+=============================
+As shown in Figure 2ii, the analyzes of the colorectal cancer study based on the EWW A estimand
+yield overall consistent conclusions to those for the PWW A estimand .
+13
+=============================
+Web Table 3
+PWW A EWW A
+v θ s D Mean SD SE Power Mean SD SE Power
+(a)
+1
+1 1 -0.000 0.032 0.032 0.045 -0.001 0.074 0.074 0.051
+4 -0.000 0.035 0.035 0.042 0.000 0.065 0.065 0.052
+2 1 -0.000 0.034 0.034 0.050 0.000 0.086 0.086 0.051
+4 -0.000 0.036 0.035 0.056 0.001 0.064 0.064 0.050
+0
+1 1 -0.000 0.031 0.032 0.045 -0.000 0.084 0.083 0.052
+4 -0.001 0.034 0.034 0.048 -0.001 0.091 0.090 0.049
+2 1 -0.000 0.034 0.034 0.051 0.001 0.107 0.108 0.048
+4 -0.000 0.034 0.034 0.050 0.002 0.115 0.116 0.047
+(b)
+1
+1 1 -0.000 0.033 0.033 0.049 -0.001 0.072 0.072 0.054
+4 -0.000 0.035 0.036 0.048 0.000 0.059 0.060 0.049
+2 1 -0.000 0.034 0.034 0.052 0.001 0.082 0.082 0.048
+4 0.000 0.036 0.035 0.053 0.000 0.058 0.058 0.047
+0
+1 1 -0.000 0.032 0.032 0.050 -0.000 0.082 0.082 0.052
+4 -0.000 0.034 0.034 0.048 -0.001 0.088 0.087 0.050
+2 1 -0.000 0.034 0.034 0.049 0.002 0.106 0.106 0.047
+4 -0.000 0.034 0.034 0.047 0.002 0.111 0.112 0.050
+(c)
+1
+1 1 0.000 0.031 0.032 0.045 0.001 0.098 0.098 0.051
+4 0.000 0.035 0.035 0.050 0.000 0.109 0.108 0.051
+2 1 0.001 0.035 0.035 0.049 0.003 0.120 0.121 0.044
+4 0.001 0.037 0.037 0.053 0.004 0.115 0.117 0.047
+0
+1 1 -0.000 0.032 0.032 0.048 0.001 0.101 0.101 0.051
+4 0.001 0.035 0.036 0.047 0.001 0.128 0.126 0.054
+2 1 0.001 0.036 0.036 0.050 0.004 0.132 0.133 0.045
+4 0.000 0.038 0.038 0.049 0.003 0.162 0.164 0.049
+Table 3: Results comparing PWW A and EWW A estimands across diﬀerent si mulation settings
+(a–b-c), dependence structures, and scaling factors, setting β1 = βd = 0. For each estimand, we
+report the average estimated causal eﬀect for the contrast (0-1) (Mean), t he standard deviation
+(SD), the empirical standard error (SE) and observed power, compute d testing the null hypothesis
+of no causal contrast between groups, using a signiﬁcance level of 0.05. The sample size is set to
+1000 and the estimation procedure is replicated 5000 times.
+14
+=============================
+References
+Bang, H. and A. A. Tsiatis (2000). Estimating medical costs with censored data. Biometrika 87 (2),
+329–343.
+Ducreux, M., D. Malka, J. Mendiboure, P.-L. Etienne, P. Texereau, D. Auby, P. Rougier, M. Gasmi,
+M. Castaing, M. Abbas, et al. (2011). Sequential versus combination chemothe rapy for the
+treatment of advanced colorectal cancer (ﬀcd 2000–05): an open-label, randomised , phase 3
+trial. The lancet oncology 12 (11), 1032–1044.
+Lee, K. H., S. Haneuse, D. Schrag, and F. Dominici (2015). Bayesian semiparame tric analysis of
+semicompeting risks data: investigating hospital readmission after a pancreatic cancer diagnosis.
+Journal of the Royal Statistical Society Series C: Applied Statis tics 64 (2), 253–273.
+Martinussen, T. and T. H. Scheike (2006). Dynamic regression models for survival data . Springer.
+Putter, H., M. Fiocco, and R. B. Geskus (2007). Tutorial in biostatistics : competing risks and
+multi-state models. Statistics in medicine 26 (11), 2389–2430.
+Tsiatis, A. A. (2006). Semiparametric theory and missing data , Volume 4. Springer.
+Xu, J., J. D. Kalbﬂeisch, and B. Tai (2010). Statistical analysis of illness –death processes and
+semicompeting risks data. Biometrics 66 (3), 716–725.
+Zhang, Y., A. Ying, S. Edland, L. White, and R. Xu (2024). Marginal structural illn ess-death
+models for semi-competing risks data. Statistics in Biosciences 16 (3), 668–692.
+15

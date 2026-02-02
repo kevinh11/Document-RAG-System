@@ -1,0 +1,1269 @@
+=============================
+arXiv:2411.06986v2 [cs.CG] 17 Jun 2025
+A SPARSE MULTICOVER BIFILTRATION OF LINEAR SIZE
+ÁNGEL JAVIER ALONSO
+Abstract. The k-cover of a point cloud X in Rd at radius r is the set of
+all points within distancer of at leastk points of X. By varying r and k we
+obtain a two-parameter filtration known as the multicover bifiltration. This bifiltration has received attention recently due to being choice-free and robust to
+outliers. However, it is hard to compute: the smallest known equivalent simplicial bifiltration hasO(|X|d+1) simplices. We introduce a(1+ ε)-approximation
+of the multicover bifiltration of linear sizeO(|X|), for fixedd and ε. The methods also apply to the subdivision Rips bifiltration on metric spaces of bounded
+doubling dimension, yielding analogous results.
+1. Introduction
+This paper aims to approximate the multicover bifiltration of a finite subsetX
+of Rd. The k-cover Cov(r,k) for a scaler≥0 is given by all points covered by at
+least k balls of radiusr around the points ofX:
+Cov(r,k) :={p∈Rd|∥x−p∥≤r for at leastk points x∈X}.
+For anyr≤r′and k≥k′, we have thatCov(r,k)⊂Cov(r′,k′) and as such the
+Cov(r,k) assemble into abifiltration known as themulticover bifiltration, see Figure 1.
+The multicover bifiltration offers a view into the topology of the point cloudX
+across multiple scales, in a way that is robust to outliers [8]. However, computing the multicover bifiltration remains a challenge. Current exact combinatorial
+(simplicial or polyhedral) methods [29,35] are expensive, of sizeO(|X|d+1), and
+Figure 1. Illustrationofthemulticoverbifiltration Cov(r,k)forvarious
+values ofr and k. The left column hask = 1 and is thus the union of
+balls around the points, the middle column shows those points covered
+by at least two balls,k = 2, and the right column hask = 3: those
+points covered by at least three balls. The top row has a smaller scale
+parameter r than the bottom row.
+1
+=============================
+2 ÁNGEL JA VIER ALONSO
+previous approximate methods [10,13] are in general exponential and only linear in
+|X|when takingk to be at most a constant.
+For general metric spaces, instead of subsets ofRd, an analogue of the multicover
+isthesubdivisionRipsbifiltration[56]. Likethemulticover, ithasreceivedattention
+recently, both in its theoretical [8] and computational aspects [42,43,44], where it
+faces similar challenges. Previous approximation schemes [8,42,43,44,45] are of
+size polynomial (but not linear) in|X|; see the related work section below.
+In this paper, we define a simplicial bifiltration, thesparse subdivision bifiltration (Definition 3.5), that(1 +ε)-approximates the multicover and that is of linear
+size O(|X|), independently of k and for fixed εand d. It can be computed in
+time O(|X|log ∆), where ∆ is thespread of X, the ratio between the longest and
+shortest distances between points inX. In addition, the methods extend to obtain
+analogous results for the subdivision Rips bifiltration for metric spaces of bounded
+doubling dimension, as we discuss in Section 7.
+The sparse subdivision bifiltration is homotopically equivalent to thesparse multicover bifiltration SCov (Definition 2.7), a bifiltration of subsets ofRd. It is via
+SCov that the sparse subdivision bifiltration(1 +ε)-approximates the multicover,
+by which we mean that
+Cov(r,k)⊂SCov((1 + 3ε)r,k) and SCov(r,k)⊂Cov((1 +ε)r,k)
+for allr and k, as shown in Theorem 2.9. In other words, the sparse subdivision
+bifiltrationandthemulticoverare (multiplicatively) (1+ε)-homotopy-interleaved[7].
+This approximation is analogous to the one obtained by Cavanna, Jahanseir, and
+Sheehy [17] for the casek = 1, and our techniques can be traced back to their work;
+see the related work section. A key principle is that instead of balls of radiusr, the
+sparse multicover bifiltration is based onsparse balls(Definition 2.2), understood as
+balls with a lifetime of three phases: in the first phase they grow normally (at scaler
+they have radiusr), and then they are slowed down (they keep growing but at scale
+r they have radius less thanr), before eventually disappearing. Cavanna, Jahanseir
+and Sheehy [17] (there is a video [18]) do the same, with technical differences that
+include stopping balls from growing, rather than growing slowly. The size bounds
+here are also an adaptation of their methods, as well as the technique of lifting the
+construction one dimension higher, as in thecones of Section 3.1.
+We guarantee that when a sparse ball disappears it is approximately covered by
+another present sparse ball, and we keep track of which present sparse ball covers
+which disappeared sparse ball via acovering map(Definition 2.5). A sparse ball is
+weighted by as many sparse balls it approximately covers according to the covering
+map—the sparsek-cover SCov(r,k) consists of those points covered by sparse balls
+whose total weight is at leastk.
+1.1. Motivation and related work.Fork = 1, the 1-cover is the union of balls
+of radiusr around the points ofX. The union of balls is commonly used in reconstructing submanifolds from samples [3,4,47] and is a cornerstone ofpersistent
+homology methods in topological data analysis, being homotopy equivalent to the
+Čech complex and the alpha complex [32,33], and related to the (Vietoris-)Rips
+complex. The union of balls assembles into a1-parameter filtration: increasing the
+scale parameterr yields inclusions Cov(r,1) ↪→Cov(r′,1), forr≤r′. Taking the
+homology of eachCov(r,1), we obtain apersistence module, an algebraic descriptor of the topology of the filtration across the different scales. Such a persistence
+module is stable to perturbations of the points [26,27], but is not robust to outliers
+(already appreciated in the first column of Figure 1) and insensitive to differences
+in density in the point cloud.
+=============================
+A SPARSE MULTICOVER BIFILTRATION OF LINEAR SIZE 3
+There are multiple methods that address the lack of robustness to outliers and
+changes in density within the1-parameter framework. These include density estimation[9,22,48], distancetoameasure[1,2,11,12,20,21,39,40], andsubsampling[6].
+However, they all depend on choosing a parameter. The problem is that it is not
+clear how to choose such a parameter for all cases, and such a choice might focus
+on a specific range of scales or densities. We refer to [8, Section 1.7] for a complete
+overview of the methods and their limitations.
+It is then natural to consider constructions over two parameters, scale and density. Examples include the density bifiltration [15], the degree bifiltration [45], and
+the multicover, which is closely related to both the distance to a measure [20] and
+k-nearest neighbors [56]. The advantage of the multicover is that it does not depend
+on any further choices (like choosing a density estimation function) and that it is
+robust to outliers, as a consequence of its strong stability properties [8].
+However, one currently problematic aspect of the multicover is its computation.
+Sheehy [56] introduced an influential simplicial model of the multicover called the
+subdivision (Čech) bifiltration, based on the barycentric subdivision of the Čech
+filtration. It has exponentially many vertices in the number of input points, making
+its computation infeasible. A crucial ingredient in the theory is themulticover nerve
+theorem[8,16,56], which establishes the topological equivalence (see Section 3.1 for
+a precise definition) of the subdivision Čech and multicover bifiltrations. Such a
+multicover nerve theorem has its analogue for the sparse multicover: thesparse
+multicover nerve theorem(Theorem 3.6).
+Dually to a hyperplane arrangement inRd+1, Edelsbrunner and Osang [34,35]
+define therhomboid tilingand use it to compute, up to homotopy, slices (fixingk
+and varyingr or vice versa) of the multicover bifiltration. Corbet, Kerber, Lesnick
+and Osang [28,29] build on it to define two bifiltrations topologically equivalent to
+the multicover, of sizeO(|X|d+1).
+Buchet, Dornelas, and Kerber [13] introduced an elegant(1 +ε)-approximation
+of the multicover whosem-skeleton has size that is linear in|X|but that incurs an
+exponential dependency on the maximum orderk we want to compute. A crucial
+difference between our work and the Buchet-Dornelas-Kerber (BDK) sparsification
+is that BDK work at the level of intersection of balls, while we work directly at
+the level of balls. This starting point is what allows us to ultimately obtain a
+construction of linear size, independently ofk.
+In addition, BDK work by freezing the lenses: at a certain scale they stop growing. It is not clear (or is technically challenging, in the words of BDK) how to
+compute exactly the first scale at which freezing lenses first intersect—a problem
+they sidestep by discretizing the scale parameter (at no complexity cost). In contrast, by letting sparse balls grow slowly at a certain rate, rather than freezing
+them completely, we can compute their first intersection time exactly, as we explain in Section 5.3.
+Sparsification. Our methods are part of a line that can be traced to the seminal work of Sheehy [55,57] to obtain a linear size approximation of the VietorisRips filtration. Subsequently, Cavanna, Jahanseir and Sheehy [17] simplified and
+generalized Sheehy’s methods to obtain a linear size(1 + ε)-approximation of
+the union-of-balls filtration Cov(r,1). They construct a filtration S such that
+S(r) ⊂Cov(r,1) ⊂S((1 + ε)r), resembling Theorem 2.9 here. Moreover, the
+sparse ballswe use here are directly inspired by their methods: they use balls that
+grow normally, stop growing, and eventually disappear.
+These methods, broadly referred to assparsification, have also been applied to
+theDelaunaytriangulation[58]and, asalreadymentioned, themulticoveritself[13].
+=============================
+4 ÁNGEL JA VIER ALONSO
+A fundamental ingredient in many of these constructions is the greedy permutation [31,38,52], or variants of it, which we also use in the form ofpersistent nets
+(Section 2.1).
+General metric spaces.In general metric spaces, an analogue of the subdivision
+Čech bifiltration of Sheehy is thesubdivision Rips bifiltration. Its computation faces
+similar challenges, and, in fact, no subexponential size simplicial model of it exists [43]. Thus, there has been recent interest in approximations of subdivision Rips.
+Indeed, thedegree Rips bifiltration[45] can be shown to be a
+√
+3-approximation [8],
+whose m-skeleton has sizeO(|X|m+2), and has been implemented [45,51,53]. Furthermore, it was recently shown that subdivision Rips admits
+√
+2-approximations
+whose k-skeleta have the same size as degree Rips [42,43]. Most recently, Lesnick
+and McCabe [43,44], in the more particular case of metric spaces of bounded doubling dimension (which include Euclidean spaces), give a(1 +ε)-approximation of
+subdivision Rips whosem-skeleton hasO(|X|m+2) simplices, for fixedεand dimension. Our methods also apply to the subdivision Rips setting, yielding analogous
+results, as discussed in Section 7.
+Miniball. In Section 5.3, we compute the first scale at which a set of sparse balls
+have non-empty intersection (in Euclidean space), which is required to compute
+the sparse subdivision bifiltration. If instead of sparse balls we would be using
+usual balls, such a scale would be the radius of the minimum enclosing ball of the
+centers of the balls—theminiball problem, first stated by Sylvester in 1857 [60].
+The miniball problem can be solved in randomized linear time in the number of
+centers using Welzl’s algorithm [61]. In fact, the miniball is an example of an
+LP-type problem, as later defined by Matoušek, Sharir and Welzl [46], and Welzl’s
+algorithm for the miniball can be generalized to the Matoušek-Sharir-Welzl (MSW)
+algorithm for LP-type problems. Fischer and Gärtner [36] solve the problem of
+computing the minimum enclosing ball of balls—generalizing the miniball—via the
+MSW-algorithm in a way that is practical and efficient, as in the implementation
+in the CGAL library [37]. We frame the problem of computing the first scale of
+intersection of sparse balls as an LP-type problem and solve it as an extension of
+Fischer and Gärtner’s methods. In fact, this intersection problem can be written as
+the smallest enclosing ball for a point set with strictly convex level sets[62], which
+is also solved as an extension of Fischer and Gärtner’s approach.
+The miniball and similar problems have also been stated and solved through the
+geometric optimization point of view, see [19,30] and references therein.
+1.2. Acknowledgements. The author would like to thank his advisor Michael
+Kerber for helpful comments. He would also like to deeply thank an anonymous
+reviewer for many comments that helped to substantially improve the exposition.
+Part of the writing was carried out while the author was visiting Yasuaki Hiraoka’s
+group at the Kyoto University Institute for Advanced Study. This research was
+funded in whole, or in part, by the Austrian Science Fund (FWF) 10.55776/P33765.
+2. A sparse multicover bifiltration
+In this section, we introduce thesparse multicover bifiltration. As already noted
+in the introduction, instead of using balls of radiusr, the sparse multicover involves
+balls with a lifetime of three phases: they start as usual balls of radiusr at scale
+r, at some point they start togrow slowly, that is, they have radii smaller thanr
+at scaler, and eventually they disappear. We call this version of ballssparse balls.
+For their definition and the subsequent proofs, we use the notion ofpersistent nets,
+which we define first.
+=============================
+A SPARSE MULTICOVER BIFILTRATION OF LINEAR SIZE 5
+2.1. Persistent nets.Persistent nets, defined below, are a reinterpretation of farthest point sampling, or greedy permutations, as known in the sparsification literature [13,17,58], and as such are guaranteed to exist by Gonzalez’s algorithm [38].
+We will revisit these concepts in Section 5.
+Let (X,∂) be a finite metric space. We say that a subsetS⊂X is anr-net for
+a radiusr≥0, if it is
+(1) an r-covering: for everyx∈X\S there is ana∈S with ∂(x,a)<r , and
+(2) an r-packing: for every twoa,b∈S we have∂(a,b)≥r.
+The condition of r-covering is equivalent to maximality, in the following sense,
+which is why we take a strict inequality in the definition ofr-covering.
+Lemma 2.1. An r-packing S⊂X is anr-covering if and only if it is maximal:
+there is no otherr-packingS′⊂X with S⊂S′.
+Proof. IfS is anr-packing and anr-covering, thenS∪{x}cannot be anr-packing
+for anyx∈X\S, because there is ana∈S with ∂(x,a)<r —so S is maximal.
+Suppose thatS⊂X is a maximalr-packing. For everyx∈X\S there is an
+a∈S with ∂(x,a)<r , because otherwiseS∪{x}would be anr-packing. □
+In the spirit of persistence, a persistent netS of X is a collection of r-nets
+S(r)⊂X, one for eachr≥0, such that for any twor′≥r we haveS(r′)⊂S(r).
+The insertion radius ins(x)∈R∪{∞}of a point x∈X, with respect to a
+persistent netS, is the supremum of thoser such thatx∈S(r). There is a large
+enough r so thatS(r) is a single point (it has to be anr-packing), and so there is
+only one pointx with ins(x) =∞.
+2.2. Sparse balls. In what follows, we work over a fixed finite subsetX⊂Rd,
+with Rd equipped with any norm. We also fix an error parameterε >0 and a
+persistent netS ofX, that we often drop from the notation. We define theslowing
+time slow(x) of a pointx∈X by
+slow(x) := 1 +ε
+ε ins(x).
+Definition 2.2. We define thesparse ball SB(x,r) of x∈X at scaler as:
+SB(x,r) :=
+{
+B(x,ρx(r)) r≤(1 + 3ε) slow(x),
+∅ r> (1 + 3ε) slow(x),
+where B(x,s) denotes the closed ball aroundx of radiuss, and ρx : R→R is a
+radius function: any strictly increasing function such that
+• on the interval[0,slow(x)], isρx(r) =r, and
+• on the interval(slow(x),(1 + 3ε) slow(x)], satisfies
+Lx(r)≤ρx(r)≤Ux(r),where
+Lx(r) := 1
+1 + 3εr + ε
+1 +εslow(x) and Ux(r) := 1
+3(1 +ε)r + 2 + 3ε
+3(1 +ε) slow(x).
+For example, the radius function of a pointx∈X can be
+ρx(r) =
+{
+r, r< slow(x),
+Ux(r), r≥slow(x),
+but other options are useful for computation (Section 5.3). In any case, the sparse
+ball ofx has radiusr up to scaleslow(x), it then starts to grow slowly with radius
+at mostUx(r)<r , until eventually disappearing at scale(1 + 3ε) slow(x). We say
+that the sparse ball aroundx∈X is slowed at scaler if r> slow(x).
+=============================
+6 ÁNGEL JA VIER ALONSO
+Figure 2. Sparse balls around four points in the plane. On the left
+square, they are not slowed yet. On the middle square, two of them are
+growing slowly, and are starting to get covered by the other two. On
+the right square, two of the sparse balls have disappeared.
+The functions Lx(r) and Ux(r) are defined in this way for technical reasons
+related to properties of the sparse multicover that we will prove shortly. For now,
+let us say that whenever a sparse ball disappears (that is, at scale(1 + 3ε) slow(x)),
+it is covered by another non-slowed sparse ball:
+Lemma 2.3. Letx∈X be a point and writeγ:= (1 + 3ε) slow(x). There exists a
+pointy∈X such that slow(y)≥γand SB(x,γ)⊂SB(y,γ).
+Proof. The sparse ball ofx has radius at mostLx(γ) = Ux(γ) = 1+2ε
+1+εslow(x).
+At scaleγ, the centers of the non-slowed sparse balls are precisely theε
+1+εγ-net
+S( ε
+1+εγ). Thus, since ε
+1+εγ+ 1+2ε
+1+εslow(x)< γ, there is ay inS( ε
+1+εγ) such that
+the sparse ball aroundy covers the ball aroundx of radius 1+2ε
+1+εslow(x),
+SB(x,γ)⊂B
+(
+x,1 + 2ε
+1 +εslow(x)
+)
+⊂B(y,γ) = SB(y,γ). □
+2.3. Covering map. One of the intuitive principles behind the sparse multicover
+is that, at every scaler≥0, the non-empty sparse ballsapproximately cover the
+balls of radiusr around all the points ofX. Below, we formally define a map that
+takes each pointx to the non-empty sparse ball that approximately covers the ball
+of x.
+Definition 2.4.We define thecovering sequence(x0,...,xm) of a pointx∈X as
+follows: we setx0 = x and, recursively, givenxi−1 and if slow(xi−1) <∞, we set
+xi to be the nearest neighbor (breaking ties arbitrarily) ofx among those points
+y with slow(y)≥(1 + 3ε) slow(xi−1). In other words, the nearest neighbor ofx
+among those points whose sparse balls are non-slowed when the sparse ball ofxi−1
+disappears.
+Definition 2.5.For each scaler≥0, thecovering mapCr : X→X takesx to the
+firstxi in its covering sequence whose sparse ball is non-empty at scaler.
+For a pointx∈X and r≥0, we say thatcr(x) :=|C−1
+r (x)|, the cardinality of
+its preimage under the covering map, is itscovering weight.
+We will use the following lemma multiple times. It describes how the covering
+map inherits covering and packing properties from the persistent net.
+Lemma 2.6. The covering map has the following properties, for eachr≥0:
+(1) The imageCr(X) is the set of points whose sparse balls at scaler are nonempty,
+(2) the points inCr(X) are ε
+(1+ε)(1+3ε)r-packed, and
+(3) for eachx∈X and writingy :=Cr(x),∥x−y∥≤ε
+1+εmin(r,slow(y)).
+Proof. The first property is by definition.
+For the second, by the previous property the sparse ball ofx∈Cr(X) has not
+disappeared at scaler, and thusr≤(1 + 3ε) slow(x) = (1 + 3ε) 1+ε
+εins(x). This
+=============================
+A SPARSE MULTICOVER BIFILTRATION OF LINEAR SIZE 7
+gives that ε
+(1+ε)(1+3ε)r≤ins(x), which implies what we want by the definition of
+ins(x) and persistent net.
+For the third, ifx = y there is nothing to prove. Otherwise, letz be the point
+directly beforey in the covering sequence ofx, and writeγ:= (1 + 3ε) slow(z). By
+construction, γ < rand γ≤slow(y) = 1+ε
+εins(y). Thus, y is inS( ε
+1+εγ), andy
+is the nearest neighbor ofx in such subset. We conclude that∥x−y∥≤ε
+1+εγ≤
+ε
+1+εmin(r,slow(y)). □
+2.4. The sparse multicover.We can write thek-cover Cov(r,k) for anr≥0 as
+Cov(r,k) :=
+{
+p∈Rd|exists S⊂X with p∈
+⋂
+x∈S
+B(x,r) and|S|≥k
+}
+.
+In parallel, the sparse multicover uses sparse balls instead of balls, and the covering
+weight instead of the number of balls:
+Definition 2.7. The sparsek-cover SCov(r,k), forr≥0 and k∈N, is the set of
+points p∈Rd covered by sparse balls at scaler whose sum of covering weights at
+scale r is at leastk,
+SCov(r,k) :=
+{
+p∈Rd|exists S⊂X with p∈
+⋂
+x∈S
+SB(x,r) and
+∑
+x∈S
+cr(x)≥k
+}
+.
+The sparse multicoveris the bifiltration given by the sparsek-covers:
+Proposition 2.8. Forr≤r′and k≥k′, we haveSCov(r,k)⊂SCov(r′,k′).
+Proof. Let p∈SCov(r,k) and letS be a subset whose sparse balls at scaler cover
+p with covering weight at leastk. Take A :=C−1
+r (S) and note that there are at
+least k points inA. For eacha∈A, we claim that the sparse ball ofCr′(a) (the
+point that “covers”a at scaler′) also containsp. Proving the claim finishes the
+proof, as the sum of covering weights ofCr′(A) is at leastk≥k′.
+We writex :=Cr(a)andy :=Cr′(a). The claim is immediate ifx =y. Otherwise,
+note that necessarilyins(x) <∞, because the point with infinite insertion radius
+is unique. Also note thatx̸∈Cr′(X) and, thus,(1 + 3ε) slow(x)≤min(r′,slow(y)).
+This fact, together with the triangle inequality and Lemma 2.6, gives
+∥y−p∥≤∥y−a∥+∥a−x∥+∥x−p∥
+≤ε
+1 +εmin(r′,slow(y)) + ε
+1 +εmin(r,slow(x)) +ρx(r).
+≤ε
+1 +εmin(r′,slow(y)) + ε
+1 +εslow(x) + 1 + 2ε
+1 +εslow(x)
+≤ε
+1 +εmin(r′,slow(y)) + 1 + 3ε
+1 +εslow(x)
+≤
+( ε
+1 +ε+ 1
+1 +ε
+)
+min(r′,slow(y))
+= min(r′,slow(y))≤ρy(r′). □
+The sparse multicover approximates the multicover:
+Theorem 2.9. Writingδ:= 1+2ε
+1+ε< 1 +ε, we have
+Cov(r,k)⊂SCov((1 + 3ε)r,k) and SCov(r,k)⊂Cov(δr,k).
+Proof. We start with the first inclusion. Letp∈Cov(r,k), which implies that there
+is a subsetS⊂X of k points such that∥a−p∥≤r for alla∈S.
+LetS′=C(1+3ε)r(S)and note that the sum of covering weights∑
+x∈S′c(1+3ε)r(x)
+is at leastk. It is left to show that every sparse ball around points ofS′at scale
+=============================
+8 ÁNGEL JA VIER ALONSO
+(1 + 3ε)r containsp. Consider a pointa∈S and writex :=C(1+3ε)r(a)∈S′. Note
+that necessarilyr≤slow(x), because otherwise the sparse ball ofx has disappeared
+by scale(1 + 3ε)r. We have
+∥x−p∥≤∥x−a∥+∥a−p∥≤ε
+1 +εmin((1 + 3ε)r,slow(x)) +r.
+Now we do a case distinction. If(1 + 3ε)r< slow(x), we have
+∥x−p∥≤ε
+1 +ε(1 + 3ε)r +r≤(1 + 3ε)r =ρx((1 + 3ε)r),
+and otherwise (1 + 3ε)r≥slow(x), so we have
+∥x−p∥≤ε
+1 +εslow(x) +r =Lx((1 + 3ε)r)≤ρx((1 + 3ε)r).
+We now prove the second inclusion. Letp∈SCov(r,k). This means that there
+exists a subsetS⊂Cr(X) whose sparse balls coverp at scaler with covering weight
+at leastk. Consider A :=C−1
+r (S). Then, by definition,|A|≥k and it is left to
+show that for eacha∈A we have∥a−p∥≤δr. Indeed, writingx :=Cr(a),
+∥a−p∥≤∥a−x∥+∥x−p∥≤ε
+1 +εmin(r,slow(x)) +ρx(r).
+We do a case distinction again. Ifr≤slow(x), then
+∥a−p∥≤ε
+1 +εr +r = 1 + 2ε
+1 +εr.
+Otherwise, ifr> slow(x),
+∥a−p∥≤ε
+1 +εslow(x) +Ux(r)
+= ε
+1 +εslow(x) + 1
+3(1 +ε)r + 2 + 3ε
+3(1 +ε) slow(x)≤1 + 2ε
+1 +εr. □
+3. An equivalent simplicial bifiltration
+Welookforabifiltrationofsimplicialcomplexesthatishomotopicallyequivalent,
+as defined shortly, to the sparse multicover bifiltration. This will be thesparse
+subdivision bifiltration, which is an extension of the subdivision Čech bifiltration of
+Sheehy [56].
+3.1. Homotopically equivalent bifiltrations.We now recall the fundamental
+definitions of the homotopy theory of filtrations, where filtrations are viewed as
+diagrams, as is standard; see, e.g., [8]. LetF be a bifiltration of topological spaces
+indexed, in our case, by radiir∈[0,∞) and orderk∈N; that is, a collection of
+topological spacesFr,k, one for eachr≥0 and k∈N, together with a continuous
+map F(r,k)→(r′,k′) : Fr,k→Fr′,k′for everyr≤r′and k≥k′, such thatF(r,k)→(r,k)
+is the identity and the following diagram commutes
+Fr,k Fr′,k′
+Fr′′,k′′.
+A pointwise weak equivalenceF
+∼=− →G between two bifiltrationsF and G, is a
+collection of weak homotopy equivalencesαr,k: Fr,k→Gr,ksuch that the following
+diagram commutes for everyr≤r′and k≥k′:
+Fr,k Fr′,k′
+Gr,k Gr′,k′.
+αr,k αr′,k′
+=============================
+A SPARSE MULTICOVER BIFILTRATION OF LINEAR SIZE 9
+Pointwise weak equivalence is not an equivalence relation, but the following is.
+Two bifiltrationsF andG are weakly equivalentif there exists a zigzag of pointwise
+homotopy equivalences that connect them:
+C 1 ··· Cn
+F C 2 Cn−1 G.
+3.2. The sparse subdivision bifiltration.We now define thesparse subdivision
+bifiltration and prove that it is weakly equivalent to the multicover bifiltration. As
+already mentioned, the sparse subdivision bifiltration is an extension of Sheehy’s
+subdivision Čech bifiltration[56], which we review first.
+SubdivisionČechbifiltration. WestartwiththefollowingextensionoftheČech
+complex:
+Definition 3.1. For a given scaler∈[0,∞) and orderk∈N, thek-Čech poset
+Č(r,k) is
+Č(r,k) :=
+{
+σ⊂X|
+⋂
+x∈σ
+B(x,r)̸= ∅ and|σ|≥k
+}
+with the order given by inclusion.
+The 1-Čech poset is (the face poset of) the usual Čech simplicial complex. The
+collection of the Čech posetsČ(r,k) assembles into a bifiltration that we call the
+multi-Čech bifiltrationČ: for anyr≤r′and k≥k′, we haveČ(r,k)⊂Č(r′,k′).
+To obtain a bifiltration of simplicial complexes we take the order complex pointwise, as below. Byorder complex∆(P )of a posetP we mean the simplicial complex
+whose set of vertices isP and whosem-simplices are the chains ofP of lengthm+1.
+Definition 3.2. The subdivision Čech bifiltrationSub is given by Sub(r,k) :=
+∆(Č( r,k)) with the internal maps being the inclusions.
+Now we can state the multicover nerve theorem [8,16,56]:
+Theorem3.3 (Multicovernervetheorem) . The multicover bifiltrationCovis weakly
+equivalent to the subdivision Čech bifiltrationSub.
+Sparsification. We now extend the subdivision Čech bifiltration and the multicover nerve theorem to the sparse multicover bifiltration. As in the definition of the
+sparse multicover, we replace the balls with sparse balls and the cardinality with
+the covering weight, resulting in the following definition; to be compared with the
+definition ofk-Čech poset (Definition 3.1).
+Definition 3.4.For a given scaler∈[0,∞) and orderk∈N, we define thesparse
+Čech posetSČ(r,k) to be
+SČ(r,k) :=
+⋃
+s≤r
+{
+σ⊂X|
+⋂
+x∈σ
+SB(x,s)̸= ∅ and
+∑
+x∈σ
+cs(x)≥k
+}
+with the order given by inclusion.
+In the definition, the union is there to guarantee that the SČ(r,k) assemble
+into a bifiltration, because now sparse balls disappear, unlike before; this is the
+combinatorial analogue of taking cones as in Cavanna, Jahanseir and Sheehy’s
+work [17]. Again taking the order complex:
+Definition 3.5. The sparse subdivision bifiltrationSSub is given bySSub(r,k) :=
+∆(SČ( r,k)), the order complex of the sparse Čech posetSČ(r,k).
+=============================
+10 ÁNGEL JA VIER ALONSO
+In other words, them-simplices of SSub(r,k) are sequencesσ0⊂···⊂σm of
+m + 1 subsets of points, all inSČ(r,k) and where each containment is strict.
+Theorem 3.6(Sparse multicover nerve theorem). The sparse subdivision bifiltration SSub is weakly equivalent to the sparse multicoverSCov.
+The proof is deferred to Section 6. It reduces to the multicover nerve theorem, incorporating the covering weight and using thecones strategy of Cavanna,
+Jahanseir and Sheehy [17].
+4. Size
+We are now ready to bound the size of the sparse subdivision bifiltration. Specifically, we bound the number of simplices in the largest complex in the bifiltration,
+and show that each simplex is born at a constant number ofcritical grades. We say
+that the grade(r,k)∈[0,∞)×N is critical for a simplexσ, ifσ∈SSub(r′,k′) for
+all r<r ′and k≥k′, butσ̸∈SSub(s,l) for anys<r and l>k .
+4.1. Number of simplices.The rest of this section is dedicated to proving the
+following theorem. We writeSSub to refer both to the bifiltration and to the largest
+complex in the bifiltration,SSub =⋃
+r,kSSub(r,k), when no confusion is possible.
+Theorem 4.1. The bifiltrationSSub has O(|X|) simplices for fixedεand d.
+The following argument is analogous to the one used in previous sparse filtrations [17,57]. Consider the map min: SSub →X that takes each simplex
+σ= σ0 ⊂ ··· ⊂σm to the minimum pointx in σm with respect to the order
+given by their insertion radiusins(x), breaking ties arbitrarily. The points in each
+preimage of this mapmin: SSub →X are not too far from each other:
+Lemma 4.2. Let σ= σ0⊂···⊂σm∈SSub be a simplex and letx := min(σ).
+The pointsσm are contained in a ball of radius2(1 + 3ε) slow(x) aroundx.
+Proof. Since the sparse ball aroundx is empty at scales greater thanα:= (1 +
+3ε) slow(x), any intersection between the sparse balls ofσm must happen at a scale
+r≤α. Letp be any point in this intersection. It follows that for any othery∈σm
+we have∥x−y∥≤∥x−p∥+∥p−y∥≤2α. □
+Lemma 4.3. For eachx∈X, the number of simplices mapped tox under min is
+O(1), for fixedεand dimensiond.
+Proof. LetA :=⋃
+σ0⊂···⊂σm∈min−1(x)σm be the set of all points in simplicesσsuch
+that minσ=x. It suffices to show thatA has O(1) points, for fixedεand d. Let
+α:= (1 + 3ε) slow(x). We claim thatA⊂Cα(X). Indeed, for everya∈A we have
+ins(a)≥ins(x), by the definition ofmin, and thus the sparse ball ofa is non-empty
+at scaleα.
+By Lemma 4.2, the points in A are contained in a ball of radius 2α, and,
+by Lemma 2.6, they are ε
+(1+ε)(1+3ε)α-packed, becauseA⊂Cα(X) as shown. By
+comparing the volume of balls of radius2αand ε
+(1+ε)(1+3ε)α, we conclude thatA
+consists ofO
+((
+2(1+ε)(1+3ε)
+ε
+)d)
+points. □
+Allinall, therecanbeatmost O(|X|)simplices, sinceatmostaconstantnumber,
+for a fixedεand d, of simplices is mapped to each point, finishing the proof of the
+theorem.
+=============================
+A SPARSE MULTICOVER BIFILTRATION OF LINEAR SIZE 11
+4.2. Critical grades. The sparse subdivision bifiltration, unlike the subdivision
+Čech bifiltration, ismulticritical, which means that each simplex may have multiple
+critical grades. Let us briefly describe the critical grades of a simplexσ= σ0⊂
+···⊂σm∈SSub. Ordering the critical grades by scaler, the first critical grade
+has scaler equal to the first scale at which the sparse balls around the pointsσm
+intersect, and orderk equal to the sum of the covering weights of the points ofσ0
+at such a scale. Further critical grades ofσcorrespond to scalesr′at which the
+covering weight of the points ofσ0 increases, until one of the associated sparse balls
+disappears. Still, there are not many critical grades, as another packing argument
+shows:
+Theorem 4.4. Each simplex inSSub has O(1) critical grades, for fixedd and ε.
+Proof. Let σ= σ0⊂···⊂σm∈SSub and letx := minσ. The simplexσhas no
+critical grade with scale greater thanα:= (1 + 3ε) slow(x), because the sparse ball
+of x disappears then. Thus, we bound the number of scaless≤αat which the
+sum of covering weights∑
+x∈σ0cs(x) of the points ofσ0 increases, which bounds
+the number of critical grades ofσ.
+By the proof of Lemma 4.3, the points in σ0 are a 2β-packing, where β:=
+ε
+2(1+ε)(1+3ε)α. Thus, any intersection between sparse balls around points in σ0
+must happen at scales at leastβ, and thus we are interested in the range of scales
+[β,α].
+Let A⊂X be the subset of pointsa∈X\σ0 whose sparse ball disappears in
+the interval[β,α), meaning (1 + 3ε) slow(a)∈[β,α) and, as a result, the covering
+weight of a point inσ0 increases, meaning there is a pointy∈X such thata and a
+point w∈σ0 are one after the other in the covering sequence ofy; that is,yi =a
+and yi+1 = w. To finish the argument, it suffices to show that|A|= O(1). First,
+note that A⊂ Cβ(X). It follows that the points in A are ε
+(1+ε)(1+3ε)β-packed,
+by Lemma 2.6.
+Let a∈A, and lety∈X and w∈σ0 as in the definition ofA. By Lemma 2.6
+and Lemma 4.2,
+∥x−a∥≤∥x−w∥+∥w−y∥+∥y−a∥
+≤2α+ (1 + 3ε) slow(a) + ε
+1 +εslow(a)≤4α.
+All in all, the points ofA are in a ball of radius4αand are all ε
+(1+ε)(1+3ε)β=
+ε2
+2(1+ε)2(1+3ε)2αapart. The result follows by comparing the volume of disjoint balls
+around points inA and the volume of a ball of radius4α. □
+5. Computation
+We show how to compute the sparse subdivision bifiltration. The first step is
+computing a persistent net and the covering map. As already mentioned in Section 2.1 this reduces to computing agreedy permutation. The next step is to compute all potential simplices that appear in the bifiltration, as those consisting of
+points around balls like those of Lemma 4.2; for which we use a suitable proximity
+data structure. Finally, to obtain the critical grades of the simplices we can use
+the covering map and the minimum scale at which a subset of the sparse balls
+intersect. The problem of computing this minimum scale, in the Euclidean case,
+can be written as an LP-type problem [46], and we show how to solve it, much like
+computing the smallest enclosing ball of balls [36]. All these steps can be done in
+O(|X|log ∆) time, where ∆ is thespread of X, the ratio between the longest and
+shortest distances inX.
+=============================
+12 ÁNGEL JA VIER ALONSO
+5.1. Greedy permutations. Let (x1,...,xn) be an ordering of then points in
+X. Such a sequence is calledgreedyif for everyxi+1 and prefixXi :={x1,...,xi},
+one has
+d(xi+1,Xi) = max
+x∈X
+d(x,Xi),
+whered(x,Xi) = minxj∈Xi∥x−xj∥. The distanceri+1 :=d(xi+1,Xi) is theinsertion radiusof xi+1, where we taker1 =∞by convention. A greedy permutation
+gives a persistent netS by takingSr :={xi|r≤ri}.
+Gonzalez [38] gives a method to compute a greedy permutation. It consists ofn
+phases, divided into an initialization phase and|X|−1 update phases. At the end
+of phasei, it maintains a subsetSi ={x1,...,xi}⊂X and for eachxj∈Si its
+Voronoi set: the subset of points inX that are closer toxj than to any other point
+inSi. We break ties arbitrarily but consistently (say, by minimum index inSi), so
+that the Voronoi sets form a partition ofX. In the initialization phase we pick a
+random pointx1 and we set its Voronoi set to be every other point. In the update
+phase i, we obtain the new set of leadersSi by adding toSi−1 the pointxi whose
+distance toSi−1 is maximal, and updating the Voronoi sets. This algorithm can
+be implemented inO(|X|2)-time by going over the whole set of points during each
+phase. An algorithm of Clarkson [24,25], which also maintains the Voronoi sets,
+can be shown to takeO(|X|log ∆)-time [41], and has been implemented [25,54].
+As mentioned, at every phase of the algorithm, each pointx∈X is assigned a
+Voronoi set of a pointxj∈Si: its nearest neighbor among those inSi. We call the
+sequence of such pointsxj, as the algorithm progresses, thesequence of leadersof a
+point x. Such a sequence necessarily starts withx1 and ends with the point itself.
+From the sequence of leaders we can obtain the covering map. The covering
+sequence of a point is a subsequence of its sequence of leaders, in reverse order. To
+see this, note that the covering sequence ofx starts withx itself, as in the reversed
+sequence of leaders. Then, when the sparse ball ofx disappears the next point in
+its covering sequence is its nearest neighbor among those points with non-slowed
+sparse ball. This set of points with non-slowed sparse ball is necessarily equal to
+one of the subsetsSi we have encountered through the execution of the algorithm.
+In addition, balls are slowed in the same order as the reversed sequence of leaders.
+All in all, we conclude the following:
+Lemma 5.1. A persistent net, the insertion radius of all the points, and the covering map can be computed in timeO(|X|log ∆).
+5.2. Neighborhoods. We also need to find those subsets of points whose sparse
+balls have a non-empty intersection, at any scale. By Lemma 4.2, any such subset
+A is contained in a ball of radius2(1+3ε) slow(x) aroundx, wherex is the point of
+minimal insertion radius inA. Making use of this observation, and following [13],
+given a pointx∈X, we call the points of higher insertion radius than the one ofx
+and within distance2(1 + 3ε) slow(x) its friends. Note that the number of friends
+of a point isO(1), because we are only considering points of higher insertion radius,
+as in Lemma 4.3. Once we have computed the friends ofx, we can go over every
+possible subset and check whether the associated sparse balls intersect at some
+scale, which is done in the following section. This procedure is similar to other
+sparsification schemes [13,17].
+To compute the friends of every point, we can use a proximity search data structure as follows. First, we initialize it empty. In decreasing order of insertion radius
+(that is, the order given by the greedy permutation), we add the points one by one.
+After adding a pointx, we query all the points within2(1 + 3ε) slow(x) distance
+from x.
+=============================
+A SPARSE MULTICOVER BIFILTRATION OF LINEAR SIZE 13
+Figure 3. Graph ofρx(r) of (1), for some valuesslow(x) and 0<ε<1.
+The dashed lines are the functionsLx(r) andUx(r), as in Definition 2.2.
+Cavanna, Jahanseir and Sheehy [17] give such a data structure to compute all
+friends in such a way in timeO(|X|), again for fixedεand d. In practice one can
+also use the related greedy trees [23], which have been implemented [54].
+Lemma 5.2. Computing the friends of all points can be done inO(|X|) time.
+5.3. Intersection of sparse balls.We now show how to compute the scale at
+which a subset of sparse balls first intersect, if they do so. We do it only for the
+Euclidean case; thel∞-norm, which is of interest in Section 7, is an easier case,
+since it is enough to compute the intersection times pairwise.
+Let us choose a specific radius function first, with the added restriction that
+0<ε≤1. For a pointx∈X, we take
+(1) ρx(r) =
+{
+r r ≤slow(x),√
+Kεr2 + (1−Kε) slow(x)2 slow(x)≤r,
+where Kε= 1
+3(1+ε)2. See Figure 3. It can be checked thatρx(r) is indeed a radius
+function.
+Solving a problem.Equipped with the radius function above and given a subset
+of pointsA⊂X, we consider the problem
+min
+z∈Rd,r≥0
+r2,(2)
+subject to ∥a−z∥2≤r2, a ∈A,
+∥a−z∥2≤Kεr2 + (1−Kε) slow(a)2, a∈A.
+Now it is apparent why we chose the specific radius function of Equation (1): the
+right side of the inequalities above is linear inr2. We claim that the solution of this
+problem gives the minimum scale at which the sparse balls ofA have non-empty
+intersection, if such a scale exists. Letzopt∈Rd andropt≥0 be the solution of the
+problem above (a unique solution always exists, as we show shortly). One can check
+that ropt is the minimum scale at which the ballsB(a,ρa(r)) around pointsa∈X
+first intersect, by noting thatr2≤Kεr2 + (1−Kε) slow(x)2 wheneverr≤slow(x).
+Thus, ropt is the minimum scale at which the sparse balls ofA intersect, unless a
+sparse ball disappears before then, that is, unlessropt > (1 + 3ε) slow(a) for any
+a∈A.
+We solve the problem of Equation (2) via a more general problem. Given a set
+H ofm constraints, each being a triple consisting of a pointpi∈Rd, a positive real
+=============================
+14 ÁNGEL JA VIER ALONSO
+constantαi∈R and a non-negative real constantβi∈R, we look for
+min
+z∈Rd,s≥0
+s,(M)
+subject to ∥pi−z∥2≤αis +βi, i= 1,...,m.
+The problem of Equation (2) is an instance of (M) with2|A|constraints.
+Note that by taking a set of pointsp1,...,pm and settingαi = 1 andβi = 0, the
+solution to (M) above is the smallest enclosing ball of the points (with radius√s).
+As explained in Appendix A, problem (M) can be solved using the framework
+of LP-type problems and the MSW algorithm [46], following the strategy for the
+smallest enclosing ball of balls of Fischer and Gärtner [36] (which is practical and
+implemented in CGAL [37]). In fact, problem (M) fits thesmallest ball of point
+sets with strictly convex level sets[62], itself an extension of Fischer and Gärtner’s
+methods.
+6. The sparse multicover nerve theorem
+In this section we prove the sparse multicover nerve theorem, Theorem 3.6. The
+fundamental ingredients are the nerve theorem, which we review first, a lemma that
+uses Quillen’s theorem A and draws from the proof of the multicover nerve theorem
+in [8] and [56], and a cover based oncones as in the work of Cavanna, Jahanseir,
+and Sheehy [17].
+6.1. The nerve theorem. We use a version of the functorial nerve theorem,
+see [5]. Recall that given a cover A = (Ai)i∈I, indexed by a finite setI, of a
+topological space, often tacitly assumed to be⋃
+i∈IAi, thenerve of A is the simplicial complex with vertex setI and simplices
+N(A) :=
+{
+σ⊂I|
+⋂
+i∈σ
+Ai̸= ∅
+}
+.
+Theorem 6.1(Nerve theorem [5, Theorem 3.9]). LetA = (Ai)i∈I be a finite cover
+of aX⊂Rd, where eachAi is closed and convex. Then there is a spaceB(A) and
+homotopy equivalencesB(A)→X and B(A)→N(A).
+Moreover, for any twoX⊂X′in Rd, with closed and convex finite covers(Ai)i∈I
+and (A′
+j)j∈J, respectively, withI⊂J and Ai⊂A′
+i for everyi∈I, these homotopy
+equivalences assemble into a commutative diagram
+X B(A) N(A)
+X′ B(A′) N(A′),
+where the vertical maps are inclusions.
+In fact, the above holds in greater generality [5, Corollary 5.16, Theorem 5.9],
+as below. For a subsetσ⊂I, we denote byAσthe subset
+Aσ=
+⋂
+i∈σ
+Ai.
+Theorem 6.2. In Theorem 6.1, we can replace the condition of eachAi being
+convex by the following: for eachσ⊂I the subsetAσis either empty or contractible,
+and for eachσ⊂σ′⊂I the pair (Aσ,Aσ′) has the homotopy extension property.
+=============================
+A SPARSE MULTICOVER BIFILTRATION OF LINEAR SIZE 15
+6.2. The lemma. The proof of the sparse multicover nerve theorem hinges on the
+lemma below, Lemma 6.4, which abstracts a key step in the second part of the
+proof of the multicover nerve theorem given in [8, Theorem 4.11], which is in turn
+inspired by [56, Lemma 8].
+The lemma relies on Quillen’s theorem A [49][50, Proposition 1.6], which we now
+review. Recall that theorder complex ∆(P ) of a posetP is the simplicial complex
+given by the chains ofP. Any order preserving mapf : P→Q induces a simplicial
+map ∆(f): ∆( P )→∆(Q) by applying f to the vertices. A simplicial complex
+S is homeomorphic to the order complex of its face poset∆(S) (its barycentric
+subdivision); a fact we tacitly use.
+For aq in a posetQ, we write(q↓Q) :={q′∈Q|q′≤q}for its down set.
+Theorem 6.3 (Quillen’s theorem A). Let f : P→Q be an order preserving map
+between finite posets. If for everyq∈Q the complex∆(f−1(q↓Q)) is contractible,
+then the induced map∆(f): ∆( P )→∆(Q) is a homotopy equivalence.
+A subposetP ⊂N(A) of the (face poset of the) nerve of a coverA = (Ai)i∈I
+induces a coverAP = (Aσ)σ∈P. The nerve of this coverN(AP ) is related toP:
+Lemma 6.4 (Subposet nerve lemma). Let A = (Ai)i∈I be a finite cover. Let
+P ⊂N(A) be a subposet whose induced nerve N(AP ) satisfies that for every
+{σ1,...,σm}∈N(AP ) one hasσ1∪···∪σm∈P.
+There is an order-preserving mapF : N(AP ) →P that induces a homotopy
+equivalence ∆(F): ∆( N(AP ))→∆(P ).
+Proof. Define the order-preserving map F : N(AP ) →P by F({σ1,...,σm}) =
+σ1∪···∪σm. We claim that for every σ∈P the complex ∆(F−1(σ↓P )) is
+contractible, and so the result follows from Quillen’s theorem A, Theorem 6.3. The
+claim follows from the observation thatF−1(σ↓P) has a maximum, using the
+standard fact that if a poset has a maximum then its order complex is contractible.
+Indeed, the maximum is(σ↓P )∈F−1(σ↓P).
+To check this, first note that(σ↓P ) is inF−1(σ↓P ) because ∅̸=Aσ⊂Aσ′for
+everyσ′∈(σ↓P ) and thusAσ⊂⋂
+σ′∈(σ↓P )Aσ′, so(σ↓P )∈N(AP ). In addition,
+suppose that{σ1,...,σm}∈F−1(σ↓P ), which means thatσ1∪···∪σm⊂σ′for
+some σ′∈(σ↓P) and, in particular,σj⊂σfor everyj∈{1,...,m}. Therefore
+{σ1,...,σm}⊂(σ↓P )andweconcludethat σ↓P isthemaximum, asdesired. □
+Combining the above with the nerve theorem we obtain:
+Lemma 6.5. Let A = (Ai)i∈I and A′= (A′
+j)j∈J be two finite covers withI⊂J
+and Ai⊂A′
+i for everyi∈I. If P⊂P′are subposetsP⊂N(A) and P′⊂N(A′)
+that satisfy the conditions of Lemma 6.4 and ifA andA′satisfy the conditions of the
+nerve theorem (either Theorem 6.1 or Theorem 6.2), then we have a commutative
+diagram
+⋃
+σ∈PAσ B(AP ) ∆(P )
+⋃
+σ∈P′A′
+σ B(A′P′
+) ∆(P′),
+where the horizontal arrows are homotopy equivalences.
+Proof. If the coverA satisfies the conditions of the nerve theorem, so does the cover
+AP, because⋂
+σi∈{σ1,...,σm}Aσi =Aσ1∪···∪σm. So the nerve theorem and Lemma 6.4
+=============================
+16 ÁNGEL JA VIER ALONSO
+give a diagram
+⋃
+σ∈PAσ B(AP ) ∆(N(AP )) ∆(P )
+⋃
+σ∈P′A′
+σ B(A′P′
+) ∆(N(A′P′
+)) ∆(P′),
+F
+F′
+where the horizontal arrows are homotopy equivalences and the right square can
+be seen to be commutative by the definition ofF in the proof of Lemma 6.4. Thus,
+the whole diagram is commutative because the two leftmost squares commute,
+by Theorem 6.1. □
+6.3. Proving the theorem.The rest of the section is dedicated to proving the
+sparse multicover nerve theorem.
+Theorem 3.6(Sparse multicover nerve theorem). The sparse subdivision bifiltration SSub is weakly equivalent to the sparse multicoverSCov.
+ThestrategyistoapplyLemma6.4toacoverof cones, asintheworkofCavanna,
+Jahanseir and Sheehy [17]. For a fixedr≥0, letC = (Cx)x∈X be the cover given
+by the cones of the sparse balls, that is,
+Cx :=
+⋃
+0≤s≤r
+SB(x,s)×{s},
+a subset ofRd×R. We now suppose that the radius functionρx for the sparse balls
+is such that the coneCx is closed and convex. This is the case if the chosen radius
+function ρx is concave, by [17, Proposition 4]; one can choose, for example,
+ρx(r) =
+{
+r, r< slow(x),
+Ux(r) = 1
+3(1+ε)r + 2+3ε
+3(1+ε) slow(x), r≥slow(x).
+We leave the general case for later.
+The nerve of this cover,N(C), is equal toSČ(r,1):
+N(C) = SČ(r,1) =
+⋃
+s≤r
+{
+σ⊂X|
+⋂
+x∈σ
+SB(x,s)̸= ∅
+}
+.
+Now fix ak∈N and let P := SČ(r,k), noting thatP ⊂N(C) = SČ( r,1), and
+consider N(CP ). In order to apply Lemma 6.5 we have the following:
+Lemma 6.6. If{σ1,...,σm}∈N(CP ) then σ1∪···∪σm∈P.
+Proof. Consider{σ1,...,σm}∈N(CP ) and letτ:=σ1∪···∪σm. To certify that
+τ∈P we need to find aγ≤r with⋂
+x∈τSB(x,γ)̸= ∅ and∑
+x∈τcγ(x)≥k.
+Let γbe the maximum γ≤r such that ⋂
+x∈τSB(x,γ) ̸= ∅. This maximum is well-defined precisely because{σ1,...,σm}∈N(CP ), which implies that⋂
+x∈τSB(x,s)̸= ∅ for at least ones≤r.
+If γ=r then for anyσi∈{σ1,...,σm}we have that∑
+x∈σicγ(x)≥k because
+σi∈P. It follows that∑
+x∈τcγ(x)≥∑
+x∈σicγ(x)≥k, as desired.
+If γ < rthen the sparse ball of a point inτdisappears precisely atγ, meaning
+that there is ay∈τsuch that(1 + 3ε) slow(y) =γ. Letσi∈{σ1,...,σm}be such
+that y∈σi. Then, from σi∈P = SČ(r,k), we know that∑
+x∈σicγ(x)≥k and
+therefore∑
+x∈τcγ(x)≥∑
+x∈σicγ(x)≥k, as desired. □
+Note that SCov(r,k)×{r} ⊂⋃
+σ∈PCσand, in fact, such an inclusion is a
+homotopy equivalence, which follows from⋃
+σ∈PCσhaving SCov(r,k)×{r}as a
+deformation retract, by the homotopy that slides each(p,s)∈⋃
+σ∈PCσto (p,r)∈
+SCov(r,k)×{r}in a straight line. Note that the slice of a cone, meaningCσ∩(Rd×
+=============================
+A SPARSE MULTICOVER BIFILTRATION OF LINEAR SIZE 17
+{s}) for as≤r, might turn empty—Cσ∩(Rd×{s})̸= ∅ andCσ∩(Rd×{s′}) = ∅
+for some s≤s′—because sparse balls disappear; but Proposition 2.8 guarantees
+that the homotopy is well-defined.
+Then we can apply Lemma 6.5 and obtain that the bifiltrationsSSub and SCov
+are weakly equivalent.
+The general case. We have assumed that the conesCx are closed and convex.
+This is required by the conditions of the nerve theorem, Theorem 6.1. We now
+drop this assumption by considering a cover based ontelescopes, to which the more
+general nerve theorem, Theorem 6.2, applies.
+We first order the disappearing timesD ={(1 + 3ε) slow(x)|x∈X}of the
+points inX, obtainingd1 <···<d m+1; note thatdm+1 =∞because there is one,
+and only one, point withslow(x) =∞. To handledm+1 =∞below, we also define
+the sequenced′
+1 <···<d′
+m+1 byd′
+i :=di if i≤m, andd′
+m+1 :=dm + 1.
+We fix r ≥0 and let x ∈X be a point. Let dk ∈D be such that dk =
+(1 + 3ε) slow(x). Ifr>d k, thetelescopeTx for x∈X is
+Tx :=
+
+⋃
+j<k
+SB(x,d′
+j)×[d′
+j,d′
+j+1]
+
+∪SB(x,d′
+k)×{d′
+k},
+otherwise, ifr≤dk, then letdi be the minimum disappearing timedi∈D such
+that r≤di and define
+Tx :=
+
+⋃
+j<i
+SB(x,d′
+j)×[d′
+j,d′
+j+1]
+
+∪SB(x,r)×{d′
+i},
+see Figure 4. Note that, now writingTx(r) for the telescope of a fixedr≥0, if
+r≤r′then we have an inclusionTx(r)⊂Tx(r′).
+d1
+d2
+d3
+d4
+d5
+Cx Tx
+Figure 4. Comparison of a coneCx ⊂ R × R (in this case convex, but
+it might not be), and a telescopeTx.
+EachTx is a closed subset ofRd×R, being the finite union of closed sets, but not
+convex. Still, the coverT = (Tx)x∈X has the same nerve as the conesC = (Cx)x∈X:
+Lemma 6.7. N(T ) =N(C).
+Proof. If σ∈N(T) then⋂
+x∈σSB(x,s′)̸= ∅ for as′≤r and thusσ∈N(C).
+Conversely, suppose thatσ∈N(C), meaning that⋂
+x∈σCx̸= ∅ and thus there
+exists as≤r such that⋂
+x∈σSB(x,s)̸= ∅. Let di be the minimum disappearing
+timedi∈D such thats≤di. Then, by construction, there is no pointy∈X with
+disappearing time (1 + 3ε) slow(y) in [s,di); this implies that ifSB(x,s)̸= ∅ then
+SB(x,d′
+i)̸= ∅. Thus, SB(x,s)×{d′
+i}⊂Tx and then⋂
+x∈σTx̸= ∅, as desired. □
+In fact,N(TP ) = N(CP ) too, for aP defined as before. In addition, the cover
+T = (Tx)x∈X satisfies the conditions of the more general nerve theorem, Theorem 6.2. Namely, for eachσ⊂X the subsetTσis either empty or contractible,
+=============================
+18 ÁNGEL JA VIER ALONSO
+and for eachσ⊂σ′⊂X the pair (Tσ,Tσ′) has the homotopy extension property,
+noting that any two closed and convex subsetsK′⊂K of Rd have the homotopy
+extension property [5, Proposition 5.19].
+The union⋃
+σ∈PTσcontains SCov(r,k) as a deformation retract, for the same
+reasons as for the union of the cones. Thus, using the same argument as before, we
+have thatSSub and SCov are weakly equivalent by Lemma 6.5.
+7. Sparse subdivision Rips
+Although we have been focusing onRd, the sparsification scheme works for general metric spaces and the Rips complex, as in the single-parameter case [17]. Recall
+that, fixing a (finite) metric space(X,∂), theRips complexRips(r)ofX for a radius
+r≥0 is given by
+Rips(r) :={σ⊂X|∂(x,x′)≤2r for allx,x′∈σ}.
+WhenX is a subset ofRd under thel∞norm, then the Rips complex and the Čech
+complex ofX are equal.
+As explained in the work of Cavanna, Jahanseir and Sheehy [17], their construction for the Čech complex and union of balls inRd is independent of the chosen
+norm; therefore, by isometrically embedding the finite metric spaceX in R|X|under thel∞norm (cf. [14, Example 3.5.3]) and observing again that in that setting
+the Rips complex and Čech complex are equal, the construction also applies to the
+Rips complex. Moreover, assuming further that the doubling dimension ofX is
+constant (see below), they show that their construction is of linear size and can be
+computed inO(|X|log ∆) time, where ∆ is the spread—also in the Rips setting.
+For the same reasons, the sparse bifiltrations defined here also extend to the
+Rips setting. Recall that we have been working with an arbitrary norm from the
+start. Embedding the finite metric spaceX in (R|X|,l∞) yields a construction for
+the subdivision Rips bifiltration[56] (equal in this setting to the subdivision Čech
+bifiltration), which only depends on the pairwise distances ofX.
+The size bounds of Section 4 also apply, assuming constant doubling dimension.
+Recall that thedoubling dimension of a metric spaceX = (X,∂) is the minimum
+valued such that every ballB(x,r) :={y∈X|∂(x,y)≤r}in X can be covered
+by 2d balls of half the radius. The following packing property, see [59, Lemma 2]
+for a proof, allows to extend the packing arguments of Section 4 to metric spaces
+of constant doubling dimension.
+Lemma 7.1. Suppose thatX has doubling dimensiond. Any subsetS that is an
+r-packing and contained in a ball of radiusR has|S|≤
+(4R
+r
+)d
+.
+As for computation, the bounds for the computation of the greedy permutation [24,41] and friends [17] also apply to finite metric spaces. Also, in the Rips
+case the intersection of balls is only computed pairwise, so for simplicity one can
+take the radius functionρx for eachx∈X to be
+ρx(r) =
+{
+r, r< slow(x),
+Ux(r) = 1
+3(1+ε)r + 3ε+2
+3(1+ε) slow(x), r≥slow(x).
+Appendix A. LP-type problems and enclosing balls
+In this appendix we explain how to solve the problem (M) of Section 5.3 as an
+LP-type problem [46] in expected timeO(d322dm), following the strategy of the
+smallest enclosing ball of balls [36]. In fact, as already mentioned, the problem (M)
+can be written as thesmallest enclosing ball for a point set with strictly convex
+sets of Zürcher [62], which itself is an LP-type problem and an extension of Fischer
+=============================
+A SPARSE MULTICOVER BIFILTRATION OF LINEAR SIZE 19
+and Gärtner’s solution [36]. Here we briefly recall LP-type problems and prove the
+missing lemmas, all similar to the lemmas of Fischer and Gärtner [36], needed to
+solve (M).
+A LP-type problem is a pair (H,w) given by a finite set of constraintsH and
+a functionw: 2H→R∪{−∞}, understood as mapping every subset ofH to its
+optimal solution, that satisfies the following for all subsetsF⊂G⊂H
+(1) monotonicity: w(F)≤w(G), and
+(2) locality: if w(F)<w (G) there is anh∈G such thatw(F)<w (F∪{h}).
+A basis F of G is an inclusion-minimal nonempty subset F ⊂G such that
+w(F ) =w(G). A subsetF⊂H is abasis if it is a basis of itself.
+The problem is solved by finding a basis ofH, the set of all constraints. The
+MSW algorithm [46], viewed here as a black box, does so given the following primitives:
+(1) violation test: given a constrainth and a basisF, test whetherw(F) <
+w(F∪{h}), and
+(2) basis computation:given a constrainth and a basisF, compute a basis of
+F∪{h}.
+The expected number of violation tests and basis computations performed by the
+MSW algorithm isO(2δ|H|) [46], where δis the combinatorial dimension of the
+problem: the size of the largest basis.
+To view (M) as an LP-type problem, for a pointz∈Rd and a constraint given
+by the triple (pi,αi,βi) where, as above, pi ∈Rd, αi is a positive real number,
+and βi is a non-negative real number, we define thereach of z with respect to the
+constraint by
+Γ(z,(pi,αi,βi)) := 1
+αi
+(∥pi−z∥2−βi).
+For a subsetF⊂H of the constraintsH we write
+ΓF (z) := max
+(pi,αi,βi)∈F
+Γ(z,(pi,αi,βi)).
+We definew: 2H→R∪{−∞}by taking a subset of the constraintsF⊂H to
+(3) w(F ) := min
+z∈Rd
+ΓF (z),
+with the convention thatw(∅) =−∞. The solution of (M) is given byw(H) and
+the associated minimizingz∈Rd.
+If we would be computing the minimum enclosing ball (that is, withαi = 1 and
+βi = 0) then the z ∈Rd that minimizes w(H) is the center of such a ball. In
+general, ifz∈Rd is one of the points that minimizesw(F) in Equation (3) above,
+we say thatz is acenter of F. Similarly, we say that a pointz∈Rd is tangent to
+F⊂H if Γ(z,h) = ΓF (z) for all constraintsh∈F.
+For each constrainth := (pi,αi,βi), the reach Γ(z,h) is strictly convex as a
+function of z, meaning Γ(tz1 + (1−t)z2,h) < tΓ(z1,h) + (1−t)Γ(z2,h) when
+t∈(0,1) and z1̸=z2. This follows from∥x∥2 being strictly convex. In turn, this
+allows to write (M) as the, more general,smallest enclosing ball for a point set with
+strictly convex setsof Zürcher [62]. The following two lemmas, and thatw is in
+fact a LP-type problem, then follow from [62]; for completeness, we give, shorter
+because our case is more specific, proofs.
+Lemma A.1.The center of a subset of the constraintsF⊂H exists and is unique.
+Proof. Existence follows from a standard compactness argument. Uniqueness is
+a standard strict convexity argument: ΓF (z) is strictly convex, because it is the
+maximum of strictly convex functions. Now, if there are two different centers,z1
+=============================
+20 ÁNGEL JA VIER ALONSO
+and z2, we can takez′:= 1
+2z1 + 1
+2z2 and conclude that ΓF (z′) < ΓF (z1), by the
+strict convexity ofΓF (z). This contradicts the minimality ofz1 and z2. □
+Lemma A.2. The centerzF of a basisF is tangent toF.
+Proof. LetzF be the center ofF and letG⊂F be the subset of constraintsg∈F
+with Γ(zF,g) < ΓF (zF ). We argue by contradiction thatG is empty. Let y be
+the center ofF\G. If G is non-empty, we have thaty̸= zF, because otherwise
+w(F\G) =w(F), contradicting thatF is a basis.
+Because ΓF (z) is a strictly convex function, for everyt∈(0,1) we have
+ΓF\G(tzF + (1−t)y)<t ΓF\G(zF ) + (1−t)ΓF\G(y)≤w(F ).
+Moreover, for all g ∈G, Γ(tzF + (1−t)y,g) < tΓ(zF,g) + (1−t)Γ(y,g), and
+thus there exists t′∈(0,1) such that Γ(t′zF + (1−t′)y,g) < ΓF (zF ), because
+Γ(zF,g) < ΓF (zF ). All in all, it follows that ΓF (t′zF + (1−t′)y) < ΓF (zF ),
+contradicting thatzF is the center. □
+Wenowcompute thecenterofa basis, withthe aimofimplementingthe violation
+test and the basis computation primitives of the MSW algorithm. For that, we need
+the following.
+Lemma A.3. LetF be a basis. The points inF are unique, meaning there are no
+two different (pi,αi,βi),(pj,αj,βj)∈F with pi =pj.
+Proof. Suppose, on the contrary, that there are two differenth := (pi,αi,βi) and
+h′:= (pj,αj,βj) in F with p = pi = pj. Let zF and y be the centers ofF and
+F\{h}, respectively. We have that ΓF\{h}(y) < ΓF (zF ) and y̸= zF, because
+otherwise F cannot be a basis. But then it follows that∥p−y∥2 <∥p−zF∥2,
+which implies that zF is not tangent to F and thus contradicts thatzF is the
+center ofF, by Lemma A.2. □
+The proof of the following lemma follows by an adaptation of the analogous result
+for the smallest enclosing ball of balls [36, Lemma 5], as shown in [62, Lemma 5.3].
+Lemma A.4. The centerzF of a basisF⊂H is in the convex hull of the points
+{p|(p,α,β)∈F}of F, and these are affinely independent.
+If a pointzF is tangent toF ⊂H and is in the convex hull of the points{p|
+(p,α,β)∈F}of F, thenzF is the center ofF.
+The following is similar to [36, Lemma 8].
+Lemma A.5. The centerzF of a basisF⊂H can be computed inO(d3)-time.
+Proof. Setting s := w(F ), for each of the k constraints h1,...,hk in F, with
+hi = (pi,αi,βi), we have ∥pi−zF∥2 = αis + βi, by Lemma A.2. Moreover,
+by Lemma A.3, all thep1,...,pk are unique.
+Now, under the change of variablesc :=zF−p1 and qi :=pi−p1, we write
+cTc =α1s +β1,(4)
+(qi−c)T (qi−c) =αis +βi,for i = 2,...,k.
+Subtracting the second from the first, we obtain
+2qT
+i c =qT
+i qi + (α1−αi)s + (β1−βi),for i = 2,...,k.
+Using the fact thatzF is in the convex hull of thep1,...,pk, and therefore can be
+written aszF =∑k
+j=1λjpj with∑k
+j=1λj = 1, we can write
+c =
+k∑
+j=1
+λjpj−
+k∑
+j=1
+λjp1 =
+k∑
+j=2
+λjqj.
+=============================
+A SPARSE MULTICOVER BIFILTRATION OF LINEAR SIZE 21
+Letting Q = (q2,...,qk) and λ= (λ2,...,λk), we obtain the following linear equations
+2qT
+i Qλ=qT
+i qi + (α1−αi)s + (β1−βi),for i = 2,...,k,
+that assemble into the linear system2QTQλ=E +Ds. Since the pointsp1,...,pk
+are affinely independent, by Lemma A.4, the matrixQTQ is nonsingular, and we
+can obtain a parametrization ofλin terms ofs.
+Finally, we substitute back in the quadratic equations of Equation (4). Only one
+of the solutions obtained is valid. □
+To do the violation test of a constrainth and a basisF, we compute the center
+zF of F and check whetherw(F)< Γ(zF,h). To do the basis computation, given
+a constrainth and a basisG, we do as in the smallest enclosing ball of balls [36]:
+we iterate over all subsetsF ⊂G∪{h}with h∈F, in increasing order of size.
+We check if eachF is a basis by doing the computations of Lemma A.5, which, if
+applicable and successful, yield a pointzF that is tangent toF and in the convex
+hull of the points ofF; by Lemma A.4 such anF is a basis. If, in addition, we have
+that Γ(zF,g)≤w(F) for everyg∈G∪{h}then F is a basis ofG∪{h}, by the
+chosen enumeration order.
+All in all, because the combinatorial dimension (the size of the largest basis) is
+d + 1, by Lemma A.4, the MSW algorithm solves the problem in timeO(d322dm),
+as claimed.
+References
+[1] Hirokazu Anai, Frédéric Chazal, Marc Glisse, Yuichi Ike, Hiroya Inakoshi, Raphaël Tinarrage,
+and Yuhei Umeda. DTM-Based Filtrations. In Gill Barequet and Yusu Wang, editors,35th
+International Symposium on Computational Geometry, SoCG 2019, volume 129 ofLIPIcs,
+pages 58:1–58:15, 2019.doi:10.4230/LIPIcs.SoCG.2019.58.
+[2] Hirokazu Anai, Frédéric Chazal, Marc Glisse, Yuichi Ike, Hiroya Inakoshi, Raphaël Tinarrage,
+and Yuhei Umeda. DTM-Based Filtrations. In Nils A. Baas, Gunnar E. Carlsson, Gereon
+Quick, Markus Szymik, and Marius Thaule, editors,Topological Data Analysis, pages 33–66.
+Springer, 2020. doi:10.1007/978-3-030-43408-3_2.
+[3] Dominique Attali, André Lieutier, and David Salinas. Vietoris-Rips complexes also provide
+topologically correct reconstructions of sampled shapes. InProceedings of the Twenty-Seventh
+Annual Symposium on Computational Geometry, SoCG 2011, pages 491–500, June 2011.
+doi:10.1145/1998196.1998276.
+[4] Dominique Attali, André Lieutier, and David Salinas. Vietoris–Rips complexes also provide
+topologically correct reconstructions of sampled shapes.Computational Geometry, 46(4):448–
+465, May 2013.doi:10.1016/j.comgeo.2012.02.009.
+[5] Ulrich Bauer, Michael Kerber, Fabian Roll, and Alexander Rolle. A unified view on the functorial nerve theorem and its variations.Expositiones Mathematicae, 41(4):125503, December
+2023. doi:10.1016/j.exmath.2023.04.005.
+[6] Andrew J. Blumberg, Itamar Gal, Michael A. Mandell, and Matthew Pancia. Robust Statistics, Hypothesis Testing, and Confidence Intervals for Persistent Homology on Metric
+Measure Spaces. Foundations of Computational Mathematics, 14:745–789, August 2014.
+doi:10.1007/s10208-014-9201-4.
+[7] AndrewJ.BlumbergandMichaelLesnick.Universalityofthehomotopyinterleavingdistance.
+Transactions of the American Mathematical Society, 376:8269–8307, 2023.doi:10.1090/
+tran/8738.
+[8] Andrew J. Blumberg and Michael Lesnick. Stability of 2-Parameter Persistent Homology. Foundations of Computational Mathematics , 24:385–427, 2024. doi:10.1007/
+s10208-022-09576-6.
+[9] Omer Bobrowski, Sayan Mukherjee, and Jonathan E. Taylor. Topological consistency via
+kernel estimation.Bernoulli, 23(1):288–328, February 2017.doi:10.3150/15-BEJ744.
+[10] Mickaël Buchet, Bianca B. Dornelas, and Michael Kerber. Sparse Higher Order Čech Filtrations. In Erin W. Chambers and Joachim Gudmundsson, editors,39th International Symposium on Computational Geometry, SoCG 2023, volume 258 ofLIPIcs, pages 20:1–20:17,
+2023. doi:10.4230/LIPIcs.SoCG.2023.20.
+=============================
+22 ÁNGEL JA VIER ALONSO
+[11] Mickaël Buchet, Frédéric Chazal, Steve Y. Oudot, and Donald R. Sheehy. Efficient and robust
+persistent homology for measures. InProceedings of the Twenty-Sixth Annual ACM-SIAM
+Symposium on Discrete Algorithms, SODA 2015, pages 168–180, January 2015.
+[12] Mickaël Buchet, Frédéric Chazal, Steve Y. Oudot, and Donald R. Sheehy. Efficient and robust
+persistent homology for measures.Computational Geometry, 58:70–96, October 2016.doi:
+10.1016/j.comgeo.2016.07.001.
+[13] Mickaël Buchet, Bianca B. Dornelas, and Michael Kerber. Sparse Higher Order Čech Filtrations. Journal of the ACM, 71(4):1–23, August 2024.doi:10.1145/3666085.
+[14] Dmitri Burago, Yuri Burago, and Sergei Ivanov.A Course in Metric Geometry, volume 33
+of Graduate Studies in Mathematics. American Mathematical Society, Providence, Rhode
+Island, June 2001.doi:10.1090/gsm/033.
+[15] Gunnar Carlsson and Afra Zomorodian. The Theory of Multidimensional Persistence.Discrete & Computational Geometry, 42(1):71–93, July 2009.doi:10.1007/s00454-009-9176-0.
+[16] Nicholas J. Cavanna, Kirk P. Gardner, and Donald R. Sheehy. When and Why the Topological Coverage Criterion Works. In Proceedings of the Twenty-Eighth Annual ACMSIAM Symposium on Discrete Algorithms, SODA 2017, pages 2679–2690, January 2017.
+doi:10.1137/1.9781611974782.177.
+[17] Nicholas J. Cavanna, Mahmoodreza Jahanseir, and Donald R. Sheehy. A Geometric Perspective on Sparse Filtrations. InProceedings of the 27th Canadian Conference on Computational Geometry, pages 116–121, 2015. URL:http://arxiv.org/abs/1506.03797, arXiv:
+1506.03797.
+[18] Nicholas J. Cavanna, Mahmoodreza Jahanseir, and Donald R. Sheehy. Visualizing Sparse
+Filtrations. In Lars Arge and János Pach, editors,31st International Symposium on Computational Geometry, SoCG 2015, volume 34, pages 23–25. Schloss Dagstuhl – Leibniz-Zentrum
+für Informatik, 2015.doi:10.4230/LIPICS.SOCG.2015.23.
+[19] Mark E. Cawood and P. M. Dearing. The weighted Euclidean one-center problem inRn.Computational Optimization and Applications, August 2024.doi:10.1007/s10589-024-00599-z.
+[20] Frédéric Chazal, David Cohen-Steiner, and Quentin Mérigot. Geometric Inference for Probability Measures.Foundations of Computational Mathematics, 11(6):733–751, December 2011.
+doi:10.1007/s10208-011-9098-0.
+[21] Frédéric Chazal, Brittany Fasy, Fabrizio Lecci, Bertrand Michel, Alessandro Rinaldo, and
+Larry Wasserman. Robust topological inference: Distance to a measure and kernel distance.
+J. Mach. Learn. Res., 18(1):5845–5884, January 2017.
+[22] Frédéric Chazal, Leonidas J. Guibas, Steve Y. Oudot, and Primoz Skraba. Persistence-Based
+Clustering in Riemannian Manifolds.Journal of the ACM, 60(6):1–38, November 2013.doi:
+10.1145/2535927.
+[23] Oliver A. Chubet, Parth Parikh, Donald R. Sheehy, and Siddharth Sheth. Proximity Search
+in the Greedy Tree. In2023 Symposium on Simplicity in Algorithms (SOSA), January 2023.
+doi:10.1137/1.9781611977585.
+[24] Kenneth L. Clarkson. Fast algorithms for the all nearest neighbors problem. In24th Annual
+Symposium on Foundations of Computer Science, SFCS 1983, pages 226–232, November
+1983. doi:10.1109/SFCS.1983.16.
+[25] Kenneth L. Clarkson. Nearest neighbor searching in metric spaces: Experimental results for
+sb(S), 2003. URL:https://kenclarkson.org/Msb/white_paper.pdf.
+[26] David Cohen-Steiner, Herbert Edelsbrunner, and John Harer. Stability of persistence diagrams. InProceedings of the Twenty-First Annual Symposium on Computational Geometry,
+SoCG 2005, SoCG ’05, pages 263–271, June 2005.doi:10.1145/1064092.1064133.
+[27] David Cohen-Steiner, Herbert Edelsbrunner, and John Harer. Stability of Persistence Diagrams. Discrete & Computational Geometry, 37(1):103–120, January 2007.doi:10.1007/
+s00454-006-1276-5.
+[28] René Corbet, Michael Kerber, Michael Lesnick, and Georg Osang. Computing the multicover
+bifiltration. In Kevin Buchin and Éric Colin de Verdière, editors,37th International Symposium on Computational Geometry, SoCG 2021, volume 189 ofLIPIcs, pages 27:1–27:17,
+2021. doi:10.4230/LIPIcs.SoCG.2021.27.
+[29] René Corbet, Michael Kerber, Michael Lesnick, and Georg Osang. Computing the Multicover
+Bifiltration. Discrete & Computational Geometry, 70(2):376–405, September 2023.doi:10.
+1007/s00454-022-00476-8.
+[30] P. M. Dearing and Mark E. Cawood. The minimum covering Euclidean ball of a set of
+Euclidean balls in Rn. Annals of Operations Research, 322(2):631–659, March 2023.doi:
+10.1007/s10479-022-05138-9.
+[31] M.E Dyer and A.M Frieze. A simple heuristic for the p-centre problem.Operations Research
+Letters, 3(6):285–288, February 1985.doi:10.1016/0167-6377(85)90002-1.
+=============================
+A SPARSE MULTICOVER BIFILTRATION OF LINEAR SIZE 23
+[32] Herbert Edelsbrunner. The union of balls and its dual shape. Discrete & Computational
+Geometry, 13:415–440, 1995.doi:10.1007/BF02574053.
+[33] Herbert Edelsbrunner and John L. Harer.Computational Topology: An Introduction. American Mathematical Society, Providence, R.I, 2010. URL:https://doi.org/10.1090/mbk/069.
+[34] Herbert Edelsbrunner and Georg Osang. The Multi-cover Persistence of Euclidean Balls. In
+34th International Symposium on Computational Geometry, SoCG 2018, LIPIcs, page 14
+pages, 2018. doi:10.4230/LIPICS.SOCG.2018.34.
+[35] Herbert Edelsbrunner and Georg Osang. The Multi-Cover Persistence of Euclidean
+Balls. Discrete & Computational Geometry, 65(4):1296–1313, June 2021. doi:10.1007/
+s00454-021-00281-9.
+[36] Kaspar Fischer and Bernd Gärtner. The smallest enclosing ball of balls: Combinatorial
+structure and algorithms.International Journal of Computational Geometry & Applications,
+14(04n05):341–378, October 2004.doi:10.1142/S0218195904001500.
+[37] Kaspar Fischer, Bernd Gärtner, Thomas Herrmann, Michael Hoffmann, and Sven
+Schönherr. Bounding volumes. In CGAL User and Reference Manual. CGAL Editorial
+Board, 5.6.1 edition, 2024. URL: https://doc.cgal.org/5.6.1/Manual/packages.html#
+PkgBoundingVolumes.
+[38] Teofilo F. Gonzalez. Clustering to minimize the maximum intercluster distance.Theoretical
+Computer Science, 38:293–306, 1985.doi:10.1016/0304-3975(85)90224-5.
+[39] Leonidas Guibas, Dmitriy Morozov, and Quentin Mérigot. Witnessed k-Distance.Discrete &
+Computational Geometry, 49(1):22–45, January 2013.doi:10.1007/s00454-012-9465-x.
+[40] Leonidas J. Guibas, Quentin Mérigot, and Dmitriy Morozov. Witnessed k-distance. InProceedings of the Twenty-Seventh Annual Symposium on Computational Geometry, SoCG
+2011, pages 57–64, June 2011.doi:10.1145/1998196.1998205.
+[41] Sariel Har-Peled and Manor Mendel. Fast Construction of Nets in Low Dimensional Metrics, and Their Applications.SIAM Journal on Computing, 35(5):1148–1184, January 2006.
+arXiv:cs/0409057, doi:10.1137/S0097539704446281.
+[42] Niklas Hellmer and Jan Spaliński. Density Sensitive Bifiltered Dowker Complexes via Total
+Weight, September 2024. URL:http://arxiv.org/abs/2405.15592, arXiv:2405.15592.
+[43] Michael Lesnick and Ken McCabe. Nerve Models of Subdivision Bifiltrations, June 2024.
+URL: http://arxiv.org/abs/2406.07679, arXiv:2406.07679.
+[44] Michael Lesnick and Kenneth McCabe. Sparse Approximation of the Subdivision-Rips Bifiltration for Doubling Metrics, August 2024. URL: http://arxiv.org/abs/2408.16716,
+arXiv:2408.16716.
+[45] Michael Lesnick and Matthew Wright. Interactive Visualization of 2-D Persistence Modules,
+December 2015. URL:http://arxiv.org/abs/1512.00180, arXiv:1512.00180.
+[46] Jiří Matoušek, Micha Sharir, and Emo Welzl. A Subexponential Bound for Linear Programming. Algorithmica, 16:498–516, 1996.doi:10.1007/BF01940877.
+[47] Partha Niyogi, Stephen Smale, and Shmuel Weinberger. Finding the Homology of Submanifolds with High Confidence from Random Samples.Discrete & Computational Geometry,
+39(1-3):419–441, March 2008.doi:10.1007/s00454-008-9053-2.
+[48] Jeff M. Phillips, Bei Wang, and Yan Zheng. Geometric Inference on Kernel Density Estimates.
+In31st International Symposium on Computational Geometry, SoCG 2015, volume 34, pages
+857–871. Schloss Dagstuhl – Leibniz-Zentrum für Informatik, 2015.doi:10.4230/LIPICS.
+SOCG.2015.857.
+[49] Daniel Quillen. Higher algebraic K-theory: I.
+[50] Daniel Quillen. Homotopy properties of the poset of nontrivial p-subgroups of a group.Advances in Mathematics, 28(2):101–128, May 1978.doi:10.1016/0001-8708(78)90058-0.
+[51] Alexander Rolle and Luis Scoccola. Stable and Consistent Density-Based Clustering via Multiparameter Persistence. Journal of Machine Learning Research, 25(258):1–74, 2024. URL:
+http://jmlr.org/papers/v25/21-1185.html.
+[52] Daniel J. Rosenkrantz, Richard E. Stearns, and Philip M. Lewis. An analysis of several
+heuristics for the traveling salesman problem.SIAM Journal on Computing, 6(3):563–581,
+1977.
+[53] Luis Scoccola and Alexander Rolle. Persistable: Persistent and stable clustering.Journal of
+Open Source Software, 8(83):5022, March 2023.doi:10.21105/joss.05022.
+[54] Donald R. Sheehy. Greedypermutations. URL: https://github.com/donsheehy/
+greedypermutation.
+[55] Donald R. Sheehy. Linear-size approximations to the Vietoris-Rips filtration. InProceedings
+of the Twenty-Eighth Annual Symposium on Computational Geometry, SoCG 2012, pages
+239–248, June 2012.doi:10.1145/2261250.2261286.
+=============================
+24 ÁNGEL JA VIER ALONSO
+[56] Donald R. Sheehy. A Multicover Nerve for Geometric Inference. InProceedings of the 24th
+Canadian Conference on Computational Geometry, page 5, 2012. URL:https://donsheehy.
+net/research/sheehy12multicover.pdf.
+[57] Donald R. Sheehy. Linear-Size Approximations to the Vietoris–Rips Filtration.Discrete &
+Computational Geometry, 49(4):778–796, June 2013.doi:10.1007/s00454-013-9513-1.
+[58] Donald R. Sheehy. A Sparse Delaunay Filtration. In37th International Symposium on Computational Geometry, SoCG 2021, volume 189, pages 58:1–58:16. Schloss Dagstuhl – LeibnizZentrum für Informatik, 2021.doi:10.4230/LIPICS.SOCG.2021.58.
+[59] Michiel Smid. The Weak Gap Property in Metric Spaces of Bounded Doubling Dimension.
+In Susanne Albers, Helmut Alt, and Stefan Näher, editors, Efficient Algorithms, volume
+5760, pages 275–289. Springer Berlin Heidelberg, Berlin, Heidelberg, 2009.doi:10.1007/
+978-3-642-03456-5_19.
+[60] J. J. Sylvester. A question on the geometry of situation.Quarterly Journal of Pure and
+Applied Mathematics, 1:79, 1857. URL: http://resolver.sub.uni-goettingen.de/purl?
+PPN600494829_0001.
+[61] Emo Welzl. Smallest enclosing disks (balls and ellipsoids). In Hermann Maurer, editor,New
+Results and New Trends in Computer Science, volume555, pages359–370, Berlin/Heidelberg,
+1991. Springer-Verlag.doi:10.1007/BFb0038202.
+[62] Samuel Zürcher. Smallest Enclosing Ball for a Point Set with Strictly Convex Level Sets.
+Master’s thesis, ETH Zurich, Institute of Theoretical Computer Science, 2007. URL:https:
+//samzurcher.ch/assets/pdf/master-thesis.pdf.
+Institute of Geometry, Graz University of Technology, Austria
+Email address: alonsohernandez@tugraz.at

@@ -1,0 +1,1496 @@
+=============================
+Risk models from tree-structured Markov random fields
+following multivariate Poisson distributions
+Hélène Cossette∗, Benjamin Côté†, Alexandre Dubeau∗, Etienne Marceau∗
+∗École d’actuariat, Université Laval, Québec, Canada
+† University of Waterloo, Ontario, Canada
+November 30, 2024
+Abstract
+We propose risk models for a portfolio of risks, each following a compound Poisson distribution, with dependencies introduced through a family of tree-based Markov random fields with Poisson marginal distributions
+inspired in Côté et al. (2024b). The diversity of tree topologies allows for the construction of risk models under
+several dependence schemes. We study the distribution of the random vector of risks and of the aggregate claim
+amount of the portfolio. We perform two risk management tasks: the assessment of the global risk of the portfolio and its allocation to each component. Numerical examples illustrate the findings and the e fficiency of the
+computation methods developed throughout. We also show that the discussed family of Markov random fields is
+a subfamily of the multivariate Poisson distribution constructed through common shocks.
+Keywords: Undirected graphical models, dependence tree, common-shock Poisson distributions, multivariate
+compound distribution, risk aggregation, risk allocation.
+1 Introduction
+Consider a portfolio of d risks, denoted by X1, . . . ,Xd, each having a compound distribution, and let its total loss
+amount S be defined as
+S = X1 + X2 + · · · + Xd, where Xv =
+NiX
+i=1
+Bv,i, for every v ∈ V = {1, . . . ,d}, d ∈ N1 = N\{0}, (1)
+with the convention P0
+i=1 xi = 0. The vector of count random variables N = (Nv, v ∈ V ) describes the claim
+counts, while the sequences {B1, j, j ∈ N1}, . . . ,{Bd, j, j ∈ N1} describe the claim amounts for each risk i ∈ V .
+Let the random variables within each sequence be identically distributed, and thus we may refer to claim amounts
+with stand-in random variables B1, . . . ,Bd for convenience. The model in (1) has the advantages, as discussed in
+Cummins and Wiltbank (1983), of explicitly accounting for events of di fferent sources, which may have distinct
+claim amount distributions, and of allowing for proper introduction of dependence between those events, whether
+through their claim count or claim amount.
+In this paper, we consider the case where the claim counts N exhibit dependence. We assume that claim amounts
+are mutually independent and independent of N. The portfolio X = (Xv, v ∈ V ) thus follows a multivariate
+compound distribution of Type 2 according to the terminology in Sundt and Vernic (2009); see Chapter 19 and
+references therein for a treatment of the subject. Let us select the Poisson distribution for the marginal distributions
+of N; hence, we operate in a similar framework as in (Cossette et al., 2012; Kim et al., 2019). Type 2 multivariate
+compound Poisson distributions are covered in Section 20.1 of Sundt and Vernic (2009).
+One can use copulas or proceed through stochastic constructions based on common shocks to design joint distributions with Poisson marginals. The section on marginal Poisson generalizations in Inouye et al. (2017) o ffers
+1
+arXiv:2412.00607v1 [stat.ME] 30 Nov 2024
+=============================
+an overview of these two methods and comments on their merits and shortcomings. On the one hand, employing
+copulas allows a disjoint modeling of marginal distributions and dependence relations. However, they are often
+avoided in discrete contexts for theoretical and computational reasons (Genest and Nešlehová, 2007; Henn, 2022).
+On the other hand, the common shock approach relies on a stochastic representation, thus allowing for clear interpretations of the stochastic dynamics at play. To allow for some levels of flexibility with the dependence scheme,
+one needs many parameters, and their number grows exponentially with the dimension d. Numerical applications
+rapidly become cumbersome and estimation procedures complex, as mentioned by Karlis (2003). Let us denote
+by MPCS the family of distributions that may be obtained through this method. In the literature, this family is
+frequently referred to as the multivariate Poisson distribution, although this designation may be deemed too restrictive, as it does not encompass all distributions with Poisson marginals; one may consult Çekyay et al. (2023)
+for historical remarks on MPCS.
+In Côté et al. (2024b), the authors put forth a third approach to design multivariate distributions with Poisson
+marginals through a stochastic construction with binomial thinning operations performed according to the topology
+of an underlying tree. The resulting multivariate distributions exhibit the conditional independencies characterizing
+a tree-structured Markov random field (MRF). Let MPMRF be the family of distributions of such MRFs. As will
+be discussed in Section 3, MPMRF ⊂ MPCS. The family of MRFs overcomes, however, the common-shocks
+approach’s computational issues. It moreover holds the same key advantage as the copulas, that of being able to
+model dependencies independently from marginals. The explicit expressions of the joint probability mass function
+(pmf) and the joint probability generating function (pgf) for these MRFs facilitate numerical applications through
+methods that scale well to high dimensions.
+In this paper, we letN in (1) follow distributions from the familyMPMRF. The proposed risk model hence benefits
+from its leverage on the wide variety of tree topologies to carry richness of dependence structures. See Côté et al.
+(2024a) for an examination of the impact of the tree’s topology on the distribution of the MRF. The computational
+advantages discussed above also transpose to the risk model. Our work therefore joins the growing interest on
+graphical models in actuarial science and risk modeling. Recent work in this direction includes Oberoi et al.
+(2020) and Boucher et al. (2024). The work of Denuit and Robert (2022) studies conditional mean risk sharing in
+an individual risk model made of a two-layer graphical model. Graphical models are also commonly employed in
+cyber risk modeling because of its complexity and of the scarcity of available data; see, for instance, Jevti ´c and
+Lanchier (2020) and Ren and Zhang (2024).
+One of our objectives is to highlight the computational methods’ practicality and their applicability to risk management. We will discuss this through two tasks. First, we aim to evaluate the aggregate risk of the portfolio by
+studying the distribution of S in (1) and developing efficient methods to evaluate its pmf/pdf without resorting to
+approximations. Second, we aim to assess the contribution of every component of the portfolio X to the aggregate
+claim amount. We perform this risk allocation twofold. For an allocation ex-ante, we resort to the computation
+of the contribution to the TVaR under Euler’s principle, see Tasche (2007); for an allocation ex-post, we turn
+to conditional-mean risk-sharing, see Denuit and Dhaene (2012) and subsequent work. Algorithms for its exact
+computation are developed, inspired from the methods put forth in Blier-Wong et al. (2022).
+The structure of the paper is as follows. In Section 2, we provide an extension to the family MPMRF as presented
+in Côté et al. (2024b) and outline its pertinent properties. In Section 3, we connect the extendedMPMRF to MPCS.
+In Section 4, we study the risk model in (1) in the case where N ∼ MPRMF by analyzing the joint distribution of
+the portfolio of risks X. In Section 5, we perform our first risk management task, evaluating the risk associated to
+S ; in Section 6, we perform our second risk management task, allocating that risk to the components ofX. Finally,
+numerical examples are presented in Section 7 to consolidate the findings.
+2 Family of tree-structured MRFs allowing di fferent Poisson marginals
+We summarize primary results on the family of tree-structured MRFs with Poisson marginal distributions studied
+in Côté et al. (2024b), broadening its scope by letting the marginal distributions have different means. Let us first
+go over some notation and elementary concepts of graph theory.
+2
+=============================
+1
+2 3
+4 5
+6 7
+Descendants of 3
+Children of 3
+Parent of 3
+Figure 1: Filial relations in a rooted tree
+An undirected graph G = (V, E) is a structure comprising a set of vertices V = {1, 2, . . . ,d}, with d ∈ N1, and a
+set of edges, unordered pairs of vertices, E ⊆ V × V . The neighborhood of a vertex v, denoted by nei( v), is the
+set of vertices directly connected to v by an edge. We define path( u, v) as the path from vertex u to vertex v, that
+is, the set of edges e ∈ E such that u and v participate in an edge once and any other involved vertices twice. A
+graph is simple if for every u ∈ V , (u, u) < E; it is connected if, for every pair of vertices u and v, there is a path
+from u to v. A tree, denoted by T , is a simple and connected undirected graph such that no path from a vertex to
+itself exists. All graphs considered in this paper are trees. Therefore, there is a unique path between every pair of
+vertices constituting a tree, which thus comprises d − 1 edges.
+Labeling a specific vertex r ∈ V as the root of a tree, we define Tr as the r-rooted version of T . The parent of v,
+denoted by pa(v), v ∈ V\{ r}, is the sole vertex that participates in an edge with v in path(v, r). The root r has no
+parent. We define the children of a vertex v, v ∈ V as ch(v) = nei(v)\{pa(v)}, that is, the set of vertices connected
+to v by an edge, excluding pa(v). The set of v’s descendants, denoted by dsc(v) is the set of vertices whose path to
+the root r goes through v. We provide an example of this notation in Figure 1, where we select the tree’s root as
+vertex 1. We refer to Section 3.3 of Saoub (2021) for further insight on the terminology surrounding rooted trees.
+The following definition of a MRF is based on the one in Chapter 4.2 of Cressie and Wikle (2015).
+Definition 1 (MRF). A vector of random variables X = (Xv, v ∈ V) encrypted on a graph G = (V, E) is a MRF if
+it satisfies the local Markov property; that is, for any two of its components, say Xu and Xw, such that (u, w) < E,
+Xu ⊥ ⊥Xw | {X j, (u, j) ∈ E}, u, w ∈ V, (2)
+where ⊥ ⊥denotes conditional independence.
+While Definition 1 refers to the local Markov property, conditional independencies on a graph may instead relate
+to the global Markov property,
+Xu ⊥ ⊥Xw | {X j, j ∈ S (u, w)}, u, w ∈ V, (3)
+where S (u, w) is a separator for u and w, that is, a set of vertices such that, for each path from u to w, at
+least one vertex of that set participates in it. One may consult Chapter 3 of Lauritzen (1996) for a discussion
+on Markov properties. A MRF is tree-structured if its underlying graph is a tree. Lemma 1 of Matúš (1992)
+shows the equivalence between the global and the local Markov property on a tree. Therefore, the conditional
+independencies implied by (2) coincide with the ones implied by (3). Moreover, we recall that only one path
+exists from u to w on a tree: hence, any vertex on path(u, w) can act as a separator for u and w.
+The stochastic construction discussed in the upcoming Theorem 1 employs the binomial thinning operator, denoted
+by ◦. As introduced in Steutel et al. (1983), the binomial thinning operator is defined for a random variableX taking
+values in N as
+α ◦ X :=
+XX
+j=1
+I(α)
+j , α ∈ [0, 1],
+where {I(α)
+j , j ∈ N1} is a sequence of independent Bernoulli random variables with a probability of success α. We
+refer the interested reader to Weiß (2008) and Scotto et al. (2015) for further insight on the binomial thinning
+operator.
+3
+=============================
+In Côté et al. (2024b), the authors introduced a family of tree-based MRFs with fixed Poisson marginal distributions
+of parameter λ. In the following theorem, we present a stochastic construction extending this family such that the
+marginal distribution of each component is Poisson with parameter λv, v ∈ V.
+Theorem 1 (Flexible stochastic representation). Consider a tree T = (V, E), and let Tr be its rooted version, for
+some r ∈ V . Given a vector of mean parameters λ = (λv, v ∈ V ) where λv > 0 for every v ∈ V and a vector of
+dependence parameters α = (αe, e ∈ E) where α(pa(v),v) ∈ [0, min(pλv/λpa(v), pλpa(v)/λv)] for every (pa(v), v) ∈ E,
+let L = (Lv, v ∈ V ) be a vector of independent random variables such that L v ∼ Poisson(λv − α(pa(v),v)
+pλpa(v)λv)
+for every v ∈ V , with α(pa(r),r) = 0 since the root has no parent. Define N = (Nv, v ∈ V ) as a vector of random
+variables such that
+Nv =
+
+Lr, if v = r
+α(pa(v),v)
+q
+λv
+λpa(v)
+
+◦ Npa(v) + Lv, if v ∈ dsc(v) , for every v ∈ V, (4)
+Then, N is a MRF where N v follows a Poisson distribution of parameter λv, for v ∈ V . Henceforth, we write
+N ∼ MPMRF(λ, α, T ) to signify N admits the stochastic representation in (4), and we denote by Λ the set of
+admissible parameters (λ, α).
+Proof. First, we argue that N is a MRF. The construction given in (4) is akin to the one presented in Theorem 1 of
+Côté et al. (2024b) about the stochastic dynamics at play. The arguments provided for the proof of that theorem
+remain relevant: the maximum information about a random variable Nv, v ∈ V, is obtained by knowing the value
+of its neighbors. Thus, it satisfies the local Markov property. Hence, N = (Nv, v ∈ V ) is a MRF and also meets
+the requirements of the global Markov property.
+We next prove by induction that Nv ∼ Poisson(λv) for all v ∈ V , with the root r as the starting point; evidently,
+Nr ∼ Poisson(λr). We next suppose the statement holds true for Npa(w), w ∈ V\{ r}, and prove Nw ∼ Poisson(λw).
+Following the construction in (4), Lw is independent of all Lv, v ∈ V\{ w} and of Npa(w), since w < path(pa(w), r).
+Then, it follows that the pgf of Nw is given by
+PNw(t) = P
+α(pa(w),w)
+q λw
+λpa(w)
+
+◦Npa(w)
+(t) × PLw(t), t ∈ [−1, 1].
+From the properties of the binomial thinning operator (one may refer to Theorem 11(d) of Côté et al. (2024b)), we
+have
+PNw(t) = PNpa(w)
+1 + α(pa(w),w)
+s
+λw
+λpa(w)
+(t − 1)
+ × PLw(t), t ∈ [−1, 1],
+which becomes
+PNw(t) = e
+λpa(w)
+
+1+α(pa(w),w)
+q λw
+λpa(w) (t−1)−1
+
+× e
+
+λw−α(pa(w),w)
+√
+λpa(w)λw
+
+(t−1), t ∈ [−1, 1], (5)
+from the respective pgfs ofLw and Npa(w) given the induction hypothesis. Simplifying (5) providesPNw(t) = eλw(t−1),
+t ∈ [−1, 1]; thus, Nw follows a Poisson distribution of parameter λw. The assertion is validated for both the case of
+the root and the parent-child inductive case; we conclude Nv ∼ Poisson(λv) for every v ∈ V. □
+From (4) of Theorem 1, Nv, v ∈ V\{ r}, is defined as the sum of two independent random variables. We interpret
+them as the propagation and the innovation random variables, respectively. The propagation random variable
+α(pa(v),v)
+pλv/λpa(v)
+
+◦ Npa(v) expresses the number of events that have propagated from Npa(v) to Nv. The thinning
+parameter α(pa(v),v)
+pλv/λpa(v) weights the dependence parameter α(pa(v),v), taking into account the flexibility in the
+means, and it dictates the probability of such propagation. The constraints on α in Theorem 1 ensure it remains a
+valid probability parameter, as it is either included in [0, λpa(v)/λv] if λv > λ pa(v) or included in [0, 1] if λpa(v) > λ v.
+The innovation random variable Lv expresses the number of events occurring on vertex v that have not propagated
+from vertex pa(v).
+Theorem 2 (Choice of the root). Consider a tree T = (V, E) and assume N = (Nv, v ∈ V ) ∼ MPMRF(λ, α, T ),
+with (λ, α) ∈ Λ. The MRF has a unique joint distribution whichever the chosen root of T .
+4
+=============================
+Proof. We build our proof following the structure of Theorem 2 in Côté et al. (2024b). Choosing a root r′ , r,
+r, r′ ∈ V, only affects the parent-child relationships of the vertices on path(r, r′). Other vertices remain children to
+their parent, and their stochastic dynamics are unchanged by the global Markov property established in Theorem 1.
+Then, the joint pgf of two neighbors (Npa(v), Nv), given the stochastic construction in (4), is given by
+PNpa(v),Nv(tpa(v), tv) = eλpa(v)(tpa(v)−1)+λv(tv−1)+α(pa(v),v)
+√
+λpa(v)λv(tv−1)(tpa(v)−1), tpa(v), tv ∈ [−1, 1].
+Since PNpa(v),Nv(tpa(v), tv) is symmetric regarding the random variables Npa(v) and Nv, the stochastic dynamics on an
+edge are reversible. Given the global Markov property, this result extends to the stochastic dynamics on path(r, r′),
+establishing the reversibility of the stochastic dynamics and thereby proving the claim. □
+Theorem 2 justifies the undirectedness of the trees underlying the family of MRFs discussed in Theorem 1, and
+explains the constraint on dependence parameters, α(pa(v),v) ∈ [0, min(pλv/λpa(v), pλpa(v)/λv)], v ∈ V . For the
+stochastic relationship between two edges to remain unaffected by a change in the root, bounding the dependence
+parameters as stated ensures they stay within an appropriate range at all times. The rooting of the tree specifies a
+sequence of parent-child relationships for the construction in (4) of Theorem 1 to be well defined, and it moreover
+indicates an order of conditioning, which is sequentially diverging from the root. This facilitates the derivation of
+analytic expressions for the corresponding joint pmf and joint pgf. Emanating from this artificial directionality is
+the following sequence of recursively defined joint pgfs {ηTr
+v , v ∈ V}, which proves useful throughout the paper.
+Definition 2. Let Tr be an r-rooted version of the tree defined in Theorem 1 and θdsc(v) = (θ j, j ∈ dsc(v)) be a
+vector of thinning parameters for the propagation random variables. We define {ηTr
+v , v ∈ V} as a sequence of joint
+pgfs defined by the recursive relation
+ηTr
+v (tvdsc(v); θdsc(v)) := tv
+Y
+j∈ch(v)
+
+1 − θ j + θ jηTr
+j (t jdsc( j); θdsc( j))
+
+, t ∈ [−1, 1]d, (6)
+where tvdsc(v) is a short-hand notation for the vector (t j, j ∈ { v} ∪ dsc(v)), and with the convention
+ηTr
+j (t jdsc( j); θdsc( j)) = t j for vertices j that are leaves according to the rooting in r.
+In the following theorem, we derive some properties regarding the family of MRFs with Poisson marginal distributions of flexible means.
+Theorem 3. Let N ∼ MPMRF(λ, α, T ), where (λ, α) ∈ Λ, and, for a chosen root r ∈ V , let Tr be the rooted
+version of T . Then,
+(i) the joint pmf of N is given by
+pN(x) = e−λr λxr
+r
+xr!
+Y
+v∈V\{r}
+ϕ(xpa(v), xv), (7)
+for x ∈ Nd, with
+ϕ(xpa(v), xv) =
+min(xpa(v),xv)X
+k=0
+e−(λv−α(pa(v),v)
+√
+λpa(v)λv)(λv − α(pa(v),v)
+pλpa(v)λv)xv−k
+(xv − k)!
+×
+ xpa(v)
+k
+!α(pa(v),v)
+s
+λv
+λpa(v)
+
+k 1 − α(pa(v),v)
+s
+λv
+λpa(v)
+
+xpa(v)−k
+,
+for all v ∈ V\{r};
+(ii) the joint pgf of N is given by
+PN(t) =
+Y
+v∈V
+e(λv−α(pa(v),v)
+√
+λpa(v)λv)(ηTrv (tvdsc(v); θTr
+dsc(v))−1), t ∈ [−1, 1]d, (8)
+where θTr
+dsc(v) =
+pλv/λpa(v)α(pa(v),v), v ∈ dsc(v)
+
+is the vector of thinning parameters for the propagation
+random variables according to a rooting in r;
+5
+=============================
+(iii) the covariance between any two components of N is given by
+Cov(Nv, Nw) =
+p
+λvλw
+Y
+e∈path(v,w)
+αe, v, w ∈ V; (9)
+(iv) the Pearson correlation coefficient between any two components of N is given by
+ρP(Nv, Nw) =
+Y
+e∈path(v,w)
+αe, v, w ∈ V. (10)
+Proof. The proofs of items (i) and (ii) resemble those of Theorems 3 and 4 of Côté et al. (2024b) and are thus
+omitted. The proof is straightforward for item (iii) if v = w. We now suppose v = pa(w); then, given the stochastic
+representation in (4), we have
+Cov(Nv, Nw) = Cov
+Nv,
+α(v,w)
+r
+λw
+λv
+ ◦ Nv + Lw
+ = Cov
+Nv,
+α(v,w)
+r
+λw
+λv
+ ◦ Nv
+ , (11)
+with the last equality resulting from the independence of Lw and Nv. From the properties of the binomial thinning
+operator, (11) becomes
+Cov(Nv, Nw) = α(v,w)
+r
+λw
+λv
+Var(Nv) =
+p
+λvλwα(v,w), (12)
+which corresponds to (9) for the case v = pa(w). The general result for every v, w ∈ V is then obtained by using
+(12) and the same modus operandi as in the proof of Theorem 5 of Côté et al. (2024b) – that is, by iterative
+conditioning on every successive vertex on the path from v to w. Finally, item (iv) directly follows from item
+(iii) and the fact that, according to Theorem 1, Nv and Nw follow Poisson distributions of parameters λv and λw
+respectively. □
+The Hammersley-Clifford Theorem states that any MRF defined on G follows a Gibbs distribution factorizing on
+G. One can find the following definition in Koller and Friedman (2009), adapted for discrete random variables.
+Definition 3 (Gibbs distribution). Let V1, . . . ,Vm be subsets of V, m ≤ |V| , and define ϕ1, . . . , ϕm as some
+functions ϕi : R|Vi| → R, i ∈ { 1, . . . ,m}. The joint pmf of a vector of discrete random variables X = (Xv, v ∈ V )
+following a Gibbs distribution admits the representation
+pX(x) = 1
+Z
+mY
+i=1
+ϕi((xv, v ∈ Vi)),
+where Z is a normalizing constant. A Gibbs distribution factorizes on G = (V, E) if V1, . . .Vm are all cliques of
+G.
+On a tree T , cliques are any vertex or pair of vertices connected by an edge. Therefore, the joint pmf of N in
+Theorem 3 (i) follows a Gibbs distribution factorizing onT , as expected given the Hammersley-Clifford Theorem.
+The joint pgf given in Theorem 3 (ii) proves to be useful in computing results related to the sum of the components
+of N. The pgf of the aggregate count random variable M = P
+v∈V Nv is obtained through the well-known relation,
+PM(t) = PN(t1, t2, . . . ,td)|tv=t,v∈V, t ∈ [−1, 1], (13)
+notably presented as Theorem 1 of Wang (1998). Let λLv = λv − λpa(v)
+√α(pa(v),v) for v ∈ V . As in Theorem 7 in
+Côté et al. (2024b), using relations in (7) and (13), one finds that the pgf of M can be expressed as
+PM(t) = e
+P
+v∈V λLv
+P
+v∈V
+λLvP
+v∈V λLv
+ηTrv (t 1vdsc(v))−1
+
+= eλM(PCM (t)−1), t ∈ [−1, 1], (14)
+where 1k denotes a k-long vector of 1s, k ∈ N1. The pgf (14) implies that M follows a compound Poisson distribution with primary mean parameter λM = P
+v∈V λLv, and secondary pgf PCM(t) = P
+v∈V
+ λLvP
+v∈V λLv
+
+× ηTr
+v (t 1vdsc(v)).
+Shifting focus to Theorem 3 (iv), we notice that the Pearson coe fficient does not contain any component of λ.
+This separation between the marginal distributions and the dependence scheme enables a clear parameterization,
+wherein each parameter exclusively influences one or the other. Such flexibility is a celebrated characteristic in
+dependence modeling, partly accounting for the success of copulas.
+6
+=============================
+3 A subfamily of the multivariate Poisson distribution based on common
+shocks
+In this section, we show that every distribution of MPMRF may be reparameterized such that N admits an alternative stochastic representation based on common shocks. This e ffectively renders MPMRF ⊆ MPCS. We first
+present the multivariate Poisson distribution based on common shocks under a general framework.
+3.1 The multivariate Poisson distribution
+Let V = {1, 2, . . . ,d} be a set of indices and let P(V) be the power set of V, that is the set of all subsets
+of V, including the empty set and V itself. For every v ∈ V , let P(V; v) = {W ∈ P(V) : v ∈ W} , that
+is, P(V; v) comprises the elements of P(V) in which v participates. Hence, S
+v∈V P(V; v) = P(V). We define
+Y = (YW, W ∈ P(V)) as a vector of independent Poisson distributed random variables with a corresponding mean
+parameters vector γ = (γW, W ∈ P(V)), with γW ≥ 0 for every W ∈ P(V). We use the convention YW = 0
+whenever γW = 0. Letting D = (Dv, v ∈ V) ∼ MPCS(λ), we have
+Dv =
+X
+W∈P(V;v)
+YW, v ∈ V,
+where, from the closure on convolution of the Poisson distribution, each component of D is Poisson distributed
+with parameter λv = P
+W∈P(V;v) γW.The joint pgf of D is given by
+P D(t) = exp
+γ0 +
+X
+W∈P(V)
+γW
+Y
+v∈W
+tv
+ , t ∈ [−1, 1]d, (15)
+with γ0 = −P
+W∈P(V) γW. We recall that the parameters vector γ is of length |P(V)| = 2d. This may make
+computations regarding the multivariate Poisson distribution cumbersome, as discussed earlier.
+3.2 A subfamily of the multivariate Poisson distribution based on common shocks
+The following theorem provides the alternative parameterization and stochastic representation to view a MRF N
+in terms of common shocks.
+Theorem 4. Consider a tree T = (V, E) and, for every v ∈ V , let Θv be the set of all subtrees of T in which
+v participates, meaning Θv = {W ∈ P(V; v): for every i , j ∈ W , k, l ∈ W for every (k, l) ∈ path(i, j)}. If
+N ∼ MPMRF(λ, α, T ), with (λ, α) ∈ Λ, then N admits the following alternative stochastic representation:
+Nv =
+X
+W∈Θv
+YW, v ∈ V, (16)
+where {YW, W ∈ S
+v∈V Θv} are independent Poisson random variables of respective parameters
+γW =
+
+Y
+w∈W
+λw
+
+
+Y
+(u,w)∈EW
+α(u,w)
+√λuλv
+
+
+Y
+(i, j)∈E†
+W
+1 − α(i, j)
+s
+λ j
+λi
+
+ , W ∈
+[
+v∈V
+Θv, (17)
+with EW = {(i, j) ∈ E : i, j ∈ W} and E†
+W = {(i, j) ∈ E : i ∈ W , j < W}.
+Proof. We carefully expand the joint pgf given in Theorem 3 and proceed by identification. □
+The upper limit for αe, e ∈ E, for (λ, α) to be in Λ, ensures γW ≥ 0 for every W ∈ S
+v∈V Θv. Since it bypasses the
+need for a root for T , the stochastic representation given in Theorem 4 serves indirectly as an alternative proof to
+Theorem 2.
+7
+=============================
+1
+2
+3
+4 5
+T
+N1 = Y{1} + Y{1,2} + Y{1,2,3} + Y{1,2,3,4} + Y{1,2,3,5} + Y{1,2,3,4,5};
+N2 = Y{2} + Y{1,2} + Y{2,3} + Y{1,2,3} + Y{2,3,4} + Y{2,3,5} + Y{1,2,3,4} + Y{1,2,3,5} + Y{2,3,4,5} + Y{1,2,3,4,5};
+N3 = Y{3} + Y{2,3} + Y{3,4} + Y{3,5} + Y{1,2,3} + Y{2,3,4} + Y{2,3,5} + Y{3,4,5} + Y{1,2,3,4} + Y{1,2,3,5} + Y{2,3,4,5} + Y{1,2,3,4,5};
+N4 = Y{4} + Y{3,4} + Y{2,3,4} + Y{3,4,5} + Y{1,2,3,4} + Y{2,3,4,5} + Y{1,2,3,4,5};
+N5 = Y{5} + Y{3,5} + Y{2,3,5} + Y{3,4,5} + Y{1,2,3,5} + Y{2,3,4,5} + Y{1,2,3,4,5}.
+Figure 2: Tree T of Example 1 and N components’ common shock representations
+Set W Parameter γW
+{1} λ1(1 − α(1,2)
+√λ2/λ1)
+{2} λ2(1 − α(1,2)
+√λ1/λ2)(1 − α(2,3)
+√λ3/λ2)
+{3} λ3(1 − α(2,3)
+√λ2/λ3)(1 − α(3,4)
+√λ4/λ3)(1 − α(3,5)
+√λ5/λ3)
+{4} λ4(1 − α(3,4)
+√λ3/λ4)
+{5} λ5(1 − α(3,5)
+√λ3/λ5)
+{1, 2} √λ1λ2α(1,2)(1 − α(2,3)
+√λ3/λ2)
+{2, 3} √λ2λ3α(2,3)(1 − α(1,2)
+√λ1/λ2)(1 − α(3,4)
+√λ4/λ3)(1 − α(3,5)
+√λ5/λ3)
+{3, 4} √λ3λ4α(3,4)(1 − α(2,3)
+√λ2/λ3)(1 − α(3,5)
+√λ5/λ3)
+{3, 5} √λ3λ5α(3,5)(1 − α(2,3)
+√λ2/λ3)(1 − α(3,4)
+√λ4/λ3)
+Set W Parameter γW
+{1, 2, 3} √λ1λ3α(1,2)α(2,3)(1 − α(3,4)
+√λ4/λ3)(1 − α(3,5)
+√λ5/λ3)
+{2, 3, 4} √λ2λ4α(2,3)α(3,4)(1 − α(1,2)
+√λ1/λ2)(1 − α(3,5)
+√λ5/λ3)
+{2, 3, 5} √λ2λ5α(2,3)α(3,5)(1 − α(1,2)
+√λ1/λ2)(1 − α(3,4)
+√λ4/λ3)
+{3, 4, 5} √λ3λ4λ5/λ3α(3,4)α(3,5)(1 − α(2,3)
+√λ2/λ3)
+{1, 2, 3, 4} √λ1λ4α(1,2)α(2,3)α(3,4)(1 − α(3,5)
+√λ5/λ3)
+{1, 2, 3, 5} √λ1λ5α(1,2)α(2,3)α(3,5)(1 − α(3,4)
+√λ4/λ3)
+{2, 3, 4, 5} √λ2λ4λ5/λ3α(2,3)α(3,4)α(3,5)(1 − α(1,2)
+√λ1/λ2)
+{1, 2, 3, 4, 5} √λ1λ4λ5/λ3α(1,2)α(2,3)α(3,4)α(3,5)
+Table 1: Parameters γW for each set W of vertices in Figure 2
+Given Theorem 4, one easily sees that N follows a multivariate Poisson with vector of parameters γ = (γV , V ∈
+P(V)) such that
+γV =
+
+γW as in (17), if W ∈ S Θv
+0, else , V ∈ P(V).
+Hence, Theorem 4 shows MPMRF ⊆ MPCS. Although the number of non-zero parameters in the common shock
+representation of MPMRF is lower than 2 d (as for MPCS), the reduction is not substantial enough to overcome
+computation challenges. Moreover, the representation in Theorem 4 introduces the undesirable relationship between the dependencies and the marginals, thereby removing the intended disconnection property of MPMRF.
+Theorem 1 remains a simpler representation, as put forth the following example.
+Example 1. A 5-variate distribution in MPCS generally requires 25 = 32 parameters. Consider
+N ∼ MPMRF(λ, α, T ) where T is structured as in Figure 2. Using (16), we develop N into its common shock
+representation in Figure 2. One notices that constructingγ demands |S Θv| = 16 non-zero parameters, which is a
+meaningful diminution, but still much higher than the 9 parameters required by the representation in Theorem 1.
+A comparison of N1 and N2 in Figure 2 reveals that a change inγ{1,2} affects both mean parameters of the random
+variables N1 and N2.The parameters γW associated to each YW in Figure 2 are given in Table 1. We verify easily
+that Nv ∼ Poisson(λv) for every v ∈ {1, . . . ,5}.
+Theorem 4 makes clear the di fference between MPMRF and the tree-structured multivariate Poisson distribution
+examined in Kızıldemir and Privault (2017). In the latter, there are only random variablesYW from the representation in (16) for W ∈ P(V; v) comprising two elements, given by the set of edges E of the graph. There are
+no shock random variables YW for |W| ≥ 3. As a consequence, the multivariate distribution does not exhibit the
+conditional independence relations from Definition 1 to render a MRF.
+The family MPMRF retains the theoretical and computational properties detailed in (Çekyay et al., 2023), enabling
+interested readers to utilize the algorithms provided therein to compute the joint pmf and cdf ofN. Algorithm 1 of
+Côté et al. (2024b) still remains more efficient to compute the pmf of the aggregate count random variable M.
+While previous work has extended the multivariate Poisson distribution based on common shocks to higher dimensions, no method combines minimal parameters with the rich dependence structure achievable by MPMRF.
+For instance, Schulz et al. (2021) generalizes the bivariate Poisson model from Genest et al. (2018) to higher dimensions, requiring only d + 1 parameters, but this approach imposes limitations on the correlation structure by
+8
+=============================
+restricting dependence to a single parameter. Murphy and Schulz (2024) addresses this limitation, but requires
+d + d(d − 1)/2 parameters, which is computationnaly intensive in high-dimensional settings (O(d2)). The MPMRF,
+by comparison. achieves complex dependence structures with only 2 d − 1 parameters, scaling more efficiently at
+O(d).
+4 MPMRF-frequency risk models
+In this section, we come back to the risk model outlined in (1) and examine the joint distribution of the portfolio
+X = (Xv, v ∈ V). As specified in the introduction, we assume independence between claim amounts and between
+these amounts and the claim numbers. Recall that the joint Laplace-Stieltjes transform (LST) of a vector of random
+variables Z = (Zv, v ∈ V) is given by LZ(t) = E
+hQ
+v∈V e−tvZv
+i
+, t ∈ Rd
++.
+Theorem 5. Consider the risk model in (1), where N = (Nv, v ∈ V) ∼ MPMRF(λ, α, T ), for (λ, α) ∈ Λ and a tree
+T = (V, E). Choose a root r ∈ V and let Tr be the rooted version of T . Then,
+(i) the joint cdf of X is given by
+FX(x) = pN(0) +
+X
+n∈Nd\{0d}
+pN(n)
+Y
+v∈V
+FPnv
+i=1 Bv,i(xv), x ∈ Rd
++, (18)
+with p N(n) given by (7) and 0d denoting a vector of zeros with a length of d;
+(ii) the joint LST of X is given by
+LX(t) = PN(LB1(t1), . . . ,LBd(td)) =
+Y
+v∈V
+e(λv−α(pa(v),v)
+√
+λpa(v)λv)(ηTrv (LLLBv (tvdsc(v));θTr
+dsc(v))−1), t ∈ Rd
++, (19)
+with the sequence of joint pgfs {ηTr
+v , v ∈ V} defined by the recursive relation in (6), and with the vectors
+θTr
+dsc(v) =
+pλv/λpa(v)α(pa(v),v), v ∈ dsc(v)
+
+and LLLBv(tvdsc(v)) = (LB j(t j), j ∈ {v} ∪ dsc(v)) for every v ∈ V;
+(iii) the covariance between any two components of X is
+Cov(Xv, Xw) = E[Bv]E[Bw]
+p
+λvλw
+Y
+e∈path(v,w)
+αe, v, w ∈ V; (20)
+(iv) the Pearson correlation coefficient between any two components of X is
+ρP(Xv, Xw) = E[Bv]E[Bw]p
+E[B2v]E[B2w]
+Y
+e∈path(v,w)
+αe, v, w ∈ V.
+Proof. The proof of items (i) and (ii) follows from Theorem 3. For item (iii), we use the law of total covariance,
+conditioning on both claim count random variables,
+Cov (Xv, Xw) = Cov (E [Xv|Nv, Nw] , E [Xw|Nv, Nw]) + E [Cov (Xv, Xw|Nv, Nw)] ,
+which becomes, given that {Bv, j, j ∈ N1} and {Bw, j, j ∈ N1} are independent sequences of independent identically
+distributed random variables,
+Cov (Xv, Xw) = E[Bv]E[Bw]Cov (Nv, Nw) , v, w ∈ V. (21)
+Substituting (9) in (21) yields the desired result. Item (iv) follows directly from item (iii) and the law of total
+variance, used on the compound distributions of Xv and Xw. □
+Given Theorem 5, a risk model constructed with a vector of count random variables following Theorem 1 ensures
+analytical and computable expressions, regardless of the dimensionality of the data and the claims distributions.
+This can be useful when Bv follows a continuous distribution for any v ∈ V . A random vector in MPMRF
+appropriately models the dependence inherent in the system, regardless of the number of random variables
+9
+=============================
+involved.
+Generating realizations of X is straightforward, given that, as discussed in Section 6 of Côté et al. (2024b), the
+stochastic representation of N allows for an easily scalable sampling method. One generates realizations for
+each component of N successively; this is well-suited for high-dimensional contexts. In this vein, by adapting
+Algorithm 2 from Côté et al. (2024b) to accommodate flexible mean parameters, one can e fficiently produce a
+realization of X, independently sampling N and the corresponding claim amounts distributions.
+5 Distribution of the aggregate claim amount random variable
+Our first risk management task is to analyze the distribution of the aggregate claim amount random variable S .
+We first show the expression of its LST to better demonstrate the computational e fficiency of our method in
+calculating the probability masses of S when the claim amount random variables follow a discrete distribution,
+using the fast Fourier transform (FFT) algorithm. We present exact methods for managing the aggregate claim
+random variable S , when individual claim amounts follow a mixed Erlang distribution, and discuss on the ordering
+of tree structures introduced in Côté et al. (2024a).
+Given LS (t) = PN(LB1(t), . . . ,LBd(t)), t ≥ 0, (19) leads to the following LST of S
+LS (t) = e
+P
+v∈V λLv
+P
+v∈V
+λLvP
+v∈V λLv
+ηTrv (LLLBv (t 1vdsc(v)))−1
+
+= eλS (LCS (t)−1), t ≥ 0, (22)
+implying that S follows a compound Poisson distribution with primary mean parameter λS = P
+v∈V λLv, and
+secondary LST given by LCS (t) = P
+v∈V
+ λLvP
+v∈V λLv
+
+× ηTr
+v (LLLBv(t 1vdsc(v))), t ≥ 0.
+5.1 Aggregate risk with discrete claim amounts
+If (Bv, v ∈ V ) are discrete random variables, then S is a discrete random variable and its pmf, denoted by pS ,
+can directly be computed using the FFT algorithm of Cooley and Tukey (1965). One can also compute pS using
+the Panjer recursion (see, Klugman et al. (2018)); the work of Embrechts and Frei (2009) however shows that the
+FFT method outperforms the Panjer recursion in computing the pmf of a compound sum. For a truncation point
+nfft ∈ N where pS (nfft − 1) = 0, we set pS = (pS (0), pS (1), . . . ,pS (nfft − 1)) and its discrete Fourier transform
+bpS = (bpS (0),bpS (1), . . . ,bpS (nfft−1)). Algorithm 1 serves as an example of implementation to compute pS . If claim
+amounts are continuous, one needs to use discretization methods (upper, lower, and mean-preserving methods; see
+Bargès et al. (2009)) prior to employing Algorithm 1. An alternative to this approximation is to rely on mixed
+Erlang distribution to describe the claim amounts, as explored in the next subsection.
+10
+=============================
+Algorithm 1: Computing the pmf of S : discrete claim amount distributions.
+Input: Adjacency matrix Ad×d; λ; α; p = ( pB1 , . . . , pBd).
+Output: Pmf of S , pS = (pS (0), . . . ,pS (nfft − 1)).
+1 Set nfft to be a large power of 2 ;
+2 for v = 1, 2, . . . ,d do
+3 Set pBv =  pBv(0), pBv(1), . . . ,pBv(nfft − 1);
+4 Compute the discrete Fourier transform (DFT)bpBv of Bv, notedbpBv =  bpBv(0),bpBv(1), . . . ,bpBv(nfft − 1);
+5 for ℓ = 1, . . . ,nfft do
+6 Set H = (Hi j)i× j∈V×V to be an all-1 matrix;
+7 for w = d, (d − 1), . . . ,2 do
+8 Compute the parent of w, πw = inf{ j : Aw, j > 0};
+9 Set the thinning parameter to θw = Aπw,w ×
+p
+λw/λπw;
+10 Compute hℓ,w = bpBw(ℓ) × Q
+j Hw, j;
+11 Overwrite Hπw,w to be (1 − θw) + θw × hw;
+12 Compute h1 = bpB1(ℓ) × Q
+j H1, j;
+13 Compute bpS (ℓ) = Q
+w exp{λw(1 − θw)(hℓ,w − 1)};
+14 Compute pS by taking the inverse DFT ofbpS ;
+15 return pS .
+5.2 Aggregate risk with mixed Erlang claim amount distributions
+The class of mixed Erlang distributions is known to approximate any continuous positive distribution e ffectively;
+see for instance Tijms (1994) and Lee and Lin (2010). We investigate here MPMRF-frequency risk models under
+mixed Erlang claim amounts; more precisely, we assumeBv, v ∈ V, to follow univariate mixed Erlang distributions
+with parameters (ζζζv, βv) where ζζζv = (ζv,k, k ∈ N1) is a vector of non-negative weight parameters,Pn
+k=1 ζv,k = 1, and
+βv > 0. The cdf of Bv, v ∈ V, is
+FBv(x) =
+∞X
+k=1
+ζv,kH(x; k, βv), x ≥ 0, v ∈ V, (23)
+where H(x; k, βv) = 1 − e−βvx Pk−1
+l=0
+(βvx)l
+l! , x ≥ 0 is the cdf of the kth Erlang distribution with rate parameter βv > 0.
+The LST of Bv, v ∈ V, is given by
+LBv(t) =
+∞X
+k=1
+ζv,k
+ βv
+βv + t
+!k
+, t ≥ 0. (24)
+We aim to reformulate the LST of S in (22). We first express every LST given in (24) according to the maximum
+rate parameter βmax = max{βv : v ∈ V}. For v ∈ V\{vmax}, (24) can be expressed as
+LBv(t) =
+∞X
+k=1
+ζv,k
+
+qv
+1 − (1 − qv)
+ βmax
+βmax+t
+
+ βmax
+βmax + t
+!
+k
+=
+∞X
+k=1
+ζv,kPKv,k
+ βmax
+βmax + t
+!
+, t ≥ 0, (25)
+where Kv,k follows a negative binomial distribution with number of successful trials k and success probability
+qv = βv
+βmax
+. For every v ∈ V , we reexpress the LST given in (25) as LBv(t) = PeKv
+(LBmax(t)). This corresponds to
+the LST of a compound distribution with primary distribution being one of a random random variable eK with
+pmf peKv
+(x) = P∞
+k=1 ζv,k pKv,k(x), x ∈ N1, and secondary distribution of an exponential random variable Bmax with
+parameter βmax.
+Define GTr
+v =
+
+GTr
+v, j, j ∈ {v} ∪ dsc(v)
+
+as a vector of discrete random variables whose joint pgf is given by
+ηTr
+v (tvdsc(v); θTr
+dsc(v)), θTr
+dsc(v) =
+pλv/λpa(v)α(pa(v),v), v ∈ dsc(v)
+
+, t ∈ [−1, 1]d. The LST of S in (22) becomes
+LS (t) = exp
+λS
+
+X
+v∈V
+λLv
+P
+v∈V λLv
+PGTrv
+n
+PeK j
+(LBmax(t)), j ∈ {v} ∪ dsc(v)
+o
+ = PW(LBmax(t)), t ≥ 0, (26)
+11
+=============================
+where W is a discrete random variable with pgf given by PW(t) =
+exp
+n
+λS
+P
+v∈V
+λLvP
+v∈V λLv
+PGTrv
+n
+PeK j
+(t), j ∈ {v} ∪ dsc(v)
+oo
+, t ∈ [−1, 1]. From (26), one concludes that S itself
+follows a mixed Erlang distribution, with weight parameters given by the pmf of W. Hence, to perform
+computations regarding S , one must simply compute the pmf of W, relying on (26) and results from Section 5.1.
+This is at the core of the following algorithm, which provides the cdf of S under mixed Erlang claim amounts.
+Algorithm 2: Computation of the cdf of S : mixed Erlang claim distributions.
+Input: Adjacency matrix Ad×d; λ; α; β; Erlang weights matrix ζd×nfft.
+Output: Cdf of S , denoted as FS (x).
+1 Set nfft to be a large power of 2;
+2 Compute βmax = max(βv, v ∈ V) and qv = βv/βmax for all v ∈ V;
+3 for v = 1, 2, . . . ,d do
+4 Construct the vector peKv
+=
+
+0, peKv
+(1), . . . ,peKv
+(nfft − 1)
+
+, where peKv
+(ℓ) = Pnfft
+k=1 ζv,k pKv,k(ℓ), ℓ ∈ N1;
+5 Compute the DFT of peKv
+, denoted asbpeKv
+;
+6 for ℓ = 1, . . . ,nfft do
+7 Apply steps 6 to 12 of Algorithm 1, replacing bpBv(ℓ) with bpeKv
+(ℓ) for every v ∈ V;
+8 Compute bpW(ℓ) = Q
+v exp{λv(1 − θv)(hℓ,v − 1)};
+9 Compute pW by taking the inverse DFT ofbpW;
+10 return FS (x) = pW(0) + Pnfft
+k=1 pW(k)H(x; k, βmax), x ≥ 0.
+Having obtained the distribution of S , one may rely on Algorithm 1 or 2 to compute the portfolio’s required
+capital through different risk measures. This thus allows to complete our first risk management task regarding the
+quantification of the portfolio’s risk. Section 7 provides a numerical illustration in that regard.
+6 Risk allocation
+A subsequent risk management task is properly allocating the portfolio’s required capital to each component. This
+allocation can be done ex-ante; the allocation rule then divides the total value of the risk measure ρ(S ) into shares
+for every component of X relative to their respective risk. In the case of positive homogeneous risk measures, one
+may rely on Euler’s principle to determine the value of these shares. A well-known example of such risk measures
+is the Tail Value-at-Risk (TVaR). For a random variableZ, the TVaR at confidence levelκ ∈ [0, 1) is given by
+TVaRκ(Z) = 1
+1 − κ
+Z 1
+κ
+VaRu(Z) du,
+where VaRu(Z) = inf{x ∈ R : FX(x) ≥ u}, u ∈ [0, 1). If claim amount distributions are continuous, we showed
+in Section 5.2 that S follows a mixed-Erlang distribution. The results from Cossette et al. (2012) are thus readily
+applicable for computing the exact contribution to the TVaR based on Euler’s rule. However, if claim amount
+distributions are discrete, additional manipulations are required to allocate risk. In such a case, the contribution of
+Xv, v ∈ V, to the TVaR of S under Euler’s principle is given by
+CTVaR
+κ (Xv; S ) = 1
+1 − κ
+ E[Xv1 {S >VaRκ(S )}] + E[Xv|S = VaRκ(S )](FS (VaRκ(S )) − κ)
+= 1
+1 − κ
+E[Xv] −
+VaRκ(S )X
+i=0
+E[Xv1 {S =i}] + FS (VaRκ(S )) − κ
+pS (VaRκ(S )) E[Xv1 {S =VaRκ(S )}]
+ , (27)
+for κ ∈ [0, 1); see, for instance, Section 2 in Mausser and Romanko (2018). For an allocation ex-post of the
+aggregate risk, one may choose conditional-mean risk-sharing as allocation rule. In the context of peer-to-peer
+insurance, for instance, this serves to determine each participant’s contribution to the pool (Denuit et al., 2022).
+For discrete distributions, conditional-mean risk-sharing is given by
+E[Xv|S = k] = E[Xv1 {S =k}]
+pS (k) , v ∈ V, k ∈ Supp(S ), such that pS (k) > 0.
+12
+=============================
+A pivotal quantity for both the computation of CTVaR
+κ (Xv; S ) and E[ Xv|S = k] is hence the expected allocation:
+E[Xv1 {S =k}], k ∈ N. Expected allocations and their relevance for capital allocation are extensively discussed in
+Blier-Wong et al. (2022). The authors also present their ordinary generating function, whose definition follows.
+Definition 4 (OGFEA). Consider a vector of discrete random variables Z = (Z1, . . . ,Zd) taking values in Nd.
+The ordinary generating function of expected allocation (OGFEA) of Zv, v ∈ {1, . . . ,d}, to the sum of componentsPd
+i=1 Zi is given by
+P[v]Pd
+i=1 Zi
+(t) =
+∞X
+k=0
+E[Zv1 {Pd
+i=1 Zi=k}]tk, t ∈ [−1, 1]. (28)
+The convenience of OGFEAs resides in that information on expected allocations for all total outcomes lies in a
+singular polynomial, given by (28).
+Theorem 6. Consider the risk model in (1), where N = (Nv, v ∈ V) ∼ MPMRF(λ, α, T ), for (λ, α) ∈ Λ and a tree
+T = (V, E). The OGFEA for Xv to S is given by
+P[v]
+S (t) = λv × ηTv
+v (s;
+q
+λv/λpa(v)α(pa(v),v)) × PS (t), t ∈ [−1, 1], (29)
+where s = (s j, j ∈ V) is the vector given by sv = t d
+dt PBv(t) and si = PBi(t) for every i ∈ V\{v}, t ∈ [−1, 1].
+Proof. Theorem 2.4 of Blier-Wong et al. (2022) gives an alternative representation of the OGFEA in (28):
+P[v]Pd
+i=1 Wi
+(t) =
+"
+tv × ∂
+∂tv
+PW(t)
+#t=t1d
+, t = [−1, 1].
+Hence, for our context, given Theorem 5(ii), choosing v as the root for the joint pgf of X,
+P[v]
+S (t) =
+"
+tv × ∂
+∂tv
+PX(t)
+#t=t1d
+= t×
+
+∂
+∂tv
+eλvηTvv (PBv (tvdsc(v));θTv
+dsc(v))
+Y
+j∈V\{v}
+eλ j(1−α(pa( j), j)
+√
+λpa(v)λv)ηTv
+j (PB j (t jdsc( j));θTv
+dsc( j))
+
+t=t1d
+(30)
+for t ∈ [−1, 1]. We purposely choose v as the root for the joint pgf of X as it simplifies the differentiation and has
+no incidence on the result given Theorem 2. Indeed, all the multiplicands in (30) are thus free of tv since, if v is
+the root, v < jdsc( j) for every other j ∈ V\{v}. Hence, performing the differentiation in (30) yields
+P[v]
+S (t) = λvt ×
+" ∂
+∂tv
+ηTv
+v (PPPBv(tvdsc(v)); θTv
+dsc(v))
+#t=t1d
+Y
+j∈V
+eλ j(1−α(pa( j), j)
+√
+λpa(v)λv)ηTv
+j (PPPB j (t jdsc( j));θTv
+dsc( j))
+= λvt ×
+" d
+dt PBv(t)
+#
+× 1
+PBv(t) ηTv
+v (PPPBv(t); θTv
+dsc(v)) × PS (t), t ∈ [−1, 1],
+from the expression ofηTv
+v given in (6), with the vectorPPPBv(tvdsc(v)) = (PBv, j(t j), j ∈ {v} ∪ dsc(v)). The result follows
+by adjusting the argument of ηTv
+v to s, defined as in the statement of the theorem. □
+Corollary 1. Consider the risk model in (1), whereN = (Nv, v ∈ V) ∼ MPMRF(λ, α, T ), for (λ, α) ∈ Λ and a tree
+T = (V, E). Choose a root r ∈ V and let Tr be the rooted version of T . Define GTv = (GTv
+v , v ∈ V) as a vector of
+random variables with joint pgf given by ηTv
+v (t; αTr
+dsc(v)) as in (6), t ∈ [−1, 1]d. Consider the random variable
+K(v) =
+GTvvX
+i=1
+B∗
+v,i +
+X
+j∈dsc( j)
+GTv
+jX
+i=1
+B j,i, (31)
+where B∗
+v is the size bias transform of B v, that is p B∗
+V (x) = x
+E[X] pBv(x), for x ∈ R. The expected allocation of X v to
+S for a total outcome k ∈ N is
+EXv1 {S =k}
+ = λv × E[Bv] × pK(v)+S (k), (32)
+with K(v) and S mutually independent.
+13
+=============================
+Proof. The pgf of B∗
+v, the size bias transform of the random variableBv, is given by PB∗v(t) = t
+E[Bv]
+d
+dt PBv(t). Hence,
+the OGFEA in (29) is rewritten
+P[v]
+S (t) = λ × E[Bv] × PK(v)(t) × PS (t) = λ × E[Bv] × PK(v)+S (t) =
+∞X
+k=0
+(λ × E[Bv] × pK(v)+S (k)) tk, t ∈ [−1, 1],
+with the second equality following from the independence of K(v) and S . We finally proceed by identification:
+from the definition of the OGFEA in (29), the expected allocations to outcomes k ∈ N are the coefficients of the
+polynomial. □
+The precedent result allows for an explicit expression of contributions to the TVaR under Euler’s rule.
+Corollary 2. Consider the risk model in (1), whereN = (Nv, v ∈ V) ∼ MPMRF(λ, α, T ), for (λ, α) ∈ Λ and a tree
+T = (V, E). For v ∈ V, the contribution of Xv to the TVaR of S under Euler’s rule at confidence levelκ ∈ [0, 1) is
+CTVaR
+κ (Xv; S ) = λvE[Bv]
+1 − κ
+ 
+1 − FK(v)+S (VaRκ(S )) + FS (VaRκ(S ) − κ)
+pS (VaRκ(S )) pK(v)+S (VaRκ(S ))
+!
+,
+where the random variable K(v) admits the stochastic representation given in (31).
+Proof. The result follows directly by inserting (32) into (27). □
+Note that if λ = λ 1d, α = α 1|E|, λ > 0, α ∈ [0, 1], and all Bv, v ∈ V are identically distributed, we obtain the same
+ordering of contributions to TVaR than the one described in Proposition 1 of Côté et al. (2024a), wherein it bears
+connection to the theory of network centrality.
+Algorithm 3 provided below allows the computation of expected allocations, derived from the procedure described
+in Blier-Wong et al. (2022). It relies on the e fficiency of the FFT algorithm and scales well to high-dimensional
+computations.
+Algorithm 3: Computing the expected allocations of Xv to S .
+Input: Vector of means λ = (λ1, . . . , λd); weighted adjacency matrix A = (Ai j)i× j∈V×V; claim amount pgfs
+{PBv , v ∈ V}; total outcome k ∈ N .
+Output: Vector a = (ak)k∈{1,...,nfft} such that ak = E[Xv1 {S =k−1}].
+1 Modify A to be topologically ordered according to root v. Adjust the vector λ and {PBv , v ∈ V} accordingly;
+Note: This can be done using Algorithm 5 of Côté et al. (2024b);
+2 Set nfft to be a large power of 2;
+3 Set b = (bi)i∈{1,...,nfft} = (0, 1, 0, 0, . . . ,0);
+4 Use fft to compute the discrete Fourier transformbp(b) of b;
+5 for k = 1, . . . ,nfft do
+6 Set H = (Hi j)i× j∈V×V to be an all-1 matrix;
+7 for ℓ = d, d − 1, . . . ,2 do
+8 Compute πℓ = inf{ j : Aℓ j > 0};
+9 Compute hℓ = PBℓ(bp (b)
+k )Q
+j Hℓ j;
+10 Set the thinning parameter to θk = Aπℓ,ℓ ×
+p
+λℓ/λπℓ;
+11 Overwrite Hπℓ,ℓ to be (1 − θℓ) + θℓhℓ;
+12 Compute h1 = bp (b)
+k PB1(bp (b)
+k )Q
+j H1 j;
+13 Compute bp (K+S )
+k = Q
+ℓ exp(λℓ(1 − θℓ)(hℓ − 1));
+14 Compute bp (B)
+k = PB1(bp (b)
+k );
+15 Use fft to compute the inverse DFTs p(K+S ) ofbp(K+S ) and p(B) ofbp(B);
+16 Compute E[Bv] = P
+k k × p (B)
+k ;
+17 Return a = λvE[Bv]p(K+S );
+14
+=============================
+23456789101112131415161718192021222324252627282930311
+(a) Structure A
+1
+2
+8
+1420
+26
+4567 3
+101112
+13915161718192122232425
+29 3130
+2827
+(b) Structure B
+1
+2
+3
+4 5
+6 7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+1718
+19
+20
+2122
+2324
+2526
+27
+28
+2930
+31
+(c) Structure C
+30 28 26 24 22 20 18
+16141210864
+2 1 3 5 7 9 11
+13151719212325
+27 29 31
+(d) Structure D
+Figure 3: 31-vertex trees T A through T D for the numerical illustration
+0 100 200 300 400 5000
+0.2
+0.4
+0.6
+0.8
+1
+x
+FS (x)
+0 0.2 0.4 0.6 0.8 1100
+200
+300
+κ
+TV aRκ(S )
+A B
+C D
+Figure 4: Comparison of cdfs (left) and TVaR functions (right) for S A, S B, S C and S D.
+7 Numerical illustration
+Building on the results and algorithms from Sections 5 and 6, we illustrate how the tree structure and dependence
+parameters influence the aggregate claim amount random variable S and risk allocation. The two upcoming numerical examples refer to four 31-vertex trees, shown in Figure 3: Structure A, a 31-vertex star; Structure B, a
+5-nary tree with radius 2; Structure C, a binary (2-nary) tree with radius 4; and Structure D, a 31-vertex series
+tree. Following the discussion in Section 3, employing a common shock multivariate Poisson distribution on these
+tree structures is infeasible due to the 2 31 parameters. In contrast, the MPMRF family enables efficient and exact
+computations; providing an additional argument for its applicability.
+7.1 Portfolio with discrete claim amounts
+Consider four portfolios of compound risks, XA, XB, XC and XD, each associated with their corresponding tree of
+Figure 3. Each claim count vector N = (Nv, v ∈ V ) follows a MPMRF distribution, with parameters λ = 1d and
+α(0.5) = 0.51|E|. The claim amounts Bv, for each vertex, follow a negative binomial distribution with parameters 2
+and 1/3, and E[Bv] = 4. We compute the values of the pmfs ofS A through S D (in a few seconds) using Algorithm
+1, allowing to display their cdf and TVaR function in Figure 4. It is worth emphasizing that no simulation was
+required to compute any of the risk measures and contributions presented in this section.
+We observe from Figure 4 that the shape of the tree significantly impacts the distribution of S , with the variability in TVaRs increasing significantly at high κ values. For κ = 0.975, we observe TVaR0.975(S A) = 332.68,
+TVaR0.975(S B) = 282.28, TVaR0.975(S C) = 254.57, and TVaR 0.975(S D) = 238.65, highlighting the dependence
+structure’s importance to risk-based decision making. The curves of TVaR are ordered uniformly for all values of
+κ. This follows from a convex ordering between S ’s, given the identically distributed claim amounts.
+Definition 5 (Convex order). Two random variables Z and Z′ are said to be ordered according to the convex order,
+denoted Z ⪯cx Z′, if E[ϕ(Z)] ≤ E[ϕ(Z′)] for every convex function ϕ, given the expectations exist.
+For further details on the convex order, we refer to Chapters 1 and 2 of Müller and Stoyan (2002) and Chapter 3 of
+Shaked and Shanthikumar (2007). A convex ordering between S A and SD is derived as follow. Let ⪯sha denote the
+tree-shape partial order on the set ΩT of all trees, defined such that T ⪯ sha T ′ if M ⪯cx M′. From Corollary 1 of
+Côté et al. (2024a), we obtain T D ⪯sha T A, implying MD ⪯cx MA. Since claim amounts are identically distributed,
+we conclude S ⪯cx S ′ by applying Theorem 3.A.13 of Shaked and Shanthikumar (2007). One proceeds similarly
+15
+=============================
+0 0.2 0.4 0.6 0.8 1
+5
+10
+15
+κ
+CTV aR
+κ (Xv; S )
+Structure A
+0 0.2 0.4 0.6 0.8 1
+κ
+Structure B
+0 0.2 0.4 0.6 0.8 1
+κ
+Structure C
+0 0.2 0.4 0.6 0.8 1
+κ
+Structure D
+v1 v2
+v5 v14
+v22 v28
+0 0.2 0.4 0.6 0.8 1
+3
+4
+5
+κ
+CTV aR
+κ (Xv; S ) (%)
+0 0.2 0.4 0.6 0.8 1
+κ
+0 0.2 0.4 0.6 0.8 1
+κ
+0 0.2 0.4 0.6 0.8 1
+κ
+v1 v2
+v5 v14
+v22 v28
+Figure 5: Contributions (first row) and Relative Contributions (second row) for structures A (column 1) through D
+(column 4)
+for comparisons between other structures, with iterative applications of Corollaries 2, 3, and 4 of Côté et al. (2024a)
+in addition.
+Using Algorithm 3, we compute TVaR contributions under Euler’s principle associated to every vertex. Plots
+on the first row of Figure 5 display the values of CTVaR
+κ (Xv; S ) for specific vertices, while plots on the second
+row show the relative contribution to TVaR κ(S ) for κ. Observing the first row of Figure 5, it is clear that,
+overall, the contributions align with TVaRκ(S ) in Figure 4: Structure A yields higher contributions for individual
+vertices, as it maintains the highest value of TVaR across all κ values. As expected, contributions from vertices
+with identical relative positions within a tree, such as vertices 14, 22 and 28 in Structure B, show equal
+contributions due to the uniform dependence parameters along all edges. The behaviors of CTVaR
+κ (Xv; S ) across
+the structures underscore how structural configuration affects risk concentration and distribution. For instance, in
+Structures A and B, the contribution for vertex 1 is more impacted by extreme outcomes than in Structures C and D.
+Let T +i denote the tree obtained by connecting an additional vertex to i, for i ∈ V . Focusing on Structure A,
+Corollary 1 in Côté et al. (2024a) establishes that T A+w ⪯sha T A+1, for w ∈ { 2, . . . ,d}, where d = 31. By their
+Theorem 4, this implies that Nw contributes less to M than N1, reflecting the hierarchical influence dictated by the
+tree-shape partial order. Their Proposition 1 confirms that CTVaR
+κ (NA
+i ; MA) ≤ CTVaR
+κ (NA
+1 ; MA) for all κ ∈ [0, 1) as
+seen in Figure 5. A similar ordering holds for Structure D via their Corollary 3. Note that such orderings cannot
+be established for every structure, as in the case of Structure C, where CTVaR
+κ (X1; S ) and CTVaR
+κ (X5; S ) intersect,
+indicating a breakdown in the ordering.
+We now study the impact of the vector of dependence parameters α on the distribution of S . For α(k) = k 1|E|,
+k ∈ { 0.3, 0.5, 0.7, 0.9}, the first row of Figure 6 displays the pmf of S for each structure, while the second row
+shows the TVaR of S . One notices, that increasing dependence within the MRF amplifies multi-modality in the
+pmf of S . The distinct multimodality of the pmf of S A is explained by the high-centralization of Structure A:
+events cluster based on the value taken by the central vertex. If the outcome associated to the center is high, then
+outcomes of every other vertex of the graph are a ffected as such given that they are all connected to the center.
+Broadly, the first bump comprises the probabilities associated to the cases where the center’s random variable
+has taken the value 0; the second bump, cases where it has taken the value 1; and so on. As we approach the
+tail, the events become rarer and the bumps are thus less definite. Higher dependence parameters accentuate
+this multimodality. As α increases, the clumps start to be more definite, revealing the multimodal nature of the
+distribution in S B, S C, and eventually S D.
+16
+=============================
+0 200 4000
+0.01
+0.02
+0.03 α= 0.3
+α= 0.5
+α= 0.7
+α= 0.9
+x
+fS (x)
+Structure A
+0 200 400
+α= 0.3
+α= 0.5
+α= 0.7
+α= 0.9
+x
+Structure B
+0 200 400
+α= 0.3
+α= 0.5
+α= 0.7
+α= 0.9
+x
+Structure C
+0 200 400
+α= 0.3
+α= 0.5
+α= 0.7
+α= 0.9
+x
+Structure D
+0 0.2 0.4 0.6 0.8 1
+200
+300
+400
+500
+κ
+TV aRκ(S )
+0 0.2 0.4 0.6 0.8 1
+κ
+0 0.2 0.4 0.6 0.8 1
+κ
+0 0.2 0.4 0.6 0.8 1
+κ
+Figure 6: Pmf of S (first row) and TVaR ofS (second row) for structures A (column 1) through D (column 4)
+TVaRs in Figure 6 suggests convex ordering between the aggregate sum of structures, for di fferent dependence
+parameters; we derive it formally. Construct two risk models X and X′, using N and N′ as their claim count
+vectors, with both models having identical claims distributions. If, for every e ∈ E, αe ≤ α′
+e, then, from Theorem
+7 of Côté et al. (2024b) and Proposition 2(iv) of Denuit et al. (2002), X ⪯sm X′. This implies, using Corollary 2(i)
+of Denuit et al. (2002), that S ⪯cx S ′.
+7.2 Portfolio with mixed Erlang claim amount distributions
+We now consider an example where N has distinct marginal distributions for every vertex, and B1, . . . ,B31 are not
+identically distributed. We assume each risk Xv follows a compound Poisson distribution with parameter λv and a
+mixed Erlang claim amount distribution Bv ∼ mixed Erlang(ζv, βv). The random variable S under each structure
+shares the mean E[ S ] = 166.77. A includes the complete setup to generate the parameters, which are given in
+Table 2 for reproduction purposes.
+Using Algorithm 2, we compute the TVaR for κ ∈ [0, 1) under each structure; these are illustrated in Figure 7.
+The ordering of the curves would suggest a similar convex ordering as in the previous example. However, it is
+important to note that this ordering does not hold in general, due to the di fferent claim amount distributions and
+frequency mean parameters λ. Note that the results in Section 4.4 of Cossette et al. (2012) are readily applicable
+to compute exact TVaR-based capital allocations.
+In Côté et al. (2024b), the authors propose using the covariance between a component of a vector of count random variables and the aggregate random variable – the so-called synecdochic pair – as a centrality index, when
+parameters λ and α are identical across all vertices and edges. Deviating from this hypothesis, and furthermore
+adding different claim amounts Bv, Cov(Xv, S ) is no longer aligned with the notion of centrality. Figure 8 displays
+Structure B with vertex sizes scaled based (a) on E[Xv], v ∈ V and (b) on Cov( Xv, S ), v ∈ V . Going from (a) to
+(b), we observe a reduction in the size of a majority of the peripheral vertices (leaves). In contrast, the size of
+vertex 1 in the center increases. Also, the size of the leaf-vertex 3 increases, due to the high severity of its parent
+2, and the strong dependence relationship between both components, α(2,3) = 0.5942 (see Table 2).
+8 Conclusion
+We have examined the risk model in (1) wherein we introduced dependence between the claim counts. Leveraging on the stochastic representation of the family MPMRF proposed by Côté et al. (2024b), extended to account
+17
+=============================
+0 0.2 0.4 0.6 0.8
+150
+200
+250
+300
+350
+κ
+TV aRκ(S )
+A B
+C D
+Structure TVaR 0.9(S ) TVaR 0.99(S ) Var( S )
+A 285.96 367.65 3516.93
+B 259.89 320.01 2320.12
+C 253.19 307.35 2050.22
+D 250.20 301.44 1939.85
+Figure 7: Values of TVaRκ(S ) for κ ∈ [0, 1) and Structures A, B, C, D, with a table for specific values (κ = 0.9, 0.99)
+and Var(S )
+1
+2
+8
+14
+20
+26
+4
+56
+7
+3
+10
+1112
+13 9
+15
+16
+1718
+19
+21
+2223
+24
+25
+29
+3130
+28 27
+(a) Scaling based on E[Xv], v ∈ V
+1
+2
+8
+14
+20
+26
+4
+56
+7
+3
+10
+1112
+13 9
+15
+16
+1718
+19
+21
+2223
+24
+25
+29
+3130
+28 27
+(b) Scaling based on Cov(Xv, S ), v ∈ V
+Figure 8: Structure B with vertex sizes scaled based on Cov(Xv, S ), v ∈ V (left) and E[Xv], v ∈ V (right).
+for different means, allowed the study of the joint distribution of X, the derivation of closed-form cdf and risk
+measures for the aggregate claim amount S , and the computation of exact risk allocations. MRFs from the family
+MPMRF benefit from an at-glance understanding of the dependence structure, described by the tree on which it
+is encrypted, which moreover, allows for a wide range of structures. These advantages transpose to risk models. We also established that MPMRF is a subset of MPCS, and have highlighted how MPMRF enables a more
+manageable analysis of high-dimensional models, proving its e ffectiveness as an alternative when dealing with
+Poisson marginal distributions. While the MPCS framework is fundamental yet impractical in many scenarios, the
+extended family MPMRF allows for efficient and exact computations due to its stochastic construction. We have
+put forth the practicality of the risk model by deriving results and algorithms for the execution of two risk management tasks: evaluating the risk ofS and allocating this risk to the components ofX. We have developed procedures
+to execute these two risk management tasks under discrete (relying on the FFT and the OGFEA) and continuous
+(using mixed Erlang distributions) claim amounts. We illustrate our findings through numerical examples.
+Acknowledgment
+This work was partially supported by the Natural Sciences and Engineering Research Council of Canada (Cossette:
+04273; Marceau: 05605; Côté: 581589859, Dubeau: USRA), and by the Chaire en actuariat de l’Université Laval
+(Marceau).
+A Sampling of the parameters in the portfolio of Section 7.2
+We obtain the parameters for the portfolio with mixed Erlang distributions in Section 7.2 as follow. Parameters
+λv is drawn from uniform distribution, λv ∼ U (2, 3); ζv = (ζv,1, ζv,2, ζv,3) is calculated with ζv, j = γv, jP
+j γv, j
+, where
+γv, j ∼ U (0, 1); and βv ∼ U (0.3, 0.7), v ∈ V . This leads to E[Xv] values approximately equal 4. Rooting each
+tree T at root r = 1, we set the dependence parameters α(pa(v),v) = min(V, min(pλv/λpa(v), pλpa(v)/λv)), v ∈ V,
+18
+=============================
+v λv ζv,1 ζv,2 ζv,3 βv α(pa(v),v)
+1 1.2288 0.6970 0.6154 0.3758 0.0088 —
+2 1.1052 0.3026 0.1324 0.6233 0.2443 0.1676
+3 1.4734 0.4552 0.4643 0.1663 0.3694 0.5942
+4 1.0105 0.6014 0.0157 0.2630 0.7213 0.2034
+5 1.4587 0.6862 0.4126 0.2607 0.3267 0.2113
+6 1.3968 0.5907 0.3648 0.2747 0.3605 0.3478
+7 1.3795 0.6138 0.4786 0.1195 0.4019 0.3587
+8 1.4948 0.5549 0.6154 0.3734 0.0112 0.1137
+9 1.4940 0.3072 0.4864 0.4183 0.0953 0.3602
+10 1.4537 0.3774 0.3865 0.3620 0.2515 0.5098
+11 1.2111 0.5362 0.2352 0.4604 0.3044 0.5099
+12 1.1916 0.5185 0.2259 0.2642 0.5099 0.4956
+13 1.4776 0.6460 0.4696 0.4851 0.0453 0.2689
+14 1.1910 0.3368 0.2865 0.5199 0.1936 0.5921
+15 1.0046 0.4033 0.0116 0.6605 0.3279 0.4160
+16 1.1391 0.4037 0.2617 0.2553 0.4830 0.3133
+17 1.2338 0.5055 0.4003 0.3140 0.2857 0.1629
+18 1.1317 0.4335 0.3008 0.2537 0.4455 0.2201
+19 1.1237 0.4560 0.3263 0.0428 0.6309 0.1333
+20 1.0432 0.4913 0.1842 0.6961 0.1197 0.0195
+21 1.0662 0.3225 0.1120 0.2760 0.6120 0.1961
+22 1.4101 0.5895 0.3442 0.2971 0.3587 0.1959
+23 1.3087 0.6418 0.6297 0.0639 0.3064 0.4246
+24 1.2078 0.4202 0.2306 0.3214 0.4480 0.0376
+25 1.1275 0.6229 0.2196 0.5265 0.2539 0.3476
+26 1.2432 0.4179 0.4974 0.1783 0.3243 0.3668
+27 1.1080 0.4269 0.1941 0.7005 0.1054 0.1046
+28 1.1581 0.3469 0.3484 0.5032 0.1484 0.4678
+29 1.1462 0.3539 0.2555 0.6969 0.0476 0.2740
+30 1.0621 0.3218 0.1036 0.1470 0.7494 0.4786
+31 1.4060 0.6589 0.3183 0.3892 0.2925 0.1056
+Table 2: Parameters associated to every vertex for Numerical Example 7.2
+with V ∼ U (0, 0.6), to introduce moderate dependence with respect to Theorem 1. Table 2 presents sampled
+parameters’ values.
+References
+Bargès, M., Cossette, H., and Marceau, É. (2009). TVaR-based capital allocation with copulas. Insurance:
+Mathematics and Economics, 45(3):348–361.
+Blier-Wong, C., Cossette, H., and Marceau, E. (2022). Generating function method for the e fficient computation
+of expected allocations. arXiv preprint arXiv:2207.02654.
+Boucher, J.-P., Crainic, A., LeBlanc, A., and Masse, V . (2024). Modeling of fire contagion in farms insurance.
+Variance, 17(1).
+Çekyay, B., Frenk, J., and Javadi, S. (2023). On computing the multivariate Poisson probability distribution.
+Methodology and Computing in Applied Probability, 25(3). 70.
+Cooley, J. W. and Tukey, J. W. (1965). An algorithm for the machine calculation of complex Fourier series.
+Mathematics of computation, 19(90):297–301.
+Cossette, H., Mailhot, M., and Marceau, E. (2012). TVaR-based capital allocation for multivariate compound
+distributions with positive continuous claim amounts. Insurance: Mathematics and Economics, 50(2):247–256.
+19
+=============================
+Côté, B., Cossette, H., and Marceau, E. (2024a). Centrality and topology properties in a tree-structured markov
+random field. arXiv preprint arXiv:2410.20240.
+Côté, B., Cossette, H., and Marceau, E. (2024b). Tree-structured Markov random fields with Poisson marginal
+distributions. arXiv preprint arXiv:2408.13649.
+Cressie, N. and Wikle, C. K. (2015). Statistics for Spatio-Temporal Data. John Wiley & Sons.
+Cummins, J. D. and Wiltbank, L. J. (1983). Estimating the total claims distribution using multivariate frequency
+and severity distributions. Journal of Risk and Insurance, pages 377–403.
+Denuit, M. and Dhaene, J. (2012). Convex order and comonotonic conditional mean risk sharing. Insurance:
+Mathematics and Economics, 51(2):265–270.
+Denuit, M., Dhaene, J., and Robert, C. Y . (2022). Risk-sharing rules and their properties, with applications to
+peer-to-peer insurance. Journal of Risk and Insurance, 89(3):615–667.
+Denuit, M., Genest, C., and Marceau, E. (2002). Criteria for the stochastic ordering of random sums, with actuarial
+applications. Scandinavian Actuarial Journal, 2002(1):3–16.
+Denuit, M. and Robert, C. Y . (2022). Conditional mean risk sharing in the individual model with graphical
+dependencies. Annals of Actuarial Science, 16(1):183–209.
+Embrechts, P. and Frei, M. (2009). Panjer recursion versus FFT for compound distributions. Mathematical
+Methods of Operations Research, 69(3):497–508.
+Genest, C., Mesfioui, M., and Schulz, J. (2018). A new bivariate poisson common shock model covering all
+possible degrees of dependence. Statistics & Probability Letters, 140:202–209.
+Genest, C. and Nešlehová, J. (2007). A primer on copulas for count data.ASTIN Bulletin: The Journal of the IAA,
+37(2):475–515.
+Henn, L. L. (2022). Limitations and performance of three approaches to Bayesian inference for Gaussian copula
+regression models of discrete data. Computational Statistics, 37(2):909–946.
+Inouye, D. I., Yang, E., Allen, G. I., and Ravikumar, P. (2017). A review of multivariate distributions for count data
+derived from the Poisson distribution. Wiley Interdisciplinary Reviews: Computational Statistics, 9(3):e1398.
+Jevti´c, P. and Lanchier, N. (2020). Dynamic structural percolation model of loss distribution for cyber risk of
+small and medium-sized enterprises for tree-based LAN topology. Insurance: Mathematics and Economics ,
+91:209–223.
+Karlis, D. (2003). An EM algorithm for multivariate Poisson distribution and related models. Journal of Applied
+Statistics, 30(1):63–77.
+Kim, J. H., Jang, J., and Pyun, C. (2019). Capital allocation for a sum of dependent compound mixed Poisson
+variables: A recursive algorithm approach. North American Actuarial Journal, 23(1):82–97.
+Kızıldemir, B. and Privault, N. (2017). Supermodular ordering of Poisson and binomial random vectors by treebased correlations. Probability and mathematical statistics, 38(2):385–405.
+Klugman, S. A., Panjer, H. H., and Willmot, G. E. (2018). Loss Models: From Data to Decisions. Wiley Series in
+Probability and Statistics. Society of Actuaries; John Wiley and Sons, Inc, Fifth edition.
+Koller, D. and Friedman, N. (2009). Probabilistic Graphical Models: Principles and Techniques. MIT Press.
+Lauritzen, S. L. (1996). Graphical Models. Clarendon Press.
+Lee, S. C. K. and Lin, X. S. (2010). Modeling and evaluating insurance losses via mixtures of Erlang distributions.
+North American Actuarial Journal, 14(1):107–130.
+20
+=============================
+Matúš, F. (1992). On equivalence of Markov properties over undirected graphs. Journal of Applied Probability,
+29(3):745–749.
+Mausser, H. and Romanko, O. (2018). Long-only equal risk contribution portfolios for CVaR under discrete
+distributions. Quantitative Finance, 18(11):1927–1945.
+Müller, A. and Stoyan, D. (2002). Comparison Methods for Stochastic Models and Risks. John Wiley & Sons.
+Murphy, O. A. and Schulz, J. (2024). A new multivariate poisson model. arXiv preprint arXiv:2407.05896.
+Oberoi, J. S., Pittea, A., and Tapadar, P. (2020). A graphical model approach to simulating economic variables
+over long horizons. Annals of Actuarial Science, 14(1):20–41.
+Ren, N. and Zhang, X. (2024). A novel k-generation propagation model for cyber risk and its application to cyber
+insurance. arXiv preprint arXiv:2408.14151.
+Saoub, K. R. (2021). Graph Theory: An Introduction to Proofs, Algorithms, and Applications. CRC Press.
+Schulz, J., Genest, C., and Mesfioui, M. (2021). A multivariate Poisson model based on comonotonic shocks.
+International Statistical Review, 89(2):323–348.
+Scotto, M. G., Weiß, C. H., and Gouveia, S. (2015). Thinning-based models in the analysis of integer-valued time
+series: a review. Statistical Modelling, 15(6):590–618.
+Shaked, M. and Shanthikumar, J. G. (2007). Stochastic Orders. Springer.
+Steutel, F. W., Vervaat, W., and Wolfe, S. J. (1983). Integer-valued branching processes with immigration. Advances in Applied Probability, 15(4):713–725.
+Sundt, B. and Vernic, R. (2009). Recursions for Convolutions and Compound Distributions with Insurance Applications. Springer Science & Business Media.
+Tasche, D. (2007). Capital allocation to business units and sub-portfolios: the Euler principle. arXiv preprint
+arXiv:0708.2542.
+Tijms, H. C. (1994). Stochastic models: an algorithmic approach. (No Title).
+Wang, S. S. (1998). Aggregation of correlated risk portfolios: Models and algorithms.Proceedings of the Casualty
+Actuarial Society, 86:848–939.
+Weiß, C. H. (2008). Thinning operations for modeling time series of counts—a survey. Advances in Statistical
+Analysis, 92:319–341.
+21

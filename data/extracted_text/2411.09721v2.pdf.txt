@@ -1,0 +1,1382 @@
+=============================
+Modelling Population-Level Hes1 Dynamics: Insights from a
+Multi-Framework Approach
+Gesina Menz 1 and Stefan Engblom ∗ 1,2
+1Division of Scientific Computing, Department of Information Technology, Uppsala University, SE-751 05
+Uppsala, Sweden. E-mail: gesina.menz, stefane@it.uu.se.
+2Science for Life Laboratory, Department of Information Technology, Uppsala University
+April 2, 2025
+Abstract
+Mathematical models of living cells have been successively refined with advancements
+in experimental techniques. A main concern is striking a balance between modelling power
+and the tractability of the associated mathematical analysis.
+In this work we model the dynamics for the transcription factor Hairy and enhancer of
+split-1 (Hes1), whose expression oscillates during neural development, and which critically
+enables stable fate decision in the embryonic brain. We design, parametrise, and analyse a
+detailed spatial model using ordinary differential equations (ODEs) over a grid capturing
+both transient oscillatory behaviour and fate decision on a population-level. We also
+investigate the relationship between this ODE model and a more realistic grid-based
+model involving intrinsic noise using mostly directly biologically motivated parameters.
+While we focus specifically on Hes1 in neural development, the approach of linking
+deterministic and stochastic grid-based models shows promise in modelling various biological processes taking place in a cell population. In this context, our work stresses
+the importance of the interpretability of complex computational models into a framework
+which is amenable to mathematical analysis.
+Keywords: fate decision, neurogenesis, cellular synchronisation, genetic oscillator, pattern formation.
+AMS subject classification: Primary: 92-10, 92B25, 92C15; secondary: 34A33, 60J20,
+34C60, 34F10.
+Statements and Declarations: This work was partially funded by support from the
+Swedish Research Council under project number VR 2019-03471. The authors declare no
+competing interests.
+1 Introduction
+The Hes1 protein is part of a family of helix-loop-helix repressors which sustain progenitor cells
+during development and induce binary cell differentiation processes [28]. Hes1, specifically,
+∗Corresponding author. URL: http://www.stefanengblom.org, telephone +46-18-471 27 54, fax +46-18-51
+19 25.
+1
+arXiv:2411.09721v2 [q-bio.MN] 1 Apr 2025
+=============================
+plays an important role during neuronal development and the development of parts of the
+digestive tract during embryogenesis, as well as being found to contribute in tumours by ways
+of maintaining cancer stem cells and aiding metastasis [28, 31, 45]. The exact molecular
+interactions of these processes, however, are not yet entirely understood [30], making Hes1
+interesting for mathematical modelling purposes to investigate potential interactions.
+To maintain neural progenitor cells, Hes1 oscillates due to a negative feedback loop between the Hes1 protein and the Hes1 gene [21, 45]. Interactions between the Hes1 negative
+feedback loop with the Delta-Notch pathway, a well-conserved developmental pathway influencing organ development have, in particular, been observed in developing neural tissue of
+model organisms such as mice [26, 46] and with the Hes1 homologue Her6 in zebrafish [47].
+These interactions then lead to oscillations throughout a cell population for a few cycles which
+dampen over time [39, 44], finally resulting in a sustained “salt and pepper pattern” of cells
+with high and low levels of Hes1 throughout the population [3, 26, 28]. Within this pattern,
+cells with low Hes1 levels differentiate into neurons via lateral inhibitions while cells with high
+levels of Hes1 become supporting glial cells as observed during, e.g., mouse brain development
+[26, 29]. To allow for the development of sufficient numbers of each cell type, progenitor cells
+need to be maintained at appropriate levels [45]. Although originally believed to act like a
+molecular clock similar to the cell cycle, more recent research suggests that Hes1 oscillations
+do not specifically time neural development during embryogenesis but rather allow cells to
+stay undifferentiated for a sufficient amount of time before differentiation to allow appropriate tissue composition [21, 30]. In this context, however, all details and functions of Hes1
+behaviour have not yet been understood leading to various mathematical models seeking to
+understand and/or explain aspects of these highly complex molecular interactions. We next
+review a few modelling frameworks that have been proposed for the Hes1 system.
+One type of model that has been explored multiple times is a relatively simple ordinary
+differential equation (ODE) model in a single cell aimed purely at understanding how oscillations can occur via a negative feedback loop such as in the Hes1 system. Such work has been
+done by investigating how Hes1 protein, Hes1 mRNA and an intermediary factor interact
+[21], what role delay plays in establishing oscillations [6, 27, 34, 36], as well as the function of
+dimerisation of the Hes1 protein before it attaches to the Hes1 promoter [56], showing that
+each of these models can generate sustained oscillations.
+Single cell models have been extended to include more detailed ODE and partial differential equation (PDE) descriptions. These models account for interactions between the Hes1
+negative feedback loop and other cellular pathways, such as the cell cycle [37], the cell-internal
+dynamics including the accumulation of the microRNA miR-9 [14, 39] and the Notch pathway [38, 51], as well as the spatial distribution of components throughout the cell [1]. These
+refinements preserve oscillatory behaviour while, under specific conditions, allowing for stable
+pattern formation in a cell population.
+Additionally, the gene regulatory networks (GRNs) of both the Hes1 and the related Hes5
+proteins have been explored using various stochastic modelling approaches. The Hes1 GRN, in
+particular, has been effectively captured using the reaction-diffusion master equation (RDME)
+approach. By modelling the Hes1 signalling pathway within a single cell represented by a
+computational mesh, the RDME method provides a detailed view of the system by modelling
+gene regulatory behaviour on a single interaction basis. This approach not only captures
+oscillatory dynamics even in the presence of noise but also allows for deeper investigation
+into how nuclear transport and dimerisation influence the system [49, 50]. Similarly, both
+the Hes1 and the Hes5 GRN have been modelled using both delay stochastic models such as
+2
+=============================
+delay stochastic simulation algorithm models [6], chemical master equation [39] and stochastic
+differential equation methods [20, 32], highlighting the versatility of stochastic approaches in
+capturing the complex dynamics of these networks as well as examining how delays contribute
+to typical oscillatory behaviour in both single cell [1, 6, 14, 32, 39, 50] and multicellular [20,
+38, 51] environments. Although these models describe the Hes1, and related Hes5, pathway
+in greater detail, they are also increasingly complex, making it hard to understand their
+behaviour analytically.
+Zooming out from the Hes1 specifics and focusing mainly on developmental patterning
+in general, the Delta-Notch pathway has been modelled in multiple ways: From very basic
+models to determine patterning behaviour while remaining conducive to analysis [10], to
+further extensions including protrusions and, thus, inducing more extensive patterns than
+salt and pepper patterns [9, 11, 19, 48]. In the two-cell and one-dimensional case, oscillatory
+behaviour followed by stable patterning has also been found by including delay into the
+Delta-Notch system [35, 52]. Investigations of travelling wavefronts within neurogenesis and
+the influence of cell morphology on patterning behaviour [13, 43] have shown that patterning
+is stable across different environments. While some previous models explicitly include the
+Hes1-Notch connection [1, 37], models purely focusing on the Delta-Notch pathway are also
+interesting to us since they have formalised the description of Delta-Notch behaviour and are
+amenable to mathematical analysis thanks to a lower model complexity [10].
+We aim at investigating models across different frameworks and start by modelling the
+underlying GRN using an ODE system on a grid, based on the schematics of the biological
+process. For this we use parameters drawn from the literature and otherwise determined to
+the best of our knowledge. This model captures the oscillatory behaviour followed by stable
+expression of Hes1 which indicates fate decision into either neurons (at low levels of Hes1)
+or glial cells (at high levels) while keeping the number of modelled molecular regulators to a
+minimum. However, this system is still fairly complex and difficult to analyse so we reduce
+it to a two-dimensional and even scalar ODE using quasi-steady state assumptions. In this
+way, we find four apparently different but closely related reduced systems which, although
+they do not capture the oscillations, allow us to analyse the timing and behaviour of the fate
+decision process. We further extend our ODE model to a spatial stochastic RDME model [5,
+12] to be able to experience with the system’s stability to intrinsic noise.
+We have structured the paper as follows. In §2 we detail the Hes1-Notch signalling model
+under consideration. Sources of stochasticity from intrinsic cellular noise as well as spatial
+effects are included. We analyse the spectral properties of the model in §3, first assuming a
+deterministic framework and using linear stability analysis in space. We investigate the precision of the analysis as well as its relevance for a more realistic spatially extended stochastic
+model. A concluding discussion around the themes of the paper is found in §4.
+2 Models
+Both Hes1 and the Notch pathway are well-preserved pathways and important during embryonic development [8, 41]. As a fundamental pathway within neurogenesis, it has been
+extensively analysed through experiments but a single description of a GRN within one cell
+or even the small neighbourhood of its immediate surrounding cells found from such experiments does not lead into insights into how single cell interactions lead to population-level
+behaviour. This motivates our interest in modelling this behaviour mathematically.
+3
+=============================
+Figure 2.1: Left: Representation of neurons (orange), glial cells (blue) and undifferentiated
+cells (pink) in a developing brain. Right: Schematics of the Hes1 negative feedback loop in two
+neighbouring cells. The same interactions occur in every cell throughout the neural progenitor
+cell population between all neighbouring cells. All arrows ending with an arrowhead denote
+an activation or creation of a constituent while arrows ending with a vertical line denote a
+repression. All constituents are also degraded (not shown).
+In this section we first describe the underlying biology of the combined Hes1-Notch GRN
+in §2.1. Next, we present an ODE interpretation of this biological pathway on a population of
+cells in §2.2. Finally, in §2.3 we set up a stochastic model of the Hes1-Notch pathway, again
+on the cell population level, but using the Reaction-Diffusion Master Equation (RDME)
+framework.
+2.1 Hes1 Cell-to-Cell Signalling Process
+For the modelling, we would ideally like to describe the pathway in a way that captures its
+main behaviours while allowing us insight into mechanistic interactions on a population level
+through mathematical analysis and computational simulations. The behaviour we want to
+capture is the behaviour shown in neural progenitor populations where Hes1 shows transient
+oscillations with a period of 2–3 hours [4, 26, 33] sometimes extending up to 4 hours [4]. This
+is then followed by a fate decision into stationarity, with either high or low Hes1 protein levels
+leading to cells developing into glial cells or neurons, respectively [44], which from biological
+considerations has to be rather robust to process and environment noise.
+We start with the schematic understanding of the underlying biological processes depicted
+in Fig. 2.1. Following [45], the main molecules involved in the process of maintaining neural
+progenitor cells are Neurogenin-2 (Ngn2), Delta-like-1 (Dll1), the Notch receptor as well as
+Hes1 mRNA and protein which together interact as indicated in the figure. To this end we
+use the notation
+D: Dll1, N: Notch, M: Hes1 mRNA, P : Hes1 protein, n: Ngn2, (2.1)
+for the concentrations of respective constituents in each cell.
+Starting in the left pink cell in Fig. 2.1, Ngn2 is constitutively produced and induces the
+production of Dll1, which in turn is presented on the cell membrane and interacts with the
+Notch receptor on the surface of the right cell. The internal part of the Notch receptor, the
+Notch intracellular domain, then interacts with the Hes1 gene promoter to induce the production of Hes1 mRNA which we summarise here as Notch inducing Hes1 mRNA production.
+However, we are aware that both Dll1 and Notch have a bound/inactive form as well as a
+4
+=============================
+free/active form. Both proteins are transmembrane molecules and signalling occurs via direct
+contact between the proteins [7]. This direct contact renders both proteins unable to function
+after signalling which becomes relevant during the mathematical modelling process.
+Following the biological pathway further, Hes1 protein is then produced from the Hes1
+mRNA and successively inhibits the production of new Hes1 mRNA while also repressing the
+production of the proneural protein Ngn2. Ultimately, this process causes all key components,
+including Dll1 and Ngn2, to oscillate before stabilising into a “salt and pepper” pattern [29,
+44, 46]. In this pattern, cells with high levels of Hes1 protein are surrounded by cells with
+low Hes1 levels while cells with low levels of Ngn2 and Dll1 tend to have high Hes1 protein
+levels, while those with high Ngn2 and Dll1 levels have low Hes1.
+2.2 Network ODE Models
+Given the schematic understanding of Fig. 2.1, we start by proposing an ODE model to
+describe the Hes1-Notch GRN within a single cell. In this case we describe Dll1, Notch, Hes1
+mRNA, Hes1 protein and Ngn2 as concentrations [ D, N, M, P, n], hence extending purely
+Delta-Notch signalling systems such as [9, 10, 13] to also include the Hes1 negative-feedback
+dynamics similar to the model presented in [38], but without including delay.
+We let all molecules be degraded at a rate µi with i ∈ { D, N, M, P, n} and capture the
+inhibition of Hes1 mRNA as well as the repression of the production of the proneural protein
+Ngn2 using the repressor form of Hill functions of the Hes1 protein [2]. At the same time,
+the activation or production of each constituent is modelled using αi according to individual
+dynamics of each molecule. These considerations lead to the system describing the Hes1-Notch
+GRN in a single cell to be
+˙D = αDn − µDD,
+˙N = αN ⟨Din⟩ − µN N,
+˙M = αM N
+1+(P/K M)k − µM M,
+˙P = αP M − µP P,
+˙n = αn
+1+(P/K n)h − µnn.
+
+
+
+(2.2)
+Here, ⟨Din⟩ := P
+i wiDi is the average time-dependent Dll1 signal a cell receives from its
+neighbouring cells i (always normalising the weights wi to sum to unity). To determine the
+cell population behaviour, we apply this ODE system on each individual node in a network
+which represents the connectivity between a population of cells. In this paper we mainly use
+regular hexagonal grids, however, other grids can easily be treated in the same way.
+We propose the parameters as given in Tab. 2.1. Since both the timings of the entire
+process with oscillations of periods ∼ 2–3 hours [26, 33], as well as most parameter values are
+available for mouse embryonal cell lines, our overall calculations are based on these timings for
+mouse development. For the degradation rates µi we rely on the half-lifes for the associated
+components except for D and N which, as previously mentioned in §2.1, become inactive
+upon contact made by signalling due to proteolytic cleavage of the Notch receptor. Thus,
+we assume that 80% of both proteins are used while 20% are free and can be degraded, i.e.,
+that the measured degradation rates are those of the 20% free transmembrane proteins, thus,
+causing the actual degradation rates to increase fivefold, cf. Tab. 2.1. One element deciding
+system behaviour is the choice of the Hill coefficients k and h. We require both k, h ∈ N+ and
+choose k = 1 and h = 4 as these are the minimum values which we have found are necessary to
+5
+=============================
+Parameter Value (68% Confidence Interval) Reference
+αD 0.018 (0.016, 0.021) [/min] This paper
+αN 6.0 (5.3, 6.7) [/min]
+αM 0.017 (0.016, 0.019) [/min]
+αP 0.14 (0.12, 0.16) [/min]
+αn 0.0049 (0.0043, 0.0054) [µM/min]
+µD log 2/50 × 5 log(2) /(45.3, 55.2) × 5 [/min] Dll1 half-life in mice [46]
+µN log 2/40 × 5 log(2) /(36.2, 44.2) × 5 [/min] Notch1 half-life in humans [1]
+µM log 2/24.1 log 2 /(22.4, 25.8) [/min] Hes1 protein half-life in mice [21]
+µP log 2/22.3 log 2 /(19.2, 25.4) [/min] Hes1 mRNA half-life in mice [21]
+µn log 2/21.9 log 2 /(19.7, 24.1) [/min] Ngn2 half-life in Xenopus [53]
+KM ≡ 0.050 [µM] This paper
+Kn ≡ 0.030 [µM]
+k ≡ 1 This paper
+h ≡ 4
+Table 2.1: Parameters for (2.2). Values of αi are chosen to give the desired behaviour of
+constituents relative to each other [24], while µi values are based on the half-lives of the
+components of the GRN, mostly in mice. For D and N, specifically, we make the modelling
+assumption that 80% of each is bound, thus, leading to the multiplication by the factor 5.
+Where values are available with error estimates we use those, while for αi we fit them to
+all other perturbed parameters, and for µD and µN we assume an ad hoc ±10% uncertainty
+since the value for µN is more uncertain (a higher range of values including an NICD half-life
+of ∼ 180 min [25] has been reported). To achieve the behaviour we desire, the value from [1]
+was used for this parameter.
+realistically capture oscillations. Similarly, we choose the Hill-function dissociation constants
+KM and Kn to match the overall system behaviour, as these primarily influence the oscillation
+period and number of oscillations. Since the system is underdetermined, we do not account
+for perturbations in these values. Given degradation rates and with fixed Hill functions, our
+activation rates αi follow by fitting to the relative amounts of each component as found in
+[24]. The uncertainty of these activation rates are found by a straightforward Monte Carlo
+approach, using the independent perturbations in Tab. 2.1 and assuming 5% noise for the
+concentrations. For more information about this, see Appendix A. The resulting typical
+dynamics of the model are shown in Fig. 2.2.
+For improved ability to analyse the system, we assume quasi-steady states for three of the
+five states to find a reduced ODE system. Depending on the reduction we choose, we find
+either equations of type 1,
+˙x = ⟨yin⟩
+a+xk − x =: ⟨yin⟩f(x) − x
+˙y = v
+
+1
+1+bxh − y
+
+=: v
+ 
+g(x) − y
+
+
+
+ , (2.3)
+or of types 2 and 3, respectively,
+˙x = yf (x) − x
+˙y = v
+ 
+⟨g(xin)⟩ − y
+
+)
+, ˙x = ⟨g(yin)⟩f(y) − x
+˙y = v (x − y)
+)
+, (2.4)
+6
+=============================
+0 3 6 9 12 15
+time [hrs]
+10-3
+10-2
+10-1
+Conc [7M ] Dll1
+Notch
+Hes1 mRNA
+Hes1 protein
+Ngn2
+Figure 2.2: Dynamics averaged over all cells on a 20-by-20 grid of hexagonal cells when
+starting from random initial data. The two dashed vertical lines indicate the offset between
+Hes1 mRNA and Hes1 protein expression levels which has been shown previously in [21]. The
+offset between the Hes1 mRNA and Hes1 protein oscillations between the two markers as
+shown is approximately 30 minutes. The vertical dotted line shows that we approximately
+capture the inverse oscillations between the Hes1 protein, and Dll1 and Ngn2 [45].
+where f and g are as for type 1 and where ⟨g(xin)⟩ =P
+i wig(xi) is the average of g(xi) across
+the neighbour cells i. Overall, there are 10 possible ways to reduce the original system (2.2) to
+a two-dimensional system by making quasi-steady state assumptions. However, three possible
+options, those where neither of x and y corresponds to M or P , are not readily reducible since
+the reduction involves solving Hill equations. This leaves seven possible alternatives (four of
+type 1, two of type 2 and one of type 3) capturing the steady state behaviour of the original
+system (2.2). The different alternatives are summarised in Tab. 2.2, and a typical derivation
+can be found in Appendix B. For comparison, the behaviour of both the full model (2.2) and
+the best fit reduced model (2.3) are shown in Fig. 2.3. To note about the reduced models in
+(2.3) and (2.4) is that they all end up with the same parameters a and b, cf. Tab. 2.2, while v
+varies such that all three reduced model types behave similarly except for the timing of fate
+decision which is determined by v.
+To further simplify analysis, at points we use a scalar version of our model. To reach
+this, we make the further assumption that ˙ y = 0 in either of the two-dimensional models
+(2.3)–(2.4). This reduces all three types into
+˙x = ⟨g(xin)⟩f(x) − x. (2.5)
+Our reduced models (2.3)–(2.4) are remindful of the Delta-Notch model from [10],
+˙x = ⟨yin⟩k
+a+⟨yin⟩k − x =: F (⟨yin⟩) − x
+˙y = v
+
+1
+1+bxh − y
+
+=: v
+ 
+G(x) − y
+
+
+
+ , (2.6)
+where x describes Notch, y describes Delta, and ⟨yin⟩ is the average incoming Delta from the
+neighbours on the grid. While our models (2.3) and (2.4) show differences in the form of f(x),
+the order of averaging and Hill functions, the values of the Hill coefficients k and h, as well
+as where the model links the incoming signal compared to the Collier model (2.6), we can
+7
+=============================
+use an analysis similar to the one proposed in [10] to investigate the behaviour of our system
+further.
+2.3 Spatial Stochastic Reaction-transport Model
+To take intra-cellular noise into account we also consider a mesoscopic stochastic version of
+the grid ODE (2.2) as follows. We represent the individual cells as nodes in a network with
+connectivity given by an underlying mesh discretisation. Consider a single cell first, with
+time-dependent state vector X(t) ∈ Zd
++ counting at time t the number of constituents (or
+species) in each of d compartments. We may generally prescribe R Markovian reactions in
+the form of Poissonian state transitions X 7→ X + Nr by
+P
+
+X(t + dt) = x + Nr| X(t) = x
+
+= wr(x) dt + o(dt), (2.7)
+for r = 1 . . . R with wr(x) the rth transition intensity (or propensity), and N ∈ Zd×R the
+stoichiometric matrix. The evolution of the ith species can then be described by the Poisson
+representation [42]
+Xi(t) = Xi(0) +
+RX
+r=1
+NriΠr
+ Z t
+0
+wr(X(s)) ds
+!
+, (2.8)
+with unit-rate and independent Poisson processes (Π r)R
+r=1.
+In the present case we identify the following reactions:
+n
+αDn
+− − − → n + D
+N
+αM N/(1+(P/(KM V ))k)
+− − − − − − − − − − − − − − − →N + M
+M
+αP M
+− − − → M + P
+∅
+αnV /(1+(P/(KnV ))h)
+− − − − − − − − − − − − − − →n
+
+
+
+D
+µDD
+− − − → ∅
+N
+µN N
+− − − → ∅
+M
+µM M
+− − − → ∅
+P
+µP P
+− − − → ∅
+n
+µnn
+− − → ∅
+
+
+
+(2.9)
+where V is the volume of each voxel. The production of Notch, as initiated by the Dll1 signal,
+is yet to be described.
+We next consider a population of cells in K nodes or voxels (Vk)K
+k=1 and a time-dependent
+state X ∈ Zd×K
++ , with Xik(t) the number of constituents of the ith species in the kth voxel.
+type x y v
+1 M n 1 .096 (0.975, 1.280)
+1 P n 1.014 (0.851, 1.100)
+1 M D 2.410 (2.111, 2.740)
+1 P D 2.230 (1.800, 2.627)
+2 M N 3.013 (2.712, 3.401)
+2 P N 2.788 (2.298, 3.280)
+3 M P 1.081 (0.936, 1.305)
+Table 2.2: The seven alternative ways to reduce
+the original system (2.2) to (2.3) or (2.4) via quasisteady state assumptions and the resulting effective parameter v. The parameters a and b are
+0.083 (0.071, 0.094) and 1.652×105 (0.807, 3.217)×
+105 for all alternatives (68% confidence intervals).
+The version displayed in Fig. 2.3 is indicated in
+bold.
+8
+=============================
+Figure 2.3: (a)–(d): spatial dynamics of Hes1 mRNA in our proposed grid ODE model (2.2)
+where blue cells are above the mean concentration before fate decision and orange cells are
+below this threshold. (e)–(h): Hes1 mRNA in the reduced model (2.3) on the same grid.
+(i): the average Hes1 mRNA (solid line: full ODE model; dashed line: reduced model) over
+time calculated separately over all cells which show high or low Hes1 concentrations after fate
+decision with blue and orange denoting high and low expression, respectively. The vertical
+lines denote the times at which the spatial dynamics are shown in the top and middle rows.
+All simulations shown are on a 20 × 20 grid with zero boundary conditions. Initial conditions
+are uniform random values scaled to the required concentrations as given in Appendix A.
+Note that by our parameterisation, we find our results in concentrations.
+The general dynamics (2.8) now becomes
+Xik(t) = Xik(0) +
+RX
+r=1
+NriΠrk
+ Z t
+0
+Vkur(V −1
+k X·,k(s)) ds
+!
+(2.10)
+−
+JX
+k=1
+Π′
+ijkl
+ Z t
+0
+qijkl Xik(s) ds
+!
++
+JX
+k=1
+Π′
+jilk
+ Z t
+0
+qjilk Xjl(s) ds
+!
+,
+where qijkl is the rate per unit of time for species i in the kth voxel to transfer into species j
+9
+=============================
+Figure 2.4: The schematics as implemented
+on a hexagonal grid (solid lines) using the
+RDME model. The dashed lines show the
+triangulation on which the hexagonal grid is
+built in the URDME framework.
+in the lth voxel, and where (Π ·, Π′
+·) is an appropriately extended set of independent unit-rate
+Poisson processes. This general linear transfer process is not standard as it allows for species
+to change their type while transporting, but it is appropriate here since it is exactly this effect
+we are interested in. Note also that in (2.10), the propensities ( ur) are independent of the
+voxel volume Vk. Using this formalism we may augment (2.9) with
+D
+αN D
+− − − →D + Din
+Din
+k
+αN qklDin
+k
+− − − − − − →Nl
+
+
+ (2.11)
+that is, a Dll1 signal in voxel k sequentially transforms into a diffusing pseudo species Din,
+which then diffuses into a Notch signal in voxel l at rate αN qkl, where qkl is the proportion
+of Dll1 used for the signal between these two voxels (for example, qkl ≡ 1/6 on a hexagonal
+mesh with k and l neighbouring voxels).
+The model so described can readily be implemented across a given triangulation of space
+using URDME [5] and simulated using the supported NSM-solver with a triangulation as
+illustrated in Fig. 2.4. Sample simulations are reported in Fig. 2.5.
+10
+=============================
+Figure 2.5: (a)–(d): spatial dynamics of Hes1 mRNA in our RDME model (2.9) and (2.11)
+choosing the volume of each voxel to be 1 µm3, representing a rather high noise levels, and
+using the same colour scheme as in Fig. 2.3. (e)–(h): Hes1 mRNA in the RDME model with
+voxel volume 50 µm3, i.e., less levels of noise. (i): the average Hes1 mRNA at low volume,
+1µm3, (dashed line) and high volume, 50 µm3, (solid line) over time where the horizontal
+lines denote the times at which the spatial dynamics are shown in the top and middle rows.
+Blue and orange, again, denote cells with high and low expression and boundary and initial
+conditions are chosen as previously only this time initial conditions are in number of molecules.
+Based on a mouse embryonal stem cell volume of approximately 50 µm3 (size based on [40,
+54] assuming spherical cells) and a mean number of 8104 molecules per cell [22], we find our
+results in µM.
+3 Analysis and Results
+We next analyse the properties of the system (2.2). Existence and qualitative behaviour of
+fate decision in a two-cell 1D periodic system in the reduced model (2.3)–(2.5) is investigated
+in §3.1 and in the full model (2.2) in §3.2. We then examine the behaviour of the system (2.3)
+on a regular hexagonal grid in §3.3, and we finally quantitatively compare the patterning
+differences between the ODE (2.2) and RDME models (2.9)–(2.11) in §3.4.
+11
+=============================
+3.1 The Reduced Stationary Solutions
+At stationary solutions to (2.2), the quasi-stationary arguments used to arrive at the reduced
+systems (2.3)–(2.5) are valid and so we target these models initially. We first consider the
+homogeneous steady state where, by “homogeneous” we simply mean that all cells have
+identical states. We pick the scalar reduced model (2.5), i.e.,
+˙x = g(⟨xin⟩)f(x) − x, (3.1)
+where f, g are as in (2.3). Looking for a homogeneous steady state where ⟨xin⟩ = x, we define
+φ(x) := g(x)f(x) and equivalently search for fixed points satisfying φ(x) = x. Since 0 < φ(0),
+φ(1) < 1, and since f, g, and, hence, also φ are all decreasing functions there is a unique root
+¯x0 in (0, 1), cf. Fig. 3.1. In conclusion,
+Proposition 3.1. There is a unique stationary point ¯x0 ∈ (0, 1) for the homogeneous problem
+(3.1). By extension this unique solution also applies to the homogeneous version of the full
+system (2.2).
+Since we want to show that our system undergoes fate decision into a non-homogeneous
+solution, we next investigate the stability properties of the homogeneous steady state in the
+simplest one-dimensional setting consisting of two cells with a periodic boundary condition.
+Proposition 3.2. The homogeneous stationary solution in the reduced system (2.3) is unstable in a system with two cells under a periodic boundary condition if and only if
+f(¯x0)g′(¯x0) − f ′(¯x0)g(¯x0) < −1, (3.2)
+for ¯x0 the homogeneous stationary solution.
+Proof. The two-cell periodic system reads
+˙x1 = g(x2)f(x1) − x1
+˙x2 = g(x1)f(x2) − x2
+)
+. (3.3)
+We assume small perturbations about the homogeneous steady state and introduce the change
+of variables
+σ = x1 + x2
+2 , δ = x1 − x2
+2 , (3.4)
+where we consider the perturbation δ small. Expanding the system around the homogeneous
+stationary solution, the equations decouple and we find the governing equation
+˙δ =
+ 
+f ′(σ)g(σ) − f(σ)g′(σ) − 1
+
+δ. (3.5)
+Letting σ = ¯x0 we obtain condition (3.2).
+This result holds for parameter ( a, b) > 0 which holds for all reductions to any of the
+reduced systems. That the previous result remains true for the full system (2.2) is more
+involved to show so we defer this to the next section §3.2.
+We next consider the existence of a non-homogeneous steady state. We again assume a
+2-cell periodic set up and thus look for stationary solutions to (3.3).
+12
+=============================
+Figure 3.1: Fix point arguments. Left: the unique homogeneous stationary state is the fix
+point ¯x0 = φ(¯x0). Right: if γ′
+2(¯x0) > 1, then there are cyclic (non-homogeneous) solutions
+¯x1 < ¯x0 < ¯x2.
+Proposition 3.3. Under condition (3.2) there exists a non-homogeneous stationary state for
+the 2-cell periodic problem (3.3). By extension this solution also applies to the corresponding
+periodic version of (2.2).
+Proof. From (3.3) we have the stationary relation
+h(x1) := x1
+f(x1) = g(x2), or x1 = h−1(g(x2)) =: γ(x2).
+For positive arguments, the function h is increasing, hence h−1 is increasing too, and with
+g decreasing, γ is therefore a decreasing function. One readily shows that γ(0) > 0 and
+γ(1) < 1 which together forms a second proof of the existence of the unique fix point ¯ x0 for
+the homogeneous stationary state. However, we are rather interested in cyclic solutions, i.e.,
+for which x = (γ◦γ)(x) =: γ2(x), since these correspond to alternating (patterned) solutions in
+the 2-cell problem. It is easy to see that γ2(0) > 0 and γ2(1) < 1 and since γ2(¯x0) = ¯x0 we find
+two additional solutions ¯x1 < ¯x0 < ¯x2 under the condition that γ′
+2(¯x0) > 1, cf. Fig. 3.1 (right).
+We get
+d
+dξ γ(γ(ξ))|ξ=¯x0 > 1 ⇐ ⇒ γ′(γ(ξ))γ′(ξ)|ξ=¯x0 = γ′(¯x0)2 > 1 ⇐ ⇒ γ′(¯x0) < −1. (3.6)
+We find via implicit differentiation and using ¯x0 = γ(¯x0) that
+γ′(¯x0) = g′(¯x0)
+h′ 
+γ(¯x0)
+ = f(¯x0)g′(¯x0)
+1 − ¯x0 f ′(¯x0)/f(¯x0) = f(¯x0)g′(¯x0)
+1 − g(¯x0)f ′(¯x0) ,
+revealing that, in fact, (3.6) is equivalent to condition (3.2).
+One cannot rule out the existence of more than one set of non-homogeneous solutions. To
+select a specific one, we pick the one pair (¯ x1, ¯x2) which is the furthest away from ¯ x0. By
+inspection this solution also satisfies
+γ′
+2(¯x1) = γ′
+2(¯x2) = γ′(¯x1)γ′(¯x2) < 1, (3.7)
+cf. Fig. 3.1 (right). Interestingly, this property guarantees stability of this solution as we next
+demonstrate.
+13
+=============================
+Figure 3.2: The non-homogeneous and homogeneous stationary states of the Hes1
+protein P (log-scale), respectively, as a
+function of a scaling s, which acts upon the
+parameter αN, by scaling αN 7→ s−1αN.
+The homogeneous solution always exists,
+but is unstable to the left of the dashed
+line which indicates the smallest value of s
+for which (3.2) and (3.15) are true.
+Proposition 3.4. The non-homogeneous solution of Proposition 3.3 is stable whenever it
+exists.
+Proof. The Jacobian around the non-homogeneous solution has the characteristic polynomial
+p(λ) = (λ − f ′
+1g2 + 1)(λ − f ′
+2g1 + 1) − f1f2g′
+1g′
+2,
+where f1 = f(¯x1) and similarly for f ′
+1, g1, g′
+2, etc. By inspection all coefficients are positive
+except for the 0th order term. By Descarte’s rule of sign there is a positive real eigenvalue if
+an only if this term is negative, that is, the non-homogeneous stationary solution is stable if
+and only if
+0 < f ′
+1f ′
+2g1g2 − f1f2g′
+1g′
+2 − f ′
+1g2 − f ′
+2g1 + 1. (3.8)
+For the function γ introduced in the proof of Proposition 3.3, we have
+γ′(¯x1) = g′
+1
+h′ 
+γ(¯x1)
+ = f2g′
+1
+1 − ¯x2 f ′
+2/f2
+= f2g′
+1
+1 − f ′
+2g1
+,
+and similarly for γ′(¯x2). Hence, from rearranging the property (3.7) we find
+(1 − f ′
+2g1)(1 − f ′
+1g2) > f1f2g′
+1g′
+2,
+which is equivalent to condition (3.8).
+So far we have shown that there always exists a unique homogeneous stationary solution.
+For the 2-cell periodic problem and under condition (3.2), this solution is unstable and there
+is then another non-homogeneous solution which is stable. Fig. 3.2 illustrates this behaviour
+along a certain selected path in parameter space for the full model (2.2). We next proceed to
+show that as suggested by this graphic, the results indeed hold for the full model as well.
+3.2 Extension to the Full Model
+To understand in what way the reduced models capture the stability properties of the full
+model, we need to describe how they are related at sufficient detail. Let a general ODE have
+the form ˙x = F (x) and assume that the state has been split according to x = [y; z], that is,
+"
+˙y
+˙z
+#
+=
+"
+Fy(y, z)
+Fz(y, z)
+#
+. (3.9)
+14
+=============================
+The reduced model for z is obtained by assuming that ˙ y ≈ 0 and such that, given z, y can
+be uniquely solved for
+0 = Fy(y, z) ⇐ ⇒ y = G(z). (3.10)
+The reduced model is then simply
+˙z = Fz(G(z), z), (3.11)
+and the reduced model’s Jacobian is given by
+Jz = ∂yFzG′(z) + ∂zFz = −∂yFz[∂yFy]−1∂zFy + ∂zFz. (3.12)
+By contrast, the full Jacobian reads
+J =
+"
+∂yFy ∂zFy
+∂yFz ∂zFz
+#
+, (3.13)
+and by a block decomposition [23] the determinant is given by
+det(J) = det(∂yFy) × det
+
+∂zFz − ∂yFz[∂yFy]−1∂zFy
+
+. (3.14)
+In general, both Jacobians J and Jz depend on a parameter vector θ, say, such that we
+can write J = J(θ) and equivalently for Jz. Since the determinant of the negative Jacobian
+is the 0th order term of the characteristic polynomial, we formulate the following lemma by
+comparing (3.12) and (3.14):
+Lemma 3.5. Let px(λ) ≡ det(λI − J) be the characteristic polynomial for the full Jacobian and equivalently define pz(λ) ≡ det(λI − Jz). Suppose that for some parameter θ, all
+coefficients are positive except for possibly the 0th order term px(0). Suppose also that the
+order reduction is definite in the sense that ∂yFy is either positive or negative definite for all
+considered parameters θ. Then, as a function of θ, px(0) switches sign simultaneously with
+pz(0) and in fact, px(0) = det(−∂yFy) × pz(0).
+The main use of the lemma is in conjunction with Descarte’s rule of sign as it allows one
+to conclude that the spectrum of J switches from stable to unstable at points for which Jz
+is singular. The expressions for these points are typically simpler to obtain than for the full
+system. However, one still has to show that the full characteristic polynomial has positive
+terms of higher order than 0.
+Proposition 3.6. Let P0 be the homogeneous stationary solution for state P of the full model
+(2.2). This solution is unstable for the 2-cell periodic problem if and only if
+− h(P0/Kn)h
+1 + (P0/Kn)h + kP0(P0/KM)k(1 + (P0/Kn)h) × R < −1, (3.15)
+where R ≡Q
+i αi/µi, i ∈ {D, N, M, P, n}.
+15
+=============================
+Under the reduction (2.3) (cf. Appendix B) we have that
+a = (KM /R)k/(k+1), (3.16)
+b =
+
+Kk/(k+1)
+M /Kn × R1/(k+1)
+h
+, (3.17)
+P0 = R1/(k+1) × (αP /µP )2k/(k+1)K−k/(k+1)
+M × ¯x0, (3.18)
+where we recall that ¯x0 ∈ (0, 1) is the homogeneous stationary solution for the reduced model
+as in Proposition 3.1.
+Proof. After the same type of change of variables as in (3.4) and linearising around small
+perturbations, we obtain a relatively sparse linear time-dependent system. The characteristic
+polynomial p(λ) can therefore be obtained via iterated cofactor expansions. Writing fk(x) =
+1/(1 + xk) and similarly for fh, we find
+p(λ) = (λ + µD)(λ + µN)(λ + µn)
+
+(λ + µM)(λ + µP ) − N0αM αP f ′
+k(P0/KM)/KM
+
++ αDαN αM αP αnf ′
+h(P0/Kn)fk(P0/KM)/Kn.
+By inspection all coefficients of the polynomial are positive except for possibly the constant
+term. We verify that det( −∂yFy) = µN µM µDµn > 0 in the notation of Lemma 3.5 and
+so it follows that the stability condition (3.2) is preserved by the state reduction. Using
+the relations (3.16)–(3.18) and the fix point relation ¯ x0 = f(¯x0)g(¯x0) we find that (3.2) is
+equivalent to (3.15).
+It remains to show that the non-homogeneous solution also shares its stability properties
+with the reduced model.
+Proposition 3.7. The non-homogeneous solution of Proposition 3.3 is stable for the full
+model (2.2) whenever it exists.
+Proof. This time we linearise around the non-homogeneous solution and obtain a 10-by-10
+Jacobian. Luckily the Jacobian is rather sparse such that its characteristic polynomial can
+be expanded into
+p(λ) = (λ + µD)2(λ + µN)2(λ + µn)2×
+(λ + µM)(λ + µP ) − N1αM αP f ′
+k(P1/KM)/KM
+
+×
+(λ + µM)(λ + µP ) − N2αM αP f ′
+k(P2/KM)/KM
+
+− (αDαN αM αP αn/Kn)2f ′
+h(P1/Kn)f ′
+h(P2/Kn)fk(P1/KM)fk(P2/KM).
+All coefficients of the polynomial are positive except for possibly the constant term. The
+reduction map is verified to be positive definite and so we conclude that the stability condition
+(3.15) again controls the stability also of the non-homogeneous solution.
+3.3 Patterning on Regular Hexagonal Tilings
+Next we are interested in analysing the patterning that occurs when a non-homogeneous
+steady state is reached. From a biological perspective, a “random” pattern or a chaotic nonstationary behaviour is implausible in a highly regulated pathway. As we have shown in
+Propositions 3.2 and 3.6, the homogeneous steady state is unstable in both the reduced and
+16
+=============================
+l,j l-1,j l+1,j
+l+1,
+j+1
+l-1,
+j-1
+l,j+1
+l,j-1
+Figure 3.3: A regularly periodic pattern
+on a hexagonal grid with period 3 in each
+lattice direction. The labelling scheme
+shown follows [10]. The red squares
+highlight two vertices which make the
+pattern non-transitive: the left borders 2
+white and one black cell, while the right
+borders 3 white cells.
+the full models under conditions (3.2) and (3.15), assuming a two-cell system with periodic
+couplings. When the homogeneous steady state is unstable, the heterogeneous steady state
+exists and is stable (Propositions 3.3, 3.4, 3.7). Again, this holds for the simple case of a
+two-cell system with periodic couplings, but we are nevertheless led to believe that a regular
+periodic pattern will eventually result from the model.
+On a regular hexagonal tiling, there are a multitude of regularly periodic patterns that can
+occur, yet not every such periodic pattern is uniform or vertex-transitive. In the case of the
+non-uniform pattern illustrated in Fig. 3.3, for example, we require two ‘sub-types’ of white
+cells: those that border black cells and those that do not. We argue that for symmetry reasons,
+assuming a vertex-transitive pattern is a reasonable assumption for further investigations of
+our model. There exist three such uniform colourings on a regular hexagonal tiling [17],
+see Fig. 3.4, one of which describes the homogeneous case.
+Proposition 3.8. Under periodic boundary conditions the homogeneous steady state of the
+reduced system (2.5) is conditionally unstable in both one and two dimensions. Conditions
+for instability are the previous (3.2), while in 2D the condition is found in (3.19) below.
+Proof. On a one-dimensional lattice with j = 1 , 2, . . . , N, we find from (2.5) the governing
+equations
+˙xj = g(xj−1) + g(xj+1)
+2 f(xj) − xj.
+Linearising around the homogeneous solution and writing xj = ¯x0 + δj we find
+˙δj = g′f δj−1 + δj+1
+2 + gf ′δj − δj.
+Figure 3.4: The three patterns on a regular hexagonal tiling which show vertex transitive
+behaviour, i.e., every vertex has the same neighbours. Note that the right pattern is identical
+to the middle pattern if two colours are the same.
+17
+=============================
+Inserting the Fourier representation
+δj =
+NX
+s=1
+ξs exp
+2πisj
+N
+
+,
+we get
+˙ξs =
+ 
+g′f cos
+2π
+N s
+
++ gf ′ − 1
+!
+ξs.
+By inspection the most unstable case occurs for s/N = 1 /2 which is then equivalent to
+condition (3.2).
+On a two-dimensional, regular hexagonal lattice with j = 1, 2, . . . , M and l = 1, 2, . . . , N,
+we similarly find the governing equations
+˙xlj =
+P g(xl±1,j±1)
+6 f(xlj) − xlj,
+where the sum involves the 6 lattice neighbours, cf. Fig. 3.3. Linearising around the homogeneous solution, we find
+˙δlj = g′f
+P δl±1,j±1
+6 + gf ′δlj − δlj.
+Again making use of the Fourier representation,
+δlj =
+MX
+r=1
+NX
+s=1
+ξrs exp
+2πirl
+M + 2πisj
+N
+
+,
+this becomes
+˙ξrs =
+ 
+g′f A+ gf ′ − 1
+
+ξrs,
+where
+3A ≡ cos
+2π
+N s
+
++ cos
+2π
+M r
+
++ cos
+2π
+N s + 2π
+M r
+
+.
+The most unstable case occurs for s = r = N/3, assuming N = M and divisibility by 3. The
+implied condition for instability is then
+f(¯x0)g′(¯x0)/2 − f ′(¯x0)g(¯x0) < −1. (3.19)
+It is tempting to draw the conclusion that the corresponding unstable frequency is also
+the resulting pattern: with period N/3 this would indeed imply the middle pattern in Fig. 3.4
+which is also what we observe from numerical experiments. However, the analysis only reveals
+the most unstable modes around the homogeneous solution and does not predict the eventual
+end-fate.
+18
+=============================
+From numerical experiments we consistently find that the typical stationary pattern generally matches that of Fig. 3.4 ( middle), with black/white corresponding to, respectively,
+low/high Hes1 protein concentrations. Since the stationary state on the hexagonal mesh only
+consists of two distinct states it seems intuitive to attempt to analyse the two-dimensional
+situation by looking at the two-cell model coupled according to
+W2 =
+"
+0 1
+1/2 1 /2
+#
+, (3.20)
+i.e., as observed each black cell only has white neighbours while white cells have on average
+three white and three black neighbours. Thus, we consider the generic coupled model
+˙xi =
+X
+j
+Wijg(xj) × f(xi) − xi, (3.21)
+for i = 1, 2 and W = W2. However, this immediate two-dimensional extension of the two-cell
+periodic one-dimensional case gives incorrect results. This case supports non-homogeneous
+stable solutions which are close to the homogeneous one but which are never observed in
+larger simulations.
+A better generalisation of the observed behaviour on the hexagonal mesh is rather three
+cells, that is, the smallest integer multiple of three as suggested by the previous Fourier
+analysis. Namely, we take the generic model (3.21) with W = W3,
+W3 =
+
+
+0 1 /2 1 /2
+1/2 0 1 /2
+1/2 1 /2 0
+
+ , (3.22)
+and i = 1, . . . ,3 to represent the vertex-transitive model matching Fig. 3.4 ( right). Consider
+first the labels “low/medium/high” concentrations, say, at a stationary state [x1, x2, x3]. Since
+the non-homogeneous stationary solution consists of either low or high concentration we will
+make the identification that “medium” corresponds to “high” concentration, i.e., x2 = x3,
+mimicking the way Fig. 3.4 ( right) can be transformed into Fig. 3.4 ( middle). Conveniently,
+the stationary states can now be found by considering the simpler extension (3.20)–(3.21) since
+the stationary relations are the same. Following the approach in the proof of Proposition 3.3
+we have
+x1 = g(x2)f(x1)
+x2 = g(x1) + g(x2)
+2 f(x2)
+
+
+
+h(x1) = g(x2)
+H(x2) = g(x1)
+2
+
+
+
+x1 = γ(x2)
+x2 = Γ(x1)
+)
+, (3.23)
+where H and Γ are defined in analogy with h and γ. Alternating (cyclic) solutions are now
+found from
+x1 = (γ ◦ Γ)(x1) =: Γ2(x1), (3.24)
+and as before a sufficient condition for existence would be Γ ′
+2(¯x0) > 1. Unfortunately this
+approach fails due to the existence of multiple cyclic solutions as the numerical experiment in
+Fig. 3.5 explains. Except for in singular points there are now two pairs of non-homogeneous
+solutions and the crossing at the homogeneous solution generally satisfies Γ′
+2(¯x0) < 1. Inspired
+19
+=============================
+Figure 3.5: Stationary solutions under vanishing feedback. Left: bifurcation diagram of the
+Hes1 protein P as a function of scaling s; αN 7→ s−1αN. Below the boundary point defined
+by (3.25) (dash-dot vertical) there exist two pairs of non-homogeneous solutions, but only one
+pair is stable. Below the critical value (3.19) ( solid vertical) the homogeneous solution is also
+unstable. Solid/dashed indicates stable/unstable solutions, respectively. Right: illustration
+of the fix point problem (3.24) when the parameter s is just above and below the limit for
+existence of non-homogeneous stationary solutions. When s increases, the pair of unstable
+solutions (plus-signs) approaches the pair of stable solutions ( circles) until they collapse into
+a double root (condition (3.25)), after which only the homogeneous solution remains.
+by this graphical motivation, we instead proceed by assuming that non-homogeneous solutions
+exist for some parameter combination and we attempt to find points for which all such nonhomogeneous solutions vanish.
+Proposition 3.9. The boundary for existence of non-homogeneous solutions is defined by
+g′
+1f2
+2 − [f ′
+2g2 + f2g′
+2] − g1f ′
+2
+× f1g′
+2
+1 − f ′
+1g2
+= 1, (3.25)
+where f1 = f(¯x1) and similarly for f ′
+1, g1, g′
+2, etc.
+Proof. By the graphical motivation in Fig. 3.5 (right) we search for a double root at the nonhomogenous solution. That is, for which Γ ′
+2(¯x1) = Γ′(¯x1)γ′(¯x2) = 1. We find the derivatives
+through implicit differentiation leading to the two factors in the expression (3.25).
+To sum up, under the proposed parameters from Tab. 2.1 and under weakened feedback
+αN → 0+, the model undergoes a transition where the typical checkerboard patterning is
+lost. The two-dimensional generalisation into three cells, as given by (3.21)–(3.22), displays
+the same stability of post fate decision patterning as consistently observed for the full model
+when simulated over a grid of multiple connected cells. As an illustration, the overall typical
+dynamics of the three-cell system is summarised in Fig. 3.6
+3.4 System’s Size Convergence
+Finally we want to at least qualitatively investigate the RDME model (2.9)–(2.11). As with
+the ODE model, we first investigate its stability to scaling in the single parameter αN. Unlike
+the ODE model, one is now forced to use a statistical procedure to estimate when the nonhomogeneous solutions are lost. This is complicated by the fact that the level of noise is rather
+large around the transition points, We find in Fig. 3.7 that while the bifurcation behaviour
+is not as clear as in Fig. 3.5, there is a gradual change of system behaviour approximately
+20
+=============================
+Figure 3.6: Phase-plot of the three-cell problem in the plane which contains all three
+stationary points. Circle: stable nonhomogeneous solution, triangles: unstable
+solutions with red the homogeneous one.
+Level curves according to the Euclidean
+norm of the right-hand side and arrows denote the direction of the flow. Two sample trajectories starting from the upper right
+corner are also shown, with the oscillations
+visible before the fate decision.
+around the critical value(s) of scaling s, where the system behaviour changes from nonhomogeneous (patterned) into homogeneous. In Fig. 3.7 we select the top 25% and bottom
+25%, respectively, of the stationary Hes1 protein levels, and plot their means. We use the
+diameter of each sample as a measure of the spread and judge if the distribution is bimodal
+or not. Other statistical procedures yield slightly varying results but overall, we find that the
+RDME behaviour over a mesh is fairly well predicted by the solutions and critical points of
+the three cell problem.
+Finally, we try to measure the quality of the fate decision in the RDME model. For
+this purpose, recall the coupling matrix W2(i, j) as defined in (3.20), where i, j are the
+two different fates low/high Hes1 protein levels, respectively. For a perfect pattern with
+two final expression modes (Fig. 3.4 ( middle)), the coupling W2 is as given in (3.20). To
+evaluate the behaviour of the RDME model, we seek to estimate the effective coupling matrix
+from observations. By running multiple independent simulations and splitting the cells of
+the resulting stationary process into low/high Hes1 expression, we can count how often the
+specific coupling high-high occurs out of all possible couplings, that is, which corresponds to
+W2(2, 2), the “patterning coefficient” p. We next treat these counts as independent Bernoulli
+Figure 3.7: Same scaling as in Fig. 3.5,
+but instead solving the RDME-model on
+a two-dimensional hex-grid and estimating
+the mean behaviour of high and low protein concentrations among the cells. The
+stable solutions of the ODE for the three
+cell problem from Fig. 3.5 are included for
+reference.
+21
+=============================
+Figure 3.8: A measure of connectivity
+between high and low protein cells (perfect patterning corresponds to patterning coefficient p = 1 /2) for a sequence
+of volumes in the RDME model (2.9).
+The numerical problem is treated as a
+statistical estimation problem for which
+the confidence intervals are indicated as
+a shaded area. See text for details.
+trials and hence the set-up can be practically approached as a statistical estimation problem
+for the single Bernoulli parameter p. The results are summarised in Fig. 3.8 and indicate that
+even at relatively large levels of noise (corresponding to small cell volume), the patterning is
+quite close to the perfect one. For example, for mouse embryonal stem cells with a size of
+about 50µm3, the GRN patterning behaviour is comparably stable to intrinsic cellular noise,
+with the patterning coefficient ˆp = 0.50(0.43, 0.57) (95% CI).
+4 Discussion
+Ultimately, we developed a first principle ODE model of the Hes1 pathway and its direct
+interactions with the Notch pathway, capturing oscillations followed by cell differentiation.
+We chose parameters based on biological data as much as feasible. By reducing our initial ODE
+model to lower dimensions, we were able to analyse the differentiation process. Furthermore,
+we extended the ODE model into a spatial stochastic RDME model to investigate the system’s
+robustness to intrinsic noise. We found that the transient oscillatory and the differentiation
+processes observed in the ODE model were well preserved in the RDME model. In this
+way we have found multiple interlinked ways to model this signalling process, allowing us to
+investigate multiple aspects of the behaviour of the Hes1-Notch pathway. Linking modelling
+frameworks in this way forced us to think hard about parameter scaling and parameterisation
+issues, particularly so in relation to the scarce availability of quantitative experimental data.
+Our models capture essential aspects of the Hes1-Notch pathway, although they do not
+replicate every observed behaviour. We observed a few dampened oscillations followed by stable patterning both in the presence and absence of noise. However, the number of oscillations,
+their stability as well as their length is limited by parameter choice and the interpretation
+of the states included in the model. As stated in [30], “[t]he molecular mechanism by which
+cells exhibit different (oscillatory vs. sustained) expression modes of Hes1 is still unknown”.
+Nevertheless, our results suggest that these distinct expression modes may be intrinsic to the
+GRN, and thus independent of external regulation.
+Despite these promising findings, our models have some limitations. Our model’s oscillations, for example, are longer and more dampened than found in experimental data [21,
+26, 33]. However, more recent results suggest greater variability in oscillation periods in neural precursor cells with periods between 2–4 hours [4] a range consistent with our results.
+Additionally, the final patterning behaviour of the RDME model (cf. Fig. 3.7 and 3.8) re22
+=============================
+mains largely stable under noise, closely resembling the deterministic case. This suggests
+that noise does not crucially affect patterning behaviour in agreement with previous findings
+that stochastic behaviour in the Hes1 signalling pathway is stable to noise [39]. Such stability
+is desirable to such a developmentally significant differentiation pathway. While both the
+ODE and RDME behaviour (cf. Fig. 2.3 and Fig. 2.5) show similarities in oscillatory and fate
+decision behaviours, noise in the stochastic model allows for earlier fate decision in individual
+cells. As a result, oscillations appear less pronounced at the population level, again consistent
+with previous findings showing earlier differentiation in smaller systems [39].
+Our focus was on the Hes1-Notch pathway isolated from other cellular and signalling
+processes though we have made simplifications. We did not account for processes such as the
+dimerisation of the Hes1 protein before it induces mRNA production [28], its interactions with
+the micro RNA miR-9 [14, 39] or other interactions with Notch effectors such as Mash1 [45].
+Additionally, the Hes1 pathway interacts with multiple other pathways, such as the cell cycle
+[37], RBP-J and Jagged [28], as well as the JAK-STAT pathway [30]. These interactions
+could potentially stabilise the oscillations, which are currently severely dampened in our
+model. Furthermore, the addition of, for example, extra states or a delay to simulate this
+behaviour in an ODE system has been shown to allow for more stable oscillations [15, 16,
+27, 36, 56]. However, such an extension of our model would further complicate mathematical
+analysis, which conflicts with our aim of balancing analysability and model complexity.
+A major challenge in modelling cellular signalling pathways is the limited availability
+of quantitative data, leading to many models relying heavily or even exclusively on ad hoc
+parameter values chosen to fit expected model behaviour [18]. As the aim of many Hes1 and
+Delta-Notch models is to hypothesise about how specific molecular interactions induce cellular
+and population-level behaviour, the significance of results not based on biologically relevant
+parameters have to be considered with caution. While qualitative time series data is more
+widely available, e.g., [4, 26], fairly advanced parameter inference is needed to make effective
+use of this type of data, adding significant complexity. In our work, this data sparsity has
+particularly affected the parameters αi, KM , Kn, k and h. Nevertheless, we have scaled our
+model behaviour, and thus our parameters, to align with expected biological concentrations
+for the different constituents to improve the significance of our results. Since our primary
+focus is on model development and analysis, we leave more advanced parameter inference
+for future work. As a point in favour of our approach, the corresponding RDME model
+successfully simulates the Hes1-pathway down to the resolution of single species.
+There are several promising ways to extend the work presented here. Extending the
+model to incorporate interactions with additional pathways, such as the JAK-STAT pathway
+or others, could further clarify the dynamics of Hes1 expression. Similarly, adding detail to
+the Hes1-Notch pathway itself to, for example, replace the phenomenological Hill functions
+with mechanistic models of gene regulation could improve model behaviour and give further
+insights into its oscillatory and sustained expression modes. Moreover, as the change between
+these two modes of expression happens during embryonal development to allow for sufficient
+numbers of neurons and glial cells to develop [30], considering the stability of this signalling
+process in a growing population becomes exceedingly relevant. Additionally, Hes1 is an important factor in the development of other tissues as well as different cancer types [30] so
+investigations of the differences between Hes1 interactions in these different tissues could be
+of interest as well.
+To sum up, we have used different modelling approaches to capture the essential behaviours of the Hes1-Notch signalling pathway during neuronal development. By balancing
+23
+=============================
+simplicity and analytical tractability, we have constructed models that are both amenable
+to mathematical analysis and biologically meaningful. Using these models we capture the
+intrinsic expression of both oscillations and final patterning of this pathway while basing parameters on experimental data as much as possible. While there are improvements or different
+modelling emphases that can be chosen, our work promotes further theoretical understanding of the oscillatory and differentiation processes of this critical signalling pathway and the
+trade-offs between analysability and feasibility of the computational modelling.
+4.1 Availability and reproducibility
+The computational results can be reproduced with release 1.4 of the URDME open-source
+simulation framework [5], available for download at www.urdme.org. Refer to the Hes1 directory and the associated README.md in the DLCM workflow.
+References
+[1] S. Agrawal, C. Archer, and D. V. Schaffer. “Computational models of the Notch network
+elucidate mechanisms of context-dependent signaling”. In: PLoS Computational Biology
+5.5 (2009). doi: https://doi.org/10.1371/journal.pcbi.1000390.
+[2] U. Alon. An Introduction to Systems Biology: Design Principles of Biological Circuits .
+Vol. 10. Mathematical and Computational Biology. Chapman and Hall/CRC, 2006,
+p. 320.
+[3] S. Artavanis-Tsakonas, M. D. Rand, and R. J. Lake. “Notch signaling: Cell fate control
+and signal integration in development”. In: Science 284 (5415 1999), pp. 770–776. doi:
+https://doi.org/10.1126/science.284.5415.770.
+[4] Y. el Azhar et al. “Unravelling differential Hes1 dynamics during axis elongation of
+mouse embryos through single-cell tracking”. In: Development 151 (18 2024). doi:
+https://doi.org/10.1242/dev.202936.
+[5] B. Drawert, S. Engblom, and A. Hellander. “URDME: a modular framework for stochastic simulation of reaction-transport processes in complex geometries”. In:BMC Syst. Biol.
+6.76 (2012), pp. 1–17. doi: https://doi.org/10.1186/1752-0509-6-76.
+[6] M. Barrio et al. “Oscillatory Regulation of Hes1: Discrete Stochastic Delay Modelling
+and Simulation”. In: PLOS Computational Biology 2.9 (2006), pp. 1–14. doi: https:
+//doi.org/10.1371/journal.pcbi.0020117.
+[7] S. J. Bray. “Notch signalling in context”. In: Nature Reviews Molecular Cell Biology
+2016 17:11 17 (11 2016), pp. 722–735. doi: https://doi.org/10.1038/nrm.2016.94.
+[8] H. Chen et al. “Conservation of the Drosophila lateral inhibition pathway in human
+lung cancer: a hairy-related protein (HES-1) directly represses achaete-scute homolog-1
+expression”. In: Proceedings of the National Academy of Sciences of the United States
+of America 94 (10 1997), pp. 5355–5360. doi: https://doi.org/10.1073/PNAS.94.
+10.5355.
+[9] M. Cohen et al. “Dynamic Filopodia Transmit Intermittent Delta-Notch Signaling to
+Drive Pattern Refinement during Lateral Inhibition”. In: Developmental Cell 19 (1
+2010), pp. 78–89. doi: https://doi.org/10.1016/J.DEVCEL.2010.06.006.
+24
+=============================
+[10] J. R. Collier et al. “Pattern Formation by Lateral Inhibition with Feedback: a Mathematical Model of Delta-Notch Intercellular Signalling”. In: J. theor. Biol 183 (1996),
+pp. 429–446. doi: https://doi.org/10.1006/jtbi.1996.0233.
+[11] S. Engblom. “Stochastic Simulation of Pattern Formation in Growing Tissue: A Multilevel Approach”. In: Bulletin of Mathematical Biology 81 (8 2019), pp. 3010–3023. doi:
+https://doi.org/10.1007/s11538-018-0454-y.
+[12] S. Engblom et al. “Simulation of Stochastic Reaction-Diffusion Processes on Unstructured Meshes”. In: SIAM Journal on Scientific Computing 31 (3 2009), pp. 1774–1797.
+doi: https://doi.org/10.1137/080721388.
+[13] P. Formosa-Jordan et al. “Regulation of neuronal differentiation at the neurogenic wavefront”. In: Development 139 (13 2012), pp. 2321–2329. doi: https://doi.org/10.
+1242/DEV.076406.
+[14] M. Goodfellow et al. “microRNA input into a neural ultradian oscillator controls emergence and timing of alternative cell states”. In: Nature Communications 2014 5:1 5 (1
+2014), pp. 1–10. doi: https://doi.org/10.1038/ncomms4399.
+[15] B. C. Goodwin. “Oscillatory behavior in enzymatic control processes”. In: Advances in
+enzyme regulation 3 (C 1965). doi: https://doi.org/10.1016/0065-2571(65)900671.
+[16] J. S. Griffith. “Mathematics of cellular control processes. I. Negative feedback to one
+gene”. In: Journal of theoretical biology 20 (2 1968), pp. 202–208. doi: https://doi.
+org/10.1016/0022-5193(68)90189-6.
+[17] B. Gr¨ unbaum and G. C. Shephard. Tilings and patterns . W. H. Freeman, 1987.
+[18] J. Gunawardena. “Models in Systems Biology: The Parameter Problem and the Meanings of Robustness”. In: John Wiley and Sons, 2010, pp. 21–47. doi: https://doi.
+org/10.1002/9780470556757.CH2.
+[19] Z. Hadjivasiliou, G. L. Hunter, and B. Baum. “A new mechanism for spatial pattern
+formation via lateral and protrusion-mediated lateral signalling”. In: Journal of the
+Royal Society Interface 13 (124 2016). doi: https://doi.org/10.1098/rsif.2016.
+0484.
+[20] J. Hawley et al. “Dynamic switching of lateral inhibition spatial patterns”. In: Journal
+of the Royal Society Interface 19 (193 2022). doi: https://doi.org/10.1098/rsif.
+2022.0339.
+[21] H. Hirata et al. “Oscillatory expression of the BHLH factor Hes1 regulated by a negative
+feedback loop”. In: Science 298.5594 (2002), pp. 840–843. doi: https://doi.org/10.
+1126/science.1074560.
+[22] B. Ho, A. Baryshnikova, and G. W. Brown. “Unification of Protein Abundance Datasets
+Yields a Quantitative Saccharomyces cerevisiae Proteome”. In: Cell Systems 6 (2 2018),
+192–205.e3. doi: https://doi.org/10.1016/j.cels.2017.12.004.
+[23] R. A. Horn and C. R. Johnson. Matrix Analysis. Cambridge, UK: Cambridge Univeristy
+Press, 1999.
+[24] Q. Huang et al. “PaxDb 5.0: Curated Protein Quantification Data Suggests Adaptive
+Proteome Changes in Yeasts”. In: Molecular and Cellular Proteomics 22 (10 2023),
+p. 100640. doi: https://doi.org/10.1016/j.mcpro.2023.100640.
+25
+=============================
+[25] M. X. G. Ilagan et al. “Real-time imaging of Notch activation using a Luciferase
+Complementation-based Reporter”. In: Science Signaling 4.181 (2011), rs7. doi: https:
+//doi.org/10.1126/SCISIGNAL.2001656.
+[26] I. Imayoshi et al. “Oscillatory control of factors determining multipotency and fate in
+mouse neural progenitors”. In: Science (New York, N.Y.) 342 (6163 2013), pp. 1203–
+1208. doi: https://doi.org/10.1126/science.1242366.
+[27] M. H. Jensen, K. Sneppen, and G. Tiana. “Sustained oscillations and time delays in
+gene expression of protein Hes1”. In: FEBS Letters 541 (1-3 2003), pp. 176–177. doi:
+https://doi.org/10.1016/S0014-5793(03)00279-5.
+[28] R. Kageyama, T. Ohtsuka, and T. Kobayashi. “The Hes gene family: repressors and oscillators that orchestrate embryogenesis”. In: Development (Cambridge, England) 134.7
+(2007), pp. 1243–1251. doi: https://doi.org/10.1242/DEV.000786.
+[29] R. Kageyama et al. “Dynamic Notch signaling in neural progenitor cells and a revised
+view of lateral inhibition”. In: Nature Neuroscience 11 (11 2008), pp. 1247–1251. doi:
+https://doi.org/10.1038/nn.2208.
+[30] T. Kobayashi and R. Kageyama. “Expression dynamics and functions of hes factors
+in development and diseases”. In: Current Topics in Developmental Biology . Vol. 110.
+Academic Press Inc., 2014, pp. 263–283. doi: https://doi.org/10.1016/B978-0-12405943-6.00007-5.
+[31] Z. H. Liu, X. M. Dai, and B. Du. “Hes1: A key role in stemness, metastasis and multidrug
+resistance”. In: 16.3 (2015), pp. 353–359. doi: https://doi.org/10.1080/15384047.
+2015.1016662.
+[32] C. S. Manning et al. “Quantitative single-cell live imaging links HES5 dynamics with
+cell-state and fate in murine neurogenesis”. In: Nature Communications 2019 10:1 10
+(1 2019), pp. 1–19. doi: https://doi.org/10.1038/s41467-019-10734-8.
+[33] E. Marinopoulou et al. “HES1 protein oscillations are necessary for neural stem cells
+to exit from quiescence”. In: iScience 24 (10 2021), p. 103198. doi: https://doi.org/
+10.1016/j.isci.2021.103198.
+[34] H. Momiji and N. A. Monk. “Dissecting the dynamics of the Hes1 genetic oscillator”.
+In: Journal of Theoretical Biology 254.4 (2008), pp. 784–798. doi: https://doi.org/
+10.1016/j.jtbi.2008.07.013.
+[35] H. Momiji and N. A. Monk. “Oscillatory Notch-pathway activity in a delay model of
+neuronal differentiation”. In: Physical Review E - Statistical, Nonlinear, and Soft Matter
+Physics 80 (2 2009), p. 021930. doi: https://doi.org/10.1103/PhysRevE.80.021930.
+[36] N. A. Monk. “Oscillatory expression of Hes1, p53, and NF-kappaB driven by transcriptional time delays”. In: Current biology : CB 13.16 (2003), pp. 1409–1413. doi:
+https://doi.org/10.1016/S0960-9822(03)00494-9.
+[37] B. Pfeuty. “A computational model for the coordination of neural progenitor selfrenewal and differentiation through Hes1 dynamics”. In: Development (Cambridge)
+142.3 (2015), pp. 477–485. doi: https://doi.org/10.1242/dev.112649.
+[38] B. Pfeuty. “Multistability and transitions between spatiotemporal patterns through
+versatile Notch-Hes signaling”. In: Journal of Theoretical Biology 539 (2022), p. 111060.
+doi: https://doi.org/10.1016/j.jtbi.2022.111060.
+26
+=============================
+[39] N. E. Phillips et al. “Stochasticity in the miR-9/Hes1 oscillatory network can account
+for clonal heterogeneity in the timing of differentiation”. In: eLife 5 (OCTOBER2016
+2016). doi: https://doi.org/10.7554/eLife.16118.
+[40] A. Pillarisetti et al. “Mechanical characterization of mouse embryonic stem cells”. In:
+Proceedings of the 31st Annual International Conference of the IEEE Engineering in
+Medicine and Biology Society: Engineering the Future of Biomedicine, EMBC 2009
+(2009), pp. 1176–1179. doi: https://doi.org/10.1109/IEMBS.2009.5333954.
+[41] J. L. D. L. Pompa et al. “Conservation of the Notch signalling pathway in mammalian
+neurogenesis”. In: Development (Cambridge, England) 124 (6 1997), pp. 1139–1148.
+doi: https://doi.org/10.1242/DEV.124.6.1139.
+[42] S. N. Ethier and T. G. Kurtz. Markov Processes: Characterization and Convergence .
+Wiley series in Probability and Mathematical Statistics. New York: John Wiley & Sons,
+1986.
+[43] S. Saleh, M. Ullah, and H. Naveed. “Role of Cell Morphology in Classical Delta-Notch
+Pattern Formation”. In:Proceedings of the Annual International Conference of the IEEE
+Engineering in Medicine and Biology Society, EMBS . Vol. 2021-January. Institute of
+Electrical and Electronics Engineers Inc., 2021, pp. 4139–4142. doi: https://doi.org/
+10.1109/EMBC46164.2021.9630053.
+[44] H. Shimojo, T. Ohtsuka, and R. Kageyama. “Oscillations in Notch Signaling Regulate
+Maintenance of Neural Progenitors”. In: Neuron 58 (1 2008), pp. 52–64. doi: https:
+//doi.org/10.1016/j.neuron.2008.02.014.
+[45] H. Shimojo, T. Ohtsuka, and R. Kageyama. “Dynamic expression of Notch signaling
+genes in neural stem/ progenitor cells”. In: Frontiers in Neuroscience JUN (2011). doi:
+https://doi.org/10.3389/fnins.2011.00078.
+[46] H. Shimojo et al. “Oscillatory control of Delta-like1 in cell interactions regulates dynamic gene expression and tissue morphogenesis”. In:Genes & development 30 (1 2016),
+pp. 102–116. doi: https://doi.org/10.1101/GAD.270785.115.
+[47] X. Soto et al. “Dynamic properties of noise and Her6 levels are optimized by miR-9,
+allowing the decoding of the Her6 oscillator”. In: The EMBO journal 39 (12 2020). doi:
+https://doi.org/10.15252/embj.2019103558.
+[48] D. Sprinzak et al. “Mutual Inactivation of Notch Receptors and Ligands Facilitates
+Developmental Patterning”. In: PLoS Comput Biol 7 (6 2011), p. 1002069. doi: https:
+//doi.org/10.1371/journal.pcbi.1002069.
+[49] M. Sturrock et al. “Spatial stochastic modelling of the Hes1 gene regulatory network:
+intrinsic noise can explain heterogeneity in embryonic stem cell differentiation”. In:
+Journal of The Royal Society Interface 10 (80 2013). doi: https://doi.org/10.1098/
+RSIF.2012.0988.
+[50] M. Sturrock et al. “The Role of Dimerisation and Nuclear Transport in the Hes1 Gene
+Regulatory Network”. In: Bulletin of Mathematical Biology 76 (4 2014), pp. 766–798.
+doi: https://doi.org/10.1007/s11538-013-9842-5.
+[51] H. B. Tiedemann et al. “Modeling coexistence of oscillation and Delta/Notch-mediated
+lateral inhibition in pancreas development and neurogenesis”. In: Journal of Theoretical
+Biology 430 (2017), pp. 32–44. doi: https://doi.org/10.1016/j.jtbi.2017.06.006.
+27
+=============================
+[52] S. R. Veflingstad, E. Plahte, and N. A. Monk. “Effect of time delay on pattern formation: Competition between homogenisation and patterning”. In: Physica D: Nonlinear
+Phenomena 207 (3-4 2005), pp. 254–271. doi: https://doi.org/10.1016/j.physd.
+2005.06.006.
+[53] J. M. Vosper et al. “Regulation of neurogenin stability by ubiquitin-mediated proteolysis”. In: Biochemical Journal 407.2 (2007), pp. 277–284. doi: https://doi.org/10.
+1042/BJ20070064.
+[54] J. Wang, P. Alexander, and S. L. McKnight. “Metabolic specialization of mouse embryonic stem cells”. In: Cold Spring Harbor Symposia on Quantitative Biology 76 (2011),
+pp. 183–193. doi: https://doi.org/10.1101/sqb.2011.76.010835.
+[55] J. Yu et al. “Probing gene expression in live cells, one protein molecule at a time”. In:
+Science 311 (5767 2006), pp. 1600–1603. doi: https://doi.org/10.1126/SCIENCE.
+1119623.
+[56] S. Zeiser, J. M¨ uller, and V. Liebscher. “Modeling the Hes1 oscillator”. In: Journal of
+Computational Biology 14 (7 2007), pp. 984–1000. doi: https://doi.org/10.1089/
+cmb.2007.0029.
+28
+=============================
+Molecule PaxDB Value Scaled Concentration
+Dll1 0 .03 ppm [M. musculus ] 0 .0135 µM
+Notch1 2 .2 ppm [M. musculus ] 0 .925 µM
+Hes1 mRNA – 0 .0613 µM
+Hes1 protein 0 .639 ppm [M. musculus ] 0 .269 µM
+Ngn2 0 .12 ppm [H. sapiens ] 0 .0505 µM
+Table A.1: Concentration information for the four protein constituents of the model from [24]
+and scaled to fit relative to Hes1 protein concentration.
+A Parameterisation
+From [22], we know that the average amount of Hes1 protein in a S. cerevisiae cell is 8104
+molecules. Since the yeast cells are roughly similar in size to mouse embryonal stem cells,
+we assume a size of 50 µm3 for both the S. cerevisiae cells and the mouse embryonal stem
+cells. This gives a wanted Hes1 protein concentration of 0 .269µM. For the concentrations
+of the remaining constituents, we use data from the PaxDB database [24] using the values
+for the integrated whole organism of the mouse for Dll1, Notch1 and Hes1 while we use the
+Ngn2 value for the integrated whole organism of humans as this value was not available for
+mice. Since the values in PaxDB are given in parts per million, we use them to determine the
+concentrations of the constituents relative to each other. The values used and their scalings
+relative to Hes1 protein are shown in Tab. A.1. Finally, we use results from [55] to scale the
+Hes1 mRNA concentration. The authors show that there are 4 .2 ± 0.5 protein molecules per
+mRNA molecule which gives a Hes1 mRNA concentration of 0 .0613µM.
+Using this information, we are able to scale αi, KM and Kn such that the mean stationary
+behaviour is equal to those wanted concentrations in Tab. A.1. After experimenting with
+this set-up, we fixed the Hill-function dissociation constants KM and Kn at suitable values
+such that αi are now uniquely defined as a function of all the other parameters. To find the
+distributions and confidence intervals of the activation rates, we perturb all degradation rates
+µi assuming they are log-normally distributed with a 68% confidence interval as described in
+Tab. 2.1. We also perturb the desired concentrations in Tab. A.1, assuming an ad hoc level
+of 5% relative uncertainty as well as them being log-normally distributed. This way, we find
+perturbed activation rates αi by fitting model behaviour to our previous requirements. We
+then fit lognormal distributions to the thus sampled αi to find their confidence intervals as
+given in Tab. 2.1.
+Finally, the distributions for all parameters of the full ODE model in Tab. 2.1 induce
+distributions of the reduced parameters, which we again find by fitting lognormal distributions
+to the perturbed reduced parameters, cf. Tab. 2.2.
+B Dimensional Reduction
+To reduce our ODE model (2.2) down to two equations, we rely on quasi-steady state assumptions. To show a typical reduction, we choose the third alternative as shown in Tab. 2.2, i.e.
+a type 1 reduction. Reductions of type 2 and 3 work equivalently and give the same values
+for a and b. The substitutions in this case are
+M ↔ x, D ↔ y.
+29
+=============================
+We assume that the following variables are approximately stationary,
+˙N ≈ 0 = ⇒ N = αN
+µN
+⟨Din⟩,
+˙P ≈ 0 = ⇒ P = αP
+µP
+M,
+˙n ≈ 0 = ⇒ n = αn
+µn
+1
+1 + (P/K n)k ,
+where ⟨Din⟩ :=P
+i wiDi.
+This gives
+˙M = c1
+⟨Din⟩
+1+c2M k − µM M
+˙D = c3 1
+1+c4M h − µDD
+)
+with
+c1 = αN αM
+µN
+, c 2 =
+ αP
+µP KM
+k
+, c 3 = αDαn
+µn
+, c 4 =
+ αP
+µP Kn
+h
+.
+Using the scaling
+x = M
+M0
+, y = D
+D0
+, ˜t = t
+τ ,
+we find the non-dimensionalised equations
+˙x = ⟨yin⟩
+a+xk − x
+˙y = v
+
+1
+1+bxh − y
+
+
+
+
+where
+M0 =
+ c1D0
+µM c2
+ 1
+k+1
+, D 0 = c3
+µD
+, τ = 1
+µM
+,
+and
+a−1 = c2M k
+0 , b = c4M h
+0 , v = µD
+µM
+.
+30

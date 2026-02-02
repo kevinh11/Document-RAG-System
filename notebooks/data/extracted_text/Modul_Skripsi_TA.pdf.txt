@@ -1,0 +1,332 @@
+ 
+ 
+ 
+UNIVERSITAS MULTIMEDIA NUSANTARA 
+ 
+ 
+ USER GUIDE – SELF SERVICE 
+ MODUL FINAL PROJECT UNTUK MAHASISWA 
+ 
+ 
+Version 1.0 
+ 
+ 
+ 
+Creation Date:  13 July 2018 
+Last Updated:  21 September 2018 
+ 
+ 
+ 
+ 
+
+ 
+User Guide – Administrasi Modul Final Project untuk Mahasiswa     
+ 
+FINP-Mahasiswa 2 of 18  
+TABLE OF CONTENTS 
+1. PENGANTAR ....................................................................................................................... 4 
+2. PROSEDUR .......................................................................................................................... 4 
+2.1. DAFTAR JUDUL SKRIPSI ................................................................................................... 4 
+2.2. LIHAT DOSEN PEMBIMBING ............................................................................................... 7 
+2.3. UBAH TOPIK DAN JUDUL SKRIPSI ...................................................................................... 8 
+2.4. LIHAT INFORMASI PENGUMPULAN DAN PENYELENGGARAAN ............................................... 10 
+2.5. DAFTAR UJIAN SIDANG SKRIPSI ...................................................................................... 11 
+2.6. LIHAT JADWAL UJIAN SIDANG ......................................................................................... 14 
+2.7. LIHAT BERITA ACARA SIDANG ......................................................................................... 15 
+2.8. UPLOAD LAPORAN SKRIPSI ............................................................................................. 16 
+2.9. EXTEND ATAU MELANJUTKAN SKRIPSI ............................................................................. 17 
+ 
+  
+ 
+User Guide – Administrasi Modul Final Project untuk Mahasiswa     
+ 
+FINP-Mahasiswa 3 of 18  
+Document Distribution 
+No. Recipient Name Program Role/ Workstream 
+1 Nunik Afriliana Manager BAAK 
+2 Diana Nurmila Superintendent BAAK 
+3 Triananda Fajar Satriawan Staf BAAK 
+4 Seluruh Mahasiswa Seluruh Mahasiswa 
+ 
+Actors 
+No. Actor Description 
+1 Mahasiswa 
+Seluruh mahasiswa yang mengambil matakuliah 
+Skripsi/Tugas Akhir 
+ 
+Document Change Record 
+Document 
+Version 
+Author(s) Change Reference Date  
+1.0 Danry Ray User Guide Creation 11 Jul 2018 
+ 
+ 
+ 
+User Guide – Administrasi Modul Final Project untuk Mahasiswa     
+ 
+FINP-Mahasiswa 4 of 18  
+1. Pengantar 
+Panduan ini dibuat untuk membantu mahasiswa dalam melakukan pendaftaran dan 
+melihat berbagai informasi  terkait Tugas Akhir/Skripsi. Modul ini dapat digunakan pada MyUMN 
+dengan alamat my.umn.ac.id dan masuk dengan akun SSO ( email dan password SSO). Jika 
+lupa password, dapat di -reset pada alamat sso.umn.ac.id. Jika masih ada kendala, silakan 
+menghubungi IT Helpdesk di ruang B0516 atau extension 1801.  
+2. Prosedur   
+Berikut ini penjelasan menu-menu yang dapat digunakan oleh mahasiswa. 
+2.1. Daftar Judul Skripsi 
+Deskripsi  mendaftarkan judul skripsi yang dapat dilakukan, baik sebelum masa pengisian 
+KRS maupun setelah masa pengisian KRS. 
+Menu  Self Service > Enrollment > Final Project/Thesis > 01. Register Title 
+Langkah 
+1. Sistem akan menampilkan matakuliah prasyarat ketika melakukan pendaftaran judul 
+skripsi. Jika ada syarat yang tidak terpenuhi, sistem akan mencoba untuk mencari 
+matakuliah konversi/sinonim yang pernah diambil mahasiswa. Jika masih tidak 
+ditemukan, mahasiswa tidak dapa t melanjutkan proses pendaftaran.  Jika tidak ada 
+prasyarat yang diset, mahasiswa dapat langsung melanjutkan ke tahap berikutnya. 
+ 
+2. Pada halaman berikutnya mahasiswa harus mengonfirmasi alamat dan nomor telepon 
+untuk keperluan administrasi. Pilih bagian Data is Correct untuk melanjutkan ke langkah 
+berikutnya. Jika terdapat data yang salah, tekan tombol Update. 
+
+ 
+User Guide – Administrasi Modul Final Project untuk Mahasiswa     
+ 
+FINP-Mahasiswa 5 of 18  
+ 
+3. Setelah menekan tombol Update, silakan masukkan alamat dan nomor telepon yang 
+benar dan tekan tombol Save. 
+ 
+4. Setelah itu, mahasiswa akan menginput beberapa data terkait pendaftaran judul skripsi 
+seperti semester pengambilan, topik, judul (Bahasa Inggris dan  Bahasa Indonesia) dan 
+karya jika ada.  Semester yang dapat dipilih adalah semester saat ini dan 1 semester 
+berikutnya. Tekan tombol Finish untuk menyelesaikan proses pendaftaran. 
+
+ 
+User Guide – Administrasi Modul Final Project untuk Mahasiswa     
+ 
+FINP-Mahasiswa 6 of 18  
+ 
+5. Setelah proses pendaftaran selesai, akan muncul pesan bahwa pendaftaran telah 
+berhasil dilakukan. 
+ 
+6. Halaman yang berisi ringkasan pendaftaran akan ditampilkan. 
+ 
+7. Selain itu, data tentang pendaftaran juga akan dikirim ke email mahasiswa yang 
+bersangkutan. 
+
+ 
+User Guide – Administrasi Modul Final Project untuk Mahasiswa     
+ 
+FINP-Mahasiswa 7 of 18  
+ 
+2.2. Lihat Dosen Pembimbing 
+Deskripsi  Melihat daftar dosen pembimbing skripsi. 
+Menu  Self Service > Enrollment > Final Project/Thesis > 02. View Advisors 
+Langkah  
+1. Sistem akan menampilkan dosen pembimbing yang telah diatur oleh program studi 
+beserta dengan email dosennya. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+ 
+User Guide – Administrasi Modul Final Project untuk Mahasiswa     
+ 
+FINP-Mahasiswa 8 of 18  
+2.3. Ubah Topik dan Judul Skripsi 
+Deskripsi  mengubah topik dan judul skripsi yang telah didaftarkan 
+Menu  Self Service > Enrollment > Final Project/Thesis > 01. Register Title 
+Langkah 
+1. Buka menu pendaftaran judul  dan s istem akan menampilkan rangkuman pendaftaran 
+terakhir. Klik tombol Change Request untuk membuat permintaan mengubah topik atau 
+judul skripsi/tugas akhir. 
+ 
+2. Input topik dan judul baru  beserta dengan alasannya. Klik tombol Submit untuk 
+menyelesaikan proses Change Request. 
+ 
+
+ 
+User Guide – Administrasi Modul Final Project untuk Mahasiswa     
+ 
+FINP-Mahasiswa 9 of 18  
+3. Setelah itu, sistem masih akan menampilkan data pendaftaran yang sebelumnya hingga 
+Change Request disetujui. 
+ 
+4. Setelah sukses melakukan submit, sistem akan mengirimkan data  permintaan Change 
+Request ke email mahasiswa yang bersangkutan. 
+ 
+Koordinator pada prodi juga akan menerima email agar merespon Change Request yang 
+dibuat mahasiswa. Jika tidak ada koordinator, sistem akan mengirimkan email ke kaprodi. 
+ 
+
+ 
+User Guide – Administrasi Modul Final Project untuk Mahasiswa     
+ 
+FINP-Mahasiswa 10 of 18  
+5. Jika permintaan disetujui, mahasiswa  akan menerima email pemberitahuan seperti 
+berikut. 
+ 
+Jika permintaan tidak disetujui, mahasiswa akan menerima email pemberitahuan seperti 
+berikut. 
+ 
+2.4. Lihat Informasi Pengumpulan dan Penyelenggaraan 
+Deskripsi  melihat berbagai informasi tentang batas tanggal pengumpulan laporan dan 
+penyelenggaraan ujian sidang skripsi. 
+Menu  Self Service  > Enrollment > Final Project /Thesis > 03. View Submission 
+Deadline 
+Langkah 
+1. Pilih semester dan tekan tombol Continue. 
+ 
+
+ 
+User Guide – Administrasi Modul Final Project untuk Mahasiswa     
+ 
+FINP-Mahasiswa 11 of 18  
+2. Sistem akan menampilkan berbagai informasi tentang tanggal -tanggal yang 
+berhubungan dengan Skripsi/Tugas Akhir. 
+ 
+2.5. Daftar Ujian Sidang Skripsi 
+Deskripsi  mendaftar ujian sidang skripsi 
+Menu  Self Service > Enrollment > Final Project/Thesis > 04. Register FINP Defense 
+Langkah 
+1. Saat melakukan pendaftaran ujian sidang skripsi, terdapat beberapa syarat yang harus 
+dipenuhi seperti sudah melakukan pengisian KRS, bebas dari tunggakan biaya kuliah, 
+sudah melakukan pendaftaran judul skripsi dalam dua bahasa, dan sudah memiliki 
+pembimbing. Jika salah s atu syarat tersebut tidak terpenuhi, mahasiswa tidak dapat 
+mendaftar ujian sidang skripsi.  Bagian Report Submitted akan menjadi syarat terakhir 
+agar mahasiswa dijadwalkan mengikuti ujian sidang skripsi. 
+
+ 
+User Guide – Administrasi Modul Final Project untuk Mahasiswa     
+ 
+FINP-Mahasiswa 12 of 18  
+ 
+Di bagian bawah syarat, terdapat bagian Session Period yang menampilkan tanggal -
+tanggal yang berhubungan dengan penyelenggaraan sidang skripsi dan tanggal 
+kelulusan. Periode yang ditampilkan adalah periode terdekat  berdasarkan tanggal 
+pengumpulan laporan dari saat mahasiswa melakukan pendaftaran. 
+2. Setelah Submit, akan muncul beberapa pesan konfirmasi. Gambar di bawah 
+menunjukkan pendaftaran telah berhasil. 
+ 
+Gambar di bawah menunjukkan hasil pendaftaran ujian sidang. 
+
+ 
+User Guide – Administrasi Modul Final Project untuk Mahasiswa     
+ 
+FINP-Mahasiswa 13 of 18  
+ 
+Jika menu Register Title diklik lagi, s istem akan menunjukkan tahapan yang telah 
+dilakukan pada bagian bawah. 
+ 
+3. Jika mahasiswa akan melakukan sidang ulang, sistem akan langsung menampilkan 
+pesan seperti berikut. 
+ 
+Langsung tekan tombol Submit untuk mendaftar ujian sidang ulang. Jika sidang ulang 
+dilakukan pada periode berikutnya, lakukan pendaftaran seperti biasa. 
+ 
+ 
+ 
+ 
+
+ 
+User Guide – Administrasi Modul Final Project untuk Mahasiswa     
+ 
+FINP-Mahasiswa 14 of 18  
+2.6. Lihat Jadwal Ujian Sidang 
+Deskripsi  melihat jadwal ujian sidang skripsi yang telah di-publish 
+Menu  Self Service  > Enrollment > Final Project /Thesis > 05. View Finp Defense 
+Schedule 
+Langkah 
+1. Saat jadwal ujian sidang skripsi sudah di -publish, mahasiswa akan menerima email 
+pemberitahuan seperti berikut. 
+ 
+2. Saat halaman dibuka, s istem akan menampilkan jadwal ujian, judul laporan, dan 
+informasi tambahan lainnya. 
+ 
+ 
+ 
+ 
+
+ 
+User Guide – Administrasi Modul Final Project untuk Mahasiswa     
+ 
+FINP-Mahasiswa 15 of 18  
+2.7. Lihat Berita Acara Sidang 
+Deskripsi  men-download formulir berita acara siding 
+Menu  Self Service  > Enrollment > Final Project /Thesis > 06. View FINP 
+Acknowledge 
+Langkah 
+1. Setelah lulus dari ujian sidang skripsi, mahasiswa memerlukan berita acara sidang yang 
+telah dibuat oleh dewan penguji . Pilih tanggal sidang yang diinginkan  dan klik tombol 
+Continue. 
+ 
+2. Setelah itu akan muncul halaman yang menampilkan beberapa informasi seperti tanggal 
+pengumpulan terakhir, judul laporan skripsi, form berita acara sidang, dll. Tekan tombol 
+View untuk melihat berita acara sidang. 
+ 
+ 
+
+ 
+User Guide – Administrasi Modul Final Project untuk Mahasiswa     
+ 
+FINP-Mahasiswa 16 of 18  
+2.8. Upload Laporan Skripsi 
+Deskripsi  meng-upload laporan skripsi sebagai syarat kelulusan. 
+Menu  Self Service > Enrollment > Final Project/Thesis > 07. Upload FINP Report 
+Langkah 
+1. Mahasiswa dapat melakukan upload laporan setelah dinyatakan lulus dari ujian sidang 
+skripsi dan nilainya sudah disetujui oleh ketua sidang. Saat halaman terbuka, sistem akan 
+menampilkan judul laporan skripsi, tanggal terakhir upload, dan bagian yang harus di -
+upload. 
+ 
+2. Pada kolom Notes terdapat penjelasan tentang file yang perlu di-upload. Nama file yang 
+di-upload harus sama dengan nama pada kolom Section. Jika nama file tidak sama 
+dengan nama Section, akan muncul pesan seperti berikut. 
+ 
+3. Tekan tombol Add untuk memilih file yang akan di-upload. Setelah berhasil, sistem akan 
+menampilkan pesan seperti berikut. 
+
+ 
+User Guide – Administrasi Modul Final Project untuk Mahasiswa     
+ 
+FINP-Mahasiswa 17 of 18  
+ 
+Ulangi hal tersebut untuk semua Section. 
+4. Setelah file berhasil di-upload, maka kolom status verifikasi akan muncul dengan status 
+awal [PENDING]. Mahasiswa perlu memastikan agar seluruh file yang telah di-upload 
+valid dan telah diverifikasi oleh BAAK. 
+5. Jika mahasiswa telah melewati tanggal terakhir upload, akan muncul pesan seperti 
+berikut. 
+ 
+Selain itu, tombol Add dan Delete juga akan dihilangkan. 
+6. Jika dewan penguji menginginkan agar judul laporan diperbaiki, mahasiswa akan 
+diarahkan pada menu Daftar Judul Skripsi untuk melakukan perbaikan judul. 
+2.9. Extend atau Melanjutkan Skripsi 
+Deskripsi  melakukan extend dengan data skripsi yang sama seperti semester sebelumnya 
+Menu  Self Service > Enrollment > Final Project/Thesis > 08. Extend/Continue 
+Langkah 
+1. Sistem akan menampilkan beberapa data seperti data personal dan data pengambilan 
+skripsi semester sebelumnya 
+
+ 
+User Guide – Administrasi Modul Final Project untuk Mahasiswa     
+ 
+FINP-Mahasiswa 18 of 18  
+ 
+2. Proses Extend/Continue hanya dapat dilakukan setelah perkuliahan dimulai 
+3. Beberapa hal yang dijadikan sebagai syarat untuk melakukan Extend/Continue yaitu 
+sudah melakukan pengisian KRS Skripsi/Tugas Akhir, bebas dari tunggakan biaya kuliah, 
+dan jumlah penggunaan judul skripsi tidak melebihi batas yang ditentukan. 
+4. Setelah proses selesai dilakukan,  sistem akan otomatis menginput data skripsi dan 
+pembimbing yang disalin dari semester sebelumnya  dan mahasiswa akan menerima 
+email seperti pada gambar berikut. 
+ 
+ 
+

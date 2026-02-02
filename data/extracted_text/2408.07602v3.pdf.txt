@@ -1,0 +1,1421 @@
+=============================
+arXiv:2408.07602v3 [econ.TH] 23 Jun 2025
+The Dial-a-Ride Problem with Limited Pickups per Trip
+Boshuai Zhaoa, Kai Wangb, Wenchao Weic, Roel Leus a,∗
+aResearch Center for Operations Research & Statistics, KU Leuven, Belgium
+bSchool of Vehicle and Mobility, Tsinghua University, China
+cSchool of Economics and Management, Beijing Jiaotong University, China
+Abstract
+The Dial-a-Ride Problem (DARP) is an optimization problem that involves determining
+optimal routes and schedules for several vehicles to pick up and deliver items at minimum
+cost. Motivated by real-world carpooling and crowdshipping scenarios, we introduce an
+additional constraint imposing a maximum number on the number of pickups per trip.
+This results in the Dial-a-Ride Problem with Limited Pickups per Trip (DARP-LPT).
+We apply a fragment-based method for DARP-LPT, where a fragment is a partial path.
+Specifically, we extend two formulations from Rist & Forbes (2021): the Fragment Flow
+Formulation (FFF) and the Pickup-Space Fragment Formulation (PSFF). Furthermore,
+our results show that PSFF outperforms FFF, which in turn surpasses traditional arcbased formulations in both solution quality and computational efficiency. Additionally, we
+compare several existing fragment sets that differ in the length of their partial paths and
+find that the sets with shorter partial paths yield the best solution times when used with
+PSFF. In addition, we propose a new mixed fragment set, which is useful when the sets
+with longer partial paths become too large. In such cases, it yields the lowest CPU time.
+Keywords: routing, dial-a-ride problem, limited number of pickups per trip, fragments
+1. Background
+The Dial-a-Ride Problem (DARP) is an optimization problem that involves finding
+optimal routes and schedules for a fleet of vehicles to pick up and deliver a set of items
+(passengers or parcels). Each item has a specific pickup and delivery location and time
+window, and the objective is to schedule the vehicles in a way that minimizes the total
+∗Corresponding author: Roel Leus ( roel.leus@kuleuven.be)
+Preprint submitted to European Journal of Operational Research June 24, 2025
+=============================
+travel time or distance, while satisfying various operational constraints such as vehicle
+capacity, time windows, and pickup and delivery locations.
+DARP has found extensive applications in the sharing mobility (Mourad et al., 2019;
+Tafreshian et al., 2020) and food delivery sectors. Within the sharing mobility domain,
+the ride-sharing routing problem represents a variant of DARP. This problem focuses on
+optimizing routes for drivers, allowing them to efficiently reach their destinations while
+accommodating passenger pickups and drop-offs, all within the minimum possible time or
+cost (Dessouky & Mahtab, 2022). Similarly, in the context of online food delivery, the
+central system needs to make decisions on how to serve submitted requests by efficiently
+picking up and delivering orders with the goal of minimizing delivery time, which can be
+seen as an online variant of DARP (Guo et al., 2022).
+A frequently disregarded yet vital aspect in this type of routing problems is the limit
+on the number of pickups per trip. Many studies tend to focus on constraints such as time
+windows and maximum ride duration, always assuming these can substitute for pickup
+limits. Nevertheless, explicitly incorporating restrictions on the number of pickups can be
+crucial for optimizing delivery operations, especially within the shared mobility sector. For
+instance, in the context of carpooling, each driver typically accommodates a maximum of
+four passengers per trip, considering vehicle seat capacity and passenger convenience. Service providers such as UberPool1, DiDi2, and BlaBlaCar3 enforce such restrictions, allowing
+drivers to pick up no more than two to four passengers on a single trip. Indeed, optimizing
+a route by initially picking up one passenger and dynamically delivering other passengers,
+ultimately reaching the first passenger’s destination, is technically feasible. However, private mobility companies often avoid this strategy due to considerations related to passenger
+comfort. Another influential factor in this consideration is driver preference. In food delivery platforms like Meituan4, drivers possess the autonomy to determine the highest number
+of orders they undertake at one time. Similarly, in the crowdshipping domain, considering
+drivers’ preferences is crucial as they have the right to set their preferred maximum number
+for parcel pickups (Arslan et al., 2019). In particular, a company should not anticipate
+an occasional driver, who might only intend to deliver a few parcels on a sporadic basis
+or is simply looking to earn some extra income, to handle a high volume of parcels like a
+1https://www.uberguide.net/how-many-people-can-ride-in-an-uber/
+2https://web.didiglobal.com/au/help-center/how-many-people-are-allowed-on-a-didi-share-ride/
+3https://support.blablacar.com/hc/en-gb/articles/360014470360
+4https://finance.sina.com.cn/tech/2022-05-10/doc-imcwipii9054944.shtml
+2
+=============================
+full-time staff driver. A similar assumption is found in the concept of limited delivery stops
+as discussed in Simoni et al. (2020) and Fessler et al. (2022). In this paper, a “customer”
+can entail more than one person and/or item, but gives rise to only one pickup and two
+stops (one for pickup and one for delivery).
+In summary, although most previous research has ignored explicit limitations on the
+number of pickups per trip, in reality such limits have a significant impact on improving
+customer satisfaction and accommodating driver’s preference. To address such a carpooling
+scenario where a fleet of vehicles needs to pick up and deliver a group of passengers with the
+goal to minimize cost, and each vehicle has its unique origin and destination and adheres
+to a maximum customer pickup limit, this paper introduces an innovative problem termed
+the Multi-depot Dial-a-Ride Problem with Limited Pickups per Trip (MDARP-LPT). We
+also introduce a variant called the Dial-a-Ride Problem with Limited Pickups per Trip
+(DARP-LPT), where all vehicles start and end their routes at the same depot. DARPLPT is applicable in crowdshipping scenarios, where several occasional riders are used to
+handle pickup and delivery orders, such as food or parcel deliveries. These riders (e.g.
+students or part-time riders) do not have specific origins and destinations for travel; their
+goal is to complete a limited number of orders as a part-time job for additional income.
+Unlike carpooling, food and parcel deliveries typically occur within a specific physical area,
+which is why the problem assumes the use of a central depot.
+Since MDARP-LPT and DARP-LPT share the same problem structure, we collectively
+refer to them as (M)DARP-LPT. To efficiently address (M)DARP-LPT, we propose a
+unified approach featuring two distinct fragment-based formulations and evaluate different
+types of fragment sets as input. Both formulations are adapted from the DARP framework of Rist & Forbes (2021). The first converts fragment-based decision variables into a
+fragment–vehicle–based form, a necessary adjustment even for (single-depot) DARP-LPT.
+The second introduces a novel pickup-space fragment formulation, extending the network
+with a pickup count dimension, similar to time in the time-space formulation, and which
+uses pickup-space decision variables. As for fragment sets: traditional methodologies employ several distinct sets, each with fragments (partial paths) of different levels of length.
+We also introduce a novel mixed fragment set, combining fragments of different lengths to
+reduce the total number while preserving useful ones as much as possible.
+From a practical perspective, this research addresses a commonly overlooked aspect in
+the dial-a-ride problem: the limited number of pickups per trip. Our developed method
+offers more tailored and efficient solutions for the problem, thereby contributing to the
+improvement of carpooling and crowdshipping services. From an academic perspective, this
+3
+=============================
+study proposes novel extended fragment-based formulations and conducts a comprehensive
+comparison and evaluation of multiple fragment sets for routing problems. Our findings
+offer valuable insights for addressing various problems that incorporate pickup and delivery.
+Additionally, this study is the first to explore the combination of different fragment types
+for constructing the fragment set used in the formulations, providing valuable insights for
+routing problems.
+The remainder of this article is organized as follows: Section 2 provides a comprehensive
+literature review. Following that, Section 3 formally defines (M)DARP-LPT, presenting
+an arc-based formulation, two fragment-based formulations, and a path-based formulation.
+Section 4 introduces traditional and novel methods for fragment generation. Then, in
+Section 5, we analyze the results of our computational experiments. Finally, we draw
+conclusions in Section 6.
+2. Literature review
+Since (M)DARP-LPT is a variant of DARP, we investigate existing research methodologies on related optimization problems, such as the Pickup and Delivery Problem (PDP)
+and the Dial-a-Ride Problem. PDP involves transporting a set of items from their pickup
+locations to their respective delivery locations (where multiple items from a single pickup
+node may be destined for different delivery nodes), with the objective of finding optimal
+routes while minimizing transportation costs (Savelsbergh & Sol, 1995). DARP is a special
+case of PDP where each location corresponds to a single item, and every item is associated
+with a unique pickup and delivery location pair.
+Traditional methods, like branch and cut (Cordeau, 2006) and branch and price (Ropke
+& Cordeau, 2009; Baldacci et al., 2011), have been utilized for PDP and DARP, but recent
+studies suggest that fragment-based methods exhibit better performance. Here, a fragment
+is a partial path where only the start and end node have an empty load.
+A notable example of the fragment-based approach is the work of Alyasiry et al. (2019),
+who apply a fragment-based strategy to address the Pickup and Delivery Problem with
+Time Windows, following the Last-In-First-Out loading strategy. Examples can be represented as p1p2p3d3d2d1 or p1p2d2p3d3d1, where “p” denotes a pickup node, “ d” denotes a
+delivery node, and the number indicates the customer index. This representation will also
+be used throughout the remainder of the paper. By combining fragments, Alyasiry et al.
+(2019) are able to enumerate all feasible paths; based on this, they construct a fragmentbased formulation on a time-space network. The fragments’ applicability extends to various
+4
+=============================
+related problems, retaining the characteristic of empty-loaded start and end nodes but not
+limited to the specific Last-In-First-Out setting. Subsequently, these fragments are referred
+to as “full fragments”. In this context, Su et al. (2023) effectively compute the minimum
+excess user ride time in an electric autonomous DARP using the fragment-based method.
+Building on Alyasiry et al. (2019), Rist & Forbes (2021) propose the use of restricted
+fragments to address the dial-a-ride problem. Since the full fragments in this problem don’t
+necessarily adhere to the Last-In-First-Out property, their number would be quite high.
+However, Rist & Forbes find that a full fragment with, for instance, the form “ ppdpdpdd”
+can be decomposed into the restricted fragments “ ppd” +“ pd”+ “ pdd”, which start at
+a pickup node whose predecessor is a delivery node (or depot) and ends at a delivery
+node whose successor is a pickup node (or depot). Note that “ ppdpdpdd” is merely an
+illustration where the last pickup does not necessarily precede the first delivery, this does
+not imply a universal pattern. Rather, it is intended to contrast with the form “ppppdddd”,
+where the last pickup must precede the first delivery. Obtaining these restricted fragments
+involves initially deriving them from fragments conforming to the form “ ppppdddd” and
+then applying a dominance rule to minimize their count. Unlike Alyasiry et al. (2019),
+Rist & Forbes (2021) formulate the model on a physical network instead of a time-space
+network. Time-related constraints are handled purely via callbacks, yet the computational
+burden remains modest.
+Subsequently, Rist & Forbes (2022) introduced the concept of extended full fragments
+for the Selective Dial-a-Ride Problem (SDARP), a variant of DARP that aims to maximize passenger service. An extended full fragment is defined as the concatenation of a
+full fragment followed by an empty arc. Notably, the instances used in SDARP feature
+stricter time windows and shorter ride times than those in standard DARP. These tighter
+constraints motivate the use of a time-space network and help ensure a manageable number
+of extended full fragments. Rist & Forbes’s (2022) computational results demonstrate that
+extended full fragments outperform existing fragment types for such tightly constrained
+instances. Similarly, Zhang et al. (2023) adopt a similar definition of extended full fragments, where each fragment is formed by concatenating an empty arc followed by a full
+fragment. They tackle a vehicle-customer coordination problem that shares similarities
+with DARP but incorporates the flexibility for passengers to move in order to meet their
+drivers faster. In line with Rist & Forbes (2022), the test instances in Zhang et al. (2023)
+feature even tighter time windows and ride time constraints (e.g., 1.2 to 1.5 times the delivery time limit of an ideal detour-free trip), which further contributes to keeping the number
+of fragments manageable. To tackle this problem, they design an algorithm based on a
+5
+=============================
+time-space fragment-based network. Their procedure not only achieves effective results,
+but also demonstrates its value for online DARP.
+While recent literature has made significant contributions to fragment-based methods,
+none can be directly applied to handle the limited number of pickups in our problem
+statement. Additionally, different fragment types may result in varying computational
+performance. To the best of our knowledge, no existing study has systematically compared different fragment types or explored the potential of combining multiple fragment
+categories.
+Another recent development is the event-based formulation for DARP (Gaul et al.,
+2022, 2024), where an event represents a vehicle’s state as defined by its location and onboard passengers. The event-based formulation is quite similar to the traditional arc-based
+formulation of Cordeau (2006), but in the event-based model the graph is constructed with
+events as nodes and feasible transitions as arcs. This design implicitly enforces capacity,
+precedence, and pairing constraints, thereby reducing the number of explicit constraints
+and improving computational efficiency compared to traditional arc-based models. Nevertheless, events inherently provide less routing information than fragments, as noted by
+Gaul et al. (2024). Given the fairly superior performance of the fragment-based method on
+the benchmark instances of Rist & Forbes (2021), we only concentrate on fragment-based
+strategies in this study.
+3. Problem statement and linear formulations
+Both MDARP-LPT and DARP-LPT are extensions of DARP, and their major difference from DARP lies in the limitations on the number of pickups per trip. In this section,
+we begin by providing a formal problem description of DARP-LPT and an NP-hardness
+proof in Section 3.1. Subsequently, we present several linear formulations for DARP-LPT:
+an arc-based formulation in Section 3.2, two fragment-based formulations in Section 3.3,
+and a path-based formulation in Section 3.4. The arc-based formulation closely resembles
+the one outlined in Cordeau (2006), except for the constraints on the limited number of
+pickups. The two fragment-based formulations build upon the framework of Rist & Forbes
+(2021). The first formulation extends the framework by transitioning from fragment-based
+decision variables to fragment–vehicle-based ones. The second extends the network into
+a pickup–space representation, introducing pickup–space fragment-based variables to account for pickup constraints. This adaptation is tailored to our specific requirements for
+limited number of pickups. The path-based formulation presented in Section 3.4 adopts
+6
+=============================
+a set partitioning structure, as in Ropke & Cordeau (2009). Finally, in Section 3.5, we
+introduce MDARP-LPT, illustrating the differences in its definition and formulations as
+compared to DARP-LPT.
+3.1. Problem description
+DARP-LPT involves n customers, with each customer i having a unique pickup and
+delivery location pair represented as ( i, i + n), where n is the total number of customers.
+The pickup and delivery locations can be represented by the sets P = {1, 2, . . . , n} and
+D = {n+1, n+2, . . . ,2n}, respectively. The location set N = P ∪D ∪{0, 2n+1} consists of
+all pickup and delivery locations, along with the origin depot location 0 and the destination
+depot location 2 n + 1. Each location i ∈ P ∪ D has a specific time window ( ei, li), defining
+the earliest and latest time a vehicle can arrive at that location. The arc set is denoted
+by A, including all arcs ( i, j) ∈ N × N with i ̸= j, and the cost and time associated with
+traversing the arc (i, j) ∈ A are represented by Cij and Tij, respectively. The set of vehicles
+is represented by V . The load quantity change at location i ∈ N is expressed as qi, with
+q0 = q2n+1 = 0 and qi = −qn+i (qi ∈ N+) for i ∈ P . This quantity represents the customer
+size, such as the size of an order or the number of passengers. At pickup location i ∈ P ,
+the vehicle adds load qi, while at delivery location i + n ∈ D, the vehicle reduces load by
+qi.
+The objective of DARP-LPT is to minimize travel costs while ensuring that at most
+|V | vehicles are utilized to visit all pickup and delivery locations, starting from the origin
+depot location 0 and ending at the destination depot location 2 n + 1. To achieve this,
+a constraint is imposed where each pickup location i ∈ P must be visited by the same
+vehicle as its corresponding delivery location i + n ∈ D (pairing constraints), with the
+pickup location visited before the delivery location (precedence constraints). Moreover,
+each customer i ∈ P has a maximum ride time Ri, each location i ∈ N has its time
+window, and each vehicle is limited to a capacity of at most Q with its maximum ride time
+R0.
+Up to this point, all the statements adhere to the standard DARP framework. However,
+an important and unique feature in DARP-LPT is that each vehicle is allowed to have
+at most L number of pickups. Notably, Q and L are distinct and represent different
+constraints. Q restricts the maximum size of concurrent customer loads within the vehicle,
+and the concurrent load can both increase and decrease throughout the trip. In contrast,
+L limits the total number of pickups, which can only increase monotonically.
+DARP-LPT is NP-hard. This can be proven by a reduction from the Capacitated
+7
+=============================
+Vehicle Routing Problem (CVRP). CVRP involves arranging a route plan using a fleet of
+vehicles to visit a set of customers at minimum cost. Each vehicle has a capacity denoted
+by C (Cornuejols & Harche, 1993; Achuthan et al., 2003). To perform the reduction, in
+a DARP-LPT instance, we set the maximum number of pickups per trip L equal to the
+vehicle capacity C and merge each customer’s pickup and delivery nodes into a single node.
+This creates a problem instance equivalent to CVRP, where each merged node represents
+a customer with unit size and each vehicle has the capacity C equal to L. Since CVRP is
+known to be NP-hard when C ≥ 3 (Chen, 2023), this reduction demonstrates that DARPLPT is also NP-hard. MDARP-LPT can also be proven to be NP-hard using a reduction
+similar to DARP-LPT.
+3.2. Arc-based formulation of DARP-LPT
+The arc-based formulation (ABF), as presented below, is the same as that of Cordeau
+(2006), except for the constraints (13).
+The decision variables are as follows:
+Table 1: Decision variables of arc-based formulation
+Decision variables Definition
+fijv = 1, if the arc ( i, j) ∈ A is traversed by vehicle v ∈ V ; = 0, otherwise
+tiv the departure time of vehicle v at location i ∈ N
+Qiv the load of vehicle v after visiting i ∈ N
+min
+X
+v∈V
+X
+(i,j)∈A
+Cijfijv (1)
+s.t.
+X
+v∈V
+X
+j∈N
+fijv = 1 i ∈ P (2)
+X
+j∈N
+fijv =
+X
+j∈N
+fi+n,j,v i ∈ P, v ∈ V (3)
+X
+j∈N
+f0jv = 1 v ∈ V (4)
+X
+j∈N
+fjiv =
+X
+j∈N
+fijv i ∈ P ∪ D, v ∈ V (5)
+X
+i∈N
+fi,2n+1,v = 1 v ∈ V (6)
+tiv + Tij ≤ tjv + Mij(1 − fijv) ( i, j) ∈ A, v ∈ V (7)
+8
+=============================
+ei ≤ tiv ≤ li i ∈ N, v ∈ V (8)
+Qiv + qj ≤ Qjv + Wij(1 − fijv) ( i, j) ∈ A, v ∈ V (9)
+max(0, qi) ≤ Qiv ≤ min(Q, Q + qi) i ∈ N, v ∈ V (10)
+tn+i,v − tiv ≤ Ri i ∈ P, v ∈ V (11)
+t2n+1,v − t0v ≤ R0 v ∈ V (12)
+X
+(i,j)∈A
+fijv ≤ 2L + 1 v ∈ V (13)
+fijv ∈ {0, 1} (i, j) ∈ A, v ∈ V (14)
+tiv ≥ 0 i ∈ N, v ∈ V (15)
+Qiv ∈ N i ∈ N, v ∈ V (16)
+The objective function (1) aims to minimize the total cost of traversing arcs. Constraints (2) and (3) ensure that each pickup location is visited exactly once and that the
+paired locations are traversed by the same vehicle. Constraints (4) to (6) specify the network flow requirements. Constraints (7) to (10) ensure time and load consistency. Here,
+Mij = max(0, li + Tij − ej) and Wij = min(Q, Q + qi). Constraints (11) and constraints
+(12) set the maximum ride time for customers and vehicles. Constraints (13) restrict the
+maximum number of pickup locations per trip. If the number of pickups on a route is at
+most L, then the route has at most 2 L pickup and delivery locations and 2 L + 1 arcs.
+Constraints (14) to (16) specify the domain of the variables f, t, and Q.
+In order to reduce part of the symmetry that is inherent in the formulation, we define
+Vf = {1, 2, . . . ,⌈n/L⌉} as the fixed set of vehicles that must be used. This definition arises
+from the observation that, if a vehicle can deliver at most L customers, a minimum of
+⌈n/L⌉ vehicles are needed. Therefore, we add f0,2n+1,v = 0 for each fixed vehicle v ∈ Vf.
+3.3. Fragment-based formulations of DARP-LPT
+The framework presented by Rist & Forbes (2021) defines a fragment-based formulation
+for DARP, which necessitates the inclusion of callbacks to handle rarely violated constraints
+related to subtour elimination, time windows, and maximum ride time. In the case of
+DARP, even when multiple vehicles are used, this fragment-based format remains feasible.
+This section builds upon the fragment-based formulations introduced by Rist & Forbes
+(2021). We propose two extended formulations to suitably manage the frequent violation
+of specific constraints in DARP-LPT, particularly the limited number of pickups per trip.
+Formulation FFF augments the decision variables by incorporating vehicle indices, while
+9
+=============================
+PSFF reformulates the network using a pickup-space structure and omits vehicle details.
+In the case of MDARP-LPT, FFF retains its structure, whereas PSFF must reintroduce
+vehicle indices to account for the unique origin and destination associated with each vehicle.
+3.3.1. Preliminaries and notation
+In this subsection, we largely follow the definitions of Rist & Forbes (2021).
+A DARP route is a route (0, i1, i2, . . . , iK, 2n+1) for which at least one feasible schedule
+exists, which respects the pairing, precedence, capacity, and time window constraints of
+DARP. The sequence of locations ( i1, i2, . . . , iK), excluding depot locations, is called a
+DARP route path. Any segment of this sequence is referred to as a route path.
+Rist & Forbes (2021) introduce the concept of restricted fragments for DARP. These
+fragments can be combined to enumerate all DARP routes, and a network is constructed
+to include all these restricted fragments. Prior to introducing restricted fragments, we
+describe a full fragment in more detail.
+A full fragment (FF) refers to a partial DARP route path where only the start and
+end nodes have an empty load. For instance, a valid fragment could have a sequence of
+locations ( p1, p2, d2, d1) or ( p1, p2, d1, p3, d2, d3), where pj and d jrespectively denote the
+pickup and delivery locations for customer j. An invalid case is ( p1, d1, p2, p3, d2, d3) as
+this violates the empty load condition after location d1 and should be decomposed into
+(p1, d1) and ( p2, p3, d2, d3).
+A restricted fragment (RF) is a part of a full fragment, starting at a pickup node whose
+predecessor is a delivery node or depot and ending at a delivery node whose successor
+is a pickup node or depot. An RF contains exactly one pickup-to-delivery movement
+(not necessarily corresponding to a customer’s pickup and delivery location pair), e.g.,
+(p1, p2, d1), ( p1, d2, d1), ( p1, p2, p3, d4, d5), ( p5, d8), ( p5, p7, d1, d2, d3). The following two
+examples are not RFs: ( p1, p2, p3, p4) and ( p2, d1, p3, d3, d2), where the former lacks a
+pickup-to-delivery movement and the latter can be split after d1. A special type of RF is
+a FF with the format “ ppppdddd”, where all pickups precede deliveries, and which cannot
+be divided into smaller RFs, for instance ( p1, p2, d1, d2) or ( p1, p3, p2, d2, d1, d3). Below
+are two further examples, where the left-hand side of the equality is the route path of an
+FF, and the right-hand side consists of RFs. This decomposition is entirely unique.
+(p2, p1, d2, p4, d4, p3, d1, d3) = (p2, p1, d2) + (p4, d4) + (p3, d1, d3);
+(p2, p5, d2, p4, d4, p3, d5, d3) = (p2, p5, d2) + (p4, d4) + (p3, d5, d3).
+When combining RFs into routes, it will be crucial to track loads on board. In the
+first example, the load after visiting locations d2 and d4 is l1, while in the second example,
+10
+=============================
+the load after visiting these locations is l5, where lj denotes the load for customer j. This
+difference highlights that both the route path and the load information are essential for
+accurately representing an RF. A more precise definition for fragments (RF and FF) will
+be provided after the introduction of the following concepts.
+A node is a pair consisting of a location and a set of loads (with customer identification
+and not just the number of customers) on board, denoted as ( loc(i), loadset(i)) (or just
+loc(i) if loadset(i) = ∅). The loadset(i) includes the unserved customers along a path
+after departing from location loc(i) but excludes those from loc(i). For instance, the nodes
+from the route path ( p1, p2, d1, p3, d2, p4, d3, d4) are expressed as p1, (p2, {l1}), (d1, {l2}),
+(p3, {l2}), (d2, {l3}), (p4, {l3}), (d3, {l4}), and d4. Notably, nodes with the same location
+can be distinct, as illustrated by examples such as ( p2, {l1}), ( p2, {l3}), ( p2, {l1, l3}), and
+p2. We define a node with a pickup location as a “pickup node” and a node with a delivery
+location as a “delivery node”. Specifically, we denote the sets of pickup and delivery nodes
+as PN and DN, respectively, distinguishing them from the sets of pickup and delivery
+locations denoted as P and D.
+A fragment (FF and RF) is defined as a partial DARP route path with distinct start and
+end nodes. The route path records the sequence of locations traversed by a fragment, while
+the start and end nodes include information regarding the loads onboard. For a FF, merely
+the route path suffices for reference, while for an RF, alongside the route path, inclusion
+of both the start and end nodes is necessary for identification. For illustrative purposes,
+we present several example fragments: p4 − (p4, d4) − d4, (p4, {l1}) − (p4, d4) − (d4, {l1}),
+(p4, {l2}) − (p4, d4) − (d4, {l2}), (p4, {l1, l2}) − (p4, d4) − (d4, {l1, l2}). In this context and
+below, for such a format, the first and last element represent the start and end nodes of the
+fragment respectively, while the part between two hyphens denotes the route path. Despite
+following the same route path, these fragments are not the same.
+3.3.2. Fragment-based network
+Building upon the introductory concepts, we now introduce the fragment-based network. To facilitate comprehension, we provide Fig. 1 and Fig. 2. Fig. 1 illustrates several
+DARP routes alongside their corresponding fragments, whereas Fig. 2 depicts the corresponding fragment-based network. This network can be derived from Fig. 1 by first
+merging all identical fragments (with an intermediate transformation shown in Fig. A.1 in
+Appendix A), and then merging identical nodes while preserving the original connections.
+In these figures, ellipses represent nodes, solid lines (with ellipses on both sides) indicate
+fragments (with their route paths written above or to the right), and dashed lines with
+11
+=============================
+arrows are node arcs (further explained below). O+ and O− denote the origin depot and
+destination depot, respectively.
+O+ p3 (d2,{l3}) (p1,{l3}) d3 O−(p3,p2,d2) (p1,d1,d3)
+O+ p1 d1 p2 d2 p3 d3 O−(p1,d1) (p2,d2) (p3,d3)
+O+ p1 d1 p2 d3 O−(p1,d1) (p2,p3,d2,d3)
+O+ p1 d1 p3 d3 O−(p1,p4,d4,d1)
+(p2,d2)
+(p3,d3)
+O+ p1 d1 p2 d2 O−(p1,p4,d4,d1) (p2,d2)
+O+ start node end node O−(route path)
+Fragment: start node, end node, route path
+Figure 1: Several feasible routes for DARP and their decomposition into fragments (RF and FF)
+O+ O−p2
+p3
+p1 d2
+d3
+d1
+(d2,{l3}) (p1,{l3})
+(p2,d2)
+(p3,d3)
+(p1,d1)
+(p1,p4,d4,d1)
+(p3,p2,d2) (p1,d1,d3)
+(p2,p3,d2,d3)
+Figure 2: Fragment-based network for DARP by merging all identical fragments and nodes from Fig. 1
+Before explaining the fragment-based network, we will introduce the connections between fragments and the connections between nodes (referred to later as node arcs), both
+of which can be seen as the dashed lines in Fig. 1. In the former category, the connections between FFs are straightforward. For example: p1 − (p1, d1) − d1 can connect to
+p2 − (p2, p3, d2, d3) − d3 to form a route path ( p1, d1, p2, p3, d2, d3). However, the connections between RFs require ensuring consistency between the last node’s load of the
+preceding fragment and the first node’s load of the succeeding one. Take the following
+three RFs as an example.
+p2 − (p2, p1, d2) − (d2, {l1}),
+(p4, {l1}) − (p4, d1) − (d1, {l4}),
+12
+=============================
+(p3, {l4}) − (p3, d4, d3) − d3.
+These can be combined to a route path ( p2, p1, d2, p4, d1, p3, d4, d3). However, the first RF
+cannot connect to the third one since the load of the end node of the first RF is not the
+same as that of the start node of the third one.
+The connection between two fragments can be indicated by the connection between the
+preceding fragment’s end node and the succeeding fragment’s start node. For instance, in
+the third row of Fig. 1, the connection between p1 −(p1, d1) − d1 and p2 −(p2, d2) − d2 can
+be regarded as the connection between d1 and p2. Furthermore, the connections between
+distinct fragments sharing identical end nodes h− and different fragments with identical
+start nodes h+, can be consistently depicted by the connection ( h−, h+). For instance,
+in the third and fourth row of Fig. 1, the connections between p1 − (p1, d1) − d1 and
+p2 − (p2, d2) − d2, as well as between p1 − (p1, d1) − d1 and p2 − (p2, p3, d2, d3) − d3, can
+both be represented by the connection ( d1, p2).
+Therefore, we introduce the concept of node arc to describe such a connection between
+nodes. In the node arc ( h−, h+), h− and h+ then represent the start and end nodes of
+the node arc, respectively. This node arc concept differs from the arc concept defined
+in Section 3.2, as node arcs connect one node to another, with each node encompassing
+both location and load information (unless the node has empty loads). An additional
+note is that a node arc can only represent a connection from a delivery node or the origin
+depot to a pickup node or from a delivery node to the destination depot. This is because
+all fragments’ end nodes must be delivery nodes, while their start nodes must be pickup
+nodes. Crucially, the connected nodes must share the same load.
+The practical process of network generation proceeds as follows. The fragment-based
+network comprises nodes, fragments, and node arcs. The initial step involves generating
+fragments (outlined in Section 4). Following this, the start and end nodes of all fragments
+are identified and added to the network. Subsequently, all fragments are integrated into
+the network, connecting from their start nodes to end nodes. Different fragments can share
+the same start and/or end nodes. In the final phase, for the node arcs, all delivery nodes
+and the origin depot connect with all pickup nodes, and all delivery nodes connect with
+the destination depot. If none of the fragments ending at h− can connect to any fragment
+starting at h+ due to time window or any other constraints, the node arc ( h−, h+) can be
+eliminated. When the network exclusively includes FFs, the number of node arcs (excluding
+those involving depots) is at most |n|×| n|. For the network with RFs, the potential number
+of node arcs could be higher due to the possibility of different nodes with the same location
+having different loads. Moreover, a feasible route typically starts with a node arc from the
+13
+=============================
+depot, followed by a fragment leading to a delivery node. Subsequently, there must be a
+node arc from the current delivery node to another pickup node or the destination depot.
+After that, if the current node is not the depot yet, it must be succeeded by another
+fragment and then a node arc again, continuing in this pattern. Therefore, any feasible
+route in Fig. 2 must adhere to the alternating pattern of dashed lines and solid lines. For
+details on why Fig. 2 can be used to enumerate all paths, please refer to Appendix A.
+We now formalize the foregoing concepts. The set of nodes is expressed as: NN =
+PN ∪ DN ∪ {O+, O−}, where the origin depot O+ and destination depot O− correspond to
+location 0 and location 2 n + 1, respectively. The set of fragments, denoted as F , is derived
+from customer locations, as detailed in Section 4. F may include both FFs and RFs or
+exclusively one type. We use the notation F +
+h for the sets of fragments starting at pickup
+node h ∈ PN, F −
+h for those ending at delivery node h ∈ DN, and Fi for the set of fragments
+traversing location i ∈ P ∪ D. Additionally, AN, A+
+n , and A−
+n represent the set of node
+arcs, the set of node arcs starting from delivery node (or the origin depot) h ∈ DN ∪ {O+},
+and the set of node arcs ending at pickup nodes (or the destination depot) h ∈ PN ∪ {O−},
+respectively. Notably, AN exclusively includes node arcs originating from delivery nodes
+(or the origin depot) and terminating at pickup nodes (or the destination depot).
+For each fragment f ∈ F , we designate the number of included pickup nodes as Lf,
+and its cost cf is calculated as the sum of travel costs over all locations visited by the
+fragment, i.e., cf = P
+(i,j)∈f Cloc(i)loc(j), where loc(i) represents the location of nodei ∈ NN.
+Furthermore, the cost of node arca, ca, is determined as follows: ca = Cloc(i)loc(j), a = (i, j),
+a ∈ AN.
+3.3.3. Fragment flow formulation
+The first fragment-based formulation is the fragment flow formulation (FFF), which
+expands on the framework of Rist & Forbes (2021). It transitions from a formulation using
+fragment-based and node arc-based decision variables to one employing fragment-vehiclebased and node arc-vehicle-based variables. Please note that the current formulation below
+is not complete. Lazy constraints, specifically designed for the elimination of infeasible
+paths, are applied to address subtour elimination, time windows, and maximum ride time.
+The details are described in Section 3.3.5.
+14
+=============================
+Table 2: Decision variables of FFF
+Decision variables Definition
+xf v = 1, if fragment f ∈ F is traversed by vehicle v ∈ V ; = 0, otherwise
+yav = 1, if node arc a ∈ AN is traversed by vehicle v ∈ V ; = 0, otherwise
+min
+X
+v∈V
+X
+f ∈F
+cf xf v +
+X
+v∈V
+X
+a∈AN
+cayav (17)
+s.t.
+X
+f ∈F −
+h
+xf v =
+X
+a∈A+
+h
+yav h ∈ PN , v ∈ V (18)
+X
+f ∈F +
+h
+xf v =
+X
+a∈A−
+h
+yav h ∈ DN , v ∈ V (19)
+X
+v∈V
+X
+f ∈Fi
+xf v = 1 i ∈ P (20)
+X
+f ∈F
+Lf xf v ≤ L v ∈ V (21)
+xf v, yav ∈ {0, 1} f ∈F, a∈AN , v∈V (22)
+The objective function (17) minimizes the weighted cost of used fragments and node
+arcs. Constraints (18) and (19) describe the network flow for fragments and node arcs.
+For each pickup node at which a fragment ends, there must be a node arc starting from it.
+Similarly, for each delivery node at which a fragment starts, a node arc must end at that
+node. These relationships are applicable to each vehicle. Constraints (20) guarantee that
+each pickup location is visited exactly once. Constraints (21) set the maximal number of
+pickups. Constraints (22) specify the domains of x and y.
+The additional constraints (23) below specify whether a vehicle is used or unused. They
+are not necessary but can assist the solver in branching, and thus, improve computational
+performance. Here, we define wv as 1 if vehicle v ∈ V is utilized, and 0 otherwise.
+X
+a∈A+
+O+
+yav = wv v ∈ V (23)
+15
+=============================
+Furthermore, to enhance the formulation FFF, we introduce additional constraints
+based on the minimum number of used vehicles, as shown in constraints (24). While
+these constraints may be redundant, they significantly speed up the computation process.
+Additionally, for constraints (23), we set wv equal to 1 for v ∈ Vf.
+X
+f ∈F
+xvf ≥ 1 v ∈ Vf (24)
+3.3.4. Pickup-space fragment formulation
+We now describe the Pickup-Space Fragment Formulation (PSFF), which extends the
+fragment-based formulation of Rist & Forbes (2021) by introducing the number of pickups
+per trip as a new dimension, analogous to a time-space representation. Unlike FFF, which
+uses a separate constraint for pickup limits, PSFF integrates this constraint directly into
+the pickup-space network.
+The pickup-space network is formed by replicating the fragment-based network across
+L+1 levels, where each level represents the remaining number of allowable pickups throughout a trip. The index sets LP = {1, . . . , L} and LD = {0, . . . , L− 1} define the remaining pickup levels for pickup and delivery nodes, respectively. When a vehicle traverses
+a fragment with l ∈ L P remaining allowable pickups before entry, it concludes at level
+l − Lf ∈ L D. The transitions for node arcs adhere to the same level structure, ensuring
+consistency in tracking the remaining allowable number of pickups.
+The following formulation does not include all constraints. Lazy constraints are incorporated to address subtour elimination, time windows, and ride-time constraints, as
+detailed in Section 3.3.5.
+Table 3: Decision variables of LSF
+Decision Variables Definition
+Xf l = 1, if a vehicle traverses fragment f ∈ F with l remaining allowable pickups
+before entry; = 0, otherwise
+Yal = 1, if a vehicle traverses node arc a ∈ AN while having l remaining allowable
+pickups available; = 0, otherwise
+16
+=============================
+min
+X
+l∈LP
+X
+f ∈F
+cf Xf l +
+X
+l∈LD
+X
+a∈AN
+caYal (25)
+s.t.
+X
+f ∈F −
+h
+Xf,l+Lf =
+X
+a∈A+
+h
+Yal h ∈ PN , l ∈ L P (26)
+X
+f ∈F +
+h
+Xf l =
+X
+a∈A−
+h
+Yal h ∈ DN , l ∈ L D (27)
+X
+l∈LP
+X
+f ∈Fi
+Xf l = 1 i ∈ PN (28)
+X
+a∈A+
+o
+YaL ≤ |V | (29)
+Xf l ∈ {0, 1} f ∈ F l ∈ L P (30)
+Yal ∈ {0, 1} a ∈ AN l ∈ L D (31)
+The objective 25 is to minimize the total weighted cost of fragments and arcs. Constraints (26) and (27) establish the network flow constraints on each pickup and delivery
+node at every remaining pickup level. These constraints help track the remaining allowable pickup number throughout the trip. Specifically, constraints (26) ensure that if a
+fragment f initially has a remaining allowable pickup number of l + Lf then it will end
+at a delivery node with level l, and then a node arc must depart from this delivery node
+at the same level. Constraints (27) specify that if a fragment departs from a pickup node
+at level l, then a node arc must end at this pickup node at level l (and this node arc also
+starts at level l). Constraint (28) ensures that each pickup location is visited exactly once,
+thereby guaranteeing that all customer requests are fulfilled. Constraint (29) imposes an
+upper bound on the total number of vehicles used in the network. In particular, it restricts
+the number of pickup-space node arcs that depart from the origin depot with a remaining
+number of pickups equal to L. Constraints (30) and (31) define the domains of X and Y .
+3.3.5. Inequalities for fragment formulations
+The above fragment-based formulations FFF and PSFF may not be sufficient to lead to
+feasible solutions. Subtour elimination, time windows, and maximum ride time constraints
+will be implemented by the callbacks of infeasible path constraints, in line with Alyasiry
+17
+=============================
+et al. (2019); Rist & Forbes (2021). The details are as follows. As long as we encounter an
+incumbent solution in the branch-and-bound tree, we create chains or cycles. A chain is a
+sequence of fragments ( f1, . . . , fc) with a fragment count of c > 1, along with c − 1 node
+arcs (a1, . . . , ac−1) connecting them. The load of the end node of fragment fi must be the
+same as that of the start node of fi+1 for 1 ≤ i ≤ c − 1; the start node and the end node
+of ai correspond to the end node of fragment fi and the start node of fi+1, respectively,
+for 1 ≤ i ≤ c − 1. Similarly, a cycle is a sequence of fragments ( f1, . . . , fc) with a fragment
+count of c > 1, along with c node arcs ( a1, . . . , ac) connecting them. A cycle has the same
+connection requirement as a chain but includes an additional node arc ac that connects fc
+back to f1.
+For FFF, if we obtain a chain, we connect its initial and final fragments to the origin
+and destination depots, respectively, to construct a path. After that, we establish a valid
+time schedule for the path, following the constraints of time windows and maximum ride
+time. If no valid schedule can be found, the chain is considered infeasible and then needs
+to be eliminated by constraints (32), which ensures that the total count of fragments and
+node arcs in such a chain does not exceed 2 c − 2. If a cycle is detected, we then remove
+it using constraints (33) to ensure that the total count of its elements does not exceed
+2c − 1, thereby achieving subtour elimination. While callbacks are a useful approach for
+rarely violated constraints, like the constraints mentioned above, they are not ideal for
+constraints that are easily violated, such as the limit on the number of pickups.
+cX
+k=1
+xfkv +
+c−1X
+k=1
+yakv ≤ 2c − 2 v ∈ V (32)
+cX
+k=1
+xfkv +
+cX
+k=1
+yakv ≤ 2c − 1 v ∈ V (33)
+For PSFF the procedure remains the same, but for the callback constraints the variables x and y in constraints (32) and (33) are replaced by P
+l∈LP Xfkl and P
+l∈LD Yakl,
+respectively, and the vehicle index and vehicle set are no longer required.
+3.4. Path-based formulation
+Since a fragment generally spans a longer sequence than a location arc, its enumeration
+requires more computational effort. To further understand the trade-off, we enumerate
+all feasible paths and solve the problem using a path-based formulation (PBF). Given
+the limited number of pickups per trip, such enumeration may become practically viable,
+18
+=============================
+especially when the maximum number of pickups L is small or when the instance size is
+relatively small.
+The path-based formulation follows a set partitioning structure, as in Ropke et al.
+(2007). Let ω denote the set of all enumerated feasible paths. For each path p ∈ ω, we
+define ai
+p as a binary parameter that takes value 1 if location i ∈ N is visited in path p,
+and 0 otherwise. Let cp represent the cost associated with path p. The decision variable zp
+equals 1 if path p is selected, and 0 otherwise. The formulation is given below.
+min
+X
+p∈ω
+cpzp (34)
+s.t.
+X
+p∈ω
+ai
+pzp = 1 i ∈ N (35)
+X
+p∈ω
+zp ≤ |V | (36)
+zp ∈ {0, 1} p ∈ ω (37)
+The objective (34) minimizes the total cost of the selected paths. Constraints (35) ensure
+that each location is visited exactly once, while constraint (36) specifies the maximum
+number of vehicles. Finally, constraints (37) define the binary domain of the decision
+variables z.
+3.5. MDARP-LPT: problem description and formulations
+The primary distinction between MDARP-LPT and DARP-LPT lies in the fact that in
+DARP-LPT all drivers must initiate their journeys from the origin depot O+ and return
+to the destination depot O−. Conversely, in MDARP-LPT, each vehicle v ∈ V possesses
+its own unique origin location ov and destination location dv (denoted as Ov and Dv for
+origin and destination nodes, respectively). In all other aspects, MDARP-LPT adheres to
+the same principles as DARP-LPT.
+The formulations developed supra (ABF, FFF, PSFF, and PBF) for DARP-LPT can
+also be used for MDARP-LPT, with some modifications as explained below.
+For ABF, only the network flow constraints (4)-(6) need to be updated to reflect the
+unique origin and destination for each vehicle. Specifically, the generic locations 0 and 2n+1
+are updated to ov and dv, respectively. For the case of FFF and PSFF, all constraints
+remain applicable, but the network configuration assigns unique origin and destination
+nodes, fragment sets, node arc sets, and node sets to each vehicle. Finally, for PBF the
+19
+=============================
+only modification is to replace the constraint (36) by a separate inequality P
+p∈ωv zp ≤ 1
+for each vehicle v, where ωv denotes the set of paths associated with vehicle v.
+4. F ragment generation
+This section describes how the fragments that constitute the basis for the formulations
+FFF and PSFF can be acquired. Section 4.1 outlines the enumeration-based fragment generation procedures of FFs (Alyasiry et al., 2019) and RFs (Rist & Forbes, 2021), resulting
+in fragment sets SF F and SRF , respectively. Section 4.2 introduces extended fragments
+(EFF) and extended restricted fragments (ERF), along with their generation procedures
+for the corresponding sets SEF F and SERF . Finally, Section 4.3 describes a novel mixed
+fragment set SM F, derived by converting FFs fromSF F into RFs and ERFs. This approach
+aims to reduce the fragment count while maintaining more useful fragments.
+From these sets, all fragments whose length exceeds L are eliminated. The set SF F,
+containing longer fragments, tends to be larger thanSRF , which contains shorter fragments.
+However, all combinations of RFs from SRF can generate more (redundant) FFs than those
+present in SF F. This observation also applies to the comparison between SERF and SEF F .
+All these fragment sets (SF F, SRF , SEF F , SERF , and SM F) are valid for both MDARPLPT and DARP-LPT. However, in MDARP-LPT, where vehicles have different origins and
+destinations, each vehicle requires a unique fragment set (though many of the fragments
+will still be the same for each vehicle). Therefore, the generation procedure for MDARPLPT must be executed |V | times, where |V | denotes the number of vehicles. In contrast,
+DARP-LPT, with a fixed depot for all vehicles, only necessitates a single execution of the
+generation procedure.
+4.1. RF and FF generation
+Alyasiry et al. (2019) introduce FFs and SF F, while Rist & Forbes (2021) propose
+RFs and SRF . SF F exclusively contains FFs, while SRF exclusively contains RFs. Their
+intersection is all FFs with the format “ ppppdddd”, which can also be regarded as RFs.
+As previously explained, “ ppppdddd” indicates a sequence where all pickups precede all
+deliveries.
+The fragment generation procedure of Alyasiry et al. (2019) involves enumerating all
+FFs that satisfy constraints such as time windows, maximum ride time, pairing, precedence, and capacity limits. In Rist & Forbes (2021), fragment generation is relatively
+intricate. Although an RF is always a part of at least one FF (see Section 3.3.1), Rist &
+20
+=============================
+Forbes do not directly derive RFs from FFs. Instead, they only focus on FFs with the
+specific format “ ppppdddd”. These specific FFs are initially enumerated and all possible
+substrings are then generated. For example, (p1, p2, p3, d1, d2, d3) leads to the following list
+of sequences: ( p1, p2, p3, d1, d2, d3), ( p1, p2, p3, d1, d2), ( p1, p2, p3, d1), ( p2, p3, d1, d2, d3),
+(p2, p3, d1, d2), ( p2, p3, d1), ( p3, d1, d2, d3), ( p3, d1, d2), ( p3, d1). Building upon these results, Rist & Forbes (2021) then systematically enumerate all feasible RFs. An additional
+step involves transforming a generated sequence above into an RF. For each segment, the
+left and right parts (customers) cut from the original FF would contribute to the load
+set of the start and end nodes of the newly constructed RF, respectively. For example,
+for the segment ( p3, d1), its left side ( p1, p2 ) and right side ( d2, d3 ) were cut from the
+original FF (p1,p2, p3, d1, d2,d3); then for the newly formed RF, the start node becomes
+(p3, {l1, l2}) and the end node becomes ( d1, {l2, l3}). Hence, the final RF derived from
+(p3, d1) is ( p3, {l1, l2}) − (p3, d1) − (d1, {l2, l3}). After fragment enumeration, both FF
+and RF procedures can remove some fragments by applying dominance rules that consider
+time windows and cost; for more details we refer to Rist & Forbes (2021). Finally, it is
+important to note that the constraints on the maximum number of pickups are integrated
+into the fragment enumeration process so that the resulting sets SF F and SRF are directly
+applicable to (M)DARP-LPT. Since both fragment sets are generated by enumerating all
+possible fragments for (M)DARP-LPT, using these sets in fragment-based formulations
+can achieve optimality.
+4.2. EFF and ERF generation
+Rist & Forbes (2022) introduce the concept of EFF, which is a combination of an FF
+with a node arc. Similarly, we define an ERF as a combination of an RF with a node arc.
+To construct these EFFs and ERFs, we first generate all FFs and RFs as in Section 4.1.
+Then, each fragment is extended by appending either a pickup node or the destination
+depot. The resulting extended fragments are retained if their corresponding route paths
+have a feasible time schedule.
+After the extension, the route path of the fragment becomes longer. The end node
+retains the same location information as the newly added node, while its load information
+remains unchanged, inheriting the load from the original fragment’s end node. Specifically,
+if the extended node is a pickup node rather than the destination depot, we construct
+an additional route path by further appending the corresponding delivery location of the
+extended pickup node. The extended fragment is retained only if this constructed path
+has a feasible schedule. Other processing steps, such as eliminating dominated fragments,
+21
+=============================
+remain unchanged. However, specific procedures such as combining with designated fragments for further feasibility checks are omitted, as the current enumeration process is
+already time-consuming and may largely exceed the actual solving time.
+An additional point of attention is that when we use EFFs or ERFs, the network flow
+constraints and the lazy constraints in formulations FFF and PSFF need to be updated,
+as most node arcs are eliminated and fragments are directly connected to each other.
+Specifically, in FFF we replace constraints (18) and (19) with the revised constraint (38),
+while in PSFF we update constraints (26) and (27) to (39). The lazy constraints (32) and
+(33) are also adapted accordingly.
+X
+f ∈F −
+h
+xf v =
+X
+f ∈F +
+h
+xf v h ∈ PN , v ∈ V (38)
+X
+f ∈F −
+h
+Xf,l+Lf =
+X
+f ∈F +
+h
+Xf l h ∈ PN , l ∈ L P (39)
+4.3. Mixed fragment set construction
+In this subsection we introduce a new fragment set denoted as SM F, which consists of
+a mixture of RFs and ERFs. This set is derived from the original full fragment set SF F
+and can be a substitute for SF F and SERF . The primary motivation for constructing such
+a mixed set is to reduce the overall number of fragments while preserving high-quality
+fragments, thereby accelerating the computation of fragment-based formulations. This
+new fragment set is motivated by the observation that both fragment length and count
+affect the quality and efficiency of fragment-based formulations. While longer fragments
+(e.g., FFs vs. RFs, or ERFs vs. RFs) strengthen the formulation, their corresponding set
+is usually larger and potentially slows down the computation, as illustrated in Section 5.
+We observe that many ERFs in SERF never appear in any EFF in SEF F ; in particular,
+some ERFs only combine with specific others to form EFFs that are ultimately dominated.
+Therefore, rather than exhaustively enumerating all ERFs, we propose deriving ERFs
+directly from SEF F or SF F. Ultimately, we choose to derive ERFs from SF F for two main
+reasons. First, enumerating SF F requires less computational effort than SEF F . Second,
+even with reduced redundancy, the number of ERFs generated from SEF F may still be
+large. Considering these points, we decide to generate fragments from SF F. This, however,
+results in a mix of ERFs and RFs, rather than pure ERFs. Nevertheless, this approach
+significantly reduces the total number of fragments and thereby ensures computational
+22
+=============================
+efficiency, as demonstrated in Section 5. The generation process and the reason why mixed
+fragment types arise are further explained below.
+To construct SM F, we decompose each FF by identifying pickup locations whose predecessors are delivery locations. If a FF contains a number w of such pickup locations, it is
+split into w + 1 pieces. The first w pieces are used to generate ERFs, while the final piece
+forms an RF. For example, consider a fragment with route path (p1, p2, d2, p3, d3, p4, d4, d1).
+This is divided into the following three parts: ( p1, p2, d2, p3), (p3, d3, p4), (p4, d4, d1). These
+segments are transformed into ERFs and RFs using the method described in Section 4.1.
+During this transformation, it is necessary to incorporate load information at the pickup
+locations. For instance, the locations p3 and p4 are transformed into nodes ( p3, {l1}) and
+(p4, {l1}), respectively. In addition, some FFs cannot be divided and are thus retained
+(e.g., ( p1, d1)). Therefore, SM F actually includes a mix of ERFs, RFs, and FFs. Since
+many fragments are RFs or FFs rather than strictly ERFs or EFFs, the fragment set SM F
+maintains a relatively low overall fragment count.
+In the resulting network, compared with the full fragment-based network, connections
+at pickup and delivery nodes with empty loads remain unchanged: fragments connect to
+node arcs, and node arcs connect to fragments. For pickup nodes with non-empty loads,
+fragments are directly connected to other fragments. Notably, there are no delivery nodes
+associated with non-empty loads. As a result, the network flow constraints for FFF and
+PSFF at nodes with empty loads remain the same as in Section 3.3.3 and Section 3.3.4,
+respectively, while the constraints at pickup nodes with non-empty loads are updated as
+described in Section 4.2.
+It is worth noting that if all FFs are decomposed into RFs (instead of ERFs) and node
+arcs, the resulting RF set is actually a subset of SRF . This is because SRF includes all
+RFs that can be generated from FFs (with the “ ppppdddd” structure) in all possible ways.
+However, not all RFs in SRF appear in any FF from SF F; some can only form dominated
+FFs when combined with others.
+5. Computational results
+5.1. Data generation and implementation details
+To assess computational efficiency of different formulations and fragment sets, we utilize
+benchmark instances from Cordeau (2006), which are widely adopted in studies such as
+Ropke et al. (2007); Gschwind & Irnich (2015); Rist & Forbes (2021). These instances
+comprise two types, A and B, with type A having a tighter time window. In type A,
+23
+=============================
+customer demand is unit with a vehicle capacity of three, while type B involves demands
+from one to six customers with a vehicle capacity of six. In addition, we utilize benchmark
+instances from the SDARP problem (Riedler & Raidl, 2018; Rist & Forbes, 2022), which
+feature tighter time windows (typically three to six times the direct travel time for each
+customer) compared to those of Cordeau (2006). There are two main reasons for using
+this second dataset. First, the tighter time window constraints are more representative
+of our application scenarios. Second, we aim to evaluate the performance of SEF F for
+DARP-LPT, as it was shown to perform well for SDARP in Rist & Forbes (2022).
+For DARP-LPT, we adapt the aforementioned instances by modifying the number |V |
+of vehicles in each instance. Given that DARP-LPT incorporates an additional parameter
+L for the maximal number of pickups per trip, ensuring coverage for n customers requires
+a minimum of ⌈n/L⌉ vehicles. Here, we set |V | as ⌈n/(L − 1)⌉, which is slightly higher
+than the minimum required.
+For MDARP-LPT, which assumes different drivers have distinct origins and destinations, we generate driver information based on the aforementioned instances. Specifically,
+the first ⌈n/3⌉ customers are designated as drivers, whose pickup and delivery nodes become the origins and destinations, while the remaining customers are passengers. The value
+n represents the number of customers in each original instance. For drivers’ time windows,
+we set the earliest departure to 0, maintaining latest arrival times. Unit customer demand
+and capacity 4 are chosen.
+Table 4 summarizes our experimental design.
+Table 4: Experimental design
+Problem L |V | Cus Formulation Fragment set
+DARP-LPT 4 , 6 ⌈n/(L − 1)⌉ n ABF, FFF, PSFF, PBF SF F, SRF , SEF F , SERF , SM F
+MDARP-LPT 4 ⌈n/3⌉ ⌊ 2n/3⌋ PSFF, PBF SF F, SRF , SM F
+1 Cus = customer number; Value n is the number of customers in the original instance.
+All our algorithms are implemented using the Python programming language. All computational experiments are run on a system with an Intel Core i7-7820HQ processor with
+2.90 GHz CPU speed and 32 GB of RAM under a Windows 10 64-bit OS. All linear
+formulations are solved with the commercial solver Gurobi 9.0.3 with a single thread; all
+other Gurobi parameters are set to their default values. The generation of fragments is
+implemented using the Python programming language. For DARP-LPT, fragment generation occurs in a single-processing environment, whereas for the MDARP-LPT, fragment
+24
+=============================
+generation is accomplished via multi-processing.
+Since this study involves two problems (DARP-LPT and MDARP-LPT), four different
+formulations, and five types of fragment sets, we need to test multiple combinations. Therefore, from the benchmark instances provided by Cordeau (2006), we only choose a subset,
+but we ensure a variety of sizes as indicated by the instance names in all following tables.
+As the instances from Riedler & Raidl (2018) have tighter time windows, which adheres
+more closely to the carpooling and crowdshipping scenarios for the problem addressed in
+this study, we retain all their instances.
+5.2. Discussion of the results
+In our evaluation of computational performance, we incorporate several performance
+indicators: time, OBJ, LB, and gap. Time (s) indicates the total time, including the
+preprocessing time, network time, and CPU time for solver execution. Here, preprocessing
+time refers to the duration spent on time window tightening and arc elimination, as detailed
+by Cordeau (2006). Network time refers to the time required for fragment generation and
+the construction of the fragment-based network (in FFF and PSFF), or for path generation
+(in PBF). OBJ and LB are the best-found integer solution value and the best lower bound
+within a 30-minute timeframe, respectively, and gap represents the relative percentage
+difference between OBJ and LB. When comparing different fragment sets, we also introduce
+two additional indicators: fragment count and network time. Fragment count is the total
+number of fragments in the fragment set.
+Table 5 compares the four formulations ABF, FFF, PSFF, and PBF for DARP-LPT for
+a runtime limit of 30 minutes, using the instances of Cordeau (2006) with the parameters
+|V | = ⌈n/3⌉ and L = 4. Both FFF and PSFF utilize SF F as the input fragment set.
+The table indicates that, as observed from the time and gap indicators, FFF and PSFF
+largely outperform ABF, with PSFF exhibiting superior performance compared to FFF.
+Even with L = 4, PBF performs worse than PSFF in terms of the total time. For larger
+instances (e.g., a8-96 and b8-96), PBF does not have sufficient time to generate all the
+required paths.
+Table 6 presents a comparative analysis of the five fragment setsSRF , SF F, SM F, SEF F ,
+and SERF for both DARP-LPT and MDARP-LPT. All these fragment sets are utilized
+as input for formulation PSFF. The table covers the instances from Cordeau (2006) and
+Riedler & Raidl (2018), with varying L. Due to the extensive amount of results, we present
+only the average metrics (fragment count, CPU time, and total time) for all instances here.
+The total time mainly comprises network time and CPU time, with all other components
+25
+=============================
+Table 5: Computational performance of different formulations for DARP-LPT (30-minute limit)
+ABF FFF (SF F) PSFF (SF F) PBF
+Name Time OBJ LB Gap Time OBJ LB Gap Time OBJ LB Gap Net CPU Time OBJ LB Gap
+a3-18 24.3 302.5 302.5 0.00% 0.2 302.5 302.5 0.00% 0.1 302.5 302.5 0.00% 0.4 0.0 0.5 302.5 302.5 0.00%
+a3-30 1800.0 496.7 451.2 9.16% 1800.0 494.8 491.1 0.74% 1.2 494.8 494.8 0.00% 2.5 0.3 3.2 494.8 494.8 0.00%
+a3-36 1800.0 574.4 541.2 5.78% 1800.0 574.4 565.0 1.63% 0.4 574.4 574.4 0.00% 6.6 1.3 9.1 574.4 574.4 0.00%
+a4-48 1800.0 712.0 578.3 18.78% 1800.0 697.9 687.4 1.50% 0.7 697.9 697.9 0.00% 26.0 3.0 33.2 697.9 697.9 0.00%
+a6-60 1800.0 920.2 635.4 30.95% 1800.0 864.9 843.4 2.48% 2.7 864.9 864.9 0.00% 5.2 1.0 7.1 864.9 864.9 0.00%
+a7-70 1800.0 1284.3 664.6 48.25% 1800.0 986.6 956.5 3.05% 8.3 984.1 984.0 0.00% 9.9 1.8 13.4 984.1 984.0 0.00%
+a8-80 No 1800.0 1071.1 1019.3 4.84%10.0 1058.7 1058.7 0.00%25.9 5.6 35.7 1058.7 1058.7 0.00%
+a8-96 No 1800.0 1353.6 1302.7 3.76%13.3 1342.2 1342.2 0.00% No
+Avg-A 1504.1 18.82% 1512.9 2.25% 4.59 0.00% 14.6 0.00%
+b3-36 1800.0 576.5 548.4 4.88% 1800.0 576.5 567.7 1.53% 0.4 576.5 576.5 0.00% 59.4 12.4 83.0 576.5 576.5 0.00%
+b4-40 1800.0 637.5 612.5 3.92% 1800.0 635.2 631.1 0.64% 1.0 635.2 635.2 0.00% 121.0 35.2 174.6 635.2 635.2 0.00%
+b5-50 1800.0 796.5 659.3 17.22% 1800.0 789.1 768.3 2.63% 3.1 789.1 789.1 0.00% 239.9 95.8 371.5 789.1 789.1 0.00%
+b6-60 1800.0 937.9 749.9 20.05% 1800.0 931.7 900.7 3.33% 4.9 927.1 927.1 0.00% 59.9 25.9 95.8 927.1 927.1 0.00%
+b7-70 1800.0 1162.9 799.9 31.21% 1800.0 950.4 920.7 3.13% 7.9 944.7 944.7 0.00% 105.1 33.9 158.0 944.7 944.7 0.00%
+b8-80 1800.0 1741.53 889.69 0.49%1800.0 1104.8 1072.0 2.97%3.6 1103.2 1103.2 0.00% No
+b8-96 No 1800.0 1322.6 1260.9 4.67%7.4 1294.4 1294.4 0.00% No
+Avg-B 1800.0 12.96% 1800.0 2.70% 4.04 0.00% 176.6 0.00%
+1 Net: network time; CPU: CPU time for solver. The rows labeled Avg-A and Avg-B represent the average metric values calculated
+across all instances of type A and type B, respectively. “No” indicates that no feasible solution was obtained within the 30-minute
+time limit.
+contributing less than 1%. Since both CPU time and total time are reported, we do not
+report network time separately. Detailed results for all instances are provided in Appendix
+B.
+The table provides several key insights. Our analysis focuses on three main aspects:
+determining the best fragment set for the current (M)DARP-LPT problem, evaluated by
+total time; assessing fragment set quality, measured by CPU time alone; and explaining
+why different fragment sets exhibit varying performance.
+Table 6 leads to several noteworthy observations. First, when fed into the formulation
+PSFF, the fragment set SRF consistently outperforms alternative sets in terms of the total
+time to reach optimality across all problem instances. Second, when CPU time is considered
+independently (that is, excluding network time) SF F achieves performance comparable to
+or even surpassing that of SRF for instances with tight time windows and low values of L
+(e.g., in DARP-LPT and MDARP-LPT, for instances from Riedler & Raidl (2018) with
+L = 4). By contrast, in DARP-LPT, for type-B instances with L = 6, SRF demonstrates a
+clear advantage over SF F, primarily due to the substantially higher fragment count of SF F.
+Third, SM F proves to be an effective alternative of SF F when the fragment count of SF F
+becomes prohibitively large. For example, for Riedler & Raidl’s instances in DARP-LPT
+with L = 6, SM F is the most effective fragment set in terms of CPU time performance.
+Fourth, both SEF F and SERF demonstrate inferior performance in terms of the total time
+26
+=============================
+Table 6: Average computational performance of different fragment sets for DARP-LPT and MDARP-LPT
+(30-minute limit)
+SRF SF F SM F SEF F SERF
+Problem L Type F CPU T F CPU T F CPU T F CPU T F CPU T
+DARP
+-LPT
+4 A 599.4 0.6 1.5 713.0 1.0 4.5 700.3 1.1 3.6 15352.3 1.5 21.5 46594.0 6.6 27.9
+B 1231.9 1.9 3.2 1777.7 1.7 9.4 1287.6 1.8 7.9 24920.4 2.7 54.9 103744.7 7.2 55.6
+6 A 599.4 9.9 11.2 1153.0 10.8 21.4 707.6 11.1 20.4 29132.4 19.5 69.5 46594.0 207.7 229.9
+B 1231.9 9.9 12.0 9905.6 20.5 164.1 1439.0 16.3 170.3 6/7 solved 108323.7 46.7 104.1
+MDARP
+-LPT
+4 A 252.5 19.0 35.0 252.5 20.1 39.1 264.9 19.2 36.5 – –
+B 2079.6 82.4 124.4 2285.4 47.5 126.9 1708.4 71.4 154.8 – –
+DARP
+-LPT
+4 Ried
+-ler
+1301.5 3.4 4.8 2328.4 2.1 6.3 1702.9 2.3 6.2 17471.0 2.6 18.0 60836.1 19.5 46.0
+6 1301.5 43.8 45.6 11845.3 49.6 83.2 1782.6 31.0 63.0 73336.5 64.4 172.8 26/30 solved
+MDARP
+-LPT 4 Ried
+-ler 454.7 17.2 31.6 633.87 14.6 31.9 547.0 14.3 32.0 – –
+1 Type denotes the instance type: A and B refer to type A and type B instances from Ropke & Cordeau (2009),
+respectively; Riedler refers to instances from Riedler & Raidl (2018). F: fragment count; CPU: CPU time for
+solver; T: Total time (s); “–” denotes that no further testing is performed for this scenario.
+to reach optimality, even when considering CPU time alone. This is primarily due to their
+excessive fragment counts. Analogously to the comparison between SF F and SRF , SEF F
+achieves better performance than SERF when L is small and the instances have tight time
+windows and ride times. Given that SERF and SEF F demonstrate significantly inferior
+performance compared to other fragment sets in DARP-LPT, we do not further evaluate
+them for MDARP-LPT.
+The performance differences observed across fragment sets can be largely attributed to
+two factors: fragment count and the quality of the resulting lower bound. The comparison
+between SF F and SRF is particularly illustrative of this underlying logic. When L is
+lower, or when time windows or maximum ride time are tight, the fragment counts for
+SF F and SRF are similar or at least of the same magnitude. Conversely, when L is higher
+and both time windows and maximum ride time are more flexible, the fragment count
+for SF F is substantially higher than that for SRF . This is important because employing
+a large fragment set as input can slow down the computation process. Additionally, the
+fragments from SF F are longer than those from SRF , in a similar way as paths are longer
+than individual arcs. This similarity helps to explain why SF F generally achieves better
+lower bounds than SRF , because path-based formulations for routing problems typically
+yield superior lower bounds compared to arc-based formulations (Desrosiers et al., 2024).
+Additionally, when transitioning to SM F, the set effectively shifts fragments from SF F to
+ERFs and RFs. As a result, the average fragment length in SM F lies between that of SF F
+27
+=============================
+and SRF , while the fragment count remains of the same order of magnitude as that of
+SRF . This balance explains why SM F achieves superior CPU time performance in certain
+scenarios.
+Given the relative simplicity of the current problem and the efficiency of the PSFF
+formulation, the benefits of higher-quality fragments are outweighed by the overhead of
+fragment enumeration. However, under the slower FFF formulation, the advantage of SF F
+over SRF becomes more pronounced. For example, in DARP-LPT with L = 4, using the
+FFF formulation with a 30-minute time limit (but excluding the instance b8-96, whereSRF
+fails to produce a feasible solution), SF F achieves average optimality gaps of 2.25% (type A)
+and 2.37% (type B), compared to 2.43% and 2.53% forSRF , respectively (see Appendix C).
+Moreover, when the problem becomes more realistic by introducing additional constraints,
+the fragment enumeration time tends to remain stable (as the number of feasible paths
+becomes even smaller), whereas the solution time grows exponentially. This underscores the
+increasing value of employing higher-quality fragment sets as problem difficulty increases.
+Additionally, even without considering more complex settings but simply increasing the
+instance size, SF F outperforms SRF in terms of total time; this can be seen, for example,
+in DARP-LPT with Riedler & Raidl’s largest instance 60 N 5K C and L = 6 (where both
+SM F and SF F even incur higher network construction time). Although the average metrics
+may not fully capture the importance of fragment set quality, the results on larger instances
+indicate that more difficult cases favor good-quality fragment sets. One further thing to
+mention is that some shared mobility studies (Zhang et al., 2023; Su et al., 2024) use EFFs
+or FFs for DARP or similar problems. While the enumeration time is quite high in our
+study, it is significantly lower in theirs. This is partly because their instances feature much
+tighter time windows, and partly because we invest additional time in fragment elimination
+to ensure the best possible fragment set.
+6. Summary and conclusions
+In this paper we have introduced two variants of the dial-a-ride problem, specifically
+MDARP-LPT and DARP-LPT. MDARP-LPT addresses scenarios where vehicles have
+unique origins and destinations, while DARP-LPT assumes that all vehicles begin and end
+their routes at a fixed depot. These problem variants are motivated by real-world carpooling and crowdshipping scenarios, where each trip can pick up at most a certain number L
+of customers. (M)DARP-LPT has been proven to be NP-hard through a reduction from
+the capacitated vehicle routing problem.
+28
+=============================
+To efficiently solve both MDARP-LPT and DARP-LPT, we have applied a unified
+fragment-based method, where a fragment is a partial path. Our main contributions entail
+the extensions of a fragment-based formulation, the creation of improved fragment sets, and
+the insights gained from comparing fragment sets. More specifically, we model (M)DARPLPT using two fragment-based formulations, FFF and PSFF, both of which are extended
+from the DARP fragment-based framework proposed by Rist & Forbes (2021). For FFF the
+extension resides in the transition from fragment-based to fragment–vehicle–based decision
+variables, whereas PSFF retains the original variables but augments the network with a
+pickup-count dimension, resulting in a pickup-space network. We find that PSFF achieves
+better results than FFF. We also compare several fragment sets used as inputs to the
+formulations. The full fragment set SF F and the restricted fragment set SRF are generated
+following the methods proposed by Alyasiry et al. (2019) and Rist & Forbes (2021), respectively. The extended full fragment set SEF F and the extended restricted fragment setSERF
+are constructed based on the approach of Rist & Forbes (2022). In addition, we develop
+the new mixed fragment set SM F by decomposing full fragments from SF F into (extended)
+restricted fragments. All these fragment sets can be used as inputs to fragment-based formulations to reach optimality. Our computational results show that, for both DARP-LPT
+and MDARP-LPT, SRF outperforms SF F in total solution time when used with the PSFF
+formulation. However, in terms of fragment set quality, measured solely by CPU time, SF F
+remains superior in instances with tight time windows and a limited number of pickups
+(which is also close to realistic application scenarios). In DARP-LPT, SM F serves as a
+high-quality alternative to SF F, especially when the size of SF F becomes large.
+The incorporation of a time dimension into the formulations FFF or PSFF may be a
+valuable direction for future work. For example, PSFF can naturally be extended to a
+pickup-time-space formulation to incorporate both time and pickup dimensions. However,
+since vehicle indices and pickup count are already used as dimensions, and PSFF performs
+well under the current setup, we have not pursued this extension in this paper.
+References
+Achuthan, N. R., Caccetta, L., & Hill, S. P. (2003). An Improved Branch-and-Cut Algorithm for the Capacitated Vehicle Routing Problem. Transportation Science, 37,
+153–169. doi:10.1287/trsc.37.2.153.15243.
+Alyasiry, A. M., Forbes, M., & Bulmer, M. (2019). An exact algorithm for the pickup
+29
+=============================
+and delivery problem with time windows and last-in-first-out loading. Transportation
+Science, 53, 1695–1705. doi: 10.1287/trsc.2019.0905.
+Arslan, A. M., Agatz, N., Kroon, L., & Zuidwijk, R. (2019). Crowdsourced delivery—a
+dynamic pickup and delivery problem with ad hoc drivers. Transportation Science, 53,
+222–235. doi:10.1287/trsc.2017.0803.
+Baldacci, R., Bartolini, E., & Mingozzi, A. (2011). An Exact Algorithm for the Pickup
+and Delivery Problem with Time Windows. Operations Research, 59, 414–426. doi: 10.
+1287/opre.1100.0881.
+Chen, Y. (2023). Approximation schemes for capacity vehicle routing problems: A survey
+(working paper). URL: https://arxiv.org/abs/2306.01826.
+Cordeau, J.-F. (2006). A Branch-and-Cut Algorithm for the Dial-a-Ride Problem. Operations Research, 54, 573–586. doi: 10.1287/opre.1060.0283.
+Cornuejols, G., & Harche, F. (1993). Polyhedral study of the capacitated vehicle routing
+problem. Mathematical Programming, 60, 21–52. doi: 10.1007/BF01580599.
+Desrosiers, J., L¨ ubbecke, M., Desaulniers, G., & Gauthier, J. B. (2024).Branch-and-Price.
+Technical report, Les Cahiers du GERAD G-2024-36, GERAD, HEC Montr´ eal, Canada.
+URL: https://www.gerad.ca/en/papers/G-2024-36.
+Dessouky, M., & Mahtab, Z. (2022). The Ridesharing Routing Problem with Flexible Pickup and Drop-off Points . Technical Report National Center for Sustainable Transportation, UC Davis. URL: https://escholarship.org/uc/item/3107w642.
+Fessler, A., Thorhauge, M., Mabit, S., & Haustein, S. (2022). A public transport-based
+crowdshipping concept as a sustainable last-mile solution: Assessing user preferences
+with a stated choice experiment. Transportation Research Part A: Policy and Practice ,
+158, 210–223. doi: 10.1016/j.tra.2022.02.005.
+Gaul, D., Klamroth, K., Pfeiffer, C., Stiglmayr, M., & Schulz, A. (2024). A tight formulation for the dial-a-ride problem. European Journal of Operational Research, (pp. 1–20).
+doi:10.1016/j.ejor.2024.09.028.
+Gaul, D., Klamroth, K., & Stiglmayr, M. (2022). Event-based MILP models for ridepooling
+applications. European Journal of Operational Research, 301, 1048–1063. doi: 10.1016/
+j.ejor.2021.11.053.
+30
+=============================
+Gschwind, T., & Irnich, S. (2015). Effective handling of dynamic time windows and its
+application to solving the dial-a-ride problem. Transportation Science, 49, 335–354.
+doi:10.1287/trsc.2014.0531.
+Guo, X., Luo, K., Tang, Z. G., & Zhang, Y. (2022). The online food delivery problem on
+stars. Theoretical Computer Science, 928, 13–26. doi: 10.1016/j.tcs.2022.06.007.
+Mourad, A., Puchinger, J., & Chu, C. (2019). A survey of models and algorithms for
+optimizing shared mobility. Transportation Research Part B: Methodological, 123, 323–
+346. doi:10.1016/j.trb.2019.02.003.
+Riedler, M., & Raidl, G. (2018). Solving a selective dial-a-ride problem with logic-based
+Benders decomposition. Computers and Operations Research , 96, 30–54. doi: 10.1016/
+j.cor.2018.03.008.
+Rist, Y., & Forbes, M. (2022). A column generation and Combinatorial Benders Decomposition algorithm for the Selective Dial-A-Ride-Problem. Computers and Operations
+Research, 140, 105649. doi: 10.1016/j.cor.2021.105649.
+Rist, Y., & Forbes, M. A. (2021). A New Formulation for the Dial-a-Ride Problem. Transportation Science, 55, 1113–1135. doi: 10.1287/trsc.2021.1044.
+Ropke, S., & Cordeau, J.-F. (2009). Branch and Cut and Price for the Pickup and Delivery
+Problem with Time Windows. Transportation Science, 43, 267–286. doi:10.1287/trsc.
+1090.0272.
+Ropke, S., Cordeau, J.-F., & Laporte, G. (2007). Models and branch-and-cut algorithms
+for pickup and delivery problems with time windows. Networks, 49, 258–272. doi:https:
+//doi.org/10.1002/net.20177.
+Savelsbergh, M. W. P., & Sol, M. (1995). The General Pickup and Delivery Problem.
+Transportation Science, 29, 17–29. doi: 10.1287/trsc.29.1.17.
+Simoni, M. D., Marcucci, E., Gatta, V., & Claudel, C. G. (2020). Potential last-mile
+impacts of crowdshipping services: a simulation-based evaluation. Transportation, 47,
+1933–1954. doi:10.1007/s11116-019-10028-4.
+Su, Y., Dupin, N., Parragh, S. N., & Puchinger, J. (2024). A Branch-and-Price algorithm
+for the electric autonomous Dial-A-Ride Problem. Transportation Research Part B:
+Methodological, 186, 103011. doi: 10.1016/j.trb.2024.103011.
+31
+=============================
+Su, Y., Dupin, N., & Puchinger, J. (2023). A deterministic annealing local search for
+the electric autonomous dial-a-ride problem. European Journal of Operational Research,
+309, 1091–1111. doi: 10.1016/j.ejor.2023.02.012.
+Tafreshian, A., Masoud, N., & Yin, Y. (2020). Frontiers in service science: Ride matching
+for peer-to-peer ride sharing: A review and future directions. Service Science, 12, 40–60.
+doi:10.1287/serv.2020.0258.
+Zhang, W., Jacquillat, A., Wang, K., & Wang, S. (2023). Routing Optimization with
+Vehicle–Customer Coordination. Management Science , 69, 6876–6897. doi: 10.1287/
+mnsc.2023.4739.
+32
+=============================
+Appendix A. Additional explanation for fragment-based network
+Decomposing feasible DARP routes into fragments yields a significantly smaller number
+of fragments compared to DARP routes. Conversely, if we combine these fragments, we
+can obtain all feasible DARP routes, albeit with the possibility of some redundant routes.
+Fig. A.1 illustrates how feasible DARP routes can be gathered in a transitional network (as
+an intermediate step towards the fragment-based network). Fig. 1 presents several DARP
+routes and their corresponding fragments. The network in Fig. A.1 will use these fragments
+and allow to enumerate all the DARP routes shown in Fig. 1. Identical fragments across
+different routes in Fig. 1 can be consolidated into a single fragment while maintaining
+the connections to other fragments. Subsequently, the fragment-based network of Fig. 2 is
+derived from the network of Fig. A.1. When different fragments share the same start and/or
+end nodes, then those nodes can also be merged. For instance, two fragments with the
+same start and end nodes but different route paths ( p1, d1) and (p1, p4, d4, d1) become two
+route paths originating from node p1 and terminating at node d1. Such consolidations help
+reduce connections (node arcs). Node arcs with the same start node and end node can also
+be merged; the three connections from ( p1, d1) to (p2, d2), from (p1, d1) to (p2, p3, d2, d3),
+and from ( p1, p4, d4, d1) to ( p2, d2) in Fig. A.1, for instance, can be merged into one node
+arc (d1, p2) in Fig. 2.
+O+
+p3 (d2,{l3}) (p1,{l3}) d3
+O−
+(p3,p2,d2) (p1,d1,d3)
+p1 d1 p2 d2 p3 d3(p1,d1) (p2,d2) (p3,d3)
+p1 d1 p2 d3(p1,p4,d4,d1) (p2,p3,d2,d3)
+Figure A.1: A transitional network for DARP by merging all identical fragments from Fig. 1
+Appendix B. F ull computational results of PSFF for DARP-LPT and MDARPLPT
+The tables below provide supplementary information an the results for PSFF, accompanying Table 6. As nearly all instances achieve optimality across different fragment set
+33
+=============================
+inputs, we report only one objective value (OBJ) in the first column and keep four indicators: fragment count, network time, CPU time, and the total time. The test instances
+comprises: (1) eight Type A and seven Type B instances from Cordeau (2006), and (2) 30
+instances from Riedler & Raidl (2018).
+Tables B.1–B.3 present the computational performance of PSFF with different fragment
+sets on the instances from Cordeau (2006). Specifically, Tables B.1 and B.2 correspond to
+DARP-LPT, while Table B.3 focuses on MDARP-LPT.
+Similarly, Tables B.4–B.6 evaluate PSFF’s performance on the instances from Riedler &
+Raidl (2018), with Tables B.4 and B.5 dedicated to DARP-LPT and Table B.6 to MDARPLPT.
+Table B.1: Computational performance of PSFF with different fragment sets for DARP-LPT within 30 minutes (Cordeau’s
+instances, L = 4)
+SRF SF F SM F SEF F SERF
+Name OBJ F Net CPUTime F Net CPUTime F Net CPUTime F Net CPUTime F Net CPUTime
+a3-18 302.5 73 0.1 0.0 0.1 64 0.1 0.1 0.2 71 0.1 0.0 0.2 455 0.2 0.0 0.3 1310 0.4 0.0 0.5
+a3-30 494.8 93 0.1 0.1 0.2 89 0.2 0.1 0.4 95 0.1 0.1 0.3 1202 0.8 0.1 0.9 2902 0.8 0.1 1.1
+a3-36 574.4 121 0.1 0.1 0.3 112 0.1 0.1 0.4 122 0.2 0.2 0.4 1730 1.1 0.1 1.5 4261 1.1 0.2 1.7
+a4-48 697.9 318 0.2 0.3 0.7 314 0.9 0.1 1.2 338 0.8 0.1 1.3 4943 5.6 0.2 6.1 14468 5.5 0.4 7.2
+a6-60 864.9 601 0.3 0.4 1.1 655 3.4 0.6 4.6 670 1.7 0.4 2.5 14542 12.5 1.5 15.0 48423 17.2 1.9 23.8
+a7-70 984.1 1036 0.7 0.8 2.1 1306 4.0 1.9 6.8 1211 2.4 1.0 3.8 19146 22.5 2.1 26.5 57082 21.1 14.4 41.4
+a8-80 1058.7 1088 0.6 1.1 2.4 1480 7.1 0.9 8.7 1386 4.5 0.9 5.8 33590 47.3 2.6 52.6 89453 30.3 15.2 56.0
+a8-96 1342.2 1465 1.37 2.2 5.0 1684 7.9 4.3 13.3 1709 7.2 6.3 14.3 47210 59.5 5.5 68.8 154853 55.0 20.3 91.6
+Avg-A 599.4 0.6 1.5 713.0 1.0 4.5 700.3 1.1 3.6 15352.3 1.5 21.5 46594.0 6.6 27.9
+b3-36 576.5 169 0.1 0.1 0.3 166 0.2 0.2 0.5 168 0.2 0.1 0.4 1473 1.4 0.1 1.6 3834 1.2 0.1 1.6
+b4-40 635.2 311 0.2 0.1 0.4 212 1.3 0.1 1.6 233 0.5 0.1 0.8 3572 3.9 0.2 4.3 14683 4.8 0.3 6.2
+b5-50 789.1 518 0.3 0.7 1.2 804 1.6 0.4 2.5 649 1.4 0.6 2.3 9808 7.4 0.7 8.7 19161 6.3 1.0 9.3
+b6-60 927.1 940 0.8 2.3 3.7 1231 2.8 1.6 4.8 1030 1.9 1.1 3.4 12290 15.1 2.1 18.6 28817 9.1 2.1 13.4
+b7-70 944.7 960 0.8 4.6 5.9 1678 4.5 3.5 8.7 1188 3.3 2.4 6.0 18758 24.0 2.6 28.5 52404 21.2 3.7 30.0
+b8-80 1103.2 1195 0.8 2.3 3.6 1813 5.2 1.5 7.2 1429 4.4 3.0 7.9 26484 43.4 3.0 49.3 71693 27.0 3.4 37.0
+b8-96 1294.4 4530 3.1 3.1 7.4 6540 34.9 4.4 40.8 4316 28.5 5.3 34.9 102058 256.3 10.0 273.5 535621 204.4 39.5 291.9
+Avg-B 1231.9 1.9 3.2 1777.7 1.7 9.4 1287.6 1.8 7.9 24920.4 2.7 54.9 103744.7 7.2 55.6
+1 F: fragment count; Net: network time, the time required for fragment generation and fragment-based network construction; CPU: CPU
+time for solver; Time (s) represents the total time, including preprocessing time, network time, and CPU time for solver. The rows
+labeled Avg-A and Avg-B represent the average metric values calculated across all instances of type A and type B, respectively.
+34
+=============================
+Table B.2: Computational performance of PSFF with different fragment sets for DARP-LPT within 30 minutes (Cordeau’s instances,
+L = 6)
+SRF SF F SM F SEF F SERF
+Name OBJ F NetCPUTime F Net CPU Time F Net CPU Time F Net CPU Time F Net CPU Time
+a3-18 295.8 73 0.0 0.0 0.1 64 0.5 0.2 1.0 71 0.1 0.0 0.1 470 0.2 0.0 0.3 1310 0.4 0.1 0.6
+a3-30 477.0 93 0.1 0.2 0.3 89 0.6 0.9 1.8 95 0.1 0.2 0.7 1250 0.7 0.3 3.1 2902 0.9 0.5 1.8
+a3-36 549.8 121 0.1 0.1 0.3 115 0.4 0.1 0.9 122 0.2 0.1 0.4 1951 1.5 0.2 1.9 4261 1.4 0.2 2.3
+a4-48 669.4 318 0.2 0.6 1.1 344 1.8 0.5 3.4 339 0.9 0.5 1.6 5818 7.4 1.3 9.5 14468 4.9 4.1 11.3
+a6-60 825.0 601 0.3 0.9 1.7 827 5.2 1.1 6.8 673 3.5 0.8 4.7 23568 34.0 4.4 44.4 48423 14.1 19.5 41.3
+a7-70 925.7 1036 0.7 6.6 8.3 2157 15.5 3.1 19.5 1233 13.3 2.6 16.5 38512 66.8 10.8 84.7 57082 17.2 126.5 153.1
+a8-80 990.8 1088 0.9 8.9 11.1 3028 28.6 7.7 37.3 1390 25.5 6.7 33.0 81310 123.8 24.5 157.7 89453 26.7 317.5 359.6
+a8-96 1262.3 1465 1.0 61.7 66.7 2600 25.8 73.2 100.1 1738 26.5 78.2 105.9 80180 128.0114.4254.6 154853 49.2 1192.91269.1
+Avg-A 599.4 9.9 11.2 1153.0 10.8 21.4 707.6 11.1 20.4 29132.4 19.5 69.5 46594.0 207.7 229.9
+b3-36 557.9 169 0.1 0.1 0.3 219 1.1 0.2 1.7 172 0.3 0.1 0.5 1723 2.0 0.1 2.3 3857 1.2 0.2 2.1
+b4-40 627.4 311 0.2 0.7 1.1 238 5.0 1.0 6.3 244 2.6 1.0 3.8 5033 12.6 1.2 14.5 14683 4.8 1.9 8.8
+b5-50 751.9 518 0.4 3.4 4.3 1869 8.6 1.3 10.4 653 5.5 0.9 6.6 31667 48.9 4.6 57.3 19197 5.8 1.6 10.4
+b6-60 876.8 940 0.5 3.7 5.0 3818 16.5 2.1 19.3 1079 23.6 2.1 26.2 30029 73.5 10.7 89.8 28817 10.5 5.3 19.7
+b7-70 896.4 960 1.0 2.2 4.5 6251 28.7 1.8 31.4 1252 38.3 2.1 41.1 67029 149.1 7.3 163.2 52603 23.0 6.8 38.4
+b8-80 1053.8 1195 1.1 12.2 14.5 5896 34.9 14.2 50.1 1481 39.7 10.8 51.4 78389 173.2 14.8 196.8 71693 24.9 14.5 52.4
+b8-96 1222.0 4530 3.8 47.1 54.1 51048 902.7122.71029.7 5192 963.1 97.5 1062.4 No 567416 212.9 296.4 597.0
+Avg-B 1231.9 9.9 12.0 9905.6 20.5 164.1 1439.0 16.3 170.3 6/7 solved 108323.7 46.7 104.1
+1 F: fragment count; Net: network time, the time required for fragment generation and fragment-based network construction; CPU: CPU time for
+solver; Time (s) represents the total time, including preprocessing time, network time, and CPU time for solver. “No” indicates that no optimal
+solution is obtained within the 30-minute time limit. The rows labeled Avg-A and Avg-B represent the average metric values calculated across
+all instances of type A and type B, respectively.
+35
+=============================
+Table B.3: Computational performance of PSFF with different fragment sets for
+MDARP-LPT within 30 minutes (Cordeau’s instances, L = 4)
+SRF SF F SM F
+Name OBJ F Net CPU Time F Net CPU Time F Net CPU Time
+a3-18 206.7 37 8.1 0.1 8.3 33 7.2 0.1 7.4 35 14.0 0.1 14.3
+a3-30 315.7 36 8.3 0.3 8.8 36 7.1 0.3 7.6 36 8.9 0.6 9.8
+a3-36 379.9 47 7.4 0.5 10.6 44 16.9 0.6 20.2 47 7.8 0.4 8.7
+a4-48 428.7 116 10.0 1.7 13.2 109 11.7 1.8 14.8 119 8.2 1.7 11.0
+a6-60 532.2 175 10.2 5.0 17.5 156 10.4 7.4 20.0 176 9.2 5.1 16.5
+a7-70 535.4 507 16.3 19.4 40.0 505 17.2 24.3 47.0 528 14.6 21.8 41.2
+a8-80 637.3 495 21.2 37.5 65.6 586 20.8 39.5 68.9 576 21.1 42.3 70.4
+a8-96 775.6 607 16.0 87.3 116.0 551 29.8 86.5 127.3 602 27.3 81.4 119.9
+Avg-A 252.5 19.0 35.0 252.5 20.1 39.1 264.9 19.2 36.5
+b3-36 364.1 146 7.5 0.5 8.6 148 8.9 0.5 10.0 147 9.4 0.7 12.1
+b4-40 345.1 370 8.4 1.4 11.0 320 9.9 1.3 12.5 322 18.9 1.9 22.0
+b5-50 417.0 1649 20.0 20.8 46.7 1682 32.2 14.7 51.4 1457 30.7 18.4 53.7
+b6-60 517.9 2269 26.5 30.9 67.3 2084 31.6 21.6 58.8 1788 35.0 23.5 65.2
+b7-70 512.4 1541 26.0 62.0 98.6 2049 48.9 27.6 86.4 1493 53.1 48.9 110.6
+b8-80 601.0 2062 29.8116.0160.7 3133 88.4 96.0 200.7 2267 93.7 101.2209.1
+b8-96 714.8 6520 90.3345.2477.6 6582 266.8170.8468.5 4485 275.2304.9611.1
+Avg-B 2079.6 82.4 124.4 2285.4 47.5 126.9 1708.4 71.4 154.8
+1 F: fragment count; Net: network time, the time required for fragment generation and
+fragment-based network construction; CPU: CPU time for solver; Time (s) represents
+the total time, including preprocessing time, network time, and CPU time for solver.
+The rows labeled Avg-A and Avg-B represent the average metric values calculated
+across all instances of type A and type B, respectively.
+36
+=============================
+Table B.4: Computational performance of PSFF with different fragment sets for DARP-LPT within 30 minutes (Riedler &
+Raidl’s instances, L = 4)
+SRF SF F SM F SEF F SERF
+Name OBJ F NetCPUTime F Net CPUTime F Net CPUTime F Net CPUTime F Net CPU Time
+30N 4K A409.8 376 0.2 0.1 0.4 372 0.4 0.1 0.5 410 0.4 0.1 0.5 3499 2.5 0.1 2.9 12876 3.7 0.5 5.8
+30N 4K B 482.4 179 0.1 0.1 0.3 171 0.1 0.1 0.4 180 0.2 0.2 0.4 1771 1.5 0.1 1.7 6404 2.2 0.3 3.0
+30N 4K C 436.5 603 0.4 1.2 1.9 899 1.0 1.1 2.2 764 1.2 2.1 3.4 5250 4.8 0.9 6.1 17664 5.1 3.1 9.6
+30N 5K A425.9 525 0.3 0.5 1.0 759 0.7 0.4 1.4 688 0.9 0.5 1.6 4823 3.5 0.5 4.3 13595 4.0 0.8 6.1
+30N 5K B 450.9 327 0.2 0.5 0.8 353 0.3 0.5 0.9 365 0.5 0.5 1.1 2912 2.1 0.3 2.6 8955 2.6 0.9 4.4
+30N 5K C 460.0 466 0.3 0.7 1.1 547 0.5 0.4 1.0 547 0.7 0.9 1.7 3251 2.9 0.4 3.6 11851 4.0 1.5 6.5
+40N 4K A554.0 759 0.4 1.0 1.7 965 1.4 0.5 2.1 887 1.4 0.7 2.3 7629 10.3 1.5 12.7 27638 8.1 3.0 13.4
+40N 4K B 552.7 998 0.9 2.0 3.3 1375 1.9 1.3 3.5 1273 1.9 1.5 3.6 14541 13.3 3.8 18.0 52456 15.5 5.3 25.6
+40N 4K C 591.6 629 0.3 0.7 1.2 657 1.3 0.7 2.2 689 0.8 0.5 1.5 5536 4.3 1.1 5.9 18807 5.1 1.8 9.0
+40N 5K A515.0 799 0.5 0.5 1.2 1276 2.0 1.5 3.8 1055 1.5 1.3 3.0 8613 6.9 0.6 8.0 25871 8.1 3.1 13.5
+40N 5K B 556.8 1023 0.6 1.4 2.3 1648 2.2 0.9 3.3 1370 1.7 1.3 3.3 8184 7.2 2.2 10.0 27449 8.6 8.9 19.9
+40N 5K C 565.7 626 0.3 0.3 0.9 832 1.2 0.3 1.6 760 1.1 0.2 1.5 6608 5.2 1.0 6.7 22313 6.8 1.9 10.7
+44N 4K A580.5 1242 0.9 1.1 2.2 2015 2.6 0.8 3.6 1584 2.6 0.9 3.8 16698 12.8 2.6 16.5 65445 19.4 7.0 32.1
+44N 4K B 597.3 940 0.5 0.5 1.3 1700 1.8 0.2 2.3 1312 1.9 0.7 2.8 11465 9.7 1.5 12.3 32793 9.5 5.2 17.6
+44N 4K C 588.9 1596 1.0 4.4 5.8 2653 3.2 2.0 5.4 1978 3.5 2.6 6.4 15657 16.5 3.0 20.8 61526 19.3 11.9 36.7
+44N 5K A582.1 1162 0.7 0.5 1.6 1771 2.0 0.7 2.9 1460 2.0 0.4 2.6 10167 7.5 0.8 8.9 32297 10.2 1.9 14.9
+44N 5K B 624.9 945 0.6 1.0 1.9 1426 1.8 0.7 2.7 1143 1.8 1.5 3.5 10108 7.6 0.6 8.9 39795 12.8 4.0 20.2
+44N 5K C 592.1 1056 0.6 2.0 2.8 1313 2.4 1.0 3.7 1237 1.7 1.2 3.1 10907 7.5 1.8 10.1 38224 11.8 5.1 20.2
+50N 4K A665.0 1570 1.1 2.3 3.9 2997 4.7 2.8 7.9 2273 4.7 6.9 12.1 12507 11.7 3.8 16.5 41095 13.4 15.7 34.6
+50N 4K B 685.3 1322 0.7 0.7 1.9 2094 3.2 0.4 3.9 1732 3.3 0.4 4.0 18800 13.8 0.8 15.9 59798 29.0 6.0 41.5
+50N 4K C 641.7 1146 0.8 2.2 3.4 1888 2.8 1.3 4.3 1525 2.8 1.3 4.5 14709 10.8 2.2 14.0 46530 18.4 17.5 41.0
+50N 5K A645.5 2245 2.3 10.2 13.2 5473 7.2 4.5 12.1 3267 9.1 5.3 14.9 32723 26.7 5.8 34.5 124110 52.0 87.2 152.0
+50N 5K B 666.2 1393 0.8 3.6 5.0 2623 4.5 2.1 7.0 1896 3.9 1.2 5.5 21982 16.3 3.3 21.5 71971 25.8 12.9 46.2
+50N 5K C 667.8 1163 0.8 4.7 5.9 1438 3.1 6.8 10.3 1347 2.6 4.4 7.4 18851 13.5 4.6 19.5 77905 24.8 38.4 72.9
+60N 4K A814.5 1830 1.2 7.2 8.9 3313 4.8 4.5 9.7 2514 4.8 4.7 9.9 30150 23.0 4.0 29.3 88197 34.2 23.1 66.1
+60N 4K B 727.3 4533 4.5 21.2 26.9 10314 18.3 16.3 35.5 5961 18.0 15.0 33.7 68432 58.2 10.5 72.8 257386 86.3142.3252.1
+60N 4K C 747.1 2588 1.7 16.2 18.7 5205 12.6 4.8 18.2 3409 9.2 5.8 15.6 40287 32.3 6.2 41.3 141157 43.3 58.6 117.5
+60N 5K A743.2 2618 1.7 6.4 9.1 5543 12.9 0.9 14.5 3726 8.8 2.1 11.4 44007 35.9 4.9 43.8 146211 45.4 33.5 96.0
+60N 5K B 800.8 2260 1.7 2.8 5.4 4585 9.2 3.6 13.4 3103 8.1 1.8 10.5 39063 30.2 3.8 37.0 126061 41.1 62.5 115.6
+60N 5K C 822.7 2125 2.0 6.4 9.1 3647 6.7 1.7 8.9 2633 6.6 2.8 9.8 34999 27.5 5.3 35.4 128702 42.4 21.8 75.8
+Avg 1301.5 3.4 4.8 2328.4 2.1 6.3 1702.9 2.3 6.2 17471.0 2.6 18.0 60836.1 19.5 46.0
+1 F: fragment count; Net: network time, the time required for fragment generation and fragment-based network construction; CPU:
+CPU time for solver; Time (s) represents the total time, including preprocessing time, network time, and CPU time for solver. Avg
+represents the average metric values calculated across all instances.
+37
+=============================
+Table B.5: Computational performance of PSFF with different fragment sets for DARP-LPT within 30 minutes (Riedler & Raidl’s
+instances, L = 6)
+SRF SF F SM F SEF F SERF
+Name OBJ F Net CPU Time F Net CPU Time F Net CPU Time F Net CPU Time F Net CPU Time
+30N 4K A392.2 376 0.2 0.5 1.3 386 1.2 1.1 2.4 411 0.7 0.3 1.2 4188 3.6 0.8 5.0 12876 5.1 1.3 12.0
+30N 4K B 459.7 179 0.1 0.1 0.3 174 0.6 0.4 1.4 180 0.2 0.2 0.4 1775 1.4 0.5 2.1 6404 1.8 0.4 3.1
+30N 4K C 419.5 603 0.3 20.9 21.8 2565 11.4 15.8 27.5 777 5.4 4.9 10.4 13862 18.4 11.2 31.3 17664 8.3 58.8 69.8
+30N 5K A408.5 525 0.3 4.3 4.9 1396 2.7 10.9 13.8 694 2.3 5.9 8.5 9187 9.1 2.5 12.9 13595 4.8 17.0 24.8
+30N 5K B 425.2 327 0.3 1.2 1.7 499 1.0 1.4 2.6 366 1.1 3.6 5.0 4269 7.5 1.9 10.8 8955 2.6 4.4 9.3
+30N 5K C 445.1 466 0.3 1.7 2.3 857 1.6 1.7 3.5 564 2.2 1.7 4.1 5210 9.4 1.8 12.3 11851 4.5 11.2 17.5
+40N 4K A525.3 759 0.5 3.8 4.8 2277 7.0 3.7 11.1 918 5.8 2.4 8.5 15364 25.8 7.9 36.0 27638 8.8 80.9 95.1
+40N 4K B 522.2 998 0.7 3.8 5.0 1752 8.7 3.1 12.2 1288 6.8 3.3 10.5 25987 29.0 10.3 42.4 52456 18.0 26.4 52.7
+40N 4K C 557.5 629 0.5 7.5 8.6 822 2.1 4.2 6.5 696 1.9 9.0 11.2 6472 7.2 1.6 10.1 18807 6.1 19.9 30.1
+40N 5K A477.5 799 0.5 1.6 2.7 3252 10.0 1.8 12.3 1069 12.4 2.3 15.0 20806 27.0 2.2 31.8 25871 12.7 19.6 38.1
+40N 5K B 528.9 1023 0.7 12.0 13.2 3705 7.6 23.3 31.5 1397 7.7 17.6 25.7 16061 19.9 13.6 35.8 27449 8.9 79.8 94.7
+40N 5K C 536.8 626 0.3 0.4 1.1 1768 4.0 0.3 4.7 769 3.9 0.4 4.6 12393 14.8 0.8 17.4 22313 6.7 10.6 21.6
+44N 4K A541.6 1242 0.9 4.5 5.9 6294 14.4 4.2 19.4 1623 13.8 4.3 18.5 50962 54.8 10.6 70.6 65445 29.0 185.5 225.2
+44N 4K B 562.4 940 0.6 8.1 9.4 6362 9.6 10.2 20.5 1341 13.2 11.1 24.7 32137 33.7 6.1 43.0 32793 12.3 155.9 174.3
+44N 4K C 551.6 1596 1.1 32.2 33.9 12758 29.5 19.6 50.3 2125 33.3 25.5 59.4 61590 78.3 43.1 127.7 61526 23.0 247.0 279.7
+44N 5K A554.9 1162 0.7 13.3 14.7 4183 7.2 15.7 23.4 1491 8.6 8.6 17.7 23984 25.7 5.0 33.4 32297 13.0 142.7 161.3
+44N 5K B 589.3 945 0.6 10.7 11.9 3677 8.7 9.8 19.3 1167 8.4 9.9 18.7 22135 28.0 4.4 34.7 39795 15.4 19.2 40.8
+44N 5K C 568.4 1056 0.7 26.6 27.9 2218 6.6 22.7 29.8 1277 6.3 24.7 31.4 23095 25.7 16.4 44.7 38224 12.3 105.6 125.6
+50N 4K A628.4 1570 1.3 31.1 33.3 7105 18.3 45.2 64.2 2310 16.3 28.3 45.1 24443 39.2 12.1 54.2 41095 15.3 355.3 378.9
+50N 4K B 639.0 1322 0.8 6.0 7.6 7106 20.3 5.0 26.2 1755 18.2 4.0 22.7 51665 53.1 7.5 65.8 59798 21.5 172.1 203.3
+50N 4K C 606.8 1146 0.7 13.7 15.1 5169 13.5 15.3 29.6 1530 11.3 14.6 26.4 30064 32.4 15.7 51.6 46530 15.3 500.0 524.0
+50N 5K A601.8 2245 1.7 177.2179.9 45134 120.3294.2418.0 3506 108.9127.1236.8 221956 322.3211.4 553.3 12411053.71723.01800.9
+50N 5K B 624.4 1393 1.0 55.3 57.0 11381 29.3 32.0 62.9 1935 29.0 26.7 56.2 81754 99.2 102.5 212.1 71971 26.2 399.7 439.6
+50N 5K C 619.7 1163 0.7 46.2 47.6 2141 11.6 20.5 32.5 1362 11.1 22.4 34.4 33933 35.0 32.6 71.1 77905 32.9 289.3 338.5
+60N 4K A762.8 1830 1.6 16.3 19.7 10331 35.1 15.1 51.3 2592 33.0 5.9 39.6 93547 133.0 57.8 200.7 88197 29.0 315.9 364.2
+60N 4K B 680.1 4533 5.9 205.6214.8 103503 273.4337.3619.1 6569 273.1113.5388.1 553669 797.0586.01432.7 No
+60N 4K C 698.1 2588 2.1 270.2273.7 32289 91.7 234.5329.3 3642 88.7 198.2288.0 212470 303.8147.1 472.8 No
+60N 5K A698.8 2618 2.3 37.1 41.2 36234 107.6 78.8 189.2 4011 105.0 27.2 133.1 229204 327.9244.7 594.6 No
+60N 5K B 748.1 2260 1.7 133.2136.6 25308 65.7 152.4220.3 3234 63.8 128.8193.4 166511 245.4203.4 467.3 No
+60N 5K C 768.6 2125 1.6 167.4170.7 14714 51.2 107.4160.1 2878 52.3 96.6 149.6 151402 222.1169.3 407.0 12870244.6 505.3 572.4
+Avg 1301.5 43.8 45.6 11845.3 49.6 83.2 1782.6 31.0 63.0 73336.5 64.4 172.8 26/30 solved
+1 F: fragment count; Net: network time, the time required for fragment generation and fragment-based network construction; CPU: CPU time
+for solver; Time (s) represents the total time, including preprocessing time, network time, and CPU time for solver. Avg represents the average
+metric values calculated across all solvable instances. “No” indicates that no optimal solution is obtained within the 30-minute time limit.
+38
+=============================
+Table B.6: Computational performance of PSFF with different fragment sets
+for MDARP-LPT within 30 minutes (Riedler & Raidl’s instances, L = 4)
+SRF SF F SM F
+Name OBJ F Net CPU Time F Net CPU Time F Net CPUTime
+30N 4K A267.1 146 10.7 1.4 13.3 134 8.1 0.9 9.5 156 8.1 0.7 9.2
+30N 4K B 313.1 72 8.9 1.0 10.4 66 7.2 0.4 7.8 72 7.2 0.4 9.9
+30N 4K C 280.4 146 9.0 3.3 12.8 132 7.3 4.0 12.1 149 7.0 2.1 9.4
+30N 5K A251.1 194 11.8 2.2 15.7 205 12.4 1.2 14.1 219 12.0 1.6 14.1
+30N 5K B 295.5 150 10.4 1.3 12.2 140 8.2 0.5 9.2 155 7.2 0.8 8.5
+30N 5K C 299.4 180 8.4 1.2 10.3 195 7.9 1.6 9.9 206 7.2 4.8 12.4
+40N 4K A371.2 259 12.0 2.5 16.0 266 7.6 1.7 10.1 273 11.0 1.5 13.6
+40N 4K B 311.3 441 10.6 9.1 21.7 445 12.0 2.7 15.7 479 17.8 5.2 24.1
+40N 4K C 374.1 197 10.6 0.9 12.8 182 14.3 0.7 15.7 192 8.5 0.9 10.2
+40N 5K A294.6 271 9.1 2.7 13.1 327 10.0 2.0 13.1 321 8.3 1.5 10.8
+40N 5K B 340.8 327 11.6 2.6 15.8 395 16.8 2.2 19.9 373 7.9 1.9 10.7
+40N 5K C 366.7 229 9.3 6.1 16.6 226 9.5 4.4 14.8 239 7.6 2.5 10.9
+44N 4K A369.2 361 13.7 4.8 20.4 437 9.6 3.5 14.3 423 11.3 4.9 17.5
+44N 4K B 381.4 383 10.2 10.6 23.0 547 13.2 3.1 17.5 498 15.0 7.0 23.4
+44N 4K C 390.5 503 11.5 20.3 34.0 668 11.6 11.5 24.6 601 12.9 21.3 36.4
+44N 5K A340.6 533 13.2 4.9 19.9 719 13.1 1.7 16.3 614 12.8 2.7 17.5
+44N 5K B 368.0 326 9.1 6.9 17.4 378 10.5 6.2 18.1 375 10.8 10.4 22.9
+44N 5K C 369.3 334 14.6 9.7 25.6 319 16.0 7.3 24.5 352 11.8 8.1 21.6
+50N 4K A396.8 475 10.3 13.2 26.0 535 13.5 6.3 21.6 542 23.0 10.9 36.2
+50N 4K B 423.9 539 12.8 11.7 27.5 686 17.9 6.9 26.8 632 21.8 13.3 37.6
+50N 4K C 386.5 519 12.7 9.2 24.3 802 13.5 7.9 23.7 681 19.0 15.4 37.5
+50N 5K A388.7 962 18.7 28.1 50.6 1928 22.7 36.7 64.4 1283 24.2 31.8 59.9
+50N 5K B 407.2 612 17.5 25.3 45.7 965 17.4 28.7 49.3 769 21.5 48.8 73.2
+50N 5K C 401.2 415 16.1 16.2 34.2 458 12.8 6.1 21.0 473 13.1 9.6 24.7
+60N 4K A509.6 622 11.2 12.5 27.4 741 18.1 7.6 28.9 728 22.2 8.8 34.7
+60N 4K B 437.0 1502 18.3 88.7 114.9 2657 38.9 58.1 104.5 1879 35.1 26.8 68.5
+60N 4K C 475.4 891 12.9116.9135.6 1432 28.1161.1194.2 1162 22.8 40.1 67.8
+60N 5K A476.8 736 10.1 64.9 80.7 1203 21.9 32.5 58.4 985 27.1 92.6 124.5
+60N 5K B 469.5 781 12.5 25.6 43.0 1194 42.8 15.7 63.3 987 29.1 34.6 70.0
+60N 5K C 531.9 535 10.3 12.0 26.3 634 16.4 14.2 33.9 593 20.4 18.2 41.8
+Avg 454.7 17.2 31.6 633.9 14.6 31.9 547.0 14.3 32.0
+1 F: fragment count; Net: network time, the time required for fragment generation
+and fragment-based network construction; CPU: CPU time for solver; Time (s)
+represents the total time, including preprocessing time, network time, and CPU
+time for solver. Avg represents the average metric values calculated across all
+instances.
+39
+=============================
+Appendix C. F ull computational results of FFF for DARP-LPT
+Table C.1 describe the computational performance of FFF with different fragment sets
+for DARP-LPT within 30 minutes.
+Table C.1: Computational performance of FFF with different fragment sets for DARP-LPT within
+30 minutes (Cordeau’s instances, L = 4)
+SRF SF F
+Name F Net CPU Time OBJ LB Gap F Net CPU Time OBJ LB Gap
+a3-18 73 0.3 0.0 0.4 302.5 302.5 0.00% 64 0.1 0.0 0.2 302.5 302.5 0.00%
+a3-30 93 0.1 1799.9 1800.0 494.8 491.0 0.75% 89 0.1 1799.9 1800.0 494.8 491.1 0.74%
+a3-36 121 0.1 1800.5 1800.0 574.4 560.6 2.40% 112 0.2 1797.6 1800.0 574.4 565.0 1.63%
+a4-48 318 0.2 1798.9 1800.0 697.9 686.1 1.69% 312 0.5 1799.4 1800.0 697.9 687.4 1.50%
+a6-60 601 0.4 1793.4 1800.0 869.0 843.2 2.97% 648 1.4 1795.5 1800.0 864.9 843.4 2.48%
+a7-70 1036 0.8 1796.3 1800.0 986.3 958.5 2.82% 1273 2.6 1792.3 1800.0 986.6 956.5 3.05%
+a8-80 1088 0.8 1789.1 1800.0 1064.6 1016.4 4.53% 1473 5.1 1785.7 1800.0 1071.1 1019.3 4.84%
+a8-96 1465 1.0 1756.7 1800.0 1354.8 1296.8 4.28% 1684 7.3 1759.3 1800.0 1353.6 1302.7 3.76%
+Avg-A 599.4 1566.9 1575.1 2.43% 706.9 1566.2 1575.0 2.25%
+b3-36 169 0.1 1799.9 1800.0 576.5 566.2 1.79% 161 0.1 1799.7 1800.0 576.5 567.7 1.53%
+b4-40 311 0.2 1799.5 1800.0 635.2 630.4 0.76% 203 0.4 1799.1 1800.0 635.2 631.1 0.64%
+b5-50 518 0.4 1798.6 1800.0 789.1 766.2 2.91% 803 1.2 1797.6 1800.0 789.1 768.3 2.63%
+b6-60 940 0.6 1793.3 1800.0 931.4 895.5 3.86% 1218 2.6 1792.3 1800.0 931.7 900.7 3.33%
+b7-70 960 0.7 1796.4 1800.0 948.0 921.6 2.79% 1655 3.2 1789.5 1800.0 950.4 920.7 3.13%
+b8-80 1195 2.0 1790.3 1800.0 1105.8 1071.8 3.08% 1813 5.1 1788.6 1800.0 1104.8 1072.0 2.97%
+b8-96 No 6540 33.2 1734.9 1800.0 1322.6 1260.9 4.67%
+Avg-B 682.2 1796.3 1800.0 2.53% 975.5 1794.5 1800.0 2.37%
+1 F: fragment count; Net: network time, the time required for fragment generation and fragment-based
+network construction; MIP: CPU time for solver; Time (s) represents the total time, including preprocessing time, network time, and CPU time for solver. The rows labeled Avg-A and Avg-B represent
+the average metric values calculated across all instances of type A and type B, respectively. Avg-B
+does not involve the information of “b8-96” for both SRF and SF F since the former cannot lead to any
+feasible solution within the 30 minutes.
+40
