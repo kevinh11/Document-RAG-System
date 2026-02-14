@@ -1,4 +1,3 @@
-from sentence_transformers import SentenceTransformer
 import http
 import json
 from app.services.database_capable_service import DatabaseCapableService
