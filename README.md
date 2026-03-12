@@ -1,7 +1,8 @@
 # Document RAG System
 
 A lightweight **Retrieval-Augmented Generation (RAG) web platform** that allows users to upload documents and query them through a chat interface.
-The system extracts text (including scanned documents via OCR), retrieves relevant passages, and generates answers grounded in the retrieved content using a locally hosted language model.
+The system extracts text (including scanned documents via OCR), retrieves relevant passages, and generates answers grounded in the retrieved content using a locally hosted language model. The documents uploaded to the corpus are sourced from hundreds of text-based pdf and image-based pdfs of research papers in various academic fields.
+
 
 
 ---  
@@ -14,7 +15,7 @@ Users can ask questions about uploaded documents through a chat interface.
 The system retrieves relevant document segments before generating answers.
 
 
-<img width="1282" height="804" alt="image" src="https://github.com/user-attachments/assets/274d27aa-9619-4066-8e05-fa0796404931" />
+<img width="1883" height="845" alt="image" src="https://github.com/user-attachments/assets/74f9b088-616c-4335-b518-e1ada8df8026" />
 
 ### OCR-Based Document Ingestion
 
@@ -60,4 +61,4 @@ Language models are executed locally using Ollama instead of external APIs to ma
 ---
 
 
-This project demonstrates how retrieval-augmented generation can be used to build practical document question-answering systems using open-source tools and locally hosted language models.
+This project demonstrates how retrieval-augmented generation can be used to build practical document question-answering systems using open-source tools and locally hosted language models. 
